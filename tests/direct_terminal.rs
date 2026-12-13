@@ -2878,6 +2878,10 @@ fn direct_confirmed_history_records_status_and_filters_secrets() -> Result<()> {
     std::fs::write(dir.path().join("isolated-journal"), "")?;
     let mut h = start(dir.path())?;
     h.wait_text("PS ", TIMEOUT)?;
+    // The editor consumes both options before the first prompt. Never
+    // pass the opt-in through to programs run in the new shell.
+    h.send(b"if ($null -eq $env:BLUEBERRY_RECORD -and $null -eq $env:BLUEBERRY_INLINE_HISTORY) { Write-Output 'FLAGS_CLEARED' }\r")?;
+    h.wait_line("FLAGS_CLEARED", TIMEOUT)?;
     h.send(b"Write-Output 'JOURNAL_OK'\r")?;
     h.wait_line("JOURNAL_OK", TIMEOUT)?;
     h.send(b"cmd.exe /d /c exit 7\r")?;
@@ -2897,7 +2901,11 @@ fn direct_confirmed_history_records_status_and_filters_secrets() -> Result<()> {
             .any(|e| e.line.contains("exit 7") && e.success == Some(false)),
         "missing failure: {entries:?}"
     );
-    ensure!(entries.iter().all(|e| !e.line.contains("TOKEN")));
+    ensure!(
+        entries
+            .iter()
+            .all(|e| !e.line.contains("TOKEN") && !e.line.contains("$env:"))
+    );
     Ok(())
 }
 #[test]

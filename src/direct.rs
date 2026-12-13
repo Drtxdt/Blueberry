@@ -663,6 +663,9 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     } else {
         command.env_remove("BLUEBERRY_RECORD");
     }
+    // These switches belong to this editor only. A parent session cannot
+    // enable predictions when the current config did not opt in.
+    command.env_remove("BLUEBERRY_INLINE_HISTORY");
     if settings.history.is_private() || settings.history.ignore_psreadline {
         command.env("BLUEBERRY_NO_HISTORY", "1");
     } else if settings.history.inline {
