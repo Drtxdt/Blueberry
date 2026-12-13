@@ -170,6 +170,9 @@ namespace Blueberry.Direct {
             return result;
         }
         public static void AttachProfile(string executable, Type readLine, string shellVersion, string editorVersion) {
+            // Compile the bridge while the profile service process starts.
+            // No editor callbacks run before the handshake and identity check.
+            PrepareStartup();
             using (var current = Process.GetCurrentProcess()) {
                 var start = new ProcessStartInfo(executable) {
                     UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
@@ -178,7 +181,6 @@ namespace Blueberry.Direct {
                 using (var service = Process.Start(start)) {
                     try {
                         var response = service.StandardOutput.ReadLineAsync();
-                        PrepareStartup();
                         if (!response.Wait(10000)) throw new TimeoutException("Blueberry service startup timed out");
                         var hello = Json.Parse(response.Result ?? "") as Dictionary<string, object>;
                         if (hello == null || String.IsNullOrEmpty(Json.String(hello,"token"))) throw new InvalidDataException("Missing startup handshake");
@@ -233,6 +235,12 @@ namespace Blueberry.Direct {
                         (Action)delegate { ConfirmNativeEdit(); if (editing && AutomaticMenu && !nativeHistory) Query("query"); },
                         (Action)delegate { Refresh(); }, (Action)End, (Action<string>)Disable
                     });
+                    // An ordinary character may itself be a Blueberry shortcut.
+                    // Only opt in when every shortcut requires a modifier.
+                    var batch = api.GetMethod("EnableQueuedTextRendering");
+                    if (batch != null && Array.TrueForAll(new[] {hubChord, refreshChord, triggerChord, searchChord, resourcesChord},
+                            chord => chord.IndexOf('+') >= 0))
+                        batch.Invoke(null, new object[] {editorRegistration});
                     enabled = true;
                 } else {
                     InitializeLegacy(initialization, out snapshotTicks, out registrationTicks);
@@ -391,7 +399,7 @@ namespace Blueberry.Direct {
                 // before rendering helpers: both are reached before InputLoop.
                 // The editor type has already initialized on the shell thread.
                 var methods=api.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly);
-                foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorAfterKey"}) {
+                foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey"}) {
                     foreach(MethodInfo method in methods) {
                         if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
                         try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }

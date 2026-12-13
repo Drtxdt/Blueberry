@@ -1008,8 +1008,34 @@ fn direct_runtime_custom_binding_is_preserved() -> Result<()> {
     harness.wait_line("binding-installed", TIMEOUT)?;
     harness.send(b"g")?;
     harness.wait_text("CUSTOM", TIMEOUT)?;
+    // A rebound printable key in the middle of a single write still owns
+    // its key and the final screen must include the trailing characters.
+    harness.send(b"abcgdef")?;
+    harness.wait_text("CUSTOMabcCUSTOMdef", TIMEOUT)?;
     harness.send(b"\x01\x7f")?;
     harness.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_unmodified_shortcut_sees_the_last_printable_edit() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[completion]\nauto_trigger = false\n[keys]\ntrigger = 'q'\n",
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git swq")?;
+    h.wait_text("git sw", TIMEOUT)?;
+    h.wait_text("switch", TIMEOUT)?;
+    ensure!(
+        !h.viewport_contents().contains("git swq"),
+        "the manual shortcut leaked into the command"
+    );
+    h.send(b"\t")?;
+    h.wait_text("git switch", TIMEOUT)?;
+    h.send(b"\x01\x7f")?;
+    h.finish(TIMEOUT)
 }
 
 #[test]
@@ -1486,6 +1512,9 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "undo-redo\x1a\x19",
             "\x18\x01",
             "\x1b2x",
+            "abcdefghij\x1b[D\x1b[D7",
+            "abcde\x18\x01fghij",
+            "typing\x1a\x19done",
         ]
     };
     let mut results = Vec::new();
@@ -1601,6 +1630,13 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         results[1][4].ends_with("CHORD") && results[1][5].ends_with("xx"),
         "modal action not exercised: {:?}",
         results[1]
+    );
+    ensure!(
+        results[1][6].ends_with("abcdefgh7ij")
+            && results[1][7].ends_with("abcdeCHORDfghij")
+            && results[1][8].ends_with("typingdone"),
+        "queued text must stop at navigation, a chord or undo/redo: {:?}",
+        &results[1][6..]
     );
     Ok(())
 }
