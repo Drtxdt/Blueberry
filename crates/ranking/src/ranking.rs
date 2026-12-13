@@ -16,6 +16,28 @@ const RETENTION_SECONDS: u64 = 90 * 24 * 60 * 60;
 
 /// A smaller class always wins, independently of past selections.
 pub fn match_class(label: &str, prefix: &str, fuzzy: bool) -> Option<u8> {
+    if label.is_ascii() && prefix.is_ascii() {
+        if let Some(head) = label.get(..prefix.len())
+            && head.eq_ignore_ascii_case(prefix)
+        {
+            return Some(u8::from(label.len() != prefix.len()));
+        }
+        if !fuzzy {
+            return None;
+        }
+        let mut haystack = label.bytes();
+        if prefix
+            .bytes()
+            .all(|needle| haystack.any(|ch| ch.eq_ignore_ascii_case(&needle)))
+        {
+            return Some(2);
+        }
+        if prefix.len() < 3 || label.len().abs_diff(prefix.len()) > 1 {
+            return None;
+        }
+        return one_edit_apart(&label.to_ascii_lowercase(), &prefix.to_ascii_lowercase())
+            .then_some(3);
+    }
     let label = label.to_lowercase();
     let prefix = prefix.to_lowercase();
     if label == prefix {
@@ -163,10 +185,18 @@ pub fn sort(
     project: &Path,
     limit: usize,
 ) {
-    candidates.retain(|c| match_class(&c.label, prefix, fuzzy).is_some());
-    candidates.sort_by_cached_key(|candidate| {
+    // Compute match class and usage only once. Input position is a final
+    // deterministic tie breaker, including when we select only a top-K prefix.
+    let mut ranked = Vec::with_capacity(candidates.len());
+    for (index, mut candidate) in candidates.drain(..).enumerate() {
+        let Some(class) = match_class(&candidate.label, prefix, fuzzy) else {
+            continue;
+        };
+        if class == 3 && candidate.match_reason.is_empty() {
+            candidate.match_reason = "拼写纠正，按 Tab 确认".into();
+        }
         let score = usage
-            .map(|s| s.score(candidate, project))
+            .map(|s| s.score(&candidate, project))
             .unwrap_or_default();
         let command = matches!(
             candidate.kind,
@@ -177,17 +207,24 @@ pub fn sort(
         );
         // Stable sorting preserves the declared order of equal-quality spec
         // candidates. Executable names retain their familiar short-name order.
-        (
-            match_class(&candidate.label, prefix, fuzzy).unwrap_or(4),
+        let key = (
+            class,
             // Distinct native flags such as Git -C and -c must not let
             // case folding or learned frequency displace the typed spelling.
             candidate.kind == crate::model::CandidateKind::Option
                 && !candidate.label.starts_with(prefix),
             std::cmp::Reverse(score),
             if command { candidate.label.len() } else { 0 },
-        )
-    });
-    candidates.truncate(limit);
+            index,
+        );
+        ranked.push((key, candidate));
+    }
+    if ranked.len() > limit {
+        ranked.select_nth_unstable_by_key(limit, |x| x.0);
+        ranked.truncate(limit);
+    }
+    ranked.sort_unstable_by_key(|x| x.0);
+    candidates.extend(ranked.into_iter().map(|(_, c)| c));
 }
 
 enum Event {
@@ -367,7 +404,7 @@ fn save(path: &Path, store: &UsageSnapshot) -> std::io::Result<()> {
     let temp = path.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
     fs::write(&temp, serde_json::to_vec(store)?)?;
     // Atomic replacement permits concurrent read-only diagnostics.
-    if let Err(error) = crate::engine::replace_file(&temp, path) {
+    if let Err(error) = blueberry_core::replace_file(&temp, path) {
         let _ = fs::remove_file(temp);
         return Err(error);
     }

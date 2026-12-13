@@ -3,7 +3,7 @@
 use crate::model::Completion;
 
 #[derive(Debug, Default)]
-pub(crate) struct SelectionState {
+pub struct SelectionState {
     manual: bool,
 }
 

@@ -696,6 +696,13 @@ esac
         with self.assertRaisesRegex(ValueError, "probe ConPTY identity mismatch"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX and validator.VERSION != "0.5.3", "Historical startup policy")
+    def test_new_release_needs_both_startup_entries(self):
+        self.evidence.pop("startup_entry_reports")
+        self.save_evidence()
+        with self.assertRaisesRegex(ValueError, "entry|startup"):
+            validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
+
     def test_automatic_entry_can_block_an_otherwise_passing_package(self):
         profile = "ps7-2.4.5"
         batches = self.evidence["startup_entry_reports"][profile]["isolated_automatic_profile/warm"]
@@ -872,7 +879,7 @@ esac
         with self.assertRaisesRegex(ValueError, "incomplete tasks"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
-    @unittest.skipUnless(validator.VERSION in validator.CURRENT_RELEASES, "Historical terminal policy")
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX, "Historical terminal policy")
     def test_resize_and_each_host_require_final_package_manual_results(self):
         matrix = self.evidence["manual_acceptance"]["windows_terminal_matrix"]
         for profile in validator.PROFILES:
@@ -887,7 +894,7 @@ esac
         with self.assertRaisesRegex(ValueError, "another package"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
-    @unittest.skipUnless(validator.VERSION in validator.CURRENT_RELEASES, "Historical terminal policy")
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX, "Historical terminal policy")
     def test_rgb_pass_cannot_replace_all_history_attribute_restoration(self):
         matrix = self.evidence["manual_acceptance"]["windows_terminal_matrix"]
         for profile in validator.PROFILES:
@@ -906,7 +913,7 @@ esac
                             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
                         tasks["history_attributes"] = True
 
-    @unittest.skipUnless(validator.VERSION in validator.CURRENT_RELEASES, "Historical terminal policy")
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX, "Historical terminal policy")
     def test_vscode_compatibility_is_independent_of_terminal_acceptance(self):
         self.evidence["manual_acceptance"]["vscode_ps7_direct"]["tasks"]["ctrl_c"] = False
         self.save_evidence()

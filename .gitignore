@@ -3,3 +3,6 @@
 /artifacts/
 *.log
 __pycache__/
+/.blueberry-rebuild/
+/experiments/recovered-local/
+/xtask/node_modules/

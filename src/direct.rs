@@ -70,6 +70,7 @@ fn command_batch_matches(
 struct Session {
     presented_frame: Option<u64>,
     manual: bool,
+    searching: bool,
     revision: u64,
     line: String,
     cursor: usize,
@@ -98,6 +99,7 @@ impl Session {
         Self {
             presented_frame: None,
             manual: false,
+            searching: false,
             revision: 0,
             line: String::new(),
             cursor: 0,
@@ -130,6 +132,7 @@ impl Session {
         let cursor =
             protocol::utf16_to_byte(line, cursor16 as usize).context("invalid UTF-16 cursor")?;
         self.manual = value["manual"] == true;
+        self.searching = value["searching"] == true;
         self.revision = revision;
         self.line = line.into();
         self.cursor = cursor;
@@ -207,14 +210,14 @@ impl Session {
             crate::menu::MenuState {
                 incomplete: completion.pending,
                 details: self.details,
-                searching: false,
+                searching: self.searching,
                 diagnostic: self
                     .ui
                     .as_ref()
                     .and_then(|ui| ui.error.as_deref())
                     .or(completion.error.as_deref())
                     .or_else(|| {
-                        (self.manual
+                        ((self.manual || !self.line.trim().is_empty())
                             && !completion.pending
                             && completion.candidates.is_empty()
                             && completion.argument_hint.is_empty())
@@ -243,7 +246,21 @@ impl Session {
         }
         self.selected_id = (!id.is_empty()).then_some(id.clone());
         self.last_completion = Some(completion.clone());
-        json!({"kind":"frame", "token":token, "revision":self.revision, "frame_id":self.frame,
+        let boundary =
+            if self.ui.is_none() && settings.completion.boundary == config::Boundary::Exit {
+                match (
+                    self.selected == 0,
+                    self.selected + 1 == completion.candidates.len(),
+                ) {
+                    (true, true) => "both",
+                    (true, false) => "up",
+                    (false, true) => "down",
+                    _ => "",
+                }
+            } else {
+                ""
+            };
+        json!({"kind":"frame", "token":token, "revision":self.revision, "frame_id":self.frame,"exit_edge":boundary,
             "candidate_id":id, "expected_line":self.line, "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),
             "lines":menu.lines, "width":menu.width, "tail_rows":tail_rows, "incomplete":completion.incomplete,
             "columns":self.width,"available_rows":self.available_rows,
@@ -490,10 +507,26 @@ impl Session {
         self.selected = if value["key"] == "F1" {
             self.details = !self.details;
             current
-        } else if value["key"] == "DownArrow" {
-            (current + 1) % count
+        } else if value["key"] == "PageDown" || value["key"] == "PageUp" {
+            let step = settings
+                .ui
+                .max_rows
+                .min(self.available_rows.unwrap_or(self.rows).saturating_sub(3))
+                .max(1);
+            if value["key"] == "PageDown" {
+                current.saturating_add(step).min(count - 1)
+            } else {
+                current.saturating_sub(step)
+            }
         } else {
-            (current + count - 1) % count
+            let boundary = if self.ui.is_some() {
+                config::Boundary::Wrap
+            } else {
+                settings.completion.boundary
+            };
+            boundary
+                .step(current, count, value["key"] == "DownArrow")
+                .unwrap_or(current)
         };
         self.selected_id = None;
         if value["key"] != "F1" {
@@ -611,6 +644,16 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     }
     let mut pipe = crate::pipe::PipeServer::new_direct()?;
     let mut command = Command::new(&options.shell);
+    if settings.history.record && !settings.history.is_private() {
+        command.env("BLUEBERRY_RECORD", "1");
+    } else {
+        command.env_remove("BLUEBERRY_RECORD");
+    }
+    if settings.history.is_private() || settings.history.ignore_psreadline {
+        command.env("BLUEBERRY_NO_HISTORY", "1");
+    } else if settings.history.inline {
+        command.env("BLUEBERRY_INLINE_HISTORY", "1");
+    }
     let inherited_modules = crate::pty::module_search_paths(&options.shell);
     command.env("PSModulePath", std::env::join_paths(&inherited_modules)?);
     if let Some(editor) = &editor {
@@ -719,6 +762,17 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     let mut session = Session::new();
     let mut ready = false;
     let mut automatic = false;
+    let journal = (settings.history.record && !settings.history.is_private() && attached.is_none())
+        .then(|| {
+            blueberry_history::Journal::start(
+                config::journal_path(options.config_path.as_deref()),
+                uuid::Uuid::new_v4().to_string(),
+                settings.workbench.history_limit,
+            )
+        });
+    let learning = (settings.learning.enabled && !settings.history.is_private())
+        .then(|| Learning::new(config::statistics_path()));
+    let mut pending_learning: Option<(u64, u64, String, PathBuf)> = None;
     let mut history: Vec<String> = Vec::new();
     let mut history_requested = false;
     let status_writer = crate::status::StatusWriter::new(directory.join("adapter.json"));
@@ -910,6 +964,22 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             status_writer.update(adapter_status.clone());
                             session.visible.clear();
                         }
+                        Some("applied") if ready => {
+                            if let Some((revision, frame, id, project)) = pending_learning.take()
+                                && value["revision"].as_u64() == Some(revision)
+                                && value["frame_id"].as_u64() == Some(frame)
+                                && let Some(learning) = &learning
+                            {
+                                learning.accepted(&id, &project);
+                            }
+                        }
+                        Some("accepted") if ready => {
+                            if let (Some(journal), Some(line), Some(cwd)) =
+                                (&journal, value["line"].as_str(), value["cwd"].as_str())
+                            {
+                                journal.accepted(line, Path::new(cwd), value["success"].as_bool());
+                            }
+                        }
                         Some("begin" | "end") if ready => {
                             let revision = value["revision"]
                                 .as_u64()
@@ -926,8 +996,15 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             command_session = (value["event"] == "begin").then_some(revision);
                             command_offset = 0;
                             command_snapshot_id = None;
+                            pending_learning = None;
                             if value["event"] == "begin" {
-                                if !history_requested {
+                                if let Some(learning) = &learning {
+                                    learning.refresh();
+                                }
+                                if !history_requested
+                                    && !settings.history.is_private()
+                                    && !settings.history.ignore_psreadline
+                                {
                                     history_requested = true;
                                     if let Some(path) = value["history_path"]
                                         .as_str()
@@ -1024,10 +1101,9 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                     });
                                     environment = Arc::new(snapshot);
                                 }
-                            } else if let Some(line) = value["line"]
-                                .as_str()
-                                .filter(|line| !line.trim().is_empty())
-                            {
+                            } else if let Some(line) = value["line"].as_str().filter(|line| {
+                                !settings.history.is_private() && blueberry_history::eligible(line)
+                            }) {
                                 history.retain(|previous| previous != line);
                                 history.insert(0, line.to_owned());
                                 history.truncate(settings.workbench.history_limit);
@@ -1156,7 +1232,11 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             }
                             session.ui = None;
                             let tool = session.line.split_whitespace().next().unwrap_or("");
-                            if settings.resources_for(tool) == "automatic" {
+                            if settings.resources_for(tool) == "automatic"
+                                || (value["resources"] == true
+                                    && settings.resources.remote_on_demand
+                                    && settings.resources_for(tool) != "off")
+                            {
                                 Arc::make_mut(&mut environment)
                                     .insert("BLUEBERRY_REMOTE_REQUESTED".into(), "1".into());
                             }
@@ -1169,10 +1249,10 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 descriptions: descriptions.clone(),
                                 context: None,
                                 fuzzy: settings.completion.fuzzy,
-                                usage: None,
+                                usage: learning.as_ref().map(Learning::snapshot),
                                 environment: environment.clone(),
                                 dynamic: settings.dynamic_for(tool),
-                                searching: false,
+                                searching: session.searching,
                                 help_enabled: settings.help_for(tool),
                                 queued_at: arrived,
                             };
@@ -1181,7 +1261,20 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             worker.update(|w| w.query = Some(query));
                         }
                         Some("accept") if ready => {
-                            if let Some(edit) = session.accept(&value, &token) {
+                            if let Some(mut edit) = session.accept(&value, &token) {
+                                if learning.is_some()
+                                    && let (Some(frame), Some(id)) =
+                                        (value["frame_id"].as_u64(), value["candidate_id"].as_str())
+                                    && !id.starts_with("suggestion:")
+                                {
+                                    pending_learning = Some((
+                                        session.revision,
+                                        frame,
+                                        id.to_owned(),
+                                        session.cwd.clone(),
+                                    ));
+                                    edit["ack"] = json!("applied");
+                                }
                                 session.accepting = true;
                                 worker.update(|w| {
                                     w.cancel = true;
@@ -1271,11 +1364,23 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                 {
                     // Move only after the guarded completion arm is selected;
                     // the other event variants remain available to their arms.
-                    let HostEvent::Completion(_, completion, _) = event else {
+                    let HostEvent::Completion(_, mut completion, _) = event else {
                         unreachable!("completion event confirmed above")
                     };
                     let rendered = Instant::now();
                     let allocated = crate::allocation_diagnostics::snapshot();
+                    if session.ui.is_none()
+                        && !session.searching
+                        && session.cursor == session.line.len()
+                        && !session.line.contains(['\n', '\r'])
+                    {
+                        crate::hub::extend_suggestions(
+                            &mut completion,
+                            &settings,
+                            &session.line,
+                            &history,
+                        );
+                    }
                     let frame = session.render(completion, &settings, &token);
                     let render_elapsed = rendered.elapsed();
                     trace.allocations("direct_menu_allocations", Some(session.revision), allocated);
@@ -1628,7 +1733,13 @@ mod tests {
             "token",
         );
         assert_eq!(final_empty["candidate_id"], "");
-        assert!(final_empty["lines"].as_array().unwrap().is_empty());
+        assert_eq!(final_empty["lines"].as_array().unwrap().len(), 1);
+        assert!(
+            final_empty["lines"][0]
+                .as_str()
+                .unwrap()
+                .contains("没有匹配")
+        );
     }
     #[test]
     fn layout_rejects_old_or_changed_buffers() {
@@ -1713,7 +1824,12 @@ mod status_frame_tests {
         let accept = json!({"revision":1,"frame_id":loading["frame_id"],"candidate_id":"","line":"unknown","cursor":7});
         assert!(session.accept(&accept, "test").is_none());
         let empty = session.render(Completion::default(), &settings, "test");
-        assert!(empty["lines"].as_array().unwrap().is_empty());
+        assert_eq!(empty["lines"].as_array().unwrap().len(), 1);
+        assert_eq!(empty["candidate_id"], "");
+        session.line.clear();
+        session.cursor = 0;
+        let blank = session.render(Completion::default(), &settings, "test");
+        assert!(blank["lines"].as_array().unwrap().is_empty());
         session.manual = true;
         let empty = session.render(Completion::default(), &settings, "test");
         assert_eq!(empty["lines"].as_array().unwrap().len(), 1);

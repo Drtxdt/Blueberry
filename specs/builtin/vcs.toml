@@ -253,6 +253,7 @@ name = "--pretty"
 description = "格式化提交消息"
 detail = "格式化提交消息。"
 value_kind = "text"
+values = [{ name = "oneline", description = "每条提交一行" }, { name = "short", description = "作者与提交标题" }, { name = "medium", description = "默认提交格式" }, { name = "full", description = "作者与提交者" }, { name = "fuller", description = "包含作者与提交日期" }, { name = "reference", description = "用于引用提交" }, { name = "raw", description = "原始提交信息" }]
 optional = true
 
 [[option_sets.options]]
@@ -260,6 +261,7 @@ name = "--format"
 description = "格式化提交消息"
 detail = "格式化提交消息。"
 value_kind = "text"
+values = [{ name = "oneline", description = "每条提交一行" }, { name = "short", description = "作者与提交标题" }, { name = "medium", description = "默认提交格式" }, { name = "full", description = "作者与提交者" }, { name = "fuller", description = "包含作者与提交日期" }, { name = "reference", description = "用于引用提交" }, { name = "raw", description = "原始提交信息" }]
 
 [[option_sets.options]]
 name = "--abbrev-commit"
@@ -757,6 +759,7 @@ name = "--pretty"
 description = "格式化提交消息"
 detail = "格式化提交消息。"
 value_kind = "text"
+values = [{ name = "oneline", description = "每条提交一行" }, { name = "short", description = "作者与提交标题" }, { name = "medium", description = "默认提交格式" }, { name = "full", description = "作者与提交者" }, { name = "fuller", description = "包含作者与提交日期" }, { name = "reference", description = "用于引用提交" }, { name = "raw", description = "原始提交信息" }]
 optional = true
 
 [[option_sets.options]]
@@ -764,6 +767,7 @@ name = "--format"
 description = "格式化提交消息"
 detail = "格式化提交消息。"
 value_kind = "text"
+values = [{ name = "oneline", description = "每条提交一行" }, { name = "short", description = "作者与提交标题" }, { name = "medium", description = "默认提交格式" }, { name = "full", description = "作者与提交者" }, { name = "fuller", description = "包含作者与提交日期" }, { name = "reference", description = "用于引用提交" }, { name = "raw", description = "原始提交信息" }]
 
 [[option_sets.options]]
 name = "--oneline"

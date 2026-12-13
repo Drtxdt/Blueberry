@@ -11,6 +11,7 @@ pub enum Word {
 pub enum ArgumentMode {
     #[default]
     PowerShell,
+    Posix,
     NativeStandard,
     NativeLegacy,
 }
@@ -121,6 +122,9 @@ impl Invocation {
 }
 
 pub fn literal(value: &str, mode: ArgumentMode) -> String {
+    if mode == ArgumentMode::Posix {
+        return crate::posix::quote(value);
+    }
     let encoded;
     let value = if mode == ArgumentMode::NativeLegacy {
         encoded = windows_argument(value);

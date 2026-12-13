@@ -420,7 +420,8 @@ try {
         @{ Source = (Join-Path $repoRoot 'docs/releasing.md'); Destination = 'docs/releasing.md' },
         @{ Source = (Join-Path $repoRoot 'docs/specifications.md'); Destination = 'docs/specifications.md' },
         @{ Source = (Join-Path $repoRoot 'docs/powershell-adapter.md'); Destination = 'docs/powershell-adapter.md' },
-        @{ Source = (Join-Path $repoRoot 'specs/tools.toml'); Destination = 'specs/tools.toml' },
+        # Keep the original archive path for clients upgrading from 0.5.x.
+        @{ Source = (Join-Path $repoRoot 'specs/registry/tools.toml'); Destination = 'specs/tools.toml' },
         @{ Source = (Join-Path $repoRoot 'specs/builtin/_catalog.toml'); Destination = 'specs/builtin/_catalog.toml' },
         @{ Source = (Join-Path $repoRoot 'specs/builtin/core.toml'); Destination = 'specs/builtin/core.toml' },
         @{ Source = (Join-Path $repoRoot 'specs/builtin/vcs.toml'); Destination = 'specs/builtin/vcs.toml' },

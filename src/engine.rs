@@ -380,6 +380,13 @@ impl Discovery {
 impl CommandIndex {
     /// Discover executable commands using the process PATH and PATHEXT.
     pub fn discover() -> Self {
+        #[cfg(unix)]
+        if env::var_os("PATHEXT").is_none() {
+            return Self::discover_with_env(
+                &env::var_os("PATH").unwrap_or_default(),
+                OsStr::new(""),
+            );
+        }
         let path = env::var_os("PATH").unwrap_or_default();
         let pathext =
             env::var_os("PATHEXT").unwrap_or_else(|| OsStr::new(DEFAULT_PATHEXT).to_os_string());
@@ -651,8 +658,49 @@ impl CommandIndex {
         catalog: Option<&crate::spec_catalog::Catalog>,
     ) -> Completion {
         let cursor = clamp_cursor(line, cursor);
-        let derived = self.input_context(line, cursor);
-        let context = context.unwrap_or(&derived);
+        let context = blueberry_parser::nested(
+            context
+                .cloned()
+                .unwrap_or_else(|| self.input_context(line, cursor)),
+        );
+        let catalog_ref = catalog.unwrap_or_else(|| crate::spec_catalog::Catalog::builtin());
+        let spec = self.resolve_spec(&context, catalog_ref, fuzzy);
+        self.complete_resolved(
+            line, cursor, cwd, limit, overrides, &context, fuzzy, paths, catalog, spec,
+        )
+    }
+
+    pub(crate) fn resolve_spec(
+        &self,
+        context: &InputContext,
+        catalog: &crate::spec_catalog::Catalog,
+        fuzzy: bool,
+    ) -> Option<crate::specs::SpecResult> {
+        if context.command_position || context.suppressed {
+            return None;
+        }
+        let command = self.resolve_command(&context.command);
+        if fuzzy {
+            catalog.lookup_unfiltered(&command, &context.arguments, &context.prefix)
+        } else {
+            catalog.lookup(&command, &context.arguments, &context.prefix)
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn complete_resolved(
+        &self,
+        line: &str,
+        cursor: usize,
+        cwd: &Path,
+        limit: usize,
+        overrides: &BTreeMap<String, String>,
+        context: &InputContext,
+        fuzzy: bool,
+        paths: bool,
+        catalog: Option<&crate::spec_catalog::Catalog>,
+        spec_result: Option<crate::specs::SpecResult>,
+    ) -> Completion {
         if context.replace_start > cursor
             || context.replace_end < cursor
             || line
@@ -685,8 +733,17 @@ impl CommandIndex {
         let prefix = context.prefix.clone();
 
         if context.command_position {
-            let mut candidates =
-                self.command_candidates(&prefix, &token_context, effective_limit, overrides, fuzzy);
+            let mut candidates = self.command_candidates(
+                &prefix,
+                &token_context,
+                if limit == usize::MAX {
+                    limit
+                } else {
+                    effective_limit
+                },
+                overrides,
+                fuzzy,
+            );
             if let Some(catalog) = catalog {
                 for candidate in &mut candidates {
                     let (resolved, targets) =
@@ -721,14 +778,6 @@ impl CommandIndex {
             };
         }
 
-        let preceding_args = &context.arguments;
-        let resolved_command = self.resolve_command(&context.command);
-        let catalog = catalog.unwrap_or_else(|| crate::spec_catalog::Catalog::builtin());
-        let spec_result = if fuzzy {
-            catalog.lookup_unfiltered(&resolved_command, preceding_args, &prefix)
-        } else {
-            catalog.lookup(&resolved_command, preceding_args, &prefix)
-        };
         let mut candidates = Vec::new();
         let mut path_values = false;
         let mut no_spec = true;
@@ -737,14 +786,9 @@ impl CommandIndex {
             replacement.argument_hint = result.argument_hint.clone();
             no_spec = false;
             path_values = result.path_values || result.options_ended;
-            let prefix_lower = prefix.to_ascii_lowercase();
             let mut seen = HashSet::new();
             for candidate in result.candidates {
-                if crate::ranking::match_class(&candidate.name, &prefix_lower, fuzzy).is_none()
-                    // Spec keys intentionally preserve option spelling. In
-                    // particular, git -C and git -c are distinct candidates.
-                    || !seen.insert(candidate.key.clone())
-                {
+                if !seen.insert(candidate.key.clone()) {
                     continue;
                 }
                 let description = override_value(overrides, &candidate.key)
@@ -761,9 +805,6 @@ impl CommandIndex {
                     append_space: candidate.append_space,
                     ..Default::default()
                 });
-                if candidates.len() >= effective_limit {
-                    break;
-                }
             }
         }
 
@@ -773,15 +814,18 @@ impl CommandIndex {
         if paths && candidates.is_empty() && !prefix.starts_with('-') && (path_values || no_spec) {
             candidates = filesystem_candidates(cwd, &prefix, &token_context, effective_limit);
             if matches!(
-                resolved_command.to_ascii_lowercase().as_str(),
+                self.resolve_command(&context.command)
+                    .to_ascii_lowercase()
+                    .as_str(),
                 "cd" | "set-location" | "push-location" | "pushd"
             ) {
                 candidates.retain(|c| c.kind == CandidateKind::Directory);
             }
         }
-        if !candidates
-            .iter()
-            .any(|c| matches!(c.kind, CandidateKind::File | CandidateKind::Directory))
+        if limit != usize::MAX
+            && !candidates
+                .iter()
+                .any(|c| matches!(c.kind, CandidateKind::File | CandidateKind::Directory))
         {
             crate::ranking::sort(&mut candidates, &prefix, fuzzy, None, cwd, effective_limit);
         }
@@ -919,7 +963,9 @@ impl CommandIndex {
         }
         // A short exact command (git) should precede git-gui for the prefix
         // gi. PATH order still decides which duplicate is indexed.
-        crate::ranking::sort(&mut candidates, prefix, fuzzy, None, Path::new(""), limit);
+        if limit != usize::MAX {
+            crate::ranking::sort(&mut candidates, prefix, fuzzy, None, Path::new(""), limit);
+        }
         candidates
     }
 
@@ -958,6 +1004,12 @@ impl CommandIndex {
             if let Some(description) = specs::describe_command(canonical) {
                 return description.to_owned();
             }
+        }
+
+        if command.kind == CandidateKind::Command
+            && let Some(desc) = blueberry_catalog::root_description(&resolved)
+        {
+            return desc.to_owned();
         }
 
         // Keep unknown descriptions factual. In particular, do not display a
@@ -1345,6 +1397,22 @@ fn inspect_executable(entry: &fs::DirEntry, extensions: &[String]) -> EntryInspe
     // directory path cheap and avoids touching unrelated (possibly remote)
     // symlink targets.
     let name = entry.file_name().to_string_lossy().into_owned();
+    #[cfg(unix)]
+    if extensions.is_empty() {
+        use std::os::unix::fs::PermissionsExt;
+        let path = entry.path();
+        if !fs::metadata(&path)
+            .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+        {
+            return EntryInspection::Ignore;
+        }
+        return EntryInspection::Candidate(FoundCommand {
+            extension_rank: 0,
+            lower_name: name.to_ascii_lowercase(),
+            stem: name,
+            executable_path: path,
+        });
+    }
     let Some((stem, extension_rank)) = executable_stem(&name, extensions) else {
         return EntryInspection::Ignore;
     };
@@ -2013,50 +2081,4 @@ fn path_separator() -> char {
     if cfg!(windows) { '\\' } else { '/' }
 }
 
-pub fn replace_file(source: &Path, destination: &Path) -> io::Result<()> {
-    #[cfg(windows)]
-    {
-        use std::os::windows::ffi::OsStrExt;
-        // Rust's file operations support long paths, but a raw Win32 call does
-        // not add the extended prefix. Resolve the parent only: resolving the
-        // final component would follow a symlink instead of replacing it.
-        let extended = |path: &Path| -> io::Result<Vec<u16>> {
-            let name = path.file_name().ok_or_else(|| {
-                io::Error::new(io::ErrorKind::InvalidInput, "replacement needs a file name")
-            })?;
-            let parent = path
-                .parent()
-                .filter(|parent| !parent.as_os_str().is_empty())
-                .unwrap_or_else(|| Path::new("."));
-            Ok(std::fs::canonicalize(parent)?
-                .join(name)
-                .as_os_str()
-                .encode_wide()
-                .chain(Some(0))
-                .collect())
-        };
-        let source_w = extended(source)?;
-        let destination_w = extended(destination)?;
-        unsafe extern "system" {
-            fn MoveFileExW(existing: *const u16, new: *const u16, flags: u32) -> i32;
-        }
-        const MOVEFILE_REPLACE_EXISTING: u32 = 0x1;
-        const MOVEFILE_WRITE_THROUGH: u32 = 0x8;
-        let result = unsafe {
-            MoveFileExW(
-                source_w.as_ptr(),
-                destination_w.as_ptr(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-            )
-        };
-        if result == 0 {
-            Err(io::Error::last_os_error())
-        } else {
-            Ok(())
-        }
-    }
-    #[cfg(not(windows))]
-    {
-        fs::rename(source, destination)
-    }
-}
+pub use blueberry_core::replace_file;

@@ -7,6 +7,7 @@ pub struct State {
     pub key_revision: Option<u64>,
     pub painted_revision: u64,
     pub applied: usize,
+    pub begins: usize,
 }
 
 /// Consume a bounded amount of new trace data between terminal pumps. Keep
@@ -37,6 +38,7 @@ impl Trace {
                 }
                 let event: serde_json::Value = serde_json::from_slice(line)?;
                 match event["event"].as_str() {
+                    Some("direct_readline_begin") => self.state.begins += 1,
                     Some("direct_ui_key") => {
                         self.state.keys += 1;
                         self.state.key_revision = event["revision"].as_u64();

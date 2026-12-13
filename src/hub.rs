@@ -233,6 +233,7 @@ impl CommandTemplate {
                     .get(name)
                     .filter(|v| !v.is_empty())
                     .unwrap_or(&parameter.default);
+                blueberry_guide::validate(&self.id, name, value).map_err(anyhow::Error::msg)?;
                 if parameter.required && value.is_empty() {
                     anyhow::bail!(
                         "参数 {} 不能为空",
@@ -465,6 +466,8 @@ impl TemplateForm {
         } else {
             entered
         };
+        blueberry_guide::validate(&self.template.id, &field.name, value)
+            .map_err(anyhow::Error::msg)?;
         if field.required && value.is_empty() {
             bail!("参数 {} 不能为空", field.label_or_name());
         }
@@ -732,6 +735,13 @@ pub fn guided_template(line: &str, cursor: usize) -> Option<CommandTemplate> {
             .any(|ch| ch.is_control() || "'\";|&`{}<>".contains(ch))
     {
         return None;
+    }
+    if after.is_empty()
+        && let Some(id) = blueberry_guide::intent(before)
+    {
+        return workflow_templates()
+            .into_iter()
+            .find(|entry| entry.id.strip_prefix("builtin:") == Some(id));
     }
     let words = before.split_whitespace().collect::<Vec<_>>();
     let (id, name, parameter, label, kind, source) = match words.as_slice() {
@@ -1205,7 +1215,202 @@ fn workflow_templates() -> Vec<CommandTemplate> {
             fields,
         ));
     }
+    for manager in ["npm", "pnpm", "yarn", "bun"] {
+        templates.push(template(
+            &format!("{manager}-run"),
+            &format!("运行 {manager} 项目脚本"),
+            &[manager, "run", "{script}"],
+            "从 package.json 的 scripts 中选取脚本名，预览不会运行脚本",
+            vec![field(
+                "script",
+                "项目脚本",
+                "dynamic",
+                &format!("{manager}.scripts"),
+                "",
+                true,
+            )],
+        ));
+    }
+    templates.extend([
+        template(
+            "compose-up",
+            "启动 Compose 服务",
+            &["docker", "compose", "up", "-d", "{service}"],
+            "-d 表示后台运行，执行后可能创建容器和网络",
+            vec![field(
+                "service",
+                "服务名称",
+                "dynamic",
+                "docker.services",
+                "",
+                true,
+            )],
+        ),
+        template(
+            "compose-logs",
+            "查看 Compose 服务日志",
+            &["docker", "compose", "logs", "-f", "{service}"],
+            "-f 持续跟踪日志，按 Ctrl+C 停止",
+            vec![field(
+                "service",
+                "服务名称",
+                "dynamic",
+                "docker.services",
+                "",
+                true,
+            )],
+        ),
+        template(
+            "ps-find",
+            "查找文件",
+            &["Get-ChildItem", "-File", "-Recurse", "{path}", "{pattern}"],
+            "递归枚举文件，用 *.rs 等通配符筛选",
+            vec![
+                field("path", "起始目录", "directory", "", "-LiteralPath", false),
+                field("pattern", "文件名模式", "text", "", "-Filter", true),
+            ],
+        ),
+        template(
+            "codex-review",
+            "审查分支改动",
+            &["codex", "review", "{base}"],
+            "与基准分支比较，执行后 Codex 可能将代码提交给模型服务",
+            vec![field(
+                "base",
+                "基准分支",
+                "dynamic",
+                "git.refs",
+                "--base",
+                true,
+            )],
+        ),
+    ]);
+    for t in &mut templates {
+        t.tags = blueberry_guide::terms(&t.id)
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+    }
     templates
+}
+
+/// Preview the same typed templates used by the in-editor command palette.
+pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Result<u32> {
+    let mode = match options.shell {
+        blueberry_cli::Shell::Bash | blueberry_cli::Shell::Zsh => {
+            crate::invocation::ArgumentMode::Posix
+        }
+        shell if shell.powershell() => crate::invocation::ArgumentMode::PowerShell,
+        _ => bail!("向导预览支持 PowerShell、Bash 和 Zsh"),
+    };
+    if !options.json
+        && options.shell.powershell()
+        && options.values.is_empty()
+        && io::stdin().is_terminal()
+        && io::stdout().is_terminal()
+    {
+        return run(config_path, options.query.as_deref());
+    }
+    let query = options.query.as_deref().unwrap_or("").trim().to_lowercase();
+    let values = blueberry_guide::assignments(&options.values).map_err(anyhow::Error::msg)?;
+    let mut items = workflow_templates();
+    let exact = items
+        .iter()
+        .find(|t| {
+            t.id == query
+                || t.id.strip_prefix("builtin:") == Some(&query)
+                || t.name.to_lowercase() == query
+                || t.tags.iter().any(|tag| tag.to_lowercase() == query)
+        })
+        .map(|t| t.id.clone());
+    items.retain(|t| {
+        if let Some(id) = &exact {
+            &t.id == id
+        } else {
+            let text = format!(
+                "{} {} {} {} {}",
+                t.id,
+                t.name,
+                t.preview(),
+                t.tags.join(" "),
+                t.description
+            )
+            .to_lowercase();
+            query.split_whitespace().all(|word| text.contains(word))
+        }
+    });
+    anyhow::ensure!(
+        (values.is_empty() && !options.choices) || items.len() == 1,
+        "请先指定唯一的向导名称，匹配了 {} 个模板",
+        items.len()
+    );
+    let mut result = Vec::new();
+    for item in items {
+        for key in values.keys() {
+            anyhow::ensure!(
+                item.parameters.iter().any(|p| &p.name == key),
+                "未知字段 {key}"
+            )
+        }
+        let missing = item
+            .parameters
+            .iter()
+            .filter(|p| {
+                p.required
+                    && p.default.is_empty()
+                    && values.get(&p.name).is_none_or(String::is_empty)
+            })
+            .map(|p| p.name.as_str())
+            .collect::<Vec<_>>();
+        let mut suggestions = BTreeMap::new();
+        if options.choices {
+            let settings = config::load(config_path)?;
+            let cwd = env::current_dir()?;
+            let environment = env::vars().collect();
+            let mut form = TemplateForm::new(item.clone())?;
+            while let Some(field) = form.current().cloned() {
+                let ctx = form.provider_context();
+                if !values.contains_key(&field.name)
+                    && settings.dynamic_for(&ctx.command)
+                    && matches!(
+                        field.kind.as_str(),
+                        "dynamic" | "file" | "directory" | "enum"
+                    )
+                {
+                    let choices = match parameter_suggestions(&field, &ctx, &cwd, &environment) {
+                        Ok(items) => {
+                            serde_json::json!({"values":items.into_iter().take(100).collect::<Vec<_>>()})
+                        }
+                        Err(error) => serde_json::json!({"error":error}),
+                    };
+                    suggestions.insert(field.name.clone(), choices);
+                }
+                if field.required && !values.contains_key(&field.name) {
+                    break;
+                }
+                form.submit(values.get(&field.name).map(String::as_str).unwrap_or(""))?;
+            }
+        }
+        let command = if values.is_empty() && !missing.is_empty() {
+            None
+        } else {
+            Some(item.render_with_mode(&values, mode)?)
+        };
+        if options.json {
+            result.push(serde_json::json!({"id":item.id,"name":item.name,"description":item.description,"parameters":item.parameters,"missing":missing,"choices":suggestions,"preview":item.preview(),"command":command}));
+        } else {
+            println!(
+                "{}  {}\n  {}",
+                item.name,
+                command.unwrap_or_else(|| item.preview()),
+                item.description
+            );
+        }
+    }
+    if options.json {
+        println!("{}", serde_json::to_string_pretty(&result)?)
+    }
+    Ok(0)
 }
 
 fn builtins() -> Vec<SavedCommand> {
@@ -1214,14 +1419,8 @@ fn builtins() -> Vec<SavedCommand> {
         [
             ("运行 dotnet 测试", "dotnet test <PROJECT>"),
             ("运行 Go 测试", "go test ./..."),
-            ("运行 npm 脚本", "npm run <SCRIPT>"),
-            ("运行 pnpm 脚本", "pnpm run <SCRIPT>"),
-            ("运行 Yarn 脚本", "yarn run <SCRIPT>"),
-            ("运行 Bun 脚本", "bun run <SCRIPT>"),
             ("进入 Conda 环境", "conda activate <ENV>"),
             ("在 Conda 环境运行", "conda run -n <ENV> <COMMAND>"),
-            ("启动 Compose 服务", "docker compose up -d <SERVICE>"),
-            ("查看 Compose 日志", "docker compose logs -f <SERVICE>"),
             (
                 "进入 Compose 服务",
                 "docker compose exec <SERVICE> <COMMAND>",
@@ -1366,7 +1565,7 @@ pub fn merged_history_with_status(
     let values = lines
         .into_iter()
         .rev()
-        .filter(|line| !line.trim().is_empty() && seen.insert(line.clone()))
+        .filter(|line| blueberry_history::eligible(line) && seen.insert(line.clone()))
         .take(limit)
         .collect();
     (values, partial)
@@ -1381,7 +1580,7 @@ fn history(limit: usize) -> Vec<SavedCommand> {
     values.reverse();
     values
         .into_iter()
-        .filter(|line| !line.trim().is_empty() && seen.insert(line.clone()))
+        .filter(|line| blueberry_history::eligible(line) && seen.insert(line.clone()))
         .take(limit)
         .map(|command| SavedCommand {
             name: command.lines().next().unwrap_or("").to_owned(),
@@ -1404,7 +1603,9 @@ pub fn run(config_path: Option<&Path>, query: Option<&str>) -> Result<u32> {
     ));
     items.extend(builtins());
     items.extend(actions());
-    items.extend(history(settings.workbench.history_limit));
+    if !settings.history.is_private() && !settings.history.ignore_psreadline {
+        items.extend(history(settings.workbench.history_limit));
+    }
     let mut query = query.unwrap_or("").trim().to_owned();
     if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
         let words = query.to_lowercase();
@@ -1746,16 +1947,20 @@ pub fn search_with_history_guided(
     items.extend(builtins());
     items.extend(actions());
     items.extend(
-        merged_history(settings.workbench.history_limit, session, history_path)
-            .into_iter()
-            .map(|command| SavedCommand {
-                name: command.lines().next().unwrap_or("").to_owned(),
-                command,
-                description: "PowerShell 历史".into(),
-                tags: Vec::new(),
-                kind: HubKind::History,
-                template: None,
-            }),
+        (if settings.history.is_private() {
+            vec![]
+        } else {
+            merged_history(settings.workbench.history_limit, session, history_path)
+        })
+        .into_iter()
+        .map(|command| SavedCommand {
+            name: command.lines().next().unwrap_or("").to_owned(),
+            command,
+            description: "PowerShell 历史".into(),
+            tags: Vec::new(),
+            kind: HubKind::History,
+            template: None,
+        }),
     );
     let words = query
         .to_lowercase()
@@ -1844,10 +2049,40 @@ pub fn search_with_history_guided(
     (candidates, templates)
 }
 
+pub fn extend_suggestions(
+    completion: &mut crate::model::Completion,
+    settings: &config::Config,
+    line: &str,
+    history: &[String],
+) {
+    let extra = suggestions(settings, line, history);
+    if extra.is_empty() {
+        return;
+    }
+    let mut seen = completion
+        .candidates
+        .iter()
+        .map(|c| c.insert_text.to_lowercase())
+        .collect::<HashSet<_>>();
+    completion.candidates.extend(
+        extra
+            .into_iter()
+            .filter(|c| seen.insert(c.insert_text.to_lowercase())),
+    );
+    completion
+        .candidates
+        .truncate(settings.completion.max_results);
+}
+
 pub fn suggestions(settings: &config::Config, line: &str, session: &[String]) -> Vec<Candidate> {
     if !settings.workbench.suggestions || line.trim().is_empty() {
         return Vec::new();
     }
+    let session = if settings.history.is_private() {
+        &[][..]
+    } else {
+        session
+    };
     let needle = line.to_lowercase();
     let saved = cached_commands();
     let mut values = saved
@@ -1865,6 +2100,7 @@ pub fn suggestions(settings: &config::Config, line: &str, session: &[String]) ->
         session
             .iter()
             .take(scan_limit)
+            .filter(|s| blueberry_history::eligible(s))
             .cloned()
             .map(|command| (command, "最近使用".into(), "历史".into())),
     );
@@ -2078,7 +2314,8 @@ mod template_tests {
     #[test]
     fn builtin_workflows_render_optional_flags_and_rewind_context() {
         let templates = super::workflow_templates();
-        assert_eq!(templates.len(), 12);
+        assert_eq!(templates.len(), 20);
+        assert!(templates.iter().all(|t| !t.tags.is_empty()));
         let template = templates
             .iter()
             .find(|t| t.id == "builtin:cargo-test")
@@ -2111,7 +2348,13 @@ mod template_tests {
         for template in templates {
             let mut form = super::TemplateForm::new(template).unwrap();
             while let Some(field) = form.current() {
-                let value = if field.required { "中文 path" } else { "" };
+                let value = if field.name == "branch" {
+                    "feature/中文"
+                } else if field.required {
+                    "中文 path"
+                } else {
+                    ""
+                };
                 form.submit(value).unwrap();
             }
             assert!(!form.finish().unwrap().contains('{'));

@@ -169,6 +169,14 @@ const FIELDS: &[Field] = &[
         Kind::Toggle
     ),
     field!(
+        "completion",
+        "boundary",
+        "补全",
+        "列表边界",
+        "到达首项或末项后，选择停住、循环，或返回原生编辑器。",
+        Kind::Choice(&[("wrap", "循环"), ("wait", "停住"), ("exit", "退出菜单")])
+    ),
+    field!(
         "keys",
         "trigger",
         "快捷键",
@@ -295,6 +303,38 @@ const FIELDS: &[Field] = &[
         "常用命令数量",
         "普通补全菜单最多加入多少条完整命令建议。",
         Kind::Number(1, 50)
+    ),
+    field!(
+        "history",
+        "private",
+        "历史与隐私",
+        "隐私模式",
+        "新会话停止读取历史、保存历史和学习选择习惯。",
+        Kind::Toggle
+    ),
+    field!(
+        "history",
+        "record",
+        "历史与隐私",
+        "本地项目历史",
+        "仅限独立 direct 会话。在本机保存命令正文、目录和成功状态。敏感词过滤不能识别所有秘密。",
+        Kind::Toggle
+    ),
+    field!(
+        "history",
+        "ignore_psreadline",
+        "历史与隐私",
+        "隔离 PSReadLine 历史",
+        "新会话不从 PSReadLine 读取历史，也不向其历史文件追加记录。",
+        Kind::Toggle
+    ),
+    field!(
+        "history",
+        "inline",
+        "历史与隐私",
+        "行内预测",
+        "仅在支持该功能的 PSReadLine 中显示灰字历史。隔离或隐私模式优先。",
+        Kind::Toggle
     ),
 ];
 const ACTIONS: &[&str] = &[

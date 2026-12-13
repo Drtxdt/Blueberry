@@ -128,8 +128,8 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --lib --locked -- -D warnings
-      - run: cargo test --locked --lib --test engine --test providers --quiet
+      - run: cargo clippy --workspace --lib --locked -- -D warnings
+      - run: cargo test --workspace --locked --lib --test blueberry --test engine --test providers --quiet
       - run: python3 scripts/check-release-docs.py
   format:
     if: ${{ !inputs.evidence_manifest && !inputs.review_stability_only && !inputs.stability_only && !inputs.startup_cache_only }}
@@ -179,14 +179,14 @@ jobs:
           python scripts/prepare-editor.py
           python scripts/prepare-conpty.py
       - run: cargo build --locked
-      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Validate optional Rust allocation diagnostics
         if: runner.os == 'Linux'
         run: |
           cargo clippy --lib --features allocation-diagnostics --locked -- -D warnings
           cargo test --lib --features allocation-diagnostics --locked allocation_diagnostics::tests
       - name: Core tests (no interactive shell)
-        run: cargo test --locked --lib --test direct_diagnostics --test cli --test commands_store --test engine --test packs_cli --test providers --test specs --test knowledge --test terminal_rectangles -- --test-threads=1
+        run: cargo test --workspace --locked --lib --test blueberry --test direct_diagnostics --test cli --test commands_store --test engine --test packs_cli --test providers --test specs --test knowledge --test terminal_rectangles -- --test-threads=1
       - name: Resource sampler initialization regression
         if: runner.os == 'Windows'
         run: python -m unittest discover -s tests -p 'test_resource*.py'
@@ -432,6 +432,12 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/repeat-rust-test.ps1 -Target terminal_beta -Test terminal_history_search_exit_serializes_following_typing_and_delete -Count 10
+      - name: Exercise all private PowerShell editors
+        if: matrix.transport == 'pipe'
+        shell: pwsh
+        run: |
+          Remove-Item Env:BLUEBERRY_TEST_PSREADLINE_MODULE -ErrorAction SilentlyContinue
+          cargo test --locked --test editor_smoke -- --test-threads=1
       - name: Direct inherited-console regressions
         if: matrix.transport == 'pipe'
         shell: pwsh

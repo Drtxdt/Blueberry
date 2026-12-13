@@ -142,6 +142,14 @@ pub fn render_with_state(
         };
         if let Some(diagnostic) = state.diagnostic {
             push(diagnostic);
+        } else if candidate.match_reason.starts_with("拼写纠正") {
+            push(&format!(
+                "{}/{} · {} · {}",
+                selected + 1,
+                candidates.len(),
+                candidate.match_reason,
+                source
+            ));
         } else {
             push(&format!(
                 "{}/{}{} · F1 详情 · {}",
@@ -178,7 +186,15 @@ pub fn detail_lines(candidate: &Candidate, width: usize) -> Vec<String> {
         candidate.detail, candidate.source, candidate.description_source, candidate.match_reason
     );
     let mut rows = Vec::new();
+    wrap_into(&mut rows, &full, width, usize::MAX);
+    rows
+}
+
+fn wrap_into(rows: &mut Vec<String>, full: &str, width: usize, limit: usize) {
     for line in full.lines() {
+        if rows.len() >= limit {
+            return;
+        }
         let line = sanitize_text(line);
         let mut row = String::new();
         let mut cells = 0;
@@ -186,6 +202,9 @@ pub fn detail_lines(candidate: &Candidate, width: usize) -> Vec<String> {
             let size = display_width(grapheme);
             if cells + size > width.max(1) && !row.is_empty() {
                 rows.push(std::mem::take(&mut row));
+                if rows.len() >= limit {
+                    return;
+                }
                 cells = 0;
             }
             row.push_str(grapheme);
@@ -193,7 +212,6 @@ pub fn detail_lines(candidate: &Candidate, width: usize) -> Vec<String> {
         }
         rows.push(row);
     }
-    rows
 }
 
 /// Render a candidate list as a bounded, terminal-safe frame.
@@ -293,6 +311,45 @@ fn render_with_layout(
         ));
     }
 
+    // Reserve a stable right column when it can hold useful documentation.
+    // Both columns are measured in terminal cells, before painting ANSI.
+    let active = &candidates[selected];
+    let split = content_width >= 96
+        && page_rows >= 3
+        && config.ui.descriptions
+        && (!active.description.is_empty() || !active.detail.is_empty());
+    let left = if split {
+        content_width * 47 / 100
+    } else {
+        content_width
+    };
+    let right = content_width.saturating_sub(left + 3);
+    let mut notes = Vec::new();
+    let mut compact;
+    let list_ui = if split {
+        compact = config.ui.clone();
+        compact.descriptions = false;
+        notes.push(truncate_to_width(&sanitize_text(&active.label), right));
+        for (index, text) in [&active.description, &active.detail, &active.match_reason]
+            .into_iter()
+            .enumerate()
+        {
+            if notes.len() >= page_rows {
+                break;
+            }
+            if text.is_empty()
+                || (index == 1
+                    && active.detail.trim_end_matches('。')
+                        == active.description.trim_end_matches('。'))
+            {
+                continue;
+            }
+            wrap_into(&mut notes, text, right, page_rows);
+        }
+        &compact
+    } else {
+        &config.ui
+    };
     let label_column = candidates[page_start..page_start + page_rows]
         .iter()
         .map(|c| display_width(&c.label))
@@ -304,14 +361,22 @@ fn render_with_layout(
         .enumerate()
     {
         let is_selected = page_start + index == selected;
-        let row = render_candidate(
-            candidate,
-            is_selected,
-            &query,
-            content_width,
-            &config.ui,
-            label_column,
-        );
+        let mut row = render_candidate(candidate, is_selected, &query, left, list_ui, label_column);
+        if split {
+            row.push_str(&paint_span(" │ ", FragmentRole::Border, false, &config.ui));
+            let text = notes.get(index).map(String::as_str).unwrap_or("");
+            let pad = right.saturating_sub(display_width(text));
+            row.push_str(&paint_span(
+                &format!("{text}{}", " ".repeat(pad)),
+                if index == 0 {
+                    FragmentRole::Base
+                } else {
+                    FragmentRole::Description
+                },
+                false,
+                &config.ui,
+            ));
+        }
         if let Some(border) = border.filter(|_| bordered) {
             let mut line = String::new();
             line.push_str(&paint_fragment(
@@ -733,7 +798,7 @@ fn display_width(text: &str) -> usize {
     UnicodeWidthStr::width(text)
 }
 
-pub(crate) fn truncate_to_width(text: &str, width: usize) -> String {
+pub fn truncate_to_width(text: &str, width: usize) -> String {
     if display_width(text) <= width {
         return text.to_owned();
     }
@@ -765,7 +830,7 @@ fn take_to_width(text: &str, width: usize) -> String {
 
 /// Remove terminal control sequences and map remaining control characters to
 /// spaces. ANSI styling is added only by this module after sanitization.
-pub(crate) fn sanitize_text(text: &str) -> String {
+pub fn sanitize_text(text: &str) -> String {
     let mut chars = text.chars().peekable();
     let mut sanitized = String::with_capacity(text.len());
 
@@ -893,6 +958,35 @@ mod tests {
         assert_eq!(
             display_width(&strip_ansi(&frame.lines[0])),
             frame.width as usize
+        );
+    }
+
+    #[test]
+    fn wide_panel_uses_cell_width_and_sanitizes_notes() {
+        let mut data = vec![
+            candidate("run", "运行测试"),
+            candidate("build", "构建项目"),
+            candidate("test", "运行全部测试"),
+        ];
+        data[1].detail = "示例 \x1b[2J cargo build --release".into();
+        let frame = render_with_state(
+            &data,
+            1,
+            "b",
+            126,
+            &Config::default(),
+            MenuState::default(),
+            9,
+        );
+        let text = frame.lines.join("\n");
+        assert!(
+            text.contains("构建项目") && text.contains("cargo build") && !text.contains("\x1b[2J")
+        );
+        assert!(
+            frame
+                .lines
+                .iter()
+                .all(|s| display_width(&strip_ansi(s)) == usize::from(frame.width))
         );
     }
 

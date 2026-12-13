@@ -54,7 +54,8 @@ namespace Blueberry.Direct {
         static readonly Queue<ConsoleKeyInfo> navigationKeys = new Queue<ConsoleKeyInfo>();
         static string queriedLine;
         static int queriedCursor;
-        static string hubChord, refreshChord;
+        static string hubChord, refreshChord, triggerChord, searchChord, resourcesChord;
+        static bool searching;
         public static bool EditorHooks { get; private set; }
         static string editorHash, editorFallbackReason;
         public static string EditorFallbackReason { get { return editorFallbackReason; } }
@@ -217,6 +218,9 @@ namespace Blueberry.Direct {
                 if (EditorHooks) {
                     hubChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_HUB") ?? "Ctrl+Alt+p";
                     refreshChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_REFRESH") ?? "Ctrl+Alt+c";
+                    triggerChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_TRIGGER") ?? "Ctrl+Space";
+                    searchChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_SEARCH") ?? "Ctrl+Alt+f";
+                    resourcesChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_RESOURCES") ?? "Ctrl+Alt+d";
                     requestEditorRefresh = (Action)Public("RequestEditorRefresh", typeof(Action));
                     if (api.GetMethod("GetEditorBufferBounds") != null)
                         editorBufferBounds = (Func<int[]>)Public("GetEditorBufferBounds", typeof(Func<int[]>));
@@ -426,6 +430,19 @@ namespace Blueberry.Direct {
             string chord = ((k.Modifiers & ConsoleModifiers.Control) != 0 ? "Ctrl+" : "")
                 + ((k.Modifiers & ConsoleModifiers.Alt) != 0 ? "Alt+" : "")
                 + ((k.Modifiers & ConsoleModifiers.Shift) != 0 ? "Shift+" : "") + k.Key;
+            if (k.Key == ConsoleKey.Spacebar) chord = chord.Replace("Spacebar", "Space");
+            if (interaction=="completion" && !nativeHistory) {
+                if ((nativeHandler==null || (builtin && name=="MenuComplete"))
+                        && String.Equals(chord,triggerChord,StringComparison.OrdinalIgnoreCase)) {
+                    Query("query",true); return true;
+                }
+                if (nativeHandler==null && String.Equals(chord,searchChord,StringComparison.OrdinalIgnoreCase)) {
+                    searching=!searching; Query("query",true); return true;
+                }
+                if (nativeHandler==null && String.Equals(chord,resourcesChord,StringComparison.OrdinalIgnoreCase)) {
+                    Query("query",true,true); return true;
+                }
+            }
             if (nativeHandler == null && String.Equals(chord, refreshChord, StringComparison.OrdinalIgnoreCase)) {
                 Send(new Dictionary<string,object> {{"event","commands_refresh"},{"session",commandSession}});
                 StartCommands(); Query("query"); return true;
@@ -451,10 +468,17 @@ namespace Blueberry.Direct {
             if (k.Key == ConsoleKey.Tab && name != "Complete" && name != "MenuComplete" && name != "TabCompleteNext" && name != "TabCompletePrevious") { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.UpArrow && name != "PreviousHistory" && name != "HistorySearchBackward") { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.DownArrow && name != "NextHistory" && name != "HistorySearchForward") { ResetNavigation(); return false; }
+            if ((k.Key==ConsoleKey.PageDown || k.Key==ConsoleKey.PageUp) && k.Modifiers==0 && action==null) { Navigate(k); return true; }
             if (k.Key == ConsoleKey.F1 && action != null) { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.Escape && name != null && name != "RevertLine") { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.Escape) { interaction="completion"; Query("cancel"); return true; }
             if (k.Modifiers == 0 && (k.Key == ConsoleKey.UpArrow || k.Key == ConsoleKey.DownArrow || k.Key == ConsoleKey.F1)) {
+                if (displayed != null && !navigationPending && k.Key != ConsoleKey.F1) {
+                    string edge = Json.String(displayed,"exit_edge");
+                    if (edge == "both" || edge == (k.Key == ConsoleKey.UpArrow ? "up" : "down")) {
+                        Query("cancel"); ResetNavigation(); displayed=null; return false;
+                    }
+                }
                 Navigate(k); return true;
             }
             if (k.Key == ConsoleKey.Tab) { AcceptAfterNavigation(); return true; }
@@ -572,6 +596,7 @@ namespace Blueberry.Direct {
         }
         public static void Begin(string cwd, string historyPath) {
             long beginning=diagnostic ? Stopwatch.GetTimestamp() : 0;
+            searching=false;
             Clear(true); displayed = null; acceptingFrame = null; expectedUiEditRevision=-1; interaction = "completion"; directory = cwd; editing = true; editorThread = Thread.CurrentThread.ManagedThreadId;
             // A nested child can temporarily own the same terminal. Its owner
             // must not permanently disconnect the parent's next prompt.
@@ -602,6 +627,10 @@ namespace Blueberry.Direct {
             Send(begin);
             if (EditorHooks) StartCommands();
             if(diagnostic) TraceStage("direct_readline_begin",Stopwatch.GetTimestamp()-beginning,1);
+        }
+        public static void Accepted(string line, string cwd, bool success) {
+            if (ServiceAvailable && !String.IsNullOrWhiteSpace(line))
+                Send(new Dictionary<string,object>{{"event","accepted"},{"line",line},{"cwd",cwd},{"success",success}});
         }
         public static void End() {
             nativeHistory=false; nativeEditPending=false; nativeEditBefore=null;
@@ -686,12 +715,13 @@ namespace Blueberry.Direct {
             }
             WaitFrame();
         }
-        static void Query(string operation) {
+        static void Query(string operation, bool force=false, bool resources=false) {
+            if (operation=="cancel" || operation=="hub") searching=false;
             string line; int cursor; buffer(out line, out cursor);
             if (nativeHistory && (operation=="query" || operation=="layout")) return;
             // Native no-op keys and resize/event callbacks may report the same
             // buffer again. Reflow it without creating another source request.
-            if (operation=="query" && (displayed!=null || navigationPending)
+            if (!force && operation=="query" && (displayed!=null || navigationPending)
                 && line==queriedLine && cursor==queriedCursor) operation="layout";
             if (operation!="layout") ResetNavigation();
             else navigationPending=navigationPending || displayed!=null;
@@ -711,7 +741,7 @@ namespace Blueberry.Direct {
             // Do not spend a 4 ms response budget for each character already
             // queued in a paste/burst. The final confirmed edit sends a query.
             // A single first key never skips initialization or its query.
-            if(operation=="query" && queuedInput!=null && queuedInput.Count>0) return;
+            if(!force && operation=="query" && queuedInput!=null && queuedInput.Count>0) return;
             // A queued burst still delegates each captured original action.
             // Audit once before publishing the final confirmed state instead
             // of rescanning 65k bindings for every code unit in the burst.
@@ -720,7 +750,7 @@ namespace Blueberry.Direct {
             if(diagnostic) TraceStage("direct_binding_audit",Stopwatch.GetTimestamp()-audited,installed.Count);
             int width = Math.Max(1, Console.WindowWidth), rows = Math.Max(1, Console.WindowHeight);
             var query=new Dictionary<string, object> {
-                {"event", operation}, {"manual", manualActive}, {"revision", revision}, {"line", line}, {"cursor", cursor},
+                {"event", operation}, {"manual", manualActive || force || searching}, {"searching",searching}, {"resources",resources}, {"revision", revision}, {"line", line}, {"cursor", cursor},
                 {"cwd", directory}, {"width", width}, {"rows", rows}
             };
             AddGeometry(query);
@@ -803,7 +833,10 @@ namespace Blueberry.Direct {
                 if (start < 0 || length < 0 || start > line.Length - length || SplitsPair(line, start) || SplitsPair(line, start + length)) return false;
                 Clear(); expectedUiEditRevision=-1;
                 replace(start, length, text, null, null);
+                searching=false;
                 TracePoint("editor_edit_applied",revision,Json.Long(frame,"frame_id"),Stopwatch.GetTimestamp());
+                if (Json.String(frame, "ack") == "applied")
+                    Send(new Dictionary<string,object>{{"event","applied"},{"revision",revision},{"frame_id",Json.Long(frame,"frame_id")}});
                 nativeHistory=false; nativeEditPending=false; acceptingFrame = null; displayed = null; interaction="completion"; manualActive=false; if(AutomaticMenu) Query("query"); return true;
             }
             if (acceptingFrame != null) return false;

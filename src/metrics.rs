@@ -123,7 +123,11 @@ pub fn host_probe_traced(
         for cache_hit in [false, true] {
             if cache_hit {
                 let cache_path = data_dir.join("commands.json");
-                let saved: Value = serde_json::from_slice(&fs::read(&cache_path)?)?;
+                let bytes = fs::read(&cache_path).context(
+                    "warm-cache measurement requires commands.json. Check that PATH directories \
+                     are readable. The host skips incomplete indexes",
+                )?;
+                let saved: Value = serde_json::from_slice(&bytes)?;
                 let child_path = saved["context"]["path"]
                     .as_str()
                     .context("cached child PATH")?;
@@ -180,6 +184,16 @@ pub fn host_probe_traced(
                 measured.warm.push(milliseconds(started.elapsed()));
             }
             push_working_set(&mut measured.menu_memory, harness.process_id());
+            if !cache_hit {
+                // Discovery and atomic persistence are asynchronous. Keep the
+                // miss session alive *outside* the timed queries to let the
+                // writer finish even on machines with a large PATH.
+                let cache = data_dir.join("commands.json");
+                let deadline = Instant::now() + Duration::from_secs(2);
+                while !cache.try_exists()? && Instant::now() < deadline {
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+            }
             harness.finish(Duration::from_secs(5))?;
             if let Some(before) = cache_modified {
                 ensure!(
@@ -196,7 +210,7 @@ pub fn host_probe_traced(
         "warm_queries_per_session":10,"descriptions":descriptions,
         "cache_miss":missing.report(),"cache_hit":cached.report(),
         "method":{
-            "host":"fresh native host via an outer ConPTY, pwsh --no-profile in its inner ConPTY",
+            "host":"fresh host in an outer ConPTY running PowerShell with --no-profile and the measured executable’s default host mode",
             "first_prompt":"from process start to visible PS prompt; not yet a ready-to-type measurement",
             "first_menu":"send ss-ben0 and wait for a matching editable line and distinct candidate",
             "warm_menu":"ten prefix edits per session; wait for matching editable line and distinct candidate",

@@ -411,7 +411,15 @@ fn start_delayed_executable_with_pages(
         &args,
         directory,
         &BTreeMap::from([
-            ("BLUEBERRY_NO_HISTORY".into(), "1".into()),
+            (
+                "BLUEBERRY_NO_HISTORY".into(),
+                if directory.join("isolated-journal").exists() {
+                    "0"
+                } else {
+                    "1"
+                }
+                .into(),
+            ),
             ("TERM".into(), "xterm-256color".into()),
             ("BLUEBERRY_TEST_FRAME_DELAY_MS".into(), delay.to_string()),
             (
@@ -621,17 +629,22 @@ fn direct_wake_latency_qualification() -> Result<()> {
 
 fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize) -> Result<()> {
     let deadline = std::time::Instant::now() + TIMEOUT;
+    let path = directory.join("trace.jsonl");
+    let mut reader = None;
     loop {
-        let trace = std::fs::read_to_string(directory.join("trace.jsonl")).unwrap_or_default();
-        if trace
-            .lines()
-            .filter(|line| line.contains("\"direct_readline_begin\""))
-            .count()
-            >= count
-        {
-            return Ok(());
+        // Reading the entire growing trace for each output packet can stall
+        // ConPTY cursor replies until the shell sees them as F3 key presses.
+        if reader.is_none() && path.try_exists()? {
+            reader = Some(incremental_trace::Trace::open(&path)?);
+        }
+        if let Some(reader) = reader.as_mut() {
+            let _ = reader.poll()?;
+            if reader.state.begins >= count {
+                return Ok(());
+            }
         }
         if std::time::Instant::now() >= deadline {
+            let trace = std::fs::read_to_string(&path).unwrap_or_default();
             let events: Vec<serde_json::Value> = trace
                 .lines()
                 .filter_map(|line| serde_json::from_str(line).ok())
@@ -680,7 +693,13 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 directory.display()
             );
         }
-        let _ = h.pump(Duration::from_millis(5));
+        if h.pump(Duration::from_millis(1)).is_ok() {
+            for _ in 0..15 {
+                if h.pump(Duration::ZERO).is_err() {
+                    break;
+                }
+            }
+        }
     }
 }
 
@@ -1770,7 +1789,14 @@ fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result
                 ))?,
             )?;
             accepted?;
-            let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+            // The editor is still writing. A trailing, unterminated record
+            // belongs to the next read. Never skip malformed complete records.
+            let bytes = std::fs::read(dir.path().join("trace.jsonl"))?;
+            let end = bytes
+                .iter()
+                .rposition(|&b| b == b'\n')
+                .context("no completed trace records")?;
+            let trace = std::str::from_utf8(&bytes[..=end])?;
             // Join the editor's synchronous write and host queue delay by the
             // exact acknowledged frame. No hardware-dependent time threshold.
             let events = trace
@@ -2839,5 +2865,59 @@ fn direct_path_changes_are_visible_without_manual_refresh() -> Result<()> {
         "removed PATH command remained selectable"
     );
     h.send(b"\x01\x7f")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_confirmed_history_records_status_and_filters_secrets() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[history]\nrecord = true\nignore_psreadline = true\n[learning]\nenabled = false\n",
+    )?;
+    std::fs::write(dir.path().join("isolated-journal"), "")?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"Write-Output 'JOURNAL_OK'\r")?;
+    h.wait_line("JOURNAL_OK", TIMEOUT)?;
+    h.send(b"cmd.exe /d /c exit 7\r")?;
+    h.send(b"Write-Output 'TOKEN=ignored'\r")?;
+    h.wait_line("TOKEN=ignored", TIMEOUT)?;
+    h.finish(TIMEOUT)?;
+    let entries = blueberry_history::read(&dir.path().join("config.history.json"))?;
+    ensure!(
+        entries
+            .iter()
+            .any(|e| e.line.contains("JOURNAL_OK") && e.success == Some(true)),
+        "missing successful command: {entries:?}"
+    );
+    ensure!(
+        entries
+            .iter()
+            .any(|e| e.line.contains("exit 7") && e.success == Some(false)),
+        "missing failure: {entries:?}"
+    );
+    ensure!(entries.iter().all(|e| !e.line.contains("TOKEN")));
+    Ok(())
+}
+#[test]
+fn direct_unmatched_status_dismisses_until_next_edit() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git log --zzzzzzzzzzz")?;
+    h.wait_text("没有匹配", TIMEOUT)?;
+    h.send(b"\x1b")?;
+    let deadline = std::time::Instant::now() + Duration::from_millis(600);
+    while std::time::Instant::now() < deadline {
+        let _ = h.pump(Duration::from_millis(20));
+    }
+    ensure!(
+        !h.viewport_contents().contains("没有匹配"),
+        "Esc did not hide status"
+    );
+    h.send(b"z")?;
+    h.wait_text("没有匹配", TIMEOUT)?;
+    h.send(b"\x03")?;
     h.finish(TIMEOUT)
 }

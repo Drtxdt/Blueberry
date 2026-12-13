@@ -37,7 +37,8 @@ NESTED_VARIANTS = {"osc_with_descriptions": "osc", "osc_without_descriptions": "
 SCENARIOS = {"root", "git", "cargo", "js", "path", "fuzzy"}
 COMPARISON_MODES = ("plain", "beta6", "candidate", "inshellisense")
 TERMINAL_TASKS = {"ime", "font_zoom", "selection", "paste", "nested_program"}
-CURRENT_RELEASES = {"0.5.3", "0.5.4", "0.6.0"}
+# A version bump must not silently bypass the manual, latency and resource matrices.
+REQUIRE_FULL_MATRIX = VERSION not in {"0.5.0", "0.5.1", "0.5.2"}
 CURRENT_TERMINAL_TASKS = TERMINAL_TASKS | {
     "unicode", "right_text", "line_wrap", "multiline_paste", "small_window",
     "live_resize", "history_rgb", "history_attributes", "alt_screen", "ctrl_c_pip", "ctrl_c_npm",
@@ -225,7 +226,7 @@ def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
     shell_major, psreadline = check_identity(report, executable_hash, profile)
     transport, descriptions = VARIANTS[variant]
     require(report.get("schema") == 2 and report.get("host_mode") == "direct", f"{profile}/{variant}: formal hot matrix must use direct host")
-    if VERSION in CURRENT_RELEASES:
+    if REQUIRE_FULL_MATRIX:
         require(report.get("candidate_stage_schema") == 1, f"{profile}/{variant}: first/complete candidate measurements missing")
     require(report.get("transport") == transport and report.get("descriptions") is descriptions, f"{profile}/{variant}: wrong variant")
     require(report.get("trace") == "disabled" and report.get("profile_mode") == "preserved", f"{profile}/{variant}: trace or profile mismatch")
@@ -344,7 +345,7 @@ def check_manual_acceptance(evidence, executable_hash, commit):
                     "manual terminal waiver requires the final automated qualification record")
             continue
         require(isinstance(tasks, dict) and set(tasks) == expected and all(value is True for value in tasks.values()), f"{field}: incomplete manual acceptance")
-    if VERSION in CURRENT_RELEASES:
+    if REQUIRE_FULL_MATRIX:
         require(manual.get("package_sha256", "").upper() == evidence.get("package_sha256", "").upper(),
                 "manual acceptance belongs to another package")
         matrix = manual.get("windows_terminal_matrix")
@@ -831,7 +832,7 @@ def verify(evidence_path, package_path, commit, public_beta6_package, ci_run_id=
     nested = evidence.get("nested_compatibility_reports")
     environments = evidence.get("environments")
     resources = evidence.get("resource_reports")
-    if VERSION in CURRENT_RELEASES:
+    if REQUIRE_FULL_MATRIX:
         require(isinstance(resources, dict) and set(resources) == set(PROFILES), "resource profile matrix incomplete")
     require(isinstance(startup, dict) and set(startup) == set(PROFILES), "startup profile matrix incomplete")
     require(isinstance(hot, dict) and set(hot) == set(PROFILES), "hot profile matrix incomplete")
@@ -860,9 +861,9 @@ def verify(evidence_path, package_path, commit, public_beta6_package, ci_run_id=
             check_conpty(read_json(path), conpty, f"{profile}/{variant}")
         check_frozen_report(read_json(report_path(root, comparisons[profile])), commit, environment, f"{profile} comparison")
         check_conpty(read_json(report_path(root, comparisons[profile])), conpty, f"{profile} comparison", product=False)
-        if VERSION in CURRENT_RELEASES:
+        if REQUIRE_FULL_MATRIX:
             check_resources(report_path(root, resources[profile]), executable_hash, commit, profile, environment, evidence["manual_acceptance"])
-    if VERSION == "0.5.4":
+    if REQUIRE_FULL_MATRIX and VERSION != "0.5.3":
         for profile in PROFILES:
             check_entry_batches(evidence, root, profile, commit, executable_hash, conpty)
     check_manual_acceptance(evidence, executable_hash, commit)

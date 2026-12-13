@@ -59,15 +59,17 @@ impl Worker {
             >::new();
             let mut entry_pending = std::collections::HashSet::<EntryKey>::new();
             let mut entry_generation = 0u64;
-            let mut catalog = Arc::new(crate::spec_catalog::Catalog::builtin().clone());
+            let mut catalog;
             match crate::spec_catalog::Catalog::load_user_dir(&catalog_path) {
                 Ok(loaded) if loaded.diagnostics().is_empty() => catalog = Arc::new(loaded),
                 Ok(_) => {
+                    catalog = Arc::new(crate::spec_catalog::Catalog::builtin().clone());
                     let _ = output.send(HostEvent::Diagnostic(
                         "用户规格无效，暂时使用内置规格；运行 specs check 查看原因".into(),
                     ));
                 }
                 Err(error) => {
+                    catalog = Arc::new(crate::spec_catalog::Catalog::builtin().clone());
                     let _ =
                         output.send(HostEvent::Diagnostic(format!("加载用户规格失败：{error}")));
                 }
@@ -367,8 +369,12 @@ impl Worker {
                         || refresh
                         || reload_catalog.is_some()
                 }) {
-                    let derived = index.input_context(&q.line, q.cursor);
-                    let context = q.context.as_ref().unwrap_or(&derived);
+                    let derived = blueberry_parser::nested(
+                        q.context
+                            .clone()
+                            .unwrap_or_else(|| index.input_context(&q.line, q.cursor)),
+                    );
+                    let context = &derived;
                     let command = if context.command_position {
                         context.prefix.as_str()
                     } else {
@@ -426,13 +432,13 @@ impl Worker {
                         .map(|e| e.fingerprint.clone())
                         .unwrap_or_default();
                     if help_catalog.as_ref().is_none_or(|(old, _)| old != &key) {
-                        let mut effective = (*catalog).clone();
+                        let mut effective = Arc::clone(&catalog);
                         for record in learned.iter().filter(|r| {
                             r.entry.fingerprint == key || r.entry.fingerprint == "session"
                         }) {
-                            effective.apply_help(record);
+                            Arc::make_mut(&mut effective).apply_help(record);
                         }
-                        help_catalog = Some((key, Arc::new(effective)));
+                        help_catalog = Some((key, effective));
                     }
                     let catalog = help_catalog.as_ref().unwrap().1.clone();
                     thread_shared.0.lock().unwrap().catalog_snapshot = Some(catalog.clone());
@@ -542,7 +548,7 @@ impl Worker {
                             &q.line,
                             q.cursor,
                             &q.cwd,
-                            q.context.as_ref(),
+                            Some(context),
                             q.revision,
                             q.environment.clone(),
                             q.fuzzy,
@@ -559,7 +565,8 @@ impl Worker {
                         result
                     };
                     let force = invalidate_sources || refresh || reload_catalog.is_some();
-                    if request.as_ref() != Some(&next) || force {
+                    let submitted = request.as_ref() != Some(&next) || force;
+                    if submitted {
                         trace.event(
                             "source_submit",
                             Some(q.revision),
@@ -572,11 +579,10 @@ impl Worker {
                                     | (usize::from(entry_changed) << 4),
                             ),
                         );
-                        parts = [None, None];
-                        sources.submit(next.clone(), force);
+                        parts = sources.submit_active(next.clone(), force);
                         request = Some(next);
                     }
-                    let received_source_update = !updates.is_empty();
+                    let mut received_source_update = submitted;
                     for update in updates {
                         if update.revision != q.revision
                             || update.generation != sources.generation()
@@ -590,6 +596,7 @@ impl Worker {
                             Some(update.elapsed),
                             Some(update.candidates.len()),
                         );
+                        received_source_update = true;
                         parts[slot] = Some(update);
                     }
                     if received_source_update && parts.iter().all(Option::is_some) {

@@ -72,7 +72,11 @@ fn render_overlay(
 ) -> std::io::Result<()> {
     if state.prompt && !state.dismissed {
         let status = state.completion.error.as_deref().or_else(|| {
-            (state.manual_completion
+            ((state.manual_completion
+                || (state.config.completion.auto_trigger
+                    && !state.line.trim().is_empty()
+                    && state.workbench.query().is_none()
+                    && state.interaction_mode == InteractionMode::Completion))
                 && !state.completion.pending
                 && state.completion.argument_hint.is_empty()
                 && state.completion.candidates.is_empty())
@@ -1128,6 +1132,12 @@ impl State {
                 if request_number(&value["request_id"]) == self.native_request {
                     self.native_request = None;
                 }
+                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                    self.hub_history.clear();
+                    self.history_pending = false;
+                    self.history_ready = true;
+                    return Ok(());
+                }
                 let commands = serde_json::from_value::<Vec<String>>(value["commands"].clone())
                     .unwrap_or_default();
                 self.hub_history_path = value["path"]
@@ -2075,31 +2085,33 @@ impl State {
                 }
                 return self.accept(writer);
             }
-            Input::Previous if visible => {
-                self.selection.navigated();
-                self.detail_page = 0;
-                self.selected = self
-                    .selected
-                    .checked_sub(1)
-                    .unwrap_or(self.completion.candidates.len() - 1);
-                return Ok(());
-            }
-            Input::BackTab if visible => {
-                self.menu_focus = true;
-                self.selection.navigated();
-                self.detail_page = 0;
-                self.selected = self
-                    .selected
-                    .checked_sub(1)
-                    .unwrap_or(self.completion.candidates.len() - 1);
-                return Ok(());
-            }
-            Input::Next if visible => {
-                self.menu_focus = true;
-                self.selection.navigated();
-                self.detail_page = 0;
-                self.selected = (self.selected + 1) % self.completion.candidates.len();
-                return Ok(());
+            Input::Previous | Input::Next | Input::BackTab if visible => {
+                let forward = matches!(input, Input::Next);
+                let boundary = if self.workbench.query().is_some() {
+                    config::Boundary::Wrap
+                } else {
+                    self.config.completion.boundary
+                };
+                if let Some(index) =
+                    boundary.step(self.selected, self.completion.candidates.len(), forward)
+                {
+                    if !matches!(input, Input::Previous) {
+                        self.menu_focus = true;
+                    }
+                    self.selection.navigated();
+                    self.detail_page = 0;
+                    self.selected = index;
+                    return Ok(());
+                }
+                self.dismissed = true;
+                self.invalidate();
+                match input {
+                    Input::BackTab => b"\x1b[Z".to_vec(),
+                    _ if self.parser.screen().application_cursor() => {
+                        if forward { b"\x1bOB" } else { b"\x1bOA" }.to_vec()
+                    }
+                    _ => if forward { b"\x1b[B" } else { b"\x1b[A" }.to_vec(),
+                }
             }
             Input::Search if self.prompt && self.ready => {
                 self.searching = !self.searching;
@@ -2115,7 +2127,13 @@ impl State {
                 self.invalidate();
                 return Ok(());
             }
-            Input::Dismiss if visible => {
+            Input::Dismiss
+                if visible
+                    || (self.prompt
+                        && !self.line.trim().is_empty()
+                        && !self.dismissed
+                        && self.config.completion.auto_trigger) =>
+            {
                 if self.config.completion.up_arrow_history {
                     self.interaction_mode = InteractionMode::History;
                     worker.update(|work| {
@@ -2410,6 +2428,9 @@ pub fn run(options: RunOptions) -> Result<u32> {
         }
     };
     // The screen model owns a fresh viewport. CSI 2J preserves scrollback.
+    if config.history.is_private() || config.history.ignore_psreadline {
+        env.insert("BLUEBERRY_NO_HISTORY".into(), "1".into());
+    }
     env.insert("BLUEBERRY_NESTED_IDLE_READY".into(), "1".into());
     #[cfg(windows)]
     env.insert(
@@ -2879,17 +2900,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                         && state.cursor == state.line.len()
                         && !state.line.contains(['\n', '\r'])
                     {
-                        let suggestions =
-                            crate::hub::suggestions(&state.config, &state.line, &state.hub_history);
-                        let mut seen = completion
-                            .candidates
-                            .iter()
-                            .map(|candidate| candidate.insert_text.to_lowercase())
-                            .collect::<std::collections::HashSet<_>>();
-                        completion.candidates.extend(
-                            suggestions.into_iter().filter(|candidate| {
-                                seen.insert(candidate.insert_text.to_lowercase())
-                            }),
+                        crate::hub::extend_suggestions(
+                            &mut completion,
+                            &state.config,
+                            &state.line,
+                            &state.hub_history,
                         );
                     }
                     ui_dirty |= state.completion != completion;

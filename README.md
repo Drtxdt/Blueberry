@@ -3,23 +3,47 @@
 [![CI](https://github.com/Drtxdt/Blueberry/actions/workflows/ci.yml/badge.svg)](https://github.com/Drtxdt/Blueberry/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Drtxdt/Blueberry?include_prereleases)](https://github.com/Drtxdt/Blueberry/releases)
 
-Blueberry 是一个使用 Rust 构建的终端 IDE 风格补全工具，可以为 PowerShell 提供带中文说明的命令补全菜单。输入命令后，可以查看参数、浏览路径、阅读帮助，或按用途查找命令。
+Blueberry 是用 Rust 编写的离线终端补全工具，灵感来自 [microsoft/inshellisense](https://github.com/microsoft/inshellisense)。输入命令看参数、路径和说明，也可以用中文找到要做的事，逐项填写后再决定是否执行。
 
-使用 Rust 编写，目前交互运行环境为 **Windows x64、Windows PowerShell 5.1 / PowerShell 7、经验证的 PSReadLine 组合：PS5.1／2.0.0、PS5.1／2.4.5、PS7／2.4.5**。未来计划支持更多类型的终端。
+当前源码为 **1.0.0-alpha.1**。Windows x64 的独立 PowerShell 会话提供逐键菜单，保留 Windows PowerShell 5.1 和 PowerShell 7 的私有编辑器与嵌套兼容模式。Bash、Zsh、Fish 和跨平台 pwsh 通过 Shell 自身的补全接口工作。Nushell、Xonsh 和 CMD 接口仍在试验。
 
-本项目的灵感来源来自：[microsoft/inshellisense: IDE style command line auto complete](https://github.com/microsoft/inshellisense)
+[功能对比、覆盖范围与验证记录](docs/blueberry-1.0.md) · [配置示例](config.example.toml) · [原有版本的复审记录](docs/review-round2.md)
 
-当前公开版本为 [v0.5.3](https://github.com/Drtxdt/Blueberry/releases/tag/v0.5.3)，已于 2026-10-26 发布。Windows 默认使用 direct，PowerShell 直接继承终端，传输固定为 pipe；`--host-mode direct --transport osc` 会报错。兼容入口为 `--host-mode nested`，单独指定 `--transport osc` 也会选择 nested。
+## 试用当前源码
 
-当前分支的 v0.5.4 是未发布的开发候选；补全修复和性能归因见[第二轮复审记录](docs/review-round2.md)。
+需要 Rust 1.94 或更新版本。Windows x64 还需要 PowerShell 7、Git、Python 3 和 curl。首次 Windows 构建会在 `target` 下准备已固定版本的 .NET SDK、PSReadLine 与 ConPTY。已有 SDK 时可传 `-Dotnet` 指定路径。
 
-启动增量 P50 ≤50 ms、热态完整菜单 P95 ≤20 ms 是后续优化目标。v0.5.3 已按单版本发布例外公开，当前数据尚未证明性能目标全部达标，两项历史间歇性交互问题仍待定位。后续开发与验收见[优化计划](docs/performance-next.md)、[本版记录](docs/v0.5.3-validation.md)和[发布流程](docs/releasing.md)。
+```powershell
+# Windows x64，在仓库根目录执行
+pwsh -NoProfile -File ./scripts/bootstrap-windows.ps1
+cargo build --release --locked
+.\target\release\blueberry.exe run --shell pwsh
+```
 
-开发分支的本轮源码整改、完整功能与打包检查、60 次历史场景专项及 360 对跨版本启动比较见[整改验收记录](docs/review-hardening.md)。本轮候选尚未发布，启动 ≤50 ms 目标仍未达到，历史故障根因继续保留为未解决。
+```bash
+# Linux 或 macOS，使用已安装的 Shell
+cargo build --release --locked
+./target/release/blueberry run --shell zsh
+```
 
-## 安装
+构建时直接使用仓库内的声明式规格。运行无需 Node.js。运行和 `init` 都不会改写用户的启动文件。下文用 `blueberry` 代表生成的程序。
 
-在 PowerShell 中运行：
+```powershell
+blueberry guide 新建并切换分支 --set branch=feature/demo --set base=main
+blueberry guide 运行项目脚本 --json --choices
+blueberry complete --line 'sudo git log --one' --shell bash --json
+blueberry complete --line 'aws s3 ' --explain
+blueberry init --shell fish
+blueberry migrate --check
+```
+
+在独立会话里按 **Ctrl+Alt+P**，输入 `xjbqhfz` 或“新建并切换分支”。按提示填写，确认后只填回编辑行。原有收藏、项目授权、个人规格和模板仍在原目录。执行 `migrate --apply` 时才备份并升级配置，`migrate --rollback` 可恢复未被再次编辑的配置。
+
+## 安装已发布的版本
+
+按仓库归档的发布回执，当前公开版本为 [v0.5.3](https://github.com/Drtxdt/Blueberry/releases/tag/v0.5.3)，已于 2026-10-26 发布。
+
+以下脚本下载 GitHub 上已发布的版本。要试用上述开发版，请使用源码构建步骤。
 
 ```powershell
 (irm 'https://raw.githubusercontent.com/Drtxdt/Blueberry/main/install.ps1').TrimStart([char]0xFEFF) | iex
@@ -67,6 +91,12 @@ blueberry startup disable
 blueberry startup status
 ```
 
+## 菜单和隐私
+
+默认有输入时会显示候选、参数要求、等待或无匹配状态，空行收起，Esc 暂时关闭。宽屏会在候选旁显示当前项的说明。`blueberry config edit` 可选择到达边界后循环、停住或退出菜单。
+
+新项目历史默认关闭。启用 `[history] record = true` 后，独立 direct 会话会在本机记录命令正文、目录、会话和执行结果。`blueberry history --scope project --success` 可查看当前项目的成功命令。过滤规则无法识别所有敏感信息。需要隐私时设置 `private = true`，或在启动前设置 `BLUEBERRY_NO_HISTORY=1`。详见[历史保留与隐私边界](docs/blueberry-1.0.md#运行诊断与隐私)。
+
 ## 功能与示例
 
 | 功能 | 用法 |
@@ -88,6 +118,8 @@ blueberry startup status
 
 ### 补全知识从哪里来
 
+原生规格有 73 个根命令和 756 个上下文。离线扩展索引另含 708 个根命令、49,465 个上下文，两者有重叠。详见[转换报告](specs/fig/coverage.json)。扩展只包含可静态读取的声明和少量手工规则，JavaScript 生成器不会随命令执行。
+
 Blueberry 将几类知识合并后生成菜单：用户 TOML 规格与说明覆盖拥有最高优先级；内置规格提供稳定的中文命令、参数、格式和示例；本机程序帮助补充当前安装版本及插件命令；项目和本机动态提供器读取脚本、环境、目标和资源；PowerShell 原生补全的有效 ToolTip 可作为当前会话说明。
 
 本机帮助按工具登记固定调用方式。Cargo 根命令分别读取 `cargo --list` 和 `cargo --help`，Git、pnpm、Docker 等使用各自适配器。只有帮助适配器和解析器都确认命令段或选项段完整时，Blueberry 才会隐藏本机版本不存在的内置项目；输出截断、格式未知或标题缺失时只追加知识。别名会指向规范命令，例如 `cargo b` 使用 `cargo build` 的规则。
@@ -95,7 +127,7 @@ Blueberry 将几类知识合并后生成菜单：用户 TOML 规格与说明覆�
 学习缓存绑定实际程序入口、文件指纹、帮助适配器和解析器版本。升级程序或解析器后缓存会自动失效。以下命令可以查看每个候选的来源、学习状态、动态提供器和隐藏依据：
 
 ```powershell
-blueberry complete --explain "cargo b"
+blueberry complete --line "cargo b" --explain
 blueberry specs list
 blueberry doctor --json
 blueberry tools
@@ -203,28 +235,14 @@ blueberry run --shell pwsh.exe
 
 ## 开发与测试
 
-构建需要 Rust 1.94 或更新版本。Windows 还需要 Python 3、Git 和 .NET SDK 8.0.425，用于在构建阶段准备两条私有 PSReadLine 补丁线（产品启动时不编译）：
-
 ```powershell
-# Windows 首次构建，以及 vendor/psreadline 或准备脚本变更后执行
-python scripts/prepare-editor.py
-python scripts/prepare-conpty.py
-cargo build --release --locked
-.\scripts\verify-local.ps1 -Shell pwsh.exe
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked --lib --test blueberry --test engine --test providers --test specs
+cargo run --release --locked --example completion_latency
 ```
 
-GitHub Actions 检查 Windows、Linux、macOS 的构建和核心测试，并在 Windows PowerShell 5.1 与 PowerShell 7 上运行适配器和 ConPTY 回归。Windows Terminal 的中文输入、字体、缩放和视觉体验按 [本机检查表](docs/installation.md#本机验收) 验收。
-
-发布者从 [发版指南](docs/releasing.md) 开始：推送版本标签后，Actions 生成带附件的 Release 草稿，再由发布者检查并公开。
-
-## 未来展望
-
-- Linux/macOS 交互会话，以及 Bash、Zsh、Fish 等 Shell 适配。
-- 更深入的云账号资源、在线包索引和语言服务器候选。
-- 在线规格市场、AI 翻译和更多界面语言。
-- 行内预测、更完整的历史建议和 VS Code 集成。
-- 持续降低启动和菜单响应开销，目标为启动增量 P50 ≤50 ms、热态菜单 P95 ≤20 ms。
-- Scoop、WinGet 分发和发布签名。
+Windows 首次运行前请完成上面的依赖准备。热路径基准只测进程内计算与生成菜单的时间。真实启动、终端绘制、输入法、缩放和长期稳定性按[验证说明](docs/blueberry-1.0.md#架构与验证边界)和[本机检查表](docs/installation.md#本机验收)分别检查。公开发布仍需走[发布流程](docs/releasing.md)。
 
 ## 许可证
 

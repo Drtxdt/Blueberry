@@ -264,7 +264,9 @@ impl PathCache {
         result.incomplete = result.scan_pending || snapshot.had_error;
         let entries = &snapshot.entries;
         let needle = scan_needle.to_lowercase();
-        let separator = if display_value.contains('/') && !display_value.contains('\\') {
+        let separator = if mode == crate::invocation::ArgumentMode::Posix
+            || display_value.contains('/') && !display_value.contains('\\')
+        {
             '/'
         } else if display_value.contains('\\') {
             '\\'
@@ -296,18 +298,19 @@ impl PathCache {
                     String::new()
                 }
             );
-            let formatted =
-                if mode == crate::invocation::ArgumentMode::NativeLegacy && !preserves_expression {
-                    crate::invocation::literal(&format!("{head}{insert}"), mode)
-                } else {
-                    format_path_value(
-                        head,
-                        &insert,
-                        preserve_env_prefix.min(display_value.len()),
-                        raw_value,
-                        *is_dir,
-                    )
-                };
+            let formatted = if mode == crate::invocation::ArgumentMode::Posix
+                || mode == crate::invocation::ArgumentMode::NativeLegacy && !preserves_expression
+            {
+                crate::invocation::literal(&format!("{head}{insert}"), mode)
+            } else {
+                format_path_value(
+                    head,
+                    &insert,
+                    preserve_env_prefix.min(display_value.len()),
+                    raw_value,
+                    *is_dir,
+                )
+            };
             result.candidates.push(Candidate {
                 label: name.clone(),
                 insert_text: formatted,
