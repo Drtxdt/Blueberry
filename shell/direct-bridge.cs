@@ -926,14 +926,43 @@ namespace Blueberry.Direct {
             if(diagnostic && negotiated) Send(new Dictionary<string,object>{{"event","trace_point"},{"revision",rev},{"frame_id",frame},{"stage",stage},{"qpc",qpc}});
         }
         public static void StartupPoint(string stage,long qpc) { TracePoint(stage,-1,-1,qpc); }
+        // Frame boundaries are ASCII, even inside a fragmented UTF-8 scalar.
+        // Search only the bytes just received. Decode each complete line once
+        // and bound partial input by the same wire limit as PipeServer.
+        static IEnumerable<string> FrameLines(Stream input) {
+            const int limit=1024*1024; // includes LF
+            var utf8=new UTF8Encoding(false,true);
+            var bytes=new byte[8192];
+            int used=0;
+            while(true) {
+                if(used==bytes.Length) {
+                    if(used==limit) throw new InvalidDataException("oversized frame");
+                    Array.Resize(ref bytes,bytes.Length*2);
+                }
+                int count=input.Read(bytes,used,bytes.Length-used);
+                if(count==0) {
+                    if(used!=0) throw new InvalidDataException("truncated frame");
+                    yield break;
+                }
+                int start=0, search=used;
+                used+=count;
+                while(search<used) {
+                    int end=Array.IndexOf(bytes,(byte)'\n',search,used-search);
+                    if(end<0) break;
+                    yield return utf8.GetString(bytes,start,end-start);
+                    start=search=end+1;
+                }
+                if(start>0) {
+                    used-=start;
+                    if(used>0) Buffer.BlockCopy(bytes,start,bytes,0,used);
+                }
+            }
+        }
         static void ReadFrames() {
             try {
-                using (var reader = new StreamReader(pipe, new UTF8Encoding(false, true), false, 4096, true)) {
-                    var text = new StringBuilder();
-                    while (connected) {
-                        int next = reader.Read(); if (next < 0) break;
-                        if (next != '\n') { if (text.Length >= 1048576) throw new InvalidDataException("oversized frame"); text.Append((char)next); continue; }
-                        var frame = Json.Parse(text.ToString()) as Dictionary<string, object>; text.Clear();
+                using (var lines=FrameLines(pipe).GetEnumerator()) {
+                    while (connected && lines.MoveNext()) {
+                        var frame = Json.Parse(lines.Current) as Dictionary<string, object>;
                         if (frame == null || Json.String(frame, "token") != token) throw new InvalidDataException("invalid session frame");
                         if(Json.String(frame,"kind")=="hello") {
                             object historyOption;
@@ -1203,18 +1232,52 @@ namespace Blueberry.Direct {
                 if (c=='"') return Text();
                 if (c=='{') { At++; var result=new Dictionary<string,object>(); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } do { string key=Text(); Need(':'); result.Add(key,Value(depth+1)); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } Need(','); Space(); } while(true); }
                 if (c=='[') { At++; var result=new List<object>(); Space(); if (At<text.Length && text[At]==']') { At++; return result; } do { result.Add(Value(depth+1)); Space(); if (At<text.Length && text[At]==']') { At++; return result; } Need(','); } while(true); }
-                foreach (string literal in new string[] {"true","false","null"}) if (text.Substring(At).StartsWith(literal,StringComparison.Ordinal)) { At+=literal.Length; return literal=="null" ? null : (object)(literal=="true"); }
+                if(c=='t' && Literal("true")) return true;
+                if(c=='f' && Literal("false")) return false;
+                if(c=='n' && Literal("null")) return null;
                 int start=At; if(c=='-') At++; while(At<text.Length && text[At]>='0' && text[At]<='9') At++;
                 string number=text.Substring(start,At-start); long parsed;
                 if (!Int64.TryParse(number,System.Globalization.NumberStyles.AllowLeadingSign,System.Globalization.CultureInfo.InvariantCulture,out parsed) || number=="-" || (number.Length>1 && number[0]=='0') || (number.Length>2 && number.StartsWith("-0",StringComparison.Ordinal))) throw new InvalidDataException("invalid integer");
                 return parsed;
             }
+            bool Literal(string value) {
+                if(text.Length-At<value.Length || string.CompareOrdinal(text,At,value,0,value.Length)!=0) return false;
+                At+=value.Length;
+                return true;
+            }
             string Text() {
-                Need('"'); var result=new StringBuilder();
+                Need('"');
+                int start=At;
+                StringBuilder result=null;
                 while(At<text.Length) {
-                    char c=text[At++]; if(c=='"') return result.ToString(); if(c<32) throw new InvalidDataException("JSON control");
-                    if(c=='\\') { if(At>=text.Length) break; c=text[At++]; switch(c) { case '"': case '\\': case '/': break; case 'n': c='\n'; break; case 'r': c='\r'; break; case 't': c='\t'; break; case 'b': c='\b'; break; case 'f': c='\f'; break; case 'u': if(At+4>text.Length) throw new InvalidDataException("JSON escape"); c=(char)Convert.ToInt32(text.Substring(At,4),16); At+=4; break; default: throw new InvalidDataException("JSON escape"); } }
+                    char c=text[At++];
+                    if(c=='"') {
+                        int length=At-start-1;
+                        if(result==null) return text.Substring(start,length);
+                        return result.Append(text,start,length).ToString();
+                    }
+                    if(c<32) throw new InvalidDataException("JSON control");
+                    if(c!='\\') continue;
+                    if(result==null) result=new StringBuilder();
+                    result.Append(text,start,At-start-1);
+                    if(At>=text.Length) break;
+                    c=text[At++];
+                    switch(c) {
+                        case '"': case '\\': case '/': break;
+                        case 'n': c='\n'; break;
+                        case 'r': c='\r'; break;
+                        case 't': c='\t'; break;
+                        case 'b': c='\b'; break;
+                        case 'f': c='\f'; break;
+                        case 'u':
+                            if(At+4>text.Length) throw new InvalidDataException("JSON escape");
+                            c=(char)Convert.ToInt32(text.Substring(At,4),16);
+                            At+=4;
+                            break;
+                        default: throw new InvalidDataException("JSON escape");
+                    }
                     result.Append(c);
+                    start=At;
                 }
                 throw new InvalidDataException("unterminated JSON string");
             }
