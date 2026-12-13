@@ -3192,6 +3192,21 @@ pub fn run(options: RunOptions) -> Result<u32> {
             frame.extend_from_slice(MOUSE_OFF);
         }
         #[cfg(debug_assertions)]
+        if ui_dirty
+            && !state.workbench.active
+            && let Some(token) = &probe_token
+            && let Some(shown) = &state.presented_candidate
+            && shown.revision == state.revision
+            && shown.cursor == state.cursor
+            && shown.line == state.line
+        {
+            // A buffer report precedes the asynchronous menu. Give the PTY
+            // probe a barrier after the actual draw, without copying the input.
+            let value = json!({"event":"completion_presented", "revision":shown.revision,
+                "bytes":shown.line.len(), "cursor_byte":shown.cursor, "label":shown.candidate.label});
+            frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());
+        }
+        #[cfg(debug_assertions)]
         if navigation_input && let Some(token) = &probe_token {
             let value = json!({"event":"navigation_presented", "label":state.presented_candidate.as_ref().map(|shown|shown.candidate.label.as_str())});
             frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());

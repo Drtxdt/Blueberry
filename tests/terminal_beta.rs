@@ -755,6 +755,37 @@ fn select_candidate(harness: &mut Harness, label: &str) -> Result<()> {
                 && screen.lines().any(|line| candidate_line_has(line, label))
         },
     )?;
+    navigate_to_candidate(harness, label)
+}
+
+fn select_buffer_candidate(
+    harness: &mut Harness,
+    line: &str,
+    cursor: usize,
+    label: &str,
+) -> Result<()> {
+    let deadline = Instant::now() + PTY_TIMEOUT;
+    loop {
+        let presented = harness.event(
+            "completion_presented",
+            deadline.saturating_duration_since(Instant::now()),
+        )?;
+        if presented["bytes"] == line.len() && presented["cursor_byte"] == cursor {
+            let selected = presented["label"]
+                .as_str()
+                .context("missing selected label")?;
+            ensure!(
+                selected_candidate_line(&harness.viewport_contents())
+                    .is_some_and(|row| candidate_line_has(row, selected)),
+                "presented edit and visible selection disagree: {presented}"
+            );
+            break;
+        }
+    }
+    navigate_to_candidate(harness, label)
+}
+
+fn navigate_to_candidate(harness: &mut Harness, label: &str) -> Result<()> {
     let deadline = Instant::now() + PTY_TIMEOUT;
     for _ in 0..128 {
         let contents = harness.viewport_contents();
@@ -792,11 +823,18 @@ fn selected_candidate_line(contents: &str) -> Option<&str> {
 }
 
 fn candidate_line_has(line: &str, label: &str) -> bool {
-    line.contains(&format!(" {label} ")) || line.trim_end().ends_with(&format!(" {label}"))
+    // The prompt can itself end in the requested text (e.g. "> git").
+    // A detail pane may also mention a label that is not a selectable row.
+    line.split('│').nth(1).is_some_and(|cell| {
+        cell.contains(&format!(" {label} ")) || cell.trim_end().ends_with(&format!(" {label}"))
+    })
 }
 
 #[test]
 fn loading_notice_is_not_a_selectable_candidate() {
+    assert!(!candidate_line_has("PS C:\\repo> git", "git"));
+    assert!(!candidate_line_has("│ › other │ git │", "git"));
+    assert!(candidate_line_has("│ › git │ git │", "git"));
     assert!(selected_candidate_line("│ › 正在加载候选… │\n│ 提示 · 请继续输入 │").is_none());
     assert_eq!(
         selected_candidate_line("│ › 中文😀 文件.txt  文件 │"),
@@ -973,8 +1011,12 @@ fn terminal_beta_real_buffer_acceptance_preserves_suffix_quotes_and_unicode() ->
     clear_line(&mut host.harness)?;
     host.harness.send_text("git")?;
     host.harness.send(b"\x1b[D\x1b[D")?;
-    let _ = request_buffer(&mut host.harness, "git")?;
-    select_candidate(&mut host.harness, "git")?;
+    let state = request_buffer(&mut host.harness, "git")?;
+    ensure!(
+        state["line"] == "git" && state["cursor"] == 1,
+        "unexpected g|it buffer: {state}"
+    );
+    select_buffer_candidate(&mut host.harness, "git", 1, "git")?;
     let _ = accept_selected(&mut host.harness)?;
     wait_until(
         &mut host.harness,
@@ -995,7 +1037,7 @@ fn terminal_beta_real_buffer_acceptance_preserves_suffix_quotes_and_unicode() ->
         state["line"] == "giXYZ" && state["cursor"] == 2,
         "right-hand fixture buffer/cursor differs: {state}"
     );
-    select_candidate(&mut host.harness, "git")?;
+    select_buffer_candidate(&mut host.harness, "giXYZ", 2, "git")?;
     let _ = accept_selected(&mut host.harness)?;
     wait_until(
         &mut host.harness,
