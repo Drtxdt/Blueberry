@@ -1281,16 +1281,57 @@ fn direct_without_inherited_module_path_keeps_editor_and_menu_above_input() -> R
 #[test]
 fn direct_shows_powershell_commands_before_execution_and_accepts_visible_menu() -> Result<()> {
     let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[ui]\nicons = true\nicon_style = \"unicode\"\n",
+    )?;
     let mut h = start(dir.path())?;
-    // No command execution/autoload is allowed before these first-prompt checks.
-    for prefix in ["get", "GET", "get-"] {
+    h.observe_completed_frames();
+    // No command execution/autoload before these first-prompt checks.
+    // The description belongs to the selected candidate, which may be a
+    // shorter executable (e.g. getmac). Check actual cmdlet rows instead.
+    let wait_for_command = |h: &mut Harness, prefix: &str, expected: Option<&str>| -> Result<()> {
+        let previous = h.completed_frame().map_or(0, |(sequence, _)| sequence);
         h.send_text(prefix)?;
-        h.wait_text("PowerShell 命令", TIMEOUT)?; // The reserved page may not include Get-Help yet.
+        let deadline = std::time::Instant::now() + TIMEOUT;
+        let input = format!("> {prefix}");
+        loop {
+            if let Some((sequence, screen)) = h.completed_frame()
+                && sequence > previous
+                && screen.lines().any(|row| row.trim_end().ends_with(&input))
+                && screen.lines().any(|row| {
+                    // The first cell is the candidate, not the details pane.
+                    // Get-FileHash is a function on Windows PowerShell 5.1.
+                    let cell = row.split('│').nth(1).unwrap_or("").trim();
+                    let mut parts = cell.trim_start_matches('›').split_whitespace();
+                    let kind = parts.next();
+                    let name = parts.next().unwrap_or("");
+                    match expected {
+                        None => kind == Some("◇") && name.starts_with("Get-") && name.len() > 4,
+                        Some(command) => {
+                            cell.starts_with('›')
+                                && matches!(kind, Some("◇" | "ƒ"))
+                                && name == command
+                        }
+                    }
+                })
+            {
+                return Ok(());
+            }
+            ensure!(
+                std::time::Instant::now() < deadline,
+                "missing PowerShell command for {prefix:?} (expected {expected:?}): {}",
+                h.viewport_contents()
+            );
+            let _ = h.pump(Duration::from_millis(10));
+        }
+    };
+    for prefix in ["get", "GET", "get-"] {
+        wait_for_command(&mut h, prefix, None)?;
         h.send(b"\x01\x7f")?;
     }
     for command in ["Get-ChildItem", "Get-Process", "Get-FileHash"] {
-        h.send_text(&command[..command.len() - 1])?;
-        h.wait_text(command, TIMEOUT)?; // Full name can only come from the menu.
+        wait_for_command(&mut h, &command[..command.len() - 1], Some(command))?;
         h.send(b"\t")?;
         h.send_text("X")?;
         h.wait_text(&format!("> {command} X"), TIMEOUT)?;
