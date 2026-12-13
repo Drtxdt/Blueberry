@@ -75,7 +75,18 @@ fn adapter_identity(adapter: &Value) -> Value {
     identity
 }
 
-fn validate_adapter(adapter: &Value, host: Option<&str>, transport: Option<&str>) -> Result<()> {
+// Public v0.5.0-beta.6 Windows x64 shipped only the nested host. Its
+// capabilities event predates host_mode. Identify the executable by the
+// bytes hashed at launch, never by a label supplied in the session plan.
+const PUBLIC_BETA6_SHA256: &str =
+    "C27404F61D5C96AEB2EDF236DC0F25B033A45E50B825E7369D73521C73C7FB86";
+
+fn validate_adapter(
+    adapter: &Value,
+    host: Option<&str>,
+    transport: Option<&str>,
+    program_sha256: &str,
+) -> Result<()> {
     if host == Some("direct") {
         ensure!(
             transport.is_none_or(|value| value == "pipe")
@@ -84,6 +95,19 @@ fn validate_adapter(adapter: &Value, host: Option<&str>, transport: Option<&str>
                 && adapter["automatic_menu"] == true
                 && adapter["transport"] == "pipe",
             "direct fallback: {adapter}"
+        );
+    } else if host == Some("nested") && program_sha256 == PUBLIC_BETA6_SHA256 {
+        ensure!(
+            transport.is_none_or(|value| value == "osc")
+                && adapter.get("host_mode").is_none()
+                && adapter["event"] == "capabilities"
+                && adapter["protocol"] == 2
+                && adapter["transport"] == "osc"
+                && adapter["ready"] == true
+                && adapter["psreadline"] == true
+                && adapter["request_path"] == true
+                && adapter["edit_path"] == true,
+            "public beta.6 capabilities mismatch: {adapter}"
         );
     } else {
         let transport = transport.unwrap_or("osc");
@@ -101,11 +125,36 @@ fn validate_adapter(adapter: &Value, host: Option<&str>, transport: Option<&str>
 #[test]
 fn nested_pipe_requires_an_explicit_transport_and_cannot_silently_fall_back() {
     let pipe = json!({"host_mode":"nested","transport":"pipe","ready":true});
-    assert!(validate_adapter(&pipe, Some("nested"), Some("pipe")).is_ok());
-    assert!(validate_adapter(&pipe, Some("nested"), None).is_err());
+    assert!(validate_adapter(&pipe, Some("nested"), Some("pipe"), "current").is_ok());
+    assert!(validate_adapter(&pipe, Some("nested"), None, "current").is_err());
     let osc = json!({"transport":"osc","ready":true});
-    assert!(validate_adapter(&osc, None, None).is_ok());
-    assert!(validate_adapter(&osc, Some("nested"), Some("pipe")).is_err());
+    assert!(validate_adapter(&osc, None, None, "current").is_ok());
+    assert!(validate_adapter(&osc, Some("nested"), Some("pipe"), "current").is_err());
+}
+
+#[test]
+fn only_the_pinned_public_beta_can_report_a_nested_host_without_a_mode() {
+    let old = json!({
+        "event":"capabilities", "protocol":2, "transport":"osc",
+        "ready":true, "psreadline":true, "request_path":true, "edit_path":true
+    });
+    let nested = Some("nested");
+    assert!(validate_adapter(&old, nested, None, PUBLIC_BETA6_SHA256).is_ok());
+    assert!(validate_adapter(&old, nested, Some("osc"), PUBLIC_BETA6_SHA256).is_ok());
+    assert!(validate_adapter(&old, nested, None, "current").is_err());
+    assert!(validate_adapter(&old, Some("direct"), None, PUBLIC_BETA6_SHA256).is_err());
+    assert!(validate_adapter(&old, nested, Some("pipe"), PUBLIC_BETA6_SHA256).is_err());
+    for field in old.as_object().unwrap().keys() {
+        let mut incomplete = old.clone();
+        incomplete.as_object_mut().unwrap().remove(field);
+        assert!(
+            validate_adapter(&incomplete, nested, None, PUBLIC_BETA6_SHA256).is_err(),
+            "{field}"
+        );
+    }
+    let mut conflict = old;
+    conflict["host_mode"] = json!("direct");
+    assert!(validate_adapter(&conflict, nested, None, PUBLIC_BETA6_SHA256).is_err());
 }
 
 #[test]
@@ -351,6 +400,9 @@ fn run(session: &Session, result: &mut Value) -> Result<()> {
                         &adapter,
                         session.expected_host_mode.as_deref(),
                         session.expected_transport.as_deref(),
+                        result["program_sha256"]
+                            .as_str()
+                            .context("missing program digest")?,
                     )?;
                     result["adapter"] = adapter;
                     break Some(path);

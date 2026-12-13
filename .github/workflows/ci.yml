@@ -258,6 +258,8 @@ jobs:
           cargo test --lib --features allocation-diagnostics --locked allocation_diagnostics::tests
       - name: Core tests (no interactive shell)
         run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test direct_diagnostics --test cli --test commands_store --test engine --test packs_cli --test providers --test specs --test knowledge --test terminal_rectangles -- --test-threads=1
+      - name: Comparison probe identity and transport regressions
+        run: cargo test --locked --example comparison_probe
       - name: Resource sampler initialization regression
         if: runner.os == 'Windows'
         run: python -m unittest discover -s tests -p 'test_resource*.py'
