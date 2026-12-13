@@ -333,6 +333,33 @@ fn compiled_bridge_codec_runs_in_selected_shell() -> Result<()> {
 }
 
 #[test]
+fn direct_readback_preserves_external_output_matching_a_menu_row() -> Result<()> {
+    let dir = direct_fixture()?;
+    let script = dir.path().join("owned-rows.ps1");
+    std::fs::write(&script, include_str!("direct-bridge-rows.tests.ps1"))?;
+    let bootstrap = blueberry::host::direct::ensure_bootstrap(dir.path())?;
+    let dll = bootstrap.with_file_name("direct-bridge.dll");
+    let mut harness = Harness::start(
+        &blueberry::pty::default_shell(),
+        &[
+            "-NoProfile".into(),
+            "-NonInteractive".into(),
+            "-ExecutionPolicy".into(),
+            "Bypass".into(),
+            "-File".into(),
+            script.to_string_lossy().into_owned(),
+            "-AssemblyPath".into(),
+            dll.to_string_lossy().into_owned(),
+        ],
+        dir.path(),
+        &BTreeMap::from([("BLUEBERRY_NO_HISTORY".into(), "1".into())]),
+        String::new(),
+    )?;
+    harness.wait_text("BB_ROWS_OK", TIMEOUT)?;
+    harness.wait_exit(TIMEOUT)
+}
+
+#[test]
 fn plain_psreadline_preserves_the_same_unicode_input() -> Result<()> {
     let dir = direct_fixture()?;
     let module = std::env::var("BLUEBERRY_TEST_PSREADLINE_MODULE")

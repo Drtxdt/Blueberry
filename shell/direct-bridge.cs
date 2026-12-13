@@ -748,12 +748,17 @@ namespace Blueberry.Direct {
             long audited=diagnostic ? Stopwatch.GetTimestamp() : 0;
             if (!EditorHooks && AutomaticMenu) { try { AuditBindings(); } catch(Exception error) { Disable(error.GetBaseException().Message); return; } }
             if(diagnostic) TraceStage("direct_binding_audit",Stopwatch.GetTimestamp()-audited,installed.Count);
-            int width = Math.Max(1, Console.WindowWidth), rows = Math.Max(1, Console.WindowHeight);
             var query=new Dictionary<string, object> {
                 {"event", operation}, {"manual", manualActive || force || searching}, {"searching",searching}, {"resources",resources}, {"revision", revision}, {"line", line}, {"cursor", cursor},
-                {"cwd", directory}, {"width", width}, {"rows", rows}
+                {"cwd", directory}
             };
             AddGeometry(query);
+            // Reuse the snapshot taken for placement. Only an unavailable
+            // console buffer needs the legacy window-size fallback.
+            if (!query.ContainsKey("width")) {
+                query["width"]=Math.Max(1,Console.WindowWidth);
+                query["rows"]=Math.Max(1,Console.WindowHeight);
+            }
             if(diagnostic) query["confirmed_qpc"]=confirmed;
             Send(query);
             TracePoint("editor_confirmed",revision,-1,confirmed);
@@ -973,38 +978,47 @@ namespace Blueberry.Direct {
         [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool WriteConsoleOutputW(IntPtr handle, Cell[] cells, Coord size, Coord origin, ref Rect region);
         static Rect region; static IntPtr output;
         static readonly List<string> ownedRows=new List<string>();
-        static int paintedWidth, paintedRows, paintedFirst;
+        static int paintedWidth, paintedRows, paintedFirst, paintedMenuTop;
         static bool paintedLayout;
         struct Layout {
             internal Info Info;
             internal int First, Last, Above, Below, Width, Rows, InputRow, InputColumn;
             internal int Available { get { return nativeOverlay!=null ? Math.Max(Above,Below) : Below; } }
         }
-        static bool MeasureLayout(out Layout layout) {
+        static bool ReadViewport(out Layout layout) {
             layout=new Layout(); Info info;
             if (!GetConsoleScreenBufferInfo(GetStdHandle(-11),out info)) return false;
             layout.Info=info;
             layout.Width=Math.Min(info.Size.X,info.Window.Right-info.Window.Left+1);
             layout.Rows=info.Window.Bottom-info.Window.Top+1;
-            // Without verified editor bounds, legacy mode retains its safe
-            // downward placement and conservatively reserves the right text.
-            string line; int cursor; buffer(out line,out cursor);
-            layout.First=Math.Max(info.Window.Top,info.Cursor.Y-(cursor*2/Math.Max(1,layout.Width)));
-            int tailCells=0, tailRows=0;
-            for(int i=cursor;i<line.Length;i++) {
-                if(line[i]=='\n') { tailRows++; tailCells+=layout.Width; }
-                else tailCells+=2;
-            }
-            layout.Last=info.Cursor.Y+tailRows+(tailCells+Math.Max(1,layout.Width)-1)/Math.Max(1,layout.Width);
+            return true;
+        }
+        static bool MeasureLayout(out Layout layout) {
+            if (!ReadViewport(out layout)) return false;
+            MeasureBuffer(ref layout);
+            return true;
+        }
+        static void MeasureBuffer(ref Layout layout) {
+            Info info=layout.Info;
             if (editorBufferBounds!=null) {
                 int[] bounds=editorBufferBounds();
                 layout.First=Math.Min(bounds[0],info.Cursor.Y);
                 layout.Last=Math.Max(bounds[1],info.Cursor.Y);
                 if(bounds.Length>=4) { layout.InputRow=bounds[2]; layout.InputColumn=bounds[3]; }
+            } else {
+                // Without verified editor bounds, legacy mode retains its safe
+                // downward placement and conservatively reserves the right text.
+                string line; int cursor; buffer(out line,out cursor);
+                layout.First=Math.Max(info.Window.Top,info.Cursor.Y-(cursor*2/Math.Max(1,layout.Width)));
+                int tailCells=0, tailRows=0;
+                for(int i=cursor;i<line.Length;i++) {
+                    if(line[i]=='\n') { tailRows++; tailCells+=layout.Width; }
+                    else tailCells+=2;
+                }
+                layout.Last=info.Cursor.Y+tailRows+(tailCells+Math.Max(1,layout.Width)-1)/Math.Max(1,layout.Width);
             }
             layout.Above=Math.Max(0,Math.Min(layout.Rows,layout.First-info.Window.Top));
             layout.Below=Math.Max(0,Math.Min(layout.Rows,info.Window.Bottom-layout.Last));
-            return true;
         }
         static void AddGeometry(Dictionary<string,object> message) {
             Layout layout;
@@ -1055,16 +1069,61 @@ namespace Blueberry.Direct {
             Console.Write(text.ToString());
             ownedRows.Clear();
             paintedWidth=layout.Width;paintedRows=layout.Rows;paintedFirst=layout.First-info.Window.Top;
+            paintedMenuTop=top-info.Window.Top;
             var cells=new Cell[width*height];var painted=region;
             bool omitCapture=diagnostic && Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1"
                 && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_OMIT_MENU_OWNERSHIP")=="1";
-            if(!omitCapture && ReadConsoleOutputW(output,cells,new Coord(width,height),new Coord(0,0),ref painted)) {
+            if(!omitCapture && ReadConsoleOutputW(output,cells,new Coord(width,height),new Coord(0,0),ref painted)
+                    && painted.Left==region.Left && painted.Right==region.Right
+                    && painted.Top==region.Top && painted.Bottom==region.Bottom) {
                 for(int y=0;y<height;y++) {
                     var row=new char[width];for(int x=0;x<width;x++) row[x]=cells[y*width+x].Character;
                     ownedRows.Add(new string(row).TrimEnd(' ','\0'));
                 }
             }
             return true;
+        }
+        // Read a bounded strip at a time. Never erase from a stale or
+        // clipped snapshot, even when the viewport changes during the read.
+        static void AppendOwnedRows(StringBuilder text, Layout layout, bool resized) {
+            if (ownedRows.Count==0) return;
+            int width=layout.Width;
+            if (width<=0) return;
+            var window=layout.Info.Window;
+            // At stable geometry only the same text at the same location
+            // belongs to us. A matching log line elsewhere is shell output.
+            int top=window.Top+paintedMenuTop;
+            int first=resized ? window.Top : Math.Max(layout.Last+1,top);
+            int last=resized ? window.Bottom : Math.Min(window.Bottom,top+ownedRows.Count-1);
+            if (first>last) return;
+            HashSet<string> fragments=null;
+            if (resized) {
+                fragments=new HashSet<string>(StringComparer.Ordinal);
+                foreach(string row in ownedRows) {
+                    for(int offset=0;offset<row.Length;offset+=width)
+                        fragments.Add(row.Substring(offset,Math.Min(width,row.Length-offset)).TrimEnd(' ','\0'));
+                }
+            }
+            int batch=Math.Min(last-first+1,Math.Max(1,8192/width));
+            var cells=new Cell[width*batch];
+            var chars=new char[width];
+            var handle=GetStdHandle(-11);
+            for(int y=first;y<=last;) {
+                int count=Math.Min(batch,last-y+1);
+                var rect=new Rect {Left=window.Left,Right=window.Right,Top=(short)y,Bottom=(short)(y+count-1)};
+                if (!ReadConsoleOutputW(handle,cells,new Coord(width,count),new Coord(0,0),ref rect)) {
+                    if(batch>1) { batch=1; continue; }
+                    y++; continue;
+                }
+                if(rect.Left!=window.Left || rect.Right!=window.Right || rect.Top!=y || rect.Bottom!=y+count-1) { text.Length=0; return; }
+                for(int i=0;i<count;i++) {
+                    for(int x=0;x<width;x++) chars[x]=cells[i*width+x].Character;
+                    string current=new string(chars).TrimEnd(' ','\0');
+                    if(current.Length>0 && (resized ? fragments.Contains(current) : current==ownedRows[y+i-top]))
+                        text.Append("\x1b[").Append(y+i-window.Top+1).Append(";1H\x1b[0m\x1b[2K");
+                }
+                y+=count;
+            }
         }
         static void Clear(bool forgetLayout=false) {
             if(nativeOverlay!=null) {
@@ -1077,32 +1136,18 @@ namespace Blueberry.Direct {
             // Its geometry still requires editor reflow even without captured rows.
             if(!paintedLayout && ownedRows.Count==0) return;
             try {
-                Layout layout;if(!MeasureLayout(out layout)) return;
-                int width=layout.Width;
-                bool resized=width!=paintedWidth || layout.Rows!=paintedRows;
+                Layout layout;if(!ReadViewport(out layout)) return;
+                bool resized=layout.Width!=paintedWidth || layout.Rows!=paintedRows;
+                // Before every key, geometry is still needed for reflow even
+                // after the preceding key has retired all the menu rows.
                 if(!resized && ownedRows.Count==0) return;
+                if(!resized) MeasureBuffer(ref layout);
                 var text=new StringBuilder();
-                // Verify ownership against what is still on screen. External
-                // output is not erased, and resize never replays a viewport.
-                for(int y=resized ? layout.Info.Window.Top : Math.Max(layout.Last+1,layout.Info.Window.Top);y<=layout.Info.Window.Bottom;y++) {
-                    var rectangle=new Rect {Left=layout.Info.Window.Left,Right=layout.Info.Window.Right,Top=(short)y,Bottom=(short)y};
-                    var cells=new Cell[width];
-                    if(!ReadConsoleOutputW(GetStdHandle(-11),cells,new Coord(width,1),new Coord(0,0),ref rectangle)) continue;
-                    var chars=new char[width];for(int x=0;x<width;x++) chars[x]=cells[x].Character;
-                    string current=new string(chars).TrimEnd(' ','\0');
-                    if(current.Length==0) continue;
-                    bool ours=false;
-                    foreach(string row in ownedRows) {
-                        for(int offset=0;offset<row.Length;offset+=width) {
-                            string part=row.Substring(offset,Math.Min(width,row.Length-offset)).TrimEnd(' ','\0');
-                            if(current==part) {ours=true;break;}
-                        }
-                        if(ours) break;
-                    }
-                    if(ours) text.Append("\x1b[").Append(y-layout.Info.Window.Top+1).Append(";1H\x1b[0m\x1b[2K");
+                AppendOwnedRows(text,layout,resized);
+                if(text.Length>0) {
+                    text.Append("\x1b[").Append(layout.Info.Cursor.Y-layout.Info.Window.Top+1).Append(';').Append(layout.Info.Cursor.X-layout.Info.Window.Left+1).Append("H");
+                    Console.Write(text.ToString());
                 }
-                text.Append("\x1b[").Append(layout.Info.Cursor.Y-layout.Info.Window.Top+1).Append(';').Append(layout.Info.Cursor.X-layout.Info.Window.Left+1).Append("H");
-                Console.Write(text.ToString());
                 if(resized) {
                     // Reflow the logical edit through PSReadLine itself. A menu
                     // resize must never reconstruct prompt/history from cells.

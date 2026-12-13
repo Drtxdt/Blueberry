@@ -10,8 +10,8 @@ use std::{
 
 #[test]
 fn repeated_direct_start_accepts_immediate_exit_and_releases_data_files() -> Result<()> {
-    for _ in 0..3 {
-        let root = tempfile::tempdir()?;
+    for attempt in 1..=3 {
+        let root = tempfile::tempdir().context("create immediate-exit fixture")?;
         let data = root.path().join("data");
         let shell = pty::default_shell();
         let args = vec![
@@ -30,13 +30,23 @@ fn repeated_direct_start_accepts_immediate_exit_and_releases_data_files() -> Res
             root.path(),
             &BTreeMap::from([("BLUEBERRY_NO_HISTORY".into(), "1".into())]),
             String::new(),
-        )?;
-        terminal.send_text("exit\r")?;
-        terminal.wait_exit(Duration::from_secs(20))?;
-        // A stopped host must leave no handle preventing data-directory moves.
-        if data.exists() {
-            std::fs::rename(&data, root.path().join("retired-data"))?;
-        }
+        )
+        .with_context(|| format!("start direct terminal on attempt {attempt}"))?;
+        terminal
+            .send_text("exit\r")
+            .context("queue immediate exit")?;
+        terminal
+            .wait_exit(Duration::from_secs(20))
+            .with_context(|| format!("wait for direct exit on attempt {attempt}"))?;
+        // Release the harness's own pseudoconsole before testing the host.
+        // The move must work on the first attempt, without a grace period.
+        drop(terminal);
+        std::fs::rename(&data, root.path().join("retired-data")).with_context(|| {
+            format!(
+                "move {} after direct exit on attempt {attempt}",
+                data.display()
+            )
+        })?;
     }
     Ok(())
 }
