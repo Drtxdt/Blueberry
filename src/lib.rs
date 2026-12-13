@@ -11,6 +11,7 @@ pub mod conpty;
 #[cfg(windows)]
 pub mod editor;
 pub mod engine;
+mod environment;
 pub mod host;
 pub mod hub;
 pub use blueberry_parser::invocation;

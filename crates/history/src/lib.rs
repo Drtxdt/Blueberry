@@ -70,6 +70,7 @@ pub fn eligible(line: &str) -> bool {
         "akia",
         "-----begin",
         "$env:",
+        "${env:",
     ]
     .iter()
     .any(|w| lower.contains(w));

@@ -27,11 +27,8 @@ elseif ($env:BLUEBERRY_INLINE_HISTORY -eq '1' -and (Get-Command Set-PSReadLineOp
     try { Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView -ErrorAction Stop }
     catch { Write-Verbose $_ }
 }
-# Keep startup independent of the management cmdlets. Loading them just to
-# clear a missing switch is especially expensive in Windows PowerShell 5.1.
-$env:BLUEBERRY_INLINE_HISTORY = $null
 $blueberryDirectModuleLoaded = if ($blueberryDirectScriptEnter) { [Diagnostics.Stopwatch]::GetTimestamp() } else { 0 }
-[Blueberry.Direct.Bridge]::Initialize([Microsoft.PowerShell.PSConsoleReadLine], $env:BLUEBERRY_PIPE_NAME, $env:BLUEBERRY_TOKEN, $PSVersionTable.PSVersion.ToString(), $blueberryDirectModule.Version.ToString())
+[Blueberry.Direct.Bridge]::StartDirect([Microsoft.PowerShell.PSConsoleReadLine], $PSVersionTable.PSVersion, $blueberryDirectModule.Version)
 if ($blueberryDirectScriptEnter) {
     if ($blueberryDirectCommandEnter) { [Blueberry.Direct.Bridge]::StartupPoint('direct_command_enter', $blueberryDirectCommandEnter) }
     if ($blueberryDirectExplicitModuleReady) { [Blueberry.Direct.Bridge]::StartupPoint('direct_explicit_module_ready', $blueberryDirectExplicitModuleReady) }
@@ -85,9 +82,6 @@ if ($env:BLUEBERRY_RECORD -eq '1' -and [Blueberry.Direct.Bridge]::EditorHooks) {
     }
 }
 $env:BLUEBERRY_RECORD = $null
-# Keep the originally loaded module, but do not expose the private search root
-# to external PowerShell programs launched from this session.
-[Blueberry.Direct.Bridge]::PublishEnvironment()
 if (-not [Blueberry.Direct.Bridge]::AutomaticMenu) {
     Write-Warning ('Blueberry 自动菜单已停用：' + [Blueberry.Direct.Bridge]::DisabledReason)
 }

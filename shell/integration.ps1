@@ -940,7 +940,7 @@ function Get-BlueberryAstBufferContext {
         $lineBeforeCursor = $Line.Substring(0, $Cursor)
         $environmentMatch = [regex]::Match(
             $lineBeforeCursor,
-            '(?i)(?<![\p{L}\p{Nd}_])\$env:(?:[A-Za-z_][A-Za-z0-9_]*)?$')
+            '(?i)(?<!\S)\$(?:e(?:n(?:v(?::[\p{L}\p{Nd}_]*)?)?)?)?$')
         if ($environmentMatch.Success) {
             $context.prefix = ConvertTo-BlueberryDecodedPrefix -Raw $environmentMatch.Value
             $context.replace_start = [int]$environmentMatch.Index
@@ -1004,6 +1004,10 @@ function Get-BlueberryAstBufferContext {
     # `$env:NAME` is a known PowerShell namespace used by the environment
     # data source. It is safe to complete its name, while other variable
     # expressions remain suppressed because their values are not known.
+    if ($Line.Substring($currentStart, $Cursor - $currentStart) -match '(?i)^"?\$(?:e(?:n(?:v(?::[\p{L}\p{Nd}_]*)?)?)?)?$') {
+        $context.command_position = $false
+        return $context
+    }
     if ($context.command_position -and $elements[0] -is [System.Management.Automation.Language.VariableExpressionAst] -and
         [string]::Equals([string]$elements[0].VariablePath.DriveName, 'env', [StringComparison]::OrdinalIgnoreCase)) {
         $context.command_position = $false

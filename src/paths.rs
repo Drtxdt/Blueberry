@@ -105,8 +105,10 @@ impl PathCache {
                 return result;
             }
             for name in environment.keys().filter(|name| {
-                name.to_ascii_lowercase()
-                    .starts_with(&fragment.to_ascii_lowercase())
+                crate::environment::safe_name(name)
+                    && name
+                        .to_ascii_lowercase()
+                        .starts_with(&fragment.to_ascii_lowercase())
             }) {
                 let value = environment_name(name, braced);
                 // Keep a non-braced display label prefix-compatible with the
@@ -447,7 +449,7 @@ fn environment_name_fragment(prefix: &str) -> Option<(bool, &str)> {
     None
 }
 
-fn simple_environment_name(name: &str) -> bool {
+pub(crate) fn simple_environment_name(name: &str) -> bool {
     let mut characters = name.chars();
     let Some(first) = characters.next() else {
         return false;
@@ -456,7 +458,7 @@ fn simple_environment_name(name: &str) -> bool {
         && characters.all(|character| character == '_' || character.is_ascii_alphanumeric())
 }
 
-fn environment_name(name: &str, braced: bool) -> String {
+pub(crate) fn environment_name(name: &str, braced: bool) -> String {
     if braced || !simple_environment_name(name) {
         format!("${{env:{name}}}")
     } else {

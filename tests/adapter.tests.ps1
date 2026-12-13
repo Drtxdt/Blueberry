@@ -240,6 +240,11 @@ $expressionContext = Get-BlueberryAstBufferContext `
     -Line 'git switch $(Get-Date)' -Cursor 22 -Ast $null -Tokens $null -ParseErrors $null
 Assert-BlueberryEqual -Actual ([bool]$expressionContext.suppressed) -Expected $true -Message 'unknown expression suppresses context'
 
+foreach ($variableInput in '$', '$e', '$en', '$env', '$env:', 'Write-Host $en', 'git status; $env:ht') {
+    $variable = Get-BlueberryAstBufferContext -Line $variableInput -Cursor $variableInput.Length -Ast $null -Tokens $null -ParseErrors $null
+    Assert-BlueberryEqual -Actual ([bool]$variable.suppressed) -Expected $false -Message "environment input is eligible $variableInput"
+    Assert-BlueberryEqual -Actual ([int]$variable.replace_start) -Expected ($variableInput.LastIndexOf('$')) -Message "environment start is exact $variableInput"
+}
 $environmentContext = Get-BlueberryAstBufferContext `
     -Line '$env:Pa' -Cursor 7 -Ast $null -Tokens $null -ParseErrors $null
 Assert-BlueberryEqual -Actual ([string]$environmentContext.prefix) -Expected '$env:Pa' -Message 'environment namespace stays in prefix'

@@ -555,7 +555,7 @@ impl Worker {
                         }) {
                         (base.clone(), next.clone())
                     } else {
-                        let result = crate::completion::plan(
+                        let result = crate::completion::plan_window(
                             index,
                             &catalog,
                             &q.line,
@@ -567,6 +567,12 @@ impl Worker {
                             q.fuzzy,
                             q.dynamic,
                             &q.descriptions,
+                            false,
+                            crate::completion::MenuWindow {
+                                usage: q.usage.as_deref(),
+                                limit: Some(q.limit),
+                                environment_history: &q.environment_history,
+                            },
                         );
                         trace.event(
                             "completion_plan",
@@ -578,6 +584,21 @@ impl Worker {
                         result
                     };
                     let force = invalidate_sources || refresh || reload_catalog.is_some();
+                    // A newer edit can arrive while ranking a one-letter command.
+                    // Still finish cache writes and explicit refreshes.
+                    if !finished
+                        && !force
+                        && context.command_position
+                        && thread_shared
+                            .0
+                            .lock()
+                            .unwrap()
+                            .query
+                            .as_ref()
+                            .is_some_and(|queued| queued.revision > q.revision)
+                    {
+                        continue;
+                    }
                     let submitted = request.as_ref() != Some(&next) || force;
                     if submitted {
                         trace.event(
@@ -656,8 +677,9 @@ impl Worker {
                         q.limit,
                         &q.descriptions,
                     );
-                    result.pending |= discovery.is_some() && context.command_position;
-                    if discovery.is_none() && !index.is_complete() && context.command_position {
+                    let needs_index = request.as_ref().unwrap().context.command_position;
+                    result.pending |= discovery.is_some() && needs_index;
+                    if discovery.is_none() && !index.is_complete() && needs_index {
                         result
                             .error
                             .get_or_insert_with(|| "部分命令目录读取失败；可使用原生补全".into());
@@ -742,6 +764,7 @@ mod environment_tests {
             fuzzy: false,
             usage: None,
             environment: Arc::new(BTreeMap::new()),
+            environment_history: Arc::default(),
             dynamic: false,
             searching: false,
             help_enabled: false,

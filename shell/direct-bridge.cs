@@ -169,37 +169,64 @@ namespace Blueberry.Direct {
             }
             return result;
         }
-        public static void AttachProfile(string executable, Type readLine, string shellVersion, string editorVersion) {
-            // Compile the bridge while the profile service process starts.
-            // No editor callbacks run before the handshake and identity check.
-            PrepareStartup();
-            using (var current = Process.GetCurrentProcess()) {
-                var start = new ProcessStartInfo(executable) {
-                    UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
-                    Arguments = String.Format("profile-service {0} \"{1}\" {2}", current.Id, current.MainModule.FileName, editorVersion)
-                };
-                using (var service = Process.Start(start)) {
-                    try {
-                        var response = service.StandardOutput.ReadLineAsync();
-                        if (!response.Wait(10000)) throw new TimeoutException("Blueberry service startup timed out");
-                        var hello = Json.Parse(response.Result ?? "") as Dictionary<string, object>;
-                        if (hello == null || String.IsNullOrEmpty(Json.String(hello,"token"))) throw new InvalidDataException("Missing startup handshake");
-                        string name = Json.String(hello,"pipe"), sessionToken = Json.String(hello,"token");
-                        Environment.SetEnvironmentVariable("BLUEBERRY_SESSION_DIR", Json.String(hello,"session"));
-                        Environment.SetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256", Json.String(hello,"editor_sha256"));
-                        foreach (var key in (Dictionary<string,object>)hello["keys"])
-                            Environment.SetEnvironmentVariable(key.Key, (string)key.Value);
-                        Initialize(readLine, name, sessionToken, shellVersion, editorVersion);
-                        if (!AutomaticMenu) throw new InvalidOperationException(DisabledReason);
-                        PublishEnvironment();
-                        Environment.SetEnvironmentVariable("BLUEBERRY_ACTIVE","1");
-                        Environment.SetEnvironmentVariable("BLUEBERRY_PROFILE_PID",current.Id.ToString());
-                    } catch {
-                        if (!service.HasExited) service.Kill();
-                        throw;
+        // Start the service while the shell thread configures PSReadLine.
+        // Never access the runspace, register hooks or read input on this worker.
+        // Dispose also covers a failed Set-PSReadLineOption or handshake.
+        public sealed class ProfileStartup : IDisposable {
+            readonly System.Threading.Tasks.Task<Process> launch;
+            readonly string editorVersion;
+            bool attached;
+            internal ProfileStartup(string executable, string editorVersion) {
+                this.editorVersion = editorVersion;
+                launch = System.Threading.Tasks.Task.Run(delegate() {
+                    using (var current = Process.GetCurrentProcess()) {
+                        return Process.Start(new ProcessStartInfo(executable) {
+                            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+                            Arguments = String.Format("profile-service {0} \"{1}\" {2}", current.Id, current.MainModule.FileName, editorVersion)
+                        });
                     }
+                });
+            }
+            public void Attach(Type readLine, object shellVersion) {
+                var service = launch.GetAwaiter().GetResult();
+                var response = service.StandardOutput.ReadLineAsync();
+                if (!response.Wait(10000)) throw new TimeoutException("Blueberry service startup timed out");
+                var hello = Json.Parse(response.Result ?? "") as Dictionary<string, object>;
+                if (hello == null || String.IsNullOrEmpty(Json.String(hello,"token"))) throw new InvalidDataException("Missing startup handshake");
+                string name = Json.String(hello,"pipe"), sessionToken = Json.String(hello,"token");
+                Environment.SetEnvironmentVariable("BLUEBERRY_SESSION_DIR", Json.String(hello,"session"));
+                Environment.SetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256", Json.String(hello,"editor_sha256"));
+                foreach (var key in (Dictionary<string,object>)hello["keys"])
+                    Environment.SetEnvironmentVariable(key.Key, (string)key.Value);
+                Initialize(readLine, name, sessionToken, shellVersion.ToString(), editorVersion);
+                if (!AutomaticMenu) throw new InvalidOperationException(DisabledReason);
+                PublishEnvironment();
+                Environment.SetEnvironmentVariable("BLUEBERRY_ACTIVE","1");
+                using(var current = Process.GetCurrentProcess())
+                    Environment.SetEnvironmentVariable("BLUEBERRY_PROFILE_PID",current.Id.ToString());
+                attached = true;
+            }
+            public void Dispose() {
+                Process service;
+                try { service = launch.GetAwaiter().GetResult(); } catch { return; }
+                using(service) {
+                    if (!attached && !service.HasExited) service.Kill();
                 }
             }
+        }
+        public static ProfileStartup StartProfile(string executable, Version editorVersion) {
+            PrepareStartup();
+            return new ProfileStartup(executable, editorVersion.ToString());
+        }
+
+        // Keep version conversion, one-shot environment reads and module
+        // search path restoration inside the already compiled bridge. Windows
+        // PowerShell would otherwise bind each method call on its first prompt.
+        public static void StartDirect(Type readLine, object shellVersion, Version editorVersion) {
+            Environment.SetEnvironmentVariable("BLUEBERRY_INLINE_HISTORY", null);
+            Initialize(readLine, Environment.GetEnvironmentVariable("BLUEBERRY_PIPE_NAME"),
+                Environment.GetEnvironmentVariable("BLUEBERRY_TOKEN"), shellVersion.ToString(), editorVersion.ToString());
+            PublishEnvironment();
         }
 
         public static void Initialize(Type readLine, string pipeName, string sessionToken, string shellVersion, string loadedModuleVersion) {
@@ -366,7 +393,7 @@ namespace Blueberry.Direct {
             // type on this worker. The ordinary editor pass starts in Initialize.
             new Thread(delegate() {
                 startupPreparationStarted=Stopwatch.GetTimestamp(); int prepared=0;
-                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames"}) {
+                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
                 foreach(string name in new string[]{"Encode","Parse"}) {
@@ -412,7 +439,7 @@ namespace Blueberry.Direct {
                         try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
                     }
                 }
-                foreach(string name in new string[]{"Begin","Clear","EditorKey","Query","Refresh","Paint"}) {
+                foreach(string name in new string[]{"Refresh","Paint"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { failed++; }
                 }
                 TraceStage("direct_background_jit",Stopwatch.GetTimestamp()-started,prepared);

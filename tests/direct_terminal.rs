@@ -962,6 +962,31 @@ fn direct_empty_line_cancels_menu_and_disabled_autotrigger_preserves_typing() ->
 }
 
 #[test]
+fn direct_environment_names_and_proxy_template_are_fill_only() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send_text("$")?;
+    h.wait_text("HTTP_PROXY", TIMEOUT)?;
+    h.send_text("env:HTTP_PROXY=")?;
+    h.wait_text("7897", TIMEOUT)?;
+    h.send(b"\t")?;
+    h.wait_text("127.0.0.1:7897\";", TIMEOUT)?;
+    // Cancel the edit. No proxy command is submitted to PowerShell.
+    h.send(b"\x03")?;
+    wait_editor_begin(&mut h, dir.path(), 2)?;
+    h.send_text("$env:BB_TEST_NAME_987='never-display-this-value'\r")?;
+    wait_editor_begin(&mut h, dir.path(), 3)?;
+    h.send_text("Write-Output $env:BB_TEST_N")?;
+    h.wait_text("BB_TEST_NAME_987", TIMEOUT)?;
+    h.send(b"\t")?;
+    h.wait_text("Write-Output $env:BB_TEST_NAME_987", TIMEOUT)?;
+    h.send(b"\x03")?;
+    wait_editor_begin(&mut h, dir.path(), 4)?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_menu_accept_is_fill_only_and_shell_still_edits_unicode() -> Result<()> {
     let dir = direct_fixture()?;
     let mut harness = start(dir.path())?;

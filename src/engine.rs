@@ -21,7 +21,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const CACHE_VERSION: u32 = 2;
 const DEFAULT_PATHEXT: &str = ".COM;.EXE;.BAT;.CMD";
-const MAX_RESULTS: usize = 1_000;
+pub(crate) const MAX_RESULTS: usize = 1_000;
 const DISCOVERY_BATCH_ENTRIES: usize = 256;
 const DISCOVERY_BATCH_BUDGET: Duration = Duration::from_millis(4);
 const MAX_ALIAS_DEPTH: usize = 8;
@@ -813,7 +813,7 @@ impl CommandIndex {
         let catalog_ref = catalog.unwrap_or_else(|| crate::spec_catalog::Catalog::builtin());
         let spec = self.resolve_spec(&context, catalog_ref, fuzzy);
         self.complete_resolved(
-            line, cursor, cwd, limit, overrides, &context, fuzzy, paths, catalog, spec,
+            line, cursor, cwd, limit, overrides, &context, fuzzy, paths, catalog, spec, None,
         )
     }
 
@@ -847,6 +847,7 @@ impl CommandIndex {
         paths: bool,
         catalog: Option<&crate::spec_catalog::Catalog>,
         spec_result: Option<crate::specs::SpecResult>,
+        usage: Option<&crate::ranking::UsageSnapshot>,
     ) -> Completion {
         if context.replace_start > cursor
             || context.replace_end < cursor
@@ -890,6 +891,7 @@ impl CommandIndex {
                 },
                 overrides,
                 fuzzy,
+                (usage, cwd),
             );
             if let Some(catalog) = catalog {
                 for candidate in &mut candidates {
@@ -1072,46 +1074,62 @@ impl CommandIndex {
         limit: usize,
         overrides: &BTreeMap<String, String>,
         fuzzy: bool,
+        learning: (Option<&crate::ranking::UsageSnapshot>, &Path),
     ) -> Vec<Candidate> {
-        let prefix_lower = prefix.to_ascii_lowercase();
-        let mut candidates = Vec::new();
-        let mut seen = HashSet::new();
-
-        for command in &self.entries {
-            if crate::ranking::match_class(&command.name, &prefix_lower, fuzzy).is_none() {
-                continue;
-            }
-            if seen.insert(command_key(&command.name)) {
-                candidates.push(Candidate {
-                    label: command.name.clone(),
-                    insert_text: format_insert(&command.name, context, false),
-                    description: self.command_description(command, overrides),
-                    kind: command.kind,
-                    id: format!("command:{}", command.name),
-                    detail: if command.kind == CandidateKind::Alias {
-                        format!("别名目标：{}", self.resolve_command(&command.name))
-                    } else {
-                        String::new()
-                    },
-                    source: match &command.executable_path {
-                        Some(path) => path.display().to_string(),
-                        None if self
-                            .session_commands
-                            .contains_key(&command_key(&command.name)) =>
-                        {
-                            "PowerShell 会话".into()
-                        }
-                        None => "PowerShell 系统模块".into(),
-                    },
-                    append_space: true,
-                    ..Default::default()
-                });
-            }
+        // insert_command and rebuild_entries maintain a single winner per
+        // case-insensitive command key, including overrides from this session.
+        debug_assert_eq!(self.entries.len(), self.by_name.len());
+        let indices: Vec<_> = if limit == usize::MAX {
+            self.entries
+                .iter()
+                .enumerate()
+                .filter_map(|(i, c)| crate::ranking::match_class(&c.name, prefix, fuzzy).map(|_| i))
+                .collect()
+        } else {
+            crate::ranking::command_window(
+                self.entries.iter().map(|c| c.name.as_str()),
+                prefix,
+                fuzzy,
+                learning.0,
+                learning.1,
+                limit,
+            )
+        };
+        let mut candidates = Vec::with_capacity(indices.len());
+        for index in indices {
+            let command = &self.entries[index];
+            candidates.push(Candidate {
+                label: command.name.clone(),
+                insert_text: format_insert(&command.name, context, false),
+                description: self.command_description(command, overrides),
+                kind: command.kind,
+                id: format!("command:{}", command.name),
+                detail: if command.kind == CandidateKind::Alias {
+                    format!("别名目标：{}", self.resolve_command(&command.name))
+                } else {
+                    String::new()
+                },
+                source: match &command.executable_path {
+                    Some(path) => path.display().to_string(),
+                    None if self
+                        .session_commands
+                        .contains_key(&command_key(&command.name)) =>
+                    {
+                        "PowerShell 会话".into()
+                    }
+                    None => "PowerShell 系统模块".into(),
+                },
+                append_space: true,
+                ..Default::default()
+            });
         }
-        // A short exact command (git) should precede git-gui for the prefix
-        // gi. PATH order still decides which duplicate is indexed.
-        if limit != usize::MAX {
-            crate::ranking::sort(&mut candidates, prefix, fuzzy, None, Path::new(""), limit);
+        // Unbounded plans receive their hints during the shared merge.
+        if limit != usize::MAX && fuzzy {
+            for candidate in &mut candidates {
+                if crate::ranking::match_class(&candidate.label, prefix, true) == Some(3) {
+                    candidate.match_reason = "拼写纠正，按 Tab 确认".into();
+                }
+            }
         }
         candidates
     }
@@ -1273,7 +1291,14 @@ impl CommandIndex {
                 },
                 cursor,
             );
-            choices.extend(self.command_candidates("", &token, MAX_RESULTS, overrides, false));
+            choices.extend(self.command_candidates(
+                "",
+                &token,
+                MAX_RESULTS,
+                overrides,
+                false,
+                (None, Path::new("")),
+            ));
         } else {
             for prefix in ["", "-"] {
                 if let Some(found) = catalog.lookup_unfiltered(
@@ -1735,6 +1760,20 @@ fn lex_line(line: &str) -> Vec<Token> {
         while cursor < bytes.len() {
             let byte = bytes[cursor];
             if quote == 0 {
+                // Treat braces and parentheses in a braced environment name
+                // as part of the token, not as new command boundaries.
+                if line[cursor..]
+                    .get(..6)
+                    .is_some_and(|head| head.eq_ignore_ascii_case("${env:"))
+                {
+                    cursor += 6;
+                    if let Some(close) = line[cursor..].find('}') {
+                        cursor += close + 1;
+                    } else {
+                        cursor = line.len();
+                    }
+                    continue;
+                }
                 if line[cursor..]
                     .chars()
                     .next()

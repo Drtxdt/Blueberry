@@ -55,6 +55,20 @@ cargo test --locked -p blueberry-catalog
 
 随包 [LICENSE](../specs/fig/LICENSE) 标注 MIT，npm 清单的 license 字段为 ISC。项目保留了包内的许可原文及版权声明，公开发布前还需核对两者差异。
 
+## 环境变量补全
+
+在 PowerShell 提示符或参数位置键入 `$`、`$e` 或 `$env:`。例如 `Write-Output $env:ht` 会提示 HTTP 和 HTTPS 代理变量。按 Tab 填入名称。在双引号内只替换变量片段，单引号和反引号转义保留字面含义。带括号的名称会写成 `${env:ProgramFiles(x86)}`。
+
+输入 `$env:HTTP_PROXY=`，再按 Tab 可以填入下面的示例。请先把端口改成实际使用的端口。只有按 Enter 提交后，PowerShell 才会执行赋值。
+
+```powershell
+$env:HTTP_PROXY="http://127.0.0.1:7897"; $env:HTTPS_PROXY="http://127.0.0.1:7897"
+```
+
+在同一行先写一条代理赋值，再输入分号和 `$`，菜单可以补上另一条。端口只取自当前行引号内的 `http://127.0.0.1:端口`，范围为 1 到 65535。带用户信息、路径或表达式的地址不会被复用。示例没有探测或启动代理服务。
+
+名称来自当前进程、内置开发工具清单和最近的 PSReadLine 记录。未设置的常用变量也可以补全。历史读取沿用原有的后台任务和上限，只从行首 `$env:NAME` 查询或赋值中提取最多 64 个不同的名称，忽略前导空白和常见敏感名称。名称按最近使用顺序保存在内存中。补全不会将历史或环境中的值写入建议。变量名本身也可能暴露项目细节。设置 `history.private = true`、`history.ignore_psreadline = true` 或 `BLUEBERRY_NO_HISTORY=1` 可关闭历史来源，仍可使用当前环境和常用名称。
+
 ## 运行、诊断与隐私
 
 - Windows x64 的主入口是 `blueberry run --shell pwsh` 或 `blueberry run --shell powershell`。匹配到受支持的 PSReadLine 时，direct 通过私有模块和命名管道工作。仍可显式选择 `--host-mode nested`。不自动更改用户的系统模块、启动脚本或 VS Code 设置。

@@ -249,7 +249,7 @@ enum HostEvent {
     Reload,
     ReflowDeadline,
     CommandsChanged,
-    HistoryLoaded(u64, Vec<String>, bool, std::time::Duration),
+    HistoryLoaded(u64, Vec<String>, Vec<String>, bool, std::time::Duration),
     FormValues(
         u64,
         String,
@@ -271,6 +271,7 @@ struct Query {
     context: Option<InputContext>,
     fuzzy: bool,
     usage: Option<Arc<UsageSnapshot>>,
+    environment_history: Arc<[String]>,
     environment: Arc<BTreeMap<String, String>>,
     dynamic: bool,
     searching: bool,
@@ -628,6 +629,7 @@ struct State {
     reserve_menu_pending: bool,
     workbench: crate::workbench::Workbench,
     hub_history: Vec<String>,
+    environment_history: Arc<[String]>,
     hub_history_path: Option<PathBuf>,
     history_ready: bool,
     history_pending: bool,
@@ -741,6 +743,7 @@ impl State {
                 self.config = config;
                 if self.config.history.is_private() || self.config.history.ignore_psreadline {
                     self.hub_history.clear();
+                    self.environment_history = Arc::default();
                     self.hub_history_path = None;
                     self.history_queued = false;
                     self.history_pending = false;
@@ -1138,6 +1141,7 @@ impl State {
                             .enabled
                             .then(|| self.learning.snapshot()),
                         environment: self.shell_environment.clone(),
+                        environment_history: self.environment_history.clone(),
                         dynamic: self.config.dynamic_for(tool_name),
                         searching: self.searching,
                         help_enabled: self.config.help_for(tool_name),
@@ -1183,6 +1187,7 @@ impl State {
                 }
                 if self.config.history.is_private() || self.config.history.ignore_psreadline {
                     self.hub_history.clear();
+                    self.environment_history = Arc::default();
                     self.history_pending = false;
                     self.history_ready = true;
                     return Ok(());
@@ -1200,11 +1205,12 @@ impl State {
                 let limit = self.config.workbench.history_limit;
                 thread::spawn(move || {
                     let started = Instant::now();
-                    let (history, partial) =
-                        crate::hub::merged_history_with_status(limit, &commands, path.as_deref());
+                    let (history, partial, names) =
+                        crate::hub::history_snapshot(limit, &commands, path.as_deref());
                     let _ = tx.send(HostEvent::HistoryLoaded(
                         request,
                         history,
+                        names,
                         partial,
                         started.elapsed(),
                     ));
@@ -2709,6 +2715,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
         reserve_menu_pending: false,
         workbench: Default::default(),
         hub_history: Vec::new(),
+        environment_history: Arc::default(),
         hub_history_path: None,
         history_ready: false,
         history_pending: false,
@@ -3010,10 +3017,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                     }
                     ui_dirty = true;
                 }
-                HostEvent::HistoryLoaded(request, history, partial, elapsed) => {
+                HostEvent::HistoryLoaded(request, history, names, partial, elapsed) => {
                     trace.event("history_load", None, Some(elapsed), Some(history.len()));
                     if request == state.history_request {
                         state.hub_history = history;
+                        state.environment_history = names.into();
                         state.history_pending = false;
                         if partial {
                             state.notification = Some("部分历史：已按读取预算截取最近记录".into());

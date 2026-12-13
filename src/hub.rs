@@ -1572,6 +1572,15 @@ pub fn merged_history_with_status(
     session: &[String],
     exact_path: Option<&Path>,
 ) -> (Vec<String>, bool) {
+    let (commands, partial, _) = history_snapshot(limit, session, exact_path);
+    (commands, partial)
+}
+
+pub(crate) fn history_snapshot(
+    limit: usize,
+    session: &[String],
+    exact_path: Option<&Path>,
+) -> (Vec<String>, bool, Vec<String>) {
     let files = exact_path
         .map(|p| vec![p.to_path_buf()])
         .unwrap_or_default();
@@ -1583,6 +1592,8 @@ pub fn merged_history_with_status(
         partial |= truncated;
     }
     lines.extend(session.iter().cloned());
+    let names =
+        crate::environment::history_names(lines.iter().rev().take(limit).map(String::as_str));
     let mut seen = HashSet::new();
     let values = lines
         .into_iter()
@@ -1590,7 +1601,7 @@ pub fn merged_history_with_status(
         .filter(|line| blueberry_history::eligible(line) && seen.insert(line.clone()))
         .take(limit)
         .collect();
-    (values, partial)
+    (values, partial, names)
 }
 
 fn history(limit: usize) -> Vec<SavedCommand> {

@@ -792,6 +792,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     let mut pending_learning: Option<(u64, u64, String, PathBuf)> = None;
     let mut history: Vec<String> = Vec::new();
     let mut history_requested = false;
+    let mut environment_history: Arc<[String]> = Arc::default();
     let status_writer = crate::status::StatusWriter::new(directory.join("adapter.json"));
     let mut adapter_status = Value::Null;
     let mut active_query: Option<Query> = None;
@@ -1032,8 +1033,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                         let limit = settings.workbench.history_limit;
                                         thread::spawn(move || {
                                             let started = Instant::now();
-                                            let (values, partial) =
-                                                crate::hub::merged_history_with_status(
+                                            let (values, partial, names) =
+                                                crate::hub::history_snapshot(
                                                     limit,
                                                     &[],
                                                     Some(&path),
@@ -1041,6 +1042,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                             let _ = history_tx.send(HostEvent::HistoryLoaded(
                                                 0,
                                                 values,
+                                                names,
                                                 partial,
                                                 started.elapsed(),
                                             ));
@@ -1267,6 +1269,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 fuzzy: settings.completion.fuzzy,
                                 usage: learning.as_ref().map(Learning::snapshot),
                                 environment: environment.clone(),
+                                environment_history: environment_history.clone(),
                                 dynamic: settings.dynamic_for(tool),
                                 searching: session.searching,
                                 help_enabled: settings.help_for(tool),
@@ -1453,7 +1456,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             json!(system_discovery.as_ref().map(|d| d.cache_status()));
                         status_writer.update(adapter_status.clone());
                     }
-                } else if let HostEvent::HistoryLoaded(_, values, partial, elapsed) = event {
+                } else if let HostEvent::HistoryLoaded(_, values, names, partial, elapsed) = event {
+                    environment_history = names.into();
                     trace.event("history_load", None, Some(elapsed), Some(values.len()));
                     let mut merged = history.clone();
                     merged.extend(values);

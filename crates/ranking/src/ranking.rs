@@ -167,14 +167,45 @@ impl UsageSnapshot {
         }
     }
     fn score(&self, candidate: &Candidate, project: &Path) -> (u64, u64) {
+        self.score_id(candidate.identity(), project)
+    }
+    fn score_id(&self, identity: &str, project: &Path) -> (u64, u64) {
         if self.entries.is_empty() {
             return (0, 0);
         }
         self.entries
-            .get(&self.key(candidate.identity(), project))
+            .get(&self.key(identity, project))
             .map(|e| (e.count, e.last))
             .unwrap_or_default()
     }
+}
+
+/// Select from the deduplicated command index before building descriptions,
+/// quoted edits and alias details. Keep the same ordering as the merged menu.
+pub fn command_window<'a>(
+    names: impl Iterator<Item = &'a str>,
+    prefix: &str,
+    fuzzy: bool,
+    usage: Option<&UsageSnapshot>,
+    project: &Path,
+    limit: usize,
+) -> Vec<usize> {
+    let usage = usage.filter(|s| !s.entries.is_empty());
+    let mut ranked = Vec::new();
+    for (i, name) in names.enumerate() {
+        if let Some(class) = match_class(name, prefix, fuzzy) {
+            let score = usage
+                .map(|s| s.score_id(&format!("command:{name}"), project))
+                .unwrap_or_default();
+            ranked.push((class, std::cmp::Reverse(score), name.len(), i));
+        }
+    }
+    if ranked.len() > limit {
+        ranked.select_nth_unstable(limit);
+        ranked.truncate(limit);
+    }
+    ranked.sort_unstable();
+    ranked.into_iter().map(|item| item.3).collect()
 }
 
 pub fn sort(
@@ -414,6 +445,45 @@ fn save(path: &Path, store: &UsageSnapshot) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn command_window_matches_full_sort_including_learned_and_unicode_results() {
+        let names = [
+            "Git",
+            "git-gui",
+            "gti",
+            "github",
+            "GIT-SHELL",
+            "Get-Item",
+            "工具",
+            "Git中文",
+        ];
+        let mut history = UsageSnapshot::default();
+        let project = Path::new("project");
+        history.record("command:github", project, now());
+        for prefix in ["", "g", "gi", "git", "gti", "工具", "中"] {
+            for limit in [0, 1, 3, 100] {
+                for usage in [None, Some(&history)] {
+                    let indices =
+                        command_window(names.into_iter(), prefix, true, usage, project, limit);
+                    let mut all: Vec<_> = names
+                        .iter()
+                        .map(|&name| Candidate {
+                            label: name.into(),
+                            id: format!("command:{name}"),
+                            kind: crate::model::CandidateKind::Command,
+                            ..Default::default()
+                        })
+                        .collect();
+                    sort(&mut all, prefix, true, usage, project, limit);
+                    assert_eq!(
+                        indices.iter().map(|&i| names[i]).collect::<Vec<_>>(),
+                        all.iter().map(|c| c.label.as_str()).collect::<Vec<_>>()
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn match_quality_dominates_frequency_and_typos_are_explicit_candidates() {
         assert_eq!(match_class("git", "gti", true), Some(3));

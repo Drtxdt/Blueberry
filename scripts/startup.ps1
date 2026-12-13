@@ -51,19 +51,10 @@ $block = @'
 # Managed by blueberry startup enable / disable.
 if ($env:BLUEBERRY_PROFILE_TRACE) { $blueberryAutoHookQpc = [Diagnostics.Stopwatch]::GetTimestamp() }
 $blueberryAutoExe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__EXECUTABLE__'))
-$blueberryAutoArgs = [Environment]::GetCommandLineArgs()
-$blueberryAutoScript = $false
-foreach ($blueberryArgument in $blueberryAutoArgs) {
-    if ($blueberryArgument.Length -lt 2 -or $blueberryArgument[0] -ne '-') { continue }
-    $blueberrySwitch = $blueberryArgument.Substring(1)
-    foreach ($blueberryName in 'NonInteractive','Command','CommandWithArgs','EncodedCommand','EncodedArguments','File','ServerMode','SSHServerMode','SocketServerMode','NamedPipeServerMode') {
-        if ($blueberryName.StartsWith($blueberrySwitch,[StringComparison]::OrdinalIgnoreCase)) { $blueberryAutoScript=$true; break }
-    }
-    if ($blueberryAutoScript) { break }
-}
-if ($Host.Name -eq 'ConsoleHost' -and -not $blueberryAutoScript -and
+if ($Host.Name -eq 'ConsoleHost' -and
     $env:BLUEBERRY_ACTIVE -ne '1' -and $env:BLUEBERRY_PROFILE_PID -ne [string]$PID -and -not [Console]::IsInputRedirected -and
-    -not [Console]::IsOutputRedirected -and [IO.File]::Exists($blueberryAutoExe)) {
+    -not [Console]::IsOutputRedirected -and [IO.File]::Exists($blueberryAutoExe) -and
+    -not ([Environment]::GetCommandLineArgs() -match '__SCRIPT_SWITCHES__')) {
     try {
 __STARTUP_BODY__
     } catch { Write-Warning ('Blueberry: ' + $_.Exception.Message) }
@@ -79,17 +70,26 @@ $body = if ($compat) {
         if (-not $blueberryEditor) { Import-Module PSReadLine -ErrorAction Stop; $blueberryEditor = @(Get-Module PSReadLine)[0] }
         if ($env:BLUEBERRY_PROFILE_TRACE) { $env:BLUEBERRY_PROFILE_EDITOR_QPC = [string][Diagnostics.Stopwatch]::GetTimestamp() }
         if (-not [Microsoft.PowerShell.PSConsoleReadLine].GetProperty('EditorIntegrationVersion')) { throw 'Expected the managed PSReadLine module. Check Get-Module PSReadLine and run blueberry startup enable.' }
-        if ($env:BLUEBERRY_NO_HISTORY -eq '1') { Set-PSReadLineOption -HistorySaveStyle SaveNothing }
         if ($env:BLUEBERRY_PROFILE_TRACE) {
             $env:BLUEBERRY_PROFILE_HOOK_QPC = [string]$blueberryAutoHookQpc
             $env:BLUEBERRY_DIRECT_TRACE = '1'
         }
         $null = [Reflection.Assembly]::LoadFrom([IO.Path]::Combine([IO.Path]::GetDirectoryName([Microsoft.PowerShell.PSConsoleReadLine].Assembly.Location),'blueberry-profile-bridge.dll'))
         if ($env:BLUEBERRY_PROFILE_TRACE) { $env:BLUEBERRY_PROFILE_BRIDGE_QPC = [string][Diagnostics.Stopwatch]::GetTimestamp() }
-        [Blueberry.Direct.Bridge]::AttachProfile($blueberryAutoExe,[Microsoft.PowerShell.PSConsoleReadLine],$PSVersionTable.PSVersion.ToString(),$blueberryEditor.Version.ToString())
+        $blueberryStartup = [Blueberry.Direct.Bridge]::StartProfile($blueberryAutoExe,$blueberryEditor.Version)
+        try {
+            if ($env:BLUEBERRY_NO_HISTORY -eq '1') { Set-PSReadLineOption -HistorySaveStyle SaveNothing }
+            $blueberryStartup.Attach([Microsoft.PowerShell.PSConsoleReadLine],$PSVersionTable.PSVersion)
+        } finally { $blueberryStartup.Dispose() }
 '@
 }
-$block = $block.Replace('__STARTUP_BODY__',$body)
+# Compile the same set of valid abbreviations at installation time instead
+# of testing every switch against every argument on each interactive prompt.
+$scriptPrefixes = foreach ($name in 'NonInteractive','Command','CommandWithArgs','EncodedCommand','EncodedArguments','File','ServerMode','SSHServerMode','SocketServerMode','NamedPipeServerMode') {
+    for ($length = 1; $length -le $name.Length; $length++) { $name.Substring(0,$length) }
+}
+$scriptMatch = '^-(?:' + (($scriptPrefixes | Sort-Object -Unique) -join '|') + ')$'
+$block = $block.Replace('__SCRIPT_SWITCHES__',$scriptMatch).Replace('__STARTUP_BODY__',$body)
 $block = $block.Replace('__EXECUTABLE__', $encodedExe).Replace("`r`n", "`n").Replace("`n", "`r`n") + "`r`n"
 foreach ($path in $ProfilePath) {
     $path = [IO.Path]::GetFullPath($path)
