@@ -1,6 +1,8 @@
 //! Small offline intent vocabulary. Tags are shared by the hub, direct
 //! editor and the standalone guide. No shell expansion or model calls.
 use std::collections::BTreeMap;
+mod presets;
+pub use presets::PRESETS;
 
 pub fn terms(id: &str) -> &'static [&'static str] {
     match id.trim_start_matches("builtin:") {
@@ -48,7 +50,10 @@ pub fn terms(id: &str) -> &'static [&'static str] {
         "compose-logs" => &["查看容器日志", "ckrqrz", "跟踪日志", "gzrz"],
         "ps-find" => &["查找文件", "czwj", "chazhaowenjian"],
         "codex-review" => &["审查代码", "检查代码", "scdm", "jcdm", "codex review"],
-        _ => &[],
+        other => PRESETS
+            .iter()
+            .find(|entry| entry.id == other)
+            .map_or(&[], |entry| entry.terms),
     }
 }
 
@@ -61,6 +66,7 @@ pub fn intent(text: &str) -> Option<&'static str> {
     }
     IDS.iter()
         .copied()
+        .chain(PRESETS.iter().map(|item| item.id))
         .find(|id| terms(id).iter().any(|term| term.eq_ignore_ascii_case(q)))
 }
 const IDS: &[&str] = &[
@@ -136,6 +142,19 @@ pub fn validate(id: &str, field: &str, value: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn preset_names_and_pinyin_are_unambiguous() {
+        for p in PRESETS {
+            for term in &p.terms[..3] {
+                assert_eq!(intent(term), Some(p.id), "{term}");
+            }
+            assert_eq!(
+                p.tokens.iter().filter(|t| t.starts_with('{')).count(),
+                usize::from(p.field.is_some())
+            );
+        }
+    }
+
     #[test]
     fn match_and_validate() {
         for id in IDS {

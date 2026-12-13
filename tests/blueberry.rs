@@ -269,3 +269,33 @@ fn doctor_reads_session_health_without_exposing_command_lines() {
     assert_eq!(data["providers"]["active"], "git.branch");
     assert!(!data.to_string().contains("private-text"));
 }
+
+#[test]
+fn typed_workflows_are_searchable_and_preview_only() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("config.toml"), "").unwrap();
+    for (query, expected) in [
+        ("撤销上一次提交但保留修改", "git reset --soft HEAD~1"),
+        ("jcdmzl", "cargo clippy"),
+        ("chakanmuluNeiRong", "Get-ChildItem"),
+        ("list python packages", "python -m pip list"),
+        ("npm-outdated", "npm outdated"),
+    ] {
+        let out = cli(dir.path())
+            .args(["guide", query, "--json"])
+            .output()
+            .unwrap();
+        let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(data[0]["command"], expected, "{query} {data}");
+    }
+    let out = cli(dir.path())
+        .args(["guide", "ps-hash", "--set", "path=中文 文件.txt", "--json"])
+        .output()
+        .unwrap();
+    let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(
+        data[0]["command"],
+        "Get-FileHash -Algorithm SHA256 -LiteralPath '中文 文件.txt'"
+    );
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+}

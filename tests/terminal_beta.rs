@@ -352,6 +352,10 @@ fn start_host() -> Result<RunningHost> {
 }
 
 fn start_host_with_unpainted_reply(inject_reply: bool) -> Result<RunningHost> {
+    start_isolated_host(inject_reply, false)
+}
+
+fn start_isolated_host(inject_reply: bool, learning: bool) -> Result<RunningHost> {
     let evidence = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/nested-terminal-evidence");
     fs::create_dir_all(&evidence)?;
     let cwd = tempdir().context("create terminal test cwd")?;
@@ -408,6 +412,15 @@ fn start_host_with_unpainted_reply(inject_reply: bool) -> Result<RunningHost> {
             input_trace.to_string_lossy().into_owned(),
         ),
     ]);
+    if learning {
+        // The parent uses real learning with a throwaway APPDATA root.
+        // The child shell is still told not to load or save PSReadLine history.
+        env.insert("BLUEBERRY_NO_HISTORY".into(), "0".into());
+        let mut settings: config::Config = toml::from_str(config::example())?;
+        settings.history.ignore_psreadline = true;
+        settings.learning.enabled = true;
+        fs::write(&config_path, toml::to_string(&settings)?)?;
+    }
     if inject_reply {
         env.insert("BLUEBERRY_TEST_UNPAINTED_COMPLETION".into(), "1".into());
     }
@@ -783,7 +796,7 @@ fn native_probe_command(path: &Path) -> String {
 }
 
 fn usage_snapshot(host: &mut RunningHost) -> Result<Value> {
-    let path = host.data_dir.path().join("probe-usage.json");
+    let path = host.data_dir.path().join("Blueberry/usage.json");
     let deadline = Instant::now() + PTY_TIMEOUT;
     loop {
         if let Ok(bytes) = fs::read(&path)
@@ -1483,9 +1496,45 @@ fn terminal_beta_paste_and_history_mode_preserve_psreadline_editing() -> Result<
 }
 
 #[test]
-fn terminal_beta_learning_records_only_an_applied_edit() -> Result<()> {
+fn private_mode_skips_learning_and_history_requests() -> Result<()> {
     let mut host = start_host()?;
-    let usage_path = host.data_dir.path().join("probe-usage.json");
+    clear_line(&mut host.harness)?;
+    host.harness.send_text("gi")?;
+    select_candidate(&mut host.harness, "git")?;
+    accept_selected(&mut host.harness)?;
+    host.harness.send(b"\x1b[112;7u")?;
+    let event = host.harness.event("hub_presented", PTY_TIMEOUT)?;
+    ensure!(
+        event["incomplete"] == false,
+        "private workbench is waiting for history"
+    );
+    // Use the complete toggle chord. A raw ESC byte has no key-up in ConPTY.
+    host.harness.send(b"\x1b[112;7u")?;
+    wait_until(
+        &mut host.harness,
+        "workbench closed",
+        PTY_TIMEOUT,
+        |screen| !screen.contains("工作台"),
+    )?;
+    clear_line(&mut host.harness)?;
+    host.harness.finish(PTY_TIMEOUT)?;
+    for path in [
+        "probe-usage.json",
+        "Blueberry/usage.json",
+        "Blueberry/history.json",
+    ] {
+        ensure!(
+            !host.data_dir.path().join(path).exists(),
+            "private data written to {path}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn terminal_beta_learning_records_only_an_applied_edit() -> Result<()> {
+    let mut host = start_isolated_host(false, true)?;
+    let usage_path = host.data_dir.path().join("Blueberry/usage.json");
 
     // A stale payload is consumed and rejected before Replace is called. It
     // must not create a learning entry.

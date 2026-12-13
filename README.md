@@ -5,7 +5,7 @@
 
 Blueberry 是用 Rust 编写的离线终端补全工具，灵感来自 [microsoft/inshellisense](https://github.com/microsoft/inshellisense)。输入命令看参数、路径和说明，也可以用中文找到要做的事，逐项填写后再决定是否执行。
 
-当前源码为 **1.0.0-beta.1**。Windows x64 的独立 PowerShell 会话提供逐键菜单，保留 Windows PowerShell 5.1 和 PowerShell 7 的私有编辑器与嵌套兼容模式。Bash、Zsh、Fish 和跨平台 pwsh 通过 Shell 自身的补全接口工作。Nushell、Xonsh 和 CMD 接口仍在试验。
+当前源码为 **1.0.0-beta.2**。Windows x64 的独立 PowerShell 会话提供逐键菜单，保留 Windows PowerShell 5.1 和 PowerShell 7 的私有编辑器与嵌套兼容模式。Bash、Zsh、Fish 和跨平台 pwsh 通过 Shell 自身的补全接口工作。Nushell、Xonsh 和 CMD 接口仍在试验。
 
 [功能对比、覆盖范围与验证记录](docs/blueberry-1.0.md) · [配置示例](config.example.toml) · [原有版本的复审记录](docs/review-round2.md)
 
@@ -29,6 +29,7 @@ cargo build --release --locked
 构建时直接使用仓库内的声明式规格。运行无需 Node.js。运行和 `init` 都不会改写用户的启动文件。下文用 `blueberry` 代表生成的程序。
 
 ```powershell
+blueberry guide 撤销上一次提交但保留修改 --json
 blueberry guide 新建并切换分支 --set branch=feature/demo --set base=main
 blueberry guide 运行项目脚本 --json --choices
 blueberry complete --line 'sudo git log --one' --shell bash --json

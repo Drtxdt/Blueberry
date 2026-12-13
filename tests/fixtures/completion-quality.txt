@@ -1,0 +1,134 @@
+[Git]
+git sta|status
+git statsu|status
+git sw|switch
+git bra|branch
+git chek|checkout
+git rest|restore
+git reb|rebase
+git stash li|list
+git worktree ad|add
+git status --sho|--short
+git status --bran|--branch
+git log --one|--oneline
+git log --grap|--graph
+git log --auth|--author
+git -C . log --fir|--first-parent
+git log --max-c|--max-count
+git log --no-mer|--no-merges
+git log --sin|--since
+git diff --stat|--stat
+git diff --name-o|--name-only
+git commit --ame|--amend
+git commit --mes|--message
+git push --set-u|--set-upstream
+git --no-pag|--no-pager
+git --work-t|--work-tree
+
+[PowerShell]
+Get-ChildItem -Rec|-Recurse
+Get-ChildItem -lit|-LiteralPath
+Get-ChildItem -Filt|-Filter
+Get-ChildItem -For|-Force
+Get-ChildItem -Dir|-Directory
+Get-ChildItem -Fil|-File
+Get-ChildItem -Dept|-Depth
+Get-ChildItem -Hid|-Hidden
+Get-ChildItem -Attr|-Attributes
+Get-ChildItem -Excl|-Exclude
+Get-ChildItem -Incl|-Include
+Get-ChildItem -Name|-Name
+Get-ChildItem -read|-ReadOnly
+gci -verb|-Verbose
+ls -ErrorA|-ErrorAction
+Set-Location -Li|-LiteralPath
+Set-Location -pass|-PassThru
+cd -Pa|-Path
+pwsh -NoP|-NoProfile
+pwsh -NoL|-NoLogo
+pwsh -NonI|-NonInteractive
+pwsh -Working|-WorkingDirectory
+pwsh -exec|-ExecutionPolicy
+pwsh -Fil|-File
+pwsh -com|-Command
+
+[Cargo]
+cargo bui|build
+cargo che|check
+cargo cli|clippy
+cargo tes|test
+cargo ben|bench
+cargo doc|doc
+cargo ins|install
+cargo build --rel|--release
+cargo build --feat|--features
+cargo build --all-t|--all-targets
+cargo build --all-f|--all-features
+cargo build --no-def|--no-default-features
+cargo build --work|--workspace
+cargo check --pack|--package
+cargo check --excl|--exclude
+cargo check --target-d|--target-dir
+cargo test --no-r|--no-run
+cargo test --no-f|--no-fail-fast
+cargo test --doc|--doc
+cargo run --bi|--bin
+cargo run --exa|--example
+cargo --off|--offline
+cargo --loc|--locked
+cargo --conf|--config
+cargo --fro|--frozen
+
+[Node]
+npm ins|install
+npm uni|uninstall
+npm ru|run
+npm ini|init
+npm conf|config
+npm install --save-d|--save-dev
+npm install --save-e|--save-exact
+npm install --no-pa|--no-package-lock
+npm install --legacy|--legacy-peer-deps
+npm install --dry|--dry-run
+npm install --igno|--ignore-scripts
+npm run --if-|--if-present
+npm run --script-s|--script-shell
+npm run --worksp|--workspace
+npm --reg|--registry
+npm --prefi|--prefix
+npm --off|--offline
+npm --no-f|--no-fund
+pnpm --di|--dir
+pnpm ad|add
+pnpm ru|run
+node --inter|--interactive
+node --insp|--inspect
+node --ver|--version
+npx --pac|--package
+
+[Python]
+pip ins|install
+pip uni|uninstall
+pip sh|show
+pip li|list
+uv ru|run
+uv sy|sync
+uv ad|add
+uv rem|remove
+uv ini|init
+uv ve|venv
+uv pi|pip
+uv py|python
+uv too|tool
+uv loc|lock
+conda act|activate
+conda ins|install
+conda rem|remove
+conda li|list
+conda en|env
+conda run --na|--name
+conda run --pre|--prefix
+poetry ins|install
+poetry ru|run
+poetry ad|add
+poetry rem|remove

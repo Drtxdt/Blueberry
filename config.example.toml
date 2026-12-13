@@ -9,7 +9,7 @@ status_bar = true
 descriptions = true
 border = "rounded" # "rounded", "square", or "none"
 icons = true
-icon_style = "nerd" # nerd or unicode
+icon_style = "unicode" # nerd or unicode
 # Uncomment individual colors to override the selected theme.
 # foreground = "default"
 # background = "default"

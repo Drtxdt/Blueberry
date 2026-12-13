@@ -489,6 +489,17 @@ fn diagnostic_json(diagnostic: &SpecDiagnostic) -> serde_json::Value {
     })
 }
 
+fn source_reason(source: &str) -> (&'static str, &'static str) {
+    match source {
+        "" => ("command or shell snapshot match", "命令或会话快照匹配"),
+        "blueberry:offline" => ("offline supplement", "离线补充规格"),
+        "本地路径" => ("local path match", "本地路径匹配"),
+        s if s.starts_with("fig@") => ("offline Fig specification match", "离线 Fig 规格匹配"),
+        s if s.starts_with("builtin") => ("built-in specification match", "内置规格匹配"),
+        _ => ("user or dynamic source match", "用户规格或动态数据源匹配"),
+    }
+}
+
 fn print_completion_explanation(run: &CompletionRun, json: bool) -> Result<()> {
     let request = &run.request;
     let diagnostics = run
@@ -508,7 +519,10 @@ fn print_completion_explanation(run: &CompletionRun, json: bool) -> Result<()> {
                     "kind": format!("{:?}", candidate.kind),
                     "source": if candidate.source.is_empty() { "engine" } else { candidate.source.as_str() },
                     "detail": candidate.detail,
-                    "reason": if candidate.source.starts_with("builtin") { "built-in specification match" } else if candidate.source.is_empty() { "command or shell snapshot match" } else { "user or dynamic source match" },
+                    "reason": source_reason(&candidate.source).0,
+                    "match_reason": candidate.match_reason,
+                    "description_source": candidate.description_source,
+                    "language": candidate.language,
                 })
             })
             .collect::<Vec<_>>();
@@ -601,13 +615,7 @@ fn print_completion_explanation(run: &CompletionRun, json: bool) -> Result<()> {
             } else {
                 candidate.source.as_str()
             };
-            let reason = if candidate.source.starts_with("builtin") {
-                "内置规格匹配"
-            } else if candidate.source.is_empty() {
-                "命令或会话快照匹配"
-            } else {
-                "用户规格或动态数据源匹配"
-            };
+            let reason = source_reason(&candidate.source).1;
             println!(
                 "  {}\t{:?}\tsource={}\t{}",
                 candidate.label, candidate.kind, source, reason

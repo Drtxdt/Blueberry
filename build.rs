@@ -526,9 +526,13 @@ fn generate(file: &CatalogFile) -> String {
     out.push_str("pub(crate) static BUILTIN_NODES: &[StaticNode] = &[\n");
     for node in &file.nodes {
         let positional = rust_str(&node.positional);
+        let mut inline_options = String::new();
+        for option in &node.options {
+            option_static(&mut inline_options, option);
+        }
         let _ = writeln!(
             out,
-            "    StaticNode {{ path: {}, name: {}, description: {}, detail: {}, positional: {}, children: {}, option_sets: {}, options: &[], examples: {}, keywords: {}, provider: {}, value_delimiter: {} }},",
+            "    StaticNode {{ path: {}, name: {}, description: {}, detail: {}, positional: {}, children: {}, option_sets: {}, options: &[{inline_options}], examples: {}, keywords: {}, provider: {}, value_delimiter: {} }},",
             rust_str(&node.path),
             rust_str(&if node.name.is_empty() {
                 node.path

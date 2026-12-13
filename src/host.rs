@@ -699,6 +699,13 @@ impl State {
                 }
                 self.descriptions = Arc::new(std::mem::take(&mut config.descriptions));
                 self.config = config;
+                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                    self.hub_history.clear();
+                    self.hub_history_path = None;
+                    self.history_queued = false;
+                    self.history_pending = false;
+                    self.history_request = self.history_request.wrapping_add(1);
+                }
                 self.monitor
                     .update(&self.config, self.config_path.as_deref());
                 worker.update(|w| {
@@ -2217,8 +2224,12 @@ impl State {
                 });
                 self.workbench.open();
                 self.workbench.form = None;
-                self.history_pending = self.history_ready;
-                self.history_queued = self.history_ready;
+                // A private session must neither request history nor leave a
+                // completed workbench waiting for a reply that will be discarded.
+                self.history_pending = self.history_ready
+                    && !self.config.history.is_private()
+                    && !self.config.history.ignore_psreadline;
+                self.history_queued = self.history_pending;
                 self.details = false;
                 self.selected = 0;
                 self.refresh_hub();
@@ -2334,15 +2345,18 @@ pub fn run(options: RunOptions) -> Result<u32> {
     // Explicit test-only transport tap. Release builds cannot emit editing
     // payloads to an outer terminal, even if this environment variable is set.
     #[cfg(debug_assertions)]
-    let probe_token = (std::env::var("BLUEBERRY_NO_HISTORY").as_deref() == Ok("1"))
-        .then(|| std::env::var("BLUEBERRY_PROBE_TOKEN").ok())
-        .flatten()
-        .filter(|token| {
-            !token.is_empty()
-                && token
-                    .bytes()
-                    .all(|c| c.is_ascii_alphanumeric() || c == b'-')
-        });
+    let probe_token = (std::env::var("BLUEBERRY_NO_HISTORY").as_deref() == Ok("1")
+        || (config.history.ignore_psreadline
+            && !config.history.record
+            && std::env::var_os("APPDATA").map(PathBuf::from).as_ref() == Some(&options.data_dir)))
+    .then(|| std::env::var("BLUEBERRY_PROBE_TOKEN").ok())
+    .flatten()
+    .filter(|token| {
+        !token.is_empty()
+            && token
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+    });
     let mut env = BTreeMap::from([
         ("BLUEBERRY_TOKEN".into(), token.clone()),
         // Never inherit a diagnostic file destination into a normal session.

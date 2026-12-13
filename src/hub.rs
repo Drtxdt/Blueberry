@@ -1285,6 +1285,28 @@ fn workflow_templates() -> Vec<CommandTemplate> {
             )],
         ),
     ]);
+    templates.extend(blueberry_guide::PRESETS.iter().map(|p| {
+        let params = p
+            .field
+            .into_iter()
+            .map(|arg| {
+                let label = if arg.required {
+                    arg.label.to_owned()
+                } else {
+                    format!("{}（可选）", arg.label)
+                };
+                field(
+                    arg.name,
+                    &label,
+                    arg.kind,
+                    arg.source,
+                    arg.flag,
+                    arg.required,
+                )
+            })
+            .collect();
+        template(p.id, p.terms[0], p.tokens, p.description, params)
+    }));
     for t in &mut templates {
         t.tags = blueberry_guide::terms(&t.id)
             .iter()
@@ -2314,7 +2336,7 @@ mod template_tests {
     #[test]
     fn builtin_workflows_render_optional_flags_and_rewind_context() {
         let templates = super::workflow_templates();
-        assert_eq!(templates.len(), 20);
+        assert_eq!(templates.len(), 56);
         assert!(templates.iter().all(|t| !t.tags.is_empty()));
         let template = templates
             .iter()

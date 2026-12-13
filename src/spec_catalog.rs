@@ -1636,7 +1636,23 @@ struct Parsed<'a> {
 
 pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<SpecResult> {
     use blueberry_catalog::Kind;
-    let extra = blueberry_catalog::lookup(root, args, prefix)?;
+    let mut extra = blueberry_catalog::lookup(root, args, prefix)?;
+    // The imported form expects a host/port. Node also accepts the bare
+    // spelling, which should not force the user to supply a port.
+    if root == "node"
+        && extra.items.iter().any(|item| item.label == "--inspect=")
+        && !extra.items.iter().any(|item| item.label == "--inspect")
+        && !args
+            .iter()
+            .any(|arg| arg == "--inspect" || arg.starts_with("--inspect="))
+    {
+        extra.items.push(blueberry_catalog::Suggestion {
+            label: "--inspect".into(),
+            description: "使用默认端口启用 Node.js 调试器".into(),
+            kind: Kind::Flag,
+            space: true,
+        });
+    }
     let source = if extra.supplement {
         "blueberry:offline"
     } else {
@@ -1652,7 +1668,7 @@ pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<Spec
                 Kind::Value => CandidateKind::Value,
             };
             let description = match (root, item.label.as_str()) {
-                ("node", "--inspect") => "启用 Node.js 调试器".into(),
+                ("node", "--inspect=") => "设置 Node.js 调试器地址和端口".into(),
                 ("npx", "--package") => "临时提供指定的 npm 包".into(),
                 ("curl", "--header" | "-H") => "添加请求头".into(),
                 ("curl", "--head" | "-I") => "只获取响应头".into(),
@@ -1663,13 +1679,13 @@ pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<Spec
             };
             SpecCandidate {
                 key: format!("{} {}", extra.path, item.label),
-                name: item.label,
                 kind,
                 description,
                 detail: item.description,
                 source: source.into(),
                 provider: None,
-                append_space: item.space,
+                append_space: item.space && !item.label.ends_with('='),
+                name: item.label,
             }
         })
         .collect();
