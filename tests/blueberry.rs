@@ -246,3 +246,26 @@ fn script_choices_read_project_data_only() {
     assert!(!String::from_utf8(out.stdout).unwrap().contains("secret"));
     assert!(!dir.path().join("must-not-run").exists());
 }
+
+#[test]
+fn doctor_reads_session_health_without_exposing_command_lines() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("config.toml"), "").unwrap();
+    fs::write(
+        dir.path().join("adapter.json"),
+        r#"{"disabled_reason":"session pipe disconnected","host_mode":"direct"}"#,
+    )
+    .unwrap();
+    fs::write(dir.path().join("data-sources.json"), r#"{"command_index":{"complete":false,"reused_directories":4},"provider":"git.branch","lanes":[],"line":"private-text"}"#).unwrap();
+    let out = cli(dir.path())
+        .env("BLUEBERRY_SESSION_DIR", dir.path())
+        .args(["doctor", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(data["command_index"]["reused_directories"], 4);
+    assert_eq!(data["recovery"]["action"], "blueberry run --no-profile");
+    assert_eq!(data["providers"]["active"], "git.branch");
+    assert!(!data.to_string().contains("private-text"));
+}

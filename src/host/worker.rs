@@ -95,6 +95,8 @@ impl Worker {
             let mut discovery: Option<Discovery> = None;
             let mut last_batch_end: Option<Instant> = None;
             let mut index_diagnostics = Vec::new();
+            let mut reused_directories = 0;
+            let mut cache_hit = false;
             let mut environment: Option<(String, String)> = None;
             let mut shell_commands = Vec::new();
             let mut system_commands = Vec::new();
@@ -286,13 +288,19 @@ impl Worker {
                         Some(started.elapsed()),
                         None,
                     );
+                    cache_hit = cached.is_some();
+                    reused_directories = 0;
                     if let Some(cached) = cached {
                         trace.mark("worker_index_finished");
                         trace.event("index_complete", None, None, Some(cached.len()));
                         index = Some(cached);
                     } else {
                         let preparing = trace.enabled().then(Instant::now);
-                        discovery = Some(Discovery::new(OsStr::new(&path), OsStr::new(&pathext)));
+                        let mut scan = Discovery::new(OsStr::new(&path), OsStr::new(&pathext));
+                        if !refresh {
+                            scan.reuse_directories(&cache);
+                        }
+                        discovery = Some(scan);
                         if let Some(start) = preparing {
                             trace.event("index_prepare", None, Some(start.elapsed()), None);
                         }
@@ -305,12 +313,20 @@ impl Worker {
                     if let Some(end) = last_batch_end {
                         trace.event("index_between_batches", None, Some(started - end), None);
                     }
+                    let before = scan.discovered_count();
                     finished = scan.step();
                     let scanned = trace.enabled().then(Instant::now);
                     if finished {
                         index_diagnostics = scan.diagnostics().to_vec();
+                        reused_directories = scan.reused_directories();
+                        trace.event("directory_cache_hits", None, None, Some(reused_directories));
                     }
-                    let snapshot = scan.snapshot();
+                    // Batches inside a large directory don't publish any new
+                    // entries. Avoid cloning and re-indexing an unchanged PATH.
+                    if finished || index.is_none() || before != scan.discovered_count() {
+                        index = Some(scan.snapshot());
+                        changed = true;
+                    }
                     if let Some(scanned) = scanned {
                         let end = Instant::now();
                         trace.event("index_scan", None, Some(scanned - started), None);
@@ -318,39 +334,36 @@ impl Worker {
                             "index_snapshot",
                             None,
                             Some(end - scanned),
-                            Some(snapshot.len()),
+                            Some(scan.discovered_count()),
                         );
                         last_batch_end = Some(end);
                         if finished {
                             trace.mark("worker_index_finished");
                             trace.event(
-                                if snapshot.is_complete() {
+                                if scan.is_complete() {
                                     "index_complete"
                                 } else {
                                     "index_exhausted_with_errors"
                                 },
                                 None,
                                 None,
-                                Some(snapshot.len()),
+                                Some(scan.discovered_count()),
                             );
                         }
                     }
-                    index = Some(snapshot);
                     trace.event(
                         "index_batch",
                         None,
                         Some(started.elapsed()),
                         Some(usize::from(finished)),
                     );
-                    changed = true;
                 }
                 if finished {
                     discovery = None;
                 }
                 let index = index.as_mut().unwrap();
                 if changed {
-                    index.replace_system_commands(system_commands.clone());
-                    index.replace_shell_commands(shell_commands.clone());
+                    index.replace_overlays(&system_commands, &shell_commands);
                 }
                 if let Some(q) = latest_query.as_ref().filter(|q| {
                     let publish_batch = finished
@@ -619,7 +632,7 @@ impl Worker {
                     // Report the most recently returned provider snapshots.
                     // Unchanged hot queries do not cause another disk write.
                     let provider_state = json!({
-                        "command_index": { "complete":index.is_complete(), "pending":discovery.is_some(), "diagnostics":index_diagnostics },
+                        "command_index": { "complete":index.is_complete(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
                         "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
                         "lanes": parts.iter().enumerate().map(|(slot, part)| {
                             part.as_ref().map(|p| json!({

@@ -98,7 +98,7 @@ jobs:
   pr-gate:
     name: PR acceptance
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab]
+    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful functional, package and applicable review checks
@@ -109,7 +109,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           for job, check in json.loads(os.environ["RESULTS"]).items():
-              expected = "skipped" if job == "review-profile-ab" and os.environ["REVIEW_MATRIX"] == "false" else "success"
+              expected = "skipped" if job in {"review-profile-ab", "terminal-endurance"} and os.environ["REVIEW_MATRIX"] == "false" else "success"
               if check["result"] != expected:
                   raise SystemExit(f"{job}: {check['result']}, expected {expected}")
           PY
@@ -131,6 +131,77 @@ jobs:
       - run: cargo clippy --workspace --lib --locked -- -D warnings
       - run: cargo test --workspace --locked --lib --test blueberry --test engine --test providers --quiet
       - run: python3 scripts/check-release-docs.py
+  preview-shells:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [quick]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Prepare native completion editors
+        shell: bash
+        run: |
+          if [[ $RUNNER_OS == Linux ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y fish zsh
+          else
+            brew install fish
+          fi
+      - run: cargo build --locked
+      - name: Exercise installed shells without changing user profiles
+        shell: bash
+        run: bash scripts/test-preview-shells.sh ./target/debug/blueberry
+  terminal-endurance:
+    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
+    needs: [quick]
+    name: Terminal regression x60 / ${{ matrix.test }}
+    runs-on: windows-2022
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: direct_terminal
+            test: direct_ctrl_c_during_native_process_preserves_session_and_prompt
+          - target: tools_terminal
+            test: hanging_version_and_help_leave_search_resize_and_exit_responsive
+          - target: direct_terminal
+            test: direct_selected_frame_navigation_survives_resize_and_disconnect
+          - target: direct_terminal
+            test: direct_empty_up_keeps_native_history_until_a_real_edit
+    env:
+      POWERSHELL_UPDATECHECK: 'Off'
+      BLUEBERRY_NO_HISTORY: '1'
+      BLUEBERRY_TEST_SHELL: pwsh.exe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.425'
+      - name: Prepare pinned editors and run the exact frozen regression
+        shell: pwsh
+        run: |
+          ./scripts/bootstrap-windows.ps1 -Dotnet dotnet
+          $root = Join-Path $env:RUNNER_TEMP 'blueberry-modules'
+          python scripts/prepare-original-editor.py --version 2.4.5 --root $root
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:BLUEBERRY_TEST_PSREADLINE_MODULE = Join-Path $root 'PSReadLine/2.4.5/PSReadLine.psd1'
+          ./scripts/repeat-rust-test.ps1 -Target '${{ matrix.target }}' -Test '${{ matrix.test }}' -Count 60
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-${{ matrix.test }}-${{ github.sha }}
+          retention-days: 14
+          path: ${{ runner.temp }}/blueberry-direct-evidence/
+          if-no-files-found: ignore
+
   format:
     if: ${{ !inputs.evidence_manifest && !inputs.review_stability_only && !inputs.stability_only && !inputs.startup_cache_only }}
     runs-on: ubuntu-24.04

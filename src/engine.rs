@@ -43,6 +43,8 @@ pub struct CommandIndex {
     session_commands: HashMap<String, IndexedCommand>,
     session_order: Vec<String>,
     system_commands: Vec<IndexedCommand>,
+    // Only finished, error-free directories, before PATH shadowing or session overlays.
+    directory_cache: Vec<std::sync::Arc<DirectoryRecord>>,
 }
 
 impl Default for CommandIndex {
@@ -57,6 +59,7 @@ impl Default for CommandIndex {
             session_commands: HashMap::new(),
             session_order: Vec::new(),
             system_commands: Vec::new(),
+            directory_cache: Vec::new(),
         }
     }
 }
@@ -109,6 +112,19 @@ struct CacheFile {
     commands: Vec<IndexedCommand>,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+struct DirectoryRecord {
+    stamp: DirectoryStamp,
+    files: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct DirectoryCache {
+    version: u32,
+    pathext: String,
+    directories: Vec<DirectoryRecord>,
+}
+
 /// A resumable PATH discovery operation.
 ///
 /// [`step`](Self::step) processes at most roughly 256 directory entries or
@@ -121,6 +137,8 @@ pub struct Discovery {
     extensions: Vec<String>,
     directory_index: usize,
     current: Option<DirectoryScan>,
+    reuse: HashMap<String, DirectoryRecord>,
+    reused: usize,
     access_error: bool,
     diagnostics: Vec<String>,
     done: bool,
@@ -129,6 +147,7 @@ pub struct Discovery {
 struct DirectoryScan {
     read_dir: ReadDir,
     found: Vec<FoundCommand>,
+    cacheable: bool,
 }
 
 struct FoundCommand {
@@ -178,6 +197,7 @@ impl Discovery {
             session_commands: HashMap::new(),
             session_order: Vec::new(),
             system_commands: Vec::new(),
+            directory_cache: Vec::new(),
         };
         Self {
             index,
@@ -185,10 +205,42 @@ impl Discovery {
             extensions,
             directory_index: 0,
             current: None,
+            reuse: HashMap::new(),
+            reused: 0,
             access_error: false,
             diagnostics: Vec::new(),
             done: false,
         }
+    }
+
+    pub(crate) fn reuse_directories(&mut self, path: &Path) {
+        // Never trust a directory record as a complete PATH snapshot.
+        let path = path.with_extension("directories.json");
+        if !fs::metadata(&path).is_ok_and(|m| m.is_file() && m.len() <= 16 * 1024 * 1024) {
+            return;
+        }
+        let Some(saved) = fs::read(path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<DirectoryCache>(&bytes).ok())
+        else {
+            return;
+        };
+        if saved.version != CACHE_VERSION || saved.pathext != self.index.context.pathext {
+            return;
+        }
+        self.reuse = saved
+            .directories
+            .into_iter()
+            .map(|d| (d.stamp.path.clone(), d))
+            .collect();
+    }
+
+    pub(crate) fn discovered_count(&self) -> usize {
+        self.index.entries.len()
+    }
+
+    pub(crate) fn reused_directories(&self) -> usize {
+        self.reused
     }
 
     /// Advance discovery by one bounded batch. Returns `true` after every
@@ -233,6 +285,7 @@ impl Discovery {
                         EntryInspection::Candidate(candidate) => scan.found.push(candidate),
                         EntryInspection::Ignore => {}
                         EntryInspection::AccessError => {
+                            scan.cacheable = false;
                             self.access_error = true;
                             if self.diagnostics.len() < 32 {
                                 self.diagnostics.push(format!(
@@ -245,6 +298,7 @@ impl Discovery {
                 }
                 Some(Err(error)) => {
                     processed += 1;
+                    scan.cacheable = false;
                     // A broken target is handled by inspect_executable. An
                     // iterator error means the directory could not be fully
                     // enumerated and therefore must make the snapshot
@@ -325,9 +379,35 @@ impl Discovery {
 
         match fs::read_dir(&directory) {
             Ok(read_dir) => {
+                let stamp = &self.index.context.directories[self.directory_index - 1];
+                let cacheable = directory.is_absolute()
+                    && stamp.accessible
+                    && stamp.modified.is_some()
+                    && !self.extensions.is_empty()
+                    && directory.to_str().is_some();
+                // Opening the directory first detects revoked permissions even if
+                // the last-write stamp did not change. Rebuild paths from basenames.
+                if cacheable
+                    && let Some(record) = self.reuse.remove(&stamp.path)
+                    && record.stamp == *stamp
+                    && record.files.iter().all(|file| {
+                        Path::new(file).file_name() == Some(OsStr::new(file))
+                            && !file.contains(['/', '\\', ':', '\0'])
+                            && executable_stem(file, &self.extensions).is_some()
+                    })
+                {
+                    for file in &record.files {
+                        let (name, _) = executable_stem(file, &self.extensions).unwrap();
+                        self.index.insert_executable(name, directory.join(file));
+                    }
+                    self.index.directory_cache.push(std::sync::Arc::new(record));
+                    self.reused += 1;
+                    return DirectoryStart::Skipped;
+                }
                 self.current = Some(DirectoryScan {
                     read_dir,
                     found: Vec::new(),
+                    cacheable,
                 });
                 DirectoryStart::Opened
             }
@@ -362,17 +442,24 @@ impl Discovery {
                         .cmp(&right.stem.to_ascii_lowercase())
                 })
         });
+        if scan.cacheable {
+            let files = scan
+                .found
+                .iter()
+                .map(|cmd| cmd.executable_path.file_name()?.to_str().map(String::from))
+                .collect::<Option<Vec<_>>>();
+            if let Some(files) = files {
+                self.index
+                    .directory_cache
+                    .push(std::sync::Arc::new(DirectoryRecord {
+                        stamp: self.index.context.directories[self.directory_index - 1].clone(),
+                        files,
+                    }));
+            }
+        }
         for found in scan.found {
-            self.index.insert_command(
-                IndexedCommand {
-                    name: found.stem,
-                    kind: CandidateKind::Command,
-                    description: String::new(),
-                    definition: String::new(),
-                    executable_path: Some(found.executable_path),
-                },
-                false,
-            );
+            self.index
+                .insert_executable(found.stem, found.executable_path);
         }
     }
 }
@@ -444,12 +531,49 @@ impl CommandIndex {
             session_commands: HashMap::new(),
             session_order: Vec::new(),
             system_commands: Vec::new(),
+            directory_cache: Vec::new(),
         };
         for command in cache.commands {
             index.insert_command(command, false);
         }
         index.base_entries = index.entries.clone();
         Ok(index)
+    }
+
+    fn insert_executable(&mut self, name: String, executable_path: PathBuf) {
+        self.insert_command(
+            IndexedCommand {
+                name,
+                kind: CandidateKind::Command,
+                description: String::new(),
+                definition: String::new(),
+                executable_path: Some(executable_path),
+            },
+            false,
+        );
+    }
+
+    pub(crate) fn has_directory_cache(&self) -> bool {
+        !self.directory_cache.is_empty()
+    }
+
+    pub(crate) fn save_directories(
+        &self,
+        path: &Path,
+        publish: impl FnOnce(&Path, &Path) -> io::Result<()>,
+    ) -> Result<()> {
+        #[derive(Serialize)]
+        struct Records<'a> {
+            version: u32,
+            pathext: &'a str,
+            directories: Vec<&'a DirectoryRecord>,
+        }
+        let data = serde_json::to_vec(&Records {
+            version: CACHE_VERSION,
+            pathext: &self.context.pathext,
+            directories: self.directory_cache.iter().map(|d| d.as_ref()).collect(),
+        })?;
+        Self::publish_bytes(&path.with_extension("directories.json"), &data, publish)
     }
 
     /// Save an index as a complete file and atomically publish it.
@@ -478,6 +602,14 @@ impl CommandIndex {
             commands: self.base_entries.clone(),
         };
         let bytes = serde_json::to_vec(&cache).context("serialize command cache")?;
+        Self::publish_bytes(path, &bytes, publish)
+    }
+
+    fn publish_bytes(
+        path: &Path,
+        bytes: &[u8],
+        publish: impl FnOnce(&Path, &Path) -> io::Result<()>,
+    ) -> Result<()> {
         let parent = path.parent().unwrap_or_else(|| Path::new("."));
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent)
@@ -504,7 +636,7 @@ impl CommandIndex {
                 .write(true)
                 .create_new(true)
                 .open(&temporary)?;
-            file.write_all(&bytes)?;
+            file.write_all(bytes)?;
             file.flush()?;
             file.sync_all()?;
             drop(file);
@@ -568,6 +700,21 @@ impl CommandIndex {
             self.merge_session_command(command);
         }
         self.rebuild_entries();
+    }
+
+    // Publish both overlays in one rebuild, preserving runspace precedence.
+    pub(crate) fn replace_overlays(&mut self, system: &[ShellCommand], shell: &[ShellCommand]) {
+        if system.is_empty()
+            && shell.is_empty()
+            && self.system_commands.is_empty()
+            && self.session_commands.is_empty()
+        {
+            return;
+        }
+        let mut declarations = Self::default();
+        declarations.merge_shell_commands(system.to_vec());
+        self.system_commands = declarations.entries;
+        self.replace_shell_commands(shell.to_vec());
     }
 
     /// Available module declarations are separate from actual runspace definitions.
@@ -2082,3 +2229,55 @@ fn path_separator() -> char {
 }
 
 pub use blueberry_core::replace_file;
+
+#[cfg(test)]
+mod directory_cache_tests {
+    use super::*;
+
+    #[test]
+    fn fragments_preserve_shadowed_entries_and_partial_scans_are_not_full_hits() {
+        let tmp = tempfile::tempdir().unwrap();
+        let file = tmp.path().join("commands.json");
+        let dirs = [tmp.path().join("a"), tmp.path().join("b")];
+        for dir in &dirs {
+            fs::create_dir(dir).unwrap();
+            fs::write(dir.join("app.exe"), "").unwrap();
+        }
+        let path = env::join_paths(&dirs).unwrap();
+        let ext = OsStr::new(".EXE");
+        let mut first = Discovery::new(&path, ext);
+        // Simulate a third, unreadable PATH entry independently of test permissions.
+        first.access_error = true;
+        while !first.step() {}
+        let partial = first.snapshot();
+        assert!(!partial.is_complete());
+        assert!(partial.save(&file).is_err());
+        partial.save_directories(&file, replace_file).unwrap();
+        let mut second = Discovery::new(&path, ext);
+        second.reuse_directories(&file);
+        second
+            .reuse
+            .get_mut(dirs[0].to_str().unwrap())
+            .unwrap()
+            .stamp
+            .modified = None;
+        fs::remove_file(dirs[0].join("app.exe")).unwrap();
+        while !second.step() {}
+        assert_eq!(second.reused_directories(), 1);
+        assert_eq!(
+            second.snapshot().executable("app"),
+            Some(dirs[1].join("app.exe"))
+        );
+        let mut other = Discovery::new(&path, OsStr::new(".CMD"));
+        other.reuse_directories(&file);
+        while !other.step() {}
+        assert_eq!(other.reused_directories(), 0);
+        assert!(other.snapshot().executable("app").is_none());
+        fs::write(file.with_extension("directories.json"), "{").unwrap();
+        let mut damaged = Discovery::new(&path, ext);
+        damaged.reuse_directories(&file);
+        while !damaged.step() {}
+        assert_eq!(damaged.reused_directories(), 0);
+        assert!(damaged.snapshot().executable("app").is_some());
+    }
+}

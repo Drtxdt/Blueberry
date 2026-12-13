@@ -67,10 +67,10 @@ impl CacheWriter {
     /// Queue a complete snapshot for persistence.
     ///
     /// A snapshot submitted while another write is in progress replaces any
-    /// older snapshot still waiting in the slot. Incomplete snapshots are
-    /// ignored before they can wake or block the writer.
+    /// older snapshot still waiting in the slot. Completed directories from
+    /// a partial scan can only update the independent directory cache.
     pub fn submit(&self, index: CommandIndex) {
-        if !index.is_complete() {
+        if !index.is_complete() && !index.has_directory_cache() {
             return;
         }
         let Ok(mut state) = self.shared.state.lock() else {
@@ -152,18 +152,26 @@ fn writer_loop(path: PathBuf, trace: Trace, shared: Arc<Shared>, done: Sender<()
         };
 
         let started = Instant::now();
-        let success = index
-            .save_with_publish(&path, |temporary, destination| {
-                let state = shared
-                    .state
-                    .lock()
-                    .map_err(|_| std::io::Error::other("cache writer poisoned"))?;
-                if generation != state.generation {
-                    return Err(std::io::Error::other("superseded command index"));
-                }
-                crate::engine::replace_file(temporary, destination)
-            })
-            .is_ok();
+        let publish = |temporary: &std::path::Path, destination: &std::path::Path| {
+            let state = shared
+                .state
+                .lock()
+                .map_err(|_| std::io::Error::other("cache writer poisoned"))?;
+            if generation != state.generation {
+                return Err(std::io::Error::other("superseded command index"));
+            }
+            crate::engine::replace_file(temporary, destination)
+        };
+        let success = index.is_complete() && index.save_with_publish(&path, publish).is_ok();
+        if index.has_directory_cache() {
+            let written = index.save_directories(&path, publish).is_ok();
+            trace.event(
+                "directory_cache_write",
+                None,
+                None,
+                Some(usize::from(written)),
+            );
+        }
         trace.event(
             "cache_write",
             None,

@@ -23,6 +23,7 @@ pub fn capture(
     if cancelled.load(Ordering::Relaxed) {
         return Err("查询已取消".into());
     }
+    let deadline = Instant::now() + Duration::from_secs(2);
     let mut command = Command::new(target);
     command
         .args(args)
@@ -54,6 +55,16 @@ pub fn capture(
             return Err(error);
         }
     };
+    if cancelled.load(Ordering::Relaxed) || Instant::now() >= deadline {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(if cancelled.load(Ordering::Relaxed) {
+            "查询已取消"
+        } else {
+            "查询超过 2 秒"
+        }
+        .into());
+    }
     #[cfg(windows)]
     if let Err(error) = resume_child(child.id()) {
         let _ = child.kill();
@@ -90,7 +101,6 @@ pub fn capture(
         }));
     }
     drop(tx);
-    let deadline = Instant::now() + Duration::from_secs(2);
     let result = (|| {
         let mut output = Output {
             stdout: Vec::new(),

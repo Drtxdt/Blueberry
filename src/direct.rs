@@ -584,6 +584,20 @@ pub fn attach(options: RunOptions, pid: u32) -> Result<u32> {
     run_for_editor(options, Some(pid))
 }
 
+fn report_editor_exit(status: std::process::ExitStatus, trace: &Trace) -> u32 {
+    let code = status.code().unwrap_or(1) as u32;
+    trace.event("direct_editor_exit", None, None, Some(code as usize));
+    // A native CLR crash is different from a pipe failure or a user's exit 1.
+    // Never replay the last command or respawn over an existing shell.
+    if code == 0xe0434352 {
+        eprintln!(
+            "Blueberry：PowerShell 因未处理的 .NET 异常退出（0xE0434352）。请检查 PowerShell 更新，或用 blueberry run --no-profile 启动新会话。未重放命令。"
+        );
+    }
+    trace.flush();
+    code
+}
+
 fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     ensure!(
         matches!(options.transport, Transport::Pipe),
@@ -790,8 +804,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
             if let Some(editor) = child.as_mut()
                 && let Some(status) = editor.try_wait()?
             {
-                trace.flush();
-                return Ok(status.code().unwrap_or(1) as u32);
+                return Ok(report_editor_exit(status, &trace));
             }
             let event = if ready {
                 rx.recv().ok()
@@ -1345,7 +1358,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                     adapter_status["disabled_reason"] = json!("session pipe disconnected");
                     status_writer.update(adapter_status.clone());
                     return Ok(match child.as_mut() {
-                        Some(editor) => editor.wait()?.code().unwrap_or(1) as u32,
+                        Some(editor) => report_editor_exit(editor.wait()?, &trace),
                         None => 0,
                     });
                 }
@@ -1489,7 +1502,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
         trace.event("direct_service_disabled", None, None, None);
         trace.flush();
         return Ok(match child.as_mut() {
-            Some(editor) => editor.wait()?.code().unwrap_or(1) as u32,
+            Some(editor) => report_editor_exit(editor.wait()?, &trace),
             None => 0,
         });
     }

@@ -44,6 +44,7 @@ pub(super) struct Worker {
     current: Option<Current>,
     generation: u64,
     thread: Option<std::thread::JoinHandle<()>>,
+    stopped: mpsc::Receiver<()>,
 }
 impl Worker {
     pub fn new() -> Self {
@@ -60,6 +61,7 @@ impl Worker {
         let shared = Arc::new((Mutex::new(Pending::default()), Condvar::new()));
         let background = shared.clone();
         let (tx, results) = mpsc::channel();
+        let (stop_tx, stopped) = mpsc::channel();
         let thread = std::thread::spawn(move || {
             loop {
                 let (lock, wake) = &*background;
@@ -86,9 +88,11 @@ impl Worker {
                     break;
                 }
             }
+            let _ = stop_tx.send(());
         });
         Self {
             shared,
+            stopped,
             results,
             current: None,
             generation: 0,
@@ -120,6 +124,9 @@ impl Worker {
         self.shared.1.notify_one();
         true
     }
+    pub fn is_busy(&self) -> bool {
+        self.current.is_some()
+    }
     pub fn cancel(&mut self) {
         if let Some(current) = self.current.take() {
             current.cancel.store(true, Ordering::Relaxed);
@@ -145,7 +152,14 @@ impl Drop for Worker {
         self.cancel();
         self.shared.0.lock().unwrap().stop = true;
         self.shared.1.notify_one();
-        if let Some(thread) = self.thread.take() {
+        // Waiting for a blocked filesystem lookup or CreateProcess should
+        // never hold the console in raw mode. Only the UI can commit results.
+        if let Some(thread) = self.thread.take()
+            && self
+                .stopped
+                .recv_timeout(std::time::Duration::from_millis(120))
+                .is_ok()
+        {
             let _ = thread.join();
         }
     }
@@ -199,6 +213,26 @@ mod tests {
         worker.cancel();
         assert!(worker.poll().is_none());
     }
+    #[test]
+    fn blocked_lookup_does_not_block_terminal_restoration() {
+        let (tx, started) = mpsc::channel();
+        let (release, blocked) = mpsc::channel();
+        let (tx_done, done) = mpsc::channel();
+        let mut worker = Worker::with_handler(move |_, _, cancel| {
+            tx.send(()).unwrap();
+            let _ = blocked.recv_timeout(Duration::from_secs(3));
+            tx_done.send(cancel.load(Ordering::Relaxed)).unwrap();
+            Err("cancelled".into())
+        });
+        worker.submit(&tool("blocked"), Kind::Learn);
+        started.recv_timeout(Duration::from_secs(2)).unwrap();
+        let start = Instant::now();
+        drop(worker);
+        assert!(start.elapsed() < Duration::from_millis(600));
+        release.send(()).unwrap();
+        assert!(done.recv_timeout(Duration::from_secs(1)).unwrap());
+    }
+
     #[test]
     fn dropping_worker_cancels_active_task() {
         let (tx, rx) = mpsc::channel();

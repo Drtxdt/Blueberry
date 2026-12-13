@@ -980,6 +980,21 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             .and_then(|status| status["transport"].as_str())
             .map(|transport| serde_json::json!(transport))
             .unwrap_or(serde_json::Value::Null);
+        let sources = env::var_os("BLUEBERRY_SESSION_DIR")
+            .and_then(|directory| {
+                std::fs::read(PathBuf::from(directory).join("data-sources.json")).ok()
+            })
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .unwrap_or_default();
+        value["command_index"] = sources["command_index"].clone();
+        value["recovery"] = adapter.as_ref().and_then(|s|{
+            s["disabled_reason"].as_str().filter(|reason| !reason.is_empty())
+                .map(|reason| serde_json::json!({"reason":reason,"action":"blueberry run --no-profile", "restore":"原生编辑仍可使用。退出当前子会话后可重新启动独立入口。"}))
+        }).unwrap_or_default();
+        value["providers"] = serde_json::json!({
+            "active": sources["provider"], "lanes": sources["lanes"],
+            "observed": !sources.is_null()
+        });
         value["commands"] = commands;
         value["command_sources"] = adapter
             .as_ref()
