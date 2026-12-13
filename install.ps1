@@ -546,6 +546,7 @@ try {
     ).Count -gt 0
 
     if (
+        $action -eq 'Install' -and
         -not $startup -and
         -not $NoPrompt -and
         -not $nonInteractive -and
@@ -553,7 +554,7 @@ try {
         -not [Console]::IsInputRedirected
     ) {
         $answer = Read-Host (
-            'Start Blueberry whenever PowerShell opens? [y/N]'
+            'Use the standalone blueberry command by default. Enable automatic startup in PowerShell instead? [y/N]'
         )
 
         $startup = (

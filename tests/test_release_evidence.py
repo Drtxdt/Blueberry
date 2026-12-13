@@ -303,7 +303,7 @@ esac
                 for name in validator.SCENARIOS:
                     measurement = {
                         "input_echo": statistics(1.0, 300), "first_menu": statistics(3.0, 300), "first_candidate_menu": statistics(5.0, 300),
-                        "complete_candidate_menu": statistics(10.0, 300),
+                        "complete_candidate_menu": statistics(10.0, 300), "navigation": statistics(4.0, 300),
                         "shell_versions": [shell_version] * 30,
                         "psreadline_versions": [psreadline] * 30,
                         "actual_transport": [transport] * 30,
@@ -324,7 +324,7 @@ esac
                 hot = {
                     "probe_conpty": self.runtime, "product_conpty": self.conpty,
                     "schema": 2,
-                    "candidate_stage_schema": 1,
+                    "candidate_stage_schema": 2 if validator.V1_GATES else 1,
                     "source_commit": self.commit, **environment,
                     "source_dirty": False,
                     "host_mode": "direct", "os_cache_cleared": False,
@@ -727,8 +727,10 @@ esac
     def test_explicit_user_waiver_does_not_waive_terminal_or_install(self):
         manual = self.evidence["manual_acceptance"]
         manual["user_trials"] = []
+        manual["owner_acceptance"] = {"executable_sha256": self.exe_hash,
+                                      "tasks": dict.fromkeys(validator.USER_TASKS, True)}
         manual["user_trial_waiver"] = {"status": "waived_by_user", "version": validator.VERSION,
-                                      "executed": False, "reason": "User explicitly skips target user trials for beta.7."}
+                                      "executed": False, "reason": "User explicitly skips external trials for this version."}
         self.save_evidence()
         if validator.VERSION not in validator.USER_TRIAL_WAIVERS:
             with self.assertRaisesRegex(ValueError, "No user trial waiver"):
@@ -854,6 +856,34 @@ esac
         report["actual_automatic_menu"][0] = False
         path.write_text(json.dumps(report), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "menu unavailable"):
+            validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
+
+    @unittest.skipUnless(validator.V1_GATES, "New 1.0 performance limits")
+    def test_slow_or_missing_navigation_and_first_candidate_block_release(self):
+        profile, variant = "ps7-2.4.5", "pipe_with_descriptions"
+        path = self.root / self.evidence["hot_reports"][profile][variant]
+        original = path.read_text()
+        for stage, value in (("first_candidate_menu", 8.01), ("navigation", 8.01), ("navigation", -1), ("navigation", None)):
+            report = json.loads(original)
+            report["scenarios"][0]["cache_hit"][stage] = statistics(value, 300) if value is not None else None
+            path.write_text(json.dumps(report))
+            with self.subTest(stage=stage, value=value), self.assertRaisesRegex(ValueError, stage):
+                validator.check_hot(path, self.exe_hash, profile, variant)
+
+    @unittest.skipUnless(validator.V1_GATES, "New 1.0 performance limits")
+    def test_one_idle_session_at_limit_fails_with_consistent_raw_counters(self):
+        path = self.root / self.evidence["resource_reports"]["ps7-2.4.5"]
+        report = json.loads(path.read_text())
+        session = next(row for row in report["sessions"] if row["mode"] == "candidate")
+        raw_path = self.root / session["raw_report"]
+        raw = json.loads(raw_path.read_text())
+        for second, sample in enumerate(raw["samples"]):
+            sample["processes"][0]["cpu_seconds"] = second * .005
+        raw["deltas"][0]["cpu_percent_one_core"] = .5
+        raw_path.write_text(json.dumps(raw))
+        session.update(raw_sha256=validator.sha256_file(raw_path), summary=validator._resources.summarize(raw))
+        path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "idle CPU"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
     def test_slow_hot_group_blocks_release(self):

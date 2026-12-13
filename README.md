@@ -5,9 +5,9 @@
 
 Blueberry 是用 Rust 编写的离线终端补全工具，灵感来自 [microsoft/inshellisense](https://github.com/microsoft/inshellisense)。输入命令看参数、路径和说明，也可以用中文找到要做的事，逐项填写后再决定是否执行。
 
-当前源码为 **1.0.0-beta.2**。Windows x64 的独立 PowerShell 会话提供逐键菜单，保留 Windows PowerShell 5.1 和 PowerShell 7 的私有编辑器与嵌套兼容模式。Bash、Zsh、Fish 和跨平台 pwsh 通过 Shell 自身的补全接口工作。Nushell、Xonsh 和 CMD 接口仍在试验。
+当前源码为 **1.0.0-rc.1**。当前版本处于验收中。Linux 和 macOS 保持预览。Windows x64 的独立 PowerShell 会话提供逐键菜单，保留 Windows PowerShell 5.1 和 PowerShell 7 的私有编辑器与嵌套兼容模式。Bash、Zsh、Fish 和跨平台 pwsh 通过 Shell 自身的补全接口工作。Nushell、Xonsh 和 CMD 接口仍在试验。
 
-[功能对比、覆盖范围与验证记录](docs/blueberry-1.0.md) · [配置示例](config.example.toml) · [原有版本的复审记录](docs/review-round2.md)
+[1.0 验收说明](docs/qualification-1.0.md) · [功能对比、覆盖范围与验证记录](docs/blueberry-1.0.md) · [配置示例](config.example.toml) · [原有版本的复审记录](docs/review-round2.md)
 
 ## 试用当前源码
 
@@ -38,7 +38,7 @@ blueberry init --shell fish
 blueberry migrate --check
 ```
 
-在独立会话里按 **Ctrl+Alt+P**，输入 `xjbqhfz` 或“新建并切换分支”。按提示填写，确认后只填回编辑行。原有收藏、项目授权、个人规格和模板仍在原目录。执行 `migrate --apply` 时才备份并升级配置，`migrate --rollback` 可恢复未被再次编辑的配置。
+56 个内置向导均可离线使用。在独立会话里按 **Ctrl+Alt+P**，输入 `xjbqhfz` 或“新建并切换分支”。按提示填写，确认后只填回编辑行。原有收藏、项目授权、个人规格和模板仍在原目录。执行 `migrate --apply` 时才备份并升级配置，`migrate --rollback` 可恢复未被再次编辑的配置。
 
 ## 安装已发布的版本
 

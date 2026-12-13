@@ -21,6 +21,11 @@ import tomllib
 
 VERSION = tomllib.loads((Path(__file__).resolve().parents[1] / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 USER_TRIAL_WAIVERS = {"0.5.0", "0.5.1", "0.5.2", "0.5.3", "0.5.4", "0.6.0"}  # No external testers are available; local acceptance is separate.
+# Only external trials are waived for this release train. Owner, real
+# terminal, package and all numerical checks are still mandatory.
+if re.fullmatch(r"1\.0\.0(?:-(?:beta|rc)\.\d+)?", VERSION):
+    USER_TRIAL_WAIVERS.add(VERSION)
+V1_GATES = int(VERSION.split(".")[0]) >= 1
 PERFORMANCE_WAIVERS = {"0.5.0", "0.5.1", "0.5.2", "0.5.3"}
 PERFORMANCE_AUTHORIZATION = {"0.5.3": "三轮优化后，完整有效的测量仍未全部达标"}
 TERMINAL_WAIVERS = {"0.5.0", "0.5.1", "0.5.2"}  # User explicitly continued manual-check waivers for 0.5.2.
@@ -227,7 +232,8 @@ def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
     transport, descriptions = VARIANTS[variant]
     require(report.get("schema") == 2 and report.get("host_mode") == "direct", f"{profile}/{variant}: formal hot matrix must use direct host")
     if REQUIRE_FULL_MATRIX:
-        require(report.get("candidate_stage_schema") == 1, f"{profile}/{variant}: first/complete candidate measurements missing")
+        require(report.get("candidate_stage_schema") == (2 if V1_GATES else 1),
+                f"{profile}/{variant}: first/complete candidate measurements missing or old navigation schema")
     require(report.get("transport") == transport and report.get("descriptions") is descriptions, f"{profile}/{variant}: wrong variant")
     require(report.get("trace") == "disabled" and report.get("profile_mode") == "preserved", f"{profile}/{variant}: trace or profile mismatch")
     require(report.get("transport_degraded") is False, f"{profile}/{variant}: transport degraded")
@@ -255,7 +261,8 @@ def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
             _, p95 = samples(acceptance.get("statistics"), count, label)
             if enforce_gate:
                 require(p95 <= 20.0, f"{label}: P95 {p95:.3f} ms exceeds 20 ms")
-            if report.get("candidate_stage_schema") == 1:
+            group_failed = p95 > 20.0
+            if report.get("candidate_stage_schema") in (1, 2):
                 for stage in ("input_echo", "first_menu", "first_candidate_menu", "complete_candidate_menu"):
                     samples(measurement.get(stage), count, f"{label}/{stage}")
                 require(acceptance["statistics"]["samples"] == measurement["complete_candidate_menu"]["samples"],
@@ -263,8 +270,15 @@ def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
                 require(all(0 <= echo <= menu <= first <= complete for echo, menu, first, complete in zip(
                     measurement["input_echo"]["samples"], measurement["first_menu"]["samples"], measurement["first_candidate_menu"]["samples"],
                     measurement["complete_candidate_menu"]["samples"])), f"{label}: invalid candidate stage timing order")
-            missed |= p95 > 20.0
-            require(acceptance["status"] == ("failed" if p95 > 20.0 else "passed"), f"{label}: acceptance disagrees with raw statistics")
+            if V1_GATES:
+                for stage in ("first_candidate_menu", "navigation"):
+                    _, stage_p95 = samples(measurement.get(stage), count, f"{label}/{stage}")
+                    require(min(measurement[stage]["samples"]) >= 0, f"{label}/{stage}: negative latency")
+                    if enforce_gate:
+                        require(stage_p95 <= 8.0, f"{label}/{stage}: P95 {stage_p95:.3f} ms exceeds 8 ms")
+                    group_failed |= stage_p95 > 8.0
+            missed |= group_failed
+            require(acceptance["status"] == ("failed" if group_failed else "passed"), f"{label}: acceptance disagrees with raw statistics")
     require(report["target"]["status"] == ("failed" if missed else "passed"), f"{profile}/{variant}: target disagrees with raw statistics")
     return missed
 
@@ -325,6 +339,9 @@ def check_resources(path, executable_hash, commit, profile, environment, manual)
         except (AssertionError, KeyError, TypeError) as error:
             raise ValueError(f"{profile}: invalid raw resource samples: {error}") from error
         require(summary == session.get("summary"), f"{profile}: resource summary disagrees with raw samples")
+        if V1_GATES and session["mode"] == "candidate":
+            cpu = summary["cpu_percent_one_core"]
+            require(cpu < 0.5, f"{profile}: idle CPU {cpu:.5f}% must be under 0.5% of one core")
 
 
 def check_manual_acceptance(evidence, executable_hash, commit):
@@ -379,6 +396,12 @@ def check_manual_acceptance(evidence, executable_hash, commit):
                 and isinstance(waiver.get("reason"), str) and waiver["reason"].strip(),
                 "user trial waiver must explicitly record user authorization and non-execution")
         require(trials == [], "waived user trials cannot be reported as executed or passed")
+        if V1_GATES:
+            owner = manual.get("owner_acceptance", {})
+            require(isinstance(owner, dict) and owner.get("executable_sha256", "").upper() == executable_hash
+                    and isinstance(owner.get("tasks"), dict) and set(owner["tasks"]) == USER_TASKS
+                    and all(value is True for value in owner["tasks"].values()),
+                    "owner acceptance required when external trials are waived")
     else:
         require(isinstance(trials, list) and 8 <= len(trials) <= 12, "need 8–12 target user trials or explicit user waiver")
     identifiers = [trial.get("id") for trial in trials]

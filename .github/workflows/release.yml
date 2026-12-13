@@ -111,7 +111,7 @@ jobs:
           assert run['name'] == 'Blueberry CI' and run['event'] == 'push', 'Expected a branch CI run'
           assert run['head_branch'] == 'main' and run['conclusion'] == 'success', 'main CI did not pass'
           PY
-          if [[ "$RELEASE_TAG" == v0.5.4 ]]; then
+          if [[ "$RELEASE_TAG" == v0.5.4 || "$RELEASE_TAG" == v1.* ]]; then
             gh api "repos/$GITHUB_REPOSITORY/actions/workflows/wt-overlay-prototype.yml/runs?branch=main&event=push&head_sha=$TAG_SHA" > native-runs.json
             python3 - <<'PY'
           import json, os
@@ -174,14 +174,14 @@ jobs:
                   source.rename(destination)
           PY
       - uses: actions/download-artifact@v4
-        if: env.RELEASE_TAG == 'v0.5.4'
+        if: env.RELEASE_TAG == 'v0.5.4' || startsWith(env.RELEASE_TAG, 'v1.')
         with:
           name: blueberry-terminal-component-windows-x64
           path: measured-component
           run-id: ${{ env.CI_RUN_ID }}
           github-token: ${{ github.token }}
       - name: Stage the tested installable component
-        if: env.RELEASE_TAG == 'v0.5.4'
+        if: env.RELEASE_TAG == 'v0.5.4' || startsWith(env.RELEASE_TAG, 'v1.')
         run: |
           python3 - <<'PY'
           import hashlib, json, shutil
@@ -212,7 +212,7 @@ jobs:
           cd ..
           python3 release-evidence/scripts/materialize-release-artifacts.py "release-evidence/$EVIDENCE_PATH"
           terminal_dir=release-assets
-          if [[ "$RELEASE_TAG" == v0.5.4 ]]; then terminal_dir=validation-dependency; fi
+          if [[ "$RELEASE_TAG" == v0.5.4 || "$RELEASE_TAG" == v1.* ]]; then terminal_dir=validation-dependency; fi
           TERMINAL_PACKAGE="$(python3 release-evidence/scripts/stage-terminal-release-asset.py "release-evidence/$EVIDENCE_PATH" --output "$terminal_dir")"
           terminal_args=()
           if [[ -n "$TERMINAL_PACKAGE" ]]; then terminal_args=(--terminal-package "$TERMINAL_PACKAGE"); fi
