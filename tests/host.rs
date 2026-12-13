@@ -123,17 +123,28 @@ fn nested_resize_preserves_native_unicode_and_truecolor_history() -> Result<()> 
     for (rows, columns) in [(12, 40), (28, 95), (18, 60)] {
         host.harness.resize(rows, columns)?;
         let prompt = format!("PS {}:\\> gi", "p".repeat(48));
-        let observed = wait_native_screen(
+        let observed = wait_native_frame(
             &mut host,
             &format!("resize-{rows}-{columns}.json"),
             (rows.into(), columns.into()),
-            |screen| {
+            |screen, cursor| {
+                // This ASCII prompt may wrap. Reflow of the text alone can
+                // leave the caret on the previous physical row.
+                let Some(y) = cursor[1].as_u64() else {
+                    return false;
+                };
+                let at_end = cursor[0] == prompt.len() % usize::from(columns)
+                    && screen
+                        .lines()
+                        .nth(y as usize)
+                        .is_some_and(|s| s.trim_end().ends_with("gi"));
                 let editor: String = screen
                     .lines()
                     .take_while(|s| !s.contains('╭'))
                     .map(str::trim_end)
                     .collect();
-                editor.ends_with(&prompt)
+                at_end
+                    && editor.ends_with(&prompt)
                     && editor.matches(&prompt).count() == 1
                     && has_current_menu(screen, "⌘ git ", columns as usize - 1)
             },
@@ -212,6 +223,15 @@ fn wait_native_screen(
     size: (u64, u64),
     matches: impl Fn(&str) -> bool,
 ) -> Result<serde_json::Value> {
+    wait_native_frame(host, name, size, |screen, _| matches(screen))
+}
+
+fn wait_native_frame(
+    host: &mut RunningHost,
+    name: &str,
+    size: (u64, u64),
+    matches: impl Fn(&str, &serde_json::Value) -> bool,
+) -> Result<serde_json::Value> {
     let path = host._data_dir.path().join(name);
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
@@ -219,7 +239,10 @@ fn wait_native_screen(
         let actual: serde_json::Value = serde_json::from_slice(&std::fs::read(&path)?)?;
         if actual["height"] == size.0
             && actual["width"] == size.1
-            && matches(actual["screen"].as_str().unwrap_or_default())
+            && matches(
+                actual["screen"].as_str().unwrap_or_default(),
+                &actual["cursor"],
+            )
         {
             return Ok(actual);
         }

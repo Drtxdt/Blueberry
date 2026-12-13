@@ -1184,7 +1184,11 @@ function Send-BlueberryBuffer {
         $script:BlueberryResizeSnapshot = $null
         $menuRow=Get-BlueberryReservedMenuRow -Line $line -Cursor $cursor
         if ($script:BlueberryResizeSnapshot) { $data.resize_snapshot = $script:BlueberryResizeSnapshot }
-        if ($null -ne $menuRow) { $data.menu_row=[int]$menuRow }
+        if ($null -ne $menuRow) {
+            $data.menu_row=[int]$menuRow
+            $data.menu_width=[int]$script:BlueberryMenuWidth
+            $data.menu_height=[int]$script:BlueberryMenuHeight
+        }
         if ($env:BLUEBERRY_DIRECT_PIPE -eq '1') {
             # Shared Windows performance counter for the diagnostic path.
             # The report stores timings only; it never stores this line.

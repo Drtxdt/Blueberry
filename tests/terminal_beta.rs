@@ -247,7 +247,42 @@ fn nested_builtin_workflows_fill_without_execution() -> Result<()> {
         for (index, value) in values.iter().enumerate() {
             host.harness
                 .wait_text(&format!("参数 {}/{}", index + 1, values.len()), PTY_TIMEOUT)?;
-            host.harness.send_text(value)?;
+            // Consecutive workflows can show the same "2/2" text. Require
+            // the completed frame for this field before entering its value,
+            // and the actual edited field before moving on.
+            let deadline = Instant::now() + PTY_TIMEOUT;
+            let mut sent = false;
+            loop {
+                let frame = host
+                    .harness
+                    .event(
+                        "hub_presented",
+                        deadline.saturating_duration_since(Instant::now()),
+                    )
+                    .with_context(|| {
+                        format!(
+                            "{name} field {} / {} waiting for {}",
+                            index + 1,
+                            values.len(),
+                            if sent { "input echo" } else { "form" }
+                        )
+                    })?;
+                if frame["field"] == serde_json::json!([index + 1, values.len()]) {
+                    if !sent {
+                        if value.is_empty() {
+                            break;
+                        }
+                        host.harness.send_text(value)?;
+                        sent = true;
+                    } else if frame["query"] == *value {
+                        break;
+                    }
+                }
+                ensure!(
+                    Instant::now() < deadline,
+                    "stale workflow field: {name} at {index}"
+                );
+            }
             host.harness.send(b"\r")?;
         }
         let edit = host.harness.event("edit_result", PTY_TIMEOUT)?;

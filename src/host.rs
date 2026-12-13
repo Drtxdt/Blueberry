@@ -70,7 +70,7 @@ fn render_overlay(
     frame: &mut Vec<u8>,
     output: &mut impl Write,
 ) -> std::io::Result<()> {
-    if state.prompt && !state.dismissed {
+    if state.prompt && !state.dismissed && state.reflow == Reflow::Ready {
         let status = state.completion.error.as_deref().or_else(|| {
             ((state.manual_completion
                 || (state.config.completion.auto_trigger
@@ -247,6 +247,7 @@ enum HostEvent {
     Completion(u64, Completion, Instant),
     Diagnostic(String),
     Reload,
+    ReflowDeadline,
     CommandsChanged,
     HistoryLoaded(u64, Vec<String>, bool, std::time::Duration),
     FormValues(
@@ -518,6 +519,44 @@ mod presented_tests {
     }
 }
 
+// A ConPTY resize can trigger cursor reports before the child has laid out
+// its prompt. Keep pumping output during that interval. In particular, do not
+// race a synthetic PSReadLine chord against a pending cursor report.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reflow {
+    Ready,
+    Settling(Instant),
+    WaitingForEditor(Instant),
+}
+
+impl Reflow {
+    fn deadline(self) -> Option<Instant> {
+        match self {
+            Self::Ready => None,
+            Self::Settling(at) | Self::WaitingForEditor(at) => Some(at),
+        }
+    }
+
+    fn confirm(&mut self, message: &Value, (rows, cols): (u16, u16)) -> bool {
+        if !matches!(self, Self::WaitingForEditor(_))
+            || message["event"] != "buffer"
+            || !message["line"].is_string()
+            || !message["cursor"].is_u64()
+        {
+            return false;
+        }
+        // A reply from the previous size can still be in the pipe. Older
+        // adapters without viewport metadata retain the normal buffer contract.
+        match (message.get("menu_height"), message.get("menu_width")) {
+            (None, None) => {}
+            (Some(height), Some(width)) if height == rows && width == cols => {}
+            _ => return false,
+        }
+        *self = Self::Ready;
+        true
+    }
+}
+
 struct State {
     pipe: Option<crate::pipe::PipeServer>,
     parser: vt100::Parser,
@@ -548,6 +587,7 @@ struct State {
     bell: bool,
     adapter_diagnostic_shown: bool,
     repaint: bool,
+    reflow: Reflow,
     commands_snapshot: CommandSnapshot,
     commands_pending: bool,
     commands_inflight: bool,
@@ -848,6 +888,7 @@ impl State {
                 }
             }
             "prompt_start" => {
+                self.reflow = Reflow::Ready;
                 self.native_search_active = false;
                 self.pending_native_search_end = false;
                 self.notification = None;
@@ -866,6 +907,7 @@ impl State {
                 self.dirty = false;
             }
             "prompt_end" => {
+                self.reflow = Reflow::Ready;
                 self.overlay.new_prompt();
                 self.learning.refresh();
                 worker.update(|w| w.invalidate_sources = true);
@@ -1341,7 +1383,56 @@ impl State {
         Ok(())
     }
 
+    fn resize(&mut self, cols: u16, rows: u16, master: &dyn portable_pty::MasterPty) -> Result<()> {
+        #[cfg(windows)]
+        let (cols, rows) = terminal::size().unwrap_or((cols, rows));
+        if rows == 0 || cols == 0 {
+            return Ok(());
+        }
+        if self.parser.screen().size() != (rows, cols) {
+            master.resize(portable_pty::PtySize {
+                rows,
+                cols,
+                pixel_width: 0,
+                pixel_height: 0,
+            })?;
+            self.parser.screen_mut().set_size(rows, cols);
+        }
+        // Even a coalesced round trip can reflow the old overlay. The native
+        // Terminal extension restores its own cells before reflow.
+        self.overlay.resized();
+        self.repaint = !self.overlay.is_native();
+        self.reflow = if self.repaint && self.prompt && self.ready {
+            self.presented_candidate = None;
+            Reflow::Settling(Instant::now() + std::time::Duration::from_millis(20))
+        } else {
+            Reflow::Ready
+        };
+        Ok(())
+    }
+
     fn query(&mut self, writer: &mut impl Write) -> Result<()> {
+        if let Some(deadline) = self.reflow.deadline() {
+            let now = Instant::now();
+            if !self.prompt || !self.ready || self.interaction_mode == InteractionMode::History {
+                self.reflow = Reflow::Ready;
+            } else if now < deadline {
+                return Ok(());
+            } else if matches!(self.reflow, Reflow::Settling(_)) {
+                writer.write_all(&input::protocol_chord(&self.protocol_prefix, 's'))?;
+                writer.flush()?;
+                self.pending_query = Some(self.revision);
+                self.reflow = Reflow::WaitingForEditor(now + std::time::Duration::from_secs(1));
+                return Ok(());
+            } else {
+                // A disconnected editor must not leave the menu permanently
+                // blocked or paint over an unconfirmed prompt.
+                self.reflow = Reflow::Ready;
+                self.pending_query = None;
+                self.dismissed = true;
+                self.overlay.set_menu_row(None);
+            }
+        }
         // Metadata/enumerator keys also interrupt PSReadLine's consecutive
         // history cursor. Defer every automatic protocol key until editing.
         if self.interaction_mode == InteractionMode::History && self.workbench.query().is_none() {
@@ -1575,30 +1666,7 @@ impl State {
                     self.refresh_hub();
                     return Ok(());
                 }
-                Event::Resize(cols, rows) => {
-                    #[cfg(windows)]
-                    let (cols, rows) = terminal::size().unwrap_or((cols, rows));
-                    if rows > 0 && cols > 0 {
-                        if self.parser.screen().size() != (rows, cols) {
-                            master.resize(portable_pty::PtySize {
-                                rows,
-                                cols,
-                                pixel_width: 0,
-                                pixel_height: 0,
-                            })?;
-                            self.parser.screen_mut().set_size(rows, cols);
-                        }
-                        // Coalesced resizes can return to the original size
-                        // after the outer terminal has reflowed menu cells.
-                        self.overlay.resized();
-                        self.repaint = !self.overlay.is_native();
-                        if !self.overlay.is_native() && self.prompt && self.ready {
-                            writer.write_all(&input::protocol_chord(&self.protocol_prefix, 's'))?;
-                            self.pending_query = Some(self.revision);
-                        }
-                    }
-                    return Ok(());
-                }
+                Event::Resize(cols, rows) => return self.resize(cols, rows, master),
                 Event::Key(key) => {
                     if input::configured(&Event::Key(key), &self.config.keys)
                         .is_some_and(|i| matches!(i, Input::Hub))
@@ -2057,32 +2125,7 @@ impl State {
             });
         }
         let bytes = match input {
-            Input::Resize(cols, rows) => {
-                #[cfg(windows)]
-                let (cols, rows) = terminal::size().unwrap_or((cols, rows));
-                if rows > 0 && cols > 0 {
-                    if self.parser.screen().size() != (rows, cols) {
-                        master.resize(portable_pty::PtySize {
-                            rows,
-                            cols,
-                            pixel_width: 0,
-                            pixel_height: 0,
-                        })?;
-                        self.parser.screen_mut().set_size(rows, cols);
-                    }
-                    // Keep the old menu identity until owned cells have been
-                    // inspected after reflow, including coalesced round trips.
-                    self.overlay.resized();
-                    // Native Terminal restores before its own reflow. Repainting
-                    // a cropped VT model would discard rich historical attributes.
-                    self.repaint = !self.overlay.is_native();
-                    if !self.overlay.is_native() && self.prompt && self.ready {
-                        writer.write_all(&input::protocol_chord(&self.protocol_prefix, 's'))?;
-                        self.pending_query = Some(self.revision);
-                    }
-                }
-                return Ok(());
-            }
+            Input::Resize(cols, rows) => return self.resize(cols, rows, master),
             Input::Tab if accepts_presented => {
                 #[cfg(debug_assertions)]
                 if std::env::var_os("BLUEBERRY_TEST_UNPAINTED_COMPLETION").is_some() {
@@ -2612,6 +2655,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
         explicit: false,
         pending_query: None,
         repaint: false,
+        reflow: Reflow::Ready,
         line: String::new(),
         cursor: 0,
         completion: Completion::default(),
@@ -2702,6 +2746,12 @@ pub fn run(options: RunOptions) -> Result<u32> {
                 Ok(e) => e,
                 Err(_) => break,
             }
+        } else if let Some(deadline) = state.reflow.deadline() {
+            match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+                Ok(event) => event,
+                Err(mpsc::RecvTimeoutError::Timeout) => HostEvent::ReflowDeadline,
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            }
         } else if state.pending_history_edit.is_some()
             || state.pending_history_paste.is_some()
             || state.pending_native_search_end
@@ -2776,7 +2826,8 @@ pub fn run(options: RunOptions) -> Result<u32> {
                                     );
                                 }
                                 let before = (state.revision, state.prompt, state.dismissed);
-                                let changes_menu = value["event"] == "native_completion";
+                                let changes_menu = value["event"] == "native_completion"
+                                    || state.reflow.confirm(&value, state.parser.screen().size());
                                 #[cfg(windows)]
                                 if value["event"] == "buffer"
                                     && value["resize_snapshot"].is_object()
@@ -2945,6 +2996,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
                 HostEvent::Exit(code) => exit_code = Some(code),
                 HostEvent::Diagnostic(message) => state.diagnostic = Some(message),
                 HostEvent::Reload => {}
+                HostEvent::ReflowDeadline => ui_dirty = true,
                 HostEvent::CommandsChanged => {
                     let (_, error) = crate::hub::commands_status();
                     if let Some(error) = error {
@@ -3147,6 +3199,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
             let value = json!({"event":"hub_presented", "revision":shown.revision,
                 "label":shown.candidate.label, "id":shown.candidate.id,
                 "query":state.workbench.query(),
+                "field":state.workbench.form.as_ref().map(|form| form.position()),
                 "incomplete":state.completion.incomplete});
             frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());
         }
@@ -3211,6 +3264,29 @@ fn decode_context(line: &str, value: &Value) -> Option<InputContext> {
 #[cfg(test)]
 mod snapshot_tests {
     use super::*;
+    #[test]
+    fn resize_requires_a_fresh_editor_layout_before_showing_an_overlay() {
+        let now = Instant::now();
+        let mut phase = Reflow::Settling(now);
+        let reply =
+            json!({"event":"buffer","line":"gi","cursor":2,"menu_height":18,"menu_width":60});
+        assert!(!phase.confirm(&reply, (18, 60)));
+        phase = Reflow::WaitingForEditor(now);
+        assert!(!phase.confirm(&json!({"event":"editing"}), (18, 60)));
+        assert!(!phase.confirm(&json!({"event":"buffer"}), (18, 60)));
+        assert!(!phase.confirm(
+            &json!({"event":"buffer","line":"gi","cursor":2,"menu_width":60}),
+            (18, 60)
+        ));
+        assert!(!phase.confirm(&reply, (28, 95)));
+        assert_eq!(phase.deadline(), Some(now));
+        assert!(phase.confirm(&reply, (18, 60)));
+        assert_eq!(phase.deadline(), None);
+        assert!(!phase.confirm(&reply, (18, 60)));
+        phase = Reflow::WaitingForEditor(now);
+        assert!(phase.confirm(&json!({"event":"buffer","line":"gi","cursor":2}), (12, 40)));
+    }
+
     #[test]
     fn asynchronous_discovery_only_preserves_explicit_selection() {
         let completion = |labels: &[&str]| Completion {
