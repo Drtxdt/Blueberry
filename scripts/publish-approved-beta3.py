@@ -96,7 +96,9 @@ def unpack(downloads):
 
 def request(path, payload=None, method=None, binary=False):
     args = ['gh', 'api', f'repos/{REPO}/{path}', '--method', method or ('POST' if payload is not None else 'GET')]
-    if binary:
+    # The Actions endpoint redirects from the JSON API to a signed archive.
+    # Release attachments require an explicit binary representation.
+    if binary and path.startswith('releases/assets/'):
         args += ['-H', 'Accept: application/octet-stream']
     if payload is not None:
         args += ['--input', '-']
