@@ -1,6 +1,6 @@
 # Blueberry 1.0 验收说明
 
-1.0.0-beta.3 是未公开发布的测试候选。沿用前两次内部 Beta 的编号，包含仓库中 1.0.0-rc.1 的改动。该 RC 没有公开发布。当前公开版仍为 [0.5.3](https://github.com/Drtxdt/Blueberry/releases/tag/v0.5.3)。确认合并和确认公开发布是两个独立步骤。发布流程见[发布说明](releasing.md)。
+[1.0.0-beta.3](https://github.com/Drtxdt/Blueberry/releases/tag/v1.0.0-beta.3) 是公开预发布版，沿用两次内部 Beta 的编号，包含未公开的 1.0.0-rc.1 改动。[Beta 验证记录](v1.0.0-beta.3-validation.md)逐项说明已知问题与单次发布范围。稳定版仍为 [0.5.3](https://github.com/Drtxdt/Blueberry/releases/tag/v0.5.3)。以下门槛适用于正式版，见[发布流程](releasing.md)。
 
 ## 支持范围
 
@@ -46,4 +46,4 @@ python -B scripts/check-release-docs.py
 | 导航 P95 ≤ 8 ms | 每次完整查询后删掉夹具编号，等到多行菜单完成再单独计时。从方向键发出到选中相邻目标行。输入变化和旧画面不计 |
 | 空闲单核 CPU < 0.5% | 原生 Shell、公开 beta.6、inshellisense 和候选四方对照。每种组合各方至少五个独立 30 秒会话，按进程树原始 CPU 计数复算，每个候选会话都须达标 |
 
-`beta-probe --host-mode direct --transport pipe --samples 1` 仅用于验证采样链路。正式采样使用冻结的 Release 包、原有环境和完整矩阵。只豁免本版的外部试用，维护者实测、真实终端、安装和各项性能要求保留。尚未取得全部证据前不发布。
+`beta-probe --host-mode direct --transport pipe --samples 1` 仅用于验证采样链路。正式采样使用冻结的 Release 包、原有环境和完整矩阵。只豁免本版的外部试用，维护者实测、真实终端、安装和各项性能要求保留。证据齐备后才可发布正式版。

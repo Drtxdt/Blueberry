@@ -1,6 +1,6 @@
 # Blueberry 1.0 开发版评估
 
-评估基线为本仓库 `7dbdc19`，上游为 [microsoft/inshellisense 的 ca618aa](https://github.com/microsoft/inshellisense/tree/ca618aaee718b1d9e0c2ffe170b576e880df76b7)。本页区分源代码核对、命令行实测和待验收项目。`1.0.0-alpha.1` 是源码版本，尚未发布。
+评估基线为本仓库 `7dbdc19`，上游为 [microsoft/inshellisense 的 ca618aa](https://github.com/microsoft/inshellisense/tree/ca618aaee718b1d9e0c2ffe170b576e880df76b7)。本页区分源代码核对、命令行实测和待验收项目。早期测量来自 `1.0.0-alpha.1`，当前预发布版见 [1.0 Beta 3 验证记录](v1.0.0-beta.3-validation.md)。
 
 ## 先试中文向导
 
@@ -14,7 +14,7 @@ blueberry guide npm-run --set script=dev
 blueberry guide git-log --shell bash --set "path=src/my file.rs"
 ```
 
-20 个内置向导覆盖 Git 分支、工作树、日志和差异，Cargo 构建与测试，uv 虚拟环境、依赖、脚本与测试，npm、pnpm、Yarn、Bun，Compose，PowerShell 文件搜索和 Codex 分支审查。`--choices` 根据已提供的字段查询下一步的本地候选，例如 `package.json` 中的脚本名。拼音通过显式词表匹配，未接入在线翻译或语言模型。`--shell` 可以为 Bash、Zsh 或 PowerShell 渲染参数引号，模板本身依赖的命令仍需在相应环境中可用。
+56 个内置向导覆盖 Git 分支、工作树、日志和差异，Cargo 构建与测试，uv 虚拟环境、依赖、脚本与测试，npm、pnpm、Yarn、Bun，Compose，PowerShell 文件搜索和 Codex 分支审查。`--choices` 根据已提供的字段查询下一步的本地候选，例如 `package.json` 中的脚本名。拼音通过显式词表匹配，未接入在线翻译或语言模型。`--shell` 可以为 Bash、Zsh 或 PowerShell 渲染参数引号，模板本身依赖的命令仍需在相应环境中可用。
 
 ## 与同类工具的差距
 
@@ -53,7 +53,7 @@ node --max-old-space-size=3072 xtask/import-fig.mjs withfig-autocomplete-2.675.0
 cargo test --locked -p blueberry-catalog
 ```
 
-随包 [LICENSE](../specs/fig/LICENSE) 标注 MIT，npm 清单的 license 字段为 ISC。项目保留了包内的许可原文及版权声明，公开发布前还需核对两者差异。
+随包 [LICENSE](../specs/fig/LICENSE) 标注 MIT，npm 清单的 license 字段为 ISC。项目保留了包内的许可原文及版权声明，Beta 3 已核对固定归档与包内许可原文，元数据差异留待上游澄清。
 
 ## 环境变量补全
 

@@ -2,7 +2,9 @@
 
 ## 一条命令安装
 
-在 Windows PowerShell 5.1 或 PowerShell 7 中运行：
+以下命令默认安装稳定版。试用 [1.0 Beta 3](https://github.com/Drtxdt/Blueberry/releases/tag/v1.0.0-beta.3) 请跳到[指定版本](#指定版本与无人值守安装)。
+
+在 Windows PowerShell 5.1 或 PowerShell 7 中执行下面的命令。
 
 ```powershell
 (irm 'https://raw.githubusercontent.com/Drtxdt/Blueberry/main/install.ps1').TrimStart([char]0xFEFF) | iex
@@ -12,9 +14,7 @@
 
 安装到当前用户目录，无需 Rust。安装末尾选择是否随 PowerShell 启动。之后输入 `blueberry` 即可使用；其他已打开的终端需要重新打开以读取新 PATH。
 
-发布者需要先公开 GitHub Release，安装命令才能下载对应版本。
-
-当前公开版为 [0.5.3](https://github.com/Drtxdt/Blueberry/releases/tag/v0.5.3)。1.0 候选包请使用本地 ZIP 安装。在线安装仍获取公开版。
+当前稳定版为 [v0.5.3](https://github.com/Drtxdt/Blueberry/releases/tag/v0.5.3)。
 
 Windows 默认 direct／pipe；`blueberry run --host-mode nested --transport osc` 或 `--transport pipe` 进入 ConPTY 兼容模式。支持矩阵为 PS5.1／PSReadLine 2.0.0、PS5.1／2.4.5、PS7／2.4.5；direct 使用随包提供的对应私有编辑器。
 
@@ -22,36 +22,46 @@ Windows 默认 direct／pipe；`blueberry run --host-mode nested --transport osc
 
 修改版 Terminal 是可选增强包，安装在 `<InstallRoot>/components/terminal`。使用 `blueberry terminal install --package <增强包.zip>` 安装；`upgrade --package <增强包.zip>`、`rollback`、`uninstall`、`status` 分别管理其升级、回滚、卸载和状态。组件采用独立版本清单与历史，核心升级保留组件文件及设置；组件回滚携带最新设置。维护前退出该组件的窗口，占用或修改过的文件会报告错误并保留。`blueberry-terminal`（或安装目录的 `blueberry-terminal.cmd`）启动增强组件。旧捆绑目录仍保留启动兼容入口。
 
-Direct 普通终端在输入行下方预留菜单区域，必要时滚动；增强终端握手成功后使用原位置覆层。`doctor --json` 分别报告编译支持、组件安装状态、实际连接和降级原因。未匹配的 PSReadLine 使用手动入口，保留原生编辑与用户绑定；受支持的三个组合继续自动补全。候选仍在开发验证中，完整能力矩阵以最终验收记录为准。
+Direct 普通终端在输入行下方预留菜单区域，必要时滚动；增强终端握手成功后使用原位置覆层。`doctor --json` 分别报告编译支持、组件安装状态、实际连接和降级原因。未匹配的 PSReadLine 使用手动入口，保留原生编辑与用户绑定；受支持的三个组合继续自动补全。正式版验收仍在进行。
 
 若 PowerShell 提示“此系统上禁止运行脚本”，先运行 `Get-ExecutionPolicy -List` 查看策略。个人电脑可自行执行 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`，允许本地安装脚本和 profile 加载；组织管理的电脑请遵循管理员策略。安装程序保留现有执行策略。
 
 ## 指定版本与无人值守安装
 
+以下命令安装 1.0 Beta 3。核心包未签名，已知问题见[本次验证记录](v1.0.0-beta.3-validation.md)。
+
 ```powershell
-$installer = (irm 'https://raw.githubusercontent.com/Drtxdt/Blueberry/main/install.ps1').TrimStart([char]0xFEFF)
-& ([scriptblock]::Create($installer)) -Version 0.5.3 -NoPrompt
+$installer = (Invoke-RestMethod 'https://raw.githubusercontent.com/Drtxdt/Blueberry/v1.0.0-beta.3/install.ps1').TrimStart([char]0xFEFF)
+& ([scriptblock]::Create($installer)) -Version 1.0.0-beta.3 -NoPrompt
 ```
 
 `-EnableStartup` 明确开启自动启动；`-NoPrompt` 跳过询问，默认关闭。`-InstallRoot` 可更改安装目录，`-ConfigRoot` 可更改首次配置写入目录；自定义配置目录启动时使用 `--config` 指定文件。
 
 ## ZIP 安装
 
-从 Releases 下载 ZIP 及同名 `.sha256`，放入同一目录。解压 ZIP 可直接运行 `blueberry.exe`；纳入安装管理时执行：
+从 [Beta 3 发布页](https://github.com/Drtxdt/Blueberry/releases/tag/v1.0.0-beta.3) 下载核心 ZIP 及同名 `.sha256`，放入同一目录。在下载目录的 PowerShell 里核对 SHA-256。
 
 ```powershell
-.\install.ps1 -PackagePath C:\Downloads\blueberry-v0.5.3-windows-x64.zip
+$zip = 'blueberry-v1.0.0-beta.3-windows-x64.zip'
+$expected = ((Get-Content -Raw "$zip.sha256").Trim() -split '\s+')[0]
+if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $expected) { throw 'SHA-256 mismatch' }
+```
+
+校验通过后解压即可直接运行 `blueberry.exe`。如果要加入安装管理，可在解压目录执行下列命令，将路径改为原始 ZIP 的位置。
+
+```powershell
+.\install.ps1 -PackagePath C:\Downloads\blueberry-v1.0.0-beta.3-windows-x64.zip
 ```
 
 ## 升级、回滚与卸载
 
-0.5.0 起，受管理安装直接使用以下命令。升级先下载并校验包，等待相关 Blueberry 会话自然退出后执行；不会强制关闭终端。
+0.5.0 起，受管理安装支持下列操作。**请按需选择一条执行。** 升级先下载并校验包，等待相关 Blueberry 会话自然退出后执行。终端会保持打开。
 
 ```powershell
 blueberry upgrade --check
 blueberry upgrade
-blueberry upgrade --version 0.5.3
-blueberry upgrade --package C:\Downloads\blueberry-v0.5.3-windows-x64.zip
+blueberry upgrade --version 1.0.0-beta.3
+blueberry upgrade --package C:\Downloads\blueberry-v1.0.0-beta.3-windows-x64.zip
 blueberry rollback
 blueberry uninstall
 blueberry maintenance status
@@ -105,4 +115,4 @@ blueberry startup disable
 
 ## 故障诊断与反馈
 
-先记录 `blueberry --version`、`blueberry doctor --json`、实际宿主模式、PowerShell／PSReadLine 和终端版本，再提供最短复现、预期与实际结果。诊断输出可能包含本机路径，分享前检查。通过仓库 Bug 模板提交；真实终端操作清单见 [当前候选验收](v0.5.3-validation.md)。
+先记录 `blueberry --version`、`blueberry doctor --json`、实际宿主模式、PowerShell／PSReadLine 和终端版本，再提供最短复现、预期与实际结果。诊断输出可能包含本机路径，分享前检查。通过仓库 Bug 模板提交；真实终端操作清单见 [1.0 验收说明](qualification-1.0.md)。

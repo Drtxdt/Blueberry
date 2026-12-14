@@ -7,6 +7,10 @@
 3. Windows Terminal、VS Code 和安装实测保留完整人工要求。1.0 经维护者明确豁免外部试用，`user_trials` 为空，`user_trial_waiver` 记录实际版本、授权原因、`waived_by_user`、`executed=false`、`passed=false`。另附 `owner_acceptance`，含最终 EXE 的 `executable_sha256` 及逐项实测的 `tasks`，键为 `install`、`explain`、`project_parameters`、`template`、`exit_restore`。
 4. 使用 `scripts/verify-release-evidence.py` 校验冻结证据与包，逐项核对工作流中的来源提交和摘要。旧版的性能和人工豁免均不适用。
 
+## 1.0.0-beta.3 预发布
+
+本次由维护者单独批准。仅限 [v1.0.0-beta.3](v1.0.0-beta.3-validation.md)，使用已合并提交的成功 main CI 原包，核验核心包和独立 Terminal 组件后发布。保留条目级失败和未执行项目。GitHub 标记为预发布，稳定版渠道不变。这次决定不适用于其他版本，不改变上述正式版要求。
+
 ## 历史发布说明
 
 > 2026-10-26 v0.5.3 单版本发布例外：维护者反馈“我测试没有问题。直接发版吧”，并已明确功能优先于性能。本次获准直接公开此前已冻结、通过 CI 40097143597 与本机隔离安装验证的 0.5.3 原始核心包及可选增强包。标签绑定工件实际源码 `8b97ebbc02d4b4908b060a939f418e1ac9d2507c`；不合并 PR #4、不替换本机安装。采用手动 API 上传、服务端 SHA-256 核对及公开发布，属于本次对 main ancestry / main push CI / 完整性能门槛与自动草稿流程的例外，非以后版本通用豁免。三轮性能、详细 GUI 矩阵和外部试用不标记通过；后续 CI 两项间歇性交互失败继续在发布说明披露。维护者反馈仅记录为用户实际使用无问题，不补造逐项验收证据。

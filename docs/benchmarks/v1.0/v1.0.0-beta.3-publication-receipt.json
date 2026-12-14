@@ -1,0 +1,55 @@
+{
+  "release_url": "https://github.com/Drtxdt/Blueberry/releases/tag/v1.0.0-beta.3",
+  "release_id": 481980328,
+  "published_at": "2026-12-15T00:50:22+08:00",
+  "published_at_utc": "2026-12-14T16:50:22Z",
+  "tag_source": "1a9629aef3f5c85d49ff8d7b8316efb5ba037fbe",
+  "promotion_run": "https://github.com/Drtxdt/Blueberry/actions/runs/49339842928",
+  "promotion_conclusion": "success",
+  "prerelease": true,
+  "stable_at_publication": "v0.5.3",
+  "assets": [
+    {
+      "name": "blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip",
+      "sha256": "sha256:ac388c21e2d1da91e7433acf969b792f86232d4aed9f72376cf523b8e9596e4f",
+      "url": "https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip",
+      "size": 16174774
+    },
+    {
+      "name": "blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip.sha256",
+      "sha256": "sha256:963954294e6f76084cf699266db8f65cf63b42c640057a1228cb9377d57b729e",
+      "url": "https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip.sha256",
+      "size": 141
+    },
+    {
+      "name": "blueberry-v1.0.0-beta.3-release.json",
+      "sha256": "sha256:4c2fbd768e7cb30ea4dbca454ab38ad699324dd1a1edc2c7090169ef02ae7354",
+      "url": "https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/blueberry-v1.0.0-beta.3-release.json",
+      "size": 10069
+    },
+    {
+      "name": "blueberry-v1.0.0-beta.3-validation-summary.json",
+      "sha256": "sha256:89b1c188d53493af2e1293ead4f0326854cdb20a9e2758b44fae46e585c9f2d0",
+      "url": "https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/blueberry-v1.0.0-beta.3-validation-summary.json",
+      "size": 6873
+    },
+    {
+      "name": "blueberry-v1.0.0-beta.3-windows-x64.zip",
+      "sha256": "sha256:a836b99798f19e00ede9a0d766eee5162fde7cad5087f7a17b911330b0315c68",
+      "url": "https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/blueberry-v1.0.0-beta.3-windows-x64.zip",
+      "size": 8896236
+    },
+    {
+      "name": "blueberry-v1.0.0-beta.3-windows-x64.zip.sha256",
+      "sha256": "sha256:df4aea175dbd83c9ab6eefd4844771bc4b7f85077424a435d4b91cbef5f3594c",
+      "url": "https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/blueberry-v1.0.0-beta.3-windows-x64.zip.sha256",
+      "size": 106
+    },
+    {
+      "name": "install.ps1",
+      "sha256": "sha256:53e28f67ea3a713754d14eb624764630d6e50b3abb89b73f2e2052a20ea82fad",
+      "url": "https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/install.ps1",
+      "size": 17922
+    }
+  ]
+}

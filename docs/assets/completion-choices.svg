@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="436" viewBox="0 0 1140 436" role="img" aria-labelledby="title desc">
+  <title id="title">四种终端补全工具的使用场景</title>
+  <desc id="desc">Blueberry 支持按中文用途或拼音首字母找到表单，PSReadLine 支持历史预测，VS Code 在集成终端提示参数，inshellisense 可跨 Shell 使用 Fig 规格。</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 22px; fill: #243556 }
+      .head {font-size: 18px; font-weight: 600; fill: #536883; letter-spacing: 1px}
+      .tool {font-size: 24px; font-weight: 700; fill: #15243e}
+      .sub {font-size: 17px; fill: #536883}
+      .focus {fill: #3046a1}
+      .code {font-family: Consolas, "Liberation Mono", monospace; font-size: 22px; fill: #3046a1; font-weight: 700}
+    </style>
+    <g id="arrow" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+      <path d="M0 0h42m-9-9 9 9-9 9"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="1138" height="434" rx="19" fill="#f8faff" stroke="#d7e0f2" stroke-width="2"/>
+  <text class="head" x="36" y="41">工具</text>
+  <text class="head" x="337" y="41">你从哪里开始</text>
+  <text class="head" x="753" y="41">补全能帮你做什么</text>
+  <rect x="14" y="58" width="1112" height="92" rx="13" fill="#e3eaff"/>
+  <g transform="translate(36 83)">
+    <path d="M20 15C12 15 7 11 7 3c9 0 13 4 13 12Zm3 0C22 7 29 2 38 2c-1 8-5 13-15 13Z" fill="#188c80"/>
+    <circle cx="28" cy="25" r="13" fill="#595fcf"/><circle cx="13" cy="31" r="13" fill="#7286f2"/>
+    <circle cx="10" cy="27" r="3.3" fill="#eaf2ff"/><circle cx="30" cy="21" r="2.6" fill="#dde7ff"/>
+  </g>
+  <text class="tool focus" x="94" y="101">Blueberry</text>
+  <text class="sub focus" x="94" y="128">中文命令向导</text>
+  <text class="focus" x="337" y="100">记得“新建并切换分支”</text>
+  <text class="sub focus" x="337" y="128">也可以搜 <tspan class="code">xjbqhfz</tspan></text>
+  <use href="#arrow" x="662" y="105" color="#5265d2"/>
+  <text class="focus" x="753" y="100" font-weight="700">填写分支名和起点</text>
+  <text class="focus" x="753" y="128">检查命令后再执行</text>
+  <g fill="none" stroke="#58728c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40 190a18 18 0 1 1-1 15m1-26v12h12m5-2v10l7 4"/>
+    <rect x="37" y="270" width="41" height="31" rx="4"/>
+    <path d="M45 279l6 6-6 6m12 0h11m-23 17h25m-13-7v7"/>
+    <path d="M39 369h34v24H39zM46 362h34v24M46 376l5 5-5 5m10-1h8"/>
+  </g>
+  <text class="tool" x="94" y="194">PSReadLine</text>
+  <text class="sub" x="94" y="221">历史预测</text>
+  <text x="337" y="205">输入用过的命令前缀</text>
+  <use href="#arrow" x="662" y="197" color="#8498b5"/>
+  <text x="753" y="205">从历史中预测整条命令</text>
+  <text class="tool" x="94" y="285">VS Code</text>
+  <text class="sub" x="94" y="312">Terminal IntelliSense</text>
+  <text x="337" y="296">在编辑器的集成终端里输入</text>
+  <use href="#arrow" x="662" y="288" color="#8498b5"/>
+  <text x="753" y="296">浏览命令、参数和路径</text>
+  <text class="tool" x="94" y="376">inshellisense</text>
+  <text class="sub" x="94" y="403">跨 Shell 补全</text>
+  <text x="337" y="387">在 Bash、Zsh 或 pwsh 输入</text>
+  <use href="#arrow" x="662" y="379" color="#8498b5"/>
+  <text x="753" y="387">用 Fig 规格查找命令和选项</text>
+  <path d="M34 242h1072M34 333h1072" stroke="#dce3ee" stroke-width="1.5"/>
+</svg>
