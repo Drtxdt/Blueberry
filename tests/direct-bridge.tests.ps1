@@ -116,4 +116,27 @@ $null=$edit.Remove('frame_id')
 if (-not $authorized.Invoke($null,(,$edit))) { throw 'Pending form edit rejected' }
 $edit['revision']=[long]8
 if ($authorized.Invoke($null,(,$edit))) { throw 'Old form revision authorized' }
+
+# Reading the separate state type must not initialize the editor on our
+# behalf. The desktop CLR can run the initializer during PrepareMethod.
+Add-Type -TypeDefinition @'
+public static class EditorInitState {
+    public static int ThreadId;
+}
+public class TestPrivateEditor {
+    static TestPrivateEditor() {
+        EditorInitState.ThreadId = System.Threading.Thread.CurrentThread.ManagedThreadId;
+    }
+    public static int EditorIntegrationVersion { get { return 1; } }
+    public static void ReadLine() { }
+    public void Initialize() { }
+}
+'@
+$ownerThread = [Threading.Thread]::CurrentThread.ManagedThreadId
+[Blueberry.Direct.Bridge]::PrepareEditor([TestPrivateEditor])
+if ([Environment]::Version.Major -eq 4 -and [EditorInitState]::ThreadId -ne $ownerThread) {
+    throw 'Desktop CLR must initialize the editor on the shell thread before background compilation'
+}
+$null = [TestPrivateEditor]::EditorIntegrationVersion
+if ([EditorInitState]::ThreadId -ne $ownerThread) { throw 'Editor initialized outside the shell thread' }
 Write-Output 'Compiled direct bridge codec: passed'

@@ -247,8 +247,14 @@ namespace Blueberry.Direct {
                                StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Expected matching managed PSReadLine and bridge. Run blueberry startup enable.");
             PrepareStartup();
-            PrepareEditor(readLine);
-            return new ProfileStartup(executable, editorVersion.ToString());
+            var startup = new ProfileStartup(executable, editorVersion.ToString());
+            try {
+                PrepareEditor(readLine);
+                return startup;
+            } catch {
+                startup.Dispose();
+                throw;
+            }
         }
 
         // Keep version conversion, one-shot environment reads and module
@@ -450,15 +456,19 @@ namespace Blueberry.Direct {
         }
         public static void PrepareEditor(Type readLine) {
             if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
+            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
+            if(readLine.GetProperty("EditorIntegrationVersion",flags)==null) return;
             if(Interlocked.Exchange(ref editorPreparation,1)!=0) return;
-            // Compile methods of the already loaded private editor while the
-            // shell configures it. Never invoke them or touch a live runspace.
+            // Desktop CLR PrepareMethod can run a declaring type's static
+            // constructor, even for instance methods. PSConsoleReadLine opens
+            // the current runspace in its constructor. Initialize it here on
+            // the shell thread before the compiler can race the first cmdlet.
+            if(Environment.Version.Major==4)
+                RuntimeHelpers.RunClassConstructor(readLine.TypeHandle);
             new Thread(delegate() {
                 editorStarted=Stopwatch.GetTimestamp();
                 int prepared=0, failed=0;
                 try {
-                    const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
-                    if(readLine.GetProperty("EditorIntegrationVersion",flags)==null) return;
                     var methods=readLine.GetMethods(flags);
                     foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorHasQueuedKey","EditorPlainText","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
                         foreach(MethodInfo method in methods) {
