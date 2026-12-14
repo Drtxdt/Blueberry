@@ -64,6 +64,20 @@ try {
     & $Executable startup enable --profile $file
     if ($LASTEXITCODE) { throw 'Repeated enable failed' }
     if ((Start-EditorHolder 'private') -ine $new.dll) { throw 'Private holder loaded a different DLL' }
+    $generation = Split-Path -LiteralPath $new.dll
+    $lease = Join-Path $generation 'blueberry-module.use'
+    if (-not (Test-Path -LiteralPath $lease -PathType Leaf)) { throw 'Missing generation lease' }
+    # A mapped DLL alone does not prevent removal on every CLR. Verify the
+    # generation stays pinned by the explicit lease while the holder is alive.
+    $pinned = $false
+    try {
+        $handle = [IO.File]::Open($lease, 'Open', 'Read', 'None')
+        $handle.Dispose()
+    } catch [IO.IOException] {
+        if (($_.Exception.HResult -band 0xffff) -ne 32) { throw }
+        $pinned = $true
+    }
+    if (-not $pinned) { throw 'Managed PSReadLine did not hold its generation lease' }
     & $Executable startup disable --profile $file
     if ($LASTEXITCODE) { throw 'Disable failed' }
     $restored=Get-LoadedEditor

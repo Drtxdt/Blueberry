@@ -65,18 +65,16 @@ $body = if ($compat) {
     '        & $blueberryAutoExe run --shell ([Diagnostics.Process]::GetCurrentProcess().MainModule.FileName)'
 } else {
 @'
-        # Select-Object would load Microsoft.PowerShell.Utility on the first prompt.
+        # The manifest loads the matching bridge before the editor lease runs.
         $blueberryEditor = @(Get-Module PSReadLine)[0]
         if (-not $blueberryEditor) { Import-Module PSReadLine -ErrorAction Stop; $blueberryEditor = @(Get-Module PSReadLine)[0] }
         if ($env:BLUEBERRY_PROFILE_TRACE) { $env:BLUEBERRY_PROFILE_EDITOR_QPC = [string][Diagnostics.Stopwatch]::GetTimestamp() }
-        if (-not [Microsoft.PowerShell.PSConsoleReadLine].GetProperty('EditorIntegrationVersion')) { throw 'Expected the managed PSReadLine module. Check Get-Module PSReadLine and run blueberry startup enable.' }
         if ($env:BLUEBERRY_PROFILE_TRACE) {
             $env:BLUEBERRY_PROFILE_HOOK_QPC = [string]$blueberryAutoHookQpc
             $env:BLUEBERRY_DIRECT_TRACE = '1'
         }
-        $null = [Reflection.Assembly]::LoadFrom([IO.Path]::Combine([IO.Path]::GetDirectoryName([Microsoft.PowerShell.PSConsoleReadLine].Assembly.Location),'blueberry-profile-bridge.dll'))
         if ($env:BLUEBERRY_PROFILE_TRACE) { $env:BLUEBERRY_PROFILE_BRIDGE_QPC = [string][Diagnostics.Stopwatch]::GetTimestamp() }
-        $blueberryStartup = [Blueberry.Direct.Bridge]::StartProfile($blueberryAutoExe,$blueberryEditor.Version)
+        $blueberryStartup = [Blueberry.Direct.Bridge]::StartProfile($blueberryAutoExe,$blueberryEditor.Version,[Microsoft.PowerShell.PSConsoleReadLine])
         try {
             if ($env:BLUEBERRY_NO_HISTORY -eq '1') { Set-PSReadLineOption -HistorySaveStyle SaveNothing }
             $blueberryStartup.Attach([Microsoft.PowerShell.PSConsoleReadLine],$PSVersionTable.PSVersion)

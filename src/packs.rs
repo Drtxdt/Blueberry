@@ -12,9 +12,8 @@ use std::{
     fs,
     io::{self, Read, Write},
     path::{Path, PathBuf},
-    sync::{Arc, Condvar, Mutex, OnceLock, RwLock},
+    sync::{Arc, Mutex, OnceLock, RwLock},
     thread,
-    time::Duration,
 };
 
 const MAX_PACK_BYTES: u64 = 1024 * 1024;
@@ -332,32 +331,44 @@ fn verify_approval_at(cwd: &Path, approvals_path: &Path) -> Result<()> {
     Ok(())
 }
 
-#[derive(Default)]
+#[derive(Default, PartialEq, Eq)]
 struct CacheState {
+    cwd: PathBuf,
+    ready: bool,
     templates: Vec<CommandTemplate>,
     status: Option<String>,
     review: Option<String>,
 }
 struct PackCache {
-    cwd: Mutex<PathBuf>,
     state: RwLock<CacheState>,
-    wake: Condvar,
+    wake: std::sync::mpsc::SyncSender<()>,
     listener: Mutex<Option<Box<dyn Fn() + Send + Sync>>>,
 }
 static CACHE: OnceLock<Arc<PackCache>> = OnceLock::new();
 fn cache() -> &'static Arc<PackCache> {
     CACHE.get_or_init(|| {
+        let (mut changes, wake) = crate::reload::FileChanges::new();
         let cache = Arc::new(PackCache {
-            cwd: Mutex::new(PathBuf::new()),
             state: RwLock::new(CacheState::default()),
-            wake: Condvar::new(),
+            wake,
             listener: Mutex::new(None),
         });
         let worker = cache.clone();
         thread::spawn(move || {
-            let mut previous = None;
             loop {
-                let cwd = worker.cwd.lock().unwrap().clone();
+                let cwd = worker.state.read().unwrap().cwd.clone();
+                let mut paths = vec![config::project_packs_path()];
+                if !cwd.as_os_str().is_empty() {
+                    if let Some(root) = git_root(&cwd) {
+                        paths.push(root.join(".git"));
+                        paths.push(root.join(".blueberry"));
+                        paths.push(root.join(".blueberry/commands.toml"));
+                    }
+                    if !paths.contains(&cwd.join(".git")) {
+                        paths.push(cwd.join(".git"));
+                    }
+                }
+                changes.arm(&paths);
                 let (templates, status) = if cwd.as_os_str().is_empty() {
                     (Vec::new(), None)
                 } else {
@@ -373,31 +384,26 @@ fn cache() -> &'static Arc<PackCache> {
                         .ok()
                         .flatten()
                 };
-                let key = (
-                    cwd.clone(),
-                    templates
-                        .iter()
-                        .map(|t| format!("{}:{}", t.id, t.tokens.join(" ")))
-                        .collect::<Vec<_>>(),
-                    status.clone(),
-                    review.clone(),
-                );
-                if previous.as_ref() != Some(&key) && *worker.cwd.lock().unwrap() == cwd {
-                    *worker.state.write().unwrap() = CacheState {
-                        templates,
-                        status,
-                        review,
-                    };
-                    if let Some(listener) = worker.listener.lock().unwrap().as_ref() {
-                        listener();
+                let next = CacheState {
+                    cwd,
+                    ready: true,
+                    templates,
+                    status,
+                    review,
+                };
+                let changed = {
+                    let mut current = worker.state.write().unwrap();
+                    if current.cwd == next.cwd && *current != next {
+                        *current = next;
+                        true
+                    } else {
+                        false
                     }
-                    previous = Some(key);
+                };
+                if changed && let Some(listener) = worker.listener.lock().unwrap().as_ref() {
+                    listener();
                 }
-                let lock = worker.cwd.lock().unwrap();
-                let _ = worker
-                    .wake
-                    .wait_timeout(lock, Duration::from_millis(750))
-                    .unwrap();
+                changes.wait();
             }
         });
         cache
@@ -405,8 +411,18 @@ fn cache() -> &'static Arc<PackCache> {
 }
 pub fn set_cwd(cwd: PathBuf) {
     let cache = cache();
-    *cache.cwd.lock().unwrap() = cwd;
-    cache.wake.notify_one();
+    {
+        let mut state = cache.state.write().unwrap();
+        if state.cwd != cwd {
+            // Never offer an approved template from the preceding directory
+            // while the new project is still being inspected.
+            *state = CacheState {
+                cwd,
+                ..Default::default()
+            };
+        }
+    }
+    let _ = cache.wake.try_send(());
 }
 pub fn on_change(listener: impl Fn() + Send + Sync + 'static) {
     *cache().listener.lock().unwrap() = Some(Box::new(listener));

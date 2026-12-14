@@ -5,9 +5,20 @@
 
 Blueberry 是用 Rust 编写的离线终端补全工具，灵感来自 [microsoft/inshellisense](https://github.com/microsoft/inshellisense)。输入命令看参数、路径和说明，也可以用中文找到要做的事，逐项填写后再决定是否执行。
 
-当前源码为 **1.0.0-rc.1**。当前版本处于验收中。Linux 和 macOS 保持预览。Windows x64 的独立 PowerShell 会话提供逐键菜单，保留 Windows PowerShell 5.1 和 PowerShell 7 的私有编辑器与嵌套兼容模式。Bash、Zsh、Fish 和跨平台 pwsh 通过 Shell 自身的补全接口工作。Nushell、Xonsh 和 CMD 接口仍在试验。
+当前源码为 **1.0.0-beta.3**，尚未公开发布。Linux 和 macOS 保持预览。Windows x64 的独立 PowerShell 会话提供逐键菜单，保留 Windows PowerShell 5.1 和 PowerShell 7 的私有编辑器与嵌套兼容模式。Bash、Zsh、Fish 和跨平台 pwsh 通过 Shell 自身的补全接口工作。Nushell、Xonsh 和 CMD 接口仍在试验。
 
 [1.0 验收说明](docs/qualification-1.0.md) · [功能对比、覆盖范围与验证记录](docs/blueberry-1.0.md) · [配置示例](config.example.toml) · [原有版本的复审记录](docs/review-round2.md)
+
+## 试用 Windows 1.0 Beta
+
+校验测试包的 SHA-256 后解压到新目录，在该目录打开 PowerShell。用下面任一命令进入独立会话。输入 `exit` 可以退出。自动启动需要另行开启。
+
+```powershell
+.\blueberry.exe run --shell powershell.exe
+.\blueberry.exe run --shell pwsh.exe
+```
+
+输入 `$env:ht` 可以查看代理变量名。输入 `$env:HTTP_PROXY=` 再按 Tab 可填入本地双代理模板。按 Ctrl+C 可取消当前输入。详情见[环境变量补全](docs/blueberry-1.0.md#环境变量补全)。
 
 ## 试用当前源码
 

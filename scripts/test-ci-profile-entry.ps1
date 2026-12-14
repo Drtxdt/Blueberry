@@ -49,7 +49,7 @@ if ($enableExit -ne 0) { throw 'Measured executable could not generate its start
 $text=[IO.File]::ReadAllText($prepared).Replace('& $blueberryAutoExe run --shell $blueberryAutoShell','& $blueberryAutoExe run --data-dir $env:BLUEBERRY_PROFILE_PROBE_DATA --shell $blueberryAutoShell')
 # The bridge payload identifies same-process startup even if the bootstrap
 # splits service launch and editor attachment. Also recognize older builds.
-$attached = ($text.Contains('blueberry-profile-bridge.dll') -or
+$attached = ($text.Contains('::StartProfile(') -or $text.Contains('blueberry-profile-bridge.dll') -or
     $text.Contains('::AttachProfile(') -or $text.Contains('profile-service '))
 if (-not $attached) { $text += "`r`nif (`$env:BLUEBERRY_ACTIVE -ne '1' -and `$env:BLUEBERRY_PROFILE_PROBE_DATA) { [Environment]::Exit([int]`$LASTEXITCODE) }`r`n" }
 [IO.File]::WriteAllText($prepared,$text,[Text.UTF8Encoding]::new($true))

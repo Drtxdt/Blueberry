@@ -85,7 +85,7 @@ try {
     & $manager -Action Rollback -InstallRoot $root
     $fallback = [IO.File]::ReadAllText($fixtureProfile)
     if ((Get-FileHash $exe).Hash -ine $oldHash -or (Read-FreshEditor).sha -ine $prior.sha -or
-        -not $fallback.Contains('run --shell') -or $fallback.Contains('blueberry-profile-bridge.dll') -or $fallback.Contains('::AttachProfile(') -or
+        -not $fallback.Contains('run --shell') -or $fallback.Contains('blueberry-profile-bridge.dll') -or $fallback.Contains('::AttachProfile(') -or $fallback.Contains('::StartProfile(') -or
         -not $fallback.Contains($profileText)) { throw 'Rollback left an incompatible startup hook or editor' }
     & $exe startup disable --profile $fixtureProfile --owned-only
     if ($LASTEXITCODE -or (Get-FileHash $fixtureProfile).Hash -ine $profileOriginal) { throw 'Public executable could not remove the compatible hook' }

@@ -190,19 +190,11 @@ function Update-BlueberryProfileEditor {
     # CLR 4 and CoreCLR use different file sharing modes for mapped DLLs.
     # Hold an explicit lease for this generation even after Remove-Module.
     [IO.File]::WriteAllBytes((Join-Path $private 'blueberry-module.use'),[byte[]]@())
-    $leaseScript = @'
-& {
-$leasePath = [IO.Path]::Combine($PSScriptRoot,'blueberry-module.use')
-$leaseKey = 'Blueberry.Editor.Lease:' + $leasePath
-if ($null -eq [AppDomain]::CurrentDomain.GetData($leaseKey)) {
-    [AppDomain]::CurrentDomain.SetData($leaseKey,[IO.File]::Open($leasePath,'Open','Read','Read'))
-}
-}
-'@
+    $leaseScript = '[Blueberry.Direct.EditorLease]::Acquire($PSScriptRoot)'
     [IO.File]::WriteAllText((Join-Path $private 'Blueberry.EditorLease.ps1'),$leaseScript)
     $text = [IO.File]::ReadAllText($template)
     $dll = if ($Version -eq '2.0.0') { 'Microsoft.PowerShell.PSReadLine2.dll' } else { 'Microsoft.PowerShell.PSReadLine.dll' }
-    $text = $text.Replace('RootModule =', "ScriptsToProcess = '$name/Blueberry.EditorLease.ps1'`r`nRootModule =")
+    $text = $text.Replace('RootModule =', "RequiredAssemblies = '$name/blueberry-profile-bridge.dll'`r`nScriptsToProcess = '$name/Blueberry.EditorLease.ps1'`r`nRootModule =")
     foreach ($member in @('PSReadLine.psm1','PSReadLine.format.ps1xml',$dll)) {
         if (-not $text.Contains($member)) { throw "Missing manifest member: $member" }
         $text = $text.Replace($member,"$name/$member")

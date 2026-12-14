@@ -293,6 +293,7 @@ impl Worker {
                     if let Some(cached) = cached {
                         trace.mark("worker_index_finished");
                         trace.event("index_complete", None, None, Some(cached.len()));
+                        index_diagnostics = cached.excluded_directories().take(32).collect();
                         index = Some(cached);
                     } else {
                         let preparing = trace.enabled().then(Instant::now);
@@ -653,7 +654,7 @@ impl Worker {
                     // Report the most recently returned provider snapshots.
                     // Unchanged hot queries do not cause another disk write.
                     let provider_state = json!({
-                        "command_index": { "complete":index.is_complete(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
+                        "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
                         "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
                         "lanes": parts.iter().enumerate().map(|(slot, part)| {
                             part.as_ref().map(|p| json!({

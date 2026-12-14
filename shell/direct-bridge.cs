@@ -14,6 +14,20 @@ using System.Text;
 using System.Threading;
 
 namespace Blueberry.Direct {
+    // Loaded by the managed module manifest, including in a shell which
+    // never attaches Blueberry. Keep the generation pinned through Remove-Module.
+    public static class EditorLease {
+        static readonly Dictionary<string, FileStream> leases =
+            new Dictionary<string, FileStream>(StringComparer.OrdinalIgnoreCase);
+        public static void Acquire(string directory) {
+            string path=Path.Combine(directory,"blueberry-module.use");
+            lock(leases) {
+                if(!leases.ContainsKey(path))
+                    leases.Add(path,File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read));
+            }
+        }
+    }
+
     public static class Bridge {
         delegate void BufferState(out string line, out int cursor);
         delegate void Register(string[] keys, Action<ConsoleKeyInfo?, object> handler, string brief, string description);
@@ -21,6 +35,8 @@ namespace Blueberry.Direct {
         static Type api;
         static string shellVersionText;
         static int startupPreparation, startupPreparationReported, startupPreparationCount;
+        static int editorPreparation, editorPreparationReported, editorPrepared, editorFailed;
+        static long editorStarted, editorFinished;
         static long startupPreparationStarted, startupPreparationFinished;
         static Version moduleVersion;
         static ICollection queuedInput;
@@ -175,24 +191,34 @@ namespace Blueberry.Direct {
         public sealed class ProfileStartup : IDisposable {
             readonly System.Threading.Tasks.Task<Process> launch;
             readonly string editorVersion;
+            Dictionary<string, object> hello;
             bool attached;
             internal ProfileStartup(string executable, string editorVersion) {
                 this.editorVersion = editorVersion;
                 launch = System.Threading.Tasks.Task.Run(delegate() {
                     using (var current = Process.GetCurrentProcess()) {
-                        return Process.Start(new ProcessStartInfo(executable) {
+                        var service = Process.Start(new ProcessStartInfo(executable) {
                             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
                             Arguments = String.Format("profile-service {0} \"{1}\" {2}", current.Id, current.MainModule.FileName, editorVersion)
                         });
+                        try {
+                            // Drain the anonymous startup channel while PowerShell is still
+                            // setting editor options. Only Attach publishes environment state.
+                            var response = service.StandardOutput.ReadLineAsync();
+                            if (!response.Wait(10000)) throw new TimeoutException("Blueberry service startup timed out");
+                            hello = Json.Parse(response.Result ?? "") as Dictionary<string, object>;
+                            if (hello == null || String.IsNullOrEmpty(Json.String(hello,"token")))
+                                throw new InvalidDataException("Missing startup handshake");
+                            return service;
+                        } catch {
+                            using(service) { if (!service.HasExited) service.Kill(); }
+                            throw;
+                        }
                     }
                 });
             }
             public void Attach(Type readLine, object shellVersion) {
-                var service = launch.GetAwaiter().GetResult();
-                var response = service.StandardOutput.ReadLineAsync();
-                if (!response.Wait(10000)) throw new TimeoutException("Blueberry service startup timed out");
-                var hello = Json.Parse(response.Result ?? "") as Dictionary<string, object>;
-                if (hello == null || String.IsNullOrEmpty(Json.String(hello,"token"))) throw new InvalidDataException("Missing startup handshake");
+                launch.GetAwaiter().GetResult();
                 string name = Json.String(hello,"pipe"), sessionToken = Json.String(hello,"token");
                 Environment.SetEnvironmentVariable("BLUEBERRY_SESSION_DIR", Json.String(hello,"session"));
                 Environment.SetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256", Json.String(hello,"editor_sha256"));
@@ -214,8 +240,14 @@ namespace Blueberry.Direct {
                 }
             }
         }
-        public static ProfileStartup StartProfile(string executable, Version editorVersion) {
+        public static ProfileStartup StartProfile(string executable, Version editorVersion, Type readLine) {
+            if(readLine.GetProperty("EditorIntegrationVersion")==null ||
+                !String.Equals(Path.GetDirectoryName(readLine.Assembly.Location),
+                               Path.GetDirectoryName(typeof(Bridge).Assembly.Location),
+                               StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Expected matching managed PSReadLine and bridge. Run blueberry startup enable.");
             PrepareStartup();
+            PrepareEditor(readLine);
             return new ProfileStartup(executable, editorVersion.ToString());
         }
 
@@ -240,7 +272,7 @@ namespace Blueberry.Direct {
             if(EditorHooks && !String.Equals(editorHash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)) {
                 EditorHooks=false; editorFallbackReason="private editor identity mismatch";
             } else if(!EditorHooks && editorFallbackReason==null) editorFallbackReason="loaded PSReadLine has no editor integration v1";
-            if(EditorHooks) StartBackgroundJit();
+            if(EditorHooks) PrepareEditor(api);
             buffer = (BufferState)Public("GetBufferState", typeof(BufferState), typeof(string).MakeByRefType(), typeof(int).MakeByRefType());
             replace = (ReplaceText)Public("Replace", typeof(ReplaceText), typeof(int), typeof(int), typeof(string), typeof(Action<ConsoleKeyInfo?, object>), typeof(object));
             try {
@@ -306,6 +338,7 @@ namespace Blueberry.Direct {
             while(connected && !negotiated && Stopwatch.GetTimestamp()<handshakeDeadline) arrived.WaitOne(10);
             if(!negotiated) Disable("direct protocol capabilities were not acknowledged");
             ReportStartupPreparation();
+            ReportEditorPreparation();
             TraceStage("direct_binding_snapshot",snapshotTicks,originals.Count);
             TraceStage("direct_binding_registration",registrationTicks,installed.Count);
             TraceStage("direct_bridge_initialization",Stopwatch.GetTimestamp()-initialization,installed.Count);
@@ -390,10 +423,10 @@ namespace Blueberry.Direct {
             if(Interlocked.Exchange(ref startupPreparation,1)!=0) return;
             // Bridge-only preparation can overlap module/options initialization.
             // It has no reference to the editor type and cannot initialize that
-            // type on this worker. The ordinary editor pass starts in Initialize.
+            // type on this worker. PrepareEditor follows module selection.
             new Thread(delegate() {
                 startupPreparationStarted=Stopwatch.GetTimestamp(); int prepared=0;
-                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry"}) {
+                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
                 foreach(string name in new string[]{"Encode","Parse"}) {
@@ -415,38 +448,44 @@ namespace Blueberry.Direct {
             StartupPoint("direct_bridge_jit_finished",finished);
             TraceStage("direct_bridge_jit",finished-startupPreparationStarted,startupPreparationCount);
         }
-        static void StartBackgroundJit() {
+        public static void PrepareEditor(Type readLine) {
             if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
-            // Compile only: never invoke editor methods, read the input buffer,
-            // or write the console from this worker. This finite pass overlaps
-            // CLR compilation with the shell's remaining initialization.
+            if(Interlocked.Exchange(ref editorPreparation,1)!=0) return;
+            // Compile methods of the already loaded private editor while the
+            // shell configures it. Never invoke them or touch a live runspace.
             new Thread(delegate() {
-                long started=Stopwatch.GetTimestamp(); int prepared=0, failed=0;
-                // Prepare the public ReadLine entry and native console setup
-                // before rendering helpers: both are reached before InputLoop.
-                // The editor type has already initialized on the shell thread.
-                var methods=api.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly);
-                foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey"}) {
-                    foreach(MethodInfo method in methods) {
-                        if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
-                        try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                editorStarted=Stopwatch.GetTimestamp();
+                int prepared=0, failed=0;
+                try {
+                    const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
+                    if(readLine.GetProperty("EditorIntegrationVersion",flags)==null) return;
+                    var methods=readLine.GetMethods(flags);
+                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorHasQueuedKey","EditorPlainText","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
+                        foreach(MethodInfo method in methods) {
+                            if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
+                            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                        }
                     }
-                }
-                var platform=api.Assembly.GetType("Microsoft.PowerShell.PlatformWindows");
-                if(platform!=null) {
-                    foreach(MethodInfo method in platform.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static)) {
-                        if(method.Name!="Init" || method.ContainsGenericParameters || method.IsAbstract) continue;
-                        try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                    var platform=readLine.Assembly.GetType("Microsoft.PowerShell.PlatformWindows");
+                    if(platform!=null) {
+                        foreach(MethodInfo method in platform.GetMethods(flags)) {
+                            if(method.Name!="Init" || method.ContainsGenericParameters || method.IsAbstract) continue;
+                            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                        }
                     }
-                }
-                foreach(string name in new string[]{"Refresh","Paint"}) {
-                    try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { failed++; }
-                }
-                TraceStage("direct_background_jit",Stopwatch.GetTimestamp()-started,prepared);
-                StartupPoint("direct_background_jit_started",started);
-                StartupPoint("direct_background_jit_finished",Stopwatch.GetTimestamp());
-                if(failed>0) TraceStage("direct_background_jit_failed",0,failed);
+                } catch { failed++; }
+                editorPrepared=prepared; editorFailed=failed;
+                Volatile.Write(ref editorFinished,Stopwatch.GetTimestamp());
+                ReportEditorPreparation();
             }) { IsBackground=true, Name="Blueberry startup compilation" }.Start();
+        }
+        static void ReportEditorPreparation() {
+            long finished=Volatile.Read(ref editorFinished);
+            if(!diagnostic || !negotiated || finished==0 || Interlocked.Exchange(ref editorPreparationReported,1)!=0) return;
+            TraceStage("direct_background_jit",finished-editorStarted,editorPrepared);
+            StartupPoint("direct_background_jit_started",editorStarted);
+            StartupPoint("direct_background_jit_finished",finished);
+            if(editorFailed>0) TraceStage("direct_background_jit_failed",0,editorFailed);
         }
         static bool EditorKey(ConsoleKeyInfo? key, object nativeHandler, bool builtin) {
             if (!editing || !AutomaticMenu || !key.HasValue) return false;

@@ -1206,8 +1206,12 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             session.query(&value)?;
                             let cwd =
                                 PathBuf::from(value["cwd"].as_str().context("missing shell cwd")?);
-                            session.cwd = cwd.clone();
-                            crate::packs::set_cwd(cwd.clone());
+                            // Begin already published the prompt directory. Ordinary edits
+                            // must not wake the project scanner or re-arm filesystem watches.
+                            if session.cwd != cwd {
+                                session.cwd = cwd.clone();
+                                crate::packs::set_cwd(cwd.clone());
+                            }
                             if value["event"] == "cancel"
                                 || (value["event"] == "query"
                                     && ((!settings.completion.auto_trigger

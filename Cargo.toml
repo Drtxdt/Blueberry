@@ -3,7 +3,7 @@ members = ["crates/*"]
 resolver = "3"
 
 [workspace.package]
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
@@ -37,7 +37,7 @@ blueberry-cli = { path = "crates/cli" }
 
 [package]
 name = "blueberry"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 edition = "2024"
 rust-version = "1.94"
 description = "Offline, context-aware terminal completion"

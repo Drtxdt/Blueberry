@@ -87,7 +87,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "anyhow",
  "blueberry-catalog",
@@ -119,7 +119,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-catalog"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -128,7 +128,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-cli"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "clap",
  "tempfile",
@@ -136,7 +136,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-core"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "serde",
  "tempfile",
@@ -144,7 +144,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-guide"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "blueberry-core",
  "tempfile",
@@ -152,7 +152,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-history"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "blueberry-core",
  "serde",
@@ -163,7 +163,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-parser"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "blueberry-core",
  "tempfile",
@@ -171,7 +171,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-providers"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "tempfile",
  "windows-sys 0.61.2",
@@ -179,7 +179,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-ranking"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "blueberry-core",
  "serde",
@@ -191,7 +191,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-session"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "blueberry-core",
  "serde_json",
@@ -200,7 +200,7 @@ dependencies = [
 
 [[package]]
 name = "blueberry-terminal"
-version = "1.0.0-rc.1"
+version = "1.0.0-beta.3"
 dependencies = [
  "anyhow",
  "blueberry-core",

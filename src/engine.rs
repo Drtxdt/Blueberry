@@ -96,6 +96,19 @@ struct DirectoryStamp {
     /// turn an access failure into a successful scan.
     #[serde(default = "default_accessible")]
     accessible: bool,
+    /// An absolute Windows path whose parent and leaf both rejected metadata
+    /// and enumeration. Keep the raw PATH and this decision in the cache key.
+    #[serde(default)]
+    denied_tree: bool,
+}
+
+impl DirectoryStamp {
+    fn exclusion_message(&self) -> String {
+        format!(
+            "{}: 当前账户无权列出此 PATH 目录及其父目录，已跳过",
+            self.path
+        )
+    }
 }
 
 fn default_accessible() -> bool {
@@ -340,7 +353,7 @@ impl Discovery {
         snapshot
     }
 
-    /// Whether the scan has ended and every directory was enumerated without
+    /// Whether the scan has ended and every searchable directory was enumerated without
     /// an access error.
     pub fn is_complete(&self) -> bool {
         self.done && !self.access_error
@@ -359,6 +372,23 @@ impl Discovery {
         };
         self.directory_index += 1;
 
+        let stamp = &self.index.context.directories[self.directory_index - 1];
+        if stamp.denied_tree {
+            if directory_stamp(&directory) == *stamp {
+                if self.diagnostics.len() < 32 {
+                    self.diagnostics.push(stamp.exclusion_message());
+                }
+                return DirectoryStart::Skipped;
+            }
+            // An access transition during a scan must never publish a hit.
+            self.access_error = true;
+            if self.diagnostics.len() < 32 {
+                self.diagnostics.push(format!(
+                    "{}: PATH permissions changed during scan",
+                    directory.display()
+                ));
+            }
+        }
         // A local PATH symlink is fine, but a symlink chain ending at a
         // UNC/remote target is intentionally ignored before read_dir can
         // block on the remote server.
@@ -379,7 +409,6 @@ impl Discovery {
 
         match fs::read_dir(&directory) {
             Ok(read_dir) => {
-                let stamp = &self.index.context.directories[self.directory_index - 1];
                 let cacheable = directory.is_absolute()
                     && stamp.accessible
                     && stamp.modified.is_some()
@@ -733,7 +762,15 @@ impl CommandIndex {
         self.entries.is_empty()
     }
 
-    /// Whether this snapshot represents a complete PATH scan. A complete
+    pub(crate) fn excluded_directories(&self) -> impl Iterator<Item = String> + '_ {
+        self.context
+            .directories
+            .iter()
+            .filter(|s| s.denied_tree)
+            .map(DirectoryStamp::exclusion_message)
+    }
+
+    /// Whether this snapshot represents a complete scan of searchable PATH entries. A complete
     /// empty index is valid; it is distinct from a scan still in progress.
     pub fn is_complete(&self) -> bool {
         self.complete
@@ -1431,6 +1468,7 @@ fn directory_stamp(path: &Path) -> DirectoryStamp {
             path: path.to_string_lossy().into_owned(),
             modified: None,
             accessible: true,
+            denied_tree: false,
         };
     }
     match fs::metadata(path) {
@@ -1442,13 +1480,33 @@ fn directory_stamp(path: &Path) -> DirectoryStamp {
                 .and_then(|modified| modified.duration_since(UNIX_EPOCH).ok())
                 .map(|duration| duration.as_nanos()),
             accessible: true,
+            denied_tree: false,
         },
         Err(error) => DirectoryStamp {
             path: path.to_string_lossy().into_owned(),
             modified: None,
             accessible: !is_scan_access_error(&error),
+            denied_tree: blocked_by_parent(path, &error),
         },
     }
+}
+
+// A machine PATH can inherit a different account's private tree. Only exclude
+// it from the set searchable by this identity when the OS denies *both*
+// metadata and enumeration of the leaf and its parent. A sharing violation,
+// a failing entry or a directory that was accessible at scan start still
+// invalidates discovery. Re-probe on every load and explicit refresh.
+fn blocked_by_parent(path: &Path, error: &io::Error) -> bool {
+    cfg!(windows)
+        && path.is_absolute()
+        && !is_remote_path(path)
+        && error.raw_os_error() == Some(5)
+        && path.parent().is_some_and(|parent| {
+            fs::symlink_metadata(parent).is_err_and(|e| e.raw_os_error() == Some(5))
+                && [parent, path]
+                    .iter()
+                    .all(|p| fs::read_dir(p).is_err_and(|e| e.raw_os_error() == Some(5)))
+        })
 }
 
 fn is_remote_path(path: &Path) -> bool {
@@ -2272,6 +2330,39 @@ pub use blueberry_core::replace_file;
 #[cfg(test)]
 mod directory_cache_tests {
     use super::*;
+
+    #[test]
+    fn denied_tree_cannot_reuse_a_snapshot_after_permissions_change() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("bin");
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("visible.exe"), "").unwrap();
+        let cache = tmp.path().join("commands.json");
+        let ext = OsStr::new(".EXE");
+        let mut scan = Discovery::new(dir.as_os_str(), ext);
+        let stamp = &mut scan.index.context.directories[0];
+        stamp.accessible = false;
+        stamp.denied_tree = true;
+        stamp.modified = None;
+        let mut old = scan.snapshot();
+        old.complete = true;
+        old.save(&cache).unwrap();
+        assert!(CommandIndex::load_with_env(&cache, dir.as_os_str(), ext).is_err());
+        while !scan.step() {}
+        assert!(!scan.is_complete());
+        assert!(scan.snapshot().save(&cache).is_err());
+        assert!(
+            scan.diagnostics()
+                .iter()
+                .any(|s| s.contains("permissions changed"))
+        );
+        assert!(!blocked_by_parent(&dir, &io::Error::from_raw_os_error(5)));
+        assert!(!blocked_by_parent(&dir, &io::Error::from_raw_os_error(32)));
+        assert!(!blocked_by_parent(
+            Path::new("relative"),
+            &io::Error::from_raw_os_error(5)
+        ));
+    }
 
     #[test]
     fn fragments_preserve_shadowed_entries_and_partial_scans_are_not_full_hits() {

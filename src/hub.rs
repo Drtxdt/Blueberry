@@ -15,7 +15,7 @@ use std::{
     io::{self, IsTerminal, Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
     sync::atomic::AtomicBool,
-    sync::{Arc, Condvar, Mutex, OnceLock, RwLock},
+    sync::{Arc, Mutex, OnceLock, RwLock},
     thread,
     time::Duration,
 };
@@ -62,15 +62,16 @@ struct CommandsCacheState {
 }
 struct CommandsCache {
     state: RwLock<CommandsCacheState>,
-    wake: (Mutex<bool>, Condvar),
+    wake: std::sync::mpsc::SyncSender<()>,
     listener: Mutex<Option<Box<dyn Fn() + Send + Sync>>>,
 }
 static COMMANDS_CACHE: OnceLock<Arc<CommandsCache>> = OnceLock::new();
 fn commands_cache() -> &'static Arc<CommandsCache> {
     COMMANDS_CACHE.get_or_init(|| {
+        let (mut changes, wake) = crate::reload::FileChanges::new();
         let cache = Arc::new(CommandsCache {
             state: RwLock::new(CommandsCacheState::default()),
-            wake: (Mutex::new(false), Condvar::new()),
+            wake,
             listener: Mutex::new(None),
         });
         let worker = cache.clone();
@@ -78,6 +79,7 @@ fn commands_cache() -> &'static Arc<CommandsCache> {
             let mut previous: Option<std::result::Result<Option<String>, String>> = None;
             loop {
                 let path = config::commands_path();
+                changes.arm(std::slice::from_ref(&path));
                 let current = read_commands_text(&path).map_err(|error| format!("{error:#}"));
                 if previous.as_ref() != Some(&current) {
                     let loaded = match &current {
@@ -101,12 +103,7 @@ fn commands_cache() -> &'static Arc<CommandsCache> {
                     }
                     previous = Some(current);
                 }
-                let signal = worker.wake.0.lock().unwrap();
-                let _ = worker
-                    .wake
-                    .1
-                    .wait_timeout(signal, Duration::from_millis(750))
-                    .unwrap();
+                changes.wait();
             }
         });
         cache
@@ -116,7 +113,7 @@ pub fn warm_commands_cache() {
     let _ = commands_cache();
 }
 pub fn refresh_commands_cache() {
-    commands_cache().wake.1.notify_one();
+    let _ = commands_cache().wake.try_send(());
 }
 pub fn on_commands_change(listener: impl Fn() + Send + Sync + 'static) {
     let cache = commands_cache();
@@ -164,7 +161,7 @@ fn load_commands(path: &Path) -> Result<Commands> {
         .unwrap_or_else(|| Ok(Commands::default()))
 }
 
-#[derive(Clone, Default, Deserialize, Serialize)]
+#[derive(Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct CommandTemplate {
     #[serde(default)]
     pub id: String,
@@ -180,7 +177,7 @@ pub struct CommandTemplate {
     #[serde(default)]
     pub parameters: Vec<TemplateParameter>,
 }
-#[derive(Clone, Default, Deserialize, Serialize)]
+#[derive(Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct TemplateParameter {
     pub name: String,
     #[serde(default)]
