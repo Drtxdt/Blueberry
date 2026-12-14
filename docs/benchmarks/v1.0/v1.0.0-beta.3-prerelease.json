@@ -1,0 +1,228 @@
+{
+  "version": "1.0.0-beta.3",
+  "source_commit": "1a9629aef3f5c85d49ff8d7b8316efb5ba037fbe",
+  "scope": "single_prerelease",
+  "stable_qualification_passed": false,
+  "ci": {
+    "run_id": 49328996335,
+    "native_run_id": 49328996183,
+    "ref": "main",
+    "event": "push",
+    "result": "success",
+    "packaged_workflows": 36,
+    "packaged_ui": "passed",
+    "installation_checks": 3,
+    "initial_history_counts": [
+      0,
+      1,
+      5
+    ],
+    "ntfs_storage_runs": 2,
+    "public_upgrade_from": "0.5.3",
+    "automatic_profile": [
+      {
+        "profile": "ps51-200-cold",
+        "pairs": 30,
+        "startup_delta_p50_ms": 35.6446,
+        "met_50_ms": true
+      },
+      {
+        "profile": "ps51-200-warm",
+        "pairs": 30,
+        "startup_delta_p50_ms": 33.53055,
+        "met_50_ms": true
+      },
+      {
+        "profile": "ps51-245-cold",
+        "pairs": 30,
+        "startup_delta_p50_ms": 30.93255,
+        "met_50_ms": true
+      },
+      {
+        "profile": "ps51-245-warm",
+        "pairs": 30,
+        "startup_delta_p50_ms": 31.2692,
+        "met_50_ms": true
+      },
+      {
+        "profile": "ps7-245-cold",
+        "pairs": 30,
+        "startup_delta_p50_ms": 1.70175,
+        "met_50_ms": true
+      },
+      {
+        "profile": "ps7-245-warm",
+        "pairs": 30,
+        "startup_delta_p50_ms": -0.82255,
+        "met_50_ms": true
+      }
+    ]
+  },
+  "executable_sha256": "d947fb05350ab8677af964beed8a0d96513b6f441292ac7d680b56a7918fcb5a",
+  "core_files_checked": 28,
+  "component_files_checked": 84,
+  "core_signed": false,
+  "artifacts": {
+    "blueberry-installation-evidence": {
+      "id": 16780919543,
+      "digest": "sha256:9f180734c809409c27a2d9e95f1e471c1ccbfcd296def89fbd2afc5dd589c817"
+    },
+    "blueberry-packaged-interaction": {
+      "id": 16782175528,
+      "digest": "sha256:98652830e4af7329e138427b32aeea10044645f634869996643e5192d42ae7b4"
+    },
+    "blueberry-packaged-profile": {
+      "id": 16779679395,
+      "digest": "sha256:d2a951f0a01cb8b3c49b221916331314d879f719f61e85ad21b44624b3df7e7f"
+    },
+    "blueberry-terminal-component-windows-x64": {
+      "id": 16781034645,
+      "digest": "sha256:1e15759e74f4b719480a6242ac802a760d601817fdcd192ab30bc00a0729a383"
+    },
+    "blueberry-windows-x64": {
+      "id": 16782398454,
+      "digest": "sha256:82b9cf2ab6cc5d5614e060cfc6af6a1e19e1c08bb4bd992666f0268e8552bb33"
+    }
+  },
+  "asset_sha256": {
+    "blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip": "ac388c21e2d1da91e7433acf969b792f86232d4aed9f72376cf523b8e9596e4f",
+    "blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip.sha256": "963954294e6f76084cf699266db8f65cf63b42c640057a1228cb9377d57b729e",
+    "blueberry-v1.0.0-beta.3-release.json": "4c2fbd768e7cb30ea4dbca454ab38ad699324dd1a1edc2c7090169ef02ae7354",
+    "blueberry-v1.0.0-beta.3-windows-x64.zip": "a836b99798f19e00ede9a0d766eee5162fde7cad5087f7a17b911330b0315c68",
+    "blueberry-v1.0.0-beta.3-windows-x64.zip.sha256": "df4aea175dbd83c9ab6eefd4844771bc4b7f85077424a435d4b91cbef5f3594c",
+    "install.ps1": "53e28f67ea3a713754d14eb624764630d6e50b3abb89b73f2e2052a20ea82fad"
+  },
+  "notes_sha256": "7e8539af67df7be0affa592b4256edeaa1b2dc84bd62371e8bba072de2aaae4b",
+  "previous_measurements": {
+    "source_commit": "9556b143d49e1e29ffd1fce6e32202e5fed06c2a",
+    "executable_sha256": "849b87b446f0124f906c2844d00f9c91c544f8ae7503a1c64696bfc36e391bdb",
+    "scope": "development build, separate from the released main package",
+    "startup": {
+      "pairs": 480,
+      "batches_passed": 9,
+      "batches": 16,
+      "highest_p50_delta_ms": 65.6885,
+      "target_ms": 50,
+      "over_limit": [
+        {
+          "batch": "51-200-cold-b",
+          "p50_ms": 59.9809
+        },
+        {
+          "batch": "51-200-cold",
+          "p50_ms": 53.6151
+        },
+        {
+          "batch": "51-200-warm-b",
+          "p50_ms": 64.6008
+        },
+        {
+          "batch": "51-200-warm",
+          "p50_ms": 59.6789
+        },
+        {
+          "batch": "51-245-cold-b",
+          "p50_ms": 65.6885
+        },
+        {
+          "batch": "51-245-cold",
+          "p50_ms": 55.0241
+        },
+        {
+          "batch": "51-245-warm",
+          "p50_ms": 52.078
+        }
+      ]
+    },
+    "hot": {
+      "groups": 72,
+      "queries": 21600,
+      "navigations": 21600,
+      "ranking": [
+        "first",
+        "full",
+        "navigation"
+      ],
+      "limits_ms": [
+        8,
+        20,
+        8
+      ],
+      "max_group_p95_ms": [
+        12.0111,
+        12.1118,
+        5.2551
+      ],
+      "groups_failed": [
+        6,
+        0,
+        0
+      ],
+      "over_limit": [
+        {
+          "batch": "51-200-300-a",
+          "case": "cargo/cache_hit",
+          "first_p95_ms": 12.0111
+        },
+        {
+          "batch": "51-200-300-a",
+          "case": "cargo/cache_miss",
+          "first_p95_ms": 10.9419
+        },
+        {
+          "batch": "51-200-brief-300-a",
+          "case": "cargo/cache_hit",
+          "first_p95_ms": 10.7538
+        },
+        {
+          "batch": "51-200-brief-300-a",
+          "case": "cargo/cache_miss",
+          "first_p95_ms": 9.6851
+        },
+        {
+          "batch": "51-245-300-a",
+          "case": "cargo/cache_hit",
+          "first_p95_ms": 8.1239
+        },
+        {
+          "batch": "51-245-brief-300-a",
+          "case": "cargo/cache_hit",
+          "first_p95_ms": 10.4383
+        }
+      ]
+    },
+    "idle_cpu": {
+      "candidate_sessions": 15,
+      "sessions_failed": 1,
+      "strict_upper_bound_percent_one_core": 0.5,
+      "worst_percent_one_core": 0.5146,
+      "over_limit": [
+        {
+          "combination": "ps7-2.4.5",
+          "session": 4,
+          "percent_one_core": 0.5146
+        }
+      ]
+    },
+    "first_keystroke_p95_range_ms": [
+      18.4893,
+      41.7002
+    ],
+    "cache_snapshot_pairs": 1080
+  },
+  "fig_provenance": {
+    "source": "https://registry.npmjs.org/@withfig/autocomplete/-/autocomplete-2.675.0.tgz",
+    "version": "2.675.0",
+    "archive_sha512": "G6peK+GJyr0UceMV/oo4jo4fCmbKTbIe3Bhaso3M0Holwy69iLGW+uTbGdWdg1COeQZATZIPubdIUJb1GufJrA==",
+    "archive_license": "MIT License",
+    "package_metadata_license": "ISC",
+    "notice_verbatim": true
+  },
+  "known_issues": [
+    "Windows PowerShell 5.1 startup and Cargo first suggestion exceeded targets on the development build.",
+    "One PowerShell 7 idle process tree exceeded the single-core CPU target.",
+    "The full release performance matrix, Windows Terminal and VS Code IME checks and owner signoff remain open.",
+    "Fig package metadata and archive license text differ. The archive license and attribution are preserved."
+  ],
+  "approval": "The maintainer approved a public preview only for v1.0.0-beta.3, with known issues disclosed. Stable gates remain unchanged."
+}

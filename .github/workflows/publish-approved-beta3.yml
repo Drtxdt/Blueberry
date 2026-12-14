@@ -1,0 +1,30 @@
+name: Publish approved Blueberry 1.0.0-beta.3 preview
+on:
+  push:
+    branches: ['codex/blueberry-beta3-release']
+    paths:
+      - '.github/workflows/publish-approved-beta3.yml'
+      - 'scripts/publish-approved-beta3.py'
+      - 'docs/benchmarks/v1.0/v1.0.0-beta.3-prerelease.json'
+      - 'docs/v1.0.0-beta.3-release-notes.md'
+permissions:
+  contents: read
+concurrency:
+  group: approved-blueberry-v1-0-0-beta-3
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Drtxdt/Blueberry' && github.actor == github.repository_owner && github.ref == 'refs/heads/codex/blueberry-beta3-release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify both main workflows and original CI packages, then publish only this preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/publish-approved-beta3.py
