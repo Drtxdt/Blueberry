@@ -2,7 +2,7 @@
 
 `upstream.json` fixes the source commits and archive SHA-256 values for 2.0.0
 and 2.4.5. The MIT license is preserved in `LICENSE.txt` and each embedded
-module. `patches/` changes only the upstream editor loop; `EditorIntegration.cs`
+module. `patches/` adjusts the upstream input loop and redraw threshold; `EditorIntegration.cs`
 implements the common version 1 contract. Without a registration the original
 editor loop and key handlers remain in control.
 
@@ -97,3 +97,12 @@ commands. Live session definitions override declarations. Both sources are
 session-local and reported by doctor; Ctrl+Alt+C refreshes both sources while
 respecting custom bindings. Metadata discovery has a deadline and is cancelled
 when the session exits or a replacement discovery begins.
+
+Patch v1.3 lets the bridge opt into fewer redraws between consecutive
+unmodified, unbound printable keys already in the outer input queue. Each
+key still runs through the original handler, including its undo bookkeeping.
+There is no timer or wait for a future key. The final character renders
+normally. The optimization leaves the upstream policy in place for a
+selection, surrogate, modified key, custom binding, Vi command mode or
+screen reader mode. A printable Blueberry shortcut disables the extra
+coalescing for the registration.

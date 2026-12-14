@@ -247,7 +247,42 @@ fn nested_builtin_workflows_fill_without_execution() -> Result<()> {
         for (index, value) in values.iter().enumerate() {
             host.harness
                 .wait_text(&format!("参数 {}/{}", index + 1, values.len()), PTY_TIMEOUT)?;
-            host.harness.send_text(value)?;
+            // Consecutive workflows can show the same "2/2" text. Require
+            // the completed frame for this field before entering its value,
+            // and the actual edited field before moving on.
+            let deadline = Instant::now() + PTY_TIMEOUT;
+            let mut sent = false;
+            loop {
+                let frame = host
+                    .harness
+                    .event(
+                        "hub_presented",
+                        deadline.saturating_duration_since(Instant::now()),
+                    )
+                    .with_context(|| {
+                        format!(
+                            "{name} field {} / {} waiting for {}",
+                            index + 1,
+                            values.len(),
+                            if sent { "input echo" } else { "form" }
+                        )
+                    })?;
+                if frame["field"] == serde_json::json!([index + 1, values.len()]) {
+                    if !sent {
+                        if value.is_empty() {
+                            break;
+                        }
+                        host.harness.send_text(value)?;
+                        sent = true;
+                    } else if frame["query"] == *value {
+                        break;
+                    }
+                }
+                ensure!(
+                    Instant::now() < deadline,
+                    "stale workflow field: {name} at {index}"
+                );
+            }
             host.harness.send(b"\r")?;
         }
         let edit = host.harness.event("edit_result", PTY_TIMEOUT)?;
@@ -352,6 +387,10 @@ fn start_host() -> Result<RunningHost> {
 }
 
 fn start_host_with_unpainted_reply(inject_reply: bool) -> Result<RunningHost> {
+    start_isolated_host(inject_reply, false)
+}
+
+fn start_isolated_host(inject_reply: bool, learning: bool) -> Result<RunningHost> {
     let evidence = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/nested-terminal-evidence");
     fs::create_dir_all(&evidence)?;
     let cwd = tempdir().context("create terminal test cwd")?;
@@ -408,6 +447,15 @@ fn start_host_with_unpainted_reply(inject_reply: bool) -> Result<RunningHost> {
             input_trace.to_string_lossy().into_owned(),
         ),
     ]);
+    if learning {
+        // The parent uses real learning with a throwaway APPDATA root.
+        // The child shell is still told not to load or save PSReadLine history.
+        env.insert("BLUEBERRY_NO_HISTORY".into(), "0".into());
+        let mut settings: config::Config = toml::from_str(config::example())?;
+        settings.history.ignore_psreadline = true;
+        settings.learning.enabled = true;
+        fs::write(&config_path, toml::to_string(&settings)?)?;
+    }
     if inject_reply {
         env.insert("BLUEBERRY_TEST_UNPAINTED_COMPLETION".into(), "1".into());
     }
@@ -707,6 +755,37 @@ fn select_candidate(harness: &mut Harness, label: &str) -> Result<()> {
                 && screen.lines().any(|line| candidate_line_has(line, label))
         },
     )?;
+    navigate_to_candidate(harness, label)
+}
+
+fn select_buffer_candidate(
+    harness: &mut Harness,
+    line: &str,
+    cursor: usize,
+    label: &str,
+) -> Result<()> {
+    let deadline = Instant::now() + PTY_TIMEOUT;
+    loop {
+        let presented = harness.event(
+            "completion_presented",
+            deadline.saturating_duration_since(Instant::now()),
+        )?;
+        if presented["bytes"] == line.len() && presented["cursor_byte"] == cursor {
+            let selected = presented["label"]
+                .as_str()
+                .context("missing selected label")?;
+            ensure!(
+                selected_candidate_line(&harness.viewport_contents())
+                    .is_some_and(|row| candidate_line_has(row, selected)),
+                "presented edit and visible selection disagree: {presented}"
+            );
+            break;
+        }
+    }
+    navigate_to_candidate(harness, label)
+}
+
+fn navigate_to_candidate(harness: &mut Harness, label: &str) -> Result<()> {
     let deadline = Instant::now() + PTY_TIMEOUT;
     for _ in 0..128 {
         let contents = harness.viewport_contents();
@@ -744,11 +823,18 @@ fn selected_candidate_line(contents: &str) -> Option<&str> {
 }
 
 fn candidate_line_has(line: &str, label: &str) -> bool {
-    line.contains(&format!(" {label} ")) || line.trim_end().ends_with(&format!(" {label}"))
+    // The prompt can itself end in the requested text (e.g. "> git").
+    // A detail pane may also mention a label that is not a selectable row.
+    line.split('│').nth(1).is_some_and(|cell| {
+        cell.contains(&format!(" {label} ")) || cell.trim_end().ends_with(&format!(" {label}"))
+    })
 }
 
 #[test]
 fn loading_notice_is_not_a_selectable_candidate() {
+    assert!(!candidate_line_has("PS C:\\repo> git", "git"));
+    assert!(!candidate_line_has("│ › other │ git │", "git"));
+    assert!(candidate_line_has("│ › git │ git │", "git"));
     assert!(selected_candidate_line("│ › 正在加载候选… │\n│ 提示 · 请继续输入 │").is_none());
     assert_eq!(
         selected_candidate_line("│ › 中文😀 文件.txt  文件 │"),
@@ -783,7 +869,7 @@ fn native_probe_command(path: &Path) -> String {
 }
 
 fn usage_snapshot(host: &mut RunningHost) -> Result<Value> {
-    let path = host.data_dir.path().join("probe-usage.json");
+    let path = host.data_dir.path().join("Blueberry/usage.json");
     let deadline = Instant::now() + PTY_TIMEOUT;
     loop {
         if let Ok(bytes) = fs::read(&path)
@@ -925,8 +1011,12 @@ fn terminal_beta_real_buffer_acceptance_preserves_suffix_quotes_and_unicode() ->
     clear_line(&mut host.harness)?;
     host.harness.send_text("git")?;
     host.harness.send(b"\x1b[D\x1b[D")?;
-    let _ = request_buffer(&mut host.harness, "git")?;
-    select_candidate(&mut host.harness, "git")?;
+    let state = request_buffer(&mut host.harness, "git")?;
+    ensure!(
+        state["line"] == "git" && state["cursor"] == 1,
+        "unexpected g|it buffer: {state}"
+    );
+    select_buffer_candidate(&mut host.harness, "git", 1, "git")?;
     let _ = accept_selected(&mut host.harness)?;
     wait_until(
         &mut host.harness,
@@ -947,7 +1037,7 @@ fn terminal_beta_real_buffer_acceptance_preserves_suffix_quotes_and_unicode() ->
         state["line"] == "giXYZ" && state["cursor"] == 2,
         "right-hand fixture buffer/cursor differs: {state}"
     );
-    select_candidate(&mut host.harness, "git")?;
+    select_buffer_candidate(&mut host.harness, "giXYZ", 2, "git")?;
     let _ = accept_selected(&mut host.harness)?;
     wait_until(
         &mut host.harness,
@@ -1483,9 +1573,45 @@ fn terminal_beta_paste_and_history_mode_preserve_psreadline_editing() -> Result<
 }
 
 #[test]
-fn terminal_beta_learning_records_only_an_applied_edit() -> Result<()> {
+fn private_mode_skips_learning_and_history_requests() -> Result<()> {
     let mut host = start_host()?;
-    let usage_path = host.data_dir.path().join("probe-usage.json");
+    clear_line(&mut host.harness)?;
+    host.harness.send_text("gi")?;
+    select_candidate(&mut host.harness, "git")?;
+    accept_selected(&mut host.harness)?;
+    host.harness.send(b"\x1b[112;7u")?;
+    let event = host.harness.event("hub_presented", PTY_TIMEOUT)?;
+    ensure!(
+        event["incomplete"] == false,
+        "private workbench is waiting for history"
+    );
+    // Use the complete toggle chord. A raw ESC byte has no key-up in ConPTY.
+    host.harness.send(b"\x1b[112;7u")?;
+    wait_until(
+        &mut host.harness,
+        "workbench closed",
+        PTY_TIMEOUT,
+        |screen| !screen.contains("工作台"),
+    )?;
+    clear_line(&mut host.harness)?;
+    host.harness.finish(PTY_TIMEOUT)?;
+    for path in [
+        "probe-usage.json",
+        "Blueberry/usage.json",
+        "Blueberry/history.json",
+    ] {
+        ensure!(
+            !host.data_dir.path().join(path).exists(),
+            "private data written to {path}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn terminal_beta_learning_records_only_an_applied_edit() -> Result<()> {
+    let mut host = start_isolated_host(false, true)?;
+    let usage_path = host.data_dir.path().join("Blueberry/usage.json");
 
     // A stale payload is consumed and rejected before Replace is called. It
     // must not create a learning entry.

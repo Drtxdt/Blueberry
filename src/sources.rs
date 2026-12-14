@@ -165,6 +165,27 @@ impl Sources {
         self.generation
     }
     pub fn submit(&mut self, request: SourceRequest, force: bool) {
+        self.dispatch(request, force, None);
+    }
+
+    /// Return disabled providers as already complete. The host can merge
+    /// static results without waking workers or sending a duplicate menu.
+    pub(crate) fn submit_active(
+        &mut self,
+        request: SourceRequest,
+        force: bool,
+    ) -> [Option<SourceUpdate>; 2] {
+        let mut ready = [None, None];
+        self.dispatch(request, force, Some(&mut ready));
+        ready
+    }
+
+    fn dispatch(
+        &mut self,
+        request: SourceRequest,
+        force: bool,
+        mut ready: Option<&mut [Option<SourceUpdate>; 2]>,
+    ) {
         if !force && self.last.as_ref() == Some(&request) {
             return;
         }
@@ -189,7 +210,7 @@ impl Sources {
                     .insert(request.cwd.clone(), 0b11);
             }
         }
-        for lane in &self.lanes {
+        for (slot, lane) in self.lanes.iter().enumerate() {
             let (lock, wake) = &**lane;
             let mut queue = lock.lock().unwrap();
             if let Some(cancel) = queue.running.take() {
@@ -197,6 +218,17 @@ impl Sources {
             }
             if let Some((_, cancel, _)) = queue.pending.take() {
                 cancel.store(true, Ordering::Relaxed);
+            }
+            if let Some(parts) = ready.as_deref_mut()
+                && ![request.project, request.paths][slot]
+            {
+                let mut empty = SourceUpdate::empty(
+                    request.revision,
+                    [SourceKind::Project, SourceKind::Paths][slot],
+                );
+                empty.generation = self.generation;
+                parts[slot] = Some(empty);
+                continue;
             }
             queue.pending = Some((
                 request.clone(),
@@ -644,6 +676,47 @@ mod tests {
 
         fs::write(second.join("manifest.toml"), "new").unwrap();
         wait_for_invalidated(&receiver);
+    }
+
+    #[test]
+    fn static_queries_complete_inline_and_reactivate_only_requested_sources() {
+        let root = tempfile::tempdir().unwrap();
+        let (tx, rx) = mpsc::channel();
+        let mut sources = Sources::new(move |update| {
+            if update.kind != SourceKind::Invalidated {
+                let _ = tx.send(update);
+            }
+        });
+        let mut request = SourceRequest {
+            revision: 1,
+            line: "git".into(),
+            cursor: 3,
+            context: InputContext::default(),
+            cwd: root.path().to_path_buf(),
+            environment: Arc::new(BTreeMap::new()),
+            argument_mode: crate::invocation::ArgumentMode::PowerShell,
+            paths: false,
+            directories_only: false,
+            project: false,
+            provider: None,
+            fuzzy: false,
+        };
+        let parts = sources.submit_active(request.clone(), false);
+        for (slot, part) in parts.into_iter().enumerate() {
+            let part = part.unwrap();
+            assert_eq!(part.generation, sources.generation());
+            assert_eq!(part.revision, 1);
+            assert_eq!(part.kind, [SourceKind::Project, SourceKind::Paths][slot]);
+            assert!(!part.scan_pending && !part.incomplete && part.candidates.is_empty());
+        }
+        request.revision += 1;
+        request.paths = true;
+        let [project, paths] = sources.submit_active(request, false);
+        assert!(project.is_some() && paths.is_none());
+        let result = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(result.kind, SourceKind::Paths);
+        assert_eq!(result.revision, 2);
+        assert_eq!(result.generation, sources.generation());
     }
 
     #[test]

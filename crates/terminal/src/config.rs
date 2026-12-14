@@ -20,6 +20,10 @@ const MAX_RESULTS: usize = 1_000;
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
+    /// Absent on 0.5 installations; only an explicit migration stamps a version.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schema_version: Option<u32>,
+    pub history: HistoryConfig,
     pub ui: UiConfig,
     pub completion: CompletionConfig,
     /// Offline overrides keyed by the full canonical command context.
@@ -153,10 +157,55 @@ pub struct UiConfig {
     pub status_bar: bool,
 }
 
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct HistoryConfig {
+    /// Optional, device-local, filtered journal, independent of PSReadLine.
+    pub record: bool,
+    pub private: bool,
+    /// Allow the filtered journal without reading or saving PSReadLine history.
+    pub ignore_psreadline: bool,
+    pub inline: bool,
+}
+impl HistoryConfig {
+    pub fn is_private(&self) -> bool {
+        self.private || std::env::var_os("BLUEBERRY_NO_HISTORY").is_some_and(|v| v == "1")
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Boundary {
+    Wait,
+    #[default]
+    Wrap,
+    Exit,
+}
+impl Boundary {
+    /// None dismisses the list. The caller gives the key back to the editor.
+    pub fn step(self, index: usize, len: usize, forward: bool) -> Option<usize> {
+        if len == 0 || index >= len {
+            return None;
+        }
+        if forward && index + 1 < len {
+            return Some(index + 1);
+        }
+        if !forward && index > 0 {
+            return Some(index - 1);
+        }
+        match self {
+            Self::Wait => Some(index),
+            Self::Wrap => Some(if forward { 0 } else { len - 1 }),
+            Self::Exit => None,
+        }
+    }
+}
+
 /// Completion collection settings.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct CompletionConfig {
+    pub boundary: Boundary,
     pub max_results: usize,
     pub auto_trigger: bool,
     pub fuzzy: bool,
@@ -190,6 +239,7 @@ impl Default for UiConfig {
 impl Default for CompletionConfig {
     fn default() -> Self {
         Self {
+            boundary: Boundary::default(),
             max_results: 100,
             auto_trigger: true,
             fuzzy: true,
@@ -226,6 +276,9 @@ impl Config {
     }
     /// Validate all bounded and enumerated configuration values.
     pub fn validate(&self) -> Result<()> {
+        if self.schema_version.is_some_and(|n| !(1..=2).contains(&n)) {
+            bail!("不支持此配置版本")
+        }
         validate_ui(&self.ui)?;
         validate_completion(&self.completion)?;
         let mut seen = std::collections::HashSet::new();
@@ -297,7 +350,11 @@ pub fn load(path: Option<&Path>) -> Result<Config> {
     let contents = match fs::read_to_string(&path) {
         Ok(contents) => contents,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound && !explicit_path => {
-            return Ok(Config::default());
+            let mut config = Config::default();
+            if config.history.is_private() {
+                config.learning.enabled = false;
+            }
+            return Ok(config);
         }
         Err(error) => {
             return Err(error).with_context(|| {
@@ -319,6 +376,11 @@ pub fn load(path: Option<&Path>) -> Result<Config> {
         .validate()
         .map_err(|error| anyhow!("invalid configuration in '{}': {error}", path.display()))?;
 
+    if config.history.is_private() {
+        config.learning.enabled = false;
+        config.history.inline = false;
+        config.history.record = false;
+    }
     Ok(config)
 }
 
@@ -337,6 +399,10 @@ pub fn specs_dir(config: &Config, config_path: Option<&Path>) -> PathBuf {
             .join("specs")
     })
 }
+pub fn journal_path(path: Option<&Path>) -> PathBuf {
+    path.map(|p| p.with_extension("history.json"))
+        .unwrap_or_else(|| config_root().join("history.json"))
+}
 pub fn statistics_path() -> PathBuf {
     config_root().join("usage.json")
 }
@@ -351,7 +417,7 @@ pub fn project_packs_path() -> PathBuf {
 }
 
 impl Config {
-    pub(crate) fn apply_theme(&mut self, explicit: Option<&toml::Table>) {
+    pub fn apply_theme(&mut self, explicit: Option<&toml::Table>) {
         let palette = match self.ui.theme.as_str() {
             "light" => [
                 "#202020", "#ffffff", "#ffffff", "#005fb8", "#657585", "#505050", "#9c3600",
@@ -408,67 +474,7 @@ pub fn cache_dir() -> PathBuf {
 /// Return a TOML example suitable for writing as a starting point for a
 /// user's configuration.
 pub fn example() -> &'static str {
-    r##"# Blueberry configuration
-
-[ui]
-max_rows = 8
-width = 0 # 0: adapt to the terminal width
-theme = "dark" # dark, light, high_contrast
-status_bar = true
-descriptions = true
-border = "rounded" # "rounded", "square", or "none"
-icons = true
-icon_style = "nerd"
-# Uncomment individual colors to override the selected theme.
-# foreground = "default"
-# background = "default"
-# selected_foreground = "#ffffff"
-# selected_background = "#264f78"
-# border_color = "#6688aa"
-# description_color = "#8f9baa"
-# match_color = "#ffcc66"
-
-[completion]
-max_results = 100
-auto_trigger = true
-fuzzy = true
-dynamic = true
-append_space = true
-up_arrow_history = true
-
-[keys]
-trigger = "Ctrl+Space"
-native = "Ctrl+Alt+Space"
-search = "Ctrl+Alt+F"
-details = "F1"
-refresh = "Ctrl+Alt+C"
-reload = "Ctrl+Alt+R"
-resources = "Ctrl+Alt+D"
-hub = "Ctrl+Alt+P"
-protocol_prefix = "F12" # F5..F12; takes effect in a new session
-
-[resources]
-local_automatic = true
-remote_on_demand = true
-cache_seconds = 30
-
-[workbench]
-history_limit = 2000
-suggestions = true
-suggestion_limit = 6
-
-[learning]
-enabled = true # local selection counts only; learning clear removes them
-
-[specs]
-# directory = 'C:\Users\you\AppData\Roaming\blueberry\specs'
-
-[descriptions]
-# Optional overrides; keys distinguish command scopes and option case.
-# "git log --oneline" = "每条提交显示为一行"
-# "cargo" = "构建项目并管理 Rust 依赖"
-# "mytool" = "运行我的本地工具"
-"##
+    include_str!("../../../config.example.toml")
 }
 
 fn config_root() -> PathBuf {
@@ -664,5 +670,24 @@ mod tests {
         );
         fs::write(&path, "[descriptions]\n\"git\" = \" \"\n").unwrap();
         assert!(load(Some(&path)).is_err());
+    }
+}
+
+#[cfg(test)]
+mod boundary_tests {
+    use super::*;
+    #[test]
+    fn both_edges_and_single_row() {
+        for (boundary, top, bottom) in [
+            (Boundary::Wrap, Some(2), Some(0)),
+            (Boundary::Wait, Some(0), Some(2)),
+            (Boundary::Exit, None, None),
+        ] {
+            assert_eq!(boundary.step(0, 3, false), top);
+            assert_eq!(boundary.step(2, 3, true), bottom);
+            assert_eq!(boundary.step(1, 3, true), Some(2));
+            assert_eq!(boundary.step(0, 0, true), None);
+        }
+        assert_eq!(Boundary::Exit.step(0, 1, true), None)
     }
 }

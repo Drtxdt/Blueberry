@@ -203,11 +203,26 @@ pub fn run(config_path: Option<&Path>, json: bool) -> Result<u32> {
             draw(&tools, &visible, selected, &query, &notice, &settings)?;
             dirty = false;
         }
-        if !event::poll(Duration::from_millis(50))? {
+        if tasks.is_busy() && !event::poll(Duration::from_millis(50))? {
             continue;
         }
         dirty = true;
-        match event::read()? {
+        let event = event::read()?;
+        if tasks.is_busy()
+            && matches!(
+                &event,
+                Event::Paste(_)
+                    | Event::Key(crossterm::event::KeyEvent {
+                        code: KeyCode::Char(_) | KeyCode::Backspace,
+                        kind: KeyEventKind::Press | KeyEventKind::Repeat,
+                        ..
+                    })
+            )
+        {
+            tasks.cancel();
+            notice.clear();
+        }
+        match event {
             Event::Key(key) if key.kind != KeyEventKind::Release => match key.code {
                 KeyCode::Esc => break,
                 KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => break,

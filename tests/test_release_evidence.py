@@ -286,13 +286,24 @@ esac
             startup_name = f"startup-{profile}.json"
             (self.root / startup_name).write_text(json.dumps(startup), encoding="utf-8")
             self.evidence["startup_reports"][profile] = startup_name
+            cells = self.evidence.setdefault("startup_entry_reports", {}).setdefault(profile, {})
+            for entry in ("direct_executable", "isolated_automatic_profile"):
+                for cache in ("cold", "warm"):
+                    batches = cells[f"{entry}/{cache}"] = []
+                    for batch in range(2):
+                        name = f"{profile}-{entry}-{cache}-{batch}.json"
+                        batches.append(name)
+                        report = dict(startup, actual_entry=entry, editor_eligible=True, local_cache_state=cache,
+                                      local_appdata_isolated=True, scratch_directory=name,
+                                      system_metadata_observations=[{"cache": "hit" if cache == "warm" else "rebuild"}] * 30)
+                        (self.root / name).write_text(json.dumps(report), encoding="utf-8")
             self.evidence["hot_reports"][profile] = {}
             for variant, (transport, descriptions) in validator.VARIANTS.items():
                 scenarios = []
                 for name in validator.SCENARIOS:
                     measurement = {
                         "input_echo": statistics(1.0, 300), "first_menu": statistics(3.0, 300), "first_candidate_menu": statistics(5.0, 300),
-                        "complete_candidate_menu": statistics(10.0, 300),
+                        "complete_candidate_menu": statistics(10.0, 300), "navigation": statistics(4.0, 300),
                         "shell_versions": [shell_version] * 30,
                         "psreadline_versions": [psreadline] * 30,
                         "actual_transport": [transport] * 30,
@@ -313,7 +324,7 @@ esac
                 hot = {
                     "probe_conpty": self.runtime, "product_conpty": self.conpty,
                     "schema": 2,
-                    "candidate_stage_schema": 1,
+                    "candidate_stage_schema": 2 if validator.V1_GATES else 1,
                     "source_commit": self.commit, **environment,
                     "source_dirty": False,
                     "host_mode": "direct", "os_cache_cleared": False,
@@ -685,6 +696,28 @@ esac
         with self.assertRaisesRegex(ValueError, "probe ConPTY identity mismatch"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX and validator.VERSION != "0.5.3", "Historical startup policy")
+    def test_new_release_needs_both_startup_entries(self):
+        self.evidence.pop("startup_entry_reports")
+        self.save_evidence()
+        with self.assertRaisesRegex(ValueError, "entry|startup"):
+            validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
+
+    def test_automatic_entry_can_block_an_otherwise_passing_package(self):
+        profile = "ps7-2.4.5"
+        batches = self.evidence["startup_entry_reports"][profile]["isolated_automatic_profile/warm"]
+        path = self.root / batches[1]
+        original = json.loads(path.read_text())
+        for changes, error in [
+            ({"candidate_first_input": statistics(419.39, 30),
+              "paired_first_input_delta": statistics(319.39, 30)}, "exceeds 50"),
+            ({"actual_automatic_menu": [False] * 30}, "automatic direct menu"),
+            ({"system_metadata_observations": []}, "observed cache differs"),
+        ]:
+            path.write_text(json.dumps(dict(original, **changes)))
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                validator.check_entry_batches(self.evidence, self.root, profile, self.commit, self.exe_hash, self.conpty)
+
     def test_ci_record_must_match_the_downloaded_run(self):
         run_id=self.evidence["ci"]["run_id"]
         validator.verify(self.evidence_path,self.package,self.commit,self.beta6_package,run_id)
@@ -694,8 +727,10 @@ esac
     def test_explicit_user_waiver_does_not_waive_terminal_or_install(self):
         manual = self.evidence["manual_acceptance"]
         manual["user_trials"] = []
+        manual["owner_acceptance"] = {"executable_sha256": self.exe_hash,
+                                      "tasks": dict.fromkeys(validator.USER_TASKS, True)}
         manual["user_trial_waiver"] = {"status": "waived_by_user", "version": validator.VERSION,
-                                      "executed": False, "reason": "User explicitly skips target user trials for beta.7."}
+                                      "executed": False, "reason": "User explicitly skips external trials for this version."}
         self.save_evidence()
         if validator.VERSION not in validator.USER_TRIAL_WAIVERS:
             with self.assertRaisesRegex(ValueError, "No user trial waiver"):
@@ -823,6 +858,34 @@ esac
         with self.assertRaisesRegex(ValueError, "menu unavailable"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
+    @unittest.skipUnless(validator.V1_GATES, "New 1.0 performance limits")
+    def test_slow_or_missing_navigation_and_first_candidate_block_release(self):
+        profile, variant = "ps7-2.4.5", "pipe_with_descriptions"
+        path = self.root / self.evidence["hot_reports"][profile][variant]
+        original = path.read_text()
+        for stage, value in (("first_candidate_menu", 8.01), ("navigation", 8.01), ("navigation", -1), ("navigation", None)):
+            report = json.loads(original)
+            report["scenarios"][0]["cache_hit"][stage] = statistics(value, 300) if value is not None else None
+            path.write_text(json.dumps(report))
+            with self.subTest(stage=stage, value=value), self.assertRaisesRegex(ValueError, stage):
+                validator.check_hot(path, self.exe_hash, profile, variant)
+
+    @unittest.skipUnless(validator.V1_GATES, "New 1.0 performance limits")
+    def test_one_idle_session_at_limit_fails_with_consistent_raw_counters(self):
+        path = self.root / self.evidence["resource_reports"]["ps7-2.4.5"]
+        report = json.loads(path.read_text())
+        session = next(row for row in report["sessions"] if row["mode"] == "candidate")
+        raw_path = self.root / session["raw_report"]
+        raw = json.loads(raw_path.read_text())
+        for second, sample in enumerate(raw["samples"]):
+            sample["processes"][0]["cpu_seconds"] = second * .005
+        raw["deltas"][0]["cpu_percent_one_core"] = .5
+        raw_path.write_text(json.dumps(raw))
+        session.update(raw_sha256=validator.sha256_file(raw_path), summary=validator._resources.summarize(raw))
+        path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "idle CPU"):
+            validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
+
     def test_slow_hot_group_blocks_release(self):
         hot_path = self.root / self.evidence["hot_reports"]["ps7-2.4.5"]["pipe_with_descriptions"]
         hot = json.loads(hot_path.read_text(encoding="utf-8"))
@@ -846,7 +909,7 @@ esac
         with self.assertRaisesRegex(ValueError, "incomplete tasks"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
-    @unittest.skipUnless(validator.VERSION in validator.CURRENT_RELEASES, "Historical terminal policy")
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX, "Historical terminal policy")
     def test_resize_and_each_host_require_final_package_manual_results(self):
         matrix = self.evidence["manual_acceptance"]["windows_terminal_matrix"]
         for profile in validator.PROFILES:
@@ -861,7 +924,7 @@ esac
         with self.assertRaisesRegex(ValueError, "another package"):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
 
-    @unittest.skipUnless(validator.VERSION in validator.CURRENT_RELEASES, "Historical terminal policy")
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX, "Historical terminal policy")
     def test_rgb_pass_cannot_replace_all_history_attribute_restoration(self):
         matrix = self.evidence["manual_acceptance"]["windows_terminal_matrix"]
         for profile in validator.PROFILES:
@@ -880,7 +943,7 @@ esac
                             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
                         tasks["history_attributes"] = True
 
-    @unittest.skipUnless(validator.VERSION in validator.CURRENT_RELEASES, "Historical terminal policy")
+    @unittest.skipUnless(validator.REQUIRE_FULL_MATRIX, "Historical terminal policy")
     def test_vscode_compatibility_is_independent_of_terminal_acceptance(self):
         self.evidence["manual_acceptance"]["vscode_ps7_direct"]["tasks"]["ctrl_c"] = False
         self.save_evidence()

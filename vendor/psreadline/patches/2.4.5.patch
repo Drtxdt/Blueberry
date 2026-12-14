@@ -68,7 +68,8 @@
 -                    var key = ReadKey();
 +                    var key = ReadKey(editorSafePoint: true);
 +                    if (EditorProcessKey(key)) continue;
-                     ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null);
+-                    ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null);
++                    EditorDispatchKey(key);
                  }
                  catch (LineAcceptedException)
 @@ -639,6 +651,7 @@
@@ -79,3 +80,13 @@
              }
          }
  
+--- a/PSReadLine/Render.cs
++++ b/PSReadLine/Render.cs
+@@ -225,6 +225,6 @@
+                 // If there are a bunch of keys queued up, skip rendering if we've rendered very recently.
+                 long elapsedMs = _lastRenderTime.ElapsedMilliseconds;
+-                if (_queuedKeys.Count > 10 && elapsedMs < 50)
++                if ((_queuedKeys.Count > 10 || (_editorDeferTextRender && !Options.ScreenReaderModeEnabled)) && elapsedMs < 50)
+                 {
+                     // We won't render, but most likely the tokens will be different, so make
+                     // sure we don't use old tokens, also allow garbage to get collected.

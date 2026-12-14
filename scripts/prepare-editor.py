@@ -59,12 +59,13 @@ def prepare(version, spec, dotnet):
         project.write_text(text, encoding="utf-8")
     env = os.environ.copy()
     env.update(DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1",
-               DOTNET_CLI_HOME=str(OUTPUT / "dotnet-home"), NUGET_PACKAGES=str(OUTPUT / "nuget"))
+               DOTNET_CLI_HOME=str(OUTPUT / "dotnet-home"), NUGET_PACKAGES=str(OUTPUT / "nuget"),
+               NUGET_HTTP_CACHE_PATH=str(OUTPUT / "nuget-http"))
     framework = "net461" if version == "2.0.0" else "netstandard2.0"
     subprocess.run([dotnet, "build", str(project), "-c", "Release", "-f", framework,
                     "--source", "https://api.nuget.org/v3/index.json",
                     "-p:TargetFrameworks=" + framework, "-p:RestoreIgnoreFailedSources=false",
-                    "-p:InformationalVersion=" + version + "+blueberry.editor.v1.2"],
+                    "-p:InformationalVersion=" + version + "+blueberry.editor.v1.3"],
                    cwd=ROOT, env=env, check=True)
     built = source / "PSReadLine" / "bin" / "Release" / framework
     module = OUTPUT / "modules" / version / "PSReadLine" / version

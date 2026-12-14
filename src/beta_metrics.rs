@@ -178,6 +178,7 @@ struct Measurements {
     hot_preparation_status: Vec<Value>,
     input_echo: Vec<f64>,
     first_menu: Vec<f64>,
+    navigation: Vec<f64>,
     first_candidate_menu: Vec<f64>,
     complete_candidate_menu: Vec<f64>,
     dynamic_complete_menu: Vec<f64>,
@@ -200,6 +201,7 @@ struct Measurements {
 struct Observation {
     input_echo: f64,
     first_menu: f64,
+    navigation: Option<f64>,
     first_candidate_menu: f64,
     complete_candidate_menu: f64,
     dynamic_complete_menu: Option<f64>,
@@ -218,6 +220,9 @@ impl Measurements {
         self.complete_candidate_menu
             .push(observation.complete_candidate_menu);
         if transport_valid {
+            if let Some(ms) = observation.navigation {
+                self.navigation.push(ms);
+            }
             self.eligible_first_candidate_menu
                 .push(observation.first_candidate_menu);
             self.eligible_complete_candidate_menu
@@ -255,6 +260,7 @@ impl Measurements {
             "transport_ineligible_hot_queries": self.transport_ineligible_hot_queries,
             "input_echo": f64_stats(&self.input_echo, "ms"),
             "first_menu": f64_stats(&self.first_menu, "ms"),
+            "navigation": f64_stats(&self.navigation, "ms"),
             "first_candidate_menu": f64_stats(&self.first_candidate_menu, "ms"),
             "complete_candidate_menu": f64_stats(&self.complete_candidate_menu, "ms"),
             "dynamic_complete_menu": f64_stats(&self.dynamic_complete_menu, "ms"),
@@ -283,11 +289,20 @@ impl Measurements {
         let values = self.acceptance_values(dynamic);
         let statistics = f64_stats(values, "ms");
         let p95 = statistics.get("p95").and_then(Value::as_f64);
+        let first = f64_stats(&self.eligible_first_candidate_menu, "ms");
+        let navigation = f64_stats(&self.navigation, "ms");
+        let within_budget = |stats: &Value| stats["p95"].as_f64().is_some_and(|p| p <= 8.0);
         let status = if self.transport_ineligible_hot_queries != 0 {
             "transport_mismatch"
-        } else if values.len() != expected_queries {
+        } else if values.len() != expected_queries
+            || self.navigation.len() != expected_queries
+            || self.eligible_first_candidate_menu.len() != expected_queries
+        {
             "incomplete"
-        } else if p95.is_some_and(|value| value <= 20.0) {
+        } else if p95.is_some_and(|value| value <= 20.0)
+            && within_budget(&first)
+            && within_budget(&navigation)
+        {
             "passed"
         } else {
             "failed"
@@ -298,6 +313,8 @@ impl Measurements {
             "expected_samples": expected_queries,
             "observed_samples": values.len(),
             "p95_limit_ms": 20.0,
+            "first_candidate_p95_ms": first["p95"],
+            "navigation_p95_ms": navigation["p95"],
             "status": status,
         })
     }
@@ -562,7 +579,7 @@ pub fn run_traced(
             "complete_dynamic_menu_p95_ms": dynamic_p95,
             "hot_menu": target_hot_stats,
             "hot_menu_p95_ms": hot_p95,
-            "limits": {"startup_increment_p50_ms": 50.0, "hot_menu_p95_ms": 20.0},
+            "limits": {"startup_increment_p50_ms": 50.0, "hot_menu_p95_ms": 20.0, "first_candidate_p95_ms": 8.0, "navigation_p95_ms": 8.0},
             "status": if passed { "passed" } else { "failed" },
             "reasons": reasons,
         },
@@ -603,12 +620,13 @@ pub fn run_traced(
     report["probe_source_dirty"] = json!(env!("BLUEBERRY_BUILD_DIRTY") == "true");
     report["probe_executable_sha256"] =
         json!(crate::metrics::executable_sha256(&std::env::current_exe()?)?);
-    report["candidate_stage_schema"] = json!(1);
+    report["candidate_stage_schema"] = json!(2);
     report["observed_stages"] = json!({
         "input_echo": "probe_model",
         "first_candidate": "first_menu_in_probe_model",
         "first_expected_candidate": "first_expected_candidate_in_probe_model",
         "complete_candidates": "expected_candidate_and_complete_status_in_probe_model",
+        "navigation": "arrow_key_to_adjacent_selected_fixture_row_in_probe_model",
         "screen_pixels": "not_measured"
     });
     report["private_editors"] = identity["private_editors"].clone();
@@ -801,6 +819,7 @@ fn append_measurements(target: &mut Measurements, mut source: Measurements) {
         .append(&mut source.psreadline_versions);
     target.input_echo.append(&mut source.input_echo);
     target.first_menu.append(&mut source.first_menu);
+    target.navigation.append(&mut source.navigation);
     target
         .first_candidate_menu
         .append(&mut source.first_candidate_menu);
@@ -949,7 +968,7 @@ fn measure_session(
         .with_context(|| format!("{} 场景查询 `{line}` 未完成", kind.name()))?;
         measurements.record(observation, kind.dynamic(), transport_valid);
         sample_memory(&mut measurements.memory_menu, &harness);
-        previous_line = Some(line);
+        previous_line = Some(line[..line.len() - 1].to_owned());
     }
 
     if let Some(previous_line) = previous_line.as_deref() {
@@ -982,7 +1001,12 @@ fn observe_logged(
 ) -> Result<Observation> {
     use std::io::Write;
     let start = Instant::now();
-    let result = observe_query(harness, line, expected, dynamic);
+    let result = observe_query(harness, line, expected, dynamic).and_then(|mut observation| {
+        if sample >= 0 {
+            observation.navigation = Some(observe_navigation(harness, line, expected)?);
+        }
+        Ok(observation)
+    });
     let record = match &result {
         Ok(observation) => json!({"sample":sample,"complete":true,"observation":observation}),
         Err(_) => {
@@ -992,6 +1016,77 @@ fn observe_logged(
     let mut file = fs::OpenOptions::new().create(true).append(true).open(raw)?;
     writeln!(file, "{record}")?;
     result
+}
+
+// Each frozen query ends with one of the ten fixture digits. Remove that
+// digit only after recording the complete menu. Do not time the new query
+// as navigation or infer a successful move from unrelated terminal output.
+fn visible_fixture_rows(screen: &str, prefix: &str) -> Vec<(char, bool)> {
+    screen
+        .lines()
+        .filter(|line| is_menu_row(line))
+        .filter_map(|line| {
+            let rest = line.split_once(prefix)?.1;
+            let digit = *rest.as_bytes().first()?;
+            digit
+                .is_ascii_digit()
+                .then_some((char::from(digit), line.contains("› ")))
+        })
+        .collect()
+}
+
+fn observe_navigation(harness: &mut Harness, line: &str, expected: &str) -> Result<f64> {
+    let prefix = &expected[..expected.len() - 1];
+    let shorter = &line[..line.len() - 1];
+    harness.send(b"\x7f")?;
+    let deadline = Instant::now() + WAIT_TIMEOUT;
+    let (arrow, target) = loop {
+        let screen = harness.observed_viewport()?;
+        if has_input_echo(&screen, shorter)
+            && !has_input_echo(&screen, line)
+            && has_complete_status(&screen)
+        {
+            let rows = visible_fixture_rows(&screen, prefix);
+            if rows.len() >= 2
+                && let Some(index) = rows.iter().position(|row| row.1)
+                && rows.iter().filter(|row| row.1).count() == 1
+            {
+                let (key, next) = if index + 1 < rows.len() {
+                    (b"\x1b[B", index + 1)
+                } else {
+                    (b"\x1b[A", index - 1)
+                };
+                if rows[index].0 != rows[next].0 {
+                    break (key, rows[next].0);
+                }
+            }
+        }
+        ensure!(
+            Instant::now() < deadline,
+            "missing multi-row navigation fixture for {shorter}\n{screen}"
+        );
+        pump_brief(harness, deadline);
+    };
+    let started = Instant::now();
+    harness.send(arrow)?;
+    let deadline = started + WAIT_TIMEOUT;
+    loop {
+        let screen = harness.observed_viewport()?;
+        let rows = visible_fixture_rows(&screen, prefix);
+        if rows.len() >= 2
+            && rows.iter().filter(|r| r.1).map(|r| r.0).eq([target])
+            && has_input_echo(&screen, shorter)
+            && has_complete_status(&screen)
+            && let Some(arrival) = harness.last_output_arrival().filter(|t| *t >= started)
+        {
+            return Ok(milliseconds(arrival.duration_since(started)));
+        }
+        ensure!(
+            Instant::now() < deadline,
+            "selection did not reach {prefix}{target}\n{screen}"
+        );
+        pump_brief(harness, deadline);
+    }
 }
 
 fn observe_query(
@@ -1054,6 +1149,7 @@ fn observe_query(
             return Ok(Observation {
                 input_echo,
                 first_menu,
+                navigation: None,
                 first_candidate_menu,
                 complete_candidate_menu: dynamic_complete_menu
                     .context("complete candidate menu missing")?,
@@ -1886,12 +1982,29 @@ mod stage_tests {
     }
 
     #[test]
+    fn first_and_navigation_have_independent_limits() {
+        let mut values = Measurements {
+            eligible_complete_candidate_menu: vec![20.0],
+            eligible_first_candidate_menu: vec![8.0],
+            ..Default::default()
+        };
+        assert_eq!(values.acceptance_report(1, false)["status"], "incomplete");
+        values.navigation.push(8.0);
+        assert_eq!(values.acceptance_report(1, false)["status"], "passed");
+        values.navigation[0] = 8.01;
+        assert_eq!(values.acceptance_report(1, false)["status"], "failed");
+        values.navigation[0] = 7.0;
+        values.eligible_first_candidate_menu[0] = 8.01;
+        assert_eq!(values.acceptance_report(1, true)["status"], "failed");
+    }
+    #[test]
     fn fast_partial_static_candidate_cannot_hide_slow_complete_menu() {
         let mut values = Measurements::default();
         values.record(
             Observation {
                 input_echo: 1.0,
                 first_menu: 2.0,
+                navigation: Some(2.0),
                 first_candidate_menu: 3.0,
                 complete_candidate_menu: 25.0,
                 dynamic_complete_menu: None,

@@ -14,6 +14,20 @@ using System.Text;
 using System.Threading;
 
 namespace Blueberry.Direct {
+    // Loaded by the managed module manifest, including in a shell which
+    // never attaches Blueberry. Keep the generation pinned through Remove-Module.
+    public static class EditorLease {
+        static readonly Dictionary<string, FileStream> leases =
+            new Dictionary<string, FileStream>(StringComparer.OrdinalIgnoreCase);
+        public static void Acquire(string directory) {
+            string path=Path.Combine(directory,"blueberry-module.use");
+            lock(leases) {
+                if(!leases.ContainsKey(path))
+                    leases.Add(path,File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read));
+            }
+        }
+    }
+
     public static class Bridge {
         delegate void BufferState(out string line, out int cursor);
         delegate void Register(string[] keys, Action<ConsoleKeyInfo?, object> handler, string brief, string description);
@@ -21,6 +35,8 @@ namespace Blueberry.Direct {
         static Type api;
         static string shellVersionText;
         static int startupPreparation, startupPreparationReported, startupPreparationCount;
+        static int editorPreparation, editorPreparationReported, editorPrepared, editorFailed;
+        static long editorStarted, editorFinished;
         static long startupPreparationStarted, startupPreparationFinished;
         static Version moduleVersion;
         static ICollection queuedInput;
@@ -54,7 +70,8 @@ namespace Blueberry.Direct {
         static readonly Queue<ConsoleKeyInfo> navigationKeys = new Queue<ConsoleKeyInfo>();
         static string queriedLine;
         static int queriedCursor;
-        static string hubChord, refreshChord;
+        static string hubChord, refreshChord, triggerChord, searchChord, resourcesChord;
+        static bool searching;
         public static bool EditorHooks { get; private set; }
         static string editorHash, editorFallbackReason;
         public static string EditorFallbackReason { get { return editorFallbackReason; } }
@@ -168,6 +185,88 @@ namespace Blueberry.Direct {
             }
             return result;
         }
+        // Start the service while the shell thread configures PSReadLine.
+        // Never access the runspace, register hooks or read input on this worker.
+        // Dispose also covers a failed Set-PSReadLineOption or handshake.
+        public sealed class ProfileStartup : IDisposable {
+            readonly System.Threading.Tasks.Task<Process> launch;
+            readonly string editorVersion;
+            Dictionary<string, object> hello;
+            bool attached;
+            internal ProfileStartup(string executable, string editorVersion) {
+                this.editorVersion = editorVersion;
+                launch = System.Threading.Tasks.Task.Run(delegate() {
+                    using (var current = Process.GetCurrentProcess()) {
+                        var service = Process.Start(new ProcessStartInfo(executable) {
+                            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+                            Arguments = String.Format("profile-service {0} \"{1}\" {2}", current.Id, current.MainModule.FileName, editorVersion)
+                        });
+                        try {
+                            // Drain the anonymous startup channel while PowerShell is still
+                            // setting editor options. Only Attach publishes environment state.
+                            var response = service.StandardOutput.ReadLineAsync();
+                            if (!response.Wait(10000)) throw new TimeoutException("Blueberry service startup timed out");
+                            hello = Json.Parse(response.Result ?? "") as Dictionary<string, object>;
+                            if (hello == null || String.IsNullOrEmpty(Json.String(hello,"token")))
+                                throw new InvalidDataException("Missing startup handshake");
+                            return service;
+                        } catch {
+                            using(service) { if (!service.HasExited) service.Kill(); }
+                            throw;
+                        }
+                    }
+                });
+            }
+            public void Attach(Type readLine, object shellVersion) {
+                launch.GetAwaiter().GetResult();
+                string name = Json.String(hello,"pipe"), sessionToken = Json.String(hello,"token");
+                Environment.SetEnvironmentVariable("BLUEBERRY_SESSION_DIR", Json.String(hello,"session"));
+                Environment.SetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256", Json.String(hello,"editor_sha256"));
+                foreach (var key in (Dictionary<string,object>)hello["keys"])
+                    Environment.SetEnvironmentVariable(key.Key, (string)key.Value);
+                Initialize(readLine, name, sessionToken, shellVersion.ToString(), editorVersion);
+                if (!AutomaticMenu) throw new InvalidOperationException(DisabledReason);
+                PublishEnvironment();
+                Environment.SetEnvironmentVariable("BLUEBERRY_ACTIVE","1");
+                using(var current = Process.GetCurrentProcess())
+                    Environment.SetEnvironmentVariable("BLUEBERRY_PROFILE_PID",current.Id.ToString());
+                attached = true;
+            }
+            public void Dispose() {
+                Process service;
+                try { service = launch.GetAwaiter().GetResult(); } catch { return; }
+                using(service) {
+                    if (!attached && !service.HasExited) service.Kill();
+                }
+            }
+        }
+        public static ProfileStartup StartProfile(string executable, Version editorVersion, Type readLine) {
+            if(readLine.GetProperty("EditorIntegrationVersion")==null ||
+                !String.Equals(Path.GetDirectoryName(readLine.Assembly.Location),
+                               Path.GetDirectoryName(typeof(Bridge).Assembly.Location),
+                               StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Expected matching managed PSReadLine and bridge. Run blueberry startup enable.");
+            PrepareStartup();
+            var startup = new ProfileStartup(executable, editorVersion.ToString());
+            try {
+                PrepareEditor(readLine);
+                return startup;
+            } catch {
+                startup.Dispose();
+                throw;
+            }
+        }
+
+        // Keep version conversion, one-shot environment reads and module
+        // search path restoration inside the already compiled bridge. Windows
+        // PowerShell would otherwise bind each method call on its first prompt.
+        public static void StartDirect(Type readLine, object shellVersion, Version editorVersion) {
+            Environment.SetEnvironmentVariable("BLUEBERRY_INLINE_HISTORY", null);
+            Initialize(readLine, Environment.GetEnvironmentVariable("BLUEBERRY_PIPE_NAME"),
+                Environment.GetEnvironmentVariable("BLUEBERRY_TOKEN"), shellVersion.ToString(), editorVersion.ToString());
+            PublishEnvironment();
+        }
+
         public static void Initialize(Type readLine, string pipeName, string sessionToken, string shellVersion, string loadedModuleVersion) {
             shellVersionText = shellVersion;
             long initialization=Stopwatch.GetTimestamp(), snapshotTicks=0, registrationTicks=0;
@@ -179,13 +278,16 @@ namespace Blueberry.Direct {
             if(EditorHooks && !String.Equals(editorHash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)) {
                 EditorHooks=false; editorFallbackReason="private editor identity mismatch";
             } else if(!EditorHooks && editorFallbackReason==null) editorFallbackReason="loaded PSReadLine has no editor integration v1";
-            if(EditorHooks) StartBackgroundJit();
+            if(EditorHooks) PrepareEditor(api);
             buffer = (BufferState)Public("GetBufferState", typeof(BufferState), typeof(string).MakeByRefType(), typeof(int).MakeByRefType());
             replace = (ReplaceText)Public("Replace", typeof(ReplaceText), typeof(int), typeof(int), typeof(string), typeof(Action<ConsoleKeyInfo?, object>), typeof(object));
             try {
                 if (EditorHooks) {
                     hubChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_HUB") ?? "Ctrl+Alt+p";
                     refreshChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_REFRESH") ?? "Ctrl+Alt+c";
+                    triggerChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_TRIGGER") ?? "Ctrl+Space";
+                    searchChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_SEARCH") ?? "Ctrl+Alt+f";
+                    resourcesChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_RESOURCES") ?? "Ctrl+Alt+d";
                     requestEditorRefresh = (Action)Public("RequestEditorRefresh", typeof(Action));
                     if (api.GetMethod("GetEditorBufferBounds") != null)
                         editorBufferBounds = (Func<int[]>)Public("GetEditorBufferBounds", typeof(Func<int[]>));
@@ -198,6 +300,12 @@ namespace Blueberry.Direct {
                         (Action)delegate { ConfirmNativeEdit(); if (editing && AutomaticMenu && !nativeHistory) Query("query"); },
                         (Action)delegate { Refresh(); }, (Action)End, (Action<string>)Disable
                     });
+                    // An ordinary character may itself be a Blueberry shortcut.
+                    // Only opt in when every shortcut requires a modifier.
+                    var batch = api.GetMethod("EnableQueuedTextRendering");
+                    if (batch != null && Array.TrueForAll(new[] {hubChord, refreshChord, triggerChord, searchChord, resourcesChord},
+                            chord => chord.IndexOf('+') >= 0))
+                        batch.Invoke(null, new object[] {editorRegistration});
                     enabled = true;
                 } else {
                     InitializeLegacy(initialization, out snapshotTicks, out registrationTicks);
@@ -236,6 +344,7 @@ namespace Blueberry.Direct {
             while(connected && !negotiated && Stopwatch.GetTimestamp()<handshakeDeadline) arrived.WaitOne(10);
             if(!negotiated) Disable("direct protocol capabilities were not acknowledged");
             ReportStartupPreparation();
+            ReportEditorPreparation();
             TraceStage("direct_binding_snapshot",snapshotTicks,originals.Count);
             TraceStage("direct_binding_registration",registrationTicks,installed.Count);
             TraceStage("direct_bridge_initialization",Stopwatch.GetTimestamp()-initialization,installed.Count);
@@ -320,10 +429,10 @@ namespace Blueberry.Direct {
             if(Interlocked.Exchange(ref startupPreparation,1)!=0) return;
             // Bridge-only preparation can overlap module/options initialization.
             // It has no reference to the editor type and cannot initialize that
-            // type on this worker. The ordinary editor pass starts in Initialize.
+            // type on this worker. PrepareEditor follows module selection.
             new Thread(delegate() {
                 startupPreparationStarted=Stopwatch.GetTimestamp(); int prepared=0;
-                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames"}) {
+                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
                 foreach(string name in new string[]{"Encode","Parse"}) {
@@ -345,38 +454,48 @@ namespace Blueberry.Direct {
             StartupPoint("direct_bridge_jit_finished",finished);
             TraceStage("direct_bridge_jit",finished-startupPreparationStarted,startupPreparationCount);
         }
-        static void StartBackgroundJit() {
+        public static void PrepareEditor(Type readLine) {
             if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
-            // Compile only: never invoke editor methods, read the input buffer,
-            // or write the console from this worker. This finite pass overlaps
-            // CLR compilation with the shell's remaining initialization.
+            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
+            if(readLine.GetProperty("EditorIntegrationVersion",flags)==null) return;
+            if(Interlocked.Exchange(ref editorPreparation,1)!=0) return;
+            // Desktop CLR PrepareMethod can run a declaring type's static
+            // constructor, even for instance methods. PSConsoleReadLine opens
+            // the current runspace in its constructor. Initialize it here on
+            // the shell thread before the compiler can race the first cmdlet.
+            if(Environment.Version.Major==4)
+                RuntimeHelpers.RunClassConstructor(readLine.TypeHandle);
             new Thread(delegate() {
-                long started=Stopwatch.GetTimestamp(); int prepared=0, failed=0;
-                // Prepare the public ReadLine entry and native console setup
-                // before rendering helpers: both are reached before InputLoop.
-                // The editor type has already initialized on the shell thread.
-                var methods=api.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly);
-                foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorAfterKey"}) {
-                    foreach(MethodInfo method in methods) {
-                        if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
-                        try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                editorStarted=Stopwatch.GetTimestamp();
+                int prepared=0, failed=0;
+                try {
+                    var methods=readLine.GetMethods(flags);
+                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorHasQueuedKey","EditorPlainText","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
+                        foreach(MethodInfo method in methods) {
+                            if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
+                            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                        }
                     }
-                }
-                var platform=api.Assembly.GetType("Microsoft.PowerShell.PlatformWindows");
-                if(platform!=null) {
-                    foreach(MethodInfo method in platform.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static)) {
-                        if(method.Name!="Init" || method.ContainsGenericParameters || method.IsAbstract) continue;
-                        try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                    var platform=readLine.Assembly.GetType("Microsoft.PowerShell.PlatformWindows");
+                    if(platform!=null) {
+                        foreach(MethodInfo method in platform.GetMethods(flags)) {
+                            if(method.Name!="Init" || method.ContainsGenericParameters || method.IsAbstract) continue;
+                            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
+                        }
                     }
-                }
-                foreach(string name in new string[]{"Begin","Clear","EditorKey","Query","Refresh","Paint"}) {
-                    try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { failed++; }
-                }
-                TraceStage("direct_background_jit",Stopwatch.GetTimestamp()-started,prepared);
-                StartupPoint("direct_background_jit_started",started);
-                StartupPoint("direct_background_jit_finished",Stopwatch.GetTimestamp());
-                if(failed>0) TraceStage("direct_background_jit_failed",0,failed);
+                } catch { failed++; }
+                editorPrepared=prepared; editorFailed=failed;
+                Volatile.Write(ref editorFinished,Stopwatch.GetTimestamp());
+                ReportEditorPreparation();
             }) { IsBackground=true, Name="Blueberry startup compilation" }.Start();
+        }
+        static void ReportEditorPreparation() {
+            long finished=Volatile.Read(ref editorFinished);
+            if(!diagnostic || !negotiated || finished==0 || Interlocked.Exchange(ref editorPreparationReported,1)!=0) return;
+            TraceStage("direct_background_jit",finished-editorStarted,editorPrepared);
+            StartupPoint("direct_background_jit_started",editorStarted);
+            StartupPoint("direct_background_jit_finished",finished);
+            if(editorFailed>0) TraceStage("direct_background_jit_failed",0,editorFailed);
         }
         static bool EditorKey(ConsoleKeyInfo? key, object nativeHandler, bool builtin) {
             if (!editing || !AutomaticMenu || !key.HasValue) return false;
@@ -395,6 +514,19 @@ namespace Blueberry.Direct {
             string chord = ((k.Modifiers & ConsoleModifiers.Control) != 0 ? "Ctrl+" : "")
                 + ((k.Modifiers & ConsoleModifiers.Alt) != 0 ? "Alt+" : "")
                 + ((k.Modifiers & ConsoleModifiers.Shift) != 0 ? "Shift+" : "") + k.Key;
+            if (k.Key == ConsoleKey.Spacebar) chord = chord.Replace("Spacebar", "Space");
+            if (interaction=="completion" && !nativeHistory) {
+                if ((nativeHandler==null || (builtin && name=="MenuComplete"))
+                        && String.Equals(chord,triggerChord,StringComparison.OrdinalIgnoreCase)) {
+                    Query("query",true); return true;
+                }
+                if (nativeHandler==null && String.Equals(chord,searchChord,StringComparison.OrdinalIgnoreCase)) {
+                    searching=!searching; Query("query",true); return true;
+                }
+                if (nativeHandler==null && String.Equals(chord,resourcesChord,StringComparison.OrdinalIgnoreCase)) {
+                    Query("query",true,true); return true;
+                }
+            }
             if (nativeHandler == null && String.Equals(chord, refreshChord, StringComparison.OrdinalIgnoreCase)) {
                 Send(new Dictionary<string,object> {{"event","commands_refresh"},{"session",commandSession}});
                 StartCommands(); Query("query"); return true;
@@ -420,10 +552,17 @@ namespace Blueberry.Direct {
             if (k.Key == ConsoleKey.Tab && name != "Complete" && name != "MenuComplete" && name != "TabCompleteNext" && name != "TabCompletePrevious") { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.UpArrow && name != "PreviousHistory" && name != "HistorySearchBackward") { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.DownArrow && name != "NextHistory" && name != "HistorySearchForward") { ResetNavigation(); return false; }
+            if ((k.Key==ConsoleKey.PageDown || k.Key==ConsoleKey.PageUp) && k.Modifiers==0 && action==null) { Navigate(k); return true; }
             if (k.Key == ConsoleKey.F1 && action != null) { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.Escape && name != null && name != "RevertLine") { ResetNavigation(); return false; }
             if (k.Key == ConsoleKey.Escape) { interaction="completion"; Query("cancel"); return true; }
             if (k.Modifiers == 0 && (k.Key == ConsoleKey.UpArrow || k.Key == ConsoleKey.DownArrow || k.Key == ConsoleKey.F1)) {
+                if (displayed != null && !navigationPending && k.Key != ConsoleKey.F1) {
+                    string edge = Json.String(displayed,"exit_edge");
+                    if (edge == "both" || edge == (k.Key == ConsoleKey.UpArrow ? "up" : "down")) {
+                        Query("cancel"); ResetNavigation(); displayed=null; return false;
+                    }
+                }
                 Navigate(k); return true;
             }
             if (k.Key == ConsoleKey.Tab) { AcceptAfterNavigation(); return true; }
@@ -541,6 +680,7 @@ namespace Blueberry.Direct {
         }
         public static void Begin(string cwd, string historyPath) {
             long beginning=diagnostic ? Stopwatch.GetTimestamp() : 0;
+            searching=false;
             Clear(true); displayed = null; acceptingFrame = null; expectedUiEditRevision=-1; interaction = "completion"; directory = cwd; editing = true; editorThread = Thread.CurrentThread.ManagedThreadId;
             // A nested child can temporarily own the same terminal. Its owner
             // must not permanently disconnect the parent's next prompt.
@@ -571,6 +711,10 @@ namespace Blueberry.Direct {
             Send(begin);
             if (EditorHooks) StartCommands();
             if(diagnostic) TraceStage("direct_readline_begin",Stopwatch.GetTimestamp()-beginning,1);
+        }
+        public static void Accepted(string line, string cwd, bool success) {
+            if (ServiceAvailable && !String.IsNullOrWhiteSpace(line))
+                Send(new Dictionary<string,object>{{"event","accepted"},{"line",line},{"cwd",cwd},{"success",success}});
         }
         public static void End() {
             nativeHistory=false; nativeEditPending=false; nativeEditBefore=null;
@@ -655,12 +799,13 @@ namespace Blueberry.Direct {
             }
             WaitFrame();
         }
-        static void Query(string operation) {
+        static void Query(string operation, bool force=false, bool resources=false) {
+            if (operation=="cancel" || operation=="hub") searching=false;
             string line; int cursor; buffer(out line, out cursor);
             if (nativeHistory && (operation=="query" || operation=="layout")) return;
             // Native no-op keys and resize/event callbacks may report the same
             // buffer again. Reflow it without creating another source request.
-            if (operation=="query" && (displayed!=null || navigationPending)
+            if (!force && operation=="query" && (displayed!=null || navigationPending)
                 && line==queriedLine && cursor==queriedCursor) operation="layout";
             if (operation!="layout") ResetNavigation();
             else navigationPending=navigationPending || displayed!=null;
@@ -680,19 +825,24 @@ namespace Blueberry.Direct {
             // Do not spend a 4 ms response budget for each character already
             // queued in a paste/burst. The final confirmed edit sends a query.
             // A single first key never skips initialization or its query.
-            if(operation=="query" && queuedInput!=null && queuedInput.Count>0) return;
+            if(!force && operation=="query" && queuedInput!=null && queuedInput.Count>0) return;
             // A queued burst still delegates each captured original action.
             // Audit once before publishing the final confirmed state instead
             // of rescanning 65k bindings for every code unit in the burst.
             long audited=diagnostic ? Stopwatch.GetTimestamp() : 0;
             if (!EditorHooks && AutomaticMenu) { try { AuditBindings(); } catch(Exception error) { Disable(error.GetBaseException().Message); return; } }
             if(diagnostic) TraceStage("direct_binding_audit",Stopwatch.GetTimestamp()-audited,installed.Count);
-            int width = Math.Max(1, Console.WindowWidth), rows = Math.Max(1, Console.WindowHeight);
             var query=new Dictionary<string, object> {
-                {"event", operation}, {"manual", manualActive}, {"revision", revision}, {"line", line}, {"cursor", cursor},
-                {"cwd", directory}, {"width", width}, {"rows", rows}
+                {"event", operation}, {"manual", manualActive || force || searching}, {"searching",searching}, {"resources",resources}, {"revision", revision}, {"line", line}, {"cursor", cursor},
+                {"cwd", directory}
             };
             AddGeometry(query);
+            // Reuse the snapshot taken for placement. Only an unavailable
+            // console buffer needs the legacy window-size fallback.
+            if (!query.ContainsKey("width")) {
+                query["width"]=Math.Max(1,Console.WindowWidth);
+                query["rows"]=Math.Max(1,Console.WindowHeight);
+            }
             if(diagnostic) query["confirmed_qpc"]=confirmed;
             Send(query);
             TracePoint("editor_confirmed",revision,-1,confirmed);
@@ -772,7 +922,10 @@ namespace Blueberry.Direct {
                 if (start < 0 || length < 0 || start > line.Length - length || SplitsPair(line, start) || SplitsPair(line, start + length)) return false;
                 Clear(); expectedUiEditRevision=-1;
                 replace(start, length, text, null, null);
+                searching=false;
                 TracePoint("editor_edit_applied",revision,Json.Long(frame,"frame_id"),Stopwatch.GetTimestamp());
+                if (Json.String(frame, "ack") == "applied")
+                    Send(new Dictionary<string,object>{{"event","applied"},{"revision",revision},{"frame_id",Json.Long(frame,"frame_id")}});
                 nativeHistory=false; nativeEditPending=false; acceptingFrame = null; displayed = null; interaction="completion"; manualActive=false; if(AutomaticMenu) Query("query"); return true;
             }
             if (acceptingFrame != null) return false;
@@ -857,14 +1010,43 @@ namespace Blueberry.Direct {
             if(diagnostic && negotiated) Send(new Dictionary<string,object>{{"event","trace_point"},{"revision",rev},{"frame_id",frame},{"stage",stage},{"qpc",qpc}});
         }
         public static void StartupPoint(string stage,long qpc) { TracePoint(stage,-1,-1,qpc); }
+        // Frame boundaries are ASCII, even inside a fragmented UTF-8 scalar.
+        // Search only the bytes just received. Decode each complete line once
+        // and bound partial input by the same wire limit as PipeServer.
+        static IEnumerable<string> FrameLines(Stream input) {
+            const int limit=1024*1024; // includes LF
+            var utf8=new UTF8Encoding(false,true);
+            var bytes=new byte[8192];
+            int used=0;
+            while(true) {
+                if(used==bytes.Length) {
+                    if(used==limit) throw new InvalidDataException("oversized frame");
+                    Array.Resize(ref bytes,bytes.Length*2);
+                }
+                int count=input.Read(bytes,used,bytes.Length-used);
+                if(count==0) {
+                    if(used!=0) throw new InvalidDataException("truncated frame");
+                    yield break;
+                }
+                int start=0, search=used;
+                used+=count;
+                while(search<used) {
+                    int end=Array.IndexOf(bytes,(byte)'\n',search,used-search);
+                    if(end<0) break;
+                    yield return utf8.GetString(bytes,start,end-start);
+                    start=search=end+1;
+                }
+                if(start>0) {
+                    used-=start;
+                    if(used>0) Buffer.BlockCopy(bytes,start,bytes,0,used);
+                }
+            }
+        }
         static void ReadFrames() {
             try {
-                using (var reader = new StreamReader(pipe, new UTF8Encoding(false, true), false, 4096, true)) {
-                    var text = new StringBuilder();
-                    while (connected) {
-                        int next = reader.Read(); if (next < 0) break;
-                        if (next != '\n') { if (text.Length >= 1048576) throw new InvalidDataException("oversized frame"); text.Append((char)next); continue; }
-                        var frame = Json.Parse(text.ToString()) as Dictionary<string, object>; text.Clear();
+                using (var lines=FrameLines(pipe).GetEnumerator()) {
+                    while (connected && lines.MoveNext()) {
+                        var frame = Json.Parse(lines.Current) as Dictionary<string, object>;
                         if (frame == null || Json.String(frame, "token") != token) throw new InvalidDataException("invalid session frame");
                         if(Json.String(frame,"kind")=="hello") {
                             object historyOption;
@@ -909,38 +1091,47 @@ namespace Blueberry.Direct {
         [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool WriteConsoleOutputW(IntPtr handle, Cell[] cells, Coord size, Coord origin, ref Rect region);
         static Rect region; static IntPtr output;
         static readonly List<string> ownedRows=new List<string>();
-        static int paintedWidth, paintedRows, paintedFirst;
+        static int paintedWidth, paintedRows, paintedFirst, paintedMenuTop;
         static bool paintedLayout;
         struct Layout {
             internal Info Info;
             internal int First, Last, Above, Below, Width, Rows, InputRow, InputColumn;
             internal int Available { get { return nativeOverlay!=null ? Math.Max(Above,Below) : Below; } }
         }
-        static bool MeasureLayout(out Layout layout) {
+        static bool ReadViewport(out Layout layout) {
             layout=new Layout(); Info info;
             if (!GetConsoleScreenBufferInfo(GetStdHandle(-11),out info)) return false;
             layout.Info=info;
             layout.Width=Math.Min(info.Size.X,info.Window.Right-info.Window.Left+1);
             layout.Rows=info.Window.Bottom-info.Window.Top+1;
-            // Without verified editor bounds, legacy mode retains its safe
-            // downward placement and conservatively reserves the right text.
-            string line; int cursor; buffer(out line,out cursor);
-            layout.First=Math.Max(info.Window.Top,info.Cursor.Y-(cursor*2/Math.Max(1,layout.Width)));
-            int tailCells=0, tailRows=0;
-            for(int i=cursor;i<line.Length;i++) {
-                if(line[i]=='\n') { tailRows++; tailCells+=layout.Width; }
-                else tailCells+=2;
-            }
-            layout.Last=info.Cursor.Y+tailRows+(tailCells+Math.Max(1,layout.Width)-1)/Math.Max(1,layout.Width);
+            return true;
+        }
+        static bool MeasureLayout(out Layout layout) {
+            if (!ReadViewport(out layout)) return false;
+            MeasureBuffer(ref layout);
+            return true;
+        }
+        static void MeasureBuffer(ref Layout layout) {
+            Info info=layout.Info;
             if (editorBufferBounds!=null) {
                 int[] bounds=editorBufferBounds();
                 layout.First=Math.Min(bounds[0],info.Cursor.Y);
                 layout.Last=Math.Max(bounds[1],info.Cursor.Y);
                 if(bounds.Length>=4) { layout.InputRow=bounds[2]; layout.InputColumn=bounds[3]; }
+            } else {
+                // Without verified editor bounds, legacy mode retains its safe
+                // downward placement and conservatively reserves the right text.
+                string line; int cursor; buffer(out line,out cursor);
+                layout.First=Math.Max(info.Window.Top,info.Cursor.Y-(cursor*2/Math.Max(1,layout.Width)));
+                int tailCells=0, tailRows=0;
+                for(int i=cursor;i<line.Length;i++) {
+                    if(line[i]=='\n') { tailRows++; tailCells+=layout.Width; }
+                    else tailCells+=2;
+                }
+                layout.Last=info.Cursor.Y+tailRows+(tailCells+Math.Max(1,layout.Width)-1)/Math.Max(1,layout.Width);
             }
             layout.Above=Math.Max(0,Math.Min(layout.Rows,layout.First-info.Window.Top));
             layout.Below=Math.Max(0,Math.Min(layout.Rows,info.Window.Bottom-layout.Last));
-            return true;
         }
         static void AddGeometry(Dictionary<string,object> message) {
             Layout layout;
@@ -991,16 +1182,61 @@ namespace Blueberry.Direct {
             Console.Write(text.ToString());
             ownedRows.Clear();
             paintedWidth=layout.Width;paintedRows=layout.Rows;paintedFirst=layout.First-info.Window.Top;
+            paintedMenuTop=top-info.Window.Top;
             var cells=new Cell[width*height];var painted=region;
             bool omitCapture=diagnostic && Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1"
                 && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_OMIT_MENU_OWNERSHIP")=="1";
-            if(!omitCapture && ReadConsoleOutputW(output,cells,new Coord(width,height),new Coord(0,0),ref painted)) {
+            if(!omitCapture && ReadConsoleOutputW(output,cells,new Coord(width,height),new Coord(0,0),ref painted)
+                    && painted.Left==region.Left && painted.Right==region.Right
+                    && painted.Top==region.Top && painted.Bottom==region.Bottom) {
                 for(int y=0;y<height;y++) {
                     var row=new char[width];for(int x=0;x<width;x++) row[x]=cells[y*width+x].Character;
                     ownedRows.Add(new string(row).TrimEnd(' ','\0'));
                 }
             }
             return true;
+        }
+        // Read a bounded strip at a time. Never erase from a stale or
+        // clipped snapshot, even when the viewport changes during the read.
+        static void AppendOwnedRows(StringBuilder text, Layout layout, bool resized) {
+            if (ownedRows.Count==0) return;
+            int width=layout.Width;
+            if (width<=0) return;
+            var window=layout.Info.Window;
+            // At stable geometry only the same text at the same location
+            // belongs to us. A matching log line elsewhere is shell output.
+            int top=window.Top+paintedMenuTop;
+            int first=resized ? window.Top : Math.Max(layout.Last+1,top);
+            int last=resized ? window.Bottom : Math.Min(window.Bottom,top+ownedRows.Count-1);
+            if (first>last) return;
+            HashSet<string> fragments=null;
+            if (resized) {
+                fragments=new HashSet<string>(StringComparer.Ordinal);
+                foreach(string row in ownedRows) {
+                    for(int offset=0;offset<row.Length;offset+=width)
+                        fragments.Add(row.Substring(offset,Math.Min(width,row.Length-offset)).TrimEnd(' ','\0'));
+                }
+            }
+            int batch=Math.Min(last-first+1,Math.Max(1,8192/width));
+            var cells=new Cell[width*batch];
+            var chars=new char[width];
+            var handle=GetStdHandle(-11);
+            for(int y=first;y<=last;) {
+                int count=Math.Min(batch,last-y+1);
+                var rect=new Rect {Left=window.Left,Right=window.Right,Top=(short)y,Bottom=(short)(y+count-1)};
+                if (!ReadConsoleOutputW(handle,cells,new Coord(width,count),new Coord(0,0),ref rect)) {
+                    if(batch>1) { batch=1; continue; }
+                    y++; continue;
+                }
+                if(rect.Left!=window.Left || rect.Right!=window.Right || rect.Top!=y || rect.Bottom!=y+count-1) { text.Length=0; return; }
+                for(int i=0;i<count;i++) {
+                    for(int x=0;x<width;x++) chars[x]=cells[i*width+x].Character;
+                    string current=new string(chars).TrimEnd(' ','\0');
+                    if(current.Length>0 && (resized ? fragments.Contains(current) : current==ownedRows[y+i-top]))
+                        text.Append("\x1b[").Append(y+i-window.Top+1).Append(";1H\x1b[0m\x1b[2K");
+                }
+                y+=count;
+            }
         }
         static void Clear(bool forgetLayout=false) {
             if(nativeOverlay!=null) {
@@ -1013,32 +1249,18 @@ namespace Blueberry.Direct {
             // Its geometry still requires editor reflow even without captured rows.
             if(!paintedLayout && ownedRows.Count==0) return;
             try {
-                Layout layout;if(!MeasureLayout(out layout)) return;
-                int width=layout.Width;
-                bool resized=width!=paintedWidth || layout.Rows!=paintedRows;
+                Layout layout;if(!ReadViewport(out layout)) return;
+                bool resized=layout.Width!=paintedWidth || layout.Rows!=paintedRows;
+                // Before every key, geometry is still needed for reflow even
+                // after the preceding key has retired all the menu rows.
                 if(!resized && ownedRows.Count==0) return;
+                if(!resized) MeasureBuffer(ref layout);
                 var text=new StringBuilder();
-                // Verify ownership against what is still on screen. External
-                // output is not erased, and resize never replays a viewport.
-                for(int y=resized ? layout.Info.Window.Top : Math.Max(layout.Last+1,layout.Info.Window.Top);y<=layout.Info.Window.Bottom;y++) {
-                    var rectangle=new Rect {Left=layout.Info.Window.Left,Right=layout.Info.Window.Right,Top=(short)y,Bottom=(short)y};
-                    var cells=new Cell[width];
-                    if(!ReadConsoleOutputW(GetStdHandle(-11),cells,new Coord(width,1),new Coord(0,0),ref rectangle)) continue;
-                    var chars=new char[width];for(int x=0;x<width;x++) chars[x]=cells[x].Character;
-                    string current=new string(chars).TrimEnd(' ','\0');
-                    if(current.Length==0) continue;
-                    bool ours=false;
-                    foreach(string row in ownedRows) {
-                        for(int offset=0;offset<row.Length;offset+=width) {
-                            string part=row.Substring(offset,Math.Min(width,row.Length-offset)).TrimEnd(' ','\0');
-                            if(current==part) {ours=true;break;}
-                        }
-                        if(ours) break;
-                    }
-                    if(ours) text.Append("\x1b[").Append(y-layout.Info.Window.Top+1).Append(";1H\x1b[0m\x1b[2K");
+                AppendOwnedRows(text,layout,resized);
+                if(text.Length>0) {
+                    text.Append("\x1b[").Append(layout.Info.Cursor.Y-layout.Info.Window.Top+1).Append(';').Append(layout.Info.Cursor.X-layout.Info.Window.Left+1).Append("H");
+                    Console.Write(text.ToString());
                 }
-                text.Append("\x1b[").Append(layout.Info.Cursor.Y-layout.Info.Window.Top+1).Append(';').Append(layout.Info.Cursor.X-layout.Info.Window.Left+1).Append("H");
-                Console.Write(text.ToString());
                 if(resized) {
                     // Reflow the logical edit through PSReadLine itself. A menu
                     // resize must never reconstruct prompt/history from cells.
@@ -1094,18 +1316,52 @@ namespace Blueberry.Direct {
                 if (c=='"') return Text();
                 if (c=='{') { At++; var result=new Dictionary<string,object>(); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } do { string key=Text(); Need(':'); result.Add(key,Value(depth+1)); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } Need(','); Space(); } while(true); }
                 if (c=='[') { At++; var result=new List<object>(); Space(); if (At<text.Length && text[At]==']') { At++; return result; } do { result.Add(Value(depth+1)); Space(); if (At<text.Length && text[At]==']') { At++; return result; } Need(','); } while(true); }
-                foreach (string literal in new string[] {"true","false","null"}) if (text.Substring(At).StartsWith(literal,StringComparison.Ordinal)) { At+=literal.Length; return literal=="null" ? null : (object)(literal=="true"); }
+                if(c=='t' && Literal("true")) return true;
+                if(c=='f' && Literal("false")) return false;
+                if(c=='n' && Literal("null")) return null;
                 int start=At; if(c=='-') At++; while(At<text.Length && text[At]>='0' && text[At]<='9') At++;
                 string number=text.Substring(start,At-start); long parsed;
                 if (!Int64.TryParse(number,System.Globalization.NumberStyles.AllowLeadingSign,System.Globalization.CultureInfo.InvariantCulture,out parsed) || number=="-" || (number.Length>1 && number[0]=='0') || (number.Length>2 && number.StartsWith("-0",StringComparison.Ordinal))) throw new InvalidDataException("invalid integer");
                 return parsed;
             }
+            bool Literal(string value) {
+                if(text.Length-At<value.Length || string.CompareOrdinal(text,At,value,0,value.Length)!=0) return false;
+                At+=value.Length;
+                return true;
+            }
             string Text() {
-                Need('"'); var result=new StringBuilder();
+                Need('"');
+                int start=At;
+                StringBuilder result=null;
                 while(At<text.Length) {
-                    char c=text[At++]; if(c=='"') return result.ToString(); if(c<32) throw new InvalidDataException("JSON control");
-                    if(c=='\\') { if(At>=text.Length) break; c=text[At++]; switch(c) { case '"': case '\\': case '/': break; case 'n': c='\n'; break; case 'r': c='\r'; break; case 't': c='\t'; break; case 'b': c='\b'; break; case 'f': c='\f'; break; case 'u': if(At+4>text.Length) throw new InvalidDataException("JSON escape"); c=(char)Convert.ToInt32(text.Substring(At,4),16); At+=4; break; default: throw new InvalidDataException("JSON escape"); } }
+                    char c=text[At++];
+                    if(c=='"') {
+                        int length=At-start-1;
+                        if(result==null) return text.Substring(start,length);
+                        return result.Append(text,start,length).ToString();
+                    }
+                    if(c<32) throw new InvalidDataException("JSON control");
+                    if(c!='\\') continue;
+                    if(result==null) result=new StringBuilder();
+                    result.Append(text,start,At-start-1);
+                    if(At>=text.Length) break;
+                    c=text[At++];
+                    switch(c) {
+                        case '"': case '\\': case '/': break;
+                        case 'n': c='\n'; break;
+                        case 'r': c='\r'; break;
+                        case 't': c='\t'; break;
+                        case 'b': c='\b'; break;
+                        case 'f': c='\f'; break;
+                        case 'u':
+                            if(At+4>text.Length) throw new InvalidDataException("JSON escape");
+                            c=(char)Convert.ToInt32(text.Substring(At,4),16);
+                            At+=4;
+                            break;
+                        default: throw new InvalidDataException("JSON escape");
+                    }
                     result.Append(c);
+                    start=At;
                 }
                 throw new InvalidDataException("unterminated JSON string");
             }

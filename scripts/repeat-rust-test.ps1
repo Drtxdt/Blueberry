@@ -12,6 +12,8 @@ if ($LASTEXITCODE -ne 0) { throw "Cannot build $Target" }
 $artifacts=@($messages | Where-Object { $_.reason -eq 'compiler-artifact' -and $_.target.name -eq $Target -and $_.executable })
 if ($artifacts.Count -ne 1) { throw "Expected one executable artifact for $Target" }
 $binary=$artifacts[0].executable
+$registered = @(& $binary --list --format terse)
+if ($LASTEXITCODE -or ($Test + ': test') -cnotin $registered) { throw "Missing test $Target/$Test" }
 $hash=(Get-FileHash -LiteralPath $binary).Hash
 Write-Output "Repeated test executable: $binary SHA256=$hash"
 for ($sample=1; $sample -le $Count; $sample++) {

@@ -1,0 +1,15 @@
+[package]
+name = "blueberry-providers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = {version="0.61", features=["Win32_Foundation","Win32_System_Diagnostics_ToolHelp","Win32_System_Threading","Win32_System_JobObjects","Win32_Security"]}
+
+[dev-dependencies]
+tempfile.workspace = true

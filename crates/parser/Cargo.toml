@@ -1,0 +1,13 @@
+[package]
+name = "blueberry-parser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+blueberry-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

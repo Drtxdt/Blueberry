@@ -1,0 +1,7 @@
+{
+  "name": "blueberry-catalog-maintenance",
+  "private": true,
+  "description": "Data-only Fig importer for maintainers. Never loaded by Cargo or the shell.",
+  "type": "module",
+  "dependencies": { "acorn": "8.15.0" }
+}

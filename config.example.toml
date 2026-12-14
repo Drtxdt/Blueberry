@@ -1,3 +1,4 @@
+schema_version = 2
 # Blueberry configuration
 
 [ui]
@@ -8,7 +9,7 @@ status_bar = true
 descriptions = true
 border = "rounded" # "rounded", "square", or "none"
 icons = true
-icon_style = "nerd" # nerd or unicode
+icon_style = "unicode" # nerd or unicode
 # Uncomment individual colors to override the selected theme.
 # foreground = "default"
 # background = "default"
@@ -19,6 +20,7 @@ icon_style = "nerd" # nerd or unicode
 # match_color = "#ffcc66"
 
 [completion]
+boundary = "wrap" # wait | wrap | exit
 max_results = 100
 auto_trigger = true
 fuzzy = true
@@ -41,6 +43,12 @@ protocol_prefix = "F12" # F5..F12; takes effect in a new session
 local_automatic = true # read local project and tool state automatically
 remote_on_demand = true # remote Docker/Kubernetes data requires Ctrl+Alt+D
 cache_seconds = 30
+
+[history]
+record = false # opt in to the local per-project command journal
+private = false # disable history and learning in this session
+ignore_psreadline = false # isolate PSReadLine history from the journal
+inline = false # session-only PSReadLine prediction where supported
 
 [workbench]
 history_limit = 2000

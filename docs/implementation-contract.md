@@ -4,7 +4,7 @@ Windows Terminal launches the Rust executable; Rust starts one pwsh. Runtime con
 
 Completion offsets are UTF-8 byte offsets. The PowerShell adapter uses UTF-16 offsets; conversion belongs at the host boundary, not in providers or UI. Display columns are a third, separate unit.
 
-Rust model types are defined in src/model.rs. Providers and menu rendering share these types; protocol offset conversion remains centralized in the host.
+Rust model types are defined in crates/core/src/model.rs. Providers and menu rendering share these types; protocol offset conversion remains centralized in the host.
 
 Private OSC: ESC ] 7776 ; session-token ; JSON BEL. JSON event values: prompt_start, prompt_end (cwd), execute, buffer (line,cursor in UTF-16), commands (commands array). Rust passes BLUEBERRY_TOKEN and BLUEBERRY_EDIT_PATH. Adapter clears the token from child environment after reading it into script state.
 

@@ -16,6 +16,28 @@ const RETENTION_SECONDS: u64 = 90 * 24 * 60 * 60;
 
 /// A smaller class always wins, independently of past selections.
 pub fn match_class(label: &str, prefix: &str, fuzzy: bool) -> Option<u8> {
+    if label.is_ascii() && prefix.is_ascii() {
+        if let Some(head) = label.get(..prefix.len())
+            && head.eq_ignore_ascii_case(prefix)
+        {
+            return Some(u8::from(label.len() != prefix.len()));
+        }
+        if !fuzzy {
+            return None;
+        }
+        let mut haystack = label.bytes();
+        if prefix
+            .bytes()
+            .all(|needle| haystack.any(|ch| ch.eq_ignore_ascii_case(&needle)))
+        {
+            return Some(2);
+        }
+        if prefix.len() < 3 || label.len().abs_diff(prefix.len()) > 1 {
+            return None;
+        }
+        return one_edit_apart(&label.to_ascii_lowercase(), &prefix.to_ascii_lowercase())
+            .then_some(3);
+    }
     let label = label.to_lowercase();
     let prefix = prefix.to_lowercase();
     if label == prefix {
@@ -145,14 +167,45 @@ impl UsageSnapshot {
         }
     }
     fn score(&self, candidate: &Candidate, project: &Path) -> (u64, u64) {
+        self.score_id(candidate.identity(), project)
+    }
+    fn score_id(&self, identity: &str, project: &Path) -> (u64, u64) {
         if self.entries.is_empty() {
             return (0, 0);
         }
         self.entries
-            .get(&self.key(candidate.identity(), project))
+            .get(&self.key(identity, project))
             .map(|e| (e.count, e.last))
             .unwrap_or_default()
     }
+}
+
+/// Select from the deduplicated command index before building descriptions,
+/// quoted edits and alias details. Keep the same ordering as the merged menu.
+pub fn command_window<'a>(
+    names: impl Iterator<Item = &'a str>,
+    prefix: &str,
+    fuzzy: bool,
+    usage: Option<&UsageSnapshot>,
+    project: &Path,
+    limit: usize,
+) -> Vec<usize> {
+    let usage = usage.filter(|s| !s.entries.is_empty());
+    let mut ranked = Vec::new();
+    for (i, name) in names.enumerate() {
+        if let Some(class) = match_class(name, prefix, fuzzy) {
+            let score = usage
+                .map(|s| s.score_id(&format!("command:{name}"), project))
+                .unwrap_or_default();
+            ranked.push((class, std::cmp::Reverse(score), name.len(), i));
+        }
+    }
+    if ranked.len() > limit {
+        ranked.select_nth_unstable(limit);
+        ranked.truncate(limit);
+    }
+    ranked.sort_unstable();
+    ranked.into_iter().map(|item| item.3).collect()
 }
 
 pub fn sort(
@@ -163,10 +216,18 @@ pub fn sort(
     project: &Path,
     limit: usize,
 ) {
-    candidates.retain(|c| match_class(&c.label, prefix, fuzzy).is_some());
-    candidates.sort_by_cached_key(|candidate| {
+    // Compute match class and usage only once. Input position is a final
+    // deterministic tie breaker, including when we select only a top-K prefix.
+    let mut ranked = Vec::with_capacity(candidates.len());
+    for (index, mut candidate) in candidates.drain(..).enumerate() {
+        let Some(class) = match_class(&candidate.label, prefix, fuzzy) else {
+            continue;
+        };
+        if class == 3 && candidate.match_reason.is_empty() {
+            candidate.match_reason = "拼写纠正，按 Tab 确认".into();
+        }
         let score = usage
-            .map(|s| s.score(candidate, project))
+            .map(|s| s.score(&candidate, project))
             .unwrap_or_default();
         let command = matches!(
             candidate.kind,
@@ -177,17 +238,24 @@ pub fn sort(
         );
         // Stable sorting preserves the declared order of equal-quality spec
         // candidates. Executable names retain their familiar short-name order.
-        (
-            match_class(&candidate.label, prefix, fuzzy).unwrap_or(4),
+        let key = (
+            class,
             // Distinct native flags such as Git -C and -c must not let
             // case folding or learned frequency displace the typed spelling.
             candidate.kind == crate::model::CandidateKind::Option
                 && !candidate.label.starts_with(prefix),
             std::cmp::Reverse(score),
             if command { candidate.label.len() } else { 0 },
-        )
-    });
-    candidates.truncate(limit);
+            index,
+        );
+        ranked.push((key, candidate));
+    }
+    if ranked.len() > limit {
+        ranked.select_nth_unstable_by_key(limit, |x| x.0);
+        ranked.truncate(limit);
+    }
+    ranked.sort_unstable_by_key(|x| x.0);
+    candidates.extend(ranked.into_iter().map(|(_, c)| c));
 }
 
 enum Event {
@@ -367,7 +435,7 @@ fn save(path: &Path, store: &UsageSnapshot) -> std::io::Result<()> {
     let temp = path.with_extension(format!("{}.tmp", uuid::Uuid::new_v4()));
     fs::write(&temp, serde_json::to_vec(store)?)?;
     // Atomic replacement permits concurrent read-only diagnostics.
-    if let Err(error) = crate::engine::replace_file(&temp, path) {
+    if let Err(error) = blueberry_core::replace_file(&temp, path) {
         let _ = fs::remove_file(temp);
         return Err(error);
     }
@@ -377,6 +445,45 @@ fn save(path: &Path, store: &UsageSnapshot) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn command_window_matches_full_sort_including_learned_and_unicode_results() {
+        let names = [
+            "Git",
+            "git-gui",
+            "gti",
+            "github",
+            "GIT-SHELL",
+            "Get-Item",
+            "工具",
+            "Git中文",
+        ];
+        let mut history = UsageSnapshot::default();
+        let project = Path::new("project");
+        history.record("command:github", project, now());
+        for prefix in ["", "g", "gi", "git", "gti", "工具", "中"] {
+            for limit in [0, 1, 3, 100] {
+                for usage in [None, Some(&history)] {
+                    let indices =
+                        command_window(names.into_iter(), prefix, true, usage, project, limit);
+                    let mut all: Vec<_> = names
+                        .iter()
+                        .map(|&name| Candidate {
+                            label: name.into(),
+                            id: format!("command:{name}"),
+                            kind: crate::model::CandidateKind::Command,
+                            ..Default::default()
+                        })
+                        .collect();
+                    sort(&mut all, prefix, true, usage, project, limit);
+                    assert_eq!(
+                        indices.iter().map(|&i| names[i]).collect::<Vec<_>>(),
+                        all.iter().map(|c| c.label.as_str()).collect::<Vec<_>>()
+                    );
+                }
+            }
+        }
+    }
+
     #[test]
     fn match_quality_dominates_frequency_and_typos_are_explicit_candidates() {
         assert_eq!(match_class("git", "gti", true), Some(3));

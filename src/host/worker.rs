@@ -59,15 +59,17 @@ impl Worker {
             >::new();
             let mut entry_pending = std::collections::HashSet::<EntryKey>::new();
             let mut entry_generation = 0u64;
-            let mut catalog = Arc::new(crate::spec_catalog::Catalog::builtin().clone());
+            let mut catalog;
             match crate::spec_catalog::Catalog::load_user_dir(&catalog_path) {
                 Ok(loaded) if loaded.diagnostics().is_empty() => catalog = Arc::new(loaded),
                 Ok(_) => {
+                    catalog = Arc::new(crate::spec_catalog::Catalog::builtin().clone());
                     let _ = output.send(HostEvent::Diagnostic(
                         "用户规格无效，暂时使用内置规格；运行 specs check 查看原因".into(),
                     ));
                 }
                 Err(error) => {
+                    catalog = Arc::new(crate::spec_catalog::Catalog::builtin().clone());
                     let _ =
                         output.send(HostEvent::Diagnostic(format!("加载用户规格失败：{error}")));
                 }
@@ -93,9 +95,12 @@ impl Worker {
             let mut discovery: Option<Discovery> = None;
             let mut last_batch_end: Option<Instant> = None;
             let mut index_diagnostics = Vec::new();
+            let mut reused_directories = 0;
+            let mut cache_hit = false;
             let mut environment: Option<(String, String)> = None;
             let mut shell_commands = Vec::new();
             let mut system_commands = Vec::new();
+            let mut last_visible_plan: Option<(u64, Instant)> = None;
             let mut latest_query: Option<Query> = None;
             let mut prepared: Option<(u64, Completion, crate::sources::SourceRequest)> = None;
             let mut published = crate::completion::PublishedCompletion::default();
@@ -168,6 +173,9 @@ impl Worker {
                 drop(work);
                 if environment_changed {
                     cache_writer.invalidate();
+                }
+                if cancel || refresh {
+                    last_visible_plan = None;
                 }
                 if cancel {
                     published.clear();
@@ -280,13 +288,20 @@ impl Worker {
                         Some(started.elapsed()),
                         None,
                     );
+                    cache_hit = cached.is_some();
+                    reused_directories = 0;
                     if let Some(cached) = cached {
                         trace.mark("worker_index_finished");
                         trace.event("index_complete", None, None, Some(cached.len()));
+                        index_diagnostics = cached.excluded_directories().take(32).collect();
                         index = Some(cached);
                     } else {
                         let preparing = trace.enabled().then(Instant::now);
-                        discovery = Some(Discovery::new(OsStr::new(&path), OsStr::new(&pathext)));
+                        let mut scan = Discovery::new(OsStr::new(&path), OsStr::new(&pathext));
+                        if !refresh {
+                            scan.reuse_directories(&cache);
+                        }
+                        discovery = Some(scan);
                         if let Some(start) = preparing {
                             trace.event("index_prepare", None, Some(start.elapsed()), None);
                         }
@@ -299,12 +314,20 @@ impl Worker {
                     if let Some(end) = last_batch_end {
                         trace.event("index_between_batches", None, Some(started - end), None);
                     }
+                    let before = scan.discovered_count();
                     finished = scan.step();
                     let scanned = trace.enabled().then(Instant::now);
                     if finished {
                         index_diagnostics = scan.diagnostics().to_vec();
+                        reused_directories = scan.reused_directories();
+                        trace.event("directory_cache_hits", None, None, Some(reused_directories));
                     }
-                    let snapshot = scan.snapshot();
+                    // Batches inside a large directory don't publish any new
+                    // entries. Avoid cloning and re-indexing an unchanged PATH.
+                    if finished || index.is_none() || before != scan.discovered_count() {
+                        index = Some(scan.snapshot());
+                        changed = true;
+                    }
                     if let Some(scanned) = scanned {
                         let end = Instant::now();
                         trace.event("index_scan", None, Some(scanned - started), None);
@@ -312,42 +335,46 @@ impl Worker {
                             "index_snapshot",
                             None,
                             Some(end - scanned),
-                            Some(snapshot.len()),
+                            Some(scan.discovered_count()),
                         );
                         last_batch_end = Some(end);
                         if finished {
                             trace.mark("worker_index_finished");
                             trace.event(
-                                if snapshot.is_complete() {
+                                if scan.is_complete() {
                                     "index_complete"
                                 } else {
                                     "index_exhausted_with_errors"
                                 },
                                 None,
                                 None,
-                                Some(snapshot.len()),
+                                Some(scan.discovered_count()),
                             );
                         }
                     }
-                    index = Some(snapshot);
                     trace.event(
                         "index_batch",
                         None,
                         Some(started.elapsed()),
                         Some(usize::from(finished)),
                     );
-                    changed = true;
                 }
                 if finished {
                     discovery = None;
                 }
                 let index = index.as_mut().unwrap();
                 if changed {
-                    index.replace_system_commands(system_commands.clone());
-                    index.replace_shell_commands(shell_commands.clone());
+                    index.replace_overlays(&system_commands, &shell_commands);
                 }
-                if let Some(q) = latest_query.as_ref().filter(|_| {
-                    changed
+                if let Some(q) = latest_query.as_ref().filter(|q| {
+                    let publish_batch = finished
+                        || discovery.is_none()
+                        || last_visible_plan.is_none_or(|(rev, at)| {
+                            rev != q.revision
+                                || at.elapsed() >= std::time::Duration::from_millis(16)
+                        });
+                    commands_changed
+                        || (changed && publish_batch)
                         || help_changed
                         || entry_changed
                         || query_changed
@@ -356,8 +383,12 @@ impl Worker {
                         || refresh
                         || reload_catalog.is_some()
                 }) {
-                    let derived = index.input_context(&q.line, q.cursor);
-                    let context = q.context.as_ref().unwrap_or(&derived);
+                    let derived = blueberry_parser::nested(
+                        q.context
+                            .clone()
+                            .unwrap_or_else(|| index.input_context(&q.line, q.cursor)),
+                    );
+                    let context = &derived;
                     let command = if context.command_position {
                         context.prefix.as_str()
                     } else {
@@ -415,13 +446,13 @@ impl Worker {
                         .map(|e| e.fingerprint.clone())
                         .unwrap_or_default();
                     if help_catalog.as_ref().is_none_or(|(old, _)| old != &key) {
-                        let mut effective = (*catalog).clone();
+                        let mut effective = Arc::clone(&catalog);
                         for record in learned.iter().filter(|r| {
                             r.entry.fingerprint == key || r.entry.fingerprint == "session"
                         }) {
-                            effective.apply_help(record);
+                            Arc::make_mut(&mut effective).apply_help(record);
                         }
-                        help_catalog = Some((key, Arc::new(effective)));
+                        help_catalog = Some((key, effective));
                     }
                     let catalog = help_catalog.as_ref().unwrap().1.clone();
                     thread_shared.0.lock().unwrap().catalog_snapshot = Some(catalog.clone());
@@ -525,18 +556,24 @@ impl Worker {
                         }) {
                         (base.clone(), next.clone())
                     } else {
-                        let result = crate::completion::plan(
+                        let result = crate::completion::plan_window(
                             index,
                             &catalog,
                             &q.line,
                             q.cursor,
                             &q.cwd,
-                            q.context.as_ref(),
+                            Some(context),
                             q.revision,
                             q.environment.clone(),
                             q.fuzzy,
                             q.dynamic,
                             &q.descriptions,
+                            false,
+                            crate::completion::MenuWindow {
+                                usage: q.usage.as_deref(),
+                                limit: Some(q.limit),
+                                environment_history: &q.environment_history,
+                            },
                         );
                         trace.event(
                             "completion_plan",
@@ -548,7 +585,23 @@ impl Worker {
                         result
                     };
                     let force = invalidate_sources || refresh || reload_catalog.is_some();
-                    if request.as_ref() != Some(&next) || force {
+                    // A newer edit can arrive while ranking a one-letter command.
+                    // Still finish cache writes and explicit refreshes.
+                    if !finished
+                        && !force
+                        && context.command_position
+                        && thread_shared
+                            .0
+                            .lock()
+                            .unwrap()
+                            .query
+                            .as_ref()
+                            .is_some_and(|queued| queued.revision > q.revision)
+                    {
+                        continue;
+                    }
+                    let submitted = request.as_ref() != Some(&next) || force;
+                    if submitted {
                         trace.event(
                             "source_submit",
                             Some(q.revision),
@@ -561,11 +614,10 @@ impl Worker {
                                     | (usize::from(entry_changed) << 4),
                             ),
                         );
-                        parts = [None, None];
-                        sources.submit(next.clone(), force);
+                        parts = sources.submit_active(next.clone(), force);
                         request = Some(next);
                     }
-                    let received_source_update = !updates.is_empty();
+                    let mut received_source_update = submitted;
                     for update in updates {
                         if update.revision != q.revision
                             || update.generation != sources.generation()
@@ -579,6 +631,7 @@ impl Worker {
                             Some(update.elapsed),
                             Some(update.candidates.len()),
                         );
+                        received_source_update = true;
                         parts[slot] = Some(update);
                     }
                     if received_source_update && parts.iter().all(Option::is_some) {
@@ -601,7 +654,7 @@ impl Worker {
                     // Report the most recently returned provider snapshots.
                     // Unchanged hot queries do not cause another disk write.
                     let provider_state = json!({
-                        "command_index": { "complete":index.is_complete(), "pending":discovery.is_some(), "diagnostics":index_diagnostics },
+                        "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
                         "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
                         "lanes": parts.iter().enumerate().map(|(slot, part)| {
                             part.as_ref().map(|p| json!({
@@ -625,13 +678,16 @@ impl Worker {
                         q.limit,
                         &q.descriptions,
                     );
-                    result.pending |= discovery.is_some() && context.command_position;
-                    if discovery.is_none() && !index.is_complete() && context.command_position {
+                    let needs_index = request.as_ref().unwrap().context.command_position;
+                    result.pending |= discovery.is_some() && needs_index;
+                    if discovery.is_none() && !index.is_complete() && needs_index {
                         result
                             .error
                             .get_or_insert_with(|| "部分命令目录读取失败；可使用原生补全".into());
                     }
                     let result = published.update(request.as_ref().unwrap(), result);
+                    last_visible_plan =
+                        (!result.candidates.is_empty()).then(|| (q.revision, Instant::now()));
                     trace.event(
                         "completion_merge",
                         Some(q.revision),
@@ -709,6 +765,7 @@ mod environment_tests {
             fuzzy: false,
             usage: None,
             environment: Arc::new(BTreeMap::new()),
+            environment_history: Arc::default(),
             dynamic: false,
             searching: false,
             help_enabled: false,

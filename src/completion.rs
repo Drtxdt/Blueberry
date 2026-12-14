@@ -27,23 +27,121 @@ pub fn plan(
     dynamic: bool,
     descriptions: &BTreeMap<String, String>,
 ) -> (Completion, SourceRequest) {
-    let context = context
-        .cloned()
-        .unwrap_or_else(|| index.input_context(line, cursor));
-    let result = index.complete_configured(
+    plan_for(
+        index,
+        catalog,
         line,
         cursor,
         cwd,
-        usize::MAX,
-        descriptions,
-        Some(&context),
+        context,
+        revision,
+        environment,
         fuzzy,
+        dynamic,
+        descriptions,
         false,
-        Some(catalog),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn plan_for(
+    index: &CommandIndex,
+    catalog: &Catalog,
+    line: &str,
+    cursor: usize,
+    cwd: &Path,
+    context: Option<&InputContext>,
+    revision: u64,
+    environment: Arc<BTreeMap<String, String>>,
+    fuzzy: bool,
+    dynamic: bool,
+    descriptions: &BTreeMap<String, String>,
+    posix: bool,
+) -> (Completion, SourceRequest) {
+    plan_window(
+        index,
+        catalog,
+        line,
+        cursor,
+        cwd,
+        context,
+        revision,
+        environment,
+        fuzzy,
+        dynamic,
+        descriptions,
+        posix,
+        MenuWindow::default(),
+    )
+}
+
+#[derive(Default)]
+pub(crate) struct MenuWindow<'a> {
+    pub usage: Option<&'a UsageSnapshot>,
+    pub limit: Option<usize>,
+    pub environment_history: &'a [String],
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn plan_window(
+    index: &CommandIndex,
+    catalog: &Catalog,
+    line: &str,
+    cursor: usize,
+    cwd: &Path,
+    context: Option<&InputContext>,
+    revision: u64,
+    environment: Arc<BTreeMap<String, String>>,
+    fuzzy: bool,
+    dynamic: bool,
+    descriptions: &BTreeMap<String, String>,
+    posix: bool,
+    window: MenuWindow<'_>,
+) -> (Completion, SourceRequest) {
+    let mut context = blueberry_parser::nested(
+        context
+            .cloned()
+            .unwrap_or_else(|| index.input_context(line, cursor)),
     );
-    let spec = (!context.command_position)
-        .then(|| catalog.lookup_unfiltered(&context.command, &context.arguments, &context.prefix))
-        .flatten();
+    if !posix
+        && let Some(result) = crate::environment::complete(
+            line,
+            cursor,
+            &mut context,
+            &environment,
+            window.environment_history,
+        )
+    {
+        return (
+            result,
+            SourceRequest {
+                revision,
+                line: line.into(),
+                cursor,
+                context,
+                cwd: cwd.into(),
+                environment,
+                argument_mode: crate::invocation::ArgumentMode::PowerShell,
+                paths: false,
+                directories_only: false,
+                project: false,
+                provider: None,
+                fuzzy: false,
+            },
+        );
+    }
+    let spec = if posix
+        && !context.suppressed
+        && !context.command_position
+        && catalog
+            .canonical_command(&context.command)
+            .is_some_and(|target| target != context.command)
+        && blueberry_catalog::contains(&context.command)
+    {
+        crate::spec_catalog::imported(&context.command, &context.arguments, &context.prefix)
+    } else {
+        index.resolve_spec(&context, catalog, true)
+    };
     let provider = spec.as_ref().and_then(|s| s.provider.clone());
     let folded_prefix = context.prefix.to_ascii_lowercase();
     let expression = folded_prefix.starts_with("$env:") || folded_prefix.starts_with("${env:");
@@ -72,7 +170,36 @@ pub fn plan(
         && provider
             .as_ref()
             .is_some_and(|p| !p.starts_with("powershell."));
-    let argument_mode = index.argument_mode(&context.command, &environment, cwd);
+    let argument_mode = if posix {
+        crate::invocation::ArgumentMode::Posix
+    } else {
+        index.argument_mode(&context.command, &environment, cwd)
+    };
+    let mut result = index.complete_resolved(
+        line,
+        cursor,
+        cwd,
+        if context.command_position && !paths {
+            window
+                .limit
+                .filter(|&n| n <= crate::engine::MAX_RESULTS)
+                .unwrap_or(usize::MAX)
+        } else {
+            usize::MAX
+        },
+        descriptions,
+        &context,
+        fuzzy,
+        false,
+        Some(catalog),
+        spec,
+        window.usage,
+    );
+    if posix {
+        for c in &mut result.candidates {
+            c.insert_text = blueberry_parser::posix::quote(&c.label);
+        }
+    }
     (
         result,
         SourceRequest {
@@ -120,17 +247,16 @@ pub fn merge(
         }
     }
     let mut paths = Vec::new();
-    base.candidates.retain(|candidate| {
+    for candidate in std::mem::take(&mut base.candidates) {
         if matches!(
             candidate.kind,
             CandidateKind::File | CandidateKind::Directory
         ) {
-            paths.push(candidate.clone());
-            false
+            paths.push(candidate);
         } else {
-            true
+            base.candidates.push(candidate);
         }
-    });
+    }
     ranking::sort(
         &mut base.candidates,
         &request.context.prefix,
@@ -181,7 +307,13 @@ pub fn preserve_suffix(
     let Some(mut suffix) = line.get(cursor..end) else {
         return;
     };
-    if suffix.is_empty() {
+    if suffix.is_empty()
+        || (candidate.id.starts_with("environment:")
+            && candidate
+                .insert_text
+                .to_lowercase()
+                .ends_with(&suffix.to_lowercase()))
+    {
         return;
     }
     let quote = line

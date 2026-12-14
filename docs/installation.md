@@ -14,11 +14,11 @@
 
 发布者需要先公开 GitHub Release，安装命令才能下载对应版本。
 
-当前公开版为 `0.5.2`；`0.5.3` 候选单独验收，不能通过在线安装示例假定已公开。见 [0.5.3 验收记录](v0.5.3-validation.md)。
+当前公开版为 [0.5.3](https://github.com/Drtxdt/Blueberry/releases/tag/v0.5.3)。1.0 候选包请使用本地 ZIP 安装。在线安装仍获取公开版。
 
 Windows 默认 direct／pipe；`blueberry run --host-mode nested --transport osc` 或 `--transport pipe` 进入 ConPTY 兼容模式。支持矩阵为 PS5.1／PSReadLine 2.0.0、PS5.1／2.4.5、PS7／2.4.5；direct 使用随包提供的对应私有编辑器。
 
-开发中的下一版默认安装核心包，不下载 Terminal。推荐在官方 Windows Terminal 中注册专用入口：`blueberry terminal-profile --install --shell pwsh.exe`；`--status` 查看状态，`--remove` 移除受管 fragment，无参数继续打印配置。已有 profile 自动启动不会因注册入口而自动移除。
+1.0 首次安装推荐直接运行 `blueberry`，按回车跳过自动启动。重复安装时保留已有选择，只有明确要求才启用自动启动。核心包可单独使用。推荐在官方 Windows Terminal 中注册专用入口：`blueberry terminal-profile --install --shell pwsh.exe`；`--status` 查看状态，`--remove` 移除受管 fragment，无参数继续打印配置。已有 profile 自动启动不会因注册入口而自动移除。
 
 修改版 Terminal 是可选增强包，安装在 `<InstallRoot>/components/terminal`。使用 `blueberry terminal install --package <增强包.zip>` 安装；`upgrade --package <增强包.zip>`、`rollback`、`uninstall`、`status` 分别管理其升级、回滚、卸载和状态。组件采用独立版本清单与历史，核心升级保留组件文件及设置；组件回滚携带最新设置。维护前退出该组件的窗口，占用或修改过的文件会报告错误并保留。`blueberry-terminal`（或安装目录的 `blueberry-terminal.cmd`）启动增强组件。旧捆绑目录仍保留启动兼容入口。
 
@@ -30,7 +30,7 @@ Direct 普通终端在输入行下方预留菜单区域，必要时滚动；增�
 
 ```powershell
 $installer = (irm 'https://raw.githubusercontent.com/Drtxdt/Blueberry/main/install.ps1').TrimStart([char]0xFEFF)
-& ([scriptblock]::Create($installer)) -Version 0.5.2 -NoPrompt
+& ([scriptblock]::Create($installer)) -Version 0.5.3 -NoPrompt
 ```
 
 `-EnableStartup` 明确开启自动启动；`-NoPrompt` 跳过询问，默认关闭。`-InstallRoot` 可更改安装目录，`-ConfigRoot` 可更改首次配置写入目录；自定义配置目录启动时使用 `--config` 指定文件。
@@ -40,7 +40,7 @@ $installer = (irm 'https://raw.githubusercontent.com/Drtxdt/Blueberry/main/insta
 从 Releases 下载 ZIP 及同名 `.sha256`，放入同一目录。解压 ZIP 可直接运行 `blueberry.exe`；纳入安装管理时执行：
 
 ```powershell
-.\install.ps1 -PackagePath C:\Downloads\blueberry-v0.5.2-windows-x64.zip
+.\install.ps1 -PackagePath C:\Downloads\blueberry-v0.5.3-windows-x64.zip
 ```
 
 ## 升级、回滚与卸载
@@ -50,8 +50,8 @@ $installer = (irm 'https://raw.githubusercontent.com/Drtxdt/Blueberry/main/insta
 ```powershell
 blueberry upgrade --check
 blueberry upgrade
-blueberry upgrade --version 0.5.2
-blueberry upgrade --package C:\Downloads\blueberry-v0.5.2-windows-x64.zip
+blueberry upgrade --version 0.5.3
+blueberry upgrade --package C:\Downloads\blueberry-v0.5.3-windows-x64.zip
 blueberry rollback
 blueberry uninstall
 blueberry maintenance status
@@ -76,7 +76,13 @@ blueberry startup disable
 
 这组命令管理 PowerShell 的当前用户 ConsoleHost profile（[Microsoft profile 说明](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles)）。5.1 与 7 分别使用各自的 profile；修改前创建 `.blueberry-*.bak` 备份，重复启用保持一个区块。
 
-自动启动沿用当前 PowerShell 版本。`-NoProfile` 会跳过 profile；脚本、非交互和重定向调用也会跳过启动。关闭自动启动后，仍可手动运行 `blueberry`。
+启用后，当前用户新开的 PowerShell 会优先加载 Blueberry 提供的 PSReadLine。交互式 ConsoleHost 在当前 Shell 中启动补全后台服务，用户 Profile 中的键位配置继续执行。`-NoProfile`、脚本、非交互和重定向调用会跳过服务启动。
+
+从 v0.5.3 升级会保留原来的启动配置。之前已启用自动启动的用户，运行一次 `blueberry startup enable` 并新开 PowerShell，即可切换到同会话补全。
+
+若启用后回滚到 v0.5.3，回滚程序会恢复原模块，并保留 v0.5.3 可用的自动启动区块。再次升级到 1.0 后，运行 `blueberry startup enable` 可重新启用同会话补全。
+
+启用时，Blueberry 在 Profile 旁的 `.blueberry-editor` 保存原模块清单，把私有 DLL 放入单独的目录。禁用或卸载后，新开的 Shell 会重新使用原模块。已经打开的窗口可以继续使用它加载的 DLL；若系统锁住文件，关闭这些窗口后再次运行 `blueberry startup disable` 可清理剩余私有文件。被用户修改的清单或私有文件会保留并显示位置。
 
 ## 本机验收
 

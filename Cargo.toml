@@ -1,16 +1,14 @@
-[package]
-name = "blueberry"
-version = "0.5.4"
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "1.0.0-beta.3"
 edition = "2024"
 rust-version = "1.94"
-description = "A native, low-latency completion host for PowerShell"
 license = "MIT"
 
-[features]
-# Separate diagnostic build; never enabled in formal timing or install packages.
-allocation-diagnostics = []
-
-[dependencies]
+[workspace.dependencies]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 crossterm = "0.29"
@@ -25,18 +23,66 @@ vt100 = "0.16.2"
 uuid = { version = "1", features = ["v4"] }
 sha2 = "0.10"
 notify = "8.2"
-
-[dev-dependencies]
 tempfile = "3"
+blueberry-core = { path = "crates/core" }
+blueberry-terminal = { path = "crates/terminal" }
+blueberry-parser = { path = "crates/parser" }
+blueberry-ranking = { path = "crates/ranking" }
+blueberry-session = { path = "crates/session" }
+blueberry-providers = { path = "crates/providers" }
+blueberry-guide = { path = "crates/guide" }
+blueberry-history = { path = "crates/history" }
+blueberry-catalog = { path = "crates/catalog" }
+blueberry-cli = { path = "crates/cli" }
+
+[package]
+name = "blueberry"
+version = "1.0.0-beta.3"
+edition = "2024"
+rust-version = "1.94"
+description = "Offline, context-aware terminal completion"
+license = "MIT"
+
+[features]
+# Separate diagnostic build; never enabled in formal timing or install packages.
+allocation-diagnostics = []
+
+[dependencies]
+blueberry-core.workspace = true
+blueberry-terminal.workspace = true
+blueberry-parser.workspace = true
+blueberry-ranking.workspace = true
+blueberry-session.workspace = true
+blueberry-providers.workspace = true
+blueberry-guide.workspace = true
+blueberry-history.workspace = true
+blueberry-catalog.workspace = true
+blueberry-cli.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+crossterm.workspace = true
+portable-pty.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+toml_edit.workspace = true
+unicode-width.workspace = true
+unicode-segmentation.workspace = true
+vt100.workspace = true
+uuid.workspace = true
+sha2.workspace = true
+notify.workspace = true
+
+tempfile.workspace = true
 
 [patch.crates-io]
 vt100 = { path = "vendor/vt100" }
 
 [build-dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-sha2 = "0.10"
-toml = "0.9"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+toml.workspace = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_IO", "Win32_System_JobObjects", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_Security", "Win32_System_ProcessStatus", "Win32_System_Console", "Win32_System_Pipes", "Win32_System_Power", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_UI_Shell", "Win32_System_Com"] }

@@ -87,9 +87,19 @@ dependencies = [
 
 [[package]]
 name = "blueberry"
-version = "0.5.4"
+version = "1.0.0-beta.3"
 dependencies = [
  "anyhow",
+ "blueberry-catalog",
+ "blueberry-cli",
+ "blueberry-core",
+ "blueberry-guide",
+ "blueberry-history",
+ "blueberry-parser",
+ "blueberry-providers",
+ "blueberry-ranking",
+ "blueberry-session",
+ "blueberry-terminal",
  "clap",
  "crossterm",
  "notify",
@@ -105,6 +115,102 @@ dependencies = [
  "uuid",
  "vt100",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "blueberry-catalog"
+version = "1.0.0-beta.3"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "blueberry-cli"
+version = "1.0.0-beta.3"
+dependencies = [
+ "clap",
+ "tempfile",
+]
+
+[[package]]
+name = "blueberry-core"
+version = "1.0.0-beta.3"
+dependencies = [
+ "serde",
+ "tempfile",
+]
+
+[[package]]
+name = "blueberry-guide"
+version = "1.0.0-beta.3"
+dependencies = [
+ "blueberry-core",
+ "tempfile",
+]
+
+[[package]]
+name = "blueberry-history"
+version = "1.0.0-beta.3"
+dependencies = [
+ "blueberry-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+]
+
+[[package]]
+name = "blueberry-parser"
+version = "1.0.0-beta.3"
+dependencies = [
+ "blueberry-core",
+ "tempfile",
+]
+
+[[package]]
+name = "blueberry-providers"
+version = "1.0.0-beta.3"
+dependencies = [
+ "tempfile",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "blueberry-ranking"
+version = "1.0.0-beta.3"
+dependencies = [
+ "blueberry-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "uuid",
+]
+
+[[package]]
+name = "blueberry-session"
+version = "1.0.0-beta.3"
+dependencies = [
+ "blueberry-core",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "blueberry-terminal"
+version = "1.0.0-beta.3"
+dependencies = [
+ "anyhow",
+ "blueberry-core",
+ "crossterm",
+ "serde",
+ "tempfile",
+ "toml",
+ "unicode-segmentation",
+ "unicode-width",
+ "vt100",
 ]
 
 [[package]]

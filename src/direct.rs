@@ -70,6 +70,7 @@ fn command_batch_matches(
 struct Session {
     presented_frame: Option<u64>,
     manual: bool,
+    searching: bool,
     revision: u64,
     line: String,
     cursor: usize,
@@ -98,6 +99,7 @@ impl Session {
         Self {
             presented_frame: None,
             manual: false,
+            searching: false,
             revision: 0,
             line: String::new(),
             cursor: 0,
@@ -130,6 +132,7 @@ impl Session {
         let cursor =
             protocol::utf16_to_byte(line, cursor16 as usize).context("invalid UTF-16 cursor")?;
         self.manual = value["manual"] == true;
+        self.searching = value["searching"] == true;
         self.revision = revision;
         self.line = line.into();
         self.cursor = cursor;
@@ -207,14 +210,14 @@ impl Session {
             crate::menu::MenuState {
                 incomplete: completion.pending,
                 details: self.details,
-                searching: false,
+                searching: self.searching,
                 diagnostic: self
                     .ui
                     .as_ref()
                     .and_then(|ui| ui.error.as_deref())
                     .or(completion.error.as_deref())
                     .or_else(|| {
-                        (self.manual
+                        ((self.manual || !self.line.trim().is_empty())
                             && !completion.pending
                             && completion.candidates.is_empty()
                             && completion.argument_hint.is_empty())
@@ -243,7 +246,21 @@ impl Session {
         }
         self.selected_id = (!id.is_empty()).then_some(id.clone());
         self.last_completion = Some(completion.clone());
-        json!({"kind":"frame", "token":token, "revision":self.revision, "frame_id":self.frame,
+        let boundary =
+            if self.ui.is_none() && settings.completion.boundary == config::Boundary::Exit {
+                match (
+                    self.selected == 0,
+                    self.selected + 1 == completion.candidates.len(),
+                ) {
+                    (true, true) => "both",
+                    (true, false) => "up",
+                    (false, true) => "down",
+                    _ => "",
+                }
+            } else {
+                ""
+            };
+        json!({"kind":"frame", "token":token, "revision":self.revision, "frame_id":self.frame,"exit_edge":boundary,
             "candidate_id":id, "expected_line":self.line, "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),
             "lines":menu.lines, "width":menu.width, "tail_rows":tail_rows, "incomplete":completion.incomplete,
             "columns":self.width,"available_rows":self.available_rows,
@@ -490,10 +507,26 @@ impl Session {
         self.selected = if value["key"] == "F1" {
             self.details = !self.details;
             current
-        } else if value["key"] == "DownArrow" {
-            (current + 1) % count
+        } else if value["key"] == "PageDown" || value["key"] == "PageUp" {
+            let step = settings
+                .ui
+                .max_rows
+                .min(self.available_rows.unwrap_or(self.rows).saturating_sub(3))
+                .max(1);
+            if value["key"] == "PageDown" {
+                current.saturating_add(step).min(count - 1)
+            } else {
+                current.saturating_sub(step)
+            }
         } else {
-            (current + count - 1) % count
+            let boundary = if self.ui.is_some() {
+                config::Boundary::Wrap
+            } else {
+                settings.completion.boundary
+            };
+            boundary
+                .step(current, count, value["key"] == "DownArrow")
+                .unwrap_or(current)
         };
         self.selected_id = None;
         if value["key"] != "F1" {
@@ -542,11 +575,38 @@ pub fn ensure_bootstrap(directory: &Path) -> Result<PathBuf> {
 }
 
 pub fn run(options: RunOptions) -> Result<u32> {
+    run_for_editor(options, None)
+}
+
+/// Serve the editor in the existing PowerShell without owning its console or job.
+pub fn attach(options: RunOptions, pid: u32) -> Result<u32> {
+    ensure!(pid != 0, "missing editor PID");
+    run_for_editor(options, Some(pid))
+}
+
+fn report_editor_exit(status: std::process::ExitStatus, trace: &Trace) -> u32 {
+    let code = status.code().unwrap_or(1) as u32;
+    trace.event("direct_editor_exit", None, None, Some(code as usize));
+    // A native CLR crash is different from a pipe failure or a user's exit 1.
+    // Never replay the last command or respawn over an existing shell.
+    if code == 0xe0434352 {
+        eprintln!(
+            "Blueberry：PowerShell 因未处理的 .NET 异常退出（0xE0434352）。请检查 PowerShell 更新，或用 blueberry run --no-profile 启动新会话。未重放命令。"
+        );
+    }
+    trace.flush();
+    code
+}
+
+fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     ensure!(
         matches!(options.transport, Transport::Pipe),
         "direct host requires pipe transport; OSC is only supported by the nested host"
     );
-    let _interrupts = ConsoleInterruptGuard::install()?;
+    let _interrupts = attached
+        .is_none()
+        .then(ConsoleInterruptGuard::install)
+        .transpose()?;
     let trace = options.trace;
     if trace.enabled() {
         trace.point("direct_start", None, None, crate::latency_layers::qpc()?);
@@ -563,7 +623,13 @@ pub fn run(options: RunOptions) -> Result<u32> {
     let directory = options.data_dir.join(&token);
     std::fs::create_dir_all(&directory)?;
     let resources_started = Instant::now();
-    let bootstrap = ensure_bootstrap(&std::env::temp_dir().join("blueberry-runtime"))?;
+    let bootstrap = if attached.is_none() {
+        Some(ensure_bootstrap(
+            &std::env::temp_dir().join("blueberry-runtime"),
+        )?)
+    } else {
+        None
+    };
     trace.event(
         "direct_bootstrap_prepare",
         None,
@@ -571,7 +637,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
         None,
     );
     let editor_started = Instant::now();
-    let editor = crate::editor::select(&options.shell, options.psreadline_version)?;
+    let editor = if attached.is_none() {
+        crate::editor::select(&options.shell, options.psreadline_version)?
+    } else {
+        None
+    };
     trace.event(
         "direct_editor_prepare",
         None,
@@ -588,6 +658,19 @@ pub fn run(options: RunOptions) -> Result<u32> {
     }
     let mut pipe = crate::pipe::PipeServer::new_direct()?;
     let mut command = Command::new(&options.shell);
+    if settings.history.record && !settings.history.is_private() {
+        command.env("BLUEBERRY_RECORD", "1");
+    } else {
+        command.env_remove("BLUEBERRY_RECORD");
+    }
+    // These switches belong to this editor only. A parent session cannot
+    // enable predictions when the current config did not opt in.
+    command.env_remove("BLUEBERRY_INLINE_HISTORY");
+    if settings.history.is_private() || settings.history.ignore_psreadline {
+        command.env("BLUEBERRY_NO_HISTORY", "1");
+    } else if settings.history.inline {
+        command.env("BLUEBERRY_INLINE_HISTORY", "1");
+    }
     let inherited_modules = crate::pty::module_search_paths(&options.shell);
     command.env("PSModulePath", std::env::join_paths(&inherited_modules)?);
     if let Some(editor) = &editor {
@@ -598,7 +681,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
             .env("BLUEBERRY_EDITOR_MODULE_ROOT", &editor.module_root)
             .env("BLUEBERRY_EDITOR_DLL_SHA256", &editor.dll_sha256);
     }
-    if trace.enabled() {
+    if attached.is_none() && trace.enabled() {
         trace.point(
             "direct_spawn_begin",
             None,
@@ -606,30 +689,36 @@ pub fn run(options: RunOptions) -> Result<u32> {
             crate::latency_layers::qpc()?,
         );
     }
-    let mut child = command
-        .args(pty::direct_shell_args(
-            &bootstrap,
-            options.no_profile,
-            editor.as_ref().map(|e| e.manifest.as_path()),
-        ))
-        .env("BLUEBERRY_ACTIVE", "1")
-        .env_remove("BLUEBERRY_PROFILE_TRACE")
-        .env_remove("BLUEBERRY_PROFILE_HOOK_QPC")
-        .env("BLUEBERRY_HOST_MODE", "direct")
-        .env("BLUEBERRY_PIPE_NAME", pipe.name())
-        .env("BLUEBERRY_TOKEN", &token)
-        .env("BLUEBERRY_SESSION_DIR", &directory)
-        .env(
-            "BLUEBERRY_DIRECT_TRACE",
-            if trace.enabled() { "1" } else { "0" },
+    let mut child = if attached.is_none() {
+        Some(
+            command
+                .args(pty::direct_shell_args(
+                    bootstrap.as_deref().context("missing child bootstrap")?,
+                    options.no_profile,
+                    editor.as_ref().map(|e| e.manifest.as_path()),
+                ))
+                .env("BLUEBERRY_ACTIVE", "1")
+                .env_remove("BLUEBERRY_PROFILE_TRACE")
+                .env_remove("BLUEBERRY_PROFILE_HOOK_QPC")
+                .env("BLUEBERRY_HOST_MODE", "direct")
+                .env("BLUEBERRY_PIPE_NAME", pipe.name())
+                .env("BLUEBERRY_TOKEN", &token)
+                .env("BLUEBERRY_SESSION_DIR", &directory)
+                .env(
+                    "BLUEBERRY_DIRECT_TRACE",
+                    if trace.enabled() { "1" } else { "0" },
+                )
+                .envs(pty::key_environment(&settings.keys))
+                .stdin(Stdio::inherit())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::inherit())
+                .spawn()
+                .context("start inherited-console PowerShell")?,
         )
-        .envs(pty::key_environment(&settings.keys))
-        .stdin(Stdio::inherit())
-        .stdout(Stdio::inherit())
-        .stderr(Stdio::inherit())
-        .spawn()
-        .context("start inherited-console PowerShell")?;
-    if trace.enabled() {
+    } else {
+        None
+    };
+    if attached.is_none() && trace.enabled() {
         trace.point(
             "direct_spawn_return",
             None,
@@ -637,22 +726,39 @@ pub fn run(options: RunOptions) -> Result<u32> {
             crate::latency_layers::qpc()?,
         );
     }
-    let _job = crate::latency_layers::DirectChildJob::attach(&child)?;
-    pipe.set_client_pid(child.id());
+    let _job = child
+        .as_ref()
+        .map(crate::latency_layers::DirectChildJob::attach)
+        .transpose()?;
+    if let Some(pid) = attached {
+        pipe.set_client_pid(pid);
+        let hash = crate::editor::installed_dll_hash(options.psreadline_version)?;
+        // Only the launching PowerShell reads this anonymous stdout pipe.
+        println!(
+            "{}",
+            json!({"keys":pty::key_environment(&settings.keys),
+            "editor_sha256":hash,"pipe":pipe.name(),"token":token,"session":directory})
+        );
+        std::io::stdout().flush()?;
+    } else if let Some(editor) = child.as_ref() {
+        pipe.set_client_pid(editor.id());
+    }
     let (tx, rx) = mpsc::sync_channel(256);
     // Process exit and pipe input both wake the dispatcher. No idle timeout
     // is needed merely to check whether the shell is still alive.
-    let process_wait = child.as_handle().try_clone_to_owned()?;
-    let exited = tx.clone();
-    thread::spawn(move || {
-        unsafe {
-            windows_sys::Win32::System::Threading::WaitForSingleObject(
-                process_wait.as_raw_handle(),
-                u32::MAX,
-            );
-        }
-        let _ = exited.send(HostEvent::Eof);
-    });
+    if let Some(editor) = child.as_ref() {
+        let process_wait = editor.as_handle().try_clone_to_owned()?;
+        let exited = tx.clone();
+        thread::spawn(move || {
+            unsafe {
+                windows_sys::Win32::System::Threading::WaitForSingleObject(
+                    process_wait.as_raw_handle(),
+                    u32::MAX,
+                );
+            }
+            let _ = exited.send(HostEvent::Eof);
+        });
+    }
     let worker = Worker::new(
         options.data_dir.join("commands.json"),
         config::specs_dir(&settings, options.config_path.as_deref()),
@@ -673,8 +779,20 @@ pub fn run(options: RunOptions) -> Result<u32> {
     let mut session = Session::new();
     let mut ready = false;
     let mut automatic = false;
+    let journal = (settings.history.record && !settings.history.is_private() && attached.is_none())
+        .then(|| {
+            blueberry_history::Journal::start(
+                config::journal_path(options.config_path.as_deref()),
+                uuid::Uuid::new_v4().to_string(),
+                settings.workbench.history_limit,
+            )
+        });
+    let learning = (settings.learning.enabled && !settings.history.is_private())
+        .then(|| Learning::new(config::statistics_path()));
+    let mut pending_learning: Option<(u64, u64, String, PathBuf)> = None;
     let mut history: Vec<String> = Vec::new();
     let mut history_requested = false;
+    let mut environment_history: Arc<[String]> = Arc::default();
     let status_writer = crate::status::StatusWriter::new(directory.join("adapter.json"));
     let mut adapter_status = Value::Null;
     let mut active_query: Option<Query> = None;
@@ -687,9 +805,10 @@ pub fn run(options: RunOptions) -> Result<u32> {
     let mut system_discovery = None;
     let served = (|| -> Result<u32> {
         loop {
-            if let Some(status) = child.try_wait()? {
-                trace.flush();
-                return Ok(status.code().unwrap_or(1) as u32);
+            if let Some(editor) = child.as_mut()
+                && let Some(status) = editor.try_wait()?
+            {
+                return Ok(report_editor_exit(status, &trace));
             }
             let event = if ready {
                 rx.recv().ok()
@@ -862,6 +981,22 @@ pub fn run(options: RunOptions) -> Result<u32> {
                             status_writer.update(adapter_status.clone());
                             session.visible.clear();
                         }
+                        Some("applied") if ready => {
+                            if let Some((revision, frame, id, project)) = pending_learning.take()
+                                && value["revision"].as_u64() == Some(revision)
+                                && value["frame_id"].as_u64() == Some(frame)
+                                && let Some(learning) = &learning
+                            {
+                                learning.accepted(&id, &project);
+                            }
+                        }
+                        Some("accepted") if ready => {
+                            if let (Some(journal), Some(line), Some(cwd)) =
+                                (&journal, value["line"].as_str(), value["cwd"].as_str())
+                            {
+                                journal.accepted(line, Path::new(cwd), value["success"].as_bool());
+                            }
+                        }
                         Some("begin" | "end") if ready => {
                             let revision = value["revision"]
                                 .as_u64()
@@ -878,8 +1013,15 @@ pub fn run(options: RunOptions) -> Result<u32> {
                             command_session = (value["event"] == "begin").then_some(revision);
                             command_offset = 0;
                             command_snapshot_id = None;
+                            pending_learning = None;
                             if value["event"] == "begin" {
-                                if !history_requested {
+                                if let Some(learning) = &learning {
+                                    learning.refresh();
+                                }
+                                if !history_requested
+                                    && !settings.history.is_private()
+                                    && !settings.history.ignore_psreadline
+                                {
                                     history_requested = true;
                                     if let Some(path) = value["history_path"]
                                         .as_str()
@@ -891,8 +1033,8 @@ pub fn run(options: RunOptions) -> Result<u32> {
                                         let limit = settings.workbench.history_limit;
                                         thread::spawn(move || {
                                             let started = Instant::now();
-                                            let (values, partial) =
-                                                crate::hub::merged_history_with_status(
+                                            let (values, partial, names) =
+                                                crate::hub::history_snapshot(
                                                     limit,
                                                     &[],
                                                     Some(&path),
@@ -900,6 +1042,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
                                             let _ = history_tx.send(HostEvent::HistoryLoaded(
                                                 0,
                                                 values,
+                                                names,
                                                 partial,
                                                 started.elapsed(),
                                             ));
@@ -976,10 +1119,9 @@ pub fn run(options: RunOptions) -> Result<u32> {
                                     });
                                     environment = Arc::new(snapshot);
                                 }
-                            } else if let Some(line) = value["line"]
-                                .as_str()
-                                .filter(|line| !line.trim().is_empty())
-                            {
+                            } else if let Some(line) = value["line"].as_str().filter(|line| {
+                                !settings.history.is_private() && blueberry_history::eligible(line)
+                            }) {
                                 history.retain(|previous| previous != line);
                                 history.insert(0, line.to_owned());
                                 history.truncate(settings.workbench.history_limit);
@@ -1064,8 +1206,12 @@ pub fn run(options: RunOptions) -> Result<u32> {
                             session.query(&value)?;
                             let cwd =
                                 PathBuf::from(value["cwd"].as_str().context("missing shell cwd")?);
-                            session.cwd = cwd.clone();
-                            crate::packs::set_cwd(cwd.clone());
+                            // Begin already published the prompt directory. Ordinary edits
+                            // must not wake the project scanner or re-arm filesystem watches.
+                            if session.cwd != cwd {
+                                session.cwd = cwd.clone();
+                                crate::packs::set_cwd(cwd.clone());
+                            }
                             if value["event"] == "cancel"
                                 || (value["event"] == "query"
                                     && ((!settings.completion.auto_trigger
@@ -1108,7 +1254,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                             }
                             session.ui = None;
                             let tool = session.line.split_whitespace().next().unwrap_or("");
-                            if settings.resources_for(tool) == "automatic" {
+                            if settings.resources_for(tool) == "automatic"
+                                || (value["resources"] == true
+                                    && settings.resources.remote_on_demand
+                                    && settings.resources_for(tool) != "off")
+                            {
                                 Arc::make_mut(&mut environment)
                                     .insert("BLUEBERRY_REMOTE_REQUESTED".into(), "1".into());
                             }
@@ -1121,10 +1271,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                                 descriptions: descriptions.clone(),
                                 context: None,
                                 fuzzy: settings.completion.fuzzy,
-                                usage: None,
+                                usage: learning.as_ref().map(Learning::snapshot),
                                 environment: environment.clone(),
+                                environment_history: environment_history.clone(),
                                 dynamic: settings.dynamic_for(tool),
-                                searching: false,
+                                searching: session.searching,
                                 help_enabled: settings.help_for(tool),
                                 queued_at: arrived,
                             };
@@ -1133,7 +1284,20 @@ pub fn run(options: RunOptions) -> Result<u32> {
                             worker.update(|w| w.query = Some(query));
                         }
                         Some("accept") if ready => {
-                            if let Some(edit) = session.accept(&value, &token) {
+                            if let Some(mut edit) = session.accept(&value, &token) {
+                                if learning.is_some()
+                                    && let (Some(frame), Some(id)) =
+                                        (value["frame_id"].as_u64(), value["candidate_id"].as_str())
+                                    && !id.starts_with("suggestion:")
+                                {
+                                    pending_learning = Some((
+                                        session.revision,
+                                        frame,
+                                        id.to_owned(),
+                                        session.cwd.clone(),
+                                    ));
+                                    edit["ack"] = json!("applied");
+                                }
                                 session.accepting = true;
                                 worker.update(|w| {
                                     w.cancel = true;
@@ -1203,7 +1367,10 @@ pub fn run(options: RunOptions) -> Result<u32> {
                     adapter_status["automatic_menu"] = json!(false);
                     adapter_status["disabled_reason"] = json!("session pipe disconnected");
                     status_writer.update(adapter_status.clone());
-                    return Ok(child.wait()?.code().unwrap_or(1) as u32);
+                    return Ok(match child.as_mut() {
+                        Some(editor) => report_editor_exit(editor.wait()?, &trace),
+                        None => 0,
+                    });
                 }
                 other => completion_event = other,
             }
@@ -1220,11 +1387,23 @@ pub fn run(options: RunOptions) -> Result<u32> {
                 {
                     // Move only after the guarded completion arm is selected;
                     // the other event variants remain available to their arms.
-                    let HostEvent::Completion(_, completion, _) = event else {
+                    let HostEvent::Completion(_, mut completion, _) = event else {
                         unreachable!("completion event confirmed above")
                     };
                     let rendered = Instant::now();
                     let allocated = crate::allocation_diagnostics::snapshot();
+                    if session.ui.is_none()
+                        && !session.searching
+                        && session.cursor == session.line.len()
+                        && !session.line.contains(['\n', '\r'])
+                    {
+                        crate::hub::extend_suggestions(
+                            &mut completion,
+                            &settings,
+                            &session.line,
+                            &history,
+                        );
+                    }
                     let frame = session.render(completion, &settings, &token);
                     let render_elapsed = rendered.elapsed();
                     trace.allocations("direct_menu_allocations", Some(session.revision), allocated);
@@ -1281,7 +1460,8 @@ pub fn run(options: RunOptions) -> Result<u32> {
                             json!(system_discovery.as_ref().map(|d| d.cache_status()));
                         status_writer.update(adapter_status.clone());
                     }
-                } else if let HostEvent::HistoryLoaded(_, values, partial, elapsed) = event {
+                } else if let HostEvent::HistoryLoaded(_, values, names, partial, elapsed) = event {
+                    environment_history = names.into();
                     trace.event("history_load", None, Some(elapsed), Some(values.len()));
                     let mut merged = history.clone();
                     merged.extend(values);
@@ -1332,7 +1512,10 @@ pub fn run(options: RunOptions) -> Result<u32> {
         drop(worker);
         trace.event("direct_service_disabled", None, None, None);
         trace.flush();
-        return Ok(child.wait()?.code().unwrap_or(1) as u32);
+        return Ok(match child.as_mut() {
+            Some(editor) => report_editor_exit(editor.wait()?, &trace),
+            None => 0,
+        });
     }
     served
 }
@@ -1574,7 +1757,13 @@ mod tests {
             "token",
         );
         assert_eq!(final_empty["candidate_id"], "");
-        assert!(final_empty["lines"].as_array().unwrap().is_empty());
+        assert_eq!(final_empty["lines"].as_array().unwrap().len(), 1);
+        assert!(
+            final_empty["lines"][0]
+                .as_str()
+                .unwrap()
+                .contains("没有匹配")
+        );
     }
     #[test]
     fn layout_rejects_old_or_changed_buffers() {
@@ -1659,7 +1848,12 @@ mod status_frame_tests {
         let accept = json!({"revision":1,"frame_id":loading["frame_id"],"candidate_id":"","line":"unknown","cursor":7});
         assert!(session.accept(&accept, "test").is_none());
         let empty = session.render(Completion::default(), &settings, "test");
-        assert!(empty["lines"].as_array().unwrap().is_empty());
+        assert_eq!(empty["lines"].as_array().unwrap().len(), 1);
+        assert_eq!(empty["candidate_id"], "");
+        session.line.clear();
+        session.cursor = 0;
+        let blank = session.render(Completion::default(), &settings, "test");
+        assert!(blank["lines"].as_array().unwrap().is_empty());
         session.manual = true;
         let empty = session.render(Completion::default(), &settings, "test");
         assert_eq!(empty["lines"].as_array().unwrap().len(), 1);

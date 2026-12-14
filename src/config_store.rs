@@ -60,6 +60,25 @@ fn edit_initial(
     initial: &[u8],
     change: impl FnOnce(&mut DocumentMut, bool) -> Result<()>,
 ) -> Result<Vec<u8>> {
+    transform(path, |original| {
+        let initial = original.as_deref().unwrap_or(initial);
+        let mut doc = document(initial)?;
+        change(&mut doc, original.is_some())?;
+        let mut text = doc.to_string();
+        if initial.starts_with(&[0xef, 0xbb, 0xbf]) {
+            text.insert(0, '\u{feff}');
+        }
+        let bytes = text.into_bytes();
+        Ok(bytes)
+    })
+}
+
+/// Also used by schema migration, which restores the exact original bytes
+/// (including a BOM, CRLFs and comments) under the same lock as UI edits.
+pub fn transform(
+    path: &Path,
+    change: impl FnOnce(Option<Vec<u8>>) -> Result<Vec<u8>>,
+) -> Result<Vec<u8>> {
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -75,14 +94,7 @@ fn edit_initial(
     // their queue a separate bounded budget from atomic replacement retries.
     acquire_lock(&lock, std::time::Duration::from_secs(5))?;
     let original = read(path)?;
-    let initial = original.as_deref().unwrap_or(initial);
-    let mut doc = document(initial)?;
-    change(&mut doc, original.is_some())?;
-    let mut text = doc.to_string();
-    if initial.starts_with(&[0xef, 0xbb, 0xbf]) {
-        text.insert(0, '\u{feff}');
-    }
-    let bytes = text.into_bytes();
+    let bytes = change(original.clone())?;
     if original.as_deref() == Some(bytes.as_slice()) {
         return Ok(bytes);
     }

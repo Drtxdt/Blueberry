@@ -21,7 +21,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const CACHE_VERSION: u32 = 2;
 const DEFAULT_PATHEXT: &str = ".COM;.EXE;.BAT;.CMD";
-const MAX_RESULTS: usize = 1_000;
+pub(crate) const MAX_RESULTS: usize = 1_000;
 const DISCOVERY_BATCH_ENTRIES: usize = 256;
 const DISCOVERY_BATCH_BUDGET: Duration = Duration::from_millis(4);
 const MAX_ALIAS_DEPTH: usize = 8;
@@ -43,6 +43,8 @@ pub struct CommandIndex {
     session_commands: HashMap<String, IndexedCommand>,
     session_order: Vec<String>,
     system_commands: Vec<IndexedCommand>,
+    // Only finished, error-free directories, before PATH shadowing or session overlays.
+    directory_cache: Vec<std::sync::Arc<DirectoryRecord>>,
 }
 
 impl Default for CommandIndex {
@@ -57,6 +59,7 @@ impl Default for CommandIndex {
             session_commands: HashMap::new(),
             session_order: Vec::new(),
             system_commands: Vec::new(),
+            directory_cache: Vec::new(),
         }
     }
 }
@@ -93,6 +96,19 @@ struct DirectoryStamp {
     /// turn an access failure into a successful scan.
     #[serde(default = "default_accessible")]
     accessible: bool,
+    /// An absolute Windows path whose parent and leaf both rejected metadata
+    /// and enumeration. Keep the raw PATH and this decision in the cache key.
+    #[serde(default)]
+    denied_tree: bool,
+}
+
+impl DirectoryStamp {
+    fn exclusion_message(&self) -> String {
+        format!(
+            "{}: 当前账户无权列出此 PATH 目录及其父目录，已跳过",
+            self.path
+        )
+    }
 }
 
 fn default_accessible() -> bool {
@@ -109,6 +125,19 @@ struct CacheFile {
     commands: Vec<IndexedCommand>,
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+struct DirectoryRecord {
+    stamp: DirectoryStamp,
+    files: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct DirectoryCache {
+    version: u32,
+    pathext: String,
+    directories: Vec<DirectoryRecord>,
+}
+
 /// A resumable PATH discovery operation.
 ///
 /// [`step`](Self::step) processes at most roughly 256 directory entries or
@@ -121,6 +150,8 @@ pub struct Discovery {
     extensions: Vec<String>,
     directory_index: usize,
     current: Option<DirectoryScan>,
+    reuse: HashMap<String, DirectoryRecord>,
+    reused: usize,
     access_error: bool,
     diagnostics: Vec<String>,
     done: bool,
@@ -129,6 +160,7 @@ pub struct Discovery {
 struct DirectoryScan {
     read_dir: ReadDir,
     found: Vec<FoundCommand>,
+    cacheable: bool,
 }
 
 struct FoundCommand {
@@ -178,6 +210,7 @@ impl Discovery {
             session_commands: HashMap::new(),
             session_order: Vec::new(),
             system_commands: Vec::new(),
+            directory_cache: Vec::new(),
         };
         Self {
             index,
@@ -185,10 +218,42 @@ impl Discovery {
             extensions,
             directory_index: 0,
             current: None,
+            reuse: HashMap::new(),
+            reused: 0,
             access_error: false,
             diagnostics: Vec::new(),
             done: false,
         }
+    }
+
+    pub(crate) fn reuse_directories(&mut self, path: &Path) {
+        // Never trust a directory record as a complete PATH snapshot.
+        let path = path.with_extension("directories.json");
+        if !fs::metadata(&path).is_ok_and(|m| m.is_file() && m.len() <= 16 * 1024 * 1024) {
+            return;
+        }
+        let Some(saved) = fs::read(path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<DirectoryCache>(&bytes).ok())
+        else {
+            return;
+        };
+        if saved.version != CACHE_VERSION || saved.pathext != self.index.context.pathext {
+            return;
+        }
+        self.reuse = saved
+            .directories
+            .into_iter()
+            .map(|d| (d.stamp.path.clone(), d))
+            .collect();
+    }
+
+    pub(crate) fn discovered_count(&self) -> usize {
+        self.index.entries.len()
+    }
+
+    pub(crate) fn reused_directories(&self) -> usize {
+        self.reused
     }
 
     /// Advance discovery by one bounded batch. Returns `true` after every
@@ -233,6 +298,7 @@ impl Discovery {
                         EntryInspection::Candidate(candidate) => scan.found.push(candidate),
                         EntryInspection::Ignore => {}
                         EntryInspection::AccessError => {
+                            scan.cacheable = false;
                             self.access_error = true;
                             if self.diagnostics.len() < 32 {
                                 self.diagnostics.push(format!(
@@ -245,6 +311,7 @@ impl Discovery {
                 }
                 Some(Err(error)) => {
                     processed += 1;
+                    scan.cacheable = false;
                     // A broken target is handled by inspect_executable. An
                     // iterator error means the directory could not be fully
                     // enumerated and therefore must make the snapshot
@@ -286,7 +353,7 @@ impl Discovery {
         snapshot
     }
 
-    /// Whether the scan has ended and every directory was enumerated without
+    /// Whether the scan has ended and every searchable directory was enumerated without
     /// an access error.
     pub fn is_complete(&self) -> bool {
         self.done && !self.access_error
@@ -305,6 +372,23 @@ impl Discovery {
         };
         self.directory_index += 1;
 
+        let stamp = &self.index.context.directories[self.directory_index - 1];
+        if stamp.denied_tree {
+            if directory_stamp(&directory) == *stamp {
+                if self.diagnostics.len() < 32 {
+                    self.diagnostics.push(stamp.exclusion_message());
+                }
+                return DirectoryStart::Skipped;
+            }
+            // An access transition during a scan must never publish a hit.
+            self.access_error = true;
+            if self.diagnostics.len() < 32 {
+                self.diagnostics.push(format!(
+                    "{}: PATH permissions changed during scan",
+                    directory.display()
+                ));
+            }
+        }
         // A local PATH symlink is fine, but a symlink chain ending at a
         // UNC/remote target is intentionally ignored before read_dir can
         // block on the remote server.
@@ -325,9 +409,34 @@ impl Discovery {
 
         match fs::read_dir(&directory) {
             Ok(read_dir) => {
+                let cacheable = directory.is_absolute()
+                    && stamp.accessible
+                    && stamp.modified.is_some()
+                    && !self.extensions.is_empty()
+                    && directory.to_str().is_some();
+                // Opening the directory first detects revoked permissions even if
+                // the last-write stamp did not change. Rebuild paths from basenames.
+                if cacheable
+                    && let Some(record) = self.reuse.remove(&stamp.path)
+                    && record.stamp == *stamp
+                    && record.files.iter().all(|file| {
+                        Path::new(file).file_name() == Some(OsStr::new(file))
+                            && !file.contains(['/', '\\', ':', '\0'])
+                            && executable_stem(file, &self.extensions).is_some()
+                    })
+                {
+                    for file in &record.files {
+                        let (name, _) = executable_stem(file, &self.extensions).unwrap();
+                        self.index.insert_executable(name, directory.join(file));
+                    }
+                    self.index.directory_cache.push(std::sync::Arc::new(record));
+                    self.reused += 1;
+                    return DirectoryStart::Skipped;
+                }
                 self.current = Some(DirectoryScan {
                     read_dir,
                     found: Vec::new(),
+                    cacheable,
                 });
                 DirectoryStart::Opened
             }
@@ -362,17 +471,24 @@ impl Discovery {
                         .cmp(&right.stem.to_ascii_lowercase())
                 })
         });
+        if scan.cacheable {
+            let files = scan
+                .found
+                .iter()
+                .map(|cmd| cmd.executable_path.file_name()?.to_str().map(String::from))
+                .collect::<Option<Vec<_>>>();
+            if let Some(files) = files {
+                self.index
+                    .directory_cache
+                    .push(std::sync::Arc::new(DirectoryRecord {
+                        stamp: self.index.context.directories[self.directory_index - 1].clone(),
+                        files,
+                    }));
+            }
+        }
         for found in scan.found {
-            self.index.insert_command(
-                IndexedCommand {
-                    name: found.stem,
-                    kind: CandidateKind::Command,
-                    description: String::new(),
-                    definition: String::new(),
-                    executable_path: Some(found.executable_path),
-                },
-                false,
-            );
+            self.index
+                .insert_executable(found.stem, found.executable_path);
         }
     }
 }
@@ -380,6 +496,13 @@ impl Discovery {
 impl CommandIndex {
     /// Discover executable commands using the process PATH and PATHEXT.
     pub fn discover() -> Self {
+        #[cfg(unix)]
+        if env::var_os("PATHEXT").is_none() {
+            return Self::discover_with_env(
+                &env::var_os("PATH").unwrap_or_default(),
+                OsStr::new(""),
+            );
+        }
         let path = env::var_os("PATH").unwrap_or_default();
         let pathext =
             env::var_os("PATHEXT").unwrap_or_else(|| OsStr::new(DEFAULT_PATHEXT).to_os_string());
@@ -437,12 +560,49 @@ impl CommandIndex {
             session_commands: HashMap::new(),
             session_order: Vec::new(),
             system_commands: Vec::new(),
+            directory_cache: Vec::new(),
         };
         for command in cache.commands {
             index.insert_command(command, false);
         }
         index.base_entries = index.entries.clone();
         Ok(index)
+    }
+
+    fn insert_executable(&mut self, name: String, executable_path: PathBuf) {
+        self.insert_command(
+            IndexedCommand {
+                name,
+                kind: CandidateKind::Command,
+                description: String::new(),
+                definition: String::new(),
+                executable_path: Some(executable_path),
+            },
+            false,
+        );
+    }
+
+    pub(crate) fn has_directory_cache(&self) -> bool {
+        !self.directory_cache.is_empty()
+    }
+
+    pub(crate) fn save_directories(
+        &self,
+        path: &Path,
+        publish: impl FnOnce(&Path, &Path) -> io::Result<()>,
+    ) -> Result<()> {
+        #[derive(Serialize)]
+        struct Records<'a> {
+            version: u32,
+            pathext: &'a str,
+            directories: Vec<&'a DirectoryRecord>,
+        }
+        let data = serde_json::to_vec(&Records {
+            version: CACHE_VERSION,
+            pathext: &self.context.pathext,
+            directories: self.directory_cache.iter().map(|d| d.as_ref()).collect(),
+        })?;
+        Self::publish_bytes(&path.with_extension("directories.json"), &data, publish)
     }
 
     /// Save an index as a complete file and atomically publish it.
@@ -471,6 +631,14 @@ impl CommandIndex {
             commands: self.base_entries.clone(),
         };
         let bytes = serde_json::to_vec(&cache).context("serialize command cache")?;
+        Self::publish_bytes(path, &bytes, publish)
+    }
+
+    fn publish_bytes(
+        path: &Path,
+        bytes: &[u8],
+        publish: impl FnOnce(&Path, &Path) -> io::Result<()>,
+    ) -> Result<()> {
         let parent = path.parent().unwrap_or_else(|| Path::new("."));
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent)
@@ -497,7 +665,7 @@ impl CommandIndex {
                 .write(true)
                 .create_new(true)
                 .open(&temporary)?;
-            file.write_all(&bytes)?;
+            file.write_all(bytes)?;
             file.flush()?;
             file.sync_all()?;
             drop(file);
@@ -563,6 +731,21 @@ impl CommandIndex {
         self.rebuild_entries();
     }
 
+    // Publish both overlays in one rebuild, preserving runspace precedence.
+    pub(crate) fn replace_overlays(&mut self, system: &[ShellCommand], shell: &[ShellCommand]) {
+        if system.is_empty()
+            && shell.is_empty()
+            && self.system_commands.is_empty()
+            && self.session_commands.is_empty()
+        {
+            return;
+        }
+        let mut declarations = Self::default();
+        declarations.merge_shell_commands(system.to_vec());
+        self.system_commands = declarations.entries;
+        self.replace_shell_commands(shell.to_vec());
+    }
+
     /// Available module declarations are separate from actual runspace definitions.
     pub fn replace_system_commands(&mut self, commands: Vec<ShellCommand>) {
         let mut declarations = Self::default();
@@ -579,7 +762,15 @@ impl CommandIndex {
         self.entries.is_empty()
     }
 
-    /// Whether this snapshot represents a complete PATH scan. A complete
+    pub(crate) fn excluded_directories(&self) -> impl Iterator<Item = String> + '_ {
+        self.context
+            .directories
+            .iter()
+            .filter(|s| s.denied_tree)
+            .map(DirectoryStamp::exclusion_message)
+    }
+
+    /// Whether this snapshot represents a complete scan of searchable PATH entries. A complete
     /// empty index is valid; it is distinct from a scan still in progress.
     pub fn is_complete(&self) -> bool {
         self.complete
@@ -651,8 +842,50 @@ impl CommandIndex {
         catalog: Option<&crate::spec_catalog::Catalog>,
     ) -> Completion {
         let cursor = clamp_cursor(line, cursor);
-        let derived = self.input_context(line, cursor);
-        let context = context.unwrap_or(&derived);
+        let context = blueberry_parser::nested(
+            context
+                .cloned()
+                .unwrap_or_else(|| self.input_context(line, cursor)),
+        );
+        let catalog_ref = catalog.unwrap_or_else(|| crate::spec_catalog::Catalog::builtin());
+        let spec = self.resolve_spec(&context, catalog_ref, fuzzy);
+        self.complete_resolved(
+            line, cursor, cwd, limit, overrides, &context, fuzzy, paths, catalog, spec, None,
+        )
+    }
+
+    pub(crate) fn resolve_spec(
+        &self,
+        context: &InputContext,
+        catalog: &crate::spec_catalog::Catalog,
+        fuzzy: bool,
+    ) -> Option<crate::specs::SpecResult> {
+        if context.command_position || context.suppressed {
+            return None;
+        }
+        let command = self.resolve_command(&context.command);
+        if fuzzy {
+            catalog.lookup_unfiltered(&command, &context.arguments, &context.prefix)
+        } else {
+            catalog.lookup(&command, &context.arguments, &context.prefix)
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn complete_resolved(
+        &self,
+        line: &str,
+        cursor: usize,
+        cwd: &Path,
+        limit: usize,
+        overrides: &BTreeMap<String, String>,
+        context: &InputContext,
+        fuzzy: bool,
+        paths: bool,
+        catalog: Option<&crate::spec_catalog::Catalog>,
+        spec_result: Option<crate::specs::SpecResult>,
+        usage: Option<&crate::ranking::UsageSnapshot>,
+    ) -> Completion {
         if context.replace_start > cursor
             || context.replace_end < cursor
             || line
@@ -685,8 +918,18 @@ impl CommandIndex {
         let prefix = context.prefix.clone();
 
         if context.command_position {
-            let mut candidates =
-                self.command_candidates(&prefix, &token_context, effective_limit, overrides, fuzzy);
+            let mut candidates = self.command_candidates(
+                &prefix,
+                &token_context,
+                if limit == usize::MAX {
+                    limit
+                } else {
+                    effective_limit
+                },
+                overrides,
+                fuzzy,
+                (usage, cwd),
+            );
             if let Some(catalog) = catalog {
                 for candidate in &mut candidates {
                     let (resolved, targets) =
@@ -721,14 +964,6 @@ impl CommandIndex {
             };
         }
 
-        let preceding_args = &context.arguments;
-        let resolved_command = self.resolve_command(&context.command);
-        let catalog = catalog.unwrap_or_else(|| crate::spec_catalog::Catalog::builtin());
-        let spec_result = if fuzzy {
-            catalog.lookup_unfiltered(&resolved_command, preceding_args, &prefix)
-        } else {
-            catalog.lookup(&resolved_command, preceding_args, &prefix)
-        };
         let mut candidates = Vec::new();
         let mut path_values = false;
         let mut no_spec = true;
@@ -737,14 +972,9 @@ impl CommandIndex {
             replacement.argument_hint = result.argument_hint.clone();
             no_spec = false;
             path_values = result.path_values || result.options_ended;
-            let prefix_lower = prefix.to_ascii_lowercase();
             let mut seen = HashSet::new();
             for candidate in result.candidates {
-                if crate::ranking::match_class(&candidate.name, &prefix_lower, fuzzy).is_none()
-                    // Spec keys intentionally preserve option spelling. In
-                    // particular, git -C and git -c are distinct candidates.
-                    || !seen.insert(candidate.key.clone())
-                {
+                if !seen.insert(candidate.key.clone()) {
                     continue;
                 }
                 let description = override_value(overrides, &candidate.key)
@@ -761,9 +991,6 @@ impl CommandIndex {
                     append_space: candidate.append_space,
                     ..Default::default()
                 });
-                if candidates.len() >= effective_limit {
-                    break;
-                }
             }
         }
 
@@ -773,15 +1000,18 @@ impl CommandIndex {
         if paths && candidates.is_empty() && !prefix.starts_with('-') && (path_values || no_spec) {
             candidates = filesystem_candidates(cwd, &prefix, &token_context, effective_limit);
             if matches!(
-                resolved_command.to_ascii_lowercase().as_str(),
+                self.resolve_command(&context.command)
+                    .to_ascii_lowercase()
+                    .as_str(),
                 "cd" | "set-location" | "push-location" | "pushd"
             ) {
                 candidates.retain(|c| c.kind == CandidateKind::Directory);
             }
         }
-        if !candidates
-            .iter()
-            .any(|c| matches!(c.kind, CandidateKind::File | CandidateKind::Directory))
+        if limit != usize::MAX
+            && !candidates
+                .iter()
+                .any(|c| matches!(c.kind, CandidateKind::File | CandidateKind::Directory))
         {
             crate::ranking::sort(&mut candidates, &prefix, fuzzy, None, cwd, effective_limit);
         }
@@ -881,45 +1111,63 @@ impl CommandIndex {
         limit: usize,
         overrides: &BTreeMap<String, String>,
         fuzzy: bool,
+        learning: (Option<&crate::ranking::UsageSnapshot>, &Path),
     ) -> Vec<Candidate> {
-        let prefix_lower = prefix.to_ascii_lowercase();
-        let mut candidates = Vec::new();
-        let mut seen = HashSet::new();
-
-        for command in &self.entries {
-            if crate::ranking::match_class(&command.name, &prefix_lower, fuzzy).is_none() {
-                continue;
-            }
-            if seen.insert(command_key(&command.name)) {
-                candidates.push(Candidate {
-                    label: command.name.clone(),
-                    insert_text: format_insert(&command.name, context, false),
-                    description: self.command_description(command, overrides),
-                    kind: command.kind,
-                    id: format!("command:{}", command.name),
-                    detail: if command.kind == CandidateKind::Alias {
-                        format!("别名目标：{}", self.resolve_command(&command.name))
-                    } else {
-                        String::new()
-                    },
-                    source: match &command.executable_path {
-                        Some(path) => path.display().to_string(),
-                        None if self
-                            .session_commands
-                            .contains_key(&command_key(&command.name)) =>
-                        {
-                            "PowerShell 会话".into()
-                        }
-                        None => "PowerShell 系统模块".into(),
-                    },
-                    append_space: true,
-                    ..Default::default()
-                });
+        // insert_command and rebuild_entries maintain a single winner per
+        // case-insensitive command key, including overrides from this session.
+        debug_assert_eq!(self.entries.len(), self.by_name.len());
+        let indices: Vec<_> = if limit == usize::MAX {
+            self.entries
+                .iter()
+                .enumerate()
+                .filter_map(|(i, c)| crate::ranking::match_class(&c.name, prefix, fuzzy).map(|_| i))
+                .collect()
+        } else {
+            crate::ranking::command_window(
+                self.entries.iter().map(|c| c.name.as_str()),
+                prefix,
+                fuzzy,
+                learning.0,
+                learning.1,
+                limit,
+            )
+        };
+        let mut candidates = Vec::with_capacity(indices.len());
+        for index in indices {
+            let command = &self.entries[index];
+            candidates.push(Candidate {
+                label: command.name.clone(),
+                insert_text: format_insert(&command.name, context, false),
+                description: self.command_description(command, overrides),
+                kind: command.kind,
+                id: format!("command:{}", command.name),
+                detail: if command.kind == CandidateKind::Alias {
+                    format!("别名目标：{}", self.resolve_command(&command.name))
+                } else {
+                    String::new()
+                },
+                source: match &command.executable_path {
+                    Some(path) => path.display().to_string(),
+                    None if self
+                        .session_commands
+                        .contains_key(&command_key(&command.name)) =>
+                    {
+                        "PowerShell 会话".into()
+                    }
+                    None => "PowerShell 系统模块".into(),
+                },
+                append_space: true,
+                ..Default::default()
+            });
+        }
+        // Unbounded plans receive their hints during the shared merge.
+        if limit != usize::MAX && fuzzy {
+            for candidate in &mut candidates {
+                if crate::ranking::match_class(&candidate.label, prefix, true) == Some(3) {
+                    candidate.match_reason = "拼写纠正，按 Tab 确认".into();
+                }
             }
         }
-        // A short exact command (git) should precede git-gui for the prefix
-        // gi. PATH order still decides which duplicate is indexed.
-        crate::ranking::sort(&mut candidates, prefix, fuzzy, None, Path::new(""), limit);
         candidates
     }
 
@@ -958,6 +1206,12 @@ impl CommandIndex {
             if let Some(description) = specs::describe_command(canonical) {
                 return description.to_owned();
             }
+        }
+
+        if command.kind == CandidateKind::Command
+            && let Some(desc) = blueberry_catalog::root_description(&resolved)
+        {
+            return desc.to_owned();
         }
 
         // Keep unknown descriptions factual. In particular, do not display a
@@ -1074,7 +1328,14 @@ impl CommandIndex {
                 },
                 cursor,
             );
-            choices.extend(self.command_candidates("", &token, MAX_RESULTS, overrides, false));
+            choices.extend(self.command_candidates(
+                "",
+                &token,
+                MAX_RESULTS,
+                overrides,
+                false,
+                (None, Path::new("")),
+            ));
         } else {
             for prefix in ["", "-"] {
                 if let Some(found) = catalog.lookup_unfiltered(
@@ -1207,6 +1468,7 @@ fn directory_stamp(path: &Path) -> DirectoryStamp {
             path: path.to_string_lossy().into_owned(),
             modified: None,
             accessible: true,
+            denied_tree: false,
         };
     }
     match fs::metadata(path) {
@@ -1218,13 +1480,33 @@ fn directory_stamp(path: &Path) -> DirectoryStamp {
                 .and_then(|modified| modified.duration_since(UNIX_EPOCH).ok())
                 .map(|duration| duration.as_nanos()),
             accessible: true,
+            denied_tree: false,
         },
         Err(error) => DirectoryStamp {
             path: path.to_string_lossy().into_owned(),
             modified: None,
             accessible: !is_scan_access_error(&error),
+            denied_tree: blocked_by_parent(path, &error),
         },
     }
+}
+
+// A machine PATH can inherit a different account's private tree. Only exclude
+// it from the set searchable by this identity when the OS denies *both*
+// metadata and enumeration of the leaf and its parent. A sharing violation,
+// a failing entry or a directory that was accessible at scan start still
+// invalidates discovery. Re-probe on every load and explicit refresh.
+fn blocked_by_parent(path: &Path, error: &io::Error) -> bool {
+    cfg!(windows)
+        && path.is_absolute()
+        && !is_remote_path(path)
+        && error.raw_os_error() == Some(5)
+        && path.parent().is_some_and(|parent| {
+            fs::symlink_metadata(parent).is_err_and(|e| e.raw_os_error() == Some(5))
+                && [parent, path]
+                    .iter()
+                    .all(|p| fs::read_dir(p).is_err_and(|e| e.raw_os_error() == Some(5)))
+        })
 }
 
 fn is_remote_path(path: &Path) -> bool {
@@ -1345,6 +1627,22 @@ fn inspect_executable(entry: &fs::DirEntry, extensions: &[String]) -> EntryInspe
     // directory path cheap and avoids touching unrelated (possibly remote)
     // symlink targets.
     let name = entry.file_name().to_string_lossy().into_owned();
+    #[cfg(unix)]
+    if extensions.is_empty() {
+        use std::os::unix::fs::PermissionsExt;
+        let path = entry.path();
+        if !fs::metadata(&path)
+            .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
+        {
+            return EntryInspection::Ignore;
+        }
+        return EntryInspection::Candidate(FoundCommand {
+            extension_rank: 0,
+            lower_name: name.to_ascii_lowercase(),
+            stem: name,
+            executable_path: path,
+        });
+    }
     let Some((stem, extension_rank)) = executable_stem(&name, extensions) else {
         return EntryInspection::Ignore;
     };
@@ -1520,6 +1818,20 @@ fn lex_line(line: &str) -> Vec<Token> {
         while cursor < bytes.len() {
             let byte = bytes[cursor];
             if quote == 0 {
+                // Treat braces and parentheses in a braced environment name
+                // as part of the token, not as new command boundaries.
+                if line[cursor..]
+                    .get(..6)
+                    .is_some_and(|head| head.eq_ignore_ascii_case("${env:"))
+                {
+                    cursor += 6;
+                    if let Some(close) = line[cursor..].find('}') {
+                        cursor += close + 1;
+                    } else {
+                        cursor = line.len();
+                    }
+                    continue;
+                }
                 if line[cursor..]
                     .chars()
                     .next()
@@ -2013,50 +2325,89 @@ fn path_separator() -> char {
     if cfg!(windows) { '\\' } else { '/' }
 }
 
-pub fn replace_file(source: &Path, destination: &Path) -> io::Result<()> {
-    #[cfg(windows)]
-    {
-        use std::os::windows::ffi::OsStrExt;
-        // Rust's file operations support long paths, but a raw Win32 call does
-        // not add the extended prefix. Resolve the parent only: resolving the
-        // final component would follow a symlink instead of replacing it.
-        let extended = |path: &Path| -> io::Result<Vec<u16>> {
-            let name = path.file_name().ok_or_else(|| {
-                io::Error::new(io::ErrorKind::InvalidInput, "replacement needs a file name")
-            })?;
-            let parent = path
-                .parent()
-                .filter(|parent| !parent.as_os_str().is_empty())
-                .unwrap_or_else(|| Path::new("."));
-            Ok(std::fs::canonicalize(parent)?
-                .join(name)
-                .as_os_str()
-                .encode_wide()
-                .chain(Some(0))
-                .collect())
-        };
-        let source_w = extended(source)?;
-        let destination_w = extended(destination)?;
-        unsafe extern "system" {
-            fn MoveFileExW(existing: *const u16, new: *const u16, flags: u32) -> i32;
-        }
-        const MOVEFILE_REPLACE_EXISTING: u32 = 0x1;
-        const MOVEFILE_WRITE_THROUGH: u32 = 0x8;
-        let result = unsafe {
-            MoveFileExW(
-                source_w.as_ptr(),
-                destination_w.as_ptr(),
-                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
-            )
-        };
-        if result == 0 {
-            Err(io::Error::last_os_error())
-        } else {
-            Ok(())
-        }
+pub use blueberry_core::replace_file;
+
+#[cfg(test)]
+mod directory_cache_tests {
+    use super::*;
+
+    #[test]
+    fn denied_tree_cannot_reuse_a_snapshot_after_permissions_change() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("bin");
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("visible.exe"), "").unwrap();
+        let cache = tmp.path().join("commands.json");
+        let ext = OsStr::new(".EXE");
+        let mut scan = Discovery::new(dir.as_os_str(), ext);
+        let stamp = &mut scan.index.context.directories[0];
+        stamp.accessible = false;
+        stamp.denied_tree = true;
+        stamp.modified = None;
+        let mut old = scan.snapshot();
+        old.complete = true;
+        old.save(&cache).unwrap();
+        assert!(CommandIndex::load_with_env(&cache, dir.as_os_str(), ext).is_err());
+        while !scan.step() {}
+        assert!(!scan.is_complete());
+        assert!(scan.snapshot().save(&cache).is_err());
+        assert!(
+            scan.diagnostics()
+                .iter()
+                .any(|s| s.contains("permissions changed"))
+        );
+        assert!(!blocked_by_parent(&dir, &io::Error::from_raw_os_error(5)));
+        assert!(!blocked_by_parent(&dir, &io::Error::from_raw_os_error(32)));
+        assert!(!blocked_by_parent(
+            Path::new("relative"),
+            &io::Error::from_raw_os_error(5)
+        ));
     }
-    #[cfg(not(windows))]
-    {
-        fs::rename(source, destination)
+
+    #[test]
+    fn fragments_preserve_shadowed_entries_and_partial_scans_are_not_full_hits() {
+        let tmp = tempfile::tempdir().unwrap();
+        let file = tmp.path().join("commands.json");
+        let dirs = [tmp.path().join("a"), tmp.path().join("b")];
+        for dir in &dirs {
+            fs::create_dir(dir).unwrap();
+            fs::write(dir.join("app.exe"), "").unwrap();
+        }
+        let path = env::join_paths(&dirs).unwrap();
+        let ext = OsStr::new(".EXE");
+        let mut first = Discovery::new(&path, ext);
+        // Simulate a third, unreadable PATH entry independently of test permissions.
+        first.access_error = true;
+        while !first.step() {}
+        let partial = first.snapshot();
+        assert!(!partial.is_complete());
+        assert!(partial.save(&file).is_err());
+        partial.save_directories(&file, replace_file).unwrap();
+        let mut second = Discovery::new(&path, ext);
+        second.reuse_directories(&file);
+        second
+            .reuse
+            .get_mut(dirs[0].to_str().unwrap())
+            .unwrap()
+            .stamp
+            .modified = None;
+        fs::remove_file(dirs[0].join("app.exe")).unwrap();
+        while !second.step() {}
+        assert_eq!(second.reused_directories(), 1);
+        assert_eq!(
+            second.snapshot().executable("app"),
+            Some(dirs[1].join("app.exe"))
+        );
+        let mut other = Discovery::new(&path, OsStr::new(".CMD"));
+        other.reuse_directories(&file);
+        while !other.step() {}
+        assert_eq!(other.reused_directories(), 0);
+        assert!(other.snapshot().executable("app").is_none());
+        fs::write(file.with_extension("directories.json"), "{").unwrap();
+        let mut damaged = Discovery::new(&path, ext);
+        damaged.reuse_directories(&file);
+        while !damaged.step() {}
+        assert_eq!(damaged.reused_directories(), 0);
+        assert!(damaged.snapshot().executable("app").is_some());
     }
 }

@@ -20,7 +20,12 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import tomllib
 
 VERSION = tomllib.loads((Path(__file__).resolve().parents[1] / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
-USER_TRIAL_WAIVERS = {"0.5.0", "0.5.1", "0.5.2", "0.5.3", "0.6.0"}  # No external testers are available; local acceptance is separate.
+USER_TRIAL_WAIVERS = {"0.5.0", "0.5.1", "0.5.2", "0.5.3", "0.5.4", "0.6.0"}  # No external testers are available; local acceptance is separate.
+# Only external trials are waived for this release train. Owner, real
+# terminal, package and all numerical checks are still mandatory.
+if re.fullmatch(r"1\.0\.0(?:-(?:beta|rc)\.\d+)?", VERSION):
+    USER_TRIAL_WAIVERS.add(VERSION)
+V1_GATES = int(VERSION.split(".")[0]) >= 1
 PERFORMANCE_WAIVERS = {"0.5.0", "0.5.1", "0.5.2", "0.5.3"}
 PERFORMANCE_AUTHORIZATION = {"0.5.3": "三轮优化后，完整有效的测量仍未全部达标"}
 TERMINAL_WAIVERS = {"0.5.0", "0.5.1", "0.5.2"}  # User explicitly continued manual-check waivers for 0.5.2.
@@ -37,7 +42,8 @@ NESTED_VARIANTS = {"osc_with_descriptions": "osc", "osc_without_descriptions": "
 SCENARIOS = {"root", "git", "cargo", "js", "path", "fuzzy"}
 COMPARISON_MODES = ("plain", "beta6", "candidate", "inshellisense")
 TERMINAL_TASKS = {"ime", "font_zoom", "selection", "paste", "nested_program"}
-CURRENT_RELEASES = {"0.5.3", "0.5.4", "0.6.0"}
+# A version bump must not silently bypass the manual, latency and resource matrices.
+REQUIRE_FULL_MATRIX = VERSION not in {"0.5.0", "0.5.1", "0.5.2"}
 CURRENT_TERMINAL_TASKS = TERMINAL_TASKS | {
     "unicode", "right_text", "line_wrap", "multiline_paste", "small_window",
     "live_resize", "history_rgb", "history_attributes", "alt_screen", "ctrl_c_pip", "ctrl_c_npm",
@@ -155,10 +161,10 @@ def check_versions(versions, expected, count, label):
     require(all(isinstance(value, str) and value.startswith(expected) for value in versions), f"{label}: version mismatch")
 
 
-def check_startup(path, executable_hash, profile, enforce_gate=True):
+def check_startup(path, executable_hash, profile, enforce_gate=True, entry="direct_executable"):
     report = read_json(path)
-    require(report.get("actual_entry", "direct_executable") == "direct_executable",
-            f"{profile}: automatic profile measurements cannot substitute for direct startup")
+    require(report.get("actual_entry", "direct_executable") == entry,
+            f"{profile}: automatic profile measurements cannot substitute for direct startup or vice versa")
     shell_major, psreadline = check_identity(report, executable_hash, profile)
     require(report.get("schema") == 3 and report.get("measurement") == "complete_product", f"{profile}: startup must measure the complete product")
     require(report.get("host_mode") == "direct" and report.get("actual_host_modes") == ["direct"] * report.get("iterations", 0)
@@ -185,13 +191,49 @@ def check_startup(path, executable_hash, profile, enforce_gate=True):
     return median > 50.0
 
 
+def check_entry_batches(evidence, root, profile, commit, executable_hash, conpty):
+    cells = evidence.get("startup_entry_reports", {}).get(profile, {})
+    expected = {(entry, cache) for entry in ("direct_executable", "isolated_automatic_profile") for cache in ("cold", "warm")}
+    require(set(cells) == {f"{entry}/{cache}" for entry, cache in expected}, f"{profile}: startup entry matrix incomplete")
+    sessions = set()
+    anchor = None
+    for entry, cache in sorted(expected):
+        batches = cells[f"{entry}/{cache}"]
+        require(isinstance(batches, list) and len(batches) == 2, f"{profile}: need two independent batches")
+        for relative in batches:
+            path = report_path(root, relative)
+            report = read_json(path)
+            session = report.get("scratch_directory")
+            require(isinstance(session, str) and session and session not in sessions, "duplicate or missing startup batch")
+            sessions.add(session)
+            require(report.get("actual_entry") == entry and report.get("local_cache_state") == cache
+                    and report.get("local_appdata_isolated") is True and report.get("editor_eligible") is True,
+                    f"{profile}: wrong startup entry, cache or editor")
+            observations = report.get("system_metadata_observations", [])
+            require(len(observations) == report.get("iterations") and all(
+                item.get("cache") == ("hit" if cache == "warm" else "rebuild") for item in observations),
+                f"{profile}: observed cache differs")
+            environment = {key: report.get(key) for key in (
+                "machine_id", "power_policy", "profile_sha256", "terminal_rows", "terminal_columns")}
+            require(environment["machine_id"] and environment["power_policy"] and
+                    HEX64.fullmatch(environment["profile_sha256"] or "") and
+                    (environment["terminal_rows"], environment["terminal_columns"]) == (30, 120),
+                    "incomplete startup batch environment")
+            if anchor is None:
+                anchor = environment
+            check_frozen_report(report, commit, anchor, profile)
+            check_conpty(report, conpty, profile)
+            check_startup(path, executable_hash, profile, entry=entry)
+
+
 def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
     report = read_json(path)
     shell_major, psreadline = check_identity(report, executable_hash, profile)
     transport, descriptions = VARIANTS[variant]
     require(report.get("schema") == 2 and report.get("host_mode") == "direct", f"{profile}/{variant}: formal hot matrix must use direct host")
-    if VERSION in CURRENT_RELEASES:
-        require(report.get("candidate_stage_schema") == 1, f"{profile}/{variant}: first/complete candidate measurements missing")
+    if REQUIRE_FULL_MATRIX:
+        require(report.get("candidate_stage_schema") == (2 if V1_GATES else 1),
+                f"{profile}/{variant}: first/complete candidate measurements missing or old navigation schema")
     require(report.get("transport") == transport and report.get("descriptions") is descriptions, f"{profile}/{variant}: wrong variant")
     require(report.get("trace") == "disabled" and report.get("profile_mode") == "preserved", f"{profile}/{variant}: trace or profile mismatch")
     require(report.get("transport_degraded") is False, f"{profile}/{variant}: transport degraded")
@@ -219,7 +261,8 @@ def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
             _, p95 = samples(acceptance.get("statistics"), count, label)
             if enforce_gate:
                 require(p95 <= 20.0, f"{label}: P95 {p95:.3f} ms exceeds 20 ms")
-            if report.get("candidate_stage_schema") == 1:
+            group_failed = p95 > 20.0
+            if report.get("candidate_stage_schema") in (1, 2):
                 for stage in ("input_echo", "first_menu", "first_candidate_menu", "complete_candidate_menu"):
                     samples(measurement.get(stage), count, f"{label}/{stage}")
                 require(acceptance["statistics"]["samples"] == measurement["complete_candidate_menu"]["samples"],
@@ -227,8 +270,15 @@ def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
                 require(all(0 <= echo <= menu <= first <= complete for echo, menu, first, complete in zip(
                     measurement["input_echo"]["samples"], measurement["first_menu"]["samples"], measurement["first_candidate_menu"]["samples"],
                     measurement["complete_candidate_menu"]["samples"])), f"{label}: invalid candidate stage timing order")
-            missed |= p95 > 20.0
-            require(acceptance["status"] == ("failed" if p95 > 20.0 else "passed"), f"{label}: acceptance disagrees with raw statistics")
+            if V1_GATES:
+                for stage in ("first_candidate_menu", "navigation"):
+                    _, stage_p95 = samples(measurement.get(stage), count, f"{label}/{stage}")
+                    require(min(measurement[stage]["samples"]) >= 0, f"{label}/{stage}: negative latency")
+                    if enforce_gate:
+                        require(stage_p95 <= 8.0, f"{label}/{stage}: P95 {stage_p95:.3f} ms exceeds 8 ms")
+                    group_failed |= stage_p95 > 8.0
+            missed |= group_failed
+            require(acceptance["status"] == ("failed" if group_failed else "passed"), f"{label}: acceptance disagrees with raw statistics")
     require(report["target"]["status"] == ("failed" if missed else "passed"), f"{profile}/{variant}: target disagrees with raw statistics")
     return missed
 
@@ -289,6 +339,9 @@ def check_resources(path, executable_hash, commit, profile, environment, manual)
         except (AssertionError, KeyError, TypeError) as error:
             raise ValueError(f"{profile}: invalid raw resource samples: {error}") from error
         require(summary == session.get("summary"), f"{profile}: resource summary disagrees with raw samples")
+        if V1_GATES and session["mode"] == "candidate":
+            cpu = summary["cpu_percent_one_core"]
+            require(cpu < 0.5, f"{profile}: idle CPU {cpu:.5f}% must be under 0.5% of one core")
 
 
 def check_manual_acceptance(evidence, executable_hash, commit):
@@ -309,7 +362,7 @@ def check_manual_acceptance(evidence, executable_hash, commit):
                     "manual terminal waiver requires the final automated qualification record")
             continue
         require(isinstance(tasks, dict) and set(tasks) == expected and all(value is True for value in tasks.values()), f"{field}: incomplete manual acceptance")
-    if VERSION in CURRENT_RELEASES:
+    if REQUIRE_FULL_MATRIX:
         require(manual.get("package_sha256", "").upper() == evidence.get("package_sha256", "").upper(),
                 "manual acceptance belongs to another package")
         matrix = manual.get("windows_terminal_matrix")
@@ -339,9 +392,16 @@ def check_manual_acceptance(evidence, executable_hash, commit):
         require(VERSION in USER_TRIAL_WAIVERS, "No user trial waiver is authorized for this release")
         require(isinstance(waiver, dict) and waiver.get("status") == "waived_by_user"
                 and waiver.get("version") == VERSION and waiver.get("executed") is False
+                and waiver.get("passed", False) is False
                 and isinstance(waiver.get("reason"), str) and waiver["reason"].strip(),
                 "user trial waiver must explicitly record user authorization and non-execution")
         require(trials == [], "waived user trials cannot be reported as executed or passed")
+        if V1_GATES:
+            owner = manual.get("owner_acceptance", {})
+            require(isinstance(owner, dict) and owner.get("executable_sha256", "").upper() == executable_hash
+                    and isinstance(owner.get("tasks"), dict) and set(owner["tasks"]) == USER_TASKS
+                    and all(value is True for value in owner["tasks"].values()),
+                    "owner acceptance required when external trials are waived")
     else:
         require(isinstance(trials, list) and 8 <= len(trials) <= 12, "need 8–12 target user trials or explicit user waiver")
     identifiers = [trial.get("id") for trial in trials]
@@ -795,7 +855,7 @@ def verify(evidence_path, package_path, commit, public_beta6_package, ci_run_id=
     nested = evidence.get("nested_compatibility_reports")
     environments = evidence.get("environments")
     resources = evidence.get("resource_reports")
-    if VERSION in CURRENT_RELEASES:
+    if REQUIRE_FULL_MATRIX:
         require(isinstance(resources, dict) and set(resources) == set(PROFILES), "resource profile matrix incomplete")
     require(isinstance(startup, dict) and set(startup) == set(PROFILES), "startup profile matrix incomplete")
     require(isinstance(hot, dict) and set(hot) == set(PROFILES), "hot profile matrix incomplete")
@@ -824,8 +884,11 @@ def verify(evidence_path, package_path, commit, public_beta6_package, ci_run_id=
             check_conpty(read_json(path), conpty, f"{profile}/{variant}")
         check_frozen_report(read_json(report_path(root, comparisons[profile])), commit, environment, f"{profile} comparison")
         check_conpty(read_json(report_path(root, comparisons[profile])), conpty, f"{profile} comparison", product=False)
-        if VERSION in CURRENT_RELEASES:
+        if REQUIRE_FULL_MATRIX:
             check_resources(report_path(root, resources[profile]), executable_hash, commit, profile, environment, evidence["manual_acceptance"])
+    if REQUIRE_FULL_MATRIX and VERSION != "0.5.3":
+        for profile in PROFILES:
+            check_entry_batches(evidence, root, profile, commit, executable_hash, conpty)
     check_manual_acceptance(evidence, executable_hash, commit)
     check_public_beta6(public_beta6_package, evidence["manual_acceptance"]["public_beta6_sha256"])
     for profile in PROFILES:
@@ -839,6 +902,9 @@ def bundle(evidence_path, output_path):
     evidence_path = evidence_path.resolve(strict=True)
     evidence = read_json(evidence_path)
     reports = set(evidence["startup_reports"].values())
+    for cells in evidence.get("startup_entry_reports", {}).values():
+        for batches in cells.values():
+            reports.update(batches)
     for artifact in evidence.get("raw_artifacts", []):
         reports.update(artifact["files"])
     if "terminal_dependency" in evidence:

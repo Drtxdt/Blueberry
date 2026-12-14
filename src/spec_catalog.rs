@@ -770,8 +770,14 @@ impl Catalog {
         preceding_args: &[String],
         prefix: &str,
     ) -> Option<SpecResult> {
-        let root = self.canonical_command(command)?;
-        let parsed = self.parse(&root, preceding_args);
+        let Some(root) = self.canonical_command(command) else {
+            return imported(&normalize_command(command), preceding_args, prefix);
+        };
+        let parsed = self.parse(&root, preceding_args)?;
+        // Only enrich stock cloud contexts. Learned and user-authored lists can
+        // intentionally hide commands, and must remain authoritative.
+        let cloud =
+            matches!(root.as_str(), "aws" | "az" | "gcloud") && parsed.node.source == "builtin";
         let context = parsed.path.join(" ");
         let insensitive = root == "pwsh" || root == "Set-Location" || root == "Get-ChildItem";
         let mut result = SpecResult {
@@ -800,12 +806,12 @@ impl Catalog {
             result.directories_only = option.value.is_directory();
             result.provider = effective_provider(option.provider.clone(), &root);
             result.value_delimiter = option.value_delimiter;
-            add_values(&mut result.candidates, &parsed.path, &option, prefix, None);
+            add_values(&mut result.candidates, &parsed.path, option, prefix, None);
             return Some(result);
         }
         if !parsed.options_ended
             && let Some((option, inline_prefix)) =
-                self.find_inline_option(&parsed.node, prefix, insensitive)
+                self.find_inline_option(parsed.node, prefix, insensitive)
         {
             result.argument_hint = format!(
                 "{} {} {}",
@@ -888,26 +894,34 @@ impl Catalog {
         }
         result.path_values = parsed.node.positional.is_path();
         result.directories_only = parsed.node.positional.is_directory();
+        if cloud
+            && !parsed.options_ended
+            && let Some(extra) = imported(&root, preceding_args, prefix)
+        {
+            if extra.context.len() > result.context.len() {
+                return Some(extra);
+            }
+            if extra.context == result.context {
+                let existing = result
+                    .candidates
+                    .iter()
+                    .map(|c| c.name.clone())
+                    .collect::<BTreeSet<_>>();
+                result.candidates.extend(
+                    extra
+                        .candidates
+                        .into_iter()
+                        .filter(|c| !existing.contains(&c.name)),
+                );
+            }
+        }
         Some(result)
     }
 
-    fn parse(&self, root: &str, args: &[String]) -> Parsed {
+    fn parse<'a>(&'a self, root: &str, args: &[String]) -> Option<Parsed<'a>> {
         let mut path = vec![root.to_owned()];
-        let mut node = self.nodes.get(root).cloned().unwrap_or_else(|| Node {
-            path: root.to_owned(),
-            name: root.to_owned(),
-            description: String::new(),
-            detail: String::new(),
-            positional: ValueKind::Text,
-            children: Vec::new(),
-            options: Vec::new(),
-            keywords: Vec::new(),
-            examples: Vec::new(),
-            provider: None,
-            value_delimiter: None,
-            source: "user".to_owned(),
-        });
-        let mut pending: Option<OptionDef> = None;
+        let mut node = self.nodes.get(root)?;
+        let mut pending: Option<&OptionDef> = None;
         let mut options_ended = false;
         let mut allow_subcommands = !node.children.is_empty();
         let mut seen_options: BTreeSet<String> = BTreeSet::new();
@@ -940,7 +954,7 @@ impl Catalog {
                         .matches_inline(token, root_is_insensitive(root))
                         .is_some();
                     if option.value != ValueKind::None && !option.optional_value && !attached {
-                        pending = Some(option.clone());
+                        pending = Some(option);
                     }
                 } else if let Some((options, has_value)) = find_short_cluster(&node.options, token)
                 {
@@ -948,7 +962,7 @@ impl Catalog {
                         seen_options.insert(option.name().to_owned());
                         if option.value != ValueKind::None && !option.optional_value {
                             if !has_value {
-                                pending = Some(option.clone());
+                                pending = Some(option);
                             }
                             break;
                         }
@@ -967,7 +981,7 @@ impl Catalog {
                             token_eq(&child.name, token, root_is_insensitive(root))
                         })
                     })
-                }) && let Some(child) = self.nodes.get(child_path).cloned()
+                }) && let Some(child) = self.nodes.get(child_path)
                 {
                     path.push(child.name.clone());
                     node = child;
@@ -979,14 +993,14 @@ impl Catalog {
             }
             index += 1;
         }
-        Parsed {
+        Some(Parsed {
             path,
             node,
             pending,
             options_ended,
             allow_subcommands,
             seen_options,
-        }
+        })
     }
 
     fn find_inline_option<'a>(
@@ -1611,11 +1625,78 @@ fn root_is_insensitive(root: &str) -> bool {
     matches!(root, "pwsh" | "Set-Location" | "Get-ChildItem")
 }
 
-struct Parsed {
+struct Parsed<'a> {
     path: Vec<String>,
-    node: Node,
-    pending: Option<OptionDef>,
+    node: &'a Node,
+    pending: Option<&'a OptionDef>,
     options_ended: bool,
     allow_subcommands: bool,
     seen_options: BTreeSet<String>,
+}
+
+pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<SpecResult> {
+    use blueberry_catalog::Kind;
+    let mut extra = blueberry_catalog::lookup(root, args, prefix)?;
+    // The imported form expects a host/port. Node also accepts the bare
+    // spelling, which should not force the user to supply a port.
+    if root == "node"
+        && extra.items.iter().any(|item| item.label == "--inspect=")
+        && !extra.items.iter().any(|item| item.label == "--inspect")
+        && !args
+            .iter()
+            .any(|arg| arg == "--inspect" || arg.starts_with("--inspect="))
+    {
+        extra.items.push(blueberry_catalog::Suggestion {
+            label: "--inspect".into(),
+            description: "使用默认端口启用 Node.js 调试器".into(),
+            kind: Kind::Flag,
+            space: true,
+        });
+    }
+    let source = if extra.supplement {
+        "blueberry:offline"
+    } else {
+        "fig@2.675.0"
+    };
+    let candidates = extra
+        .items
+        .into_iter()
+        .map(|item| {
+            let kind = match item.kind {
+                Kind::Flag => CandidateKind::Option,
+                Kind::Command => CandidateKind::Subcommand,
+                Kind::Value => CandidateKind::Value,
+            };
+            let description = match (root, item.label.as_str()) {
+                ("node", "--inspect=") => "设置 Node.js 调试器地址和端口".into(),
+                ("npx", "--package") => "临时提供指定的 npm 包".into(),
+                ("curl", "--header" | "-H") => "添加请求头".into(),
+                ("curl", "--head" | "-I") => "只获取响应头".into(),
+                ("rg", "--glob" | "-g") => "按通配规则选择搜索文件".into(),
+                ("code", "--install-extension") => "安装或更新 VS Code 扩展".into(),
+                _ if item.description.is_empty() => format!("{} · {}", extra.path, item.label),
+                _ => item.description.clone(),
+            };
+            SpecCandidate {
+                key: format!("{} {}", extra.path, item.label),
+                kind,
+                description,
+                detail: item.description,
+                source: source.into(),
+                provider: None,
+                append_space: item.space && !item.label.ends_with('='),
+                name: item.label,
+            }
+        })
+        .collect();
+    Some(SpecResult {
+        candidates,
+        context: extra.path,
+        path_values: extra.paths,
+        directories_only: extra.directories,
+        options_ended: extra.ended,
+        provider: None,
+        value_delimiter: None,
+        argument_hint: extra.hint,
+    })
 }

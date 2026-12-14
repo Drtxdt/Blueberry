@@ -38,6 +38,29 @@ if (-not $modulePath) { $modulePath = 'PSReadLine' }
 Import-Module $modulePath
 $bridge = [Blueberry.Direct.Bridge]
 $flags = [Reflection.BindingFlags]'NonPublic,Static'
+# Fractional UTF-8 input at the read boundary, multiple frames in a single
+# read, and a wire-size limit that includes the terminating LF.
+$linesMethod=$bridge.GetMethod('FrameLines',$flags)
+function Read-BridgeFrames([byte[]]$Bytes) {
+    $inputStream=[IO.MemoryStream]::new($Bytes)
+    try {
+        $frames=$linesMethod.Invoke($null,@($inputStream))
+        foreach ($frame in $frames) { $frame }
+    } finally { $inputStream.Dispose() }
+}
+$head=('x'*8191)+'中文😀'
+$frames=@(Read-BridgeFrames ([Text.Encoding]::UTF8.GetBytes($head+"`nnext`nlast`n")))
+if ($frames.Length -ne 3 -or $frames[0] -cne $head -or $frames[1] -cne 'next' -or $frames[2] -cne 'last') { throw 'Split or coalesced frame changed' }
+$maxBody='a'*(1024*1024-1)
+$full=Read-BridgeFrames ([Text.Encoding]::UTF8.GetBytes($maxBody+"`n"))
+if ($full -cne $maxBody) { throw 'Valid full-size frame rejected' }
+foreach ($bad in @([byte[]](0xff,10),[byte[]](65),[Text.Encoding]::UTF8.GetBytes($maxBody+"a`n"))) {
+    $rejected=$false
+    try { $null=Read-BridgeFrames $bad } catch { $rejected=$true }
+    if (-not $rejected) { throw 'Malformed, truncated or oversized frame accepted' }
+}
+$parsed=[Blueberry.Direct.Json]::Parse('["ab\ncd\t字\u4e2d",false,null,true,""]')
+if ($parsed[0] -cne "ab`ncd`t字中" -or $parsed[1] -ne $false -or $null -ne $parsed[2] -or $parsed[3] -ne $true -or $parsed[4] -cne '') { throw 'Escapes or JSON literals changed' }
 $bridge.GetField('api',$flags).SetValue($null,[Microsoft.PowerShell.PSConsoleReadLine])
 $bridge.GetField('moduleVersion',$flags).SetValue($null,(Get-Module PSReadLine).Version)
 # Manual fallback leaves custom handlers and ordinary character bindings intact.
@@ -93,4 +116,27 @@ $null=$edit.Remove('frame_id')
 if (-not $authorized.Invoke($null,(,$edit))) { throw 'Pending form edit rejected' }
 $edit['revision']=[long]8
 if ($authorized.Invoke($null,(,$edit))) { throw 'Old form revision authorized' }
+
+# Reading the separate state type must not initialize the editor on our
+# behalf. The desktop CLR can run the initializer during PrepareMethod.
+Add-Type -TypeDefinition @'
+public static class EditorInitState {
+    public static int ThreadId;
+}
+public class TestPrivateEditor {
+    static TestPrivateEditor() {
+        EditorInitState.ThreadId = System.Threading.Thread.CurrentThread.ManagedThreadId;
+    }
+    public static int EditorIntegrationVersion { get { return 1; } }
+    public static void ReadLine() { }
+    public void Initialize() { }
+}
+'@
+$ownerThread = [Threading.Thread]::CurrentThread.ManagedThreadId
+[Blueberry.Direct.Bridge]::PrepareEditor([TestPrivateEditor])
+if ([Environment]::Version.Major -eq 4 -and [EditorInitState]::ThreadId -ne $ownerThread) {
+    throw 'Desktop CLR must initialize the editor on the shell thread before background compilation'
+}
+$null = [TestPrivateEditor]::EditorIntegrationVersion
+if ([EditorInitState]::ThreadId -ne $ownerThread) { throw 'Editor initialized outside the shell thread' }
 Write-Output 'Compiled direct bridge codec: passed'

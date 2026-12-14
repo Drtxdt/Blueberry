@@ -70,9 +70,13 @@ fn render_overlay(
     frame: &mut Vec<u8>,
     output: &mut impl Write,
 ) -> std::io::Result<()> {
-    if state.prompt && !state.dismissed {
+    if state.prompt && !state.dismissed && state.reflow == Reflow::Ready {
         let status = state.completion.error.as_deref().or_else(|| {
-            (state.manual_completion
+            ((state.manual_completion
+                || (state.config.completion.auto_trigger
+                    && !state.line.trim().is_empty()
+                    && state.workbench.query().is_none()
+                    && state.interaction_mode == InteractionMode::Completion))
                 && !state.completion.pending
                 && state.completion.argument_hint.is_empty()
                 && state.completion.candidates.is_empty())
@@ -243,8 +247,9 @@ enum HostEvent {
     Completion(u64, Completion, Instant),
     Diagnostic(String),
     Reload,
+    ReflowDeadline,
     CommandsChanged,
-    HistoryLoaded(u64, Vec<String>, bool, std::time::Duration),
+    HistoryLoaded(u64, Vec<String>, Vec<String>, bool, std::time::Duration),
     FormValues(
         u64,
         String,
@@ -266,6 +271,7 @@ struct Query {
     context: Option<InputContext>,
     fuzzy: bool,
     usage: Option<Arc<UsageSnapshot>>,
+    environment_history: Arc<[String]>,
     environment: Arc<BTreeMap<String, String>>,
     dynamic: bool,
     searching: bool,
@@ -375,9 +381,6 @@ fn plain_directory(path: &std::path::Path) -> bool {
     let Ok(metadata) = std::fs::symlink_metadata(path) else {
         return false;
     };
-    if !metadata.is_dir() || metadata.file_type().is_symlink() {
-        return false;
-    }
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;
@@ -385,7 +388,7 @@ fn plain_directory(path: &std::path::Path) -> bool {
             return false;
         }
     }
-    true
+    metadata.is_dir() && !metadata.file_type().is_symlink()
 }
 
 struct SessionFiles(PathBuf);
@@ -517,6 +520,44 @@ mod presented_tests {
     }
 }
 
+// A ConPTY resize can trigger cursor reports before the child has laid out
+// its prompt. Keep pumping output during that interval. In particular, do not
+// race a synthetic PSReadLine chord against a pending cursor report.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reflow {
+    Ready,
+    Settling(Instant),
+    WaitingForEditor(Instant),
+}
+
+impl Reflow {
+    fn deadline(self) -> Option<Instant> {
+        match self {
+            Self::Ready => None,
+            Self::Settling(at) | Self::WaitingForEditor(at) => Some(at),
+        }
+    }
+
+    fn confirm(&mut self, message: &Value, (rows, cols): (u16, u16)) -> bool {
+        if !matches!(self, Self::WaitingForEditor(_))
+            || message["event"] != "buffer"
+            || !message["line"].is_string()
+            || !message["cursor"].is_u64()
+        {
+            return false;
+        }
+        // A reply from the previous size can still be in the pipe. Older
+        // adapters without viewport metadata retain the normal buffer contract.
+        match (message.get("menu_height"), message.get("menu_width")) {
+            (None, None) => {}
+            (Some(height), Some(width)) if height == rows && width == cols => {}
+            _ => return false,
+        }
+        *self = Self::Ready;
+        true
+    }
+}
+
 struct State {
     pipe: Option<crate::pipe::PipeServer>,
     parser: vt100::Parser,
@@ -547,10 +588,12 @@ struct State {
     bell: bool,
     adapter_diagnostic_shown: bool,
     repaint: bool,
+    reflow: Reflow,
     commands_snapshot: CommandSnapshot,
     commands_pending: bool,
     commands_inflight: bool,
     commands_allowed: bool,
+    awaiting_editor_idle: bool,
     trace: Trace,
     query_started: Option<Instant>,
     request_path: PathBuf,
@@ -586,6 +629,7 @@ struct State {
     reserve_menu_pending: bool,
     workbench: crate::workbench::Workbench,
     hub_history: Vec<String>,
+    environment_history: Arc<[String]>,
     hub_history_path: Option<PathBuf>,
     history_ready: bool,
     history_pending: bool,
@@ -697,6 +741,14 @@ impl State {
                 }
                 self.descriptions = Arc::new(std::mem::take(&mut config.descriptions));
                 self.config = config;
+                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                    self.hub_history.clear();
+                    self.environment_history = Arc::default();
+                    self.hub_history_path = None;
+                    self.history_queued = false;
+                    self.history_pending = false;
+                    self.history_request = self.history_request.wrapping_add(1);
+                }
                 self.monitor
                     .update(&self.config, self.config_path.as_deref());
                 worker.update(|w| {
@@ -839,6 +891,7 @@ impl State {
                 }
             }
             "prompt_start" => {
+                self.reflow = Reflow::Ready;
                 self.native_search_active = false;
                 self.pending_native_search_end = false;
                 self.notification = None;
@@ -857,6 +910,7 @@ impl State {
                 self.dirty = false;
             }
             "prompt_end" => {
+                self.reflow = Reflow::Ready;
                 self.overlay.new_prompt();
                 self.learning.refresh();
                 worker.update(|w| w.invalidate_sources = true);
@@ -864,7 +918,13 @@ impl State {
                 self.trace.event("prompt_end", None, None, None);
                 self.prompt = true;
                 self.manual_completion = false;
-                self.commands_allowed = true;
+                // prompt_end is emitted from PowerShell's prompt function,
+                // before PSReadLine owns the input queue. An eager F12,c can
+                // lose its prefix to a pending console cursor query and type
+                // a literal c. The first edit or explicit refresh enables
+                // snapshot requests; PATH indexing can already run below.
+                self.commands_allowed = false;
+                self.awaiting_editor_idle = true;
                 self.metadata_seen.clear();
                 // ReadLine disposed the previous enumerator when execution
                 // began. Refresh the session snapshot after every new prompt.
@@ -906,6 +966,10 @@ impl State {
                     self.commands_pending = true;
                     self.indexed = true;
                 }
+            }
+            "editor_idle_ready" if self.awaiting_editor_idle && self.prompt => {
+                self.awaiting_editor_idle = false;
+                self.commands_allowed = true;
             }
             "execute" => {
                 self.native_search_active = false;
@@ -1077,6 +1141,7 @@ impl State {
                             .enabled
                             .then(|| self.learning.snapshot()),
                         environment: self.shell_environment.clone(),
+                        environment_history: self.environment_history.clone(),
                         dynamic: self.config.dynamic_for(tool_name),
                         searching: self.searching,
                         help_enabled: self.config.help_for(tool_name),
@@ -1120,6 +1185,13 @@ impl State {
                 if request_number(&value["request_id"]) == self.native_request {
                     self.native_request = None;
                 }
+                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                    self.hub_history.clear();
+                    self.environment_history = Arc::default();
+                    self.history_pending = false;
+                    self.history_ready = true;
+                    return Ok(());
+                }
                 let commands = serde_json::from_value::<Vec<String>>(value["commands"].clone())
                     .unwrap_or_default();
                 self.hub_history_path = value["path"]
@@ -1133,11 +1205,12 @@ impl State {
                 let limit = self.config.workbench.history_limit;
                 thread::spawn(move || {
                     let started = Instant::now();
-                    let (history, partial) =
-                        crate::hub::merged_history_with_status(limit, &commands, path.as_deref());
+                    let (history, partial, names) =
+                        crate::hub::history_snapshot(limit, &commands, path.as_deref());
                     let _ = tx.send(HostEvent::HistoryLoaded(
                         request,
                         history,
+                        names,
                         partial,
                         started.elapsed(),
                     ));
@@ -1316,7 +1389,56 @@ impl State {
         Ok(())
     }
 
+    fn resize(&mut self, cols: u16, rows: u16, master: &dyn portable_pty::MasterPty) -> Result<()> {
+        #[cfg(windows)]
+        let (cols, rows) = terminal::size().unwrap_or((cols, rows));
+        if rows == 0 || cols == 0 {
+            return Ok(());
+        }
+        if self.parser.screen().size() != (rows, cols) {
+            master.resize(portable_pty::PtySize {
+                rows,
+                cols,
+                pixel_width: 0,
+                pixel_height: 0,
+            })?;
+            self.parser.screen_mut().set_size(rows, cols);
+        }
+        // Even a coalesced round trip can reflow the old overlay. The native
+        // Terminal extension restores its own cells before reflow.
+        self.overlay.resized();
+        self.repaint = !self.overlay.is_native();
+        self.reflow = if self.repaint && self.prompt && self.ready {
+            self.presented_candidate = None;
+            Reflow::Settling(Instant::now() + std::time::Duration::from_millis(20))
+        } else {
+            Reflow::Ready
+        };
+        Ok(())
+    }
+
     fn query(&mut self, writer: &mut impl Write) -> Result<()> {
+        if let Some(deadline) = self.reflow.deadline() {
+            let now = Instant::now();
+            if !self.prompt || !self.ready || self.interaction_mode == InteractionMode::History {
+                self.reflow = Reflow::Ready;
+            } else if now < deadline {
+                return Ok(());
+            } else if matches!(self.reflow, Reflow::Settling(_)) {
+                writer.write_all(&input::protocol_chord(&self.protocol_prefix, 's'))?;
+                writer.flush()?;
+                self.pending_query = Some(self.revision);
+                self.reflow = Reflow::WaitingForEditor(now + std::time::Duration::from_secs(1));
+                return Ok(());
+            } else {
+                // A disconnected editor must not leave the menu permanently
+                // blocked or paint over an unconfirmed prompt.
+                self.reflow = Reflow::Ready;
+                self.pending_query = None;
+                self.dismissed = true;
+                self.overlay.set_menu_row(None);
+            }
+        }
         // Metadata/enumerator keys also interrupt PSReadLine's consecutive
         // history cursor. Defer every automatic protocol key until editing.
         if self.interaction_mode == InteractionMode::History && self.workbench.query().is_none() {
@@ -1550,30 +1672,7 @@ impl State {
                     self.refresh_hub();
                     return Ok(());
                 }
-                Event::Resize(cols, rows) => {
-                    #[cfg(windows)]
-                    let (cols, rows) = terminal::size().unwrap_or((cols, rows));
-                    if rows > 0 && cols > 0 {
-                        if self.parser.screen().size() != (rows, cols) {
-                            master.resize(portable_pty::PtySize {
-                                rows,
-                                cols,
-                                pixel_width: 0,
-                                pixel_height: 0,
-                            })?;
-                            self.parser.screen_mut().set_size(rows, cols);
-                        }
-                        // Coalesced resizes can return to the original size
-                        // after the outer terminal has reflowed menu cells.
-                        self.overlay.resized();
-                        self.repaint = !self.overlay.is_native();
-                        if !self.overlay.is_native() && self.prompt && self.ready {
-                            writer.write_all(&input::protocol_chord(&self.protocol_prefix, 's'))?;
-                            self.pending_query = Some(self.revision);
-                        }
-                    }
-                    return Ok(());
-                }
+                Event::Resize(cols, rows) => return self.resize(cols, rows, master),
                 Event::Key(key) => {
                     if input::configured(&Event::Key(key), &self.config.keys)
                         .is_some_and(|i| matches!(i, Input::Hub))
@@ -1948,6 +2047,7 @@ impl State {
             return Ok(());
         }
         if matches!(event, Event::Key(_) | Event::Paste(_)) {
+            self.awaiting_editor_idle = false;
             self.notification = None;
             self.commands_allowed = query_after && !self.nested_edit;
         }
@@ -2031,32 +2131,7 @@ impl State {
             });
         }
         let bytes = match input {
-            Input::Resize(cols, rows) => {
-                #[cfg(windows)]
-                let (cols, rows) = terminal::size().unwrap_or((cols, rows));
-                if rows > 0 && cols > 0 {
-                    if self.parser.screen().size() != (rows, cols) {
-                        master.resize(portable_pty::PtySize {
-                            rows,
-                            cols,
-                            pixel_width: 0,
-                            pixel_height: 0,
-                        })?;
-                        self.parser.screen_mut().set_size(rows, cols);
-                    }
-                    // Keep the old menu identity until owned cells have been
-                    // inspected after reflow, including coalesced round trips.
-                    self.overlay.resized();
-                    // Native Terminal restores before its own reflow. Repainting
-                    // a cropped VT model would discard rich historical attributes.
-                    self.repaint = !self.overlay.is_native();
-                    if !self.overlay.is_native() && self.prompt && self.ready {
-                        writer.write_all(&input::protocol_chord(&self.protocol_prefix, 's'))?;
-                        self.pending_query = Some(self.revision);
-                    }
-                }
-                return Ok(());
-            }
+            Input::Resize(cols, rows) => return self.resize(cols, rows, master),
             Input::Tab if accepts_presented => {
                 #[cfg(debug_assertions)]
                 if std::env::var_os("BLUEBERRY_TEST_UNPAINTED_COMPLETION").is_some() {
@@ -2066,31 +2141,33 @@ impl State {
                 }
                 return self.accept(writer);
             }
-            Input::Previous if visible => {
-                self.selection.navigated();
-                self.detail_page = 0;
-                self.selected = self
-                    .selected
-                    .checked_sub(1)
-                    .unwrap_or(self.completion.candidates.len() - 1);
-                return Ok(());
-            }
-            Input::BackTab if visible => {
-                self.menu_focus = true;
-                self.selection.navigated();
-                self.detail_page = 0;
-                self.selected = self
-                    .selected
-                    .checked_sub(1)
-                    .unwrap_or(self.completion.candidates.len() - 1);
-                return Ok(());
-            }
-            Input::Next if visible => {
-                self.menu_focus = true;
-                self.selection.navigated();
-                self.detail_page = 0;
-                self.selected = (self.selected + 1) % self.completion.candidates.len();
-                return Ok(());
+            Input::Previous | Input::Next | Input::BackTab if visible => {
+                let forward = matches!(input, Input::Next);
+                let boundary = if self.workbench.query().is_some() {
+                    config::Boundary::Wrap
+                } else {
+                    self.config.completion.boundary
+                };
+                if let Some(index) =
+                    boundary.step(self.selected, self.completion.candidates.len(), forward)
+                {
+                    if !matches!(input, Input::Previous) {
+                        self.menu_focus = true;
+                    }
+                    self.selection.navigated();
+                    self.detail_page = 0;
+                    self.selected = index;
+                    return Ok(());
+                }
+                self.dismissed = true;
+                self.invalidate();
+                match input {
+                    Input::BackTab => b"\x1b[Z".to_vec(),
+                    _ if self.parser.screen().application_cursor() => {
+                        if forward { b"\x1bOB" } else { b"\x1bOA" }.to_vec()
+                    }
+                    _ => if forward { b"\x1b[B" } else { b"\x1b[A" }.to_vec(),
+                }
             }
             Input::Search if self.prompt && self.ready => {
                 self.searching = !self.searching;
@@ -2106,7 +2183,13 @@ impl State {
                 self.invalidate();
                 return Ok(());
             }
-            Input::Dismiss if visible => {
+            Input::Dismiss
+                if visible
+                    || (self.prompt
+                        && !self.line.trim().is_empty()
+                        && !self.dismissed
+                        && self.config.completion.auto_trigger) =>
+            {
                 if self.config.completion.up_arrow_history {
                     self.interaction_mode = InteractionMode::History;
                     worker.update(|work| {
@@ -2190,8 +2273,12 @@ impl State {
                 });
                 self.workbench.open();
                 self.workbench.form = None;
-                self.history_pending = self.history_ready;
-                self.history_queued = self.history_ready;
+                // A private session must neither request history nor leave a
+                // completed workbench waiting for a reply that will be discarded.
+                self.history_pending = self.history_ready
+                    && !self.config.history.is_private()
+                    && !self.config.history.ignore_psreadline;
+                self.history_queued = self.history_pending;
                 self.details = false;
                 self.selected = 0;
                 self.refresh_hub();
@@ -2307,15 +2394,18 @@ pub fn run(options: RunOptions) -> Result<u32> {
     // Explicit test-only transport tap. Release builds cannot emit editing
     // payloads to an outer terminal, even if this environment variable is set.
     #[cfg(debug_assertions)]
-    let probe_token = (std::env::var("BLUEBERRY_NO_HISTORY").as_deref() == Ok("1"))
-        .then(|| std::env::var("BLUEBERRY_PROBE_TOKEN").ok())
-        .flatten()
-        .filter(|token| {
-            !token.is_empty()
-                && token
-                    .bytes()
-                    .all(|c| c.is_ascii_alphanumeric() || c == b'-')
-        });
+    let probe_token = (std::env::var("BLUEBERRY_NO_HISTORY").as_deref() == Ok("1")
+        || (config.history.ignore_psreadline
+            && !config.history.record
+            && std::env::var_os("APPDATA").map(PathBuf::from).as_ref() == Some(&options.data_dir)))
+    .then(|| std::env::var("BLUEBERRY_PROBE_TOKEN").ok())
+    .flatten()
+    .filter(|token| {
+        !token.is_empty()
+            && token
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+    });
     let mut env = BTreeMap::from([
         ("BLUEBERRY_TOKEN".into(), token.clone()),
         // Never inherit a diagnostic file destination into a normal session.
@@ -2401,6 +2491,10 @@ pub fn run(options: RunOptions) -> Result<u32> {
         }
     };
     // The screen model owns a fresh viewport. CSI 2J preserves scrollback.
+    if config.history.is_private() || config.history.ignore_psreadline {
+        env.insert("BLUEBERRY_NO_HISTORY".into(), "1".into());
+    }
+    env.insert("BLUEBERRY_NESTED_IDLE_READY".into(), "1".into());
     #[cfg(windows)]
     env.insert(
         "BLUEBERRY_RESERVED_MENU".into(),
@@ -2567,6 +2661,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
         explicit: false,
         pending_query: None,
         repaint: false,
+        reflow: Reflow::Ready,
         line: String::new(),
         cursor: 0,
         completion: Completion::default(),
@@ -2584,6 +2679,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
         commands_pending: false,
         commands_inflight: false,
         commands_allowed: false,
+        awaiting_editor_idle: false,
         trace: trace.clone(),
         query_started: None,
         request_path,
@@ -2619,6 +2715,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
         reserve_menu_pending: false,
         workbench: Default::default(),
         hub_history: Vec::new(),
+        environment_history: Arc::default(),
         hub_history_path: None,
         history_ready: false,
         history_pending: false,
@@ -2655,6 +2752,12 @@ pub fn run(options: RunOptions) -> Result<u32> {
             match rx.recv_timeout(std::time::Duration::from_millis(100)) {
                 Ok(e) => e,
                 Err(_) => break,
+            }
+        } else if let Some(deadline) = state.reflow.deadline() {
+            match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+                Ok(event) => event,
+                Err(mpsc::RecvTimeoutError::Timeout) => HostEvent::ReflowDeadline,
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
         } else if state.pending_history_edit.is_some()
             || state.pending_history_paste.is_some()
@@ -2730,7 +2833,20 @@ pub fn run(options: RunOptions) -> Result<u32> {
                                     );
                                 }
                                 let before = (state.revision, state.prompt, state.dismissed);
-                                let changes_menu = value["event"] == "native_completion";
+                                let changes_menu = value["event"] == "native_completion"
+                                    || state.reflow.confirm(&value, state.parser.screen().size());
+                                #[cfg(windows)]
+                                if value["event"] == "buffer"
+                                    && value["resize_snapshot"].is_object()
+                                    && !state.overlay.is_native()
+                                {
+                                    flush_native_prefix(&mut frame, &mut output)?;
+                                    crate::overlay::retire_reflowed_edit(
+                                        &value["resize_snapshot"],
+                                        state.parser.screen(),
+                                        &mut frame,
+                                    )?;
+                                }
                                 state.message(value, &mut writer, &worker)?;
                                 ui_dirty |= changes_menu
                                     || before != (state.revision, state.prompt, state.dismissed);
@@ -2856,17 +2972,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                         && state.cursor == state.line.len()
                         && !state.line.contains(['\n', '\r'])
                     {
-                        let suggestions =
-                            crate::hub::suggestions(&state.config, &state.line, &state.hub_history);
-                        let mut seen = completion
-                            .candidates
-                            .iter()
-                            .map(|candidate| candidate.insert_text.to_lowercase())
-                            .collect::<std::collections::HashSet<_>>();
-                        completion.candidates.extend(
-                            suggestions.into_iter().filter(|candidate| {
-                                seen.insert(candidate.insert_text.to_lowercase())
-                            }),
+                        crate::hub::extend_suggestions(
+                            &mut completion,
+                            &state.config,
+                            &state.line,
+                            &state.hub_history,
                         );
                     }
                     ui_dirty |= state.completion != completion;
@@ -2893,6 +3003,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
                 HostEvent::Exit(code) => exit_code = Some(code),
                 HostEvent::Diagnostic(message) => state.diagnostic = Some(message),
                 HostEvent::Reload => {}
+                HostEvent::ReflowDeadline => ui_dirty = true,
                 HostEvent::CommandsChanged => {
                     let (_, error) = crate::hub::commands_status();
                     if let Some(error) = error {
@@ -2906,10 +3017,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                     }
                     ui_dirty = true;
                 }
-                HostEvent::HistoryLoaded(request, history, partial, elapsed) => {
+                HostEvent::HistoryLoaded(request, history, names, partial, elapsed) => {
                     trace.event("history_load", None, Some(elapsed), Some(history.len()));
                     if request == state.history_request {
                         state.hub_history = history;
+                        state.environment_history = names.into();
                         state.history_pending = false;
                         if partial {
                             state.notification = Some("部分历史：已按读取预算截取最近记录".into());
@@ -3080,6 +3192,21 @@ pub fn run(options: RunOptions) -> Result<u32> {
             frame.extend_from_slice(MOUSE_OFF);
         }
         #[cfg(debug_assertions)]
+        if ui_dirty
+            && !state.workbench.active
+            && let Some(token) = &probe_token
+            && let Some(shown) = &state.presented_candidate
+            && shown.revision == state.revision
+            && shown.cursor == state.cursor
+            && shown.line == state.line
+        {
+            // A buffer report precedes the asynchronous menu. Give the PTY
+            // probe a barrier after the actual draw, without copying the input.
+            let value = json!({"event":"completion_presented", "revision":shown.revision,
+                "bytes":shown.line.len(), "cursor_byte":shown.cursor, "label":shown.candidate.label});
+            frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());
+        }
+        #[cfg(debug_assertions)]
         if navigation_input && let Some(token) = &probe_token {
             let value = json!({"event":"navigation_presented", "label":state.presented_candidate.as_ref().map(|shown|shown.candidate.label.as_str())});
             frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());
@@ -3095,6 +3222,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
             let value = json!({"event":"hub_presented", "revision":shown.revision,
                 "label":shown.candidate.label, "id":shown.candidate.id,
                 "query":state.workbench.query(),
+                "field":state.workbench.form.as_ref().map(|form| form.position()),
                 "incomplete":state.completion.incomplete});
             frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());
         }
@@ -3159,6 +3287,29 @@ fn decode_context(line: &str, value: &Value) -> Option<InputContext> {
 #[cfg(test)]
 mod snapshot_tests {
     use super::*;
+    #[test]
+    fn resize_requires_a_fresh_editor_layout_before_showing_an_overlay() {
+        let now = Instant::now();
+        let mut phase = Reflow::Settling(now);
+        let reply =
+            json!({"event":"buffer","line":"gi","cursor":2,"menu_height":18,"menu_width":60});
+        assert!(!phase.confirm(&reply, (18, 60)));
+        phase = Reflow::WaitingForEditor(now);
+        assert!(!phase.confirm(&json!({"event":"editing"}), (18, 60)));
+        assert!(!phase.confirm(&json!({"event":"buffer"}), (18, 60)));
+        assert!(!phase.confirm(
+            &json!({"event":"buffer","line":"gi","cursor":2,"menu_width":60}),
+            (18, 60)
+        ));
+        assert!(!phase.confirm(&reply, (28, 95)));
+        assert_eq!(phase.deadline(), Some(now));
+        assert!(phase.confirm(&reply, (18, 60)));
+        assert_eq!(phase.deadline(), None);
+        assert!(!phase.confirm(&reply, (18, 60)));
+        phase = Reflow::WaitingForEditor(now);
+        assert!(phase.confirm(&json!({"event":"buffer","line":"gi","cursor":2}), (12, 40)));
+    }
+
     #[test]
     fn asynchronous_discovery_only_preserves_explicit_selection() {
         let completion = |labels: &[&str]| Completion {

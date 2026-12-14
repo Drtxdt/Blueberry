@@ -213,6 +213,97 @@ fn nearest_existing_directory(path: Option<&Path>) -> Option<PathBuf> {
     }
 }
 
+/// Coalesced wakeups for the workbench. Arm before reading so an edit
+/// during a reload is remembered. The watches are deliberately non-recursive:
+/// a repository build must not refresh templates for every output file.
+pub(crate) struct FileChanges {
+    watcher: Option<RecommendedWatcher>,
+    pending: std::sync::mpsc::Receiver<()>,
+    signal: std::sync::mpsc::SyncSender<()>,
+}
+
+impl FileChanges {
+    pub(crate) fn new() -> (Self, std::sync::mpsc::SyncSender<()>) {
+        let (signal, pending) = std::sync::mpsc::sync_channel(1);
+        (
+            Self {
+                watcher: None,
+                pending,
+                signal: signal.clone(),
+            },
+            signal,
+        )
+    }
+
+    pub(crate) fn arm(&mut self, paths: &[PathBuf]) {
+        let mut parents = std::collections::HashSet::new();
+        let mut targets = Vec::new();
+        for path in paths {
+            let Some(mut parent) = nearest_existing_directory(path.parent()) else {
+                self.watcher = None;
+                return;
+            };
+            // Watch the first missing component and re-arm as it appears.
+            let Some(first) = path
+                .strip_prefix(&parent)
+                .ok()
+                .and_then(|p| p.components().next())
+            else {
+                self.watcher = None;
+                return;
+            };
+            parent = watch_path(&parent);
+            targets.push(parent.join(first));
+            parents.insert(parent);
+        }
+        let signal = self.signal.clone();
+        self.watcher = notify::recommended_watcher(move |event: notify::Result<notify::Event>| {
+            let changed = match event {
+                Err(_) => true,
+                Ok(e) if e.kind.is_access() => false,
+                Ok(e) => {
+                    e.need_rescan()
+                        || e.paths.is_empty()
+                        || e.paths.iter().any(|p| {
+                            targets.iter().any(|target| {
+                                // Windows may return the parent without its verbatim prefix.
+                                let matches = match (p.file_name(), target.file_name()) {
+                                    (Some(a), Some(b)) if cfg!(windows) => {
+                                        a.eq_ignore_ascii_case(b)
+                                    }
+                                    (Some(a), Some(b)) => a == b,
+                                    _ => false,
+                                };
+                                matches || Some(p.as_path()) == target.parent()
+                            })
+                        })
+                }
+            };
+            if changed {
+                let _ = signal.try_send(());
+            }
+        })
+        .ok()
+        .and_then(|mut w| {
+            for p in parents {
+                w.watch(&p, RecursiveMode::NonRecursive).ok()?;
+            }
+            Some(w)
+        });
+    }
+
+    pub(crate) fn wait(&self) {
+        // Recover detached watches after a parent was moved. On filesystems
+        // without change notifications retain the previous refresh interval.
+        let delay = if self.watcher.is_some() {
+            std::time::Duration::from_secs(60)
+        } else {
+            std::time::Duration::from_millis(750)
+        };
+        let _ = self.pending.recv_timeout(delay);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -221,6 +312,36 @@ mod tests {
         sync::mpsc::{self, Receiver},
         time::{Duration, Instant},
     };
+
+    #[test]
+    fn workbench_changes_survive_missing_parent_and_atomic_replacement() {
+        let temp = tempfile::tempdir().unwrap();
+        let parent = temp.path().join("config");
+        let target = parent.join("commands.toml");
+        let (mut monitor, signal) = FileChanges::new();
+        monitor.arm(std::slice::from_ref(&target));
+        assert!(monitor.watcher.is_some());
+        std::fs::create_dir(&parent).unwrap();
+        monitor
+            .pending
+            .recv_timeout(Duration::from_secs(5))
+            .expect("created config directory");
+        monitor.arm(std::slice::from_ref(&target));
+        let staged = parent.join("draft.tmp");
+        std::fs::write(&staged, "commands").unwrap();
+        std::fs::rename(&staged, &target).unwrap();
+        monitor
+            .pending
+            .recv_timeout(Duration::from_secs(5))
+            .expect("renamed commands file");
+        // Refresh can arrive before the cache thread begins waiting.
+        let _ = signal.try_send(());
+        assert!(matches!(
+            signal.try_send(()),
+            Err(mpsc::TrySendError::Full(_))
+        ));
+        monitor.wait();
+    }
 
     fn wait_for_change(monitor: &Monitor, receiver: &Receiver<()>) {
         let deadline = Instant::now() + Duration::from_secs(5);

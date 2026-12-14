@@ -19,10 +19,7 @@ use std::{
 };
 
 #[derive(Parser)]
-#[command(
-    version,
-    about = "Native PowerShell completion. Run without a subcommand to start PowerShell."
-)]
+#[command(version, about = "Blueberry · 离线终端补全和中文命令向导")]
 struct Cli {
     #[arg(long, global = true)]
     config: Option<PathBuf>,
@@ -32,6 +29,17 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Print session-scoped native completions. Does not change startup files.
+    Init {
+        #[arg(long, value_enum)]
+        shell: blueberry_cli::Shell,
+    },
+    /// 中文命令向导。离线填写参数并预览，永不自动执行。
+    Guide(blueberry_cli::Guide),
+    /// 显式检查、备份并迁移配置，或恢复上次迁移。
+    Migrate(blueberry_cli::Migration),
+    /// 查询主动开启的本地命令历史，默认仅显示当前项目。
+    History(blueberry_cli::History),
     /// Upgrade a managed installation (waits for active sessions to exit).
     #[command(alias = "update")]
     Upgrade(blueberry::maintenance::Upgrade),
@@ -118,7 +126,7 @@ enum Command {
     },
     /// Start one PowerShell session inside the native completion host.
     Run {
-        #[arg(long, default_value_os_t = blueberry::pty::default_shell())]
+        #[arg(long, default_value_os_t = blueberry::adapters::default_shell())]
         shell: PathBuf,
         #[arg(long)]
         no_profile: bool,
@@ -139,8 +147,21 @@ enum Command {
     },
     /// Complete an input line without starting PowerShell (cursor is a UTF-8 byte offset).
     Complete {
+        #[arg(
+            long,
+            required_unless_present = "stdin",
+            conflicts_with = "stdin",
+            allow_hyphen_values = true
+        )]
+        line: Option<String>,
+        /// Read the buffer from standard input so it stays out of process arguments.
         #[arg(long)]
-        line: String,
+        stdin: bool,
+        #[arg(long, value_enum, default_value = "pwsh")]
+        shell: blueberry_cli::Shell,
+        /// Emit just the insertion strings, one suggestion per line.
+        #[arg(long,conflicts_with_all=["json","explain"])]
+        words: bool,
         #[arg(long)]
         cursor: Option<usize>,
         #[arg(long)]
@@ -212,6 +233,14 @@ enum Command {
         #[command(subcommand)]
         command: PacksCommand,
     },
+    #[cfg(windows)]
+    #[command(hide = true)]
+    ProfileService {
+        pid: u32,
+        shell: PathBuf,
+        #[arg(value_enum)]
+        editor: host::PsReadLineVersion,
+    },
     /// Enable, disable, or inspect PowerShell profile startup hooks.
     Startup {
         #[arg(value_enum)]
@@ -255,6 +284,8 @@ enum Command {
 
 #[derive(Clone, clap::ValueEnum)]
 enum StartupAction {
+    #[value(hide = true)]
+    PrepareRollback,
     Enable,
     Disable,
     Status,
@@ -269,6 +300,8 @@ enum PacksCommand {
 
 #[derive(Subcommand)]
 enum SpecsCommand {
+    /// Install a local declarative TOML specification after validating the combined catalog.
+    Install { file: PathBuf },
     /// Learn this installed executable's help into the local cache.
     Learn {
         command: String,
@@ -314,7 +347,7 @@ enum ConfigCommand {
 struct CompletionRun {
     completion: Completion,
     request: sources::SourceRequest,
-    catalog: Catalog,
+    catalog: std::borrow::Cow<'static, Catalog>,
     catalog_path: PathBuf,
     source_diagnostics: Vec<String>,
     project_incomplete: bool,
@@ -354,11 +387,26 @@ fn complete_line(
     line: &str,
     cursor: usize,
     cwd: &Path,
+    shell: blueberry_cli::Shell,
+    adapter: bool,
 ) -> Result<CompletionRun> {
     let catalog_path = catalog_directory(settings, config_path);
-    let mut catalog = load_catalog(&catalog_path)?;
-    let index = CommandIndex::discover();
-    let context = index.input_context(line, cursor);
+    let mut catalog = if catalog_path.try_exists()? {
+        std::borrow::Cow::Owned(load_catalog(&catalog_path)?)
+    } else {
+        std::borrow::Cow::Borrowed(Catalog::builtin())
+    };
+    let posix = !shell.powershell() && shell != blueberry_cli::Shell::Cmd;
+    let context = if posix {
+        blueberry_parser::posix::context(line, cursor)
+    } else {
+        CommandIndex::default().input_context(line, cursor)
+    };
+    let index = if adapter && !context.command_position {
+        CommandIndex::default()
+    } else {
+        CommandIndex::discover()
+    };
     let command = if context.command_position {
         &context.prefix
     } else {
@@ -382,22 +430,23 @@ fn complete_line(
                 "truncated": record.page.truncated,
                 "source": record.entry.path,
             }));
-            catalog.apply_help(record);
+            catalog.to_mut().apply_help(record);
         }
     }
     let environment = Arc::new(env::vars().collect::<BTreeMap<_, _>>());
-    let (base, request) = completion::plan(
+    let (base, request) = completion::plan_for(
         &index,
         &catalog,
         line,
         cursor,
         cwd,
-        None,
+        Some(&context),
         1,
         environment,
         settings.completion.fuzzy,
         settings.completion.dynamic,
         &settings.descriptions,
+        posix,
     );
     let updates = sources::collect_once(&request);
     let project_incomplete = updates[0].incomplete;
@@ -440,6 +489,17 @@ fn diagnostic_json(diagnostic: &SpecDiagnostic) -> serde_json::Value {
     })
 }
 
+fn source_reason(source: &str) -> (&'static str, &'static str) {
+    match source {
+        "" => ("command or shell snapshot match", "命令或会话快照匹配"),
+        "blueberry:offline" => ("offline supplement", "离线补充规格"),
+        "本地路径" => ("local path match", "本地路径匹配"),
+        s if s.starts_with("fig@") => ("offline Fig specification match", "离线 Fig 规格匹配"),
+        s if s.starts_with("builtin") => ("built-in specification match", "内置规格匹配"),
+        _ => ("user or dynamic source match", "用户规格或动态数据源匹配"),
+    }
+}
+
 fn print_completion_explanation(run: &CompletionRun, json: bool) -> Result<()> {
     let request = &run.request;
     let diagnostics = run
@@ -459,7 +519,10 @@ fn print_completion_explanation(run: &CompletionRun, json: bool) -> Result<()> {
                     "kind": format!("{:?}", candidate.kind),
                     "source": if candidate.source.is_empty() { "engine" } else { candidate.source.as_str() },
                     "detail": candidate.detail,
-                    "reason": if candidate.source.starts_with("builtin") { "built-in specification match" } else if candidate.source.is_empty() { "command or shell snapshot match" } else { "user or dynamic source match" },
+                    "reason": source_reason(&candidate.source).0,
+                    "match_reason": candidate.match_reason,
+                    "description_source": candidate.description_source,
+                    "language": candidate.language,
                 })
             })
             .collect::<Vec<_>>();
@@ -552,13 +615,7 @@ fn print_completion_explanation(run: &CompletionRun, json: bool) -> Result<()> {
             } else {
                 candidate.source.as_str()
             };
-            let reason = if candidate.source.starts_with("builtin") {
-                "内置规格匹配"
-            } else if candidate.source.is_empty() {
-                "命令或会话快照匹配"
-            } else {
-                "用户规格或动态数据源匹配"
-            };
+            let reason = source_reason(&candidate.source).1;
             println!(
                 "  {}\t{:?}\tsource={}\t{}",
                 candidate.label, candidate.kind, source, reason
@@ -658,6 +715,43 @@ fn print_check_report(directory: &Path, report: &CheckReport, json: bool) -> Res
 fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Result<u32> {
     let settings = config::load(config_path)?;
     match command {
+        SpecsCommand::Install { file } => {
+            let dir = catalog_directory(&settings, config_path);
+            let name = file.file_name().context("需要规格文件名")?;
+            anyhow::ensure!(
+                file.extension().is_some_and(|e| e == "toml")
+                    && file.is_file()
+                    && file.metadata()?.len() <= 2 * 1024 * 1024,
+                "需要不超过 2 MiB 的本地 .toml 文件"
+            );
+            let data = std::fs::read(&file)?;
+            let stage = tempfile::tempdir()?;
+            if dir.try_exists()? {
+                for entry in std::fs::read_dir(&dir)? {
+                    let entry = entry?;
+                    if entry.path().extension().is_some_and(|e| e == "toml")
+                        && entry.path().is_file()
+                    {
+                        anyhow::ensure!(entry.file_name() != name, "该规格已存在，不会覆盖");
+                        std::fs::copy(entry.path(), stage.path().join(entry.file_name()))?;
+                    }
+                }
+            }
+            std::fs::write(stage.path().join(name), &data)?;
+            let report = check_catalog_directory(stage.path(), true)?;
+            if !report.is_valid() {
+                print_check_report(stage.path(), &report, false)?;
+                bail!("规格验证失败，未安装")
+            }
+            std::fs::create_dir_all(&dir)?;
+            let mut tmp = tempfile::NamedTempFile::new_in(&dir)?;
+            tmp.write_all(&data)?;
+            tmp.as_file().sync_all()?;
+            tmp.persist_noclobber(dir.join(name))
+                .context("无法安装规格，目标可能已存在")?;
+            println!("已安装 {}", dir.join(name).display());
+            Ok(0)
+        }
         SpecsCommand::Learn { command, context } => {
             let index = CommandIndex::discover();
             let path = index
@@ -692,7 +786,32 @@ fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Resul
         SpecsCommand::List { directory, json } => {
             let directory = directory.unwrap_or_else(|| catalog_directory(&settings, config_path));
             let catalog = load_catalog(&directory)?;
-            let summaries = catalog.list();
+            let mut summaries = catalog.list();
+            for root in
+                blueberry_catalog::roots().filter(|root| catalog.canonical_command(root).is_none())
+            {
+                let commands = blueberry_catalog::lookup(root, &[], "").unwrap();
+                let flags = blueberry_catalog::lookup(root, &[], "-").unwrap();
+                summaries.push(blueberry::spec_catalog::SpecSummary {
+                    path: root.into(),
+                    description: blueberry_catalog::description(root).unwrap_or_default(),
+                    source: if commands.supplement {
+                        "blueberry:offline"
+                    } else {
+                        "fig@2.675.0"
+                    }
+                    .into(),
+                    provider: None,
+                    child_count: commands
+                        .items
+                        .iter()
+                        .filter(|i| i.kind == blueberry_catalog::Kind::Command)
+                        .count(),
+                    option_count: flags.items.len(),
+                    examples: vec![],
+                });
+            }
+            summaries.sort_by(|a, b| a.path.cmp(&b.path));
             if json {
                 let nodes = summaries
                     .iter()
@@ -718,7 +837,7 @@ fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Resul
                     serde_json::to_string_pretty(&serde_json::json!({
                         "directory": directory,
                         "help_cache": blueberry::knowledge::records(&blueberry::knowledge::cache_dir()).iter().map(|r|serde_json::json!({"command":r.entry.command,"context":r.context,"source":r.entry.path,"adapter":r.page.adapter,"commands_complete":r.page.commands_complete,"options_complete":r.page.options_complete,"truncated":r.page.truncated,"stale":!blueberry::knowledge::current(r),"error":r.error})).collect::<Vec<_>>(),
-                        "count": nodes.len(),
+                        "count": nodes.len(), "imported_contexts":blueberry_catalog::context_count(),
                         "nodes": nodes,
                         "diagnostics": diagnostics,
                     }))?
@@ -793,6 +912,11 @@ fn print_help_status() {
         );
     }
 }
+fn in_vscode() -> bool {
+    env::var("TERM_PROGRAM").is_ok_and(|s| s.eq_ignore_ascii_case("vscode"))
+        || env::var_os("VSCODE_PID").is_some()
+}
+
 fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
     let adapter = env::var_os("BLUEBERRY_SESSION_DIR")
         .and_then(|directory| std::fs::read(PathBuf::from(directory).join("adapter.json")).ok())
@@ -845,7 +969,10 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             .and_then(|status| status["psreadline_version"].as_str())
             .map(|version| serde_json::json!({"version":version}))
             .unwrap_or(serde_json::Value::Null);
+        value["offline_catalog"] = serde_json::json!({"version":blueberry_catalog::VERSION,"commands":blueberry_catalog::roots().count(),"contexts":blueberry_catalog::context_count()});
         value["terminal_capabilities"] = serde_json::json!({
+            "vscode_suggest_possible_conflict":in_vscode(),
+            "recommendation":if in_vscode(){Some("如出现两套候选菜单，可在 VS Code 中关闭 terminal.integrated.suggest.enabled。")}else{None},
             "compiled_interface":value["build"]["companion_overlay_interface"],
             "component":std::env::current_exe().ok().and_then(|exe|exe.parent().map(blueberry::terminal_component::status)),
             "connected":adapter.as_ref().map(|status|status["terminal_connected"].clone()),
@@ -861,6 +988,21 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             .and_then(|status| status["transport"].as_str())
             .map(|transport| serde_json::json!(transport))
             .unwrap_or(serde_json::Value::Null);
+        let sources = env::var_os("BLUEBERRY_SESSION_DIR")
+            .and_then(|directory| {
+                std::fs::read(PathBuf::from(directory).join("data-sources.json")).ok()
+            })
+            .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+            .unwrap_or_default();
+        value["command_index"] = sources["command_index"].clone();
+        value["recovery"] = adapter.as_ref().and_then(|s|{
+            s["disabled_reason"].as_str().filter(|reason| !reason.is_empty())
+                .map(|reason| serde_json::json!({"reason":reason,"action":"blueberry run --no-profile", "restore":"原生编辑仍可使用。退出当前子会话后可重新启动独立入口。"}))
+        }).unwrap_or_default();
+        value["providers"] = serde_json::json!({
+            "active": sources["provider"], "lanes": sources["lanes"],
+            "observed": !sources.is_null()
+        });
         value["commands"] = commands;
         value["command_sources"] = adapter
             .as_ref()
@@ -959,6 +1101,14 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
     } else {
         "disabled".to_owned()
     };
+    if in_vscode() {
+        println!("检测到 VS Code，如有两套菜单可关闭 terminal.integrated.suggest.enabled。");
+    }
+    println!(
+        "离线扩展规格  {} 个命令，{} 个上下文",
+        blueberry_catalog::roots().count(),
+        blueberry_catalog::context_count()
+    );
     let (builtin_catalog_name, builtin_catalog_version) = Catalog::builtin_metadata();
     println!(
         "Blueberry {}\nPlatform: {} / {}\nConfig: {}\nCache: {}\nSpecs: {}\nEffective contexts: {}\nSpec files: {}\nSpec diagnostics: {}\nMax candidates: {}\nCompletion: fuzzy={} dynamic={}\nKeys: trigger={} native={} search={} details={} refresh={} reload={} protocol={}\nKey status: valid\nLearning: {}\nData sources:",
@@ -1049,7 +1199,7 @@ fn execute() -> Result<u32> {
     let process_entry = blueberry::trace::qpc_now();
     let cli = Cli::parse();
     match cli.command.unwrap_or(Command::Run {
-        shell: blueberry::pty::default_shell(),
+        shell: blueberry::adapters::default_shell(),
         no_profile: false,
         data_dir: None,
         trace: None,
@@ -1057,6 +1207,55 @@ fn execute() -> Result<u32> {
         host_mode: None,
         psreadline_version: None,
     }) {
+        Command::Init { shell } => {
+            print!("{}", blueberry::adapters::init(shell));
+            Ok(0)
+        }
+        Command::Migrate(opts) => blueberry::migration::run(cli.config.as_deref(), opts),
+        Command::History(options) => {
+            use blueberry_cli::Scope;
+            let settings = config::load(cli.config.as_deref())?;
+            anyhow::ensure!(!settings.history.is_private(), "隐私模式已禁用历史记录");
+            let path = config::journal_path(cli.config.as_deref());
+            let cwd = env::current_dir()?;
+            let root = blueberry_history::project(&cwd);
+            let query = options.query.unwrap_or_default().to_lowercase();
+            let entries = blueberry_history::read(&path)?
+                .into_iter()
+                .rev()
+                .filter(|e| {
+                    let matches = match options.scope {
+                        Scope::All => true,
+                        Scope::Project => e.project == root,
+                        Scope::Directory => e.cwd == cwd,
+                        Scope::Session => options.session.as_ref() == Some(&e.session),
+                    };
+                    matches
+                        && (!options.success || e.success == Some(true))
+                        && e.line.to_lowercase().contains(&query)
+                })
+                .take(options.limit as usize)
+                .collect::<Vec<_>>();
+            if options.json {
+                println!("{}", serde_json::to_string_pretty(&entries)?)
+            } else if entries.is_empty() && !settings.history.record {
+                println!("本地历史记录默认关闭，可在 [history] 中设置 record = true。")
+            } else {
+                for e in entries {
+                    println!(
+                        "{}\t{}",
+                        match e.success {
+                            Some(true) => "✓",
+                            Some(false) => "×",
+                            None => "?",
+                        },
+                        e.line
+                    )
+                }
+            }
+            Ok(0)
+        }
+        Command::Guide(options) => blueberry::hub::guide(cli.config.as_deref(), options),
         Command::Upgrade(options) => blueberry::maintenance::run("Upgrade", Some(options)),
         Command::Rollback => blueberry::maintenance::run("Rollback", None),
         Command::Uninstall => blueberry::maintenance::run("Uninstall", None),
@@ -1110,6 +1309,18 @@ fn execute() -> Result<u32> {
             host_mode,
             psreadline_version,
         } => {
+            let shell = blueberry::adapters::executable(shell);
+            if let Some(kind) = blueberry::adapters::standalone(&shell) {
+                anyhow::ensure!(
+                    host_mode.is_none()
+                        && transport.is_none()
+                        && psreadline_version.is_none()
+                        && trace.is_none()
+                        && data_dir.is_none(),
+                    "这些宿主选项仅支持 Windows PowerShell 专用会话"
+                );
+                return blueberry::adapters::run(&shell, kind, no_profile, cli.config.as_deref());
+            }
             let trace = blueberry::trace::Trace::open(trace.as_deref())?;
             if trace.enabled()
                 && let Some(entry) = process_entry
@@ -1154,12 +1365,63 @@ fn execute() -> Result<u32> {
                 host::HostMode::Direct => anyhow::bail!("direct host is only supported on Windows"),
             }
         }
+        #[cfg(windows)]
+        Command::ProfileService { pid, shell, editor } => {
+            use std::io::IsTerminal;
+            anyhow::ensure!(
+                !std::io::stdout().is_terminal(),
+                "profile service requires a redirected handshake"
+            );
+            blueberry::maintenance::resume_before_run()?;
+            let data_dir = if env::var("BLUEBERRY_NO_HISTORY").as_deref() == Ok("1") {
+                env::var_os("BLUEBERRY_PROFILE_PROBE_DATA").map(PathBuf::from)
+            } else {
+                None
+            }
+            .unwrap_or_else(config::cache_dir);
+            let trace_path = env::var_os("BLUEBERRY_PROFILE_TRACE")
+                .filter(|p| !p.is_empty())
+                .map(PathBuf::from);
+            let trace = blueberry::trace::Trace::open(trace_path.as_deref())?;
+            if trace.enabled()
+                && let Some(entry) = process_entry
+            {
+                for (variable, stage) in [
+                    ("BLUEBERRY_PROFILE_HOOK_QPC", "profile_hook_entry"),
+                    ("BLUEBERRY_PROFILE_EDITOR_QPC", "profile_editor_ready"),
+                    ("BLUEBERRY_PROFILE_BRIDGE_QPC", "profile_bridge_loaded"),
+                ] {
+                    if let Some(qpc) = env::var(variable)
+                        .ok()
+                        .and_then(|value| value.parse::<i64>().ok())
+                        .filter(|qpc| (1..=entry).contains(qpc))
+                    {
+                        trace.point(stage, None, None, qpc);
+                    }
+                }
+                trace.point("blueberry_process_entry", None, None, entry);
+                trace.point("attached_service_entry", None, None, entry);
+            }
+            host::direct::attach(
+                host::RunOptions {
+                    shell,
+                    no_profile: false,
+                    config_path: cli.config,
+                    data_dir,
+                    trace,
+                    transport: host::Transport::Pipe,
+                    psreadline_version: editor,
+                },
+                pid,
+            )
+        }
         Command::Startup {
             action,
             profile,
             owned_only,
         } => {
             let action = match action {
+                StartupAction::PrepareRollback => "prepare-rollback",
                 StartupAction::Enable => "enable",
                 StartupAction::Disable => "disable",
                 StartupAction::Status => "status",
@@ -1168,17 +1430,52 @@ fn execute() -> Result<u32> {
         }
         Command::Complete {
             line,
+            stdin,
+            shell,
+            words,
             cursor,
             cwd,
             json,
             explain,
         } => {
-            let settings = config::load(cli.config.as_deref())?;
+            let config_file = cli.config.or_else(|| {
+                if stdin {
+                    env::var_os("BLUEBERRY_ADAPTER_CONFIG").map(PathBuf::from)
+                } else {
+                    None
+                }
+            });
+            let settings = config::load(config_file.as_deref())?;
             let cwd = cwd.unwrap_or(std::env::current_dir()?);
+            let line = if stdin {
+                use std::io::Read;
+                let mut input = String::new();
+                std::io::stdin()
+                    .take(1024 * 1024 + 1)
+                    .read_to_string(&mut input)?;
+                anyhow::ensure!(input.len() <= 1024 * 1024, "输入行过长");
+                input.trim_end_matches(['\r', '\n']).to_owned()
+            } else {
+                line.context("需要输入行")?
+            };
             let cursor = cursor.unwrap_or(line.len());
             validate_cursor(&line, cursor)?;
-            let run = complete_line(&settings, cli.config.as_deref(), &line, cursor, &cwd)?;
-            if explain {
+            let run = complete_line(
+                &settings,
+                config_file.as_deref(),
+                &line,
+                cursor,
+                &cwd,
+                shell,
+                words,
+            )?;
+            if words {
+                for c in &run.completion.candidates {
+                    if !c.insert_text.is_empty() && !c.insert_text.chars().any(char::is_control) {
+                        println!("{}", c.insert_text)
+                    }
+                }
+            } else if explain {
                 print_completion_explanation(&run, json)?;
             } else if json {
                 println!("{}", serde_json::to_string_pretty(&run.completion)?);

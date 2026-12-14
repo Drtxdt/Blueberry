@@ -333,6 +333,33 @@ fn compiled_bridge_codec_runs_in_selected_shell() -> Result<()> {
 }
 
 #[test]
+fn direct_readback_preserves_external_output_matching_a_menu_row() -> Result<()> {
+    let dir = direct_fixture()?;
+    let script = dir.path().join("owned-rows.ps1");
+    std::fs::write(&script, include_str!("direct-bridge-rows.tests.ps1"))?;
+    let bootstrap = blueberry::host::direct::ensure_bootstrap(dir.path())?;
+    let dll = bootstrap.with_file_name("direct-bridge.dll");
+    let mut harness = Harness::start(
+        &blueberry::pty::default_shell(),
+        &[
+            "-NoProfile".into(),
+            "-NonInteractive".into(),
+            "-ExecutionPolicy".into(),
+            "Bypass".into(),
+            "-File".into(),
+            script.to_string_lossy().into_owned(),
+            "-AssemblyPath".into(),
+            dll.to_string_lossy().into_owned(),
+        ],
+        dir.path(),
+        &BTreeMap::from([("BLUEBERRY_NO_HISTORY".into(), "1".into())]),
+        String::new(),
+    )?;
+    harness.wait_text("BB_ROWS_OK", TIMEOUT)?;
+    harness.wait_exit(TIMEOUT)
+}
+
+#[test]
 fn plain_psreadline_preserves_the_same_unicode_input() -> Result<()> {
     let dir = direct_fixture()?;
     let module = std::env::var("BLUEBERRY_TEST_PSREADLINE_MODULE")
@@ -411,7 +438,15 @@ fn start_delayed_executable_with_pages(
         &args,
         directory,
         &BTreeMap::from([
-            ("BLUEBERRY_NO_HISTORY".into(), "1".into()),
+            (
+                "BLUEBERRY_NO_HISTORY".into(),
+                if directory.join("isolated-journal").exists() {
+                    "0"
+                } else {
+                    "1"
+                }
+                .into(),
+            ),
             ("TERM".into(), "xterm-256color".into()),
             ("BLUEBERRY_TEST_FRAME_DELAY_MS".into(), delay.to_string()),
             (
@@ -621,17 +656,22 @@ fn direct_wake_latency_qualification() -> Result<()> {
 
 fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize) -> Result<()> {
     let deadline = std::time::Instant::now() + TIMEOUT;
+    let path = directory.join("trace.jsonl");
+    let mut reader = None;
     loop {
-        let trace = std::fs::read_to_string(directory.join("trace.jsonl")).unwrap_or_default();
-        if trace
-            .lines()
-            .filter(|line| line.contains("\"direct_readline_begin\""))
-            .count()
-            >= count
-        {
-            return Ok(());
+        // Reading the entire growing trace for each output packet can stall
+        // ConPTY cursor replies until the shell sees them as F3 key presses.
+        if reader.is_none() && path.try_exists()? {
+            reader = Some(incremental_trace::Trace::open(&path)?);
+        }
+        if let Some(reader) = reader.as_mut() {
+            let _ = reader.poll()?;
+            if reader.state.begins >= count {
+                return Ok(());
+            }
         }
         if std::time::Instant::now() >= deadline {
+            let trace = std::fs::read_to_string(&path).unwrap_or_default();
             let events: Vec<serde_json::Value> = trace
                 .lines()
                 .filter_map(|line| serde_json::from_str(line).ok())
@@ -680,7 +720,13 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 directory.display()
             );
         }
-        let _ = h.pump(Duration::from_millis(5));
+        if h.pump(Duration::from_millis(1)).is_ok() {
+            for _ in 0..15 {
+                if h.pump(Duration::ZERO).is_err() {
+                    break;
+                }
+            }
+        }
     }
 }
 
@@ -916,6 +962,31 @@ fn direct_empty_line_cancels_menu_and_disabled_autotrigger_preserves_typing() ->
 }
 
 #[test]
+fn direct_environment_names_and_proxy_template_are_fill_only() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send_text("$")?;
+    h.wait_text("HTTP_PROXY", TIMEOUT)?;
+    h.send_text("env:HTTP_PROXY=")?;
+    h.wait_text("7897", TIMEOUT)?;
+    h.send(b"\t")?;
+    h.wait_text("127.0.0.1:7897\";", TIMEOUT)?;
+    // Cancel the edit. No proxy command is submitted to PowerShell.
+    h.send(b"\x03")?;
+    wait_editor_begin(&mut h, dir.path(), 2)?;
+    h.send_text("$env:BB_TEST_NAME_987='never-display-this-value'\r")?;
+    wait_editor_begin(&mut h, dir.path(), 3)?;
+    h.send_text("Write-Output $env:BB_TEST_N")?;
+    h.wait_text("BB_TEST_NAME_987", TIMEOUT)?;
+    h.send(b"\t")?;
+    h.wait_text("Write-Output $env:BB_TEST_NAME_987", TIMEOUT)?;
+    h.send(b"\x03")?;
+    wait_editor_begin(&mut h, dir.path(), 4)?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_menu_accept_is_fill_only_and_shell_still_edits_unicode() -> Result<()> {
     let dir = direct_fixture()?;
     let mut harness = start(dir.path())?;
@@ -962,8 +1033,34 @@ fn direct_runtime_custom_binding_is_preserved() -> Result<()> {
     harness.wait_line("binding-installed", TIMEOUT)?;
     harness.send(b"g")?;
     harness.wait_text("CUSTOM", TIMEOUT)?;
+    // A rebound printable key in the middle of a single write still owns
+    // its key and the final screen must include the trailing characters.
+    harness.send(b"abcgdef")?;
+    harness.wait_text("CUSTOMabcCUSTOMdef", TIMEOUT)?;
     harness.send(b"\x01\x7f")?;
     harness.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_unmodified_shortcut_sees_the_last_printable_edit() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[completion]\nauto_trigger = false\n[keys]\ntrigger = 'q'\n",
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git swq")?;
+    h.wait_text("git sw", TIMEOUT)?;
+    h.wait_text("switch", TIMEOUT)?;
+    ensure!(
+        !h.viewport_contents().contains("git swq"),
+        "the manual shortcut leaked into the command"
+    );
+    h.send(b"\t")?;
+    h.wait_text("git switch", TIMEOUT)?;
+    h.send(b"\x01\x7f")?;
+    h.finish(TIMEOUT)
 }
 
 #[test]
@@ -1235,16 +1332,57 @@ fn direct_without_inherited_module_path_keeps_editor_and_menu_above_input() -> R
 #[test]
 fn direct_shows_powershell_commands_before_execution_and_accepts_visible_menu() -> Result<()> {
     let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[ui]\nicons = true\nicon_style = \"unicode\"\n",
+    )?;
     let mut h = start(dir.path())?;
-    // No command execution/autoload is allowed before these first-prompt checks.
-    for prefix in ["get", "GET", "get-"] {
+    h.observe_completed_frames();
+    // No command execution/autoload before these first-prompt checks.
+    // The description belongs to the selected candidate, which may be a
+    // shorter executable (e.g. getmac). Check actual cmdlet rows instead.
+    let wait_for_command = |h: &mut Harness, prefix: &str, expected: Option<&str>| -> Result<()> {
+        let previous = h.completed_frame().map_or(0, |(sequence, _)| sequence);
         h.send_text(prefix)?;
-        h.wait_text("PowerShell 命令", TIMEOUT)?; // The reserved page may not include Get-Help yet.
+        let deadline = std::time::Instant::now() + TIMEOUT;
+        let input = format!("> {prefix}");
+        loop {
+            if let Some((sequence, screen)) = h.completed_frame()
+                && sequence > previous
+                && screen.lines().any(|row| row.trim_end().ends_with(&input))
+                && screen.lines().any(|row| {
+                    // The first cell is the candidate, not the details pane.
+                    // Get-FileHash is a function on Windows PowerShell 5.1.
+                    let cell = row.split('│').nth(1).unwrap_or("").trim();
+                    let mut parts = cell.trim_start_matches('›').split_whitespace();
+                    let kind = parts.next();
+                    let name = parts.next().unwrap_or("");
+                    match expected {
+                        None => kind == Some("◇") && name.starts_with("Get-") && name.len() > 4,
+                        Some(command) => {
+                            cell.starts_with('›')
+                                && matches!(kind, Some("◇" | "ƒ"))
+                                && name == command
+                        }
+                    }
+                })
+            {
+                return Ok(());
+            }
+            ensure!(
+                std::time::Instant::now() < deadline,
+                "missing PowerShell command for {prefix:?} (expected {expected:?}): {}",
+                h.viewport_contents()
+            );
+            let _ = h.pump(Duration::from_millis(10));
+        }
+    };
+    for prefix in ["get", "GET", "get-"] {
+        wait_for_command(&mut h, prefix, None)?;
         h.send(b"\x01\x7f")?;
     }
     for command in ["Get-ChildItem", "Get-Process", "Get-FileHash"] {
-        h.send_text(&command[..command.len() - 1])?;
-        h.wait_text(command, TIMEOUT)?; // Full name can only come from the menu.
+        wait_for_command(&mut h, &command[..command.len() - 1], Some(command))?;
         h.send(b"\t")?;
         h.send_text("X")?;
         h.wait_text(&format!("> {command} X"), TIMEOUT)?;
@@ -1399,6 +1537,9 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "undo-redo\x1a\x19",
             "\x18\x01",
             "\x1b2x",
+            "abcdefghij\x1b[D\x1b[D7",
+            "abcde\x18\x01fghij",
+            "typing\x1a\x19done",
         ]
     };
     let mut results = Vec::new();
@@ -1514,6 +1655,13 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         results[1][4].ends_with("CHORD") && results[1][5].ends_with("xx"),
         "modal action not exercised: {:?}",
         results[1]
+    );
+    ensure!(
+        results[1][6].ends_with("abcdefgh7ij")
+            && results[1][7].ends_with("abcdeCHORDfghij")
+            && results[1][8].ends_with("typingdone"),
+        "queued text must stop at navigation, a chord or undo/redo: {:?}",
+        &results[1][6..]
     );
     Ok(())
 }
@@ -1770,7 +1918,14 @@ fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result
                 ))?,
             )?;
             accepted?;
-            let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+            // The editor is still writing. A trailing, unterminated record
+            // belongs to the next read. Never skip malformed complete records.
+            let bytes = std::fs::read(dir.path().join("trace.jsonl"))?;
+            let end = bytes
+                .iter()
+                .rposition(|&b| b == b'\n')
+                .context("no completed trace records")?;
+            let trace = std::str::from_utf8(&bytes[..=end])?;
             // Join the editor's synchronous write and host queue delay by the
             // exact acknowledged frame. No hardware-dependent time threshold.
             let events = trace
@@ -2839,5 +2994,67 @@ fn direct_path_changes_are_visible_without_manual_refresh() -> Result<()> {
         "removed PATH command remained selectable"
     );
     h.send(b"\x01\x7f")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_confirmed_history_records_status_and_filters_secrets() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[history]\nrecord = true\nignore_psreadline = true\n[learning]\nenabled = false\n",
+    )?;
+    std::fs::write(dir.path().join("isolated-journal"), "")?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    // The editor consumes both options before the first prompt. Never
+    // pass the opt-in through to programs run in the new shell.
+    h.send(b"if ($null -eq $env:BLUEBERRY_RECORD -and $null -eq $env:BLUEBERRY_INLINE_HISTORY) { Write-Output 'FLAGS_CLEARED' }\r")?;
+    h.wait_line("FLAGS_CLEARED", TIMEOUT)?;
+    h.send(b"Write-Output 'JOURNAL_OK'\r")?;
+    h.wait_line("JOURNAL_OK", TIMEOUT)?;
+    h.send(b"cmd.exe /d /c exit 7\r")?;
+    h.send(b"Write-Output 'TOKEN=ignored'\r")?;
+    h.wait_line("TOKEN=ignored", TIMEOUT)?;
+    h.finish(TIMEOUT)?;
+    let entries = blueberry_history::read(&dir.path().join("config.history.json"))?;
+    ensure!(
+        entries
+            .iter()
+            .any(|e| e.line.contains("JOURNAL_OK") && e.success == Some(true)),
+        "missing successful command: {entries:?}"
+    );
+    ensure!(
+        entries
+            .iter()
+            .any(|e| e.line.contains("exit 7") && e.success == Some(false)),
+        "missing failure: {entries:?}"
+    );
+    ensure!(
+        entries
+            .iter()
+            .all(|e| !e.line.contains("TOKEN") && !e.line.contains("$env:"))
+    );
+    Ok(())
+}
+#[test]
+fn direct_unmatched_status_dismisses_until_next_edit() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git log --zzzzzzzzzzz")?;
+    h.wait_text("没有匹配", TIMEOUT)?;
+    h.send(b"\x1b")?;
+    let deadline = std::time::Instant::now() + Duration::from_millis(600);
+    while std::time::Instant::now() < deadline {
+        let _ = h.pump(Duration::from_millis(20));
+    }
+    ensure!(
+        !h.viewport_contents().contains("没有匹配"),
+        "Esc did not hide status"
+    );
+    h.send(b"z")?;
+    h.wait_text("没有匹配", TIMEOUT)?;
+    h.send(b"\x03")?;
     h.finish(TIMEOUT)
 }
