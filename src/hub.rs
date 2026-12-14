@@ -9,6 +9,8 @@ use crossterm::{
     execute,
 };
 use serde::{Deserialize, Serialize};
+#[cfg(any(windows, test))]
+use std::time::Duration;
 use std::{
     collections::{BTreeMap, HashSet},
     env, fs,
@@ -17,7 +19,6 @@ use std::{
     sync::atomic::AtomicBool,
     sync::{Arc, Mutex, OnceLock, RwLock},
     thread,
-    time::Duration,
 };
 use toml_edit::{ArrayOfTables, DocumentMut, Item, Table, value};
 
