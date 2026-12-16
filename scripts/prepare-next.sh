@@ -34,7 +34,18 @@ case "$shell" in
 esac
 if [ "$shell" = fish ] && ! command -v fish >/dev/null 2>&1 && [ -x "$root/private/bin/fish" ]; then
     shell="$root/private/bin/fish"
-    set -- --no-profile "$@"
+    # Use the private editor without loading unrelated system Fish files.
+    # Keep caller arguments intact. clap rejects a repeated boolean flag.
+    add_no_profile=1
+    for option in "$@"; do
+        if [ "$option" = --no-profile ]; then
+            add_no_profile=0
+            break
+        fi
+    done
+    if [ "$add_no_profile" = 1 ]; then
+        set -- --no-profile "$@"
+    fi
 fi
 exec "$root/blueberry-next" run --integration enhanced --shell "$shell" "$@"
 LAUNCH

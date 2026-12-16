@@ -28,7 +28,7 @@ bash scripts/prepare-next.sh
 # 也可选择 launch-bash 或 launch-fish
 ```
 
-试用单次会话可直接执行 `./target/release/blueberry run --shell bash --integration enhanced`。省略增强选项时保留原生集成。诊断配置冲突可以加 `--no-profile`。默认会话读取已有的 Shell 配置。只在父进程和当前编辑器间使用会话专属套接字。目录权限为 0700。手动打开菜单会暂时切入备用屏幕，退出菜单后恢复原输入行。
+试用单次会话可直接执行 `./target/release/blueberry run --shell bash --integration enhanced`。省略增强选项时保留原生集成。诊断配置冲突可以加 `--no-profile`。默认会话读取已有的 Shell 配置。安装脚本不附带 Fish。如果系统里没有 Fish，且候选目录单独装有 `private/bin/fish`，`launch-fish` 会使用这个副本并自动加上 `--no-profile`。也可以显式传入该参数。只在父进程和当前编辑器间使用会话专属套接字。目录权限为 0700。手动打开菜单会暂时切入备用屏幕，退出菜单后恢复原输入行。
 
 | 目标 | 操作 |
 | --- | --- |
