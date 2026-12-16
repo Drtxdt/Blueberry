@@ -1,16 +1,58 @@
 """Run the enhanced shell behind an isolated tmux server and inspect its actual pane."""
 import os
-from pathlib import Path
 import subprocess
-from tempfile import TemporaryDirectory
 import time
+from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+@contextmanager
+def isolated_server(tmp, env):
+    # The kill-server client may return while a daemonized server is still
+    # reaping the pane and touching HOME. Own the server until it exits.
+    sock = str(Path(tmp) / "tmux.sock")
+    options = ["-f", "/dev/null", "-S", sock]
+
+    def tmux(*args, check=True):
+        # A client must never spawn another server on startup or teardown.
+        return subprocess.run(
+            ["tmux", "-N", *options, *args], cwd=tmp, env=env,
+            capture_output=True, text=True, check=check, timeout=7,
+        ).stdout
+
+    with subprocess.Popen(["tmux", "-D", *options], cwd=tmp, env=env) as server:
+        try:
+            deadline = time.monotonic() + 7
+            while time.monotonic() < deadline:
+                if server.poll() is not None:
+                    raise RuntimeError(("tmux server exited during startup", server.returncode))
+                if Path(sock).is_socket() and tmux(
+                    "display-message", "-p", "#{pid}", check=False
+                ).strip() == str(server.pid):
+                    break
+                time.sleep(0.02)
+            else:
+                raise TimeoutError("tmux server did not become ready")
+            yield tmux
+        finally:
+            if server.poll() is None:
+                try:
+                    tmux("kill-server", check=False)
+                    server.wait(timeout=7)
+                finally:
+                    if server.poll() is None:
+                        server.kill()
+                        server.wait()
 
 
 def exercise(exe, shell):
     with TemporaryDirectory(prefix="blueberry-tmux-") as tmp:
-        env = dict(PATH=os.environ["PATH"], HOME=tmp, USER="tester",
-                   LANG="C.UTF-8", SHELL="/bin/bash", BLUEBERRY_NO_HISTORY="1",
-                   XDG_CONFIG_HOME=tmp, XDG_CACHE_HOME=tmp, TERM="xterm-256color")
+        env = {
+            "PATH": os.environ["PATH"], "HOME": tmp, "USER": "tester",
+            "LANG": "C.UTF-8", "SHELL": "/bin/bash", "BLUEBERRY_NO_HISTORY": "1",
+            "XDG_CONFIG_HOME": tmp, "XDG_CACHE_HOME": tmp, "TERM": "xterm-256color",
+        }
         # Keep an unexpected submission local and observable even on failure.
         stub = Path(tmp)/"git"
         # Fish's stock prompt probes the repository with git rev-parse.
@@ -25,11 +67,7 @@ esac
         env["PATH"] = tmp+os.pathsep+env["PATH"]
         cfg = Path(tmp)/"config.toml"
         cfg.write_text("[unix]\nautomatic=false\n[learning]\nenabled=false\n")
-        sock = str(Path(tmp)/"tmux.sock")
-        def tmux(*args, check=True):
-            return subprocess.run(["tmux", "-f", "/dev/null", "-S", sock, *args],
-                                  capture_output=True, text=True, check=check,
-                                  timeout=7, cwd=tmp, env=env).stdout
+
         def editor_row():
             # A joined capture (-J) can concatenate Fish's *previous* prompt
             # with the live one after reflow. Read the physical cursor row and
@@ -56,9 +94,15 @@ esac
                     return
                 time.sleep(.04)
             raise AssertionError((shell, expected, view[-1300:]))
-        try:
-            tmux("new-session", "-d", "-x", "110", "-y", "26", exe,
+        with isolated_server(tmp, env) as tmux:
+            # Some tmux builds report pane_dead before or without a status.
+            # Capture the actual child return code with a waiting parent.
+            # All variable paths stay in argv, never in the script.
+            wait_child = '"$@"; code=$?; printf "%s" "$code" >"$HOME/pane.exit"; exit "$code"'
+            tmux("new-session", "-d", "-x", "110", "-y", "26",
+                 "/bin/sh", "-c", wait_child, "blueberry-test", exe,
                  "--config", str(cfg), "run", "--integration", "enhanced", "--no-profile", "--shell", shell)
+            tmux("set-option", "-w", "remain-on-exit", "on")
             time.sleep(.45)
             tmux("send-keys", "-l", "git sw")
             wait_for("git sw")
@@ -107,11 +151,22 @@ esac
             tmux("send-keys", "-l", "printf 'BB%s\\n' RESTORED")
             tmux("send-keys", "Enter")
             wait_for("BBRESTORED")
+            tmux("send-keys", "-l", "exit 23")
+            tmux("send-keys", "Enter")
+            until = time.monotonic() + 7
+            while time.monotonic() < until:
+                state = tmux("display-message", "-p", "#{pane_dead} #{pane_dead_status}").strip()
+                if state.split()[0] == "1":
+                    break
+                time.sleep(.04)
+            else:
+                raise AssertionError((shell, "clean exit", state, tmux("capture-pane", "-p")))
+            status = (Path(tmp) / "pane.exit").read_text()
+            if status != "23" or state not in ("1", "1 23"):
+                raise AssertionError((shell, "exit status", status, state))
             if (Path(tmp)/"submitted").exists():
                 raise AssertionError((shell, "submitted buffer"))
-            print("PASS tmux", shell, "resize / accept / interrupt",flush=True)
-        finally:
-            tmux("kill-server", check=False)
+    print("PASS tmux", shell, "resize / accept / interrupt / exit", flush=True)
 
 
 if __name__ == "__main__":
