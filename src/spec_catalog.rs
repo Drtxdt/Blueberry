@@ -210,6 +210,7 @@ impl Error for CatalogLoadError {
 
 #[derive(Debug, Clone)]
 pub struct Catalog {
+    pub(crate) sources: BTreeMap<String, crate::sdk::Definition>,
     pub(crate) nodes: BTreeMap<String, Node>,
     aliases: BTreeMap<String, String>,
     subcommand_aliases: BTreeMap<String, String>,
@@ -219,6 +220,10 @@ pub struct Catalog {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct CatalogFile {
+    #[serde(default)]
+    providers: Vec<crate::sdk::Definition>,
+    #[serde(default)]
+    tests: Vec<crate::sdk::Case>,
     schema_version: u32,
     #[serde(default)]
     name: String,
@@ -594,6 +599,7 @@ impl Catalog {
             nodes,
             aliases,
             subcommand_aliases: BTreeMap::new(),
+            sources: BTreeMap::new(),
             diagnostics: Vec::new(),
         }
     }
@@ -1032,6 +1038,15 @@ impl Catalog {
     }
 
     fn apply_file_inner(&mut self, file: &CatalogFile, path: &Path) -> Result<(), String> {
+        for source in &file.providers {
+            if self
+                .sources
+                .insert(source.name.clone(), source.clone())
+                .is_some()
+            {
+                return Err(format!("数据源 {} 已在其他文件定义", source.name));
+            }
+        }
         let mut resolved_sets = BTreeMap::new();
         for set in &file.option_sets {
             let mut options = Vec::new();
@@ -1118,7 +1133,7 @@ impl Catalog {
                 node.examples = examples.clone();
             }
             if let Some(provider) = &raw_node.provider {
-                ensure_provider(provider)?;
+                ensure_provider(provider, file)?;
                 node.provider = Some(provider.clone());
             }
             if let Some(delimiter) = &raw_node.value_delimiter {
@@ -1194,7 +1209,7 @@ fn read_user_files(path: &Path) -> Result<UserFiles, CatalogLoadError> {
     let parsed = paths
         .into_iter()
         .map(|path| {
-            let file = fs::read_to_string(&path)
+            let file = crate::sdk::read_spec(&path)
                 .map_err(|error| format!("无法读取文件: {error}"))
                 .and_then(|text| {
                     toml::from_str::<CatalogFile>(&text)
@@ -1213,6 +1228,19 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
             file.schema_version, SCHEMA_VERSION
         ));
     }
+    if file.providers.len() > 64 || file.tests.len() > 100 {
+        return Err("单文件最多支持 64 个数据源和 100 条用例".into());
+    }
+    let mut ids = BTreeSet::new();
+    for def in &file.providers {
+        def.validate().map_err(|e| e.to_string())?;
+        if !ids.insert(&def.name) {
+            return Err(format!("重复数据源 {}", def.name));
+        }
+    }
+    for case in &file.tests {
+        case.validate().map_err(|e| e.to_string())?;
+    }
     let mut set_ids = BTreeSet::new();
     for set in &file.option_sets {
         if set.id.trim().is_empty() || !set_ids.insert(&set.id) {
@@ -1220,7 +1248,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
         }
         let mut option_names = BTreeSet::new();
         for option in &set.options {
-            validate_raw_option(option)?;
+            validate_raw_option(option, file)?;
             if !option_names.insert(&option.name) {
                 return Err(format!(
                     "option set {} 中存在重复选项 {}",
@@ -1253,7 +1281,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
             ));
         }
         if let Some(provider) = &node.provider {
-            ensure_provider(provider)?;
+            ensure_provider(provider, file)?;
         }
         if let Some(delimiter) = &node.value_delimiter {
             parse_delimiter(delimiter)?;
@@ -1265,7 +1293,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
             ));
         }
         for option in &node.options {
-            validate_raw_option(option)?;
+            validate_raw_option(option, file)?;
         }
         for set in node.option_sets.as_deref().unwrap_or(&[]) {
             if !set_ids.contains(set) {
@@ -1281,7 +1309,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
     Ok(())
 }
 
-fn validate_raw_option(option: &RawOptionSpec) -> Result<(), String> {
+fn validate_raw_option(option: &RawOptionSpec, file: &CatalogFile) -> Result<(), String> {
     if !option.name.starts_with('-') || option.name == "undefined" {
         return Err(format!("无效选项：{}", option.name));
     }
@@ -1327,7 +1355,7 @@ fn validate_raw_option(option: &RawOptionSpec) -> Result<(), String> {
         }
     }
     if let Some(provider) = &option.provider {
-        ensure_provider(provider)?;
+        ensure_provider(provider, file)?;
     }
     if let Some(delimiter) = &option.value_delimiter {
         parse_delimiter(delimiter)?;
@@ -1539,8 +1567,10 @@ fn parse_delimiter(value: &str) -> Result<Option<char>, String> {
     Ok(Some(character))
 }
 
-fn ensure_provider(provider: &str) -> Result<(), String> {
-    if crate::tool_registry::provider_known(provider) {
+fn ensure_provider(provider: &str, file: &CatalogFile) -> Result<(), String> {
+    if file.providers.iter().any(|d| d.name == provider)
+        || crate::tool_registry::provider_known(provider)
+    {
         Ok(())
     } else {
         Err(format!("未知 provider {provider}；只能使用固定只读数据源"))
@@ -1685,4 +1715,22 @@ pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<Spec
         value_delimiter: None,
         argument_hint: extra.hint,
     })
+}
+
+/// Validate or exercise a single authoring file without installing it.
+pub fn sdk_check(path: &Path, run: bool) -> anyhow::Result<usize> {
+    let text = crate::sdk::read_spec(path)?;
+    let file: CatalogFile = toml::from_str(&text)?;
+    let mut catalog = Catalog::builtin().clone();
+    catalog
+        .apply_file(&file, path)
+        .map_err(anyhow::Error::msg)?;
+    if run {
+        anyhow::ensure!(!file.tests.is_empty(), "请添加至少一个 [[tests]] 用例");
+        for (i, case) in file.tests.iter().enumerate() {
+            crate::sdk::exercise(&catalog, case)
+                .map_err(|e| anyhow::anyhow!("用例 {} 失败：{e}", i + 1))?;
+        }
+    }
+    Ok(file.tests.len())
 }

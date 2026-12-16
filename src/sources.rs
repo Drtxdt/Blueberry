@@ -30,6 +30,7 @@ pub struct SourceRequest {
     pub directories_only: bool,
     pub project: bool,
     pub provider: Option<String>,
+    pub declaration: Option<crate::sdk::Definition>,
     pub fuzzy: bool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -450,7 +451,9 @@ fn collect_lane(
             environment: (*request.environment).clone(),
             provider: request.provider.clone(),
         };
-        let result = if let Some(cached) = projects.get_project(&query) {
+        let result = if let Some(def) = request.declaration.as_ref() {
+            crate::sdk::collect(def, &query, cancel)
+        } else if let Some(cached) = projects.get_project(&query) {
             cached
         } else {
             let result = providers::collect_snapshot(&query, cancel);
@@ -581,6 +584,7 @@ mod tests {
             paths: true,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };
@@ -653,6 +657,7 @@ mod tests {
             paths: false,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };
@@ -698,6 +703,7 @@ mod tests {
             paths: false,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };
@@ -736,6 +742,7 @@ mod tests {
             paths: false,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };

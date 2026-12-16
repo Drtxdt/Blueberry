@@ -125,6 +125,7 @@ pub(crate) fn plan_window(
                 paths: false,
                 directories_only: false,
                 project: false,
+                declaration: None,
                 provider: None,
                 fuzzy: false,
             },
@@ -213,6 +214,9 @@ pub(crate) fn plan_window(
             paths,
             directories_only,
             project,
+            declaration: provider
+                .as_ref()
+                .and_then(|id| catalog.sources.get(id).cloned()),
             provider,
             fuzzy,
         },

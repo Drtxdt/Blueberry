@@ -320,6 +320,12 @@ enum PacksCommand {
 
 #[derive(Subcommand)]
 enum SpecsCommand {
+    /// 创建带夹具的最小 TOML 规格，不覆盖现有文件。
+    Init { name: String },
+    /// 在内置目录的副本中校验单个规格。
+    Validate { file: PathBuf },
+    /// 在临时目录中验证规格的补全样例。
+    Test { file: PathBuf },
     /// Install a local declarative TOML specification after validating the combined catalog.
     Install { file: PathBuf },
     /// Learn this installed executable's help into the local cache.
@@ -735,6 +741,21 @@ fn print_check_report(directory: &Path, report: &CheckReport, json: bool) -> Res
 fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Result<u32> {
     let settings = config::load(config_path)?;
     match command {
+        SpecsCommand::Init { name } => {
+            let path = blueberry::sdk::init(&name)?;
+            println!("已创建 {}", path.display());
+            Ok(0)
+        }
+        SpecsCommand::Validate { file } => {
+            let count = blueberry::spec_catalog::sdk_check(&file, false)?;
+            println!("规格有效，包含 {count} 个用例");
+            Ok(0)
+        }
+        SpecsCommand::Test { file } => {
+            let count = blueberry::spec_catalog::sdk_check(&file, true)?;
+            println!("通过 {count} 个补全用例");
+            Ok(0)
+        }
         SpecsCommand::Install { file } => {
             let dir = catalog_directory(&settings, config_path);
             let name = file.file_name().context("需要规格文件名")?;
@@ -744,7 +765,7 @@ fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Resul
                     && file.metadata()?.len() <= 2 * 1024 * 1024,
                 "需要不超过 2 MiB 的本地 .toml 文件"
             );
-            let data = std::fs::read(&file)?;
+            let data = blueberry::sdk::read_spec(&file)?.into_bytes();
             let stage = tempfile::tempdir()?;
             if dir.try_exists()? {
                 for entry in std::fs::read_dir(&dir)? {
