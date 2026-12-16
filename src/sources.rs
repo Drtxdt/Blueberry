@@ -591,12 +591,21 @@ mod tests {
         for index in 0..1_200 {
             std::fs::write(root.path().join(format!("file{index:04}")), "").unwrap();
         }
-        let (send, recv) = std::sync::mpsc::channel();
+        let (send, recv) = mpsc::channel();
+        // Stop the worker after the first page. Without this handshake a
+        // fast worker can warm the entire snapshot before revision 50 is
+        // submitted, in which case there is no partial update to observe.
+        let (resume, paused) = mpsc::channel();
+        let paused = Mutex::new(paused);
         let mut sources = Sources::new(move |update| {
+            let first_page = update.revision == 1 && update.kind == SourceKind::Paths;
             let _ = send.send(update);
+            if first_page {
+                let _ = paused.lock().unwrap().recv_timeout(Duration::from_secs(5));
+            }
         });
         let mut request = SourceRequest {
-            revision: 0,
+            revision: 1,
             line: String::new(),
             cursor: 0,
             context: InputContext::default(),
@@ -610,17 +619,28 @@ mod tests {
             provider: None,
             fuzzy: false,
         };
-        for revision in 1..=50 {
+        sources.submit(request.clone(), false);
+        loop {
+            let update = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+            if update.kind == SourceKind::Paths {
+                assert_eq!(update.revision, 1);
+                assert!(update.scan_pending);
+                break;
+            }
+        }
+        for revision in 2..=50 {
             request.revision = revision;
             sources.submit(request.clone(), false);
         }
+        resume.send(()).unwrap();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         let mut complete = false;
         let mut partial = false;
         while let Ok(update) =
             recv.recv_timeout(deadline.saturating_duration_since(std::time::Instant::now()))
         {
-            if update.revision == 50 && update.kind == SourceKind::Paths {
+            if update.kind == SourceKind::Paths {
+                assert_eq!(update.revision, 50, "superseded scan published a page");
                 if update.scan_pending {
                     partial |= !update.candidates.is_empty() && update.candidates.len() < 1_200;
                 } else {

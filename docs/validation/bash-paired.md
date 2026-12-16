@@ -1,4 +1,4 @@
-# Bash 真实终端同题对照
+# Bash 与 Zsh 真实终端同题对照
 
 2026 年 12 月 16 日，在 WSL 2 的 Ubuntu 22.04 和 Bash 5.1 里，用同一份 120 × 30 PTY 夹具比较两个项目。Blueberry 使用开发分支的 Linux release 本地构建，PSCompletions 使用 [PowerShell Gallery 8.0.6](https://www.powershellgallery.com/packages/PSCompletions/8.0.6) 的原版 Bash 桥接与 Linux x64 二进制。[逐题记录和包标识](bash-paired.json)包含两边的候选顺序、捕获的编辑行和耗时。
 
@@ -22,6 +22,19 @@
 
 Blueberry 保留原生 Tab，提供独立工作台、中文意图编辑与本地修复。PSCompletions 提供独立的[菜单](https://pscompletions.abgox.com/en-US/docs/module-completion-menu)和[历史排序](https://pscompletions.abgox.com/en-US/docs/sort-completion-items)。本次未对其他平台、第三方脚本能力、命令编辑、诊断或修复做同题实测，不给出综合排名。
 
+## Next 候选版复测
+
+同一天，使用 WSL 中安装的 Linux 二进制副本（提交 `ea68751`）对 [Bash 5.1](next-bash.json) 和 [Zsh 5.8.1](next-zsh.json) 分别复测。两个 Shell 各有 39 道相同的已见题，使用中英文各两轮。Zsh 用 ZLE 小部件读取编辑行，关闭自动候选，比较 F6 和 Tab 手动触发。以下时间单位为毫秒。
+
+| Shell | 工具 | 前三命中 | 回填正确 | 平均按键 | 首行 P50 / P95 | 回填验证 P50 / P95 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Bash | Blueberry | 156/156 | 156/156 | 2.13 | 1.78 / 2.21 | 2.43 / 3.06 |
+| Bash | PSCompletions | 152/156 | 156/156 | 2.54 | 54.30 / 72.94 | 68.98 / 89.98 |
+| Zsh | Blueberry | 156/156 | 156/156 | 2.13 | 1.78 / 2.87 | 2.38 / 3.61 |
+| Zsh | PSCompletions | 152/156 | 156/156 | 2.54 | 50.49 / 67.15 | 65.19 / 86.70 |
+
+两种 Shell 下的前三差异仍然只来自 `npm ins`。PSCompletions 的 8.0.6 Fish 脚本注明需要 Fish 4.0+，本机隔离包为 Fish 3.3.1，因此 Fish 只记录 Blueberry 自身结果。此表无法评价双方在 PowerShell 或 Fish 上的相对表现。
+
 ## 复现方法
 
 在隔离测试账户中准备 Bash、Python 3.8 以上、git 及两个项目的可执行文件。先从上面的 Gallery 版本页获取 nupkg，验证 SHA-256 为 `2B5D1FC3C12C0951917A01082A8860ADB79F2CF9534E7BF7ACAB26B0D9DC8858`。将其中的原版 `PSCompletions.bash`、`completions/` 和 `bin/linux-x64/` 放到新建的测试目录。给予该目录下两个二进制执行权限。以下命令会通过 PSCompletions 获取官方命令包。先核实来源并在隔离环境使用，因为对照软件的包可能包含脚本。
@@ -36,6 +49,7 @@ peer=/absolute/path/to/isolated/psc
         git cargo npm uv docker pip tmux ssh curl systemctl cmake apt rg
 )
 python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./paired-new.json
+python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./paired-zsh.json --shell zsh
 ```
 
-对照脚本校验两个 8.0.6 二进制的摘要，复制到临时目录再配置语言。来源包的 `.update` 标识、桥接脚本和 Blueberry 的摘要随结果保存。在线目录和包会变动，比较前应先核对版本。脚本不会写入个人配置或历史。
+对照脚本校验两个 8.0.6 二进制及所选 Shell 桥接脚本的摘要，复制到临时目录再配置语言。来源包的 `.update` 标识、桥接脚本和 Blueberry 的摘要随结果保存。在线目录和包会变动，比较前应先核对版本。脚本不会写入个人配置或历史。

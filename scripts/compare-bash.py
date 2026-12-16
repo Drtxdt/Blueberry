@@ -1,6 +1,6 @@
-"""Paired Bash PTY trials, using an already acquired PSCompletions 8.0.6.
+"""Paired Bash / Zsh PTY trials, using an already acquired PSCompletions 8.0.6.
 
-The Readline capture widget observes the edited buffer without submitting it.
+The Readline or ZLE capture widget observes the edited buffer without submitting it.
 Only the test fixture enters a command (to install the widget). Keep the peer
 installation isolated. Do not point this at a personal data directory.
 """
@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import runpy
 import shutil
+import shlex
 import statistics
 import tempfile
 
@@ -41,6 +42,14 @@ HASH = {"psc": "452ca70b844aeff07a69f1b355fb867bd9af5f98b16520a5516becd8e8143e0b
 CAPTURE = b"\x1b[21~"
 INSTALL = (br"""__bb_read() { printf '\035%s\036' "$READLINE_LINE"; READLINE_LINE=""; READLINE_POINT=0; }; """
            br"""bind -x '"\e[21~":__bb_read'; printf 'BB%s\n' ARMED"""+b"\r")
+
+
+ZLE_INSTALL = (br"""__bb_read() { printf '\035%s\036' "$BUFFER"; BUFFER=""; CURSOR=0; }; """
+               br"""zle -N __bb_read; bindkey $'\e[21~' __bb_read; printf 'BB%s\n' ARMED"""+b"\r")
+BRIDGES = {
+    "zsh": "6bbb7efa2c61a59b6850ae5ad11cb86ae7506a75bc15331f8e3756b5e48854b6",
+    "bash": "b1eda9c4f68426022830df62d2d7c5f15a5374ddb3e77a205a18e974d0ed5c3f",
+}
 
 
 def digest(path):
@@ -118,10 +127,19 @@ def session(opts, base, language, peer, count):
             settings = json.loads(path.read_text())
             settings["config"]["language"] = language
             path.write_text(json.dumps(settings, ensure_ascii=False))
-        t = Terminal(opts.exe, "bash", root, root/"cache", psc=other, language=language)
+        zsh = opts.shell == "zsh"
+        t = Terminal(opts.exe, opts.shell, root, root/"cache", enhanced=not peer,
+                     psc=other if not zsh else None, language=language)
         try:
+            if peer and zsh:
+                t.cancel()
+                data = shlex.quote(str(other/"data"))
+                entry = shlex.quote(str(other/"PSCompletions.zsh"))
+                t.write(f"export PSCOMPLETIONS_DATA_DIR={data}; source {entry} && printf 'BB%s\\n' LOADED\r".encode())
+                t.read(b"BBLOADED", 10)
+                t.read(b"\x1b[?2004h", .3, partial=True)
             t.cancel()
-            t.write(INSTALL)
+            t.write(ZLE_INSTALL if zsh else INSTALL)
             t.read(b"BBARMED")
             t.read(b"\0", .04, partial=True)
             rows = []
@@ -140,9 +158,12 @@ def measure(opts):
     packages = {p.parent.name:p.read_text().strip()
                 for p in (base/"data/completions").glob("*/.update")}
     catalog = json.loads((base/"data/temp/completions.json").read_text())
-    result = dict(build=digest(opts.exe), peer="PSCompletions 8.0.6",
+    bridge = digest(base/("PSCompletions."+opts.shell))
+    if bridge != BRIDGES[opts.shell]:
+        raise ValueError(f"Unrecognized {opts.shell} bridge")
+    result = dict(shell=opts.shell, build=digest(opts.exe), peer="PSCompletions 8.0.6",
                   peer_hash=HASH, peer_catalog_count=catalog["count"],
-                  peer_bridge=digest(base/"PSCompletions.bash"), packages=packages,
+                  peer_bridge=bridge, packages=packages,
                   sessions=[])
     for lang in ("zh-CN", "en-US"):
         for repeat in range(opts.rounds):
@@ -164,6 +185,7 @@ if __name__ == "__main__":
     parser.add_argument("exe", type=Path)
     parser.add_argument("peer", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--shell", choices=["bash", "zsh"], default="bash")
     parser.add_argument("--count", type=int, default=len(TASKS))
     parser.add_argument("--rounds", type=int, default=2)
     args = parser.parse_args()
