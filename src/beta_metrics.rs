@@ -979,9 +979,19 @@ fn measure_session(
         measurements.idle_cpu.push(cpu);
     }
     if let Some(pid) = harness.process_id() {
+        // Keep the default short probe. For qualification also cover five
+        // independently launched hosts per cache state after a real menu.
+        let seconds = if matches!(kind, ScenarioKind::Root)
+            && session_index < 5
+            && std::env::var("BLUEBERRY_LONG_IDLE").as_deref() == Ok("1")
+        {
+            30
+        } else {
+            1
+        };
         measurements
             .idle_process_tree
-            .push(crate::process_metrics::idle_tree(pid));
+            .push(crate::process_metrics::idle_tree(pid, seconds));
     }
     let throughput = measure_throughput(&mut harness, &fixtures.throughput, session_index, mode)?;
     measurements.throughput.push(throughput);

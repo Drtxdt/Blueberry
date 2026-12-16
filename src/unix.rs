@@ -40,6 +40,7 @@ struct Engine {
     catalog: Arc<Catalog>,
     index: RwLock<Arc<CommandIndex>>,
     local: context::Local,
+    sources: std::sync::Mutex<sources::SessionSources>,
     environment: Arc<BTreeMap<String, String>>,
     learning: Option<Learning>,
     revisions: AtomicU64,
@@ -59,6 +60,7 @@ impl Engine {
             catalog: Arc::new(catalog),
             index: Default::default(),
             local: Default::default(),
+            sources: Default::default(),
             environment: Arc::new(
                 env::vars_os()
                     .filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)))
@@ -95,7 +97,11 @@ impl Engine {
         if self.settings.dynamic_for(&context.command) {
             self.local.extend(s, &context, cwd, &mut base);
         }
-        let parts = sources::collect_once(&request);
+        // Never queue a foreground menu behind an unrelated slow auto-query.
+        let parts = match self.sources.try_lock() {
+            Ok(mut sources) => sources.collect(&request),
+            Err(_) => sources::collect_once(&request),
+        };
         let mut result = completion::merge(
             base,
             &request,
@@ -147,6 +153,36 @@ impl Engine {
             CursorUnit::Character,
         )
     }
+    // ZLE can send another buffer while a provider is working. Coalesce
+    // before doing more work, including while waiting for a trigger delay.
+    // Do not consume bytes here: navigation and accept packets retain order.
+    fn superseded(input: &mut BufReader<&UnixStream>, delay: Duration) -> Result<bool> {
+        if !input.buffer().is_empty() {
+            return Ok(true);
+        }
+        if delay.is_zero() {
+            input.get_ref().set_nonblocking(true)?;
+        } else {
+            input.get_ref().set_read_timeout(Some(delay))?;
+        }
+        let pending = input.fill_buf().map(|_| true);
+        if delay.is_zero() {
+            input.get_ref().set_nonblocking(false)?;
+        } else {
+            input.get_ref().set_read_timeout(None)?;
+        }
+        match pending {
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) =>
+            {
+                Ok(false)
+            }
+            other => Ok(other?),
+        }
+    }
     fn serve(&self, stream: UnixStream) -> Result<()> {
         let mut input = BufReader::new(&stream);
         let mut out = &stream;
@@ -178,8 +214,8 @@ impl Engine {
                         let policy =
                             crate::trigger::policy(&self.settings, line, snapshot.cursor, false);
                         if policy.show && !line.trim().is_empty() {
-                            if !policy.delay.is_zero() {
-                                std::thread::sleep(policy.delay);
+                            if Self::superseded(&mut input, policy.delay)? {
+                                continue;
                             }
                             let rows = self.query(&snapshot, &cwd);
                             if !rows.candidates.is_empty() {
@@ -209,17 +245,34 @@ impl Engine {
                             let count = self.settings.ui.max_rows.clamp(1, 8);
                             let start = *selected / count * count;
                             let mut lines = vec![];
+                            let en = self.settings.english(line);
                             for (i, c) in rows.candidates.iter().enumerate().skip(start).take(count)
                             {
                                 let marker = if i == *selected { "›" } else { " " };
                                 let label = crate::menu::sanitize_text(&c.label);
+                                let mut c = c.clone();
+                                if en {
+                                    crate::locale::localize(&mut c);
+                                }
                                 let description = crate::menu::sanitize_text(&c.description);
                                 lines.push(crate::menu::truncate_to_width(
                                     &format!("{marker} {label}  {description}"),
                                     80,
                                 ));
                             }
-                            lines.push(format!("{}/{} · F6 详情 · F7 工作台", *selected + 1, n));
+                            let key = &self.settings.unix;
+                            let (detail, hub) = if en {
+                                ("Details", "Workbench")
+                            } else {
+                                ("详情", "工作台")
+                            };
+                            lines.push(format!(
+                                "{}/{} · {} {detail} · {} {hub}",
+                                *selected + 1,
+                                n,
+                                key.trigger,
+                                key.hub
+                            ));
                             response = format!("list\t{}", lines.join("\t"));
                         }
                     }

@@ -83,7 +83,10 @@ if (($env:BLUEBERRY_RECORD -eq '1' -or $env:BLUEBERRY_OBSERVE -eq '1') -and [Blu
     }
 }
 if ($env:BLUEBERRY_DEV_ENTRY) {
-    Set-Alias -Scope Global -Name blueberry-dev -Value $env:BLUEBERRY_DEV_ENTRY
+    $entry = [IO.Path]::GetFileNameWithoutExtension($env:BLUEBERRY_DEV_ENTRY)
+    if ($entry -in 'blueberry-dev','blueberry-next') {
+        Set-Alias -Scope Global -Name $entry -Value $env:BLUEBERRY_DEV_ENTRY
+    }
     $env:BLUEBERRY_DEV_ENTRY = $null
 }
 $env:BLUEBERRY_RECORD = $null

@@ -605,7 +605,10 @@ pub fn development_root() -> Option<&'static Path> {
     static ROOT: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
     ROOT.get_or_init(|| {
         let path = std::env::current_exe().ok()?;
-        if !path.file_stem()?.eq_ignore_ascii_case("blueberry-dev") {
+        let name = path.file_stem()?;
+        if !name.eq_ignore_ascii_case("blueberry-dev")
+            && !name.eq_ignore_ascii_case("blueberry-next")
+        {
             return None;
         }
         Some(path.parent()?.to_owned())

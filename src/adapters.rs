@@ -158,6 +158,11 @@ pub fn run(
                 temp.path().join(".zshrc"),
                 format!("{restore}{profile}unset BLUEBERRY_ZDOTDIR\n{source}"),
             )?;
+            // -d disables global startup files (e.g. distro compinit prompts).
+            // Keep the per-session .zshrc that installs this adapter.
+            if no_profile {
+                command.arg("-d");
+            }
             command.arg("-i");
         }
         Shell::Fish => {

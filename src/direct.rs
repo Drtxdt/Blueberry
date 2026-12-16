@@ -836,6 +836,11 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     if trace.enabled() {
         trace.point("direct_start", None, None, crate::latency_layers::qpc()?);
     }
+    // Construct the owner-only pipe while resolving the verified editor.
+    // Join before spawning the child: no connection or authentication race.
+    let endpoint = thread::Builder::new()
+        .name("blueberry-endpoint".into())
+        .spawn(crate::pipe::PipeServer::new_direct)?;
     let configuration_started = Instant::now();
     let settings = config::load(options.config_path.as_deref())?;
     trace.event(
@@ -881,7 +886,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
             crate::latency_layers::qpc()?,
         );
     }
-    let mut pipe = crate::pipe::PipeServer::new_direct()?;
+
     let mut command = Command::new(&options.shell);
     command.env_remove("BLUEBERRY_DEV_ENTRY");
     if config::development_root().is_some() {
@@ -905,16 +910,17 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     } else if settings.history.inline && settings.trigger.history {
         command.env("BLUEBERRY_INLINE_HISTORY", "1");
     }
-    let inherited_modules = crate::pty::module_search_paths(&options.shell);
-    command.env("PSModulePath", std::env::join_paths(&inherited_modules)?);
+    let mut modules = crate::pty::module_search_paths(&options.shell);
     if let Some(editor) = &editor {
-        let mut paths = vec![editor.module_root.clone()];
-        paths.extend(inherited_modules);
+        modules.insert(0, editor.module_root.clone());
         command
-            .env("PSModulePath", std::env::join_paths(paths)?)
             .env("BLUEBERRY_EDITOR_MODULE_ROOT", &editor.module_root)
             .env("BLUEBERRY_EDITOR_DLL_SHA256", &editor.dll_sha256);
     }
+    command.env("PSModulePath", std::env::join_paths(modules)?);
+    let mut pipe = endpoint
+        .join()
+        .map_err(|_| anyhow::anyhow!("pipe setup worker exited"))??;
     if attached.is_none() && trace.enabled() {
         trace.point(
             "direct_spawn_begin",

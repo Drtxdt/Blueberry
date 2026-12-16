@@ -18,6 +18,13 @@ use std::{
     sync::Arc,
 };
 
+// Clap eagerly builds the defaults for all diagnostic subcommands. Discover
+// the PowerShell binary only once per invocation, even with an explicit --shell.
+fn probe_shell() -> PathBuf {
+    static DEFAULT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    DEFAULT.get_or_init(blueberry::pty::default_shell).clone()
+}
+
 #[derive(Parser)]
 #[command(version, about = "Blueberry · 离线终端补全和中文命令向导")]
 struct Cli {
@@ -79,7 +86,7 @@ enum Command {
     /// Paired plain PowerShell vs complete product startup, with the same profiles.
     #[cfg(windows)]
     ProductProbe {
-        #[arg(long, default_value_os_t=blueberry::pty::default_shell())]
+        #[arg(long, default_value_os_t=probe_shell())]
         shell: PathBuf,
         #[arg(long,default_value_t=10,value_parser=clap::value_parser!(u16).range(1..1001))]
         iterations: u16,
@@ -105,7 +112,7 @@ enum Command {
     /// Diagnose visible input latency across plain, nested and complete hosts.
     #[cfg(windows)]
     LayerProbe {
-        #[arg(long, default_value_os_t = blueberry::pty::default_shell())]
+        #[arg(long, default_value_os_t = probe_shell())]
         shell: PathBuf,
         #[arg(long, default_value_t = 30, value_parser=clap::value_parser!(u16).range(1..1001))]
         samples: u16,
@@ -130,7 +137,7 @@ enum Command {
     },
     /// Measure six complete-host scenarios with profile and explicit cache states.
     BetaProbe {
-        #[arg(long, default_value_os_t = blueberry::pty::default_shell())]
+        #[arg(long, default_value_os_t = probe_shell())]
         shell: PathBuf,
         #[arg(long, default_value_t = 300, value_parser=clap::value_parser!(u16).range(1..10001))]
         samples: u16,
@@ -286,7 +293,7 @@ enum Command {
     },
     /// Exercise the real PowerShell adapter over ConPTY and report timings.
     Probe {
-        #[arg(long, default_value_os_t = blueberry::pty::default_shell())]
+        #[arg(long, default_value_os_t = probe_shell())]
         shell: PathBuf,
         #[arg(long,default_value_t=3,value_parser=clap::value_parser!(u16).range(1..101))]
         iterations: u16,
@@ -1350,7 +1357,7 @@ fn execute() -> Result<u32> {
     }
     let process_entry = blueberry::trace::qpc_now();
     let cli = Cli::parse();
-    match cli.command.unwrap_or(Command::Run {
+    match cli.command.unwrap_or_else(|| Command::Run {
         integration: None,
         shell: blueberry::adapters::default_shell(),
         no_profile: false,

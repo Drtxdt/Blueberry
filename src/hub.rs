@@ -1745,7 +1745,19 @@ fn actions() -> Vec<SavedCommand> {
     .map(|(n, c, d)| SavedCommand {
         name: n.into(),
         command: if config::development_root().is_some() {
-            c.replacen("blueberry ", "blueberry-dev ", 1)
+            let next = std::env::current_exe().ok().is_some_and(|p| {
+                p.file_stem()
+                    .is_some_and(|s| s.eq_ignore_ascii_case("blueberry-next"))
+            });
+            c.replacen(
+                "blueberry ",
+                if next {
+                    "blueberry-next "
+                } else {
+                    "blueberry-dev "
+                },
+                1,
+            )
         } else {
             c.into()
         },
