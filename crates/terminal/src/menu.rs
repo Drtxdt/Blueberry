@@ -47,6 +47,7 @@ pub struct FormView {
 
 #[derive(Clone, Copy, Default)]
 pub struct MenuState<'a> {
+    pub command: &'a str,
     pub form: Option<&'a FormView>,
     pub workbench: bool,
     pub incomplete: bool,
@@ -67,10 +68,38 @@ pub fn render_with_state(
     state: MenuState,
     available_rows: usize,
 ) -> MenuFrame {
+    let english = config.english(if state.command.is_empty() {
+        query
+    } else {
+        state.command
+    });
+    let mut translated;
+    let candidates = if english {
+        translated = candidates.to_vec();
+        for row in &mut translated {
+            crate::locale::localize(row);
+        }
+        &translated[..]
+    } else {
+        candidates
+    };
+    let hint = state.argument_hint.map(|v| crate::locale::text(english, v));
+    let error = state.diagnostic.map(|v| crate::locale::text(english, v));
+    let state = MenuState {
+        argument_hint: hint.as_deref(),
+        diagnostic: error.as_deref(),
+        ..state
+    };
     if candidates.is_empty() {
         let text = state
             .diagnostic
-            .or_else(|| state.incomplete.then_some("正在加载…"))
+            .or_else(|| {
+                state.incomplete.then_some(if english {
+                    "Loading…"
+                } else {
+                    "正在加载…"
+                })
+            })
             .or(state.argument_hint.filter(|hint| !hint.is_empty()));
         let Some(text) = text.filter(|_| available_rows > 0 && available_width > 0) else {
             return MenuFrame {
@@ -84,7 +113,14 @@ pub fn render_with_state(
         } else {
             config.ui.width as u16
         });
-        let mut text = truncate_to_width(&sanitize_text(&localized_hint(text)), usize::from(width));
+        let mut text = truncate_to_width(
+            &sanitize_text(&if english {
+                std::borrow::Cow::Borrowed(text)
+            } else {
+                localized_hint(text)
+            }),
+            usize::from(width),
+        );
         text.push_str(&" ".repeat(usize::from(width).saturating_sub(display_width(&text))));
         return MenuFrame {
             hits: HitMap::default(),
@@ -166,7 +202,11 @@ pub fn render_with_state(
         }
     };
     if let Some(hint) = state.argument_hint.filter(|s| !s.is_empty()) {
-        push(&localized_hint(hint));
+        if english {
+            push(hint)
+        } else {
+            push(&localized_hint(hint))
+        }
     }
     if state.searching {
         push(&format!(
@@ -182,7 +222,7 @@ pub fn render_with_state(
         return frame;
     };
     if config.ui.status_bar {
-        let source = display_source(&candidate.source);
+        let source = crate::locale::text(english, display_source(&candidate.source));
         if let Some(diagnostic) = state.diagnostic {
             push(diagnostic);
         } else if candidate.match_reason.starts_with("拼写纠正") {
@@ -195,20 +235,39 @@ pub fn render_with_state(
             ));
         } else {
             push(&format!(
-                "{}/{}{} · F1 详情 · {}{}",
+                "{}/{}{} · F1 {} · {}{}",
                 selected + 1,
                 candidates.len(),
                 if state.incomplete {
-                    " · 正在加载"
+                    if english {
+                        " · Loading"
+                    } else {
+                        " · 正在加载"
+                    }
                 } else {
                     ""
                 },
+                if english { "Details" } else { "详情" },
                 source,
                 match candidate.kind {
-                    CandidateKind::Directory => " · 继续选择路径",
-                    CandidateKind::Subcommand => " · 进入子命令",
+                    CandidateKind::Directory =>
+                        if english {
+                            " · Browse folder"
+                        } else {
+                            " · 继续选择路径"
+                        },
+                    CandidateKind::Subcommand =>
+                        if english {
+                            " · Subcommands"
+                        } else {
+                            " · 进入子命令"
+                        },
                     CandidateKind::Option if candidate.insert_text.ends_with('=') =>
-                        " · 填写选项值",
+                        if english {
+                            " · Choose value"
+                        } else {
+                            " · 填写选项值"
+                        },
                     _ => "",
                 }
             ));
@@ -224,7 +283,10 @@ pub fn render_with_state(
             push(line);
         }
         if candidate.detail.is_empty() && state.context_help.is_none() {
-            push("暂无更多说明；接受候选只插入文本。");
+            push(&crate::locale::text(
+                english,
+                "暂无更多说明；接受候选只插入文本。",
+            ));
         }
     }
     frame
@@ -419,10 +481,16 @@ fn render_form(
     let selected = selected.min(candidates.len() - 1);
     let row = &candidates[selected];
     let width = menu_width(width, &config.ui);
+    let english = config.english(state.command);
     let full_title = state.argument_hint.unwrap_or_default();
     let compact;
     let title = if full_title.is_empty() || display_width(full_title) + 4 > usize::from(width) {
-        compact = format!("{}/{} · {}", form.position, form.count, form.label);
+        compact = format!(
+            "{}/{} · {}",
+            form.position,
+            form.count,
+            crate::locale::text(english, &form.label)
+        );
         &compact
     } else {
         full_title
@@ -480,6 +548,9 @@ fn render_form(
         status.push_str(" · Tab 补全");
     }
     status.push_str(" · Esc 取消");
+    if english {
+        status = crate::locale::text(true, &status).into_owned();
+    }
     if display_width(&status) > cells {
         let count = if candidates.len() > 1 {
             format!("{}/{} ↑↓ ", selected + 1, candidates.len())
@@ -500,11 +571,15 @@ fn render_form(
         };
         status = format!("{count}Enter {action}{back} · Esc");
     }
-    push(&status);
+    push(&crate::locale::text(english, &status));
     if state.details {
         push(&format!("{} · {}", row.source, form.preview));
     } else if narrow {
-        push(&format!("预览  {}", form.preview));
+        push(&format!(
+            "{}  {}",
+            if english { "Preview" } else { "预览" },
+            form.preview
+        ));
     }
     frame
 }
@@ -635,7 +710,14 @@ fn render_with_layout(
             };
             wrap_into(
                 &mut notes,
-                &format!("当前值：{value}"),
+                &format!(
+                    "{}{value}",
+                    if config.ui.language.english() {
+                        "Current: "
+                    } else {
+                        "当前值："
+                    }
+                ),
                 right,
                 height.saturating_sub(2).max(1),
             );
@@ -649,7 +731,15 @@ fn render_with_layout(
             }
             wrap_into(
                 &mut notes,
-                &format!("预览  {}", form.preview),
+                &format!(
+                    "{}  {}",
+                    if config.ui.language.english() {
+                        "Preview"
+                    } else {
+                        "预览"
+                    },
+                    form.preview
+                ),
                 right,
                 height,
             );

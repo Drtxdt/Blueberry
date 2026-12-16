@@ -140,6 +140,7 @@ impl<'a> Panel<'a> {
             width,
             &self.engine.settings,
             MenuState {
+                command: &self.original.line,
                 form: form.as_ref(),
                 workbench: self.ui.active,
                 incomplete: self.rows.pending,
@@ -158,7 +159,14 @@ impl<'a> Panel<'a> {
         );
         self.hits = frame.hits;
         let clip = |s: &str| truncate_to_width(&sanitize_text(s), width.into());
-        let header = if self.ui.active {
+        let en = self.engine.settings.english(&self.original.line);
+        let header = if en {
+            if self.ui.active {
+                "Blueberry Workbench"
+            } else {
+                "Blueberry Complete"
+            }
+        } else if self.ui.active {
             "Blueberry 工作台"
         } else {
             "Blueberry 补全"
@@ -182,7 +190,7 @@ impl<'a> Panel<'a> {
             if self.ui.active {
                 clip(&format!("› {query}"))
             } else {
-                clip(&self.filter.caption())
+                clip(&crate::locale::text(en, &self.filter.caption()))
             },
         ];
         lines.extend(frame.lines);
@@ -194,6 +202,7 @@ impl<'a> Panel<'a> {
         } else {
             "↑↓ 选择 · Enter 确认 · F1 详情 · Esc 取消"
         };
+        let help = crate::locale::text(en, help);
         lines.push(clip(&format!(
             "{}/{} · {help}",
             (self.selected + 1).min(len),

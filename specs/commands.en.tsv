@@ -1,0 +1,2778 @@
+Get-ChildItem	List directory entries
+Get-Command	Look up commands
+Get-Content	Read file contents
+Get-Help	Display PowerShell help
+Get-Process	List processes
+Select-String	Find text matching a pattern
+Set-Location	Change directory
+ansible	Define and run a single Ansible task 'playbook' against a set of hosts
+ansible --help	Show help for ansible
+ansible --version	Show program's version number, config file location, configured module search path, module location and executable location
+ansible-galaxy	Perform various Role and Collection related operations
+ansible-galaxy --help	Show help and exit
+ansible-galaxy --version	Shows version number, config file location, module search path, module location, executable location and exit
+ansible-galaxy collection	Operate on collections
+ansible-galaxy role	Operate on roles
+ansible-playbook	Runs Ansible playbooks, executing the defined tasks on the targeted hosts
+ansible-playbook --help	Show help for ansible
+ansible-playbook --version	Show program's version number, config file location, configured module search path, module location and executable location
+apt	Manage Debian packages
+apt autoclean	Like clean, but only removes package files that can no longer be downloaded
+apt autoremove	Remove unused packages
+apt build-dep	Install/remove packages in an attempt to satisfy the build dependencies for a source package
+apt changelog	Show the changelog for a package
+apt clean	Remove downloaded package files
+apt download	Download package binary into the current directory
+apt edit-sources	Edit the list of package sources
+apt full-upgrade	Install available upgrades, removing currently installed packages if needed to upgrade the system as a whole
+apt install	Install package(s)
+apt install --simulate	Simulate running this command and show it's output, without actually changing anything
+apt list	List packages
+apt list --installed	List installed packages
+apt list --upgradable	List upgradable packages
+apt purge	Remove package(s) and their configuration files
+apt reinstall	Reinstall package(s)
+apt remove	Remove package(s)
+apt satisfy	Satisfy package dependencies
+apt search	Search for packages
+apt show	Show package details
+apt source	Fetch package source files
+apt update	Update the package database
+apt upgrade	Install all available upgrades
+apt-cache	Inspect package index
+apt-get	Manage package transactions
+ar	Manage static archives
+awk	Process structured text
+aws cloudformation	CloudFormation CloudFormation allows you to create and manage Amazon Web Services infrastructure deployments predictably and repeatedly. You can use C
+aws configure	Configure AWS CLI options. If this command is run with no arguments, you will be prompted for configuration values such as your AWS Access Key Id and
+aws ec2	Amazon Elastic Compute Cloud You can access the features of Amazon Elastic Compute Cloud (Amazon EC2) programmatically. For more information, see the
+aws ecs	Amazon Elastic Container Service Amazon Elastic Container Service (Amazon ECS) is a highly scalable, fast, container management service. It makes it e
+aws eks	Amazon Elastic Kubernetes Service (Amazon EKS) is a managed service that makes it easy for you to run Kubernetes on Amazon Web Services without needin
+aws iam	Identity and Access Management Identity and Access Management (IAM) is a web service for securely controlling access to Amazon Web Services services.
+aws lambda	Lambda Overview Lambda is a compute service that lets you run code without provisioning or managing servers. Lambda runs your code on a high-availabil
+aws logs	You can use Amazon CloudWatch Logs to monitor, store, and access your log files from EC2 instances, CloudTrail, and other sources. You can then retrie
+aws s3	This section explains prominent concepts and notations in the set of high-level S3 commands provided. If you are looking for the low level S3 commands
+aws sts	Security Token Service Security Token Service (STS) enables you to request temporary, limited-privilege credentials for users. This guide provides des
+az --help	Show this help message and exit
+az account	Manage Azure subscription information
+az acr	Manage private registries with Azure Container Registries
+az aks	Manage Azure Kubernetes Services
+az cloud	Manage registered Azure clouds
+az config	Manage Azure CLI configuration
+az deployment	Manage Azure Resource Manager template deployment at subscription scope
+az extension	Manage and update CLI extensions
+az functionapp	Manage function apps. To install the Azure Functions Core tools see https://github.com/Azure/azure-functions-core-tools
+az group	Manage resource groups and template deployments
+az login	Log in to Azure
+az network	Manage Azure Network resources
+az resource	Manage Azure resources
+az storage	Manage Azure Cloud Storage resources
+az vm	Manage Linux or Windows virtual machines
+az webapp	Manage web apps
+base64	Encode or decode Base64
+base64 --decode	Decode incoming Base64 stream into binary data
+basename	Extract file name
+bash	Start Bash
+bat	View files with highlighting
+bat --language	Explicitly set the language for syntax highlighting
+bat --number	Show line numbers, no other decorations
+bat --paging	Specify when to use the pager
+bat --plain	Show plain style, no decorations
+bat --style	Display a list of supported themes for syntax highlighting
+brew	Manage Homebrew packages
+brew --version	The current Homebrew version
+brew analytics	Manages analytics preferences
+brew autoremove	Uninstall formulae that were only installed as a dependency of another formula and are now no longer needed
+brew cleanup	Remove stale lock files and outdated downloads for all formulae and casks and remove old versions of installed formulae
+brew config	Show Homebrew and system configuration info
+brew doctor	Check your system for potential problems
+brew home	Open a formula, cask's homepage in a browser, or open Homebrew's own homepage if no argument is provided
+brew info	Display brief statistics for your Homebrew installation
+brew install	Install <formula>
+brew install --cask	--casks Treat all named arguments as casks
+brew install --formula	Treat all named arguments as formulae
+brew leaves	List installed formulae that are not dependencies of another installed formula
+brew link	Symlink all of formula's installed files into Homebrew's prefix
+brew list	List all installed formulae
+brew list --cask	List only casks, or treat all named arguments as casks
+brew list --formula	List only formulae, or treat all named arguments as formulae
+brew outdated	List installed casks and formulae that have an updated version available
+brew pin	Pin formula, preventing them from being upgraded
+brew reinstall	Uninstall and then reinstall a formula or cask using the same options it was originally installed with, plus any appended options specific to a formul
+brew search	Perform a substring search of cask tokens and formula names
+brew services	Manage background services with macOS' launchctl(1) daemon manager
+brew services cleanup	Remove all unused services
+brew services list	List all services
+brew services restart	Stop (if necessary) and start the service formula immediately and register it to launch at login (or boot)
+brew services run	Run the service formula without registering to launch at login (or boot)
+brew services start	Start the service formula immediately and register it to launch at login
+brew services stop	Stop the service formula immediately and unregister it from launching at
+brew tap	Tap a formula repository
+brew uninstall	Uninstall a formula or cask
+brew unlink	Remove symlinks for formula from Homebrew's prefix
+brew unpin	Unpin formula, allowing them to be upgraded
+brew untap	Remove a tapped formula repository
+brew update	Fetch the newest version of Homebrew and all formulae
+brew upgrade	Upgrade outdated casks and outdated, unpinned formulae using the same options they were originally installed with, plus any appended brew formula opti
+bun	A fast bundler, transpiler, JavaScript Runtime and package manager for web software
+cargo	Rust package manager
+cargo --color	Coloring: auto, always, never
+cargo --config	Override a configuration value
+cargo --frozen	Require Cargo.lock and cache are up to date
+cargo --help	Print help information
+cargo --locked	Require Cargo.lock is up to date
+cargo --offline	Run without accessing the network
+cargo --quiet	Do not print cargo log messages
+cargo --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo --version	Print version info and exit
+cargo -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo -q	Do not print cargo log messages
+cargo -v	Use verbose output (-vv very verbose/build.rs output)
+cargo add	Add dependencies to a Cargo.toml manifest file
+cargo add --features	Space or comma separated list of features to activate
+cargo add --frozen	Require Cargo.lock and cache are up to date
+cargo add --help	Print help information
+cargo add --locked	Require Cargo.lock is up to date
+cargo add --manifest-path	Path to Cargo.toml
+cargo add --no-default-features	Disable the default features
+cargo add --offline	Run without accessing the network
+cargo add --package	Package to modify
+cargo add --quiet	Do not print cargo log messages
+cargo add --target	Add as dependency to the given target platform
+cargo add --verbose	Use verbose output
+cargo add -q	Do not print cargo log messages
+cargo add -v	Use verbose output
+cargo bench	Execute all benchmarks of a local package
+cargo bench --all-features	Activate all available features
+cargo bench --all-targets	Benchmark all targets
+cargo bench --bench	Benchmark only the specified bench target
+cargo bench --bin	Benchmark only the specified binary
+cargo bench --color	Coloring: auto, always, never
+cargo bench --config	Override a configuration value
+cargo bench --example	Benchmark only the specified example
+cargo bench --exclude	Exclude packages from the benchmark
+cargo bench --features	Space or comma separated list of features to activate
+cargo bench --frozen	Require Cargo.lock and cache are up to date
+cargo bench --help	Print help information
+cargo bench --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo bench --lib	Benchmark only this package's library
+cargo bench --locked	Require Cargo.lock is up to date
+cargo bench --manifest-path	Path to Cargo.toml
+cargo bench --message-format	Error format
+cargo bench --no-default-features	Do not activate the `default` feature
+cargo bench --no-fail-fast	Run all benchmarks regardless of failure
+cargo bench --no-run	Compile, but don't run benchmarks
+cargo bench --offline	Run without accessing the network
+cargo bench --package	Package to run benchmarks for
+cargo bench --profile	Build artifacts with the specified profile
+cargo bench --quiet	Do not print cargo log messages
+cargo bench --target	Build for the target triple
+cargo bench --target-dir	Directory for all generated artifacts
+cargo bench --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo bench --workspace	Benchmark all packages in the workspace
+cargo bench -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo bench -j	Number of parallel jobs, defaults to # of CPUs
+cargo bench -p	Package to run benchmarks for
+cargo bench -q	Do not print cargo log messages
+cargo bench -v	Use verbose output (-vv very verbose/build.rs output)
+cargo build	Build a package
+cargo build --all-features	Activate all available features
+cargo build --all-targets	Build all targets
+cargo build --bench	Build only the specified bench target
+cargo build --bin	Build only the specified binary
+cargo build --build-plan	Output the build plan in JSON (unstable)
+cargo build --color	Coloring: auto, always, never
+cargo build --config	Override a configuration value
+cargo build --example	Build only the specified example
+cargo build --exclude	Exclude packages from the build
+cargo build --features	Space or comma separated list of features to activate
+cargo build --frozen	Require Cargo.lock and cache are up to date
+cargo build --future-incompat-report	Outputs a future incompatibility report at the end of the build
+cargo build --help	Print help information
+cargo build --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo build --lib	Build only this package's library
+cargo build --locked	Require Cargo.lock is up to date
+cargo build --manifest-path	Path to Cargo.toml
+cargo build --no-default-features	Do not activate the `default` feature
+cargo build --offline	Run without accessing the network
+cargo build --package	Package to build (see `cargo help pkgid`)
+cargo build --profile	Build artifacts with the specified profile
+cargo build --quiet	Do not print cargo log messages
+cargo build --release	Build artifacts in release mode, with optimizations
+cargo build --target	Build for the target triple
+cargo build --target-dir	Directory for all generated artifacts
+cargo build --test	Build only the specified test target
+cargo build --timings	Timing output formats (unstable)
+cargo build --unit-graph	Output build graph in JSON (unstable)
+cargo build --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo build --workspace	Build all packages in the workspace
+cargo build -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo build -j	Number of parallel jobs, defaults to # of CPUs
+cargo build -p	Package to build (see `cargo help pkgid`)
+cargo build -q	Do not print cargo log messages
+cargo build -v	Use verbose output (-vv very verbose/build.rs output)
+cargo check	Check a local package and all of its dependencies for errors
+cargo check --all-features	Activate all available features
+cargo check --all-targets	Check all targets
+cargo check --bench	Check only the specified bench target
+cargo check --bin	Check only the specified binary
+cargo check --color	Coloring: auto, always, never
+cargo check --config	Override a configuration value
+cargo check --example	Check only the specified example
+cargo check --exclude	Exclude packages from the check
+cargo check --features	Space or comma separated list of features to activate
+cargo check --frozen	Require Cargo.lock and cache are up to date
+cargo check --future-incompat-report	Outputs a future incompatibility report at the end of the build
+cargo check --help	Print help information
+cargo check --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo check --lib	Check only this package's library
+cargo check --locked	Require Cargo.lock is up to date
+cargo check --manifest-path	Path to Cargo.toml
+cargo check --no-default-features	Do not activate the `default` feature
+cargo check --offline	Run without accessing the network
+cargo check --package	Package(s) to check
+cargo check --profile	Check artifacts with the specified profile
+cargo check --quiet	Do not print cargo log messages
+cargo check --release	Check artifacts in release mode, with optimizations
+cargo check --target	Check for the target triple
+cargo check --target-dir	Directory for all generated artifacts
+cargo check --test	Check only the specified test target
+cargo check --timings	Timing output formats (unstable)
+cargo check --unit-graph	Output build graph in JSON (unstable)
+cargo check --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo check --workspace	Check all packages in the workspace
+cargo check -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo check -j	Number of parallel jobs, defaults to # of CPUs
+cargo check -p	Package(s) to check
+cargo check -q	Do not print cargo log messages
+cargo check -v	Use verbose output (-vv very verbose/build.rs output)
+cargo clean	Remove artifacts that cargo has generated in the past
+cargo clean --color	Coloring: auto, always, never
+cargo clean --config	Override a configuration value
+cargo clean --frozen	Require Cargo.lock and cache are up to date
+cargo clean --help	Print help information
+cargo clean --locked	Require Cargo.lock is up to date
+cargo clean --manifest-path	Path to Cargo.toml
+cargo clean --offline	Run without accessing the network
+cargo clean --package	Package to clean artifacts for
+cargo clean --quiet	Do not print cargo log messages
+cargo clean --target	Target triple to clean output for
+cargo clean --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo clean -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo clean -q	Do not print cargo log messages
+cargo clean -v	Use verbose output (-vv very verbose/build.rs output)
+cargo doc	Build a package's documentation
+cargo doc --all-features	Activate all available features
+cargo doc --color	Coloring: auto, always, never
+cargo doc --config	Override a configuration value
+cargo doc --exclude	Exclude packages from the build
+cargo doc --features	Space or comma separated list of features to activate
+cargo doc --frozen	Require Cargo.lock and cache are up to date
+cargo doc --help	Print help information
+cargo doc --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo doc --locked	Require Cargo.lock is up to date
+cargo doc --manifest-path	Path to Cargo.toml
+cargo doc --no-default-features	Do not activate the `default` feature
+cargo doc --offline	Run without accessing the network
+cargo doc --package	Package to document
+cargo doc --quiet	Do not print cargo log messages
+cargo doc --target	Build for the target triple
+cargo doc --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo doc --workspace	Document all packages in the workspace
+cargo doc -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo doc -j	Number of parallel jobs, defaults to # of CPUs
+cargo doc -q	Do not print cargo log messages
+cargo doc -v	Use verbose output (-vv very verbose/build.rs output)
+cargo fetch	Fetch dependencies of a package from the network
+cargo fetch --color	Coloring: auto, always, never
+cargo fetch --config	Override a configuration value
+cargo fetch --frozen	Require Cargo.lock and cache are up to date
+cargo fetch --help	Print help information
+cargo fetch --locked	Require Cargo.lock is up to date
+cargo fetch --manifest-path	Path to Cargo.toml
+cargo fetch --offline	Run without accessing the network
+cargo fetch --quiet	Do not print cargo log messages
+cargo fetch --target	Fetch dependencies for the target triple
+cargo fetch --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo fetch -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo fetch -q	Do not print cargo log messages
+cargo fetch -v	Use verbose output (-vv very verbose/build.rs output)
+cargo fix	Automatically fix lint warnings reported by rustc
+cargo fix --all-features	Activate all available features
+cargo fix --color	Coloring: auto, always, never
+cargo fix --config	Override a configuration value
+cargo fix --exclude	Exclude packages from the fixes
+cargo fix --features	Space or comma separated list of features to activate
+cargo fix --frozen	Require Cargo.lock and cache are up to date
+cargo fix --help	Print help information
+cargo fix --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo fix --locked	Require Cargo.lock is up to date
+cargo fix --manifest-path	Path to Cargo.toml
+cargo fix --no-default-features	Do not activate the `default` feature
+cargo fix --offline	Run without accessing the network
+cargo fix --package	Package(s) to fix
+cargo fix --quiet	Do not print cargo log messages
+cargo fix --target	Fix for the target triple
+cargo fix --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo fix --workspace	Fix all packages in the workspace
+cargo fix -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo fix -j	Number of parallel jobs, defaults to # of CPUs
+cargo fix -q	Do not print cargo log messages
+cargo fix -v	Use verbose output (-vv very verbose/build.rs output)
+cargo generate-lockfile	Generate the lockfile for a package
+cargo generate-lockfile --color	Coloring: auto, always, never
+cargo generate-lockfile --config	Override a configuration value
+cargo generate-lockfile --frozen	Require Cargo.lock and cache are up to date
+cargo generate-lockfile --help	Print help information
+cargo generate-lockfile --locked	Require Cargo.lock is up to date
+cargo generate-lockfile --manifest-path	Path to Cargo.toml
+cargo generate-lockfile --offline	Run without accessing the network
+cargo generate-lockfile --quiet	Do not print cargo log messages
+cargo generate-lockfile --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo generate-lockfile -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo generate-lockfile -q	Do not print cargo log messages
+cargo generate-lockfile -v	Use verbose output (-vv very verbose/build.rs output)
+cargo init	Create a new cargo package in an existing directory
+cargo init --color	Coloring: auto, always, never
+cargo init --config	Override a configuration value
+cargo init --frozen	Require Cargo.lock and cache are up to date
+cargo init --help	Print help information
+cargo init --locked	Require Cargo.lock is up to date
+cargo init --offline	Run without accessing the network
+cargo init --quiet	Do not print cargo log messages
+cargo init --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo init -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo init -q	Do not print cargo log messages
+cargo init -v	Use verbose output (-vv very verbose/build.rs output)
+cargo install	Install a Rust binary. Default location is $HOME/.cargo/bin
+cargo install --all-features	Activate all available features
+cargo install --color	Coloring: auto, always, never
+cargo install --config	Override a configuration value
+cargo install --features	Space or comma separated list of features to activate
+cargo install --frozen	Require Cargo.lock and cache are up to date
+cargo install --help	Print help information
+cargo install --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo install --locked	Require Cargo.lock is up to date
+cargo install --no-default-features	Do not activate the `default` feature
+cargo install --offline	Run without accessing the network
+cargo install --quiet	Do not print cargo log messages
+cargo install --target	Build for the target triple
+cargo install --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo install --version	Specify a version to install
+cargo install -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo install -j	Number of parallel jobs, defaults to # of CPUs
+cargo install -q	Do not print cargo log messages
+cargo install -v	Use verbose output (-vv very verbose/build.rs output)
+cargo locate-project	Print a JSON representation of a Cargo.toml file's location
+cargo locate-project --color	Coloring: auto, always, never
+cargo locate-project --config	Override a configuration value
+cargo locate-project --frozen	Require Cargo.lock and cache are up to date
+cargo locate-project --help	Print help information
+cargo locate-project --locked	Require Cargo.lock is up to date
+cargo locate-project --manifest-path	Path to Cargo.toml
+cargo locate-project --offline	Run without accessing the network
+cargo locate-project --quiet	Do not print cargo log messages
+cargo locate-project --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo locate-project --workspace	Locate Cargo.toml of the workspace root
+cargo locate-project -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo locate-project -q	Do not print cargo log messages
+cargo locate-project -v	Use verbose output (-vv very verbose/build.rs output)
+cargo metadata	Output the resolved dependencies of a package, the concrete used versions including overrides, in machine-readable format
+cargo metadata --all-features	Activate all available features
+cargo metadata --color	Coloring: auto, always, never
+cargo metadata --config	Override a configuration value
+cargo metadata --features	Space or comma separated list of features to activate
+cargo metadata --frozen	Require Cargo.lock and cache are up to date
+cargo metadata --help	Print help information
+cargo metadata --locked	Require Cargo.lock is up to date
+cargo metadata --manifest-path	Path to Cargo.toml
+cargo metadata --no-default-features	Do not activate the `default` feature
+cargo metadata --offline	Run without accessing the network
+cargo metadata --quiet	Do not print cargo log messages
+cargo metadata --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo metadata -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo metadata -q	Do not print cargo log messages
+cargo metadata -v	Use verbose output (-vv very verbose/build.rs output)
+cargo new	Create a new cargo package at <path>
+cargo new --color	Coloring: auto, always, never
+cargo new --config	Override a configuration value
+cargo new --frozen	Require Cargo.lock and cache are up to date
+cargo new --help	Print help information
+cargo new --locked	Require Cargo.lock is up to date
+cargo new --offline	Run without accessing the network
+cargo new --quiet	Do not print cargo log messages
+cargo new --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo new -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo new -q	Do not print cargo log messages
+cargo new -v	Use verbose output (-vv very verbose/build.rs output)
+cargo publish	Upload a package to the registry
+cargo publish --all-features	Activate all available features
+cargo publish --color	Coloring: auto, always, never
+cargo publish --config	Override a configuration value
+cargo publish --features	Space or comma separated list of features to activate
+cargo publish --frozen	Require Cargo.lock and cache are up to date
+cargo publish --help	Print help information
+cargo publish --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo publish --locked	Require Cargo.lock is up to date
+cargo publish --manifest-path	Path to Cargo.toml
+cargo publish --no-default-features	Do not activate the `default` feature
+cargo publish --offline	Run without accessing the network
+cargo publish --package	Package to publish
+cargo publish --quiet	Do not print cargo log messages
+cargo publish --target	Build for the target triple
+cargo publish --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo publish -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo publish -j	Number of parallel jobs, defaults to # of CPUs
+cargo publish -q	Do not print cargo log messages
+cargo publish -v	Use verbose output (-vv very verbose/build.rs output)
+cargo remove	Remove dependencies from a Cargo.toml manifest file
+cargo remove --frozen	Require Cargo.lock and cache are up to date
+cargo remove --help	Print help information
+cargo remove --locked	Require Cargo.lock is up to date
+cargo remove --manifest-path	Path to Cargo.toml
+cargo remove --offline	Run without accessing the network
+cargo remove --package	Package to remove from
+cargo remove --quiet	Do not print cargo log messages
+cargo remove --target	Remove as dependency to the given target platform
+cargo remove --verbose	Use verbose output
+cargo remove -q	Do not print cargo log messages
+cargo remove -v	Use verbose output
+cargo report	Generate and display various kinds of reports
+cargo report --color	Coloring: auto, always, never
+cargo report --config	Override a configuration value
+cargo report --frozen	Require Cargo.lock and cache are up to date
+cargo report --help	Print help information
+cargo report --locked	Require Cargo.lock is up to date
+cargo report --offline	Run without accessing the network
+cargo report --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo report -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo report -v	Use verbose output (-vv very verbose/build.rs output)
+cargo run	Run a binary or example of the local package
+cargo run --all-features	Activate all available features
+cargo run --bin	Name of the bin target to run
+cargo run --color	Coloring: auto, always, never
+cargo run --config	Override a configuration value
+cargo run --example	Name of the example target to run
+cargo run --features	Space or comma separated list of features to activate
+cargo run --frozen	Require Cargo.lock and cache are up to date
+cargo run --help	Print help information
+cargo run --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo run --locked	Require Cargo.lock is up to date
+cargo run --manifest-path	Path to Cargo.toml
+cargo run --message-format	Error format
+cargo run --no-default-features	Do not activate the `default` feature
+cargo run --offline	Run without accessing the network
+cargo run --package	Package with the target to run
+cargo run --profile	Build artifacts with the specified profile
+cargo run --quiet	Do not print cargo log messages
+cargo run --release	Build artifacts in release mode, with optimizations
+cargo run --target	Build for the target triple
+cargo run --target-dir	Directory for all generated artifacts
+cargo run --unit-graph	Output build graph in JSON (unstable)
+cargo run --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo run -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo run -j	Number of parallel jobs, defaults to # of CPUs
+cargo run -p	Package with the target to run
+cargo run -q	Do not print cargo log messages
+cargo run -v	Use verbose output (-vv very verbose/build.rs output)
+cargo rustc	Compile a package, and pass extra options to the compiler
+cargo rustc --all-features	Activate all available features
+cargo rustc --color	Coloring: auto, always, never
+cargo rustc --config	Override a configuration value
+cargo rustc --features	Space or comma separated list of features to activate
+cargo rustc --frozen	Require Cargo.lock and cache are up to date
+cargo rustc --future-incompat-report	Outputs a future incompatibility report at the end of the build
+cargo rustc --help	Print help information
+cargo rustc --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo rustc --locked	Require Cargo.lock is up to date
+cargo rustc --manifest-path	Path to Cargo.toml
+cargo rustc --no-default-features	Do not activate the `default` feature
+cargo rustc --offline	Run without accessing the network
+cargo rustc --package	Package to build
+cargo rustc --quiet	Do not print cargo log messages
+cargo rustc --target	Target triple which compiles will be for
+cargo rustc --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo rustc -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo rustc -j	Number of parallel jobs, defaults to # of CPUs
+cargo rustc -q	Do not print cargo log messages
+cargo rustc -v	Use verbose output (-vv very verbose/build.rs output)
+cargo rustdoc	Build a package's documentation, using specified custom flags
+cargo rustdoc --all-features	Activate all available features
+cargo rustdoc --color	Coloring: auto, always, never
+cargo rustdoc --config	Override a configuration value
+cargo rustdoc --features	Space or comma separated list of features to activate
+cargo rustdoc --frozen	Require Cargo.lock and cache are up to date
+cargo rustdoc --help	Print help information
+cargo rustdoc --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo rustdoc --locked	Require Cargo.lock is up to date
+cargo rustdoc --manifest-path	Path to Cargo.toml
+cargo rustdoc --no-default-features	Do not activate the `default` feature
+cargo rustdoc --offline	Run without accessing the network
+cargo rustdoc --package	Package to document
+cargo rustdoc --quiet	Do not print cargo log messages
+cargo rustdoc --target	Build for the target triple
+cargo rustdoc --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo rustdoc -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo rustdoc -j	Number of parallel jobs, defaults to # of CPUs
+cargo rustdoc -q	Do not print cargo log messages
+cargo rustdoc -v	Use verbose output (-vv very verbose/build.rs output)
+cargo search	Search packages in crates.io
+cargo search --color	Coloring: auto, always, never
+cargo search --config	Override a configuration value
+cargo search --frozen	Require Cargo.lock and cache are up to date
+cargo search --help	Print help information
+cargo search --locked	Require Cargo.lock is up to date
+cargo search --offline	Run without accessing the network
+cargo search --quiet	Do not print cargo log messages
+cargo search --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo search -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo search -q	Do not print cargo log messages
+cargo search -v	Use verbose output (-vv very verbose/build.rs output)
+cargo test	Run tests
+cargo test --all-features	Activate all available features
+cargo test --all-targets	Test all targets
+cargo test --bench	Test only the specified bench target
+cargo test --bin	Test only the specified binary
+cargo test --color	Coloring: auto, always, never
+cargo test --config	Override a configuration value
+cargo test --doc	Test only this library's documentation
+cargo test --example	Test only the specified example
+cargo test --exclude	Exclude packages from the test
+cargo test --features	Space or comma separated list of features to activate
+cargo test --frozen	Require Cargo.lock and cache are up to date
+cargo test --future-incompat-report	Outputs a future incompatibility report at the end of the build
+cargo test --help	Print help information
+cargo test --jobs	Number of parallel jobs, defaults to # of CPUs
+cargo test --lib	Test only this package's library unit tests
+cargo test --locked	Require Cargo.lock is up to date
+cargo test --manifest-path	Path to Cargo.toml
+cargo test --message-format	Error format
+cargo test --no-default-features	Do not activate the `default` feature
+cargo test --no-fail-fast	Run all tests regardless of failure
+cargo test --no-run	Compile, but don't run tests
+cargo test --offline	Run without accessing the network
+cargo test --package	Package to run tests for
+cargo test --profile	Build artifacts with the specified profile
+cargo test --quiet	Display one character per test instead of one line
+cargo test --release	Build artifacts in release mode, with optimizations
+cargo test --target	Build for the target triple
+cargo test --target-dir	Directory for all generated artifacts
+cargo test --test	Test only the specified test target
+cargo test --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo test --workspace	Test all packages in the workspace
+cargo test -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo test -j	Number of parallel jobs, defaults to # of CPUs
+cargo test -p	Package to run tests for
+cargo test -q	Display one character per test instead of one line
+cargo test -v	Use verbose output (-vv very verbose/build.rs output)
+cargo tree	Display a tree visualization of a dependency graph
+cargo tree --all-features	Activate all available features
+cargo tree --color	Coloring: auto, always, never
+cargo tree --config	Override a configuration value
+cargo tree --exclude	Exclude specific workspace members
+cargo tree --features	Space or comma separated list of features to activate
+cargo tree --frozen	Require Cargo.lock and cache are up to date
+cargo tree --help	Print help information
+cargo tree --locked	Require Cargo.lock is up to date
+cargo tree --manifest-path	Path to Cargo.toml
+cargo tree --no-default-features	Do not activate the `default` feature
+cargo tree --offline	Run without accessing the network
+cargo tree --package	Package to be used as the root of the tree
+cargo tree --quiet	Do not print cargo log messages
+cargo tree --target	Filter dependencies matching the given target-triple (default host platform). Pass `all` to include all targets
+cargo tree --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo tree --workspace	Display the tree for all packages in the workspace
+cargo tree -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo tree -q	Do not print cargo log messages
+cargo tree -v	Use verbose output (-vv very verbose/build.rs output)
+cargo uninstall	Remove a Rust binary
+cargo uninstall --color	Coloring: auto, always, never
+cargo uninstall --config	Override a configuration value
+cargo uninstall --frozen	Require Cargo.lock and cache are up to date
+cargo uninstall --help	Print help information
+cargo uninstall --locked	Require Cargo.lock is up to date
+cargo uninstall --offline	Run without accessing the network
+cargo uninstall --package	Package to uninstall
+cargo uninstall --quiet	Do not print cargo log messages
+cargo uninstall --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo uninstall -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo uninstall -q	Do not print cargo log messages
+cargo uninstall -v	Use verbose output (-vv very verbose/build.rs output)
+cargo update	Update dependencies as recorded in the local lock file
+cargo update --color	Coloring: auto, always, never
+cargo update --config	Override a configuration value
+cargo update --frozen	Require Cargo.lock and cache are up to date
+cargo update --help	Print help information
+cargo update --locked	Require Cargo.lock is up to date
+cargo update --manifest-path	Path to Cargo.toml
+cargo update --offline	Run without accessing the network
+cargo update --package	Package to update
+cargo update --quiet	Do not print cargo log messages
+cargo update --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo update --workspace	Only update the workspace packages
+cargo update -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo update -q	Do not print cargo log messages
+cargo update -v	Use verbose output (-vv very verbose/build.rs output)
+cargo vendor	Vendor all dependencies for a project locally
+cargo vendor --color	Coloring: auto, always, never
+cargo vendor --config	Override a configuration value
+cargo vendor --frozen	Require Cargo.lock and cache are up to date
+cargo vendor --help	Print help information
+cargo vendor --locked	Require Cargo.lock is up to date
+cargo vendor --manifest-path	Path to Cargo.toml
+cargo vendor --offline	Run without accessing the network
+cargo vendor --quiet	Do not print cargo log messages
+cargo vendor --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo vendor -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo vendor -q	Do not print cargo log messages
+cargo vendor -v	Use verbose output (-vv very verbose/build.rs output)
+cargo version	Show version information
+cargo version --color	Coloring: auto, always, never
+cargo version --config	Override a configuration value
+cargo version --frozen	Require Cargo.lock and cache are up to date
+cargo version --help	Print help information
+cargo version --locked	Require Cargo.lock is up to date
+cargo version --offline	Run without accessing the network
+cargo version --quiet	Do not print cargo log messages
+cargo version --verbose	Use verbose output (-vv very verbose/build.rs output)
+cargo version -Z	Unstable (nightly-only) flags to Cargo, see 'cargo -Z help' for details
+cargo version -q	Do not print cargo log messages
+cargo version -v	Use verbose output (-vv very verbose/build.rs output)
+cat	Concatenate files
+cd	Change directory
+chgrp	Change group ownership
+chmod	Change file permissions
+chown	Change file ownership
+clang	Compile C with Clang
+clang -I	Add directory to include search path. If there are multiple -I options, these directories are searched in the order they are given before the standard
+clang -c	Only run preprocess, compile, and assemble steps
+clang -g	Generate source-level debug information
+clang -o	Write output to <file>
+clang -std	Language standard to compile for
+clang++	Compile C++ with Clang
+clang++ -I	Add directory to include search path. If there are multiple -I options, these directories are searched in the order they are given before the standard
+clang++ -c	Only run preprocess, compile, and assemble steps
+clang++ -g	Generate source-level debug information
+clang++ -o	Write output to <file>
+clang++ -std	Language standard to compile for
+clang-format	Format C family source
+cmake	Command-line interface of the cross-platform buildsystem generator CMake
+cmake --build	Project binary directory to be built and must be first. This is required unless a preset is specified
+cmake --build --preset	Use a build preset to specify build options
+cmake --build --target	Build <tgt> instead of the default target. Multiple targets may be given, separated by spaces
+cmake --install	Project binary directory to install. This is required and must be first
+cmake --preset	Reads a preset from <path-to-source>/CMakePresets.json and <path-to-source>/CMakeUserPresets.json. The preset may specify the generator and the build
+cmp	Compare bytes
+code	Visual Studio Code
+code --diff	Compare two files with each other
+code --disable-extensions	Disable all installed extensions
+code --goto	Open a file at the path on the specified line and character position
+code --list-extensions	List the installed extensions
+code --new-window	Force to open a new window
+code --profile	Opens the provided folder or workspace with the given profile and associates the profile with the workspace. If the profile does not exist, a new empt
+code --reuse-window	Force to open a file or folder in an already opened window
+code --show-versions	Show versions of installed extensions, when using --list-extensions
+code --wait	Wait for the files to be closed before returning
+code -n	Force to open a new window
+code -r	Force to open a file or folder in an already opened window
+command:Get-ChildItem	List directory entries
+command:Get-Command	Look up commands
+command:Get-Content	Read file contents
+command:Get-Help	Display PowerShell help
+command:Get-Process	List processes
+command:Select-String	Find text matching a pattern
+command:Set-Location	Change directory
+command:ansible	Define and run a single Ansible task 'playbook' against a set of hosts
+command:ansible-galaxy	Perform various Role and Collection related operations
+command:ansible-playbook	Runs Ansible playbooks, executing the defined tasks on the targeted hosts
+command:apt	Manage Debian packages
+command:apt-cache	Inspect package index
+command:apt-get	Manage package transactions
+command:ar	Manage static archives
+command:awk	Process structured text
+command:base64	Encode or decode Base64
+command:basename	Extract file name
+command:bash	Start Bash
+command:bat	View files with highlighting
+command:brew	Manage Homebrew packages
+command:bun	A fast bundler, transpiler, JavaScript Runtime and package manager for web software
+command:cargo	Rust package manager
+command:cat	Concatenate files
+command:cd	Change directory
+command:chgrp	Change group ownership
+command:chmod	Change file permissions
+command:chown	Change file ownership
+command:clang	Compile C with Clang
+command:clang++	Compile C++ with Clang
+command:clang-format	Format C family source
+command:cmake	Command-line interface of the cross-platform buildsystem generator CMake
+command:cmp	Compare bytes
+command:code	Visual Studio Code
+command:conda	Conda package manager
+command:cp	Copy files or directories
+command:curl	Transfer URL data
+command:cut	Select text columns
+command:date	Display date and time
+command:delta	Highlight diffs
+command:deno	A modern JavaScript and TypeScript runtime
+command:df	Show filesystem capacity
+command:diff	Compare files
+command:dig	Query DNS records
+command:direnv	Manage directory environments
+command:dirname	Extract parent directory
+command:dmesg	Read kernel messages
+command:dnf	Manage RPM packages
+command:docker	A self-sufficient runtime for containers
+command:dotnet	The dotnet cli
+command:dpkg	Manage local packages
+command:dpkg-query	Query local package database
+command:du	Estimate disk usage
+command:env	Manage process environment
+command:exa	List files with colors
+command:export	Export environment names
+command:eza	List directory entries with metadata
+command:fd	Find paths
+command:file	Identify file type
+command:find	Search files
+command:findmnt	Inspect mount points
+command:fish	Start Fish
+command:flatpak	Manage sandbox applications
+command:free	Show memory usage
+command:fzf	Fuzzy find items
+command:g++	Compile C++ sources
+command:gcc	Compile C sources
+command:gcloud	Manage Google Cloud Platform resources and developer workflow
+command:gh	GitHub's CLI tool
+command:git	Distributed version control
+command:go	Go is a tool for managing Go source code
+command:gradle	Gradle is an open-source build automation tool that is designed to be flexible enough to build almost any type of software
+command:grep	Search text by pattern
+command:gunzip	Decompress files
+command:gzip	Compress files
+command:head	Read first lines
+command:helm	The Helm package manager for Kubernetes
+command:hostname	Show hostname
+command:hostnamectl	Inspect hostname settings
+command:htop	Browse process activity
+command:id	Show user identity
+command:ip	Inspect network configuration
+command:java	Launch a Java application
+command:journalctl	Inspect system logs
+command:jq	Process JSON
+command:just	Just a command runner
+command:kill	Send process signals
+command:ld	Link object files
+command:less	Page through text
+command:ln	Create links
+command:loginctl	Inspect login sessions
+command:ls	List directory entries
+command:lsblk	List block devices
+command:lsof	List open files
+command:man	Read manual pages
+command:meson	Manage Meson builds
+command:mkdir	Create directories
+command:mongosh	The MongoDB Shell, mongosh is a fully functional JavaScript and Node.js 14.x REPL environment for interacting with MongoDB deployments
+command:more	Page through files
+command:mount	Inspect or mount filesystems
+command:mv	Move or rename files
+command:mvn	Maven - a Java based project management and comprehension tool
+command:mysql	Mysql is a terminal-based front-end to MySQL
+command:nano	Edit text in terminal
+command:nm	Show object symbols
+command:nmcli	Manage NetworkManager connections
+command:node	Run the node interpreter
+command:nohup	Ignore hangup signals
+command:npm	Node package manager
+command:npx	Execute binaries from npm packages
+command:nvim	Edit text with Neovim
+command:objdump	Inspect object files
+command:paste	Merge lines as columns
+command:pgrep	Find processes
+command:ping	Test host reachability
+command:pip	Python package manager
+command:pipx	Install isolated Python applications
+command:pkg-config	Query build dependencies
+command:pkill	Signal matching processes
+command:pnpm	Fast, disk space efficient package manager
+command:podman	Manage containers
+command:poetry	Poetry is a tool for dependency management and packaging in Python
+command:printenv	Print environment values
+command:ps	Show processes
+command:psql	Psql is a terminal-based front-end to PostgreSQL
+command:pwd	Print working directory
+command:python	Python interpreter
+command:readlink	Read symbolic link target
+command:realpath	Resolve absolute paths
+command:rg	Recursively searches current directory for lines matching a pattern
+command:rm	Remove files
+command:rmdir	Remove empty directories
+command:rsync	Synchronize files and directories
+command:ruff	Ruff: An extremely fast Python linter
+command:rustc	CLI for rustc
+command:rustup	The Rust toolchain installer
+command:scp	Copies files or directories between hosts on a network
+command:screen	Manage screen sessions
+command:sed	Transform text streams
+command:sftp	OpenSSH secure file transfer
+command:sha256sum	Compute SHA256 digest
+command:sleep	Pause for a duration
+command:snap	Manage Snap applications
+command:sort	Sort text lines
+command:split	Split files
+command:sqlite3	A command line interface for SQLite version 3
+command:ss	Inspect socket state
+command:ssh	Log into a remote machine
+command:stat	Show file metadata
+command:strings	Extract printable strings
+command:systemctl	Manage systemd units
+command:systemd-analyze	Analyze system boot
+command:tac	Reverse line order
+command:tail	Read last lines
+command:tar	Work with tar archives
+command:tee	Copy input to files
+command:terraform	Terraform CLI
+command:time	Measure elapsed time
+command:timedatectl	Inspect time and timezone
+command:timeout	Limit command runtime
+command:tmux	Manage terminal sessions
+command:top	Monitor process usage
+command:touch	Update file timestamps
+command:tr	Translate characters
+command:tree	Show directory tree
+command:type	Describe shell commands
+command:uname	Show kernel information
+command:uniq	Filter adjacent duplicate lines
+command:unzip	Extract ZIP archives
+command:uptime	Show uptime
+command:uv	Manage Python projects and packages
+command:vim	Edit text files
+command:watch	Repeat a command
+command:wc	Count lines and bytes
+command:wget	Download files
+command:where	For each name, indicate how it should be interpreted
+command:whereis	Locate programs and manuals
+command:which	Locate executables
+command:who	List logged in users
+command:xargs	Build argument lists
+command:xz	Compress XZ files
+command:yarn	Manage packages and run scripts
+command:yq	Query YAML
+command:zip	Create ZIP archives
+command:zsh	Start Zsh
+conda	Conda package manager
+conda activate	Activate an environment
+conda install	Installs a list of packages into a specified conda environment
+conda list	List linked packages in a conda environment
+conda remove	Remove a list of packages from a specified conda environment
+conda run	Run an executable in a conda environment. [Experimental]
+conda run --name	Name of environment
+conda run --prefix	Full path to environment location (i.e. prefix)
+cp	Copy files or directories
+curl	Transfer URL data
+curl --compressed	Request compressed response
+curl --connect-timeout	Maximum time allowed for connection
+curl --data	HTTP POST data
+curl --fail	Fail silently (no output at all) on HTTP errors
+curl --head	Show document info only
+curl --header	Pass custom header(s) to server
+curl --location	Follow redirects
+curl --max-time	Maximum time allowed for the transfer
+curl --output	Write to file instead of stdout
+curl --proxy	[protocol://]host[:port] Use this proxy
+curl --remote-name	Write output to a file named as the remote file
+curl --request	Specify request command to use
+curl --retry	Retry request if transient problems occur
+curl --show-error	Show error even when -s is used
+curl --silent	Silent mode
+cut	Select text columns
+date	Display date and time
+delta	Highlight diffs
+deno	A modern JavaScript and TypeScript runtime
+deno --help	Print help information
+deno --version	Print version information
+deno bench	Run benchmarks
+deno bench --help	Print help information
+deno cache	Cache the dependencies
+deno cache --help	Print help information
+deno check	Type-check the dependencies
+deno check --help	Print help information
+deno compile	UNSTABLE: Compile the script into a self contained executable
+deno compile --help	Print help information
+deno coverage	Print coverage reports
+deno coverage --help	Print help information
+deno doc	Show documentation for a module
+deno doc --help	Print help information
+deno eval	Eval script
+deno eval --help	Print help information
+deno fmt	Format source files
+deno fmt --help	Print help information
+deno info	Show info about cache or info related to source file
+deno info --help	Print help information
+deno install	Install script as an executable
+deno install --help	Print help information
+deno lint	Lint source files
+deno lint --help	Print help information
+deno repl	Read Eval Print Loop
+deno repl --help	Print help information
+deno run	Run a JavaScript or TypeScript program
+deno run --help	Print help information
+deno task	Run a task defined in the configuration file
+deno task --help	Print help information
+deno test	Run tests
+deno test --help	Print help information
+deno uninstall	Uninstall a script previously installed with deno install
+deno uninstall --help	Print help information
+deno upgrade	Upgrade deno executable to given version
+deno upgrade --help	Print help information
+deno upgrade --version	The version to upgrade to
+df	Show filesystem capacity
+diff	Compare files
+diff --brief	Output only whether files differ
+diff --ignore-all-space	Ignore all white space
+diff --recursive	Recursively compare any subdirectories found
+diff --side-by-side	Output in two columns
+diff --unified	Output NUM lines of unified context
+dig	Query DNS records
+direnv	Manage directory environments
+direnv --help	Help for direnv
+direnv --version	Prints the version or checks that direnv is older than VERSION_AT_LEAST
+direnv allow	Grants direnv to load the given .envrc
+direnv deny	Revokes the authorization of a given .envrc
+direnv edit	Opens PATH_TO_RC or the current .envrc into an $EDITOR and allow the file to be loaded afterwards
+direnv exec	Executes a command after loading the first .envrc found in DIR
+direnv export	Loads an .envrc and prints the diff in terms of exports
+direnv hook	Used to setup the shell hook
+direnv reload	Triggers an env reload
+direnv status	Prints some debug status information
+direnv stdlib	Displays the stdlib available in the .envrc execution context
+direnv version	Prints the version or checks that direnv is older than VERSION_AT_LEAST
+dirname	Extract parent directory
+dmesg	Read kernel messages
+dnf	Manage RPM packages
+docker	A self-sufficient runtime for containers
+docker build	Build an image from a Dockerfile
+docker build --file	Name of the Dockerfile (Default is 'PATH/Dockerfile')
+docker build --label	Set metadata for an image
+docker build --network	Set the networking mode for the RUN instructions during build (default "default")
+docker build --no-cache	Do not use cache when building the image
+docker build --output	Output destination (format: type=local,dest=path)
+docker build --platform	Set platform if server is multi-platform capable
+docker build --progress	Set type of progress output (auto, plain, tty). Use plain to show container output
+docker build --pull	Always attempt to pull a newer version of the image
+docker build --quiet	Suppress the build output and print image ID on success
+docker build --secret	Secret file to expose to the build (only if BuildKit enabled): id=mysecret,src=/local/secret
+docker build --ssh	SSH agent socket or keys to expose to the build (only if BuildKit enabled) (format: default|<id>[=<socket>|<key>[,<key>]])
+docker build --tag	Name and optionally a tag in the 'name:tag' format
+docker build --target	Set the target build stage to build
+docker build -f	Name of the Dockerfile (Default is 'PATH/Dockerfile')
+docker build -o	Output destination (format: type=local,dest=path)
+docker build -q	Suppress the build output and print image ID on success
+docker build -t	Name and optionally a tag in the 'name:tag' format
+docker builder	Manage builds
+docker buildx	Extended build capabilities with BuildKit
+docker commit	Create a new image from a container's changes
+docker compose	Manage multi-container projects
+docker compose --env-file	Specify an alternate environment file
+docker compose --file	Compose configuration files
+docker compose --profile	Specify a profile to enable
+docker compose --project-directory	Specify an alternate working directory (default: the path of the, first specified, Compose file)
+docker compose --project-name	Project name
+docker compose -f	Compose configuration files
+docker compose -p	Project name
+docker compose build	Build or rebuild services
+docker compose config	Converts the compose file to platform's canonical format
+docker compose cp	Copy files/folders between a service container and the local filesystem
+docker compose create	Creates containers for a service
+docker compose down	Stop and remove containers, networks
+docker compose events	Receive real time events from containers
+docker compose exec	Execute a command in a running container
+docker compose images	List images used by the created containers
+docker compose kill	Force stop service containers
+docker compose logs	View output from containers
+docker compose pause	Pause services
+docker compose port	Print the public port for a port binding
+docker compose ps	List containers
+docker compose pull	Pull service images
+docker compose push	Push service images
+docker compose restart	Restart containers
+docker compose rm	Removes stopped service containers
+docker compose run	Run a one-off command on a service
+docker compose start	Start services
+docker compose stop	Stop services
+docker compose top	Display the running processes
+docker compose unpause	Unpause services
+docker compose up	Create and start containers
+docker compose up --always-recreate-deps	Recreate dependent containers. Incompatible with --no-recreate
+docker compose up --build	Build images before starting containers
+docker compose up --detach	Detached mode: Run containers in the background
+docker compose up --force-recreate	Recreate containers even if their configuration and image haven't changed
+docker compose up --no-build	Don't build an image, even if it's missing
+docker compose up --no-deps	Don't start linked services
+docker compose up --no-recreate	If containers already exist, don't recreate them. Incompatible with --force-recreate
+docker compose up --quiet-pull	Pull without printing progress information
+docker compose up --remove-orphans	Remove containers for services not defined in the Compose file
+docker compose up --renew-anon-volumes	Recreate anonymous volumes instead of retrieving data from the previous containers
+docker compose up --scale	Scale SERVICE to NUM instances. Overrides the `scale` setting in the Compose file if present
+docker compose up --wait	Wait for services to be running|healthy. Implies detached mode
+docker compose up -d	Detached mode: Run containers in the background
+docker compose version	Show the Docker Compose version information
+docker config	Manage Docker configs
+docker container	Manage containers
+docker container attach	Attach local standard input, output, and error streams to a running container,
+docker container cp	Copy files/folders between a container and the local filesystem
+docker container create	Create a new container
+docker container diff	Inspect changes to files or directories on a container's filesystem
+docker container exec	Run a command in a running container
+docker container export	Export a container's filesystem as a tar archive
+docker container inspect	Return low-level information on Docker objects
+docker container kill	Kill one or more running containers
+docker container logs	Fetch the logs of a container
+docker container ls	List containers
+docker container pause	Pause all processes within one or more containers
+docker container port	List port mappings or a specific mapping for the container
+docker container prune	Remove all stopped containers
+docker container rename	Rename a container
+docker container restart	Restart one or more containers
+docker container rm	Remove one or more containers
+docker container run	Run a command in a new container
+docker container start	Start one or more stopped containers
+docker container stats	Display a live stream of container(s) resource usage statistics
+docker container stop	Stop one or more running containers
+docker container top	Display the running processes of a container
+docker container unpause	Unpause all processes within one or more containers
+docker container update	Update configuration of one or more containers
+docker container wait	Block until one or more containers stop, then print their exit codes
+docker context	Manage contexts
+docker cp	Copy files/folders between a container and the local filesystem
+docker create	Create a new container
+docker create --add-host	Add a custom host-to-IP mapping (host:ip)
+docker create --cap-add	Add Linux capabilities
+docker create --cap-drop	Drop Linux capabilities
+docker create --cpu-shares	CPU shares (relative weight)
+docker create --cpus	Number of CPUs
+docker create --cpuset-cpus	CPUs in which to allow execution (0-3, 0,1)
+docker create --device	Add a host device to the container
+docker create --entrypoint	Overwrite the default ENTRYPOINT of the image
+docker create --env	Set environment variables
+docker create --env-file	Read in a file of environment variables
+docker create --group-add	Add additional groups to join
+docker create --health-cmd	Command to run to check health
+docker create --health-interval	Time between running the check (ms|s|m|h) (default 0s)
+docker create --health-retries	Consecutive failures needed to report unhealthy
+docker create --health-start-period	Start period for the container to initialize before starting health-retries countdown (ms|s|m|h) (default 0s)
+docker create --health-timeout	Maximum time to allow one check to run (ms|s|m|h) (default 0s)
+docker create --hostname	Container host name
+docker create --init	Run an init inside the container that forwards signals and reaps processes
+docker create --interactive	Keep STDIN open even if not attached
+docker create --ip	IPv4 address (e.g., 172.30.100.104)
+docker create --ip6	IPv6 address (e.g., 2001:db8::33)
+docker create --ipc	IPC mode to use
+docker create --label	Set meta data on a container
+docker create --mac-address	Container MAC address (e.g., 92:d0:c6:0a:29:33)
+docker create --memory	Memory limit
+docker create --mount	Attach a filesystem mount to the container
+docker create --name	Assign a name to the container
+docker create --network	Connect a container to a network
+docker create --network-alias	Add network-scoped alias for the container
+docker create --no-healthcheck	Disable any container-specified HEALTHCHECK
+docker create --pid	PID namespace to use
+docker create --pids-limit	Tune container pids limit (set -1 for unlimited)
+docker create --platform	Set platform if server is multi-platform capable
+docker create --privileged	Give extended privileges to this container
+docker create --publish-all	Publish all exposed ports to random ports
+docker create --pull	Pull image before creating ("always"|"missing"|"never") (default "missing")
+docker create --read-only	Mount the container's root filesystem as read only
+docker create --restart	Restart policy to apply when a container exits (default "no")
+docker create --rm	Automatically remove the container when it exits
+docker create --runtime	Runtime to use for this container
+docker create --security-opt	Security Options
+docker create --shm-size	Size of /dev/shm
+docker create --stop-signal	Signal to stop a container (default "SIGTERM")
+docker create --stop-timeout	Timeout (in seconds) to stop a container
+docker create --sysctl	Sysctl options (default map[])
+docker create --tmpfs	Mount a tmpfs directory
+docker create --tty	Allocate a pseudo-TTY
+docker create --ulimit	Ulimit options (default [])
+docker create --user	Username or UID (format: <name|uid>[:<group|gid>])
+docker create --userns	User namespace to use
+docker create --uts	UTS namespace to use
+docker create --volume	Bind mount a volume
+docker create --workdir	Working directory inside the container
+docker create -P	Publish all exposed ports to random ports
+docker create -e	Set environment variables
+docker create -h	Container host name
+docker create -i	Keep STDIN open even if not attached
+docker create -l	Set meta data on a container
+docker create -m	Memory limit
+docker create -p	Publish a container's port(s) to the host
+docker create -t	Allocate a pseudo-TTY
+docker create -u	Username or UID (format: <name|uid>[:<group|gid>])
+docker create -v	Bind mount a volume
+docker create -w	Working directory inside the container
+docker diff	Inspect changes to files or directories on a container's filesystem
+docker events	Get real time events from the server
+docker exec	Run a command in a running container
+docker exec --detach	Detached mode: run command in the background
+docker exec --detach-keys	Override the key sequence for detaching a container
+docker exec --env	Set environment variables
+docker exec --env-file	Read in a file of environment variables
+docker exec --interactive	Keep STDIN open even if not attached
+docker exec --privileged	Give extended privileges to the command
+docker exec --tty	Allocate a pseudo-TTY
+docker exec --user	Username or UID (format: <name|uid>[:<group|gid>])
+docker exec --workdir	Working directory inside the container
+docker exec -d	Detached mode: run command in the background
+docker exec -e	Set environment variables
+docker exec -i	Keep STDIN open even if not attached
+docker exec -t	Allocate a pseudo-TTY
+docker exec -u	Username or UID (format: <name|uid>[:<group|gid>])
+docker exec -w	Working directory inside the container
+docker export	Export a container's filesystem as a tar archive
+docker history	Show the history of an image
+docker image	Manage images
+docker image build	Build an image from a Dockerfile
+docker image history	Show the history of an image
+docker image import	Import the contents from a tarball to create a filesystem image
+docker image inspect	Display detailed information on one or more images
+docker image load	Load an image from a tar archive or STDIN
+docker image ls	List images
+docker image prune	Remove unused images
+docker image pull	Pull an image or a repository from a registry
+docker image push	Push an image or a repository to a registry
+docker image rm	Remove one or more images
+docker image save	Save one or more images to a tar archive (streamed to STDOUT by default)
+docker image tag	Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE
+docker images	List images
+docker images --all	Show all images (default hides intermediate images)
+docker images --digests	Show digests
+docker images --filter	Filter output based on conditions provided
+docker images --format	Pretty-print images using a Go template
+docker images --no-trunc	Don't truncate output
+docker images --quiet	Only show image IDs
+docker images -a	Show all images (default hides intermediate images)
+docker images -f	Filter output based on conditions provided
+docker images -q	Only show image IDs
+docker info	Display system-wide information
+docker inspect	Return low-level information on Docker objects
+docker kill	Kill one or more running containers
+docker load	Load an image from a tar archive or STDIN
+docker login	Log in to a Docker registry
+docker logout	Log out from a Docker registry
+docker logs	Fetch the logs of a container
+docker network	Manage networks
+docker network connect	Connect a container to a network
+docker network create	Create a network
+docker network disconnect	Disconnect a container from a network
+docker network inspect	Display detailed information on one or more networks
+docker network ls	List networks
+docker network prune	Remove all unused networks
+docker network rm	Remove one or more networks
+docker node	Manage Swarm nodes
+docker pause	Pause all processes within one or more containers
+docker plugin	Manage plugins
+docker port	List port mappings or a specific mapping for the container
+docker ps	List containers
+docker ps --all	Show all containers (default shows just running)
+docker ps --filter	Filter output based on conditions provided
+docker ps --format	Pretty-print containers using a Go template
+docker ps --last	Show n last created containers (includes all states) (default -1)
+docker ps --latest	Show the latest created container (includes all states)
+docker ps --no-trunc	Don't truncate output
+docker ps --quiet	Only display container IDs
+docker ps --size	Display total file sizes
+docker ps -a	Show all containers (default shows just running)
+docker ps -f	Filter output based on conditions provided
+docker ps -l	Show the latest created container (includes all states)
+docker ps -n	Show n last created containers (includes all states) (default -1)
+docker ps -q	Only display container IDs
+docker ps -s	Display total file sizes
+docker pull	Pull an image or a repository from a registry
+docker pull --all-tags	Download all tagged images in the repository
+docker pull --disable-content-trust	Skip image verification (default true)
+docker pull --platform	Set platform if server is multi-platform capable
+docker pull --quiet	Suppress verbose output
+docker pull -a	Download all tagged images in the repository
+docker pull -q	Suppress verbose output
+docker push	Push an image or a repository to a registry
+docker push --all-tags	Push all tagged images in the repository
+docker push --disable-content-trust	Skip image signing (default true)
+docker push --quiet	Suppress verbose output
+docker push -a	Push all tagged images in the repository
+docker push -q	Suppress verbose output
+docker rename	Rename a container
+docker restart	Restart one or more containers
+docker rm	Remove one or more containers
+docker rmi	Remove one or more images
+docker run	Run a container
+docker run --add-host	Add a custom host-to-IP mapping (host:ip)
+docker run --cap-add	Add Linux capabilities
+docker run --cap-drop	Drop Linux capabilities
+docker run --cpu-shares	CPU shares (relative weight)
+docker run --cpus	Number of CPUs
+docker run --cpuset-cpus	CPUs in which to allow execution (0-3, 0,1)
+docker run --detach	Run container in background and print container ID
+docker run --device	Add a host device to the container
+docker run --entrypoint	Overwrite the default ENTRYPOINT of the image
+docker run --env	Set environment variables
+docker run --env-file	Read in a file of environment variables
+docker run --group-add	Add additional groups to join
+docker run --health-cmd	Command to run to check health
+docker run --health-interval	Time between running the check (ms|s|m|h) (default 0s)
+docker run --health-retries	Consecutive failures needed to report unhealthy
+docker run --health-start-period	Start period for the container to initialize before starting health-retries countdown (ms|s|m|h) (default 0s)
+docker run --health-timeout	Maximum time to allow one check to run (ms|s|m|h) (default 0s)
+docker run --hostname	Container host name
+docker run --init	Run an init inside the container that forwards signals and reaps processes
+docker run --interactive	Keep STDIN open even if not attached
+docker run --ip	IPv4 address (e.g., 172.30.100.104)
+docker run --ip6	IPv6 address (e.g., 2001:db8::33)
+docker run --ipc	IPC mode to use
+docker run --label	Set meta data on a container
+docker run --mac-address	Container MAC address (e.g., 92:d0:c6:0a:29:33)
+docker run --memory	Memory limit
+docker run --mount	Attach a filesystem mount to the container
+docker run --name	Assign a name to the container
+docker run --network	Connect a container to a network
+docker run --network-alias	Add network-scoped alias for the container
+docker run --no-healthcheck	Disable any container-specified HEALTHCHECK
+docker run --pid	PID namespace to use
+docker run --pids-limit	Tune container pids limit (set -1 for unlimited)
+docker run --platform	Set platform if server is multi-platform capable
+docker run --privileged	Give extended privileges to this container
+docker run --publish-all	Publish all exposed ports to random ports
+docker run --pull	Pull image before running ('always'|'missing'|'never') (default 'missing')
+docker run --read-only	Mount the container's root filesystem as read only
+docker run --restart	Restart policy to apply when a container exits (default 'no')
+docker run --rm	Automatically remove the container when it exits
+docker run --runtime	Runtime to use for this container
+docker run --security-opt	Security Options
+docker run --shm-size	Size of /dev/shm
+docker run --sig-proxy	Proxy received signals to the process (default true)
+docker run --stop-signal	Signal to stop a container (default 'SIGTERM')
+docker run --stop-timeout	Timeout (in seconds) to stop a container
+docker run --sysctl	Sysctl options (default map[])
+docker run --tmpfs	Mount a tmpfs directory
+docker run --tty	Allocate a pseudo-TTY
+docker run --ulimit	Ulimit options (default [])
+docker run --user	Username or UID (format: <name|uid>[:<group|gid>])
+docker run --userns	User namespace to use
+docker run --uts	UTS namespace to use
+docker run --volume	Bind mount a volume
+docker run --workdir	Working directory inside the container
+docker run -P	Publish all exposed ports to random ports
+docker run -d	Run container in background and print container ID
+docker run -e	Set environment variables
+docker run -h	Container host name
+docker run -i	Keep STDIN open even if not attached
+docker run -l	Set meta data on a container
+docker run -m	Memory limit
+docker run -p	Publish a container's port(s) to the host
+docker run -t	Allocate a pseudo-TTY
+docker run -u	Username or UID (format: <name|uid>[:<group|gid>])
+docker run -v	Bind mount a volume
+docker run -w	Working directory inside the container
+docker save	Save one or more images to a tar archive (streamed to STDOUT by default)
+docker search	Search the Docker Hub for images
+docker secret	Manage Docker secrets
+docker service	Manage services
+docker stack	Manage Docker stacks
+docker start	Start one or more stopped containers
+docker stats	Display a live stream of container(s) resource usage statistics
+docker stop	Stop one or more running containers
+docker swarm	Manage Swarm
+docker system	Manage Docker
+docker system df	Show docker disk usage
+docker system events	Get real time events from the server
+docker system info	Display system-wide information
+docker system prune	Remove unused data
+docker tag	Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE
+docker top	Display the running processes of a container
+docker trust	Manage trust on Docker images
+docker unpause	Unpause all processes within one or more containers
+docker update	Update configuration of one or more containers
+docker version	Show the Docker version information
+docker volume	Manage volumes
+docker volume create	Create a volume
+docker volume inspect	Display detailed information on one or more volumes
+docker volume ls	List volumes
+docker volume prune	Remove all unused local volumes
+docker volume rm	Remove one or more volumes
+docker wait	Block until one or more containers stop, then print their exit codes
+dotnet	The dotnet cli
+dotnet clean	The dotnet clean command cleans the output of the previous build. It's implemented as an MSBuild target, so the project is evaluated when the command
+dotnet new	The dotnet new command creates a .NET project or other artifacts based on a template
+dotnet publish	Dotnet publish compiles the application, reads through its dependencies specified in the project file, and publishes the resulting set of files to a d
+dotnet restore	The dotnet restore command uses NuGet to restore dependencies as well as project-specific tools that are specified in the project file
+dotnet run	The dotnet run command provides a convenient option to run your application from the source code with one command. It's useful for fast iterative deve
+dotnet test	The dotnet test command is used to execute unit tests in a given solution. The dotnet test command builds the solution and runs a test host applicatio
+dotnet tool	The dotnet tool install command provides a way for you to install .NET tools on your machine
+dpkg	Manage local packages
+dpkg-query	Query local package database
+du	Estimate disk usage
+env	Manage process environment
+exa	List files with colors
+exa --all	Show hidden and 'dot' files
+exa --git	List each file's Git status, if tracked or ignored
+exa --long	Display extended file metadata as a table
+exa --tree	Recurse into directories as a tree
+export	Export environment names
+eza	List directory entries with metadata
+fd	Find paths
+fd --absolute-path	Show absolute instead of relative paths
+fd --exclude	Exclude entries that match the given glob pattern
+fd --extension	Filter by file extension
+fd --hidden	Search hidden files and directories
+fd --max-depth	Set maximum search depth
+fd --no-ignore	Do not respect .(git|fd)ignore files
+fd --type	Filter by type
+file	Identify file type
+file --brief	Do not prepend filenames to output lines (brief mode)
+file --dereference	This option causes symlinks to be followed, as the like-named option in ls(1) (on systems that support symbolic links). This is the default behavior
+file --mime-encoding	Like -I, but print only the specified element(s)
+file --mime-type	Like -I, but print only the specified element(s)
+find	Search files
+findmnt	Inspect mount points
+fish	Start Fish
+flatpak	Manage sandbox applications
+free	Show memory usage
+fzf	Fuzzy find items
+fzf --exact	Enables Exact-match
+fzf --height	Display fzf window below the cursor with the given height instead of using fullscreen
+fzf --layout	Choose layout
+fzf --multi	Enable multi-select with tab/shift-tab
+fzf --no-sort	Do not sort the result
+fzf --query	Start the finder with the given query
+g++	Compile C++ sources
+g++ -I	Add directory to include search path
+g++ -c	Only run preprocess, compile, and assemble steps
+g++ -g	Generate source-level debug information
+g++ -o	Write output to <file>
+g++ -std	Language standard to compile for
+gcc	Compile C sources
+gcc -I	Add directory to include search path
+gcc -c	Only run preprocess, compile, and assemble steps
+gcc -g	Generate source-level debug information
+gcc -o	Write output to <file>
+gcc -std	Language standard to compile for
+gcloud	Manage Google Cloud Platform resources and developer workflow
+gcloud auth	Manage oauth2 credentials for the Google Cloud SDK
+gcloud auth --help	Display detailed help
+gcloud components	List, install, update, or remove Google Cloud SDK components
+gcloud components --help	Display detailed help
+gcloud compute	Create and manipulate Compute Engine resources
+gcloud compute --help	Display detailed help
+gcloud config	View and edit Cloud SDK properties
+gcloud config --help	Display detailed help
+gcloud container	Deploy and manage clusters of machines for running containers
+gcloud container --help	Display detailed help
+gcloud functions	Manage Google Cloud Functions
+gcloud functions --help	Display detailed help
+gcloud iam	Manage IAM service accounts and keys
+gcloud iam --help	Display detailed help
+gcloud info	Display information about the current gcloud environment
+gcloud info --help	Display detailed help
+gcloud projects	Create and manage project access policies
+gcloud projects --help	Display detailed help
+gcloud run	Manage your Cloud Run applications
+gcloud run --help	Display detailed help
+gcloud services	List, enable and disable APIs and services
+gcloud services --help	Display detailed help
+gcloud sql	Create and manage Google Cloud SQL databases
+gcloud sql --help	Display detailed help
+gh	GitHub's CLI tool
+gh --help	Show help for command
+gh alias	Create command shortcuts
+gh api	Make an authenticated GitHub API request
+gh auth	Login, logout, and refresh your authentication
+gh auth login	Authenticate with a GitHub host
+gh auth logout	Log out of a GitHub host
+gh auth refresh	Refresh stored authentication credentials
+gh auth setup-git	Configure git to use GitHub CLI as a credential helper
+gh auth status	View authentication status
+gh browse	Open the repository in the browser
+gh browse --repo	Select another repository using the [HOST/]OWNER/REPO format
+gh codespace	Connect to and manage codespaces
+gh config	Manage configuration for gh
+gh gist	Manage gists
+gh issue	Manage issues
+gh issue close	Close issue
+gh issue comment	Create a new issue comment
+gh issue create	Create a new issue
+gh issue delete	Delete issue
+gh issue edit	Edit an issue
+gh issue list	List and filter issues in this repository
+gh issue list --assignee	Filter by assignee
+gh issue list --author	Filter by author
+gh issue list --label	Filter by labels
+gh issue list --limit	Maximum number of issues to fetch (default 30)
+gh issue list --search	Search issues with query
+gh issue list --state	Filter by state (default "open")
+gh issue reopen	Reopen issue
+gh issue status	Show status of relevant issues
+gh issue transfer	Transfer issue to another repository
+gh issue view	View an issue
+gh pr	Manage pull requests
+gh pr checkout	Check out a pull request in git
+gh pr checks	Show CI status for a single pull request
+gh pr close	Close a pull request
+gh pr comment	Create a new pr comment
+gh pr create	Create a pull request
+gh pr diff	View changes in a pull request
+gh pr edit	Edit a pull request. Without an argument, the pull request that belongs to the current branch is selected
+gh pr list	List and filter pull requests in this repository
+gh pr list --assignee	Filter by assignee
+gh pr list --label	Filter by labels
+gh pr list --limit	Maximum number of items to fetch
+gh pr list --state	Filter by state: {open|closed|merged|all}
+gh pr merge	Merge a pull request
+gh pr ready	Mark a pull request as ready for review
+gh pr reopen	Reopen a pull request
+gh pr review	Add a review to a pull request
+gh pr status	Show status of relevant pull requests
+gh pr view	View a pull request
+gh project	Manage projects
+gh release	Manage GitHub releases
+gh repo	Work with GitHub repositories
+gh repo archive	Archive a GitHub repository. With no argument, archives the current repository
+gh repo clone	Clone a GitHub repository locally. If the "OWNER/" portion of the "OWNER/REPO" repository argument is omitted, it defaults to the name of the authenti
+gh repo create	Create a new GitHub repository. To create a repository interactively, use 'gh repo create' with no arguments. To create a remote repository non-intera
+gh repo delete	Delete a GitHub repository. With no argument, deletes the current repository. Otherwise, deletes the specified repository. Deletion requires authoriza
+gh repo deploy-key	Manage deploy keys in a repository
+gh repo edit	Edit repository settings
+gh repo fork	Create a fork of a repository. With no argument, creates a fork of the current repository. Otherwise, forks the specified repository. By default, the
+gh repo list	List repositories owned by user or organization. For more information about output formatting flags, see 'gh help formatting'
+gh repo rename	Rename a GitHub repository. By default, this renames the current repository; otherwise renames the specified repository
+gh repo set-default	Sets the default remote repository to use when querying the GitHub API for the locally cloned repository
+gh repo sync	Sync destination repository from source repository. Syncing uses the main branch of the source repository to update the matching branch on the destina
+gh repo view	Display the description and the README of a GitHub repository. With no argument, the repository for the current directory is displayed. With '--web',
+gh run	View details about workflow runs
+gh run --repo	Select another repository
+gh run download	Download artifacts generated by a workflow run
+gh run list	List recent workflow runs
+gh run rerun	Rerun a failed run
+gh run view	View a summary of a workflow run
+gh run watch	Watch a run until it completes, showing its progress
+gh secret	Manage GitHub secrets
+gh ssh-key	Manage SSH keys
+gh workflow	View details about GitHub Actions workflows
+gh workflow --repo	Select another repository
+gh workflow disable	Disable a workflow
+gh workflow enable	Enable a workflow
+gh workflow list	List workflows
+gh workflow run	Run a workflow by creating a workflow_dispatch event
+gh workflow view	View the summary of a workflow
+git	Distributed version control
+git --bare	Treat the repository as a bare repository
+git --exec-path	Get or set GIT_EXEC_PATH for core Git programs
+git --git-dir	Set the path to the repository dir (`.git`)
+git --help	Output help
+git --namespace	Set the Git namespace
+git --no-optional-locks	Do not perform optional operations that require lock files
+git --no-pager	Do not pipe Git output into a pager
+git --no-replace-objects	Do not use replacement refs
+git --paginate	Pipe output into `less` or custom $PAGER
+git --version	Output version
+git --work-tree	Set working tree path
+git -C	Run as if git was started in <path>
+git -c	Pass a config parameter to the command
+git -p	Pipe output into `less` or custom $PAGER
+git add	Stage file contents
+git add --all	Update the index not only where the working tree has a file matching <pathspec> but also where the index already has an entry. This adds, modifies, an
+git add --chmod	Override the executable bit of the added files. The executable bit is only changed in the index, the files on disk are left unchanged
+git add --dry-run	Don’t actually add the file(s), just show if they exist and/or will be ignored
+git add --edit	Open the diff vs. the index in an editor and let the user edit it. After the editor was closed, adjust the hunk headers and apply the patch to the ind
+git add --force	Allow adding otherwise ignored files
+git add --ignore-errors	If some files could not be added because of errors indexing them, do not abort the operation, but continue adding the others. The command shall still
+git add --ignore-missing	This option can only be used together with --dry-run. By using this option the user can check if any of the given files would be ignored, no matter if
+git add --ignore-removal	Update the index by adding new files that are unknown to the index and files modified in the working tree, but ignore files that have been removed fro
+git add --intent-to-add	Record only the fact that the path will be added later. An entry for the path is placed in the index with no content. This is useful for, among other
+git add --no-all	Update the index by adding new files that are unknown to the index and files modified in the working tree, but ignore files that have been removed fro
+git add --patch	Interactively choose hunks of patch between the index and the work tree and add them to the index. This gives the user a chance to review the differen
+git add --pathspec-file-nul	Only meaningful with --pathspec-from-file. Pathspec elements are separated with NUL character and all other characters are taken literally (including
+git add --pathspec-from-file	Pathspec is passed in <file> instead of commandline args. If <file> is exactly - then standard input is used. Pathspec elements are separated by LF or
+git add --refresh	Don’t add the file(s), but only refresh their stat() information in the index
+git add --renormalize	Apply the 'clean' process freshly to all tracked files to forcibly add them again to the index. This is useful after changing core.autocrlf configurat
+git add --update	Update the index just where it already has an entry matching <pathspec>. This removes as well as modifies index entries to match the working tree, but
+git add --verbose	Be verbose
+git add -A	Update the index not only where the working tree has a file matching <pathspec> but also where the index already has an entry. This adds, modifies, an
+git add -N	Record only the fact that the path will be added later. An entry for the path is placed in the index with no content. This is useful for, among other
+git add -e	Open the diff vs. the index in an editor and let the user edit it. After the editor was closed, adjust the hunk headers and apply the patch to the ind
+git add -f	Allow adding otherwise ignored files
+git add -n	Don’t actually add the file(s), just show if they exist and/or will be ignored
+git add -p	Interactively choose hunks of patch between the index and the work tree and add them to the index. This gives the user a chance to review the differen
+git add -u	Update the index just where it already has an entry matching <pathspec>. This removes as well as modifies index entries to match the working tree, but
+git archive	Create an archive of files from a named tree
+git bisect	Use binary search to find the commit that introduced a bug
+git branch	List, create, or delete branches
+git branch --all	List both remote-tracking and local branches
+git branch --color	Color branches to highlight current, local, and remote-tracking branches
+git branch --column	List branches in columns [=<style>]
+git branch --contains	Only lists branches which contain the specified commit
+git branch --copy	Copy a branch and its reflog
+git branch --create-reflog	Create the branch's reflog
+git branch --delete	Delete fully merged branch
+git branch --edit-description	Edit the description for the branch
+git branch --format	Format to use for the output
+git branch --list	List branch names
+git branch --merged	Print only branches that are merged
+git branch --move	Move/rename a branch and its reflog
+git branch --no-column	Doesn't display branch listing in columns
+git branch --no-contains	Only lists branches which don't contain the specified commit
+git branch --no-merged	Print only branches that are not merged
+git branch --points-at	Print only branches of the object
+git branch --quiet	Suppress non-error messages
+git branch --remotes	Lists or deletes (if used with -d) the remote-tracking branches
+git branch --set-upstream-to	Sets branch to upstream provided
+git branch --show-current	Prints the name of the current branch
+git branch --sort	Field name to sort on
+git branch --track	When creating a new branch, set up 'upstream' configuration
+git branch --unset-upstream	Removes the upstream information
+git branch --verbose	Shows sha1 and commit subject line for each head, along with relationship to upstream branch when in list mode. If given twice, prints the path of the
+git branch -C	Copy a branch, even if target exists
+git branch -D	Delete branch (even if not merged)
+git branch -M	Move/rename a branch, even if target exists
+git branch -a	List both remote-tracking and local branches
+git branch -c	Copy a branch and its reflog
+git branch -d	Delete fully merged branch
+git branch -l	List branch names
+git branch -m	Move/rename a branch and its reflog
+git branch -q	Suppress non-error messages
+git branch -r	Lists or deletes (if used with -d) the remote-tracking branches
+git branch -t	When creating a new branch, set up 'upstream' configuration
+git branch -u	Sets branch to upstream provided
+git branch -v	Shows sha1 and commit subject line for each head, along with relationship to upstream branch when in list mode. If given twice, prints the path of the
+git checkout	Switch branches or restore working tree files
+git checkout --detach	Rather than checking out a branch to work on it, check out a commit for inspection and discardable experiments. This is the default behavior of git ch
+git checkout --force	When switching branches, proceed even if the index or the working tree differs from HEAD. This is used to throw away local changes
+git checkout --guess	If <branch> is not found but there does exist a tracking branch in exactly one remote (call it <remote>) with a matching name, treat as equivalent to
+git checkout --ignore-other-worktrees	Git checkout refuses when the wanted ref is already checked out by another worktree. This option makes it check the ref out anyway. In other words, th
+git checkout --merge	When switching branches, if you have local modifications to one or more files that are different between the current branch and the branch to which yo
+git checkout --no-guess	Disable --guess
+git checkout --no-overlay	When specifying --no-overlay, files that appear in the index and working tree, but not in <tree-ish> are removed, to make them match <tree-ish> exactl
+git checkout --no-progress	Disable progress status reporting
+git checkout --no-recurse-submodules	Submodules working trees will not be updated
+git checkout --orphan	Create a new orphan branch, named <new_branch>, started from <start_point> and switch to it
+git checkout --overlay	In the default overlay mode, git checkout never removes files from the index or the working tree
+git checkout --pathspec-file-nul	Only meaningful with --pathspec-from-file
+git checkout --pathspec-from-file	Pathspec is passed in <file> instead of commandline args
+git checkout --progress	Progress status is reported on the standard error stream by default when it is attached to a terminal, unless --quiet is specified. This flag enables
+git checkout --quiet	Quiet, suppress feedback messages
+git checkout --recurse-submodules	Using --recurse-submodules will update the content of all active submodules according to the commit recorded in the superproject. If local modificatio
+git checkout --track	When creating a new branch, set up 'upstream' configuration
+git checkout -B	Creates the branch <new_branch> and start it at <start_point>; if it already exists, then reset it to <start_point>. This is equivalent to running 'gi
+git checkout -b	Create a new branch named <new_branch> and start it at <start_point>; see git-branch[1] for details
+git checkout -f	When switching branches, proceed even if the index or the working tree differs from HEAD. This is used to throw away local changes
+git checkout -m	When switching branches, if you have local modifications to one or more files that are different between the current branch and the branch to which yo
+git checkout -q	Quiet, suppress feedback messages
+git cherry-pick	Apply the changes introduced by some existing commits
+git clean	Shows which files would be removed from working directory
+git clone	Clone a repository into a new directory
+git commit	Record staged changes
+git commit --allow-empty	Usually recording a commit that has the exact same tree as its sole parent co
+git commit --allow-empty-message	Like --allow-empty this command is primarily for use by foreign SCM interface
+git commit --amend	Replace the tip of the current branch by creating a new commit. The recorded
+git commit --author	Override the commit author. Specify an explicit author using the standard A U
+git commit --branch	Show the branch and tracking info even in short-format
+git commit --date	Override the author date used in the commit
+git commit --dry-run	Do not create a commit, but show a list of paths that are to be committed, pa
+git commit --file	Take the commit message from the given file. Use - to read the message from t
+git commit --fixup	Construct a commit message for use with rebase --autosquash. The commit messa
+git commit --gpg-sign	GPG-sign commits. The keyid argument is optional and defaults to the committe
+git commit --long	When doing a dry-run, give the output in the long-format. Implies --dry-run
+git commit --message	Use the given message as the commit message
+git commit --no-edit	Use the selected commit message without launching an editor. For example, git
+git commit --no-gpg-sign	Dont GPG-sign commits
+git commit --no-post-rewrite	Bypass the post-rewrite hook
+git commit --no-status	Do not include the output of git-status[1] in the commit message template whe
+git commit --no-verify	This option bypasses the pre-commit and commit-msg hooks. See also githooks[5]
+git commit --porcelain	When doing a dry-run, give the output in a porcelain-ready format. See git-st
+git commit --quiet	Suppress commit summary message
+git commit --reedit-message	Like -C, but with -c the editor is invoked, so that the user can further edit
+git commit --reset-author	When used with -C/-c/--amend options, or when committing after a conflicting
+git commit --reuse-message	Take an existing commit object, and reuse the log message and the authorship
+git commit --short	When doing a dry-run, give the output in the short-format. See git-status[1]
+git commit --signoff	Add a Signed-off-by trailer by the committer at the end of the commit log mes
+git commit --squash	Construct a commit message for use with rebase --autosquash. The commit messa
+git commit --status	Include the output of git-status[1] in the commit message template when using
+git commit --template	When editing the commit message, start the editor with the contents in the gi
+git commit --verbose	Show unified diff of all file changes
+git commit -C	Take an existing commit object, and reuse the log message and the authorship
+git commit -F	Take the commit message from the given file. Use - to read the message from t
+git commit -S	GPG-sign commits. The keyid argument is optional and defaults to the committe
+git commit -c	Like -C, but with -c the editor is invoked, so that the user can further edit
+git commit -m	Use the given message as the commit message
+git commit -q	Suppress commit summary message
+git commit -s	Add a Signed-off-by trailer by the committer at the end of the commit log mes
+git commit -v	Show unified diff of all file changes
+git config	Change Git configuration
+git diff	Show changes between commits, commit and working tree, etc
+git diff --cached	Show difference between staged changes and last commit
+git diff --name-only	Show only names of changed files
+git diff --numstat	Shows number of added and deleted lines in decimal notation
+git diff --shortstat	Output only the last line of the --stat format containing total number of modified files
+git diff --staged	Show difference between the files in the staging area and the latest version
+git diff --stat	Generate a diffstat
+git fetch	Download objects and refs from another repository
+git fetch --all	Fetch all remotes
+git fetch --append	Append ref names and object names of fetched refs to the existing contents of .git/FETCH_HEAD
+git fetch --atomic	Use an atomic transaction to update local refs. Either all refs are updated, or on error, no refs are updated
+git fetch --auto-gc	Run git maintenance run --auto at the end to perform automatic repository maintenance if
+git fetch --auto-maintenance	Run git maintenance run --auto at the end to perform automatic repository maintenance if
+git fetch --deepen	Similar to --depth, except it specifies the number of commits from the current shallow boundary instead of from the tip of each remote branch history
+git fetch --depth	Limit fetching to the specified number of commits from the tip of each remote branch history
+git fetch --dry-run	Show what would be done, without making any changes
+git fetch --force	This option overrides that check
+git fetch --ipv4	Use IPv4 addresses only, ignoring IPv6 addresses
+git fetch --ipv6	Use IPv6 addresses only, ignoring IPv4 addresses
+git fetch --jobs	Number of parallel children to be used for all forms of fetching
+git fetch --keep	Keep downloaded pack
+git fetch --multiple	Allow several <repository> and <group> arguments to be specified. No <refspec>s may be specified
+git fetch --negotiation-tip	By default, Git will report, to the server, commits reachable from all local refs to find common commits in an attempt to reduce the size of the to-be
+git fetch --no-show-forced-updates	By default, git checks if a branch is force-updated during fetch. Pass --no-show-forced-updates or set fetch.showForcedUpdates to false to skip this c
+git fetch --no-tags	By default, tags that point at objects that are downloaded from the remote repository are fetched and stored locally. This option disables this automa
+git fetch --no-write-fetch-head	Tells Git not to write the file
+git fetch --progress	Progress status is reported on the standard error stream by default when it is attached to a terminal, unless -q is specified
+git fetch --prune	Before fetching, remove any remote-tracking references that no longer exist on the remote
+git fetch --prune-tags	Before fetching, remove any local tags that no longer exist on the remote if --prune is enabled
+git fetch --quiet	Pass --quiet to git-fetch-pack and silence any other internally used git commands. Progress is not reported to the standard error stream
+git fetch --recurse-submodules	When fetching refs listed on the command line, use the specified refspec (can be given more than once) to map the refs to remote-tracking branches, in
+git fetch --recurse-submodules-default	This option is used internally to temporarily provide a non-negative default value for the --recurse-submodules option
+git fetch --server-option	Transmit the given string to the server when communicating using protocol version 2. The given string must not contain a NUL or LF character
+git fetch --set-upstream	If the remote is fetched successfully, add upstream (tracking) reference, used by argument-less git-pull[1] and other commands
+git fetch --shallow-exclude	Deepen or shorten the history of a shallow repository to exclude commits reachable from a specified remote branch or tag. This option can be specified
+git fetch --shallow-since	Deepen or shorten the history of a shallow repository to include all reachable commits after <date>
+git fetch --show-forced-updates	By default, git checks if a branch is force-updated during fetch. This can be disabled through fetch.showForcedUpdates, but the --show-forced-updates
+git fetch --submodule-prefix	Prepend <path> to paths printed in informative messages such as ”Fetching submodule foo". This option is used internally when recursing over submodule
+git fetch --tags	By default, tags that point at objects that are downloaded from the remote repository are fetched and stored locally. This option disables this automa
+git fetch --unshallow	If the source repository is shallow, fetch as much as possible so that the current repository has the same history as the source repository
+git fetch --update-shallow	By default when fetching from a shallow repository, git fetch refuses refs that require updating .git/shallow
+git fetch --upload-pack	When given, and the repository to fetch from is handled by git fetch-pack, --exec=<upload-pack> is passed to the command to specify non-default path f
+git fetch --verbose	Be verbose
+git fetch --write-fetch-head	Write the list of remote refs fetched in the FETCH_HEAD file directly under $GIT_DIR. This is the default
+git fetch -f	This option overrides that check
+git fetch -p	Before fetching, remove any remote-tracking references that no longer exist on the remote
+git fetch -q	Pass --quiet to git-fetch-pack and silence any other internally used git commands. Progress is not reported to the standard error stream
+git fetch -u	By default git fetch refuses to update the head which corresponds to the current branch. This flag disables the check. This is purely for the internal
+git fetch -v	Be verbose
+git grep	Print lines matching a pattern
+git init	Create an empty Git repository or reinitialize an existing one
+git log	Show commit history
+git log --author	Search for commits by a particular author
+git log --follow	Show history of given file
+git log --grep	Search for commits with a commit message that matches <pattern>
+git log --oneline	Show one line per commit
+git log --show-signature	Check the validity of a signed commit
+git log --source	Show source
+git merge	Join two or more development histories together
+git merge --allow-unrelated-histories	By default, git merge command refuses to merge histories that do not share a common ancestor. This option can be used to override this safety when mer
+git merge --autostash	Automatically create a temporary stash entry before the operation begins, and apply it after the operation ends. This means that you can run the opera
+git merge --commit	Perform the merge and commit the result. This option can be used to override --no-commit
+git merge --edit	Invoke an editor before committing successful mechanical merge to further edit the auto-generated merge message, so that the user can explain and just
+git merge --ff	When possible resolve the merge as a fast-forward (only update the branch pointer to match the merged branch; do not create a merge commit). When not
+git merge --ff-only	Resolve the merge as a fast-forward when possible. When not possible, refuse to merge and exit with a non-zero status
+git merge --gpg-sign	GPG-sign the resulting merge commit. The keyid argument is optional and defaults to the committer identity; if specified, it must be stuck to the opti
+git merge --log	In addition to branch names, populate the log message with one-line descriptions from at most <n> actual commits that are being merged. See also git-f
+git merge --no-commit	Perform the merge and stop just before creating a merge commit, to give the user a chance to inspect and further tweak the merge result before committ
+git merge --no-edit	The --no-edit option can be used to accept the auto-generated message (this is generally discouraged). The --edit (or -e) option is still useful if yo
+git merge --no-ff	Create a merge commit in all cases, even when the merge could instead be resolved as a fast-forward
+git merge --no-log	Do not list one-line descriptions from the actual commits being merged
+git merge --no-squash	Perform the merge and commit the result. This option can be used to override --squash
+git merge --squash	With --squash, --commit is not allowed, and will fail. Produce the working tree and index state as if a real merge happened (except for the merge info
+git merge --strategy	Use the given merge strategy; can be supplied more than once to specify them in the order they should be tried. If there is no -s option, a built-in l
+git merge --strategy-option	Pass merge strategy specific option through to the merge strategy
+git merge --verify-signatures	Verify that the tip commit of the side branch being merged is signed with a valid key, i.e. a key that has a valid uid: in the default trust model, th
+git mv	Move or rename a file, a directory, or a symlink
+git pull	Integrate with another repository
+git pull --all	Fetch all remotes
+git pull --allow-unrelated-histories	By default, git merge command refuses to merge histories that do not share a common ancestor. This option can be used to override this safety when mer
+git pull --append	Append ref names and object names of fetched refs to the existing contents of .git/FETCH_HEAD
+git pull --autostash	Automatically create a temporary stash entry before the operation begins, and apply it after the operation ends. This means that you can run the opera
+git pull --cleanup	This option determines how the merge message will be cleaned up before committing. See git-commit[1] for more details. In addition, if the <mode> is g
+git pull --commit	Perform the merge and commit the result. This option can be used to override --no-commit
+git pull --depth	Limit fetching to the specified number of commits from the tip of each remote branch history
+git pull --edit	Invoke an editor before committing successful mechanical merge to further edit the auto-generated merge message, so that the user can explain and just
+git pull --ff	When possible resolve the merge as a fast-forward (only update the branch pointer to match the merged branch; do not create a merge commit). When not
+git pull --ff-only	Resolve the merge as a fast-forward when possible. When not possible, refuse to merge and exit with a non-zero status
+git pull --gpg-sign	GPG-sign the resulting merge commit. The keyid argument is optional and defaults to the committer identity; if specified, it must be stuck to the opti
+git pull --log	In addition to branch names, populate the log message with one-line descriptions from at most <n> actual commits that are being merged. See also git-f
+git pull --negotiation-tip	By default, Git will report, to the server, commits reachable from all local refs to find common commits in an attempt to reduce the size of the to-be
+git pull --no-autostash	Do not automatically create a temporary stash entry before the operation begins, and apply it after the operation ends
+git pull --no-commit	Perform the merge and stop just before creating a merge commit, to give the user a chance to inspect and further tweak the merge result before committ
+git pull --no-edit	The --no-edit option can be used to accept the auto-generated message (this is generally discouraged). The --edit (or -e) option is still useful if yo
+git pull --no-ff	Create a merge commit in all cases, even when the merge could instead be resolved as a fast-forward
+git pull --no-log	Do not list one-line descriptions from the actual commits being merged
+git pull --no-rebase	Override earlier --rebase
+git pull --no-recurse-submodules	Disable recursive fetching of submodules (this has the same effect as using the --recurse-submodules=no option)
+git pull --no-signoff	Can be used to countermand an earlier --signoff option on the command line
+git pull --no-stat	Do not show a diffstat at the end of the merge
+git pull --no-tags	By default, tags that point at objects that are downloaded from the remote repository are fetched and stored locally. This option disables this automa
+git pull --no-verify	This option bypasses the pre-merge and commit-msg hooks. See also githooks[5]
+git pull --progress	Progress status is reported on the standard error stream by default when it is attached to a terminal, unless -q is specified
+git pull --prune	Before fetching, remove any remote-tracking references that no longer exist on the remote
+git pull --quiet	Operate quietly. Implies --no-progress
+git pull --rebase	Fetch the remote’s copy of current branch and rebases it into the local copy
+git pull --recurse-submodules	When fetching refs listed on the command line, use the specified refspec (can be given more than once) to map the refs to remote-tracking branches, in
+git pull --set-upstream	If the remote is fetched successfully, add upstream (tracking) reference, used by argument-less git-pull[1] and other commands
+git pull --shallow-exclude	Deepen or shorten the history of a shallow repository to exclude commits reachable from a specified remote branch or tag. This option can be specified
+git pull --shallow-since	Deepen or shorten the history of a shallow repository to include all reachable commits after <date>
+git pull --signoff	Add a Signed-off-by trailer by the committer at the end of the commit log message. The meaning of a signoff depends on the project to which you’re com
+git pull --squash	With --squash, --commit is not allowed, and will fail. Produce the working tree and index state as if a real merge happened (except for the merge info
+git pull --stat	Show a diffstat at the end of the merge. The diffstat is also controlled by the configuration option merge.stat
+git pull --strategy	Use the given merge strategy; can be supplied more than once to specify them in the order they should be tried. If there is no -s option, a built-in l
+git pull --strategy-option	Pass merge strategy specific option through to the merge strategy
+git pull --tags	By default, tags that point at objects that are downloaded from the remote repository are fetched and stored locally. This option disables this automa
+git pull --unshallow	If the source repository is shallow, fetch as much as possible so that the current repository has the same history as the source repository
+git pull --update-shallow	By default when fetching from a shallow repository, git fetch refuses refs that require updating .git/shallow
+git pull --verbose	Be verbose
+git pull --verify-signatures	Verify that the tip commit of the side branch being merged is signed with a valid key, i.e. a key that has a valid uid: in the default trust model, th
+git pull -S	GPG-sign the resulting merge commit. The keyid argument is optional and defaults to the committer identity; if specified, it must be stuck to the opti
+git pull -X	Pass merge strategy specific option through to the merge strategy
+git pull -e	Invoke an editor before committing successful mechanical merge to further edit the auto-generated merge message, so that the user can explain and just
+git pull -p	Before fetching, remove any remote-tracking references that no longer exist on the remote
+git pull -q	Operate quietly. Implies --no-progress
+git pull -s	Use the given merge strategy; can be supplied more than once to specify them in the order they should be tried. If there is no -s option, a built-in l
+git pull -v	Be verbose
+git push	Update remote refs
+git push --all	Push all branches (i.e. refs under refs/heads/); cannot be used with other <refspec>
+git push --atomic	Use an atomic transaction on the remote side if available. Either all refs are updated, or on error, no refs are updated. If the server does not suppo
+git push --delete	All listed refs are deleted from the remote repository. This is the same as prefixing all refs with a colon
+git push --dry-run	Do everything except actually send the updates
+git push --exec	Path to the git-receive-pack program on the remote end. Sometimes useful when pushing to a remote repository over ssh, and you do not have the program
+git push --follow-tags	Push all the refs that would be pushed without this option, and also push annotated tags in refs/tags that are missing from the remote but are pointin
+git push --force	Usually, the command refuses to update a remote ref that is not an ancestor of the local ref used to overwrite it. Also, when --force-with-lease optio
+git push --force-with-lease	Protect the named ref (alone), if it is going to be updated, by requiring its current value to be the same as the specified value <expect> (which is a
+git push --ipv4	Use IPv4 addresses only, ignoring IPv6 addresses
+git push --ipv6	Use IPv6 addresses only, ignoring IPv4 addresses
+git push --mirror	Instead of naming each ref to push, specifies that all refs under refs/ be mirrored to the remote repository
+git push --no-thin	These options are passed to git-send-pack(1). A thin transfer significantly reduces the amount of sent data when the sender and receiver share many of
+git push --no-verify	Turn off the pre-push hook. The default is --verify, giving the hook a chance to prevent the push. With
+git push --porcelain	Produce machine-readable output. The output status line for each ref will be tab-separated and sent to stdout instead of stderr
+git push --progress	Progress status is reported on the standard error stream by default when it is attached to a terminal, unless -q is specified. This flag forces progre
+git push --prune	Remove remote branches that don't have a local counterpart
+git push --push-option	Transmit the given string to the server, which passes them to the pre-receive as well as the post-receive hook. The given string must not contain a NU
+git push --quiet	Suppress all output, including the listing of updated refs, unless an error occurs. Progress is not reported to the standard error stream
+git push --receive-pack	Path to the git-receive-pack program on the remote end. Sometimes useful when pushing to a remote repository over ssh, and you do not have the program
+git push --recurse-submodules	May be used to make sure all submodule commits used by the revisions to be pushed are available on a remote-tracking branch. If check is used Git will
+git push --repo	This option is equivalent to the <repository> argument. If both are specified, the command-line argument takes precedence
+git push --set-upstream	For every branch that is up to date or successfully pushed, add upstream (tracking) reference, used by argument-less git-pull(1) and other commands
+git push --signed	GPG-sign the push request to update refs on the receiving side, to allow it to be checked by the hooks and/or be logged. If false or --no-signed, no s
+git push --tags	All refs under refs/tags are pushed, in addition to refspecs explicitly listed on the command line
+git push --thin	These options are passed to git-send-pack(1). A thin transfer significantly reduces the amount of sent data when the sender and receiver share many of
+git push --verbose	Run verbosely
+git push -f	Usually, the command refuses to update a remote ref that is not an ancestor of the local ref used to overwrite it. Also, when --force-with-lease optio
+git push -n	Do everything except actually send the updates
+git push -o	Transmit the given string to the server, which passes them to the pre-receive as well as the post-receive hook. The given string must not contain a NU
+git push -q	Suppress all output, including the listing of updated refs, unless an error occurs. Progress is not reported to the standard error stream
+git push -u	For every branch that is up to date or successfully pushed, add upstream (tracking) reference, used by argument-less git-pull(1) and other commands
+git push -v	Run verbosely
+git rebase	Reapply commits on top of another base tip
+git rebase --autostash	Automatically create a temporary stash entry before the operation begins, and apply it after the operation ends. This means that you can run rebase on
+git rebase --empty	How to handle commits that are not empty to start and are not clean cherry-picks of any upstream commit, but which become empty after rebasing (becaus
+git rebase --exec	Append 'exec <cmd>' after each line creating a commit in the final history. <cmd> will be interpreted as one or more shell commands. Any command that
+git rebase --force-rebase	Individually replay all rebased commits instead of fast-forwarding over the unchanged ones. This ensures that the entire history of the rebased branch
+git rebase --fork-point	Use reflog to find a better common ancestor between <upstream> and <branch> when calculating which commits have been introduced by <branch>. When --fo
+git rebase --keep-base	Set the starting point at which to create the new commits to the merge base of <upstream> <branch>. Running git rebase --keep-base <upstream> <branch>
+git rebase --no-ff	Individually replay all rebased commits instead of fast-forwarding over the unchanged ones. This ensures that the entire history of the rebased branch
+git rebase --no-fork-point	Do not use reflog to find a better common ancestor between <upstream> and <branch> when calculating which commits have been introduced by <branch>. Wh
+git rebase --no-verify	This option bypasses the pre-rebase hook. See also githooks[5]
+git rebase --onto	Starting point at which to create the new commits. If the --onto option is not specified, the starting point is <upstream>. May be any valid commit, a
+git rebase --reapply-cherry-picks	Reapply all clean cherry-picks of any upstream commit instead of preemptively dropping them. (If these commits then become empty after rebasing, becau
+git rebase --rebase-merges	By default, a rebase will simply drop merge commits from the todo list, and put the rebased commits into a single, linear branch. With --rebase-merges
+git rebase --reschedule-failed-exec	Automatically reschedule exec commands that failed. This only makes sense in interactive mode (or when an --exec option was provided)
+git rebase --root	Rebase all commits reachable from <branch>, instead of limiting them with an <upstream>. This allows you to rebase the root commit(s) on a branch. Whe
+git rebase --strategy	Use the given merge strategy. If there is no -s option git merge-recursive is used instead. This implies --merge. Because git rebase replays each comm
+git rebase --strategy-option	Pass the <strategy-option> through to the merge strategy. This implies --merge and, if no strategy has been specified, -s recursive. Note the reversal
+git rebase --verify	Allows the pre-rebase hook to run, which is the default. This option can be used to override --no-verify. See also githooks[5]
+git reflog	Show history of events with hashes
+git remote	Manage remote repository
+git remote --verbose	Be a little more verbose and show remote url after name. NOTE: This must be placed between remote and subcommand
+git remote -v	Be a little more verbose and show remote url after name. NOTE: This must be placed between remote and subcommand
+git remote add	Add a remote named <name> for the repository at <url>
+git remote add --mirror	Create fetch or push mirror
+git remote add --no-tags	Git fetch <name> does not import tags from the remote repository
+git remote add --tags	Git fetch <name> imports every tag from the remote repository
+git remote add -f	Git fetch <name> is run immediately after the remote information is set up
+git remote add -m	A symbolic-ref refs/remotes/<name>/HEAD is set up to point at remote’s <master> branch
+git remote add -t	A refspec to track only <branch> is created
+git remote get-url	Retrieves the URLs for a remote
+git remote get-url --all	All URLs for the remote will be listed
+git remote get-url --push	Push URLs are queried rather than fetch URLs
+git remote prune	Equivalent to git fetch --prune [name], except that no new references will be fetched
+git remote prune --dry-run	Report what branches would be pruned, but do not actually prune them
+git remote remove	Removes given remote [name]
+git remote rename	Removes given remote [name]
+git remote rm	Removes given remote [name]
+git remote set-branches	Changes the list of branches tracked by the named remote. This can be used to track a subset of the available remote branches after the initial setup
+git remote set-branches --add	Instead of replacing the list of currently tracked branches, adds to that list
+git remote set-head	Sets or deletes the default branch
+git remote set-head --auto	The remote is queried to determine its HEAD, then the symbolic-ref refs/remotes/<name>/HEAD is set to the same branch
+git remote set-head --delete	The symbolic ref refs/remotes/<name>/HEAD is deleted
+git remote set-head -a	The remote is queried to determine its HEAD, then the symbolic-ref refs/remotes/<name>/HEAD is set to the same branch
+git remote set-head -d	The symbolic ref refs/remotes/<name>/HEAD is deleted
+git remote set-url	Changes the URLs for the remote
+git remote set-url --add	Instead of changing existing URLs, new URL is added
+git remote set-url --delete	Instead of changing existing URLs, all URLs matching regex <url> are deleted for remote <name>
+git remote set-url --push	Push URLs are manipulated instead of fetch URLs
+git remote show	Gives some information about the remote [name]
+git remote show -n	The remote heads are not queried first with git ls-remote <name>; cached information is used instead
+git remote update	Fetch updates for remotes or remote groups in the repository as defined by remotes.<group>
+git reset	Reset current HEAD to the specified state
+git reset --hard	⚠️WARNING: you will lose all uncommitted changes in addition to the changes introduced in the last commit
+git reset --keep	Safe: files which are different between the current HEAD and the given commit. Will abort if there are uncommitted changes
+git reset --merge	Resets the index and updates the files in the working tree that are different between 'commit' and HEAD
+git reset --mixed	Keep the changes in your working tree but not on the index
+git reset --patch	Interactively select hunks in the difference between the index and <tree-ish>
+git reset --pathspec-file-nul	Pathspec elements are separated with NUL character
+git reset --pathspec-from-file	Pathspec is passed in file <file> instead of commandline args
+git reset --soft	Remove the last commit from the current branch, but the file changes will stay in your working tree
+git restore	Restore files or unstage changes
+git restore --conflict	The same as --merge option, but changes the way the conflicting hunks are presented
+git restore --ignore-unmerged	When restoring files on the working tree from the index, do not abort the operation if there are unmerged entries
+git restore --no-overlay	In no-overlay mode, tracked files that do not appear in the --source tree are removed, to make them match <tree> exactly
+git restore --overlay	In overlay mode, the command never removes files when restoring
+git restore --patch	Interactively select hunks in the difference between the restore source and the restore location
+git restore --pathspec-file-nul	Only meaningful with --pathspec-from-file. Pathspec elements are separated with NUL character and all other characters are taken literally (including
+git restore --pathspec-from-file	Pathspec is passed in <file> instead of commandline args. If <file> is exactly - then standard input is used
+git restore --recurse-submodules	If <pathspec> names an active submodule and the restore location includes the working tree, the submodule will only be updated if this option is given
+git restore --source	Restore the working tree files with the content from the given tree
+git restore --staged	Use staging as the restore location
+git restore --worktree	Use the worktree as the restore location
+git revert	Create new commit that undoes all of the changes made in <commit>, then apply it to the current branch
+git rm	Remove files from the working tree and from the index
+git show	Show various types of objects
+git stash	Temporarily stores all the modified tracked files
+git stash apply	Like pop, but do not remove the state from the stash list
+git stash apply --index	Tries to reinstate not only the working tree's changes, but also the index's ones
+git stash apply --quiet	Quiet, suppress feedback messages
+git stash branch	Creates and checks out a new branch named
+git stash clear	Remove all the stash entries
+git stash create	Creates a stash entry
+git stash drop	Discards the most recently stashed changeset
+git stash drop --quiet	Quiet, suppress feedback messages
+git stash list	Lists all stashed changesets
+git stash pop	Restores the most recently stashed files
+git stash pop --index	Tries to reinstate not only the working tree's changes, but also the index's ones
+git stash pop --quiet	Quiet, suppress feedback messages
+git stash push	Save your local modifications to a new stash entry and roll them back to HEAD
+git stash push --all	All ignored and untracked files are also stashed
+git stash push --include-untracked	All untracked files are also stashed and then cleaned up
+git stash push --keep-index	All changed already added to the index are left intact
+git stash push --message	Use the given <msg> as the stash message
+git stash push --patch	Interactively select hunks from the diff between HEAD and the working tree to be stashed
+git stash push --quiet	Quiet, suppress feedback messages
+git stash push -a	All ignored and untracked files are also stashed
+git stash push -k	All changed already added to the index are left intact
+git stash push -m	Use the given <msg> as the stash message
+git stash push -p	Interactively select hunks from the diff between HEAD and the working tree to be stashed
+git stash push -q	Quiet, suppress feedback messages
+git stash push -u	All untracked files are also stashed and then cleaned up
+git stash save	Temporarily stores all the modified tracked files
+git stash save --all	All ignored and untracked files are also stashed
+git stash save --include-untracked	All untracked files are also stashed and then cleaned up
+git stash save --keep-index	All changed already added to the index are left intact
+git stash save --patch	Interactively select hunks from the diff between HEAD and the working tree to be stashed
+git stash save --quiet	Quiet, suppress feedback messages
+git stash save -a	All ignored and untracked files are also stashed
+git stash save -k	All changed already added to the index are left intact
+git stash save -p	Interactively select hunks from the diff between HEAD and the working tree to be stashed
+git stash save -q	Quiet, suppress feedback messages
+git stash save -u	All untracked files are also stashed and then cleaned up
+git stash show	Show the changes recorded in the stash entry as a diff
+git stash store	Store a given stash in the stash ref, updating the stash reflog
+git stash store --quiet	Quiet, suppress feedback messages
+git status	Show working tree status
+git status --ahead-behind	Display full ahead/behind values
+git status --branch	Show branch information
+git status --column	Display full ahead/behind values
+git status --find-renames	Turn on rename detection, optionally setting the similarity threshold
+git status --ignore-submodules	Ignore changes to submodules when looking for changes
+git status --ignored	Show ignored files
+git status --long	Show status in long format (default)
+git status --no-ahead-behind	Do not display full ahead/behind values
+git status --no-column	Do not display untracked files in columns
+git status --no-renames	Do not detect renames
+git status --null	Terminate entries with NUL
+git status --porcelain	Give the output in the short-format
+git status --renames	Turn on rename detection regardless of user configuration
+git status --short	Give the output in the short-format
+git status --show-stash	Show stash information
+git status --untracked-files	Show untracked files
+git status --verbose	Be verbose
+git status -s	Give the output in the short-format
+git status -u	Show untracked files
+git status -z	Terminate entries with NUL
+git switch	Switch branches
+git switch --conflict	The same as --merge option above, but changes the way the conflicting hunks are presented, overriding the merge.conflictStyle configuration variable
+git switch --create	Create a new branch named <new-branch> starting at <start-point> before switching to the branch
+git switch --detach	Switch to a commit for inspection and discardable experiments
+git switch --discard-changes	Proceed even if the index or the working tree differs from HEAD. Both the index and working tree are restored to match the switching target
+git switch --force	An alias for --discard-changes
+git switch --force-create	Similar to --create except that if <new-branch> already exists it will be reset to <start-point>
+git switch --guess	If <branch> is not found but there does exist a tracking branch in exactly one remote (call it <remote>) with a matching name
+git switch --merge	If you have local modifications to one or more files that are different between the current branch and the branch to which you are switching, the comm
+git switch --no-guess	Disable --guess
+git switch --no-progress	Disable progress status reporting
+git switch --no-recurse-submodules	Submodules working trees will not be updated
+git switch --orphan	Create a new orphan branch, named <new-branch>
+git switch --progress	Progress status is reported on the standard error stream by default when it is attached to a terminal
+git switch --quiet	Quiet, suppress feedback messages
+git switch --recurse-submodules	Updates the content of all active submodules according to the commit recorded in the superproject
+git switch -C	Similar to --create except that if <new-branch> already exists it will be reset to <start-point>
+git switch -c	Create and switch to a new branch
+git switch -d	Switch to a commit for inspection and discardable experiments
+git switch -f	An alias for --discard-changes
+git switch -q	Quiet, suppress feedback messages
+git tag	Create, list, delete or verify a tag object signed with GPG
+git tag --annotate	Annotated tag, needs a message
+git tag --delete	Delete tags
+git tag --list	List tag names
+git tag --message	Tag message
+git tag --points-at	List tags of the given object
+git tag --verify	Verify tags
+git worktree	Manage multiple working trees
+git worktree add	Create <path> and checkout <commit-ish> into it
+git worktree add --checkout	By default, add checks out <commit-ish>, however, --no-checkout can be used to suppress checkout in order to make customizations, such as configuring
+git worktree add --detach	With add, detach HEAD in the new working tree. See "DETACHED HEAD" in git-checkout[1]
+git worktree add --lock	Keep the working tree locked after creation. This is the equivalent of git worktree lock after git worktree add, but without a race condition
+git worktree list	List details of each working tree
+git worktree list --expire	With list, annotate missing working trees as prunable if they are older than <time>
+git worktree list --porcelain	With list, output in an easy-to-parse format for scripts. This format will remain stable across Git versions and regardless of user configuration. See
+git worktree list --verbose	With list, output additional information about worktrees (see below)
+git worktree lock	If a working tree is on a portable device or network share which is not always mounted, lock it to prevent its administrative files from being pruned
+git worktree lock --reason	With lock or with add --lock, an explanation <reason> why the working tree is locked
+git worktree move	Move a working tree to a new location
+git worktree prune	Prune working tree information in $GIT_DIR/worktrees
+git worktree prune --dry-run	With prune, do not remove anything; just report what it would remove
+git worktree prune --expire	With prune, only expire unused working trees older than <time>
+git worktree prune --verbose	With prune, report all removals
+git worktree remove	Remove a working tree
+git worktree repair	Repair working tree administrative files, if possible, if they have become corrupted or outdated due to external factors
+go	Go is a tool for managing Go source code
+go build	Compile packages and dependencies
+go list	List packages or modules
+go mod	Module maintenance
+go run	Compile and run Go program
+go test	Test packages
+go work	Workspace maintenance
+gradle	Gradle is an open-source build automation tool that is designed to be flexible enough to build almost any type of software
+gradle --help	Shows a help message with all available CLI options
+gradle --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle build	Compute all outputs
+gradle build --help	Shows a help message with all available CLI options
+gradle build --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle clean	Clear the contents of the build directory
+gradle clean --help	Shows a help message with all available CLI options
+gradle clean --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle dependencies	Gives you a list of the dependencies of the selected project, broken down by configuration
+gradle dependencies --help	Shows a help message with all available CLI options
+gradle dependencies --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle help	Display task usage information
+gradle help --help	Shows a help message with all available CLI options
+gradle help --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle projects	List of all sub-projects
+gradle projects --help	Shows a help message with all available CLI options
+gradle projects --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle properties	Gives you a list of the properties of the selected project
+gradle properties --help	Shows a help message with all available CLI options
+gradle properties --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle run	Run applications
+gradle run --help	Shows a help message with all available CLI options
+gradle run --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle tasks	List of main tasks of the selected project
+gradle tasks --help	Shows a help message with all available CLI options
+gradle tasks --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle test	Run a test task
+gradle test --help	Shows a help message with all available CLI options
+gradle test --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+gradle wrapper	Generates a script, gradlew, that invokes a declared version of Gradle, downloading it beforehand if necessary
+gradle wrapper --help	Shows a help message with all available CLI options
+gradle wrapper --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
+grep	Search text by pattern
+grep --context	Print NUM lines of output context. Places a line containing a group separator (--) between contiguous groups of matches. With the -o or --only-matchin
+grep --exclude-dir	If -R is specified, only directories matching the given filename pattern are searched. Note that --exclude-dir patterns take priority over --include-d
+grep --extended-regexp	Interpret PATTERN as an extended regular expression (-E is specified by POSIX.)
+grep --files-with-matches	Suppress normal output; instead print the name of each input file from which output would normally have been printed. The scanning will stop on the fi
+grep --ignore-case	Ignore case distinctions in both the PATTERN and the input files. (-i is specified by POSIX.)
+grep --include	If specified, only files matching the given filename pattern are searched. Note that --exclude patterns take priority over --include patterns. Pattern
+grep --invert-match	Invert the sense of matching, to select non-matching lines. (-v is specified by POSIX.)
+grep --line-number	Prefix each line of output with the 1-based line number within its input file. (-n is specified by POSIX.)
+grep --recursive	Recursively search subdirectories listed
+grep --word-regexp	Select only those lines containing matches that form whole words. The test is that the matching substring must either be at the beginning of the line,
+grep -i	Ignore case distinctions in both the PATTERN and the input files. (-i is specified by POSIX.)
+grep -n	Prefix each line of output with the 1-based line number within its input file. (-n is specified by POSIX.)
+grep -r	Recursively search subdirectories listed
+gunzip	Decompress files
+gzip	Compress files
+head	Read first lines
+head --bytes	Print the first [numBytes] bytes of each file
+head --lines	Print the first [numLines] lines instead of the first 10
+head --quiet	Never print headers giving file names
+head -n	Print the first [numLines] lines instead of the first 10
+helm	The Helm package manager for Kubernetes
+helm install	Install a chart
+helm lint	Examine a chart for possible issues
+helm list	List releases
+helm repo	Add, list, remove, update, and index chart repositories
+helm status	Display the status of the named release
+helm template	Locally render templates
+helm uninstall	Uninstall a release
+helm upgrade	Upgrade a release
+hostname	Show hostname
+hostnamectl	Inspect hostname settings
+htop	Browse process activity
+htop --pid	Show only the given PIDs
+htop --sort-key	Sort by COLUMN in list view
+htop --tree	Show the tree view
+htop --user	Show only processes for a given user (or $USER)
+id	Show user identity
+ip	Inspect network configuration
+java	Launch a Java application
+java --help	Show help for java
+java --version	Print product version to the error stream and exit
+journalctl	Inspect system logs
+jq	Process JSON
+jq --arg	This option passes a value to the jq program as a predefined variable
+jq --compact-output	By default, jq pretty-prints JSON output. Using this option will result in more compact output by instead putting each JSON object on a single line
+jq --exit-status	Sets the exit status of jq to 0 if the last output values was neither false nor null, 1 if the last output value was either false or null, or 4 if no
+jq --null-input	Don't read any input at all! Instead, the filter is run once using null as the input
+jq --raw-input	Don't parse the input as JSON. Instead, each line of text is passed to the filter as a string
+jq --raw-output	If the filter's result is a string then it will be written directly to standard output rather than being formatted as a JSON string with quotes
+jq --slurp	Instead of running the filter for each JSON object in the input, read the entire input stream into a large array and run the filter just once
+jq --sort-keys	Output the fields of each object with the keys in sorted orde
+just	Just a command runner
+just --help	Print help information
+just --version	Print version information
+kill	Send process signals
+kill -l	If no operand is given, list the signal names; otherwise, write the signal name corresponding to exit_status
+kill -s	A symbolic signal name specifying the signal to be sent
+kubectl --namespace	If present, the namespace scope for this CLI request
+kubectl apply	Apply a configuration to a resource by filename or stdin. The resource name must be specified. This resource will be created if it doesn't exist yet.
+kubectl config	Modify kubeconfig files using subcommands like "kubectl config set current-context my-context"
+kubectl delete	Delete resources by filenames, stdin, resources and names, or by resources and label selector
+kubectl describe	Show details of a specific resource or group of resources
+kubectl exec	Execute a command in a container
+kubectl get	Display one or many resources
+kubectl logs	Print the logs for a container in a pod or specified resource. If the pod has only one container, the container name is optional
+ld	Link object files
+less	Page through text
+less --LINE-NUMBERS	Causes a line number to be displayed at the beginning of each line in the display
+less --RAW-CONTROL-CHARS	Like -r, but only ANSI "color" escape sequences and OSC 8 hyperlink sequences are output in "raw" form. Unlike -r, the screen appearance is maintained
+less --chop-long-lines	Causes lines longer than the screen width to be chopped (truncated) rather than wrapped. That is, the portion of a long line that does not fit in the
+less --ignore-case	Causes searches to ignore case; that is, uppercase and lowercase are considered identical. This option is ignored if any uppercase letters appear in t
+less --quit-if-one-screen	Causes less to automatically exit if the entire file can be displayed on the first screen
+ln	Create links
+loginctl	Inspect login sessions
+ls	List directory entries
+ls --color	Output colored escape sequences based on when, which may be set to either always, auto, or never
+ls -a	Include directory entries whose names begin with a dot (.)
+ls -l	(The lowercase letter ``ell''.) List in long format. (See below.) A total sum for all the file sizes is output on a line before the long listing
+ls -t	Sort by time modified (most recently modified first) before sorting the operands by lexicographical order
+lsblk	List block devices
+lsblk --all	Also list empty devices and RAM disk devices
+lsblk --fs	Output info about filesystems
+lsblk --json	Use JSON output format
+lsblk --output	Specify which output columns to print
+lsblk --tree	Force tree-like output format
+lsof	List open files
+lsof -P	No port names
+lsof -i	Selects files by [46][protocol][@hostname|hostaddr][:service|port]
+lsof -n	No host names
+lsof -p	Exclude or select process identification numbers (PIDs)
+lsof -u	Exclude/select login|UID set
+make --help	Print this message and exit
+make --version	Print the version number of make and exit
+man	Read manual pages
+meson	Manage Meson builds
+mkdir	Create directories
+mkdir --mode	Set file mode (as in chmod), not a=rwx - umask
+mkdir --parents	No error if existing, make parent directories as needed
+mkdir --verbose	Print a message for each created directory
+mkdir -p	No error if existing, make parent directories as needed
+mongosh	The MongoDB Shell, mongosh is a fully functional JavaScript and Node.js 14.x REPL environment for interacting with MongoDB deployments
+mongosh --help	Returns information on the options and use of the MongoDB Shell
+mongosh --version	View your current mongosh version
+more	Page through files
+more --lines	Specify the number of lines per screenful
+more --silent	Prompt with '[Press space to continue, 'q' to quit.]', and display '[Press 'h' for instructions.]' instead of ringing the bell when an illegal key is
+mount	Inspect or mount filesystems
+mount --options	Comma-separated list of mount options
+mount --read-only	Mount the filesystem read-only (same as -o ro)
+mount --types	Limit the set of filesystem types
+mount --verbose	Say what is being done
+mv	Move or rename files
+mvn	Maven - a Java based project management and comprehension tool
+mvn --help	Display help information
+mvn --version	Display version information
+mysql	Mysql is a terminal-based front-end to MySQL
+mysql --help	Display help message and exit
+mysql --version	Display version information and exit
+nano	Edit text in terminal
+nm	Show object symbols
+nmcli	Manage NetworkManager connections
+node	Run the node interpreter
+node --check	Syntax check script without executing
+node --env-file	Specify a file containing environment variables
+node --help	Print node command line options (currently set)
+node --print	Evaluate script and print result
+node --version	Print Node.js version
+node --watch	Watch input files
+node -c	Syntax check script without executing
+nohup	Ignore hangup signals
+npm	Node package manager
+npm access	Set access controls on private packages
+npm add	Install a package and its dependencies
+npm audit	Run a security audit
+npm bugs	Report bugs for a package in a web browser
+npm cache	Manipulates packages cache
+npm ci	Install a project with a clean slate
+npm ci --audit	When "true" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+npm ci --ignore-scripts	If true, npm does not run scripts specified in package.json files
+npm ci --no-audit	Do not submit audit reports alongside the current npm command
+npm completion	Tab completion for npm
+npm config	Manage the npm configuration files
+npm config delete	Deletes the key from all configuration files
+npm config get	Echo the config value to stdout
+npm config list	Show all the config settings
+npm config set	Sets the config key to the value
+npm dedupe	Reduce duplication in the package tree
+npm deprecate	Deprecate a version of a package
+npm dist-tag	Modify package distribution tags
+npm docs	Open documentation for a package in a web browser
+npm doctor	Check your npm environment
+npm explore	Browse an installed package
+npm fund	Retrieve funding information
+npm help	Get help on npm
+npm hook	Manage registry hooks
+npm i	Install a package and its dependencies
+npm init	Trigger the initialization
+npm init --yes	Automatically answer 'yes' to any prompts that npm might print on the command line
+npm install	Install a package and its dependencies
+npm install --dry-run	Indicates that you don't want npm to make any changes and that it should only report what it would have done
+npm install --global	Operates in 'global' mode, so that packages are installed into the prefix folder instead of the current working directory
+npm install --ignore-scripts	If true, npm does not run scripts specified in package.json files
+npm install --legacy-peer-deps	Bypass peerDependency auto-installation. Emulate install behavior of NPM v4 through v6
+npm install --no-audit	Submit audit reports alongside the current npm command to the default registry and all registries configured for scopes
+npm install --no-fund	Hides the message at the end of each npm install acknowledging the number of dependencies looking for funding
+npm install --no-package-lock	Ignores package-lock.json files when installing
+npm install --no-save	Prevents saving to `dependencies`
+npm install --omit	Dependency types to omit from the installation tree on disk
+npm install --save-dev	Package will appear in your `devDependencies`
+npm install --save-exact	Saved dependencies will be configured with an exact version rather than using npm's default semver range operator
+npm install --save-optional	Package will appear in your `optionalDependencies`
+npm install --strict-peer-deps	If set to true, and --legacy-peer-deps is not set, then any conflicting peerDependencies will be treated as an install failure
+npm install --workspace	Enable running a command in the context of the configured workspaces of the current project
+npm install --workspaces	Enable running a command in the context of all the configured workspaces
+npm install -g	Operates in 'global' mode, so that packages are installed into the prefix folder instead of the current working directory
+npm install-ci-test	Install a project with a clean slate and run tests
+npm install-test	Install package(s) and run tests
+npm link	Symlink a package folder
+npm login	Add a registry user account
+npm logout	Log out of the registry
+npm ls	List installed packages
+npm org	Manage orgs
+npm outdated	Check for outdated packages
+npm owner	Manage package owners
+npm pack	Create a tarball from a package
+npm ping	Ping npm registry
+npm pkg	Manages your package.json
+npm prefix	Display prefix
+npm profile	Change settings on your registry profile
+npm prune	Remove extraneous packages
+npm publish	Publish a package
+npm rebuild	Rebuild a package
+npm repo	Open package repository page in the browser
+npm restart	Restart a package
+npm restart --ignore-scripts	If true, npm does not run scripts specified in package.json files
+npm restart --script-shell	The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+npm root	Display npm root
+npm run	Run a package script
+npm run --if-present	Npm will not exit with an error code when run-script is invoked for a script that isn't defined in the scripts section of package.json
+npm run --ignore-scripts	If true, npm does not run scripts specified in package.json files
+npm run --script-shell	The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+npm run --workspace	Enable running a command in the context of the configured workspaces of the current project
+npm run --workspaces	Enable running a command in the context of all the configured workspaces
+npm run-script	Run arbitrary package scripts
+npm search	Search for packages
+npm set	Sets the config key to the value
+npm shrinkwrap	Lock down dependency versions for publication
+npm start	Start a package
+npm start --ignore-scripts	If true, npm does not run scripts specified in package.json files
+npm start --script-shell	The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+npm stop	Stop a package
+npm stop --ignore-scripts	If true, npm does not run scripts specified in package.json files
+npm stop --script-shell	The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+npm team	Manage organization teams and team memberships
+npm test	Test a package
+npm test --ignore-scripts	If true, npm does not run scripts specified in package.json files
+npm test --script-shell	The shell to use for scripts run with the npm exec, npm run and npm init <pkg> commands
+npm token	Manage your authentication tokens
+npm unpublish	Remove a package from the registry
+npm update	Update a package
+npm version	Bump a package version
+npm view	View registry info
+npx	Execute binaries from npm packages
+npx --call	Execute string as if inside `npm run-script`
+npx --package	Package to be installed
+nvim	Edit text with Neovim
+nvim --headless	Don't start a user interface
+nvim -R	Read-only mode
+nvim -d	Diff mode
+objdump	Inspect object files
+paste	Merge lines as columns
+pgrep	Find processes
+ping	Test host reachability
+ping -W	Time in milliseconds to wait for a reply for each packet sent. If a reply arrives later, the packet is not printed as replied, but considered as repli
+ping -c	Stop after sending (and receiving) count ECHO_RESPONSE packets. If this option is not specified, ping will operate until inter- rupted. If this option
+ping -i	Wait wait seconds between sending each packet. The default is to wait for one second between each packet. The wait time may be fractional, but only th
+pip	Python package manager
+pip install	Install packages
+pip list	List installed packages
+pip show	Show information about installed packages
+pip uninstall	Uninstall packages
+pipx	Install isolated Python applications
+pipx --help	Show help for pipx
+pipx completions	Print instructions on enabling shell completions for pipx
+pipx ensurepath	Ensure directory where pipx stores apps is in your PATH environment variable
+pipx environment	Print a list of variables used in pipx.constants
+pipx inject	Installs packages to an existing pipx-managed virtual environment
+pipx install	Install a package
+pipx install --include-deps	Include apps of dependent packages
+pipx install --python	The Python executable used to create the Virtual Environment and run the associated app/apps. Must be v3.6+
+pipx list	List packages and apps installed with pipx
+pipx reinstall	Reinstalls a package
+pipx reinstall-all	Reinstalls all packages
+pipx run	Download the latest version of a package to a temporary virtual environment, then run an app from it
+pipx runpip	Run pip in an existing pipx-managed Virtual Environment
+pipx uninstall	Uninstalls a pipx-managed Virtual Environment by deleting it and any files that point to its apps
+pipx uninstall-all	Uninstall all pipx-managed packages
+pipx upgrade	Upgrade a package in a pipx-managed Virtual Environment by running 'pip install --upgrade PACKAGE'
+pipx upgrade-all	Upgrades all packages within their virtual environments by running 'pip install --upgrade PACKAGE'
+pkg-config	Query build dependencies
+pkg-config --cflags	Print pre-processor and compile flags required to compile the packages on the command line
+pkg-config --exists	Test whether the packages on the command line exist
+pkg-config --libs	Print link flags required to compile the packages on the command line
+pkg-config --list-all	List all modules found in the pkg-config path
+pkill	Signal matching processes
+pkill --exact	Match exactly with the command name
+pkill --newest	Select most recently started
+pkill --oldest	Select least recently started
+pnpm	Fast, disk space efficient package manager
+pnpm --dir	Run as if pnpm was started in <path> instead of the current working directory
+pnpm --help	Output usage information
+pnpm --version	Show pnpm's version
+pnpm -C	Run as if pnpm was started in <path> instead of the current working directory
+pnpm add	Installs a package and any packages that it depends on. By default, any new package is installed as a production dependency
+pnpm add --global	Install a package globally
+pnpm add --ignore-scripts	Do not execute any scripts defined in the project package.json and its dependencies
+pnpm add --no-save	Prevents saving to `dependencies`
+pnpm add --save-dev	Install the specified packages as devDependencies
+pnpm add --save-exact	Saved dependencies will be configured with an exact version rather than using pnpm's default semver range operator
+pnpm add --save-optional	Install the specified packages as optionalDependencies
+pnpm add --save-peer	Using --save-peer will add one or more packages to peerDependencies and install them as dev dependencies
+pnpm add --workspace	Only adds the new dependency if it is found in the workspace
+pnpm add -g	Install a package globally
+pnpm exec	Execute a shell command in scope of a project. node_modules/.bin is added to the PATH, so pnpm exec allows executing commands of dependencies
+pnpm i	Pnpm install is used to install all dependencies for a project. In a CI environment, installation fails if a lockfile is present but needs an update.
+pnpm install	Pnpm install is used to install all dependencies for a project. In a CI environment, installation fails if a lockfile is present but needs an update.
+pnpm list	This command will output all the versions of packages that are installed, as well as their dependencies, in a tree-structure. Positional arguments are
+pnpm ls	This command will output all the versions of packages that are installed, as well as their dependencies, in a tree-structure. Positional arguments are
+pnpm remove	Removes packages from node_modules and from the project's package.json
+pnpm remove --global	Remove a global package
+pnpm remove --save-dev	Only remove the dependency from devDependencies
+pnpm remove --save-optional	Only remove the dependency from optionalDependencies
+pnpm rm	Removes packages from node_modules and from the project's package.json
+pnpm run	Runs a script defined in the package's manifest file
+pnpm run --if-present	You can use the --if-present flag to avoid exiting with a non-zero exit code when the script is undefined. This lets you run potentially undefined scr
+pnpm test	Runs an arbitrary command specified in the package's test property of its scripts object. The intended usage of the property is to specify a command t
+pnpm update	Pnpm update updates packages to their latest version based on the specified range. When used without arguments, updates all dependencies. You can use
+podman	Manage containers
+podman --log-level	Log messages above specified level (trace, debug, info, warn, warning, error, fatal, panic) (default 'warn')
+podman --version	Version for podman
+podman attach	Attach to a running container
+podman build	Build an image using instructions from Containerfiles
+podman build --file	Name of the Dockerfile (Default is 'PATH/Dockerfile')
+podman build --no-cache	Do not use cache when building the image
+podman build --tag	Name and optionally a tag in the 'name:tag' format
+podman commit	Create new image based on the changed container
+podman compose	Run compose workloads via an external provider such as docker-compose or podman-compose
+podman compose build	Build or rebuild services
+podman compose config	Converts the compose file to platform's canonical format
+podman compose cp	Copy files/folders between a service container and the local filesystem
+podman compose create	Creates containers for a service
+podman compose down	Stop and remove containers, networks
+podman compose events	Receive real time events from containers
+podman compose exec	Execute a command in a running container
+podman compose images	List images used by the created containers
+podman compose kill	Force stop service containers
+podman compose logs	View output from containers
+podman compose ls	List running compose projects
+podman compose pause	Pause services
+podman compose port	Print the public port for a port binding
+podman compose ps	List containers
+podman compose pull	Pull service images
+podman compose push	Push service images
+podman compose restart	Restart containers
+podman compose rm	Removes stopped service containers
+podman compose run	Run a one-off command on a service
+podman compose start	Start services
+podman compose stop	Stop services
+podman compose top	Display the running processes
+podman compose unpause	Unpause services
+podman compose up	Create and start containers
+podman compose version	Show the Docker Compose version information
+podman container	Manage containers
+podman container attach	Attach to a running container
+podman container cp	Copy files/folders between a container and the local filesystem
+podman container create	Create but do not start a container
+podman container create --help	Print usage
+podman container diff	Display the changes to the object's file system
+podman container exec	Run a process in a running container
+podman container export	Export container's filesystem contents as a tar archive
+podman container inspect	Return low-level information on Docker objects
+podman container kill	Kill one or more running containers with a specific signal
+podman container logs	Fetch the logs of one or more containers
+podman container ls	List containers
+podman container pause	Pause all processes within one or more containers
+podman container port	List port mappings or a specific mapping for the container
+podman container prune	Remove all stopped containers
+podman container rename	Rename an existing container
+podman container restart	Restart one or more containers
+podman container rm	Remove one or more containers
+podman container run	Run a command in a new container
+podman container run --help	Print usage
+podman container start	Start one or more containers
+podman container stats	Display a live stream of container resource usage statistics
+podman container stop	Stop one or more containers
+podman container top	Display the running processes of a container
+podman container unpause	Unpause the processes in one or more containers
+podman container update	Update an existing container
+podman container wait	Block on one or more containers
+podman cp	Copy files/folders between a container and the local filesystem
+podman create	Create but do not start a container
+podman create --help	Print usage
+podman diff	Display the changes to the object's file system
+podman events	Show podman system events
+podman exec	Run a process in a running container
+podman export	Export container's filesystem contents as a tar archive
+podman generate	Generate structured data based on containers, pods or volumes
+podman healthcheck	Manage health checks on containers
+podman help	Help about any command
+podman history	Show history of a specified image
+podman image	Manage images
+podman image build	Build an image using instructions from Containerfiles
+podman image history	Show history of a specified image
+podman image import	Import a tarball to create a filesystem image
+podman image inspect	Display detailed information on one or more images
+podman image load	Load image(s) from a tar archive
+podman image ls	List images in local storage
+podman image prune	Remove unused images
+podman image pull	Pull an image from a registry
+podman image push	Push an image to a specified destination
+podman image rm	Remove one or more images from local storage
+podman image save	Save image(s) to an archive
+podman image tag	Add an additional name to a local image
+podman images	List images in local storage
+podman import	Import a tarball to create a filesystem image
+podman info	Display podman system information
+podman init	Initialize one or more containers
+podman inspect	Display the configuration of object denoted by ID
+podman kill	Kill one or more running containers with a specific signal
+podman kube	Play containers, pods or volumes from a structured file
+podman load	Load image(s) from a tar archive
+podman login	Log in to a container registry
+podman logout	Log out of a container registry
+podman logs	Fetch the logs of one or more containers
+podman logs --follow	Follow log output
+podman logs --since	Show logs since timestamp (e.g. 2013-01-02T13:23:37Z) or relative (e.g. 42m for 42 minutes)
+podman logs --tail	Number of lines to show from the end of the logs (default "all")
+podman machine	Manage a virtual machine
+podman machine info	Display machine host info
+podman machine init	Initialize a virtual machine
+podman machine inspect	Inspect an existing machine
+podman machine list	List machines
+podman machine rm	Remove an existing machine
+podman machine set	Set a virtual machine setting
+podman machine ssh	SSH into an existing machine
+podman machine start	Start an existing machine
+podman machine stop	Stop an existing machine
+podman manifest	Manipulate manifest lists and image indexes
+podman network	Manage networks
+podman network connect	Connect a container to a network
+podman network create	Create a network
+podman network disconnect	Disconnect a container from a network
+podman network inspect	Display detailed information on one or more networks
+podman network ls	List networks
+podman network prune	Remove all unused networks
+podman network rm	Remove one or more networks
+podman pause	Pause all processes within one or more containers
+podman pod	Manage pods
+podman port	List port mappings or a specific mapping for the container
+podman ps	List containers
+podman ps --all	Show all containers (default shows just running)
+podman ps --filter	Filter output based on conditions provided
+podman ps --format	Pretty-print containers using a Go template
+podman pull	Pull an image from a registry
+podman push	Push an image to a specified destination
+podman rename	Rename an existing container
+podman restart	Restart one or more containers
+podman rm	Remove one or more containers
+podman rmi	Remove one or more images from local storage
+podman run	Run a command in a new container
+podman run --detach	Run container in background and print container ID
+podman run --help	Print usage
+podman run --name	Assign a name to the container
+podman run --publish	Publish a container's port(s) to the host
+podman run --rm	Automatically remove the container when it exits
+podman run --volume	Bind mount a volume
+podman save	Save image(s) to an archive
+podman search	Search registry for image
+podman secret	Manage secrets
+podman secret create	Create a secret from a file or STDIN as content
+podman secret inspect	Display detailed information on one or more secrets
+podman secret ls	List secrets
+podman secret rm	Remove one or more secrets
+podman start	Start one or more containers
+podman stats	Display a live stream of container resource usage statistics
+podman stop	Stop one or more containers
+podman system	Manage podman
+podman system df	Show podman disk usage
+podman system events	Get real time events from the server
+podman system info	Display podman system information
+podman system prune	Remove unused data
+podman tag	Add an additional name to a local image
+podman top	Display the running processes of a container
+podman unpause	Unpause the processes in one or more containers
+podman untag	Remove a name from a local image
+podman update	Update an existing container
+podman version	Display the Podman version information
+podman volume	Manage volumes
+podman volume create	Create a volume
+podman volume inspect	Display detailed information on one or more volumes
+podman volume ls	List volumes
+podman volume prune	Remove all unused local volumes
+podman volume rm	Remove one or more volumes
+podman wait	Block on one or more containers
+poetry	Poetry is a tool for dependency management and packaging in Python
+poetry add	Adds a new dependency to pyproject.toml
+poetry env	The env command regroups sub commands to interact with the virtualenvs associated with a specific project
+poetry install	Installs the project dependencies
+poetry remove	Removes a package from the project dependencies
+poetry run	Runs a command in the appropriate environment
+printenv	Print environment values
+ps	Show processes
+ps --forest	ASCII art process tree
+ps --pid	Select by process ID
+ps --sort	Specify sorting order
+ps --user	Select by effective user ID (EUID) or name
+ps -e	Select all processes
+ps -f	Do full-format listing
+psql	Psql is a terminal-based front-end to PostgreSQL
+psql --help	Show help about psql and exit
+psql --version	Print the psql version and exit
+pwd	Print working directory
+pwd -L	Display the logical current working directory
+pwd -P	Display the physical current working directory
+pytest --collect-only	Only collect tests, don't execute them
+pytest --durations	Show N slowest setup/test durations (N=0 for all)
+pytest --help	This shows help on command line and config-line options
+pytest --lf	Rerun only the tests that failed at the last run (or all if none failed)
+pytest --maxfail	Exit after first num failures or errors
+pytest --tb	Traceback print mode
+pytest -k	Only run tests which match the given substring expression. An expression is a python evaluatable expression where all names are substring-matched agai
+pytest -m	Only run tests matching given mark expression
+pytest -q	Decrease verbosity
+pytest -s	Shortcut for --capture=no
+pytest -v	Increase verbosity
+pytest -x	Exit instantly on first error or failed test
+python	Python interpreter
+readlink	Read symbolic link target
+realpath	Resolve absolute paths
+rg	Recursively searches current directory for lines matching a pattern
+rg --context	Shows NUM lines before and after each match
+rg --count	Suppresses normal output and shows the number of lines that match the given pattersns for each file searched
+rg --files	Prints each file that would be searched without actually performing the search
+rg --files-with-matches	Only prints the paths with at least one match
+rg --fixed-strings	Treats the pattern as a literal string instead of a regular expression
+rg --glob	Includes or excludes files and directories for searching that match the given glob
+rg --hidden	Searches hidden files and directories
+rg --line-number	Shows the line numbers (1-based)
+rg --smart-case	Searches case insensitively if the pattern is all lowercase
+rg --type	Only searches files matching TYPE
+rg --word-regexp	Only shows the matches surrounded by word boundaries
+rg -F	Treats the pattern as a literal string instead of a regular expression
+rg -g	Includes or excludes files and directories for searching that match the given glob
+rg -n	Shows the line numbers (1-based)
+rg -t	Only searches files matching TYPE
+rm	Remove files
+rmdir	Remove empty directories
+rsync	Synchronize files and directories
+rsync --archive	Archive mode; equals -rlptgoD (no -H,-A,-X)
+rsync --checksum	Skip based on checksum, not mod-time & size
+rsync --dry-run	Perform a trial run with no changes made
+rsync --exclude	Exclude files matching PATTERN
+rsync --human-readable	Output numbers in a human-readable format
+rsync --include	Don't exclude files matching PATTERN
+rsync --partial	Keep partially transferred files
+rsync --progress	Show progress during transfer
+rsync --verbose	Increase verbosity
+ruff	Ruff: An extremely fast Python linter
+ruff --config	Path to the `pyproject.toml` or `ruff.toml` file to use for configuration
+ruff --help	Print help
+ruff --isolated	Ignore all configuration files
+ruff --version	Print version
+rustc	CLI for rustc
+rustup	The Rust toolchain installer
+rustup component	Modify a toolchain's installed components
+rustup default	Sets the default toolchain to the one specified. If the toolchain is not already installed then it is installed first
+rustup override	Modify directory toolchain overrides
+rustup target	Modify a toolchain's supported targets
+rustup toolchain	Modify or query the installed toolchains
+scp	Copies files or directories between hosts on a network
+screen	Manage screen sessions
+screen -S	Name this session <pid>.sockname instead of <pid>.<tty>.<host>
+screen -ls	Do nothing, just list our SockDir
+sed	Transform text streams
+sed -e	Appends the editing commands specified by the command argument to the list of commands
+sed -n	By default, each line of input is echoed to the standard output after all of the commands have been applied to it. The `-n` option suppresses this beh
+sftp	OpenSSH secure file transfer
+sha256sum	Compute SHA256 digest
+sleep	Pause for a duration
+snap	Manage Snap applications
+sort	Sort text lines
+sort --field-separator	Use char as a field separator character
+sort --human-numeric-sort	Sort by numerical value, but take into account the SI suffix, if present
+sort --ignore-case	Convert all lowercase characters to their upper case equivalent before comparison
+sort --key	Define a restricted sort key that has the starting position field1, and optional ending position field2
+sort --numeric-sort	Sort fields numerically by arithmetic value
+sort --reverse	Sort in reverse order
+sort --unique	Unique keys. Suppress all lines that have a key that is equal to an already processed one
+sort --version-sort	Sort version numbers
+split	Split files
+sqlite3	A command line interface for SQLite version 3
+ss	Inspect socket state
+ssh	Log into a remote machine
+ssh -i	Selects a file from which the identity (private key) for public key authentication is read
+ssh -p	Port to connect to on the remote host
+stat	Show file metadata
+strings	Extract printable strings
+systemctl	Manage systemd units
+systemctl --all	Show all properties/all units currently in memory, including dead/empty ones. To list all units installed on the system, use 'list-unit-files' instead
+systemctl --failed	Shortcut for --state=failed
+systemctl --no-pager	Do not pipe output into a pager
+systemctl --state	List units with particular LOAD or SUB or ACTIVE state
+systemctl --system	Connect to system manager
+systemctl --type	List units of a particular type
+systemctl --user	Connect to user service manager
+systemctl cancel	Cancel all, one, or more jobs
+systemctl cat	Show files and drop-ins of specified units
+systemctl clean	Clean runtime, cache, state, logs or configuration of unit
+systemctl daemon-reexec	Reexecute systemd manager
+systemctl daemon-reload	Reload systemd manager configuration
+systemctl disable	Disable one or more unit files
+systemctl edit	Edit one or more unit files
+systemctl enable	Enable one or more unit files
+systemctl freeze	Freeze execution of unit processes
+systemctl get-default	Get the name of the default target
+systemctl help	Show manual for one or more units
+systemctl import-environment	Import all or some environment variables
+systemctl is-active	Check whether units are active
+systemctl is-failed	Check whether units are failed
+systemctl is-system-running	Check whether system is fully running
+systemctl isolate	Start one unit and stop all others
+systemctl kill	Send signal to processes of a unit
+systemctl link	Link one or more units files into the search path
+systemctl list-dependencies	Recursively show units which are required or wanted by the units or by which those
+systemctl list-jobs	List jobs
+systemctl list-sockets	List socket units currently in memory ordered by address
+systemctl list-timers	List timer units currently in memory ordered by next elapse
+systemctl list-unit-files	List installed unit files
+systemctl list-units	List units currently in memory
+systemctl log-level	Get/set logging threshold for manager
+systemctl log-target	Get/set logging target for manager
+systemctl mask	Mask one or more unit files
+systemctl preset	Enable/disable one or more unit files based on preset configuration
+systemctl reenable	Reenable one or more unit files
+systemctl reload	Reload one or more units
+systemctl reload-or-restart	Reload one or more units if possible, otherwise start or restart
+systemctl reset-failed	Reset failed state for all, one, or more units
+systemctl restart	Start or restart one or more units
+systemctl revert	Revert one or more unit files to vendor version
+systemctl set-default	Set the default target
+systemctl set-environment	Set one or more environment variables
+systemctl set-property	Sets one or more properties of a unit
+systemctl show	Show properties of one or more
+systemctl show-environment	Dump environment
+systemctl start	Start (activate) one or more units
+systemctl status	Show runtime status of one or more units
+systemctl stop	Stop (deactivate) one or more units
+systemctl thaw	Resume execution of a frozen unit
+systemctl try-reload-or-restart	If active, reload one or more units, if supported, otherwise restart
+systemctl try-restart	Restart one or more units if active
+systemctl unmask	Unmask one or more unit files
+systemctl unset-environment	Unset one or more environment variables
+systemd-analyze	Analyze system boot
+tac	Reverse line order
+tac --before	Attach the separator before instead of after
+tac --separator	Use STRING as the separator instead of newline
+tail	Read last lines
+tail -f	Wait for additional data to be appended
+tar	Work with tar archives
+tar --directory	Change to DIR before performing any operations
+tar --verbose	Verbosely list files processed
+tee	Copy input to files
+terraform	Terraform CLI
+terraform apply	Create or update infrastructure
+terraform console	Try Terraform expressions at an interactive command prompt
+terraform destroy	Destroy previously-created infrastructure
+terraform fmt	Reformat your configuration in the standard style
+terraform force-unlock	Release a stuck lock on the current workspace
+terraform get	Install or upgrade remote Terraform modules
+terraform graph	Generate a Graphviz graph of the steps in an operation
+terraform import	Associate existing infrastructure with a Terraform resource
+terraform init	Prepare your working directory for other commands
+terraform login	Obtain and save credentials for a remote hos
+terraform logout	Remove locally-stored credentials for a remote host
+terraform output	Show output values from your root module
+terraform plan	Show changes required by the current configuration
+terraform providers	Show the providers required for this configuration
+terraform refresh	Update the state to match remote systems
+terraform show	Show the current state or a saved plan
+terraform state	Advanced state management
+terraform taint	Mark a resource instance as not fully functional
+terraform untaint	Remove the 'tainted' state from a resource instance
+terraform validate	Check whether the configuration is valid
+terraform workspace	Workspace management
+time	Measure elapsed time
+timedatectl	Inspect time and timezone
+timeout	Limit command runtime
+tmux	Manage terminal sessions
+tmux attach-session	Attach to last session
+tmux bind-key	Bind a key to a command
+tmux break-pane	Break a pane from an exiting into a new window
+tmux capture-pane	Capture the contents of a pane to a buffer
+tmux choose-buffer	Put a pane into buffer choice mode
+tmux choose-client	Put a pane into buffer client mode
+tmux choose-tree	Put a pane into buffer tree mode
+tmux clear-history	Remove and clear history for a pane
+tmux clock-mode	Enter clock mode
+tmux command-prompt	Open the tmux command prompt in a client
+tmux confirm-before	Run a command but ask for confirmation before
+tmux copy-mode	Enter copy mode
+tmux delete-buffer	Delete a paste buffer
+tmux detach-client	Detach a client from the server
+tmux display-menu	Display menu on target-client
+tmux display-message	Display a message in the status line
+tmux display-panes	Display an indicator for each visible pane
+tmux find-window	Search for a pattern in windows
+tmux has-session	Check and report if a session exists on the server
+tmux join-pane	Split a pane and move an existing one into the new space
+tmux kill-pane	Destroy a given pane
+tmux kill-server	Kill clients, session and server
+tmux kill-session	Kill/delete sessions
+tmux kill-window	Destroy a given window
+tmux last-pane	Select the previously selected pane
+tmux last-window	Select the previously selected window
+tmux link-window	Link a window to another
+tmux list-buffers	List paste buffers of a session
+tmux list-clients	List clients attached to a server
+tmux list-commands	List supported sub-commands
+tmux list-keys	List all key-bindings
+tmux list-panes	List panes of a window
+tmux list-sessions	List sessions managed by a server
+tmux list-windows	List windows of a session
+tmux load-buffer	Load a file into a paste buffer
+tmux lock-client	Lock a client
+tmux lock-server	Lock all clients attached to the server
+tmux lock-session	Lock all clients attached to a session
+tmux move-pane	Split a pane and move an existing one into the new space
+tmux move-window	Move a window to another
+tmux new-session	Create a new session
+tmux new-window	Create a new window
+tmux next-layout	Move a window to the next layout
+tmux next-window	Move to the next window in a session
+tmux paste-buffer	Insert a paste buffer into the window
+tmux pipe-pane	Pipe output from a pane to a shell command
+tmux previous-layout	Move a window to the previous layout
+tmux previous-window	Move to the previous window in a session
+tmux refresh-client	Refresh a client
+tmux rename-session	Rename a session
+tmux rename-window	Rename a window
+tmux resize-pane	Resize a pane
+tmux resize-window	Resize a window
+tmux rotate-window	Rotate positions of panes in a window
+tmux save-buffer	Save a paste buffer to a file
+tmux select-layout	Choose a layout for a pane
+tmux select-pane	Make a pane the active one in the window
+tmux select-window	Select a window
+tmux send-keys	Send key(s) to a window
+tmux send-prefix	Send the prefix key to a window
+tmux set-buffer	Set content of a paste buffer
+tmux set-environment	(Un)set an environment variable
+tmux set-hook	Set a hook to a command
+tmux set-option	Set a session option
+tmux set-window-option	Set a window option
+tmux show-buffer	Display the contents of a paste buffer
+tmux show-environment	Display the environment
+tmux show-hooks	Show the global list of hooks
+tmux show-messages	Show client's message log
+tmux show-options	Show session options
+tmux source-file	Execute tmux commands from a file
+tmux split-window	Splits a pane into two
+tmux start-server	Start a tmux server
+tmux suspend-client	Suspend a client
+tmux swap-pane	Swap two panes
+tmux swap-window	Swap two windows
+tmux switch-client	Switch the client to another session
+tmux unbind-key	Unbind a key
+tmux unlink-window	Unlink a window
+tmux wait-for	Wait for an event or trigger it
+top	Monitor process usage
+top -b	Starts top in Batch mode
+touch	Update file timestamps
+touch -a	Change the access time of the file
+touch -m	Change the modification time of the file
+tr	Translate characters
+tree	Show directory tree
+tree --dirsfirst	List directories before files (-U disables)
+tree --noreport	Turn off file/directory count at end of tree listing
+tree -I	Do not list files that match the given pattern
+tree -L	Descend only level directories deep
+tree -a	All files are listed
+tree -d	List directories only
+type	Describe shell commands
+uname	Show kernel information
+uniq	Filter adjacent duplicate lines
+uniq --count	Prefix lines by the number of occurrences
+uniq --ignore-case	Ignore differences in case when comparing
+uniq --repeated	Only print duplicate lines
+uniq --unique	Only print unique lines
+unzip	Extract ZIP archives
+unzip -l	List the contents of a zip file without extracting
+uptime	Show uptime
+uv	Manage Python projects and packages
+vim	Edit text files
+vim -O	Like -o but split vertically
+vim -R	Readonly mode (like 'view')
+vim -d	Diff mode (like 'vimdiff')
+vim -u	Use <vimrc> instead of any .vimrc
+watch	Repeat a command
+wc	Count lines and bytes
+wget	Download files
+wget --continue	Resume getting a partially-downloaded file
+wget --quiet	Quiet (no output)
+wget --spider	Don't download anything
+where	For each name, indicate how it should be interpreted
+whereis	Locate programs and manuals
+whereis -b	Search only for binaries
+whereis -m	Search only for manual sections
+whereis -s	Search only for sources
+which	Locate executables
+which -a	List all instances of executables found, instead of just the first
+who	List logged in users
+xargs	Build argument lists
+xz	Compress XZ files
+yarn	Manage packages and run scripts
+yq	Query YAML
+zip	Create ZIP archives
+zip -r	Package and compress a directory and its contents, recursively
+zsh	Start Zsh

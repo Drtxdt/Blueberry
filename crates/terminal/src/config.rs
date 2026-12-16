@@ -118,6 +118,7 @@ pub struct Config {
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ToolConfig {
+    pub language: Option<Language>,
     pub trigger: Option<TriggerOverride>,
     pub dynamic: Option<bool>,
     pub help: Option<bool>,
@@ -213,10 +214,67 @@ impl Default for HelpConfig {
     }
 }
 
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub enum Language {
+    #[default]
+    #[serde(rename = "auto")]
+    Auto,
+    #[serde(rename = "zh-CN")]
+    Chinese,
+    #[serde(rename = "en-US")]
+    English,
+}
+impl Language {
+    pub fn english(self) -> bool {
+        match self {
+            Self::Chinese => false,
+            Self::English => true,
+            Self::Auto => {
+                static LOCALE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+                *LOCALE.get_or_init(|| {
+                    for var in ["BLUEBERRY_LANG", "LC_ALL", "LC_MESSAGES", "LANG"] {
+                        if let Ok(s) = env::var(var)
+                            && !s.is_empty()
+                        {
+                            let lang = s.split(['_', '-', '.']).next().unwrap_or_default();
+                            if matches!(lang, "C" | "POSIX") {
+                                return false;
+                            }
+                            return !lang.eq_ignore_ascii_case("zh");
+                        }
+                    }
+                    #[cfg(windows)]
+                    {
+                        #[link(name = "kernel32")]
+                        unsafe extern "system" {
+                            fn GetUserDefaultUILanguage() -> u16;
+                        }
+                        // The API takes no user-controlled pointers.
+                        unsafe { GetUserDefaultUILanguage() & 0x3ff != 4 }
+                    }
+                    #[cfg(not(windows))]
+                    false
+                })
+            }
+        }
+    }
+}
+impl Config {
+    pub fn english(&self, command: &str) -> bool {
+        let tool = command.split_whitespace().next().unwrap_or_default();
+        self.tools
+            .get(tool)
+            .or_else(|| self.tools.get(&tool.to_ascii_lowercase()))
+            .and_then(|v| v.language)
+            .unwrap_or(self.ui.language)
+            .english()
+    }
+}
 /// Presentation settings for the completion menu.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct UiConfig {
+    pub language: Language,
     pub max_rows: usize,
     pub width: usize,
     pub descriptions: bool,
@@ -243,9 +301,13 @@ pub struct HistoryConfig {
     pub private: bool,
     /// Allow the filtered journal without reading or saving PSReadLine history.
     pub ignore_psreadline: bool,
+    pub native: bool,
     pub inline: bool,
 }
 impl HistoryConfig {
+    pub fn use_native(&self) -> bool {
+        self.native && !self.is_private() && !self.ignore_psreadline
+    }
     pub fn is_private(&self) -> bool {
         self.private || std::env::var_os("BLUEBERRY_NO_HISTORY").is_some_and(|v| v == "1")
     }
@@ -295,6 +357,7 @@ pub struct CompletionConfig {
 impl Default for UiConfig {
     fn default() -> Self {
         Self {
+            language: Language::Auto,
             max_rows: 8,
             width: 0,
             descriptions: true,

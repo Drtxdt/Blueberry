@@ -24,6 +24,7 @@ pub use blueberry_terminal::menu;
 pub mod menu_filter;
 pub mod metrics;
 pub mod migration;
+mod native_history;
 pub use blueberry_core::model;
 #[cfg(windows)]
 mod native_observer;
@@ -48,6 +49,7 @@ pub mod settings;
 pub mod setup;
 pub mod sources;
 pub mod spec_catalog;
+pub mod spec_packages;
 pub mod specs;
 pub mod status;
 #[cfg(windows)]
@@ -80,3 +82,4 @@ mod trigger;
 
 #[cfg(unix)]
 pub mod unix;
+pub use blueberry_terminal::locale;

@@ -19,9 +19,9 @@ def plain(data):
 
 
 class Session:
-    def __init__(self, exe, shell, root, auto=False, profile=False, width=100):
+    def __init__(self, exe, shell, root, auto=False, profile=False, width=100, config=""):
         cfg = root / "settings.toml"
-        cfg.write_text("schema_version = 2\n[learning]\nenabled=false\n[unix]\nautomatic=" +
+        cfg.write_text("schema_version = 2\n"+config+"\n[learning]\nenabled=false\n[unix]\nautomatic=" +
                        ("true" if auto else "false") + "\n", encoding="utf8")
         self.data = bytearray()
         self.pid, self.fd = pty.fork()
@@ -198,6 +198,22 @@ def check(exe, shell):
             s.close()
 
 
+def languages(exe):
+    with tempfile.TemporaryDirectory(prefix="blueberry-language-") as name:
+        s=Session(exe,"bash",Path(name), config="[ui]\nlanguage='en-US'\n[tools.git]\nlanguage='zh-CN'")
+        try:
+            for cmd,text in [("cargo tes","Run tests"),("git sw","F1 详情")]:
+                s.send(cmd)
+                s.poll(.12)
+                s.send("\x1b[17~")
+                s.expect(text)
+                s.send("\x1b")
+                s.expect("\x1b[?1049l",raw=True)
+                s.cancel()
+            print("PASS English UI and Git Chinese override",flush=True)
+        finally:
+            s.close()
+
 def automatic(exe):
     with tempfile.TemporaryDirectory(prefix="blueberry-zle-") as name:
         s = Session(exe,"zsh",Path(name),auto=True)
@@ -239,6 +255,7 @@ if __name__ == "__main__":
     for sh in opts.shells:
         try:
             check(str(opts.exe.resolve()),sh)
+            if sh=="bash": languages(str(opts.exe.resolve()))
             if sh=="zsh": automatic(str(opts.exe.resolve()))
         except Exception as error:
             failed.append(sh)

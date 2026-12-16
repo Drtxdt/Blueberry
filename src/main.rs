@@ -328,14 +328,59 @@ enum PacksCommand {
 
 #[derive(Subcommand)]
 enum SpecsCommand {
+    /// Search optional offline and installed packages.
+    Search {
+        #[arg(default_value = "")]
+        query: String,
+    },
+    /// Display source, version, schema and SHA-256.
+    Info {
+        name: String,
+    },
+    /// Install a bundled package, local file or SHA-256 pinned HTTPS document.
+    Add {
+        source: String,
+        #[arg(long)]
+        sha256: Option<String>,
+    },
+    /// Refresh bundled packages offline or supply a new source explicitly.
+    Update {
+        name: Option<String>,
+        #[arg(long)]
+        from: Option<String>,
+        #[arg(long)]
+        sha256: Option<String>,
+    },
+    Enable {
+        name: String,
+    },
+    Disable {
+        name: String,
+    },
+    Rollback {
+        name: String,
+    },
+    Remove {
+        name: String,
+    },
+    /// Browse and manage optional packages in the terminal.
+    Manage,
     /// 创建带夹具的最小 TOML 规格，不覆盖现有文件。
-    Init { name: String },
+    Init {
+        name: String,
+    },
     /// 在内置目录的副本中校验单个规格。
-    Validate { file: PathBuf },
+    Validate {
+        file: PathBuf,
+    },
     /// 在临时目录中验证规格的补全样例。
-    Test { file: PathBuf },
+    Test {
+        file: PathBuf,
+    },
     /// Install a local declarative TOML specification after validating the combined catalog.
-    Install { file: PathBuf },
+    Install {
+        file: PathBuf,
+    },
     /// Learn this installed executable's help into the local cache.
     Learn {
         command: String,
@@ -343,7 +388,9 @@ enum SpecsCommand {
         context: Vec<String>,
     },
     /// Forget cached help for a command.
-    Forget { command: String },
+    Forget {
+        command: String,
+    },
     /// Validate every user specification in the configured directory.
     Check {
         /// Read specifications from this directory instead of the configured path.
@@ -436,11 +483,12 @@ fn complete_line(
     } else {
         CommandIndex::default().input_context(line, cursor)
     };
-    let index = if adapter && !context.command_position {
-        CommandIndex::default()
-    } else {
-        CommandIndex::discover()
-    };
+    let index =
+        if !context.command_position && (adapter || !blueberry::knowledge::cache_dir().is_dir()) {
+            CommandIndex::default()
+        } else {
+            CommandIndex::discover()
+        };
     let command = if context.command_position {
         &context.prefix
     } else {
@@ -494,7 +542,7 @@ fn complete_line(
         .learning
         .enabled
         .then(|| blueberry::ranking::UsageSnapshot::load(&config::statistics_path()));
-    let completion = completion::merge(
+    let mut completion = completion::merge(
         base,
         &request,
         [Some(&updates[0]), Some(&updates[1])],
@@ -502,6 +550,11 @@ fn complete_line(
         settings.completion.max_results,
         &settings.descriptions,
     );
+    if settings.english(command) {
+        for row in &mut completion.candidates {
+            blueberry::locale::localize(row);
+        }
+    }
     Ok(CompletionRun {
         completion,
         request,
@@ -749,7 +802,43 @@ fn print_check_report(directory: &Path, report: &CheckReport, json: bool) -> Res
 
 fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Result<u32> {
     let settings = config::load(config_path)?;
+    use blueberry::spec_packages::{self, Op};
+    let dir = catalog_directory(&settings, config_path);
+    let action = |op: Op, name: &str| -> Result<u32> {
+        spec_packages::change(&dir, op, Some(name), None, None)?;
+        Ok(0)
+    };
     match command {
+        SpecsCommand::Search { query } => {
+            print!("{}", spec_packages::catalog(&dir, &query, false)?);
+            Ok(0)
+        }
+        SpecsCommand::Info { name } => {
+            print!("{}", spec_packages::catalog(&dir, &name, true)?);
+            Ok(0)
+        }
+        SpecsCommand::Add { source, sha256 } => {
+            spec_packages::change(&dir, Op::Add, Some(&source), None, sha256.as_deref())?;
+            Ok(0)
+        }
+        SpecsCommand::Update { name, from, sha256 } => {
+            spec_packages::change(
+                &dir,
+                Op::Update,
+                name.as_deref(),
+                from.as_deref(),
+                sha256.as_deref(),
+            )?;
+            Ok(0)
+        }
+        SpecsCommand::Enable { name } => action(Op::Enable, &name),
+        SpecsCommand::Disable { name } => action(Op::Disable, &name),
+        SpecsCommand::Rollback { name } => action(Op::Rollback, &name),
+        SpecsCommand::Remove { name } => action(Op::Remove, &name),
+        SpecsCommand::Manage => {
+            spec_packages::manage(&dir, &settings)?;
+            Ok(0)
+        }
         SpecsCommand::Init { name } => {
             let path = blueberry::sdk::init(&name)?;
             println!("已创建 {}", path.display());
@@ -1514,16 +1603,36 @@ fn execute() -> Result<u32> {
             json,
             shell,
         } => {
-            let rows = blueberry::fix::suggest_for(&line, &error, shell);
+            let english = config::load(cli.config.as_deref())?.english(&line);
+            let mut rows = blueberry::fix::suggest_for(&line, &error, shell);
+            if english {
+                for row in &mut rows {
+                    row.english();
+                }
+            }
             if json {
                 println!("{}", serde_json::to_string_pretty(&rows)?)
             } else if rows.is_empty() {
-                println!("暂时没有可靠的建议。请提供对应命令和一行错误信息。")
+                println!(
+                    "{}",
+                    if english {
+                        "No reliable suggestion. Include the command and one error line."
+                    } else {
+                        "暂时没有可靠的建议。请提供对应命令和一行错误信息。"
+                    }
+                )
             } else {
                 for row in rows {
                     println!("{}", row.details());
                     if let Some(command) = row.command {
-                        println!("建议检查  {command}")
+                        println!(
+                            "{}  {command}",
+                            if english {
+                                "Suggested check"
+                            } else {
+                                "建议检查"
+                            }
+                        )
                     }
                 }
             }
@@ -1553,7 +1662,11 @@ fn execute() -> Result<u32> {
             .context("无法可靠解析该命令或光标所在片段，保留原文")?;
             let check_project =
                 settings.diagnostics.project && settings.dynamic_for(&model.command);
-            let result = blueberry::inspect::inspect(model, check_project.then_some(cwd.as_path()));
+            let mut result =
+                blueberry::inspect::inspect(model, check_project.then_some(cwd.as_path()));
+            if settings.english(&line) {
+                result.english();
+            }
             if json {
                 println!("{}", serde_json::to_string_pretty(&result)?)
             } else {

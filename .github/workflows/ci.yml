@@ -50,6 +50,9 @@ on:
         type: string
         default: ''
   workflow_call:
+# UI assertions use Chinese literals. Locale switching has independent tests.
+env:
+  BLUEBERRY_LANG: zh-CN
 permissions:
   contents: read
 concurrency:
@@ -129,7 +132,7 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --lib --locked -- -D warnings
-      - run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test engine --test providers --quiet
+      - run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test unix_quality --test command_edit --test quick_fix --test spec_sdk --test engine --test providers --quiet
       - run: python3 scripts/check-release-docs.py
   preview-shells:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
@@ -262,7 +265,7 @@ jobs:
           cargo clippy --lib --features allocation-diagnostics --locked -- -D warnings
           cargo test --lib --features allocation-diagnostics --locked allocation_diagnostics::tests
       - name: Core tests (no interactive shell)
-        run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test direct_diagnostics --test cli --test commands_store --test engine --test packs_cli --test providers --test specs --test knowledge --test terminal_rectangles -- --test-threads=1
+        run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test unix_quality --test command_edit --test quick_fix --test spec_sdk --test direct_diagnostics --test cli --test commands_store --test engine --test packs_cli --test providers --test specs --test knowledge --test terminal_rectangles -- --test-threads=1
       - name: Comparison probe identity and transport regressions
         run: cargo test --locked --example comparison_probe
       - name: Resource sampler initialization regression

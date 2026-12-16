@@ -1894,7 +1894,7 @@ pub fn run(config_path: Option<&Path>, query: Option<&str>) -> Result<u32> {
     ));
     items.extend(builtins());
     items.extend(actions());
-    if !settings.history.is_private() && !settings.history.ignore_psreadline {
+    if settings.history.use_native() {
         items.extend(history(settings.workbench.history_limit));
     }
     let mut query = query.unwrap_or("").trim().to_owned();
@@ -2197,7 +2197,11 @@ pub(crate) fn search_in(
         (if settings.history.is_private() {
             vec![]
         } else {
-            merged_history(settings.workbench.history_limit, session, history_path)
+            merged_history(
+                settings.workbench.history_limit,
+                session,
+                history_path.filter(|_| settings.history.use_native()),
+            )
         })
         .into_iter()
         .map(|command| SavedCommand {

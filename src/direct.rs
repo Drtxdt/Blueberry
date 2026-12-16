@@ -237,6 +237,7 @@ impl Session {
             self.width.saturating_sub(1),
             settings,
             crate::menu::MenuState {
+                command: &self.line,
                 form: form.as_ref(),
                 workbench: self.ui.is_some(),
                 incomplete: completion.pending,
@@ -1265,10 +1266,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 if let Some(learning) = &learning {
                                     learning.refresh();
                                 }
-                                if !history_requested
-                                    && !settings.history.is_private()
-                                    && !settings.history.ignore_psreadline
-                                {
+                                if !history_requested && settings.history.use_native() {
                                     history_requested = true;
                                     if let Some(path) = value["history_path"]
                                         .as_str()
@@ -1729,6 +1727,13 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                         status_writer.update(adapter_status.clone());
                     }
                 } else if let HostEvent::HistoryLoaded(_, values, names, partial, elapsed) = event {
+                    if let Some(learning) = &learning
+                        && settings.history.use_native()
+                    {
+                        learning.set_history(crate::native_history::counts(
+                            values.iter().map(String::as_str),
+                        ));
+                    }
                     environment_history = names.into();
                     trace.event("history_load", None, Some(elapsed), Some(values.len()));
                     let mut merged = history.clone();

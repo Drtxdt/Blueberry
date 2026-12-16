@@ -161,10 +161,30 @@ pub fn suggest_for(line: &str, error: &str, shell: blueberry_cli::Shell) -> Vec<
 }
 
 impl FixSuggestion {
+    pub fn english(&mut self) {
+        if let Some((cause, advice)) = include_str!("../specs/fixes.en.txt").lines().find_map(|l| {
+            let (key, s) = l.split_once('|')?;
+            (key == self.id).then(|| s.split_once('|')).flatten()
+        }) {
+            self.cause = cause;
+            self.advice = advice;
+            self.risk = if self.network {
+                "Network or remote access"
+            } else if self.risk == "只读" {
+                "Read only"
+            } else {
+                "Review the impact before making changes"
+            };
+        }
+    }
     pub fn details(&self) -> String {
         format!("{}\n{}", self.cause, self.instructions())
     }
     fn instructions(&self) -> String {
+        if self.cause.is_ascii() {
+            return format!("{}\nImpact  {}\n{}", self.advice, self.risk, self.source);
+        }
+
         format!(
             "{}\n影响  {} · {}\n{}",
             self.advice,
@@ -193,8 +213,19 @@ impl FixSuggestion {
         }
     }
 }
-pub(crate) fn rows(line: &str, error: &str, shell: blueberry_cli::Shell) -> Vec<Candidate> {
-    let mut rows = suggest_for(line, error, shell)
+pub(crate) fn rows(
+    line: &str,
+    error: &str,
+    shell: blueberry_cli::Shell,
+    english: bool,
+) -> Vec<Candidate> {
+    let mut suggestions = suggest_for(line, error, shell);
+    if english {
+        for s in &mut suggestions {
+            s.english();
+        }
+    }
+    let mut rows = suggestions
         .iter()
         .map(FixSuggestion::row)
         .collect::<Vec<_>>();
@@ -214,6 +245,23 @@ pub(crate) fn rows(line: &str, error: &str, shell: blueberry_cli::Shell) -> Vec<
             source: "本地修复建议".into(),
             ..Default::default()
         })
+    }
+    if english {
+        for row in &mut rows {
+            row.source = "Local suggestion".into();
+            if row.id == "fix:info" {
+                row.label = if error.is_empty() {
+                    "Paste one error line"
+                } else {
+                    "No reliable suggestion"
+                }
+                .into();
+                row.description = "Only the command and pasted text are checked locally.".into();
+                row.detail = "Remove credentials and private paths first.".into();
+            } else if row.insert_text.is_empty() {
+                row.description = "Review only. No edit is available.".into();
+            }
+        }
     }
     rows
 }

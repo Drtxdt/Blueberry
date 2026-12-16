@@ -10,6 +10,7 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Default)]
 pub(crate) struct Workbench {
     pub active: bool,
+    english: bool,
     pub shell: Option<blueberry_cli::Shell>,
     pub(crate) catalog: Option<std::sync::Arc<crate::spec_catalog::Catalog>>,
     pub(crate) ranking: crate::hub::intent::Context,
@@ -60,7 +61,7 @@ impl Workbench {
     }
     pub fn confirm_fix(&self, row: &Candidate) -> Option<String> {
         let line = self.fix_line.as_ref()?;
-        crate::fix::rows(line, &self.input, self.dialect())
+        crate::fix::rows(line, &self.input, self.dialect(), self.english)
             .into_iter()
             .find(|r| {
                 r.id == row.id && r.insert_text == row.insert_text && !r.insert_text.is_empty()
@@ -76,6 +77,7 @@ impl Workbench {
         pending: bool,
         partial: bool,
     ) -> Completion {
+        self.english = settings.english(line);
         if self.manual_command {
             return Completion {
                 candidates: vec![Candidate {
@@ -99,7 +101,7 @@ impl Workbench {
                 .into_iter()
                 .rev()
                 .collect::<String>();
-            let mut rows = crate::fix::rows(line, &self.input, self.dialect());
+            let mut rows = crate::fix::rows(line, &self.input, self.dialect(), self.english);
             if let Some(first) = rows.first_mut() {
                 first.detail.push_str(&format!("\n命令  {line}"));
             }
@@ -155,6 +157,9 @@ impl Workbench {
             crate::hub::guided_template(line, cursor),
             &self.ranking,
         );
+        if !self.dialect().powershell() {
+            candidates.retain(|c| !c.id.contains("builtin:ps-"));
+        }
         self.templates = templates;
         if self.input.is_empty() && !line.trim().is_empty() {
             self.model = crate::command::CommandModel::parse_for(
@@ -527,9 +532,12 @@ impl Workbench {
             if candidate.id.starts_with("inspect:") {
                 if candidate.id == "inspect:start" {
                     let m = self.model.clone().context("待解释命令已变更")?;
-                    self.explanations = Some(
-                        crate::inspect::inspect(m, self.project_diagnostics.then_some(cwd)).rows(),
-                    );
+                    let mut report =
+                        crate::inspect::inspect(m, self.project_diagnostics.then_some(cwd));
+                    if self.english {
+                        report.english();
+                    }
+                    self.explanations = Some(report.rows());
                     self.input.clear();
                     self.selection.reset();
                     self.generation = self.generation.wrapping_add(1);

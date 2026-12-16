@@ -1229,7 +1229,7 @@ fn read_user_files(path: &Path) -> Result<UserFiles, CatalogLoadError> {
     let parsed = paths
         .into_iter()
         .map(|path| {
-            let file = crate::sdk::read_spec(&path)
+            let file = crate::spec_packages::verified(&path)
                 .map_err(|error| format!("无法读取文件: {error}"))
                 .and_then(|text| {
                     toml::from_str::<CatalogFile>(&text)

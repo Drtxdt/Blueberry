@@ -351,6 +351,68 @@ pub fn inspect(model: CommandModel, cwd: Option<&Path>) -> Inspection {
     }
 }
 impl Inspection {
+    pub fn english(&mut self) {
+        if let Some(text) = crate::locale::description(&self.model.context) {
+            self.model.description = text.into();
+            if let Some(first) = self.explanation.first_mut() {
+                *first = format!("{}  {text}", self.model.context);
+            }
+            if let Some(h) = &mut self.help {
+                h.purpose = text;
+            }
+        }
+        for (line, f) in self
+            .explanation
+            .iter_mut()
+            .skip(1)
+            .zip(self.model.fields.iter().filter(|f| active(f)))
+        {
+            let label = if f.option.is_empty() {
+                crate::locale::term(&f.label)
+            } else {
+                &f.option
+            };
+            let desc = crate::locale::description(&format!("{} {}", self.model.context, f.option))
+                .unwrap_or_else(|| crate::locale::term(&f.description));
+            *line = format!(
+                "{label}  {}  {desc}",
+                if f.missing { "Missing" } else { &f.value }
+            );
+        }
+        for issue in &mut self.diagnostics {
+            let (message, advice) = match issue.code {
+                "unknown_option" => (
+                    "Unknown option",
+                    "Check the spelling and your installed version",
+                ),
+                "invalid_choice" => ("Unrecognized value", "Choose a supported value"),
+                "missing_value" => ("Missing argument", "Use Edit command to fill this field"),
+                "duplicate_option" => (
+                    "Duplicate option",
+                    "Check whether this option is repeatable",
+                ),
+                "conflict" => ("Conflicting options", "Keep one of these options"),
+                "requires" => ("Missing dependency", "Check the related options"),
+                "automatic_port" => (
+                    "Automatic host port",
+                    "Specify a host port if a fixed mapping is required",
+                ),
+                "project_resource" => (
+                    "Not found in this project",
+                    "Check the project directory and available names",
+                ),
+                _ => continue,
+            };
+            let token = self
+                .model
+                .line()
+                .get(issue.span.start..issue.span.end)
+                .unwrap_or_default();
+            issue.message = format!("{message}  {token}");
+            issue.advice = advice.into();
+        }
+    }
+
     pub(crate) fn rows(&self) -> Vec<Candidate> {
         let detail = self
             .help

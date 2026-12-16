@@ -110,6 +110,7 @@ fn render_overlay(
             query,
             &state.config,
             crate::menu::MenuState {
+                command: &state.line,
                 form: form.as_ref(),
                 workbench: state.workbench.active,
                 incomplete: state.completion.pending,
@@ -763,7 +764,8 @@ impl State {
                 }
                 self.descriptions = Arc::new(std::mem::take(&mut config.descriptions));
                 self.config = config;
-                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                if !self.config.history.use_native() {
+                    self.learning.set_history(BTreeMap::new());
                     self.hub_history.clear();
                     self.environment_history = Arc::default();
                     self.hub_history_path = None;
@@ -1218,7 +1220,7 @@ impl State {
                 if request_number(&value["request_id"]) == self.native_request {
                     self.native_request = None;
                 }
-                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                if !self.config.history.use_native() {
                     self.hub_history.clear();
                     self.environment_history = Arc::default();
                     self.history_pending = false;
@@ -2352,9 +2354,7 @@ impl State {
                 self.workbench.form = None;
                 // A private session must neither request history nor leave a
                 // completed workbench waiting for a reply that will be discarded.
-                self.history_pending = self.history_ready
-                    && !self.config.history.is_private()
-                    && !self.config.history.ignore_psreadline;
+                self.history_pending = self.history_ready && self.config.history.use_native();
                 self.history_queued = self.history_pending;
                 self.details = false;
                 self.selected = 0;
@@ -3097,6 +3097,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                 HostEvent::HistoryLoaded(request, history, names, partial, elapsed) => {
                     trace.event("history_load", None, Some(elapsed), Some(history.len()));
                     if request == state.history_request {
+                        if state.config.history.use_native() && state.config.learning.enabled {
+                            state.learning.set_history(crate::native_history::counts(
+                                history.iter().map(String::as_str),
+                            ));
+                        }
                         state.hub_history = history;
                         state.environment_history = names.into();
                         state.history_pending = false;

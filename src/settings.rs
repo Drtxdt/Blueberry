@@ -322,6 +322,14 @@ const FIELDS: &[Field] = &[
     ),
     field!(
         "history",
+        "native",
+        "历史与隐私",
+        "使用原生历史",
+        "允许读取本机 Shell 历史用于候选排序。隐私模式优先。",
+        Kind::Toggle
+    ),
+    field!(
+        "history",
         "ignore_psreadline",
         "历史与隐私",
         "隔离 PSReadLine 历史",
@@ -423,6 +431,18 @@ const FIELDS: &[Field] = &[
         "最短输入",
         "按字符数计算，触发字符可提前显示。",
         Kind::Number(0, 128)
+    ),
+    field!(
+        "ui",
+        "language",
+        "外观",
+        "界面语言",
+        "跟随系统或设置简体中文和英语。单个工具可通过 tools.<name>.language 覆盖。",
+        Kind::Choice(&[
+            ("auto", "跟随系统"),
+            ("zh-CN", "简体中文"),
+            ("en-US", "English")
+        ])
     ),
 ];
 const ACTIONS: &[&str] = &[
@@ -1039,7 +1059,7 @@ impl Editor {
     ) -> Result<()> {
         execute!(out, MoveTo(x, y))?;
         let line = crate::menu::action(
-            text,
+            &crate::locale::text(self.settings.english(""), text),
             usize::from(width.saturating_sub(1)),
             selected,
             &self.settings.ui,
@@ -1225,9 +1245,9 @@ impl Editor {
                     items.push(Candidate {
                         label: format!(
                             "{indicator}{} · {}：{}",
-                            f.group,
-                            f.label,
-                            self.display(index)
+                            crate::locale::text(config.english(""), f.group),
+                            crate::locale::text(config.english(""), f.label),
+                            crate::locale::text(config.english(""), &self.display(index))
                         ),
                         ..Default::default()
                     });

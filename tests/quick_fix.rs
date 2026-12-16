@@ -118,3 +118,21 @@ fn linux_evidence_needs_a_matching_command_and_never_copies_error_text() {
     }
     assert_eq!(ids.len(), 50);
 }
+
+#[test]
+fn every_fix_has_a_matching_english_entry() {
+    let ids = |s: &'static str| {
+        s.lines()
+            .map(|l| l.split_once('|').unwrap().0)
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    assert_eq!(
+        ids(include_str!("../specs/fixes.zh.txt")),
+        ids(include_str!("../specs/fixes.en.txt"))
+    );
+    let mut row = suggest("git status", "fatal: not a git repository").remove(0);
+    let cmd = row.command.clone();
+    row.english();
+    assert_eq!(row.command, cmd);
+    assert!(row.details().contains("Git repository"));
+}

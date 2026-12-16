@@ -66,3 +66,54 @@ fn rejects_unsafe_and_unbound_sources_and_failing_cases() {
         assert!(blueberry::spec_catalog::sdk_check(&path, true).is_err());
     }
 }
+
+#[test]
+fn managed_packages_are_pinned_isolated_and_recoverable() {
+    let dir = tempfile::tempdir().unwrap();
+    let cwd = dir.path();
+    fs::write(cwd.join("settings.toml"), "[specs]\ndirectory='specs'\n").unwrap();
+    let call = |args: &[&str], ok| cli(cwd, args, ok);
+    for name in ["git", "uv", "cargo", "dev-tools"] {
+        assert!(call(&["specs", "search", name], true).contains(name));
+        call(&["specs", "add", name], true);
+        assert!(call(&["specs", "info", name], true).contains("sha256"));
+        call(&["specs", "add", name], false);
+        call(&["specs", "disable", name], true);
+        assert!(call(&["specs", "info", name], true).contains("disabled"));
+        call(&["specs", "enable", name], true);
+        call(&["specs", "update"], true);
+        call(&["specs", "remove", name], true);
+    }
+    let v1 = "schema_version=1\nname='fresh'\nversion='1.0'\n[aliases]\nfresh=['ffx']\n[[nodes]]\npath='fresh'\ndescription='初版'\n[[nodes]]\npath='fresh task'\ndescription='本地任务'\n";
+    let v2 = v1.replace("1.0", "2.0").replace("fresh task", "fresh tree");
+    fs::write(cwd.join("one.toml"), v1).unwrap();
+    fs::write(cwd.join("two.toml"), &v2).unwrap();
+    call(&["specs", "add", "https://example.invalid/pkg.toml"], false);
+    call(&["specs", "add", "one.toml", "--sha256", "fake"], false);
+    call(&["specs", "add", "one.toml"], true);
+    let edit = |line| call(&["complete", "--line", line, "--json"], true);
+    assert!(edit("ffx ta").contains("task"));
+    for source in ["missing.toml", "file:///bad", "http://example.invalid/test"] {
+        call(&["specs", "update", "fresh", "--from", source], false);
+        assert!(edit("ffx ta").contains("task"));
+    }
+    fs::write(
+        cwd.join("conflict.toml"),
+        v2.replace("name='fresh'", "name='collision'"),
+    )
+    .unwrap();
+    call(&["specs", "add", "conflict.toml"], false);
+    call(&["specs", "update", "fresh", "--from", "two.toml"], true);
+    assert!(edit("ffx tr").contains("tree"));
+    call(&["specs", "rollback", "fresh"], true);
+    assert!(edit("ffx ta").contains("task"));
+    let path = cwd.join("specs/bbpkg-fresh.toml");
+    fs::write(
+        &path,
+        fs::read_to_string(&path).unwrap().replace("初版", "擅改"),
+    )
+    .unwrap();
+    call(&["specs", "check"], false);
+    call(&["specs", "remove", "fresh"], false);
+    assert!(path.exists());
+}

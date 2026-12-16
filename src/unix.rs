@@ -282,6 +282,14 @@ pub fn start(
                 return;
             };
             let engine = Arc::new(engine);
+            if engine.settings.history.use_native() && engine.learning.is_some() {
+                let work = engine.clone();
+                std::thread::spawn(move || {
+                    if let Some(learning) = &work.learning {
+                        learning.set_history(crate::native_history::read(work.shell));
+                    }
+                });
+            }
             // WSL can inherit hundreds of slow mounted Windows directories.
             // Keep native edits and the first menu independent of PATH enumeration.
             let scan = engine.clone();
