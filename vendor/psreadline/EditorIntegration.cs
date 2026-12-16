@@ -10,7 +10,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.6"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.7"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -221,9 +221,17 @@ namespace Microsoft.PowerShell
 
         private static bool EditorPrintable(PSKeyInfo key)
         {
-            var info = key.AsConsoleKeyInfo();
-            return info.Modifiers == 0 && !char.IsControl(info.KeyChar)
-                && !char.IsSurrogate(info.KeyChar);
+            // On both pinned editors KeyStr is already the normalized chord.
+            // Converting it back allocates a ConsoleKeyInfo[] even for one
+            // letter. The reader only needs to decide whether to keep draining.
+            // Leave the actual conversion and dispatch to the editor thread.
+            if (key.Shift || key.Control || key.Alt) return false;
+            var name = key.KeyStr;
+            if (name.Length != 1) return name == "Spacebar";
+            char c = name[0];
+            // ConsoleKeyChordConverter also infers Shift for a capital
+            // letter (including Caps Lock with no physical modifier).
+            return !(c >= 'A' && c <= 'Z') && !char.IsControl(c) && !char.IsSurrogate(c);
         }
 
         private bool EditorPlainText(PSKeyInfo key)

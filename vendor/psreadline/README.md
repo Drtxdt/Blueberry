@@ -123,3 +123,9 @@ for a future character. Only the outer editor loop can opt in, with the queued
 text callback enabled. Vi mode, an active selection, nested key reads and
 the 2.4.5 screen reader path retain the upstream read policy. Key bindings,
 editing, undo and dispatch remain on the editor thread.
+
+Patch v1.7 checks the original modifier flags before grouping printable
+input. Converting a normalized chord back to a console key can lose Shift
+on punctuation. The reader now recognizes a single printable character
+or Spacebar directly, leaving chord conversion to the editor thread.
+Uppercase ASCII still follows PSReadLine's inferred Shift rule.

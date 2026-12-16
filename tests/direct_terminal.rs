@@ -1590,6 +1590,21 @@ fn direct_tracks_imported_and_removed_module_exports() -> Result<()> {
 }
 
 #[test]
+fn direct_burst_reader_respects_original_modifiers_and_text_boundaries() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    std::fs::write(
+        dir.path().join("burst.ps1"),
+        include_str!("editor-burst.ps1"),
+    )?;
+    h.send(b"& .\\burst.ps1\r")?;
+    wait_output_line(&mut h, "BURST-BOUNDARIES-OK")?;
+    h.finish(TIMEOUT)?;
+    Ok(())
+}
+
+#[test]
 fn direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys() -> Result<()> {
     editor_equivalence(false)
 }
@@ -1620,6 +1635,8 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "git status --short\x01\x7fgit switch branch-a",
             "echo text\x18\x01more\x1a\x19",
             "git switch 主题分支😀-topic",
+            "Write-Output 'A!B+{中}😀?z'",
+            "echo A!B+{C}?z\x1b[D_",
         ]
     };
     let mut results = Vec::new();
@@ -1747,7 +1764,9 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         results[1][12].ends_with("cargo build --features long-pref!tailix")
             && results[1][13].ends_with("git switch branch-a")
             && results[1][14].ends_with("echo textCHORDmore")
-            && results[1][15].ends_with("git switch 主题分支😀-topic"),
+            && results[1][15].ends_with("git switch 主题分支😀-topic")
+            && results[1][16].ends_with("Write-Output 'A!B+{中}😀?z'")
+            && results[1][17].ends_with("echo A!B+{C}?_z"),
         "a burst crossing an editing key must retain its suffix: {:?}",
         &results[1][12..]
     );
