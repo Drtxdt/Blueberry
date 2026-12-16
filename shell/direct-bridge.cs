@@ -33,6 +33,7 @@ namespace Blueberry.Direct {
         delegate void Register(string[] keys, Action<ConsoleKeyInfo?, object> handler, string brief, string description);
         delegate void ReplaceText(int start, int length, string text, Action<ConsoleKeyInfo?, object> instigator, object argument);
         static Type api;
+        static System.Threading.Tasks.Task<KeyValuePair<Type,string>> preparedIdentity;
         static string shellVersionText;
         static int startupPreparation, startupPreparationReported, startupPreparationCount;
         static int editorPreparation, editorPreparationReported, editorPrepared, editorFailed;
@@ -268,14 +269,35 @@ namespace Blueberry.Direct {
             PublishEnvironment();
         }
 
+        static string AssemblyIdentity(Type readLine) {
+            using (var hash=SHA256.Create())
+            using (var dll=File.OpenRead(readLine.Assembly.Location)) {
+                return BitConverter.ToString(hash.ComputeHash(dll)).Replace("-", "").ToLowerInvariant();
+            }
+        }
+
+        public static void PrepareDirectEditor(Type readLine) {
+            // Desktop CLR initializes the PSReadLine singleton on the shell
+            // thread. File hashing needs neither that instance nor a runspace.
+            // Bind the result to this exact type and consume it only once.
+            if (Environment.Version.Major==4) {
+                preparedIdentity=System.Threading.Tasks.Task.Run(() =>
+                    new KeyValuePair<Type,string>(readLine, AssemblyIdentity(readLine)));
+            }
+            PrepareEditor(readLine);
+        }
+
         public static void Initialize(Type readLine, string pipeName, string sessionToken, string shellVersion, string loadedModuleVersion) {
             shellVersionText = shellVersion;
             long initialization=Stopwatch.GetTimestamp(), snapshotTicks=0, registrationTicks=0;
             api = readLine; token = sessionToken; moduleVersion=Version.Parse(loadedModuleVersion);
             var hooks = api.GetProperty("EditorIntegrationVersion", BindingFlags.Public | BindingFlags.Static);
             EditorHooks = hooks != null && (int)hooks.GetValue(null, null) == 1;
-            try { using(var hash=SHA256.Create()) editorHash=BitConverter.ToString(hash.ComputeHash(File.ReadAllBytes(api.Assembly.Location))).Replace("-", "").ToLowerInvariant(); }
-            catch { EditorHooks=false; editorFallbackReason="cannot verify loaded editor assembly"; }
+            try {
+                var work=Interlocked.Exchange(ref preparedIdentity, null);
+                editorHash=work!=null && work.Result.Key==api ? work.Result.Value : AssemblyIdentity(api);
+            }
+            catch { editorHash=null; EditorHooks=false; editorFallbackReason="cannot verify loaded editor assembly"; }
             if(EditorHooks && !String.Equals(editorHash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)) {
                 EditorHooks=false; editorFallbackReason="private editor identity mismatch";
             } else if(!EditorHooks && editorFallbackReason==null) editorFallbackReason="loaded PSReadLine has no editor integration v1";
@@ -438,7 +460,7 @@ namespace Blueberry.Direct {
             // type on this worker. PrepareEditor follows module selection.
             new Thread(delegate() {
                 startupPreparationStarted=Stopwatch.GetTimestamp(); int prepared=0;
-                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint"}) {
+                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint","PlainInputOnly","BeforeQueuedText","StartFilter","ResetNavigation","PrepareEditor","ReportEditorPreparation"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
                 foreach(string name in new string[]{"Encode","Parse"}) {
@@ -476,7 +498,7 @@ namespace Blueberry.Direct {
                 int prepared=0, failed=0;
                 try {
                     var methods=readLine.GetMethods(flags);
-                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorHasQueuedKey","EditorPlainText","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
+                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorHasQueuedKey","EditorPlainText","EditorCanDeferText","ReadKeyThreadProc","ReadOneOrMoreKeys","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
                         foreach(MethodInfo method in methods) {
                             if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
                             try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }

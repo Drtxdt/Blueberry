@@ -22,7 +22,7 @@ if ($blueberryDirectModule -is [array]) {
     $blueberryDirectModule = (Get-Command Get-PSReadLineOption -CommandType Cmdlet -ErrorAction Stop).Module
 }
 $blueberryDirectModuleImported = if ($blueberryDirectScriptEnter) { [Diagnostics.Stopwatch]::GetTimestamp() } else { 0 }
-[Blueberry.Direct.Bridge]::PrepareEditor([Microsoft.PowerShell.PSConsoleReadLine])
+[Blueberry.Direct.Bridge]::PrepareDirectEditor([Microsoft.PowerShell.PSConsoleReadLine])
 if ($env:BLUEBERRY_NO_HISTORY -eq '1') { Set-PSReadLineOption -HistorySaveStyle SaveNothing }
 elseif ($env:BLUEBERRY_INLINE_HISTORY -eq '1' -and (Get-Command Set-PSReadLineOption).Parameters.ContainsKey('PredictionViewStyle')) {
     try { Set-PSReadLineOption -PredictionSource History -PredictionViewStyle InlineView -ErrorAction Stop }
