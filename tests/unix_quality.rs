@@ -156,3 +156,31 @@ fn top_three_and_single_token_edits_by_family_and_shell() {
     }
     assert!(count >= 480);
 }
+
+#[test]
+fn option_shaped_modes_are_consistent_in_the_editor_and_completion() {
+    let catalog = Catalog::builtin();
+    for mode in ["--install", "--build", "--workflow"] {
+        let text = format!("cmake {mode}");
+        for sh in [Shell::Bash, Shell::Zsh, Shell::Fish, Shell::Pwsh] {
+            let model = CommandModel::parse_for(&text, text.len(), catalog, sh).unwrap();
+            assert_eq!(model.context, text);
+        }
+        let found = catalog
+            .complete_unfiltered("cmake", &[mode.into()], "")
+            .unwrap();
+        assert_eq!(found.context, text);
+        let initial = catalog.complete_unfiltered("cmake", &[], "--").unwrap();
+        assert_eq!(
+            initial.candidates.iter().filter(|c| c.name == mode).count(),
+            1
+        );
+        assert!(
+            catalog
+                .complete_unfiltered("cmake", &["--".into()], "--")
+                .unwrap()
+                .candidates
+                .is_empty()
+        );
+    }
+}

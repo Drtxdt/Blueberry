@@ -82,3 +82,12 @@ podman system pr|prune
 pipx ins|install
 brew ser|services
 brew services res|restart
+[Build modes]
+cmake --ins|--install
+cmake --wo|--workflow
+cmake --bu|--build
+cmake --build --ta|--target
+cmake --build --pre|--preset
+git rev-p|rev-parse
+git rev-parse --show-top|--show-toplevel
+ssh -F|-F

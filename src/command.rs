@@ -318,6 +318,17 @@ impl CommandModel {
             if raw == "--" || raw == "--%" {
                 break;
             }
+            let child = format!("{} {}", node.path, raw);
+            if !end_options
+                && positions == 0
+                && !uncertain
+                && node.children.contains(&child)
+                && let Some(next) = catalog.nodes.get(&child)
+            {
+                node = next;
+                i += 1;
+                continue;
+            }
             if !end_options && raw.starts_with('-') && raw != "-" {
                 let def = option(node, raw, ps).or_else(|| {
                     if node.path == "docker run" && raw == "--publish" {
@@ -401,16 +412,6 @@ impl CommandModel {
                 }
                 uncertain = true;
                 model.fields.push(f);
-                i += 1;
-                continue;
-            }
-            let child = format!("{} {}", node.path, raw);
-            if positions == 0
-                && !uncertain
-                && node.children.contains(&child)
-                && let Some(next) = catalog.nodes.get(&child)
-            {
-                node = next;
                 i += 1;
                 continue;
             }

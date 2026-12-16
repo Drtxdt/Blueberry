@@ -893,11 +893,20 @@ impl Catalog {
                     append_space: option.append_space,
                 });
             }
-        } else if !parsed.options_ended && parsed.allow_subcommands && !prefix.starts_with('-') {
+        }
+        if !parsed.options_ended && parsed.allow_subcommands {
             for child_path in &parsed.node.children {
                 let Some(child) = self.nodes.get(child_path) else {
                     continue;
                 };
+                // Some modes (cmake --install) are spelled like options.
+                // Offer them for a dash prefix without duplicating --build.
+                if options_requested
+                    && (!child.name.starts_with('-')
+                        || find_option(&parsed.node.options, &child.name, insensitive).is_some())
+                {
+                    continue;
+                }
                 result.candidates.push(SpecCandidate {
                     name: child.name.clone(),
                     description: child.description.clone(),
@@ -978,6 +987,25 @@ impl Catalog {
                 index += 1;
                 continue;
             }
+            if allow_subcommands {
+                let alias_path = self
+                    .subcommand_aliases
+                    .get(&format!("{} {token}", node.path));
+                if let Some(child_path) = alias_path.or_else(|| {
+                    node.children.iter().find(|child_path| {
+                        self.nodes
+                            .get(*child_path)
+                            .is_some_and(|child| token_eq(&child.name, token, insensitive))
+                    })
+                }) && let Some(child) = self.nodes.get(child_path)
+                {
+                    path.push(child.name.clone());
+                    node = child;
+                    allow_subcommands = !node.children.is_empty();
+                    index += 1;
+                    continue;
+                }
+            }
             if !options_ended && token.starts_with('-') && token != "-" {
                 if let Some(option) = find_option(&node.options, token, insensitive) {
                     seen_options.insert(option.name().to_owned());
@@ -1002,23 +1030,6 @@ impl Catalog {
                 continue;
             }
             if allow_subcommands {
-                let alias_path = self
-                    .subcommand_aliases
-                    .get(&format!("{} {token}", node.path));
-                if let Some(child_path) = alias_path.or_else(|| {
-                    node.children.iter().find(|child_path| {
-                        self.nodes
-                            .get(*child_path)
-                            .is_some_and(|child| token_eq(&child.name, token, insensitive))
-                    })
-                }) && let Some(child) = self.nodes.get(child_path)
-                {
-                    path.push(child.name.clone());
-                    node = child;
-                    allow_subcommands = !node.children.is_empty();
-                    index += 1;
-                    continue;
-                }
                 allow_subcommands = false;
             }
             index += 1;

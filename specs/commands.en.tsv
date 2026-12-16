@@ -1837,6 +1837,15 @@ git restore --recurse-submodules	If <pathspec> names an active submodule and the
 git restore --source	Restore the working tree files with the content from the given tree
 git restore --staged	Use staging as the restore location
 git restore --worktree	Use the worktree as the restore location
+git rev-parse	Resolve revision names and repository paths
+git rev-parse --abbrev-ref	Use a short, unambiguous ref name
+git rev-parse --git-dir	Show the Git directory
+git rev-parse --is-inside-work-tree	Check whether the current directory is in a working tree
+git rev-parse --short	Abbreviate an object ID
+git rev-parse --show-prefix	Print the path prefix relative to the working tree root
+git rev-parse --show-toplevel	Print the working tree root
+git rev-parse --symbolic-full-name	Show the full name of a ref
+git rev-parse --verify	Check that a single name resolves to an object
 git revert	Create new commit that undoes all of the changes made in <commit>, then apply it to the current branch
 git rm	Remove files from the working tree and from the index
 git show	Show various types of objects
@@ -2551,7 +2560,13 @@ split	Split files
 sqlite3	A command line interface for SQLite version 3
 ss	Inspect socket state
 ssh	Log into a remote machine
+ssh -4	Use IPv4 only
+ssh -6	Use IPv6 only
+ssh -C	Request data compression
+ssh -F	Select an SSH client configuration file
+ssh -V	Show the client version
 ssh -i	Selects a file from which the identity (private key) for public key authentication is read
+ssh -l	Specify the login name
 ssh -p	Port to connect to on the remote host
 stat	Show file metadata
 strings	Extract printable strings

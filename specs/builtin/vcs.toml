@@ -5768,7 +5768,7 @@ name = "git"
 description = "管理代码版本并协作开发"
 detail = "管理代码版本并协作开发。"
 positional = "none"
-children = ["git add", "git am", "git archive", "git bisect", "git branch", "git checkout", "git cherry-pick", "git clean", "git clone", "git commit", "git config", "git diff", "git fetch", "git format-patch", "git grep", "git init", "git log", "git merge", "git mv", "git pull", "git push", "git rebase", "git reflog", "git remote", "git reset", "git restore", "git revert", "git rm", "git show", "git sparse-checkout", "git stash", "git status", "git switch", "git tag", "git worktree"]
+children = ["git add", "git am", "git archive", "git bisect", "git branch", "git checkout", "git cherry-pick", "git clean", "git clone", "git commit", "git config", "git diff", "git fetch", "git format-patch", "git grep", "git init", "git log", "git merge", "git mv", "git pull", "git push", "git rebase", "git reflog", "git remote", "git reset", "git restore", "git rev-parse", "git revert", "git rm", "git show", "git sparse-checkout", "git stash", "git status", "git switch", "git tag", "git worktree"]
 option_sets = ["GIT_GLOBAL_OPTIONS"]
 examples = ["git status", "git log --oneline -10"]
 
@@ -6171,6 +6171,25 @@ children = []
 option_sets = ["GIT_RESTORE_OPTIONS"]
 examples = ["git restore --staged src/main.rs", "git restore --source=HEAD -- src/main.rs"]
 provider = "git"
+
+[[nodes]]
+path = "git rev-parse"
+name = "rev-parse"
+description = "解析提交引用或仓库路径"
+detail = "将分支、标签或提交解析为对象标识，也可查询工作树与 Git 目录。"
+positional = "value"
+provider = "git.refs"
+options = [
+  { name = "--show-toplevel", description = "显示工作树根目录", detail = "输出当前工作树顶层目录的绝对路径。", value_kind = "none" },
+  { name = "--show-prefix", description = "显示相对根目录的前缀", detail = "显示当前子目录相对于工作树顶层的路径前缀。", value_kind = "none" },
+  { name = "--git-dir", description = "显示 Git 目录", detail = "显示存储仓库元数据的目录。", value_kind = "none" },
+  { name = "--is-inside-work-tree", description = "检查是否位于工作树中", detail = "位于工作树内时输出 true。", value_kind = "none" },
+  { name = "--short", description = "缩写对象标识", detail = "输出可区分当前仓库对象的短标识。", value_kind = "none" },
+  { name = "--verify", description = "验证单个对象引用", detail = "只在参数可解析为一个对象时成功。", value_kind = "none" },
+  { name = "--abbrev-ref", description = "显示简短引用名称", detail = "将引用解析为无歧义的简短名称。", value_kind = "none" },
+  { name = "--symbolic-full-name", description = "显示完整引用名", detail = "使用 refs 开头的完整名称显示引用。", value_kind = "none" },
+]
+examples = ["git rev-parse --show-toplevel", "git rev-parse --short HEAD"]
 
 [[nodes]]
 path = "git revert"

@@ -1,0 +1,175 @@
+"""Paired Bash PTY trials, using an already acquired PSCompletions 8.0.6.
+
+The Readline capture widget observes the edited buffer without submitting it.
+Only the test fixture enters a command (to install the widget). Keep the peer
+installation isolated. Do not point this at a personal data directory.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import runpy
+import shutil
+import statistics
+import tempfile
+
+tools = runpy.run_path(str(Path(__file__).with_name("benchmark-unix.py")))
+Terminal, now, ansi = (tools[k] for k in ("Terminal", "now", "ansi"))
+END, DOWN = tools["END"], tools["DOWN"]
+# First two examples per tool, shared unchanged between packages and locales.
+TASKS = [
+    ("git sw", "switch"), ("git sta", "status"), ("cargo bu", "build"),
+    ("cargo tes", "test"), ("npm ins", "install"), ("npm ru", "run"),
+    ("uv sy", "sync"), ("uv ve", "venv"), ("docker ps", "ps"),
+    ("docker im", "images"), ("pip ins", "install"), ("pip un", "uninstall"),
+    ("tmux new-s", "new-session"), ("tmux list-s", "list-sessions"),
+    ("ssh -p", "-p"), ("ssh -i", "-i"), ("curl --out", "--output"),
+    ("curl --hea", "--header"), ("systemctl sta", "status"),
+    ("systemctl res", "restart"), ("cmake --bu", "--build"),
+    ("cmake --ins", "--install"), ("apt ins", "install"), ("apt upd", "update"),
+    ("rg --hid", "--hidden"), ("rg --ig", "--ignore-case"),
+    # Separate holdout added after the initial CMake --install trial.
+    ("git rev-p", "rev-parse"), ("cargo cl", "clippy"), ("npm uni", "uninstall"),
+    ("uv ru", "run"), ("docker pu", "pull"), ("pip li", "list"),
+    ("tmux kill-s", "kill-session"), ("ssh -F", "-F"), ("curl --loc", "--location"),
+    ("systemctl ena", "enable"), ("cmake --pre", "--preset"),
+    ("apt se", "search"), ("rg --fol", "--follow"),
+]
+HASH = {"psc": "452ca70b844aeff07a69f1b355fb867bd9af5f98b16520a5516becd8e8143e0b",
+        "psc-menu": "d03fd86d5f78c4910b96d9ea9c50fa484ad96c332cb69355966e6afc2bce0f9b"}
+CAPTURE = b"\x1b[21~"
+INSTALL = (br"""__bb_read() { printf '\035%s\036' "$READLINE_LINE"; READLINE_LINE=""; READLINE_POINT=0; }; """
+           br"""bind -x '"\e[21~":__bb_read'; printf 'BB%s\n' ARMED"""+b"\r")
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def labels(raw, peer):
+    text = ansi.sub(b"", raw).decode(errors="replace")
+    if peer:
+        # Each cell of the left column starts with the vertical marker.
+        return re.findall(r"▍(?:>)?[ ]+([^ \r\n│▍]+)", text)
+    result = []
+    for line in text.splitlines():
+        if line.startswith(("│› ", "│  ")):
+            parts = line[3:].split("│")[0].split()
+            if len(parts) >= 2:
+                result.append(parts[1])
+    return result
+
+
+def trial(t, peer, line, expected):
+    t.write(line.encode())
+    t.read(line.encode())
+    start = t.write(b"\t" if peer else tools["F6"])
+    first = None
+
+    def frame(raw):
+        nonlocal first
+        options = labels(raw, peer)
+        if options and first is None:
+            first = t.received
+        # Wait for the initial full frame. A single read may also carry the
+        # first repaint. Only inspect the first rendered item list.
+        if peer:
+            return b"\x1b[?1049h" in raw and raw.count(b"\x1b[?25l") >= 2
+        return b"Esc " in raw
+
+    _, raw = t.read(frame, 1.5, partial=True)
+    menu = b"\x1b[?1049h" in raw and END not in raw
+    options = labels(raw, peer)
+    target = line.rsplit(" ", 1)[0]+" "+expected
+    rank = options.index(expected)+1 if expected in options else None
+    record = dict(line=line, target=target, visible=options, rank=rank,
+                  first_ms=(first-start)/1e6 if first else None,
+                  top3=bool(rank and rank<=3), keys=None, complete_ms=None)
+    if menu:
+        if rank:
+            for _ in range(rank-1):
+                t.write(DOWN)
+                t.read(b"\x1b[?25l" if peer else b"Esc ")
+            # Tab and Enter are sent only to a positively identified menu.
+            t.write(b"\r" if peer else b"\t")
+        else:
+            t.write(b"\x03")
+        t.read(END)
+    t.write(CAPTURE)
+    finish, raw = t.read(b"\x1e")
+    picked = raw.split(b"\x1d")[-1].split(b"\x1e")[0].decode(errors="replace")
+    record["buffer"] = picked
+    record["correct"] = bool(rank and picked.rstrip(" ") == target)
+    if record["correct"]:
+        record.update(keys=(1+rank if rank else 1), complete_ms=(finish-start)/1e6)
+    return record
+
+
+def session(opts, base, language, peer, count):
+    with tempfile.TemporaryDirectory(prefix="bbpaired-") as tmp:
+        root = Path(tmp)
+        tools["fixture"](root)
+        other = None
+        if peer:
+            other = root/"psc"
+            shutil.copytree(base, other, ignore=shutil.ignore_patterns("home", "temp"))
+            path = other/"data/settings.json"
+            settings = json.loads(path.read_text())
+            settings["config"]["language"] = language
+            path.write_text(json.dumps(settings, ensure_ascii=False))
+        t = Terminal(opts.exe, "bash", root, root/"cache", psc=other, language=language)
+        try:
+            t.cancel()
+            t.write(INSTALL)
+            t.read(b"BBARMED")
+            t.read(b"\0", .04, partial=True)
+            rows = []
+            for line, target in TASKS[:count]:
+                rows.append(trial(t, peer, line, target))
+            return rows
+        finally:
+            t.close()
+
+
+def measure(opts):
+    base = opts.peer.resolve()
+    for name, expected in HASH.items():
+        if digest(base/"bin/linux-x64"/name) != expected:
+            raise ValueError(f"Unrecognized peer {name}")
+    packages = {p.parent.name:p.read_text().strip()
+                for p in (base/"data/completions").glob("*/.update")}
+    catalog = json.loads((base/"data/temp/completions.json").read_text())
+    result = dict(build=digest(opts.exe), peer="PSCompletions 8.0.6",
+                  peer_hash=HASH, peer_catalog_count=catalog["count"],
+                  peer_bridge=digest(base/"PSCompletions.bash"), packages=packages,
+                  sessions=[])
+    for lang in ("zh-CN", "en-US"):
+        for repeat in range(opts.rounds):
+            for peer in ([False, True] if repeat%2==0 else [True, False]):
+                name = "PSCompletions" if peer else "Blueberry"
+                rows = session(opts, base, lang, peer, opts.count)
+                result["sessions"].append(dict(language=lang, round=repeat+1, tool=name, rows=rows))
+                timings = [r["first_ms"] for r in rows if r["first_ms"] is not None]
+                print(name, lang, len(rows), "top3", sum(r["top3"] for r in rows),
+                      "correct", sum(r["correct"] for r in rows), "timed", len(timings),
+                      "median_ms", statistics.median(timings) if timings else None, flush=True)
+                if opts.count < len(TASKS):
+                    print([(r["line"], r["visible"][:4], r["buffer"]) for r in rows])
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", type=Path)
+    parser.add_argument("peer", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--count", type=int, default=len(TASKS))
+    parser.add_argument("--rounds", type=int, default=2)
+    args = parser.parse_args()
+    args.exe = args.exe.resolve()
+    if not 0 < args.count <= len(TASKS) or args.rounds < 1:
+        parser.error("Invalid trial count")
+    with args.output.open("x") as out:
+        json.dump(measure(args), out, indent=2, ensure_ascii=False)
+        out.write("\n")
