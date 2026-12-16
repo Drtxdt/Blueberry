@@ -1,0 +1,207 @@
+"""Exercise real Unix line editors through a PTY. No user startup files."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import shutil
+import signal
+import struct
+import tempfile
+import termios
+import time
+
+
+def plain(data):
+    return re.sub(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\].*?(?:\x07|\x1b\\)|[=>])", "", data.decode(errors="replace"))
+
+
+class Session:
+    def __init__(self, exe, shell, root, auto=False, profile=False, width=100):
+        cfg = root / "settings.toml"
+        cfg.write_text("schema_version = 2\n[learning]\nenabled=false\n[unix]\nautomatic=" +
+                       ("true" if auto else "false") + "\n", encoding="utf8")
+        self.data = bytearray()
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            self.fd = 0
+            self.resize(width)
+            os.chdir(root)
+            env = dict(PATH=os.environ["PATH"], HOME=str(root), TERM="xterm-256color",
+                       LANG="C.UTF-8", LC_ALL="C.UTF-8", USER="tester", BLUEBERRY_NO_HISTORY="1",
+                       XDG_CACHE_HOME=str(root/"cache"), XDG_CONFIG_HOME=str(root/"config"),
+                       PS1="bb> ", PROMPT="bb> ", HISTFILE="/dev/null", SHELL=shutil.which(shell))
+            argv = [exe, "--config", str(cfg), "run", "--integration", "enhanced", "--shell", shell]
+            if not profile:
+                argv.append("--no-profile")
+            try:
+                os.execve(exe, argv, env)
+            except OSError as e:
+                os.write(2, str(e).encode())
+                os._exit(1)
+        self.poll(.5)
+        self.send("printf 'BB%s\\n' READY\r")
+        self.expect("BBREADY", 8)
+        self.poll(.2)
+
+    def resize(self, width):
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 28, width, 0, 0))
+
+    def send(self, text):
+        self.data.clear()
+        os.write(self.fd, text.encode())
+
+    def poll(self, timeout):
+        until = time.monotonic() + timeout
+        while (remaining := until-time.monotonic()) > 0:
+            if not select.select([self.fd], [], [], remaining)[0]:
+                break
+            try:
+                chunk = os.read(self.fd, 65536)
+            except OSError:
+                break
+            if not chunk:
+                break
+            self.data.extend(chunk)
+        return plain(self.data)
+
+    def expect(self, fragment, wait=4, raw=False):
+        until = time.monotonic() + wait
+        while time.monotonic() < until:
+            text = self.poll(.035)
+            if fragment in (self.data.decode(errors="replace") if raw else text):
+                return text
+        raise AssertionError(f"missing {fragment!r}, got {bytes(self.data[-650:])!r}")
+
+    def cancel(self):
+        self.send("\x03")
+        self.poll(.2)
+
+    def close(self):
+        try:
+            self.cancel()
+            self.send("exit\r")
+            self.poll(.18)
+        finally:
+            os.close(self.fd)
+            for _ in range(25):
+                if os.waitpid(self.pid, os.WNOHANG)[0]:
+                    return
+                time.sleep(.025)
+            os.kill(self.pid, signal.SIGTERM)
+            os.waitpid(self.pid, 0)
+
+
+def check(exe, shell):
+    with tempfile.TemporaryDirectory(prefix="blueberry-pty-") as name:
+        root = Path(name)
+        (root/"native-tab-file").touch()
+        (root/"package.json").write_text('{"scripts":{"build-web":"false","build-docs":"false"}}')
+        s = Session(exe, shell, root)
+        try:
+            s.send("echo native-tab-f\t")
+            text = s.poll(.35)
+            assert "Blueberry" not in text and "ile" in text, repr(text[-240:])
+            s.cancel()
+            if shell == "fish":
+                s.send("function git; printf 'ARGV=<%s>\\n' $argv; end\r")
+            else:
+                s.send("git() { printf 'ARGV=<%s>\\n' \"$@\"; }\r")
+            s.poll(.18)
+            s.send("echo '中文🫐' | git sw")
+            s.poll(.1)
+            s.send("\x1b[17~")
+            s.expect("switch")
+            s.send("\t")
+            s.expect("\x1b[?1049l",raw=True)
+            assert "ARGV=<switch>" not in plain(s.data)
+            s.send("\r")
+            s.expect("ARGV=<switch>")
+            s.poll(.2)
+            s.send("cargo test --release -p")
+            s.poll(.2)
+            s.send("\x1b[18~")
+            s.expect("编辑当前命令")
+            s.send("\x1b[B\r")
+            s.expect("缺少工作区包")
+            s.send("\x1b")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("docker run -p 8080:80 --name web nginx")
+            s.poll(.15)
+            s.send("\x1b[18~")
+            s.expect("编辑当前命令")
+            s.send("\r")
+            s.expect("主机端口")
+            s.send("\r")
+            s.expect("填写参数")
+            s.send("3000")
+            s.expect("3000:80")
+            s.send("\r")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("npm run bu")
+            s.poll(.2)
+            s.send("\x1b[17~")
+            s.expect("build-web")
+            s.resize(55)
+            s.poll(.18)
+            s.send("\x03")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("printf 'OK%s\\n' 123\r")
+            s.expect("OK123")
+            print("PASS",shell,"native Tab / menu / inspect / edit / resize / interrupt",flush=True)
+        finally:
+            s.close()
+
+
+def automatic(exe):
+    with tempfile.TemporaryDirectory(prefix="blueberry-zle-") as name:
+        s = Session(exe,"zsh",Path(name),auto=True)
+        try:
+            s.send("git() { printf 'UNEXPECTED=<%s>\\n' \"$@\"; }\r")
+            s.poll(.25)
+            for _ in range(3):
+                s.send("git sw")
+                s.expect("switch")
+                s.send("\r")
+                result = s.poll(.3)
+                assert "itch" in result and "UNEXPECTED=" not in result, repr(result[-250:])
+                s.cancel()
+                s.send("git log --one")
+                s.expect("oneline")
+                s.send("\r")
+                result = s.poll(.3)
+                assert "line" in result and "UNEXPECTED=" not in result, repr(result[-250:])
+                s.cancel()
+            s.send("git sw")
+            s.expect("switch")
+            s.send("\x1b[B")
+            s.expect("›")
+            s.send("\r")
+            result=s.poll(.35)
+            assert "how" in result and "UNEXPECTED=" not in result,repr(result)
+            s.cancel()
+            print("PASS zsh automatic / accept without execution / cancel",flush=True)
+        finally:
+            s.close()
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("exe",type=Path)
+    parser.add_argument("shells",nargs="*",default=["bash","zsh","fish"])
+    opts=parser.parse_args()
+    failed=[]
+    for sh in opts.shells:
+        try:
+            check(str(opts.exe.resolve()),sh)
+            if sh=="zsh": automatic(str(opts.exe.resolve()))
+        except Exception as error:
+            failed.append(sh)
+            print("FAIL",sh, str(error), flush=True)
+    if failed:
+        raise SystemExit(",".join(failed))

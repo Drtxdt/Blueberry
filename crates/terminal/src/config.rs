@@ -100,6 +100,7 @@ pub struct Config {
     pub ui: UiConfig,
     pub completion: CompletionConfig,
     pub trigger: TriggerConfig,
+    pub unix: UnixConfig,
     pub diagnostics: DiagnosticsConfig,
     pub quick_fix: QuickFixConfig,
     /// Offline overrides keyed by the full canonical command context.
@@ -798,5 +799,22 @@ mod boundary_tests {
             assert_eq!(boundary.step(0, 0, true), None);
         }
         assert_eq!(Boundary::Exit.step(0, 1, true), None)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct UnixConfig {
+    pub trigger: String,
+    pub hub: String,
+    pub automatic: bool,
+}
+impl Default for UnixConfig {
+    fn default() -> Self {
+        Self {
+            trigger: "F6".into(),
+            hub: "F7".into(),
+            automatic: true,
+        }
     }
 }

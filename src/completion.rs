@@ -379,6 +379,20 @@ impl PublishedCompletion {
     }
 }
 
+/// Shells with different escaping must agree for static and dynamic rows.
+pub fn apply_dialect(
+    shell: blueberry_cli::Shell,
+    base: &mut Completion,
+    request: &mut SourceRequest,
+) {
+    if shell == blueberry_cli::Shell::Fish {
+        request.argument_mode = crate::invocation::ArgumentMode::Fish;
+        for c in &mut base.candidates {
+            c.insert_text = blueberry_parser::unix_line::fish_quote(&c.label);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -609,20 +623,6 @@ mod tests {
                 parts[0].diagnostics
             );
             assert!(!merged.incomplete, "{line}");
-        }
-    }
-}
-
-/// Shells with different escaping must agree for static and dynamic rows.
-pub fn apply_dialect(
-    shell: blueberry_cli::Shell,
-    base: &mut Completion,
-    request: &mut SourceRequest,
-) {
-    if shell == blueberry_cli::Shell::Fish {
-        request.argument_mode = crate::invocation::ArgumentMode::Fish;
-        for c in &mut base.candidates {
-            c.insert_text = blueberry_parser::unix_line::fish_quote(&c.label);
         }
     }
 }

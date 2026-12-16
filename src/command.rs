@@ -45,14 +45,12 @@ fn segment_tokens(line: &str, cursor: usize, d: Dialect) -> Option<Vec<crate::en
     // Only unambiguous trailing redirects are outside the editable region.
     if let Some(op) = tail.get(end)
         && matches!(op.raw, ">" | ">>" | "<")
-    {
-        if segment.last().is_some_and(|w| {
+        && (segment.last().is_some_and(|w| {
             w.start + w.raw.len() == op.start && w.raw.bytes().all(|c| c.is_ascii_digit())
         }) || tail.get(end + 1).is_none_or(|w| w.operator)
-            || tail.get(end + 2).is_some_and(|w| !w.operator)
-        {
-            return None;
-        }
+            || tail.get(end + 2).is_some_and(|w| !w.operator))
+    {
+        return None;
     }
     let root = unix_line::command_start(segment)?;
     if !segment.get(root)?.literal {

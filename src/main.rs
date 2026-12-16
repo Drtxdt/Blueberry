@@ -148,8 +148,10 @@ enum Command {
         #[arg(long)]
         output: Option<PathBuf>,
     },
-    /// Start one PowerShell session inside the native completion host.
+    /// Start a shell in an isolated completion session.
     Run {
+        #[arg(long, value_enum)]
+        integration: Option<blueberry::adapters::Integration>,
         #[arg(long, default_value_os_t = blueberry::adapters::default_shell())]
         shell: PathBuf,
         #[arg(long)]
@@ -1253,9 +1255,14 @@ fn run_doctor(
 }
 
 fn execute() -> Result<u32> {
+    #[cfg(unix)]
+    if std::env::args_os().nth(1).is_some_and(|s| s == "__editor") {
+        return blueberry::unix::interact();
+    }
     let process_entry = blueberry::trace::qpc_now();
     let cli = Cli::parse();
     match cli.command.unwrap_or(Command::Run {
+        integration: None,
         shell: blueberry::adapters::default_shell(),
         no_profile: false,
         data_dir: None,
@@ -1358,6 +1365,7 @@ fn execute() -> Result<u32> {
             Ok(0)
         }
         Command::Run {
+            integration,
             shell,
             no_profile,
             data_dir,
@@ -1376,7 +1384,22 @@ fn execute() -> Result<u32> {
                         && data_dir.is_none(),
                     "这些宿主选项仅支持 Windows PowerShell 专用会话"
                 );
-                return blueberry::adapters::run(&shell, kind, no_profile, cli.config.as_deref());
+                return blueberry::adapters::run(
+                    &shell,
+                    kind,
+                    no_profile,
+                    cli.config.as_deref(),
+                    integration.unwrap_or_default(),
+                );
+            }
+            if integration == Some(blueberry::adapters::Integration::Native) {
+                return blueberry::adapters::run(
+                    &shell,
+                    blueberry_cli::Shell::Pwsh,
+                    no_profile,
+                    cli.config.as_deref(),
+                    blueberry::adapters::Integration::Native,
+                );
             }
             let trace = blueberry::trace::Trace::open(trace.as_deref())?;
             if trace.enabled()

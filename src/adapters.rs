@@ -91,7 +91,20 @@ pub fn init(shell: Shell) -> String {
         .collect::<Vec<_>>();
     source.replace("@ROOTS@", &roots.join(" "))
 }
-pub fn run(exe: &Path, shell: Shell, no_profile: bool, config: Option<&Path>) -> Result<u32> {
+#[derive(Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum Integration {
+    #[default]
+    Native,
+    Enhanced,
+}
+
+pub fn run(
+    exe: &Path,
+    shell: Shell,
+    no_profile: bool,
+    config: Option<&Path>,
+    integration: Integration,
+) -> Result<u32> {
     let temp = tempfile::Builder::new()
         .prefix("blueberry-shell-")
         .tempdir()?;
@@ -100,7 +113,15 @@ pub fn run(exe: &Path, shell: Shell, no_profile: bool, config: Option<&Path>) ->
     if let Some(config) = config {
         command.env("BLUEBERRY_ADAPTER_CONFIG", config.canonicalize()?);
     }
-    let source = init(shell);
+    let source = match integration {
+        Integration::Native => init(shell),
+        #[cfg(unix)]
+        Integration::Enhanced => crate::unix::start(&mut command, temp.path(), shell, config)?,
+        #[cfg(not(unix))]
+        Integration::Enhanced => {
+            bail!("Bash、Zsh 和 Fish 的增强会话需要 Linux / WSL 原生可执行文件")
+        }
+    };
     match shell {
         Shell::Bash => {
             let file = temp.path().join("bashrc");
@@ -181,6 +202,8 @@ pub fn run(exe: &Path, shell: Shell, no_profile: bool, config: Option<&Path>) ->
         }
         Shell::Cmd => bail!("cmd 仅在 Windows 上可用"),
     }
+    // A wrapped interactive shell handles Ctrl+C. Keep the owning process
+    // and its session-private socket alive across interrupts.
     let status = command
         .status()
         .with_context(|| format!("无法启动 {}", exe.display()))?;

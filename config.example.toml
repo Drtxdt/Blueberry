@@ -51,6 +51,12 @@ project = true # check project names when explicitly explaining a command
 [quick_fix]
 observe = false # direct editor only, in-memory last command, directory and status
 
+# Only used with run --shell bash|zsh|fish --integration enhanced.
+[unix]
+trigger = "F6" # F5 through F12
+hub = "F7"
+automatic = true # Zsh line editor only
+
 [keys]
 trigger = "Ctrl+Space"
 native = "Ctrl+Alt+Space"

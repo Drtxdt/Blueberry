@@ -1,0 +1,131 @@
+use super::*;
+use crossterm::{
+    event::{self, Event, KeyCode, KeyModifiers, MouseButton, MouseEventKind},
+    terminal,
+};
+use std::{fs::File, io::Read};
+
+struct Display(File);
+impl Display {
+    fn enter() -> Result<Self> {
+        let file = File::options().write(true).open("/dev/tty")?;
+        terminal::enable_raw_mode()?;
+        let mut guard = Self(file);
+        guard
+            .0
+            .write_all(b"\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[?1000h\x1b[?1006h")?;
+        Ok(guard)
+    }
+}
+impl Drop for Display {
+    fn drop(&mut self) {
+        let _ = self
+            .0
+            .write_all(b"\x1b[0m\x1b[?1006l\x1b[?1000l\x1b[?2004l\x1b[?25h\x1b[?1049l");
+        let _ = terminal::disable_raw_mode();
+    }
+}
+
+fn next_event() -> Result<Option<String>> {
+    loop {
+        let name = match event::read()? {
+            Event::Resize(_, _) => "redraw",
+            Event::Paste(s) if !s.chars().any(char::is_control) && s.len() <= 8192 => {
+                return Ok(Some(format!("type:{s}")));
+            }
+            Event::Key(k) if !k.is_release() => match k.code {
+                KeyCode::Char(c) if k.modifiers.contains(KeyModifiers::CONTROL) => match c {
+                    'c' | 'g' | 'd' => return Ok(None),
+                    'n' => "next",
+                    'p' => "prev",
+                    'f' => "filter",
+                    't' => "mark",
+                    'u' => "clear",
+                    _ => continue,
+                },
+                KeyCode::Char(c) if !c.is_control() => return Ok(Some(format!("type:{c}"))),
+                KeyCode::Up => "prev",
+                KeyCode::Down => "next",
+                KeyCode::Tab => "tab",
+                KeyCode::BackTab => "back",
+                KeyCode::Enter => "enter",
+                KeyCode::Esc => return Ok(None),
+                KeyCode::Backspace => "delete",
+                KeyCode::Delete => "delete_right",
+                KeyCode::Left => "left",
+                KeyCode::Right => "right",
+                KeyCode::Home => "home",
+                KeyCode::End => "end",
+                KeyCode::PageUp => "page_up",
+                KeyCode::PageDown => "page_down",
+                KeyCode::F(1) => "details",
+                _ => continue,
+            },
+            Event::Mouse(m) => {
+                let action = match m.kind {
+                    MouseEventKind::Down(MouseButton::Left) => "click",
+                    MouseEventKind::ScrollUp => "wheel_up",
+                    MouseEventKind::ScrollDown => "wheel_down",
+                    _ => continue,
+                };
+                return Ok(Some(format!("{action}:{}:{}", m.column, m.row)));
+            }
+            _ => continue,
+        };
+        return Ok(Some(name.into()));
+    }
+}
+
+/// The shell passes only the operation and cursor as arguments. Buffer bytes
+/// travel through stdin. Never print executable shell syntax or terminal
+/// escapes on the return channel.
+pub fn interact() -> Result<u32> {
+    let mut args = env::args().skip(2);
+    let kind = args.next().context("Missing operation")?;
+    ensure!(kind == "menu" || kind == "hub", "Invalid operation");
+    let point = args.next().context("Missing cursor")?.parse::<usize>()?;
+    let mut line = String::new();
+    std::io::stdin().take(32769).read_to_string(&mut line)?;
+    let cwd = env::current_dir()?;
+    let cwd = cwd.to_str().context("Non UTF-8 cwd")?;
+    if line.len() > 32768 || cwd.chars().chain(line.chars()).any(char::is_control) {
+        return Ok(0);
+    }
+    let mut socket =
+        UnixStream::connect(env::var_os("BLUEBERRY_EDITOR_SOCKET").context("No active session")?)?;
+    socket.set_read_timeout(Some(Duration::from_secs(5)))?;
+    let mut input = BufReader::new(socket.try_clone()?);
+    writeln!(socket, "{kind}\t0\t{point}\t{cwd}\t{line}")?;
+    let mut display = Display::enter()?;
+    let mut action = String::from("redraw");
+    let mut buffer = String::new();
+    loop {
+        let (cols, rows) = terminal::size().unwrap_or((80, 24));
+        writeln!(socket, "{cols}\t{rows}\t{action}")?;
+        ensure!(read_line(&mut input, &mut buffer)?, "Session ended");
+        let (mode, payload) = buffer.split_once('\t').context("Invalid reply")?;
+        match mode {
+            "close" => break,
+            "edit" => {
+                let (offset, text) = payload.split_once('\t').context("Invalid edit")?;
+                let offset = offset.parse::<usize>()?;
+                ensure!(
+                    offset <= text.chars().count() && !text.chars().any(char::is_control),
+                    "Unsafe edit"
+                );
+                drop(display);
+                println!("{offset}\t{text}");
+                return Ok(0);
+            }
+            "paint" => {
+                let frame = serde_json::from_str::<String>(payload)?;
+                display.0.write_all(frame.as_bytes())?;
+                display.0.flush()?;
+            }
+            _ => anyhow::bail!("Unknown reply"),
+        }
+        let Some(next) = next_event()? else { break };
+        action = next;
+    }
+    Ok(0)
+}
