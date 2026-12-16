@@ -10,6 +10,7 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Default)]
 pub(crate) struct Workbench {
     pub active: bool,
+    pub(crate) ranking: crate::hub::intent::Context,
     pub(crate) last_failed: Option<String>,
     fix_line: Option<String>,
     manual_command: bool,
@@ -129,12 +130,13 @@ impl Workbench {
                 ..Default::default()
             };
         }
-        let (mut candidates, templates) = crate::hub::search_with_history_guided(
+        let (mut candidates, templates) = crate::hub::search_in(
             settings,
             &self.input,
             history,
             None,
             crate::hub::guided_template(line, cursor),
+            &self.ranking,
         );
         self.templates = templates;
         if self.input.is_empty() && !line.trim().is_empty() {

@@ -125,6 +125,18 @@ impl Worker {
                 {
                     work = condition.wait(work).unwrap();
                 }
+                // A newer revision replaces the delayed query and wakes the worker.
+                // Never sleep the input/editor thread, even for a long debounce.
+                while !work.stop
+                    && let Some(q) = work.query.as_ref()
+                    && !q.delay.is_zero()
+                {
+                    let remaining = q.delay.saturating_sub(q.queued_at.elapsed());
+                    if remaining.is_zero() {
+                        break;
+                    }
+                    work = condition.wait_timeout(work, remaining).unwrap().0;
+                }
                 if work.stop {
                     break;
                 }
@@ -769,6 +781,7 @@ mod environment_tests {
             dynamic: false,
             searching: false,
             help_enabled: false,
+            delay: std::time::Duration::ZERO,
             queued_at: Instant::now(),
         }
     }

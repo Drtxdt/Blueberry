@@ -1042,6 +1042,33 @@ fn direct_runtime_custom_binding_is_preserved() -> Result<()> {
 }
 
 #[test]
+fn direct_trigger_suppression_preserves_manual_menu() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[trigger]\nmin_chars=5\ndelay_ms=200\n[tools.git.trigger]\nsubcommand=false\n[keys]\ntrigger='q'\n",
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git sw")?;
+    h.wait_text("git sw", TIMEOUT)?;
+    let deadline = std::time::Instant::now() + Duration::from_millis(500);
+    while std::time::Instant::now() < deadline {
+        let _ = h.pump(Duration::from_millis(40));
+        ensure!(
+            !h.viewport_contents().contains("switch"),
+            "hidden automatic request was rendered"
+        );
+    }
+    h.send(b"q")?;
+    h.wait_text("switch", TIMEOUT)?;
+    h.send(b"\t")?;
+    h.wait_text("git switch", TIMEOUT)?;
+    h.send(b"\x01\x7f")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_unmodified_shortcut_sees_the_last_printable_edit() -> Result<()> {
     let dir = direct_fixture()?;
     std::fs::write(

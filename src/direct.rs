@@ -780,7 +780,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     command.env_remove("BLUEBERRY_INLINE_HISTORY");
     if settings.history.is_private() || settings.history.ignore_psreadline {
         command.env("BLUEBERRY_NO_HISTORY", "1");
-    } else if settings.history.inline {
+    } else if settings.history.inline && settings.trigger.history {
         command.env("BLUEBERRY_INLINE_HISTORY", "1");
     }
     let inherited_modules = crate::pty::module_search_paths(&options.shell);
@@ -1338,11 +1338,15 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 session.cwd = cwd.clone();
                                 crate::packs::set_cwd(cwd.clone());
                             }
+                            let trigger = crate::trigger::policy(
+                                &settings,
+                                &session.line,
+                                session.cursor,
+                                value["manual"] == true,
+                            );
                             if value["event"] == "cancel"
                                 || (value["event"] == "query"
-                                    && ((!settings.completion.auto_trigger
-                                        && value["manual"] != true)
-                                        || session.line.trim().is_empty()))
+                                    && (!trigger.show || session.line.trim().is_empty()))
                             {
                                 session.ui = None;
                                 active_query = None;
@@ -1367,6 +1371,10 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 });
                                 let mut workbench = Workbench::default();
                                 workbench.open();
+                                workbench.ranking = crate::hub::intent::Context::new(
+                                    &session.cwd,
+                                    learning.as_ref().map(Learning::snapshot),
+                                );
                                 if settings.quick_fix.observe && !settings.history.is_private() {
                                     workbench.last_failed = last_run
                                         .as_ref()
@@ -1399,10 +1407,15 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 fuzzy: settings.completion.fuzzy,
                                 usage: learning.as_ref().map(Learning::snapshot),
                                 environment: environment.clone(),
-                                environment_history: environment_history.clone(),
+                                environment_history: if crate::trigger::history(&settings, tool) {
+                                    environment_history.clone()
+                                } else {
+                                    Arc::default()
+                                },
                                 dynamic: settings.dynamic_for(tool),
                                 searching: session.searching,
                                 help_enabled: settings.help_for(tool),
+                                delay: trigger.delay,
                                 queued_at: arrived,
                             };
                             active_query = Some(query.clone());

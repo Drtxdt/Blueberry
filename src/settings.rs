@@ -352,6 +352,78 @@ const FIELDS: &[Field] = &[
         "仅当前会话内存，记录命令、目录和成功状态。重启独立入口生效，隐私模式禁用。",
         Kind::Toggle
     ),
+    field!(
+        "trigger",
+        "command",
+        "触发策略",
+        "命令",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "subcommand",
+        "触发策略",
+        "子命令",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "option",
+        "触发策略",
+        "选项",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "path",
+        "触发策略",
+        "路径",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "environment",
+        "触发策略",
+        "环境变量",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "history",
+        "触发策略",
+        "历史建议",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "vscode_light",
+        "触发策略",
+        "VS Code 轻量模式",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "delay_ms",
+        "触发策略",
+        "延时（毫秒）",
+        "连续输入时等待最后一次编辑。",
+        Kind::Number(0, 2000)
+    ),
+    field!(
+        "trigger",
+        "min_chars",
+        "触发策略",
+        "最短输入",
+        "按字符数计算，触发字符可提前显示。",
+        Kind::Number(0, 128)
+    ),
 ];
 const ACTIONS: &[&str] = &[
     "保存",
@@ -541,6 +613,7 @@ impl Editor {
         self.refresh()
     }
     fn apply_preset(&mut self, preset: u8) -> Result<()> {
+        self.set_named("trigger", "vscode_light", value(preset == 4))?;
         match preset {
             1 => {
                 let defaults = Config::default();
@@ -559,11 +632,12 @@ impl Editor {
                 self.set_named("ui", "descriptions", value(false))?;
                 self.set_named("ui", "status_bar", value(false))?;
             }
+            4 => self.set_named("completion", "auto_trigger", value(true))?,
             _ => self.set_named("completion", "auto_trigger", value(false))?,
         }
         self.notice = format!(
             "已应用{}预设；Ctrl+D 查看差异，Ctrl+S 保存。",
-            ["", "默认", "精简", "手动触发"][preset as usize]
+            ["", "默认", "精简", "手动触发", "VS Code 轻量"][preset as usize]
         );
         Ok(())
     }
@@ -859,6 +933,10 @@ impl Editor {
                     }
                     KeyCode::Char('2') => {
                         self.apply_preset(2)?;
+                        return Ok(None);
+                    }
+                    KeyCode::Char('4') => {
+                        self.apply_preset(4)?;
                         return Ok(None);
                     }
                     KeyCode::Char('3') => {
@@ -1190,7 +1268,7 @@ impl Editor {
             let search = match &self.mode {
                 Mode::Search(text) => format!("搜索：{text}_"),
                 _ => format!(
-                    "筛选：{}{} · / 搜索 · Ctrl+M 仅修改 · Ctrl+1/2/3 预设 · Ctrl+D 差异",
+                    "筛选：{}{} · / 搜索 · Ctrl+M 仅修改 · Ctrl+1/2/3/4 预设 · Ctrl+D 差异",
                     if self.filter.is_empty() {
                         "全部"
                     } else {

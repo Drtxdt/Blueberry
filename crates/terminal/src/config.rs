@@ -33,6 +33,62 @@ pub struct QuickFixConfig {
     pub observe: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TriggerConfig {
+    pub vscode_light: bool,
+    pub command: bool,
+    pub subcommand: bool,
+    pub option: bool,
+    pub path: bool,
+    pub environment: bool,
+    pub history: bool,
+    pub delay_ms: u64,
+    pub min_chars: usize,
+    pub characters: String,
+}
+impl Default for TriggerConfig {
+    fn default() -> Self {
+        Self {
+            vscode_light: false,
+            command: true,
+            subcommand: true,
+            option: true,
+            path: true,
+            environment: true,
+            history: true,
+            delay_ms: 0,
+            min_chars: 0,
+            characters: String::new(),
+        }
+    }
+}
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TriggerOverride {
+    pub command: Option<bool>,
+    pub subcommand: Option<bool>,
+    pub option: Option<bool>,
+    pub path: Option<bool>,
+    pub environment: Option<bool>,
+    pub history: Option<bool>,
+    pub delay_ms: Option<u64>,
+    pub min_chars: Option<usize>,
+    pub characters: Option<String>,
+}
+fn validate_trigger(delay: u64, min: usize, chars: &str) -> Result<()> {
+    if delay > 2000
+        || min > 128
+        || chars.chars().count() > 64
+        || chars.chars().any(char::is_control)
+    {
+        bail!(
+            "trigger requires delay_ms <= 2000, min_chars <= 128 and up to 64 printable characters"
+        )
+    }
+    Ok(())
+}
+
 /// Top-level Blueberry configuration.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -43,6 +99,7 @@ pub struct Config {
     pub history: HistoryConfig,
     pub ui: UiConfig,
     pub completion: CompletionConfig,
+    pub trigger: TriggerConfig,
     pub diagnostics: DiagnosticsConfig,
     pub quick_fix: QuickFixConfig,
     /// Offline overrides keyed by the full canonical command context.
@@ -60,6 +117,7 @@ pub struct Config {
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ToolConfig {
+    pub trigger: Option<TriggerOverride>,
     pub dynamic: Option<bool>,
     pub help: Option<bool>,
     pub resources: Option<String>,
@@ -300,6 +358,11 @@ impl Config {
         }
         validate_ui(&self.ui)?;
         validate_completion(&self.completion)?;
+        validate_trigger(
+            self.trigger.delay_ms,
+            self.trigger.min_chars,
+            &self.trigger.characters,
+        )?;
         let mut seen = std::collections::HashSet::new();
         for (name, chord) in [
             ("trigger", &self.keys.trigger),
@@ -336,6 +399,13 @@ impl Config {
             bail!("workbench.suggestion_limit must be 1 through 50");
         }
         for (name, tool) in &self.tools {
+            if let Some(t) = &tool.trigger {
+                validate_trigger(
+                    t.delay_ms.unwrap_or_default(),
+                    t.min_chars.unwrap_or_default(),
+                    t.characters.as_deref().unwrap_or_default(),
+                )?;
+            }
             if name.trim().is_empty() {
                 bail!("tool names must not be empty")
             }

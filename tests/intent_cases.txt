@@ -1,0 +1,30 @@
+git-create|帮我开个新分支|从 main 开个新分支|chuangjianfenzhi|xjfz|xinjanfenzhi
+git-switch|请切换分支|git 切分支|qiehuanfenzhi|qhfz|qiehuanfenzih
+git-status|仓库状态|git 查看状态|chakanzhuangtai|ckzt|chakanzhuagtai
+git-log|查看提交历史|git 看历史|chakanrizhi|cktjls|chakanrizih
+git-diff|查看改动|git 对比改动|chakanchayi|ckgd|chakanchai
+git-stage|暂存文件|git 添加文件|zancunwenjian|zcwj|zancunwenjain
+git-undo|撤销上一次提交|git 撤销提交|chexiaotijiao|cxtj|chexiaotijao
+cargo-build|编译项目|cargo 构建工程|bianyixiangmu|byxm|bianyixiangum
+cargo-test|运行单元测试|cargo 跑测试|yunxingceshi|yxdycs|yunxingcesih
+cargo-check|检查编译错误|cargo 类型检查|jianchabianyi|jcby|jianchabiayi
+cargo-format|检查代码格式|cargo 格式检查|jianchageshi|jcgs|jianchagesih
+cargo-tree|查看依赖树|cargo 依赖关系|chakanyilaishu|ckyls|chakanyilaisu
+npm-run|运行项目脚本|npm 跑脚本|yunxingxiangmujiaoben|yxxmjb|yunxingjiaobne
+pnpm-run|运行 pnpm 脚本|pnpm 执行脚本|yunxingpnpmjiaoben|yxpnpmjb|yunxingpnpmjiaobn
+npm-scripts|列出项目脚本|npm 脚本列表|liechujiaoben|lcjb|liechujiaobne
+npm-test|运行项目测试|npm 测试脚本|yunxingxiangmuceshi|yxxmcs|yunxingxiangmucesih
+npm-deps|查看直接依赖|npm 依赖列表|chakanzhijieyilai|ckzjyl|chakanzhijieylai
+compose-up|启动容器|docker 启动服务|qidongfuwu|qdfw|qidongfuw
+compose-logs|查看容器日志|docker 服务日志|chakanrongqirizhi|ckrqrz|genzongrizih
+compose-exec|进入容器|docker 进入服务|jinrucomposefuwu|jrfw|jinrurongiq
+uv-venv|创建虚拟环境|uv 新建虚拟环境|chuangjianxunihuanjing|cjxnhj|chuangjianxunihuanjng
+uv-sync|请同步依赖|uv 安装依赖|tongbuyilai|tbyl|tongbuyilal
+uv-run|运行 Python 脚本|uv 跑脚本|yunxingpythonjiaoben|yxpythonjb|yunxingpythonjiaobn
+python-pip-list|查看已安装包|python 列出包|liechubao|lcb|liechuboa
+python-test|运行指定测试|python 测试文件|yunxingzhidingceshi|yxzdcs|yunxingzhidingcesih
+ps-find|查找文件|Get-ChildItem 搜文件|chazhaowenjian|czwj|chazhaowenjain
+ps-search|搜索文件内容|Select-String 搜文本|sousuowenjianneirong|sswjnr|chazhaoneiron
+ps-location|切换目录|Set-Location 进入目录|qiehuanmulu|qhml|qiehuanmlu
+ps-process|查找进程|Get-Process 进程列表|chazhaojincheng|czjc|chazhaojinchneg
+ps-hash|计算文件哈希|Get-FileHash 计算哈希|jisuanhaxi|jshx|jisuanhax

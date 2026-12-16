@@ -1,3 +1,4 @@
+pub(crate) mod intent;
 use crate::{
     config,
     model::{Candidate, CandidateKind},
@@ -1593,7 +1594,8 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
     {
         return run(config_path, options.query.as_deref());
     }
-    let query = options.query.as_deref().unwrap_or("").trim().to_lowercase();
+    let original = options.query.as_deref().unwrap_or("").trim();
+    let query = original.to_lowercase();
     let values = blueberry_guide::assignments(&options.values).map_err(anyhow::Error::msg)?;
     let mut items = workflow_templates();
     let exact = items
@@ -1605,22 +1607,21 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
                 || t.tags.iter().any(|tag| tag.to_lowercase() == query)
         })
         .map(|t| t.id.clone());
-    items.retain(|t| {
-        if let Some(id) = &exact {
-            &t.id == id
-        } else {
-            let text = format!(
-                "{} {} {} {} {}",
-                t.id,
-                t.name,
-                t.preview(),
-                t.tags.join(" "),
-                t.description
-            )
-            .to_lowercase();
-            query.split_whitespace().all(|word| text.contains(word))
+    if let Some(id) = exact {
+        items.retain(|t| t.id == id)
+    } else if !query.is_empty() {
+        let search = intent::Search::new(original);
+        let project = intent::Context::new(&env::current_dir()?, None);
+        let mut ranked = templates_as_commands(items)
+            .into_iter()
+            .filter_map(|mut item| Some((search.rank(&mut item, &project)?, item.template?)))
+            .collect::<Vec<_>>();
+        ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
+        if ranked.first().is_some_and(|r| r.0 >= 200.) {
+            ranked.truncate(1)
         }
-    });
+        items = ranked.into_iter().map(|(_, t)| t).collect();
+    }
     anyhow::ensure!(
         (values.is_empty() && !options.choices) || items.len() == 1,
         "请先指定唯一的向导名称，匹配了 {} 个模板",
@@ -2139,6 +2140,23 @@ pub fn search_with_history_guided(
     history_path: Option<&Path>,
     guided: Option<CommandTemplate>,
 ) -> (Vec<Candidate>, BTreeMap<String, CommandTemplate>) {
+    search_in(
+        settings,
+        query,
+        session,
+        history_path,
+        guided,
+        &intent::Context::default(),
+    )
+}
+pub(crate) fn search_in(
+    settings: &config::Config,
+    query: &str,
+    session: &[String],
+    history_path: Option<&Path>,
+    guided: Option<CommandTemplate>,
+    project: &intent::Context,
+) -> (Vec<Candidate>, BTreeMap<String, CommandTemplate>) {
     let saved = cached_commands();
     let mut items = saved.favorites;
     if let Some(guided) = guided {
@@ -2166,26 +2184,19 @@ pub fn search_with_history_guided(
             template: None,
         }),
     );
-    let words = query
-        .to_lowercase()
-        .split_whitespace()
-        .map(str::to_owned)
-        .collect::<Vec<_>>();
-    let mut templates = BTreeMap::new();
-    let candidates = items
+    let search = intent::Search::new(query);
+    let mut scored = items
         .into_iter()
         .enumerate()
-        .filter(|(_, item)| {
-            let text = format!(
-                "{} {} {} {}",
-                item.name,
-                item.description,
-                item.command,
-                item.tags.join(" ")
-            )
-            .to_lowercase();
-            words.iter().all(|word| text.contains(word))
-        })
+        .filter_map(|(index, mut item)| Some((search.rank(&mut item, project)?, index, item)))
+        .collect::<Vec<_>>();
+    if !query.is_empty() {
+        scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+    }
+    let mut templates = BTreeMap::new();
+    let candidates = scored
+        .into_iter()
+        .map(|(_, index, item)| (index, item))
         .take(settings.completion.max_results)
         .map(|(index, item)| {
             let id = if let Some(template) = &item.template {
@@ -2281,7 +2292,9 @@ pub fn suggestions(settings: &config::Config, line: &str, session: &[String]) ->
     if !settings.workbench.suggestions || line.trim().is_empty() {
         return Vec::new();
     }
-    let session = if settings.history.is_private() {
+    let session = if settings.history.is_private()
+        || !crate::trigger::history(settings, line.split_whitespace().next().unwrap_or_default())
+    {
         &[][..]
     } else {
         session

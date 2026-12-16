@@ -169,7 +169,7 @@ impl UsageSnapshot {
     fn score(&self, candidate: &Candidate, project: &Path) -> (u64, u64) {
         self.score_id(candidate.identity(), project)
     }
-    fn score_id(&self, identity: &str, project: &Path) -> (u64, u64) {
+    pub fn score_id(&self, identity: &str, project: &Path) -> (u64, u64) {
         if self.entries.is_empty() {
             return (0, 0);
         }

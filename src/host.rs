@@ -73,7 +73,7 @@ fn render_overlay(
     if state.prompt && !state.dismissed && state.reflow == Reflow::Ready {
         let status = state.completion.error.as_deref().or_else(|| {
             ((state.manual_completion
-                || (state.config.completion.auto_trigger
+                || (crate::trigger::policy(&state.config, &state.line, state.cursor, false).show
                     && !state.line.trim().is_empty()
                     && state.workbench.query().is_none()
                     && state.interaction_mode == InteractionMode::Completion))
@@ -292,6 +292,7 @@ struct Query {
     dynamic: bool,
     searching: bool,
     help_enabled: bool,
+    delay: std::time::Duration,
     queued_at: Instant,
 }
 mod worker;
@@ -1120,10 +1121,10 @@ impl State {
                     }
                     return Ok(());
                 }
+                let trigger = crate::trigger::policy(&self.config, line, cursor, self.explicit);
                 if self.interaction_mode == InteractionMode::Completion
                     && !self.dismissed
-                    && (self.explicit
-                        || (self.config.completion.auto_trigger && !line.trim().is_empty()))
+                    && trigger.show
                 {
                     let tool_name = self
                         .context
@@ -1150,10 +1151,15 @@ impl State {
                             .enabled
                             .then(|| self.learning.snapshot()),
                         environment: self.shell_environment.clone(),
-                        environment_history: self.environment_history.clone(),
+                        environment_history: if crate::trigger::history(&self.config, tool_name) {
+                            self.environment_history.clone()
+                        } else {
+                            Arc::default()
+                        },
                         dynamic: self.config.dynamic_for(tool_name),
                         searching: self.searching,
                         help_enabled: self.config.help_for(tool_name),
+                        delay: trigger.delay,
                         queued_at: Instant::now(),
                     };
                     Arc::make_mut(&mut self.shell_environment).remove("BLUEBERRY_REMOTE_REQUESTED");
@@ -2319,6 +2325,13 @@ impl State {
                     work.query = None;
                 });
                 self.workbench.open();
+                self.workbench.ranking = crate::hub::intent::Context::new(
+                    &self.cwd,
+                    self.config
+                        .learning
+                        .enabled
+                        .then(|| self.learning.snapshot()),
+                );
                 self.workbench.form = None;
                 // A private session must neither request history nor leave a
                 // completed workbench waiting for a reply that will be discarded.
