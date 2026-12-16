@@ -68,3 +68,7 @@ python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./contexts
 ```
 
 对照脚本校验两个 8.0.6 二进制及所选 Shell 桥接脚本的摘要，复制到临时目录再配置语言。来源包的 `.update` 标识、桥接脚本和 Blueberry 的摘要随结果保存。在线目录和包会变动，比较前应先核对版本。脚本不会写入个人配置或历史。
+
+## Windows 复核
+
+[PowerShell 5.1 和 7 的对照](powershell/README.md)使用 ConPTY 和相同的命令包，单独列出 Windows 上的程序名、别名、两种语言的可见选项和实际回填结果。两个平台的触发方式不同，按键数分开统计。
