@@ -1258,7 +1258,17 @@ pub(crate) fn has_complete_status(screen: &str) -> bool {
     // the complete footer rejects diagnostic replacement or clipped status;
     // absence of a loading marker alone cannot prove provider completion.
     screen.lines().any(|line| {
-        line.contains(" · ") && line.contains(" · F1 详情") && !line.contains("正在加载")
+        // The menu puts the loading state between the counter and F1.
+        // Read those fields in order so a word in a path, error or preview
+        // cannot impersonate a completed menu. Locale is chosen by the host.
+        let mut fields = line.trim().split(" · ");
+        let Some((position, total)) = fields.next().and_then(|s| s.split_once('/')) else {
+            return false;
+        };
+        matches!(
+            (position.parse::<usize>(), total.parse::<usize>()),
+            (Ok(position), Ok(total)) if position > 0 && position <= total
+        ) && matches!(fields.next(), Some("F1 详情" | "F1 Details"))
     })
 }
 
@@ -1956,6 +1966,30 @@ fn verify_complete_cache(data_dir: &Path) -> Result<bool> {
 #[cfg(test)]
 mod stage_tests {
     use super::*;
+    #[test]
+    fn completion_footer_accepts_both_locales_only_after_loading() {
+        for (details, loading) in [("F1 Details", "Loading"), ("F1 详情", "正在加载")] {
+            assert!(has_complete_status(&format!(
+                "menu\n1/100 · {details} · C:\\tools\\go.exe"
+            )));
+            assert!(has_complete_status(&format!("  2/2 · {details}  ")));
+            assert!(!has_complete_status(&format!(
+                "1/2 · {loading} · {details} · git"
+            )));
+            assert!(!has_complete_status(&format!("failed · {details}")));
+            assert!(!has_complete_status(&format!("0/0 · {details}")));
+            assert!(!has_complete_status(&format!("3/2 · {details}")));
+        }
+        for partial in [
+            "1/3",
+            "1/3 · F1 Detai",
+            "1/3 · F1 详",
+            "1/3 · error · F1 Details",
+        ] {
+            assert!(!has_complete_status(partial), "{partial}");
+        }
+    }
+
     #[test]
     fn unpublished_setup_requires_legacy_schema_and_same_editor_identity() {
         let mut canonical = json!({"transport":"pipe","host_mode":"direct","shell_version":"5.1.0","psreadline_version":"2.4.5",

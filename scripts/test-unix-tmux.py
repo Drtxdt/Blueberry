@@ -30,6 +30,24 @@ esac
             return subprocess.run(["tmux", "-f", "/dev/null", "-S", sock, *args],
                                   capture_output=True, text=True, check=check,
                                   timeout=7, cwd=tmp, env=env).stdout
+        def editor_row():
+            # A joined capture (-J) can concatenate Fish's *previous* prompt
+            # with the live one after reflow. Read the physical cursor row and
+            # alternate-screen state together, before injecting another key.
+            snapshot = tmux("display-message", "-p",
+                            "#{alternate_on} #{cursor_y} #{cursor_x} #{pane_width}",
+                            ";", "capture-pane", "-p")
+            header, pane = snapshot.split("\n", 1)
+            active, row, column, width = map(int, header.split())
+            lines = pane.split("\n")
+            if row >= len(lines):
+                return active, "", pane
+            # The fixture uses ASCII input. At 55 columns Fish's prompt may
+            # leave only room for "git swi" before a soft wrap.
+            current = lines[row][:column]
+            if row and len(lines[row-1]) == width:
+                current = lines[row-1] + current
+            return active, current.rstrip(), pane
         def wait_for(expected):
             until = time.monotonic()+7
             while time.monotonic()<until:
@@ -53,9 +71,8 @@ esac
             # shell view after the alternate screen has actually closed.
             until = time.monotonic()+7
             while time.monotonic()<until:
-                view = tmux("capture-pane", "-p", "-J")
-                active = tmux("display-message", "-p", "#{alternate_on}").strip()
-                if active == "0" and "git switch" in view.replace("\n", "") and "Blueberry" not in view:
+                active, current, view = editor_row()
+                if not active and current.endswith("git switch") and "Blueberry" not in view:
                     break
                 time.sleep(.04)
             else:
@@ -63,14 +80,14 @@ esac
             tmux("send-keys", "C-c")
             until = time.monotonic()+7
             while time.monotonic()<until:
-                view = tmux("capture-pane", "-p", "-J").strip()
+                active, current, view = editor_row()
                 if "UNEXPECTED_SUBMISSION" in view:
                     raise AssertionError((shell, "submitted buffer", view))
-                if view and "git switch" not in view.splitlines()[-1]:
+                if not active and current and not current.endswith("git switch"):
                     break
                 time.sleep(.04)
             else:
-                raise AssertionError((shell, "line not cancelled", view))
+                raise AssertionError((shell, "line not cancelled", current, view))
             tmux("send-keys", "-l", "printf 'BB%s\\n' RESTORED")
             tmux("send-keys", "Enter")
             wait_for("BBRESTORED")
