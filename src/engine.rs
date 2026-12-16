@@ -1134,6 +1134,25 @@ impl CommandIndex {
                 continue;
             };
             if let Some(&index) = self.by_name.get(key) {
+                // Keep a real PATH executable addressable by its filename
+                // when a session alias takes its bare name. No filesystem
+                // probes or speculative executable names on the typing path.
+                if command.kind == CandidateKind::Alias
+                    && let Some(native) = self.base_entries.get(index)
+                    && let Some(file) = native.executable_path.as_deref()
+                    && let Some((name, filename)) = file
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .map(|s| (s, command_key(s)))
+                    && without_program_extension(&filename) == Some(key.as_str())
+                    && !self.by_name.contains_key(&filename)
+                    && !self.session_commands.contains_key(&filename)
+                {
+                    let mut explicit = native.clone();
+                    explicit.name = name.to_owned();
+                    self.by_name.insert(filename, self.entries.len());
+                    self.entries.push(explicit);
+                }
                 self.entries[index] = command;
             } else {
                 let index = self.entries.len();
@@ -1454,10 +1473,9 @@ impl CommandIndex {
 
             // Resolve a session alias before asking specs to canonicalize the
             // name. An alias is allowed to shadow a known external command.
-            let lookup_key = command_lookup_key(&key);
             if let Some(index) = self
                 .by_name
-                .get(&lookup_key)
+                .get(&key)
                 .and_then(|position| self.entries.get(*position))
                 && index.kind == CandidateKind::Alias
             {
@@ -1469,11 +1487,11 @@ impl CommandIndex {
                 continue;
             }
 
-            if let Some(canonical) = specs::canonical_command(&current) {
-                return (canonical.to_owned(), alias_targets);
-            }
-            if let Some(stem) = without_program_extension(&key)
-                && let Some(canonical) = specs::canonical_command(stem)
+            // An explicit executable may bypass an alias (curl.exe vs curl
+            // on Windows PowerShell). Keep the name through subsequent
+            // context resolution. The catalog normalizes it at lookup time.
+            if without_program_extension(&key).is_none()
+                && let Some(canonical) = specs::canonical_command(&current)
             {
                 return (canonical.to_owned(), alias_targets);
             }
@@ -1752,13 +1770,6 @@ fn command_priority(kind: &CandidateKind) -> u8 {
 
 fn command_key(name: &str) -> String {
     name.trim().to_ascii_lowercase()
-}
-
-fn command_lookup_key(name: &str) -> String {
-    let key = command_key(name);
-    without_program_extension(&key)
-        .map(ToOwned::to_owned)
-        .unwrap_or(key)
 }
 
 fn without_program_extension(name: &str) -> Option<&str> {

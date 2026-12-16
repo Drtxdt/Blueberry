@@ -1590,3 +1590,100 @@ name = "-RequiredServices"
 description = "列出运行所需的服务"
 detail = "列出运行所需的服务。"
 value_kind = "none"
+
+[[option_sets]]
+id = "WEB_REQUEST_OPTIONS"
+[[option_sets.options]]
+name = "-Uri"
+description = "请求地址"
+detail = "设置请求目标的 URI。"
+value_kind = "text"
+
+[[option_sets.options]]
+name = "-Method"
+description = "请求方法"
+detail = "GET 和 HEAD 用于读取。写入类方法可能改变远端数据。"
+value_kind = "text"
+values = [{ name = "GET", description = "读取资源" }, { name = "HEAD", description = "读取响应头" }, { name = "POST", description = "提交数据" }, { name = "PUT", description = "替换资源" }, { name = "PATCH", description = "部分更新资源" }, { name = "DELETE", description = "删除资源" }, { name = "OPTIONS", description = "查看支持的方法" }]
+
+[[option_sets.options]]
+name = "-Headers"
+description = "请求头"
+detail = "使用哈希表传递请求头。请勿把敏感信息写进历史记录。"
+value_kind = "text"
+
+[[option_sets.options]]
+name = "-ContentType"
+description = "请求内容类型"
+detail = "指定请求正文的媒体类型，例如 application/json。"
+value_kind = "text"
+
+[[option_sets.options]]
+name = "-Body"
+description = "请求正文"
+detail = "指定要发送的数据。"
+value_kind = "text"
+
+[[option_sets.options]]
+name = "-UserAgent"
+description = "客户端标识"
+detail = "指定请求中的 User-Agent。"
+value_kind = "text"
+
+[[option_sets.options]]
+name = "-InFile"
+description = "读取请求文件"
+detail = "将本地文件作为请求正文发送。确认接收方和文件内容。"
+value_kind = "path"
+
+[[option_sets.options]]
+name = "-OutFile"
+description = "保存响应到文件"
+detail = "保存响应至本地。目标文件可能被覆盖。"
+value_kind = "path"
+
+[[option_sets.options]]
+name = "-PassThru"
+description = "同时返回响应"
+detail = "配合 -OutFile 使用，在保存时输出响应对象。"
+value_kind = "none"
+
+[[option_sets.options]]
+name = "-Proxy"
+description = "代理地址"
+detail = "指定此请求使用的代理 URI。"
+value_kind = "text"
+
+[[option_sets.options]]
+name = "-MaximumRedirection"
+description = "最大重定向次数"
+detail = "限制自动跟随重定向的次数。"
+value_kind = "text"
+
+[[option_sets.options]]
+name = "-UseBasicParsing"
+description = "使用基础解析"
+detail = "在 Windows PowerShell 中跳过 Internet Explorer 解析器。PowerShell 7 已默认使用基础解析。"
+value_kind = "none"
+
+[[nodes]]
+path = "Invoke-WebRequest"
+name = "Invoke-WebRequest"
+description = "获取网页、响应头和文件"
+detail = "PowerShell 5.1 中 curl 和 wget 通常是本命令的别名。要使用 curl 参数，请明确输入 curl.exe。"
+positional = "value"
+children = []
+option_sets = ["WEB_REQUEST_OPTIONS", "POWERSHELL_MANAGEMENT_OPTIONS"]
+examples = ["Invoke-WebRequest -Uri https://example.org -Method Head"]
+keywords = ["获取网页、响应头和文件", "请求头", "PowerShell"]
+
+[[nodes]]
+path = "Invoke-RestMethod"
+name = "Invoke-RestMethod"
+description = "请求接口并解析响应"
+detail = "根据响应类型解读 JSON 或 XML。提交请求前请核对方法、地址和数据。"
+positional = "value"
+children = []
+option_sets = ["WEB_REQUEST_OPTIONS", "POWERSHELL_MANAGEMENT_OPTIONS"]
+examples = ["Invoke-RestMethod -Uri https://example.org -Method Head"]
+keywords = ["请求接口并解析响应", "请求头", "PowerShell"]

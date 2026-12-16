@@ -64,7 +64,10 @@ pub(crate) fn reference(context: &str) -> String {
         }
         _ => format!(
             "https://learn.microsoft.com/powershell/module/microsoft.powershell.{}/{}",
-            if matches!(tool, "Select-String" | "Get-FileHash") {
+            if matches!(
+                tool,
+                "Select-String" | "Get-FileHash" | "Invoke-WebRequest" | "Invoke-RestMethod"
+            ) {
                 "utility"
             } else if matches!(tool, "Get-Command" | "Get-Help") {
                 "core"

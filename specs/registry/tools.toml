@@ -799,3 +799,19 @@ help = "sectioned"
 required = ["check", "format", "rule", "version"]
 providers = []
 resources = "local"
+
+[[tools]]
+name = "Invoke-WebRequest"
+aliases = ["invoke-webrequest", "iwr"]
+help = "powershell"
+required = []
+providers = []
+resources = "manual"
+
+[[tools]]
+name = "Invoke-RestMethod"
+aliases = ["invoke-restmethod", "irm"]
+help = "powershell"
+required = []
+providers = []
+resources = "manual"

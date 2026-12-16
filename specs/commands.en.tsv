@@ -3,6 +3,32 @@ Get-Command	Look up commands
 Get-Content	Read file contents
 Get-Help	Display PowerShell help
 Get-Process	List processes
+Invoke-RestMethod	Request and parse API responses
+Invoke-RestMethod -Body	Request body
+Invoke-RestMethod -ContentType	Media type of the request body
+Invoke-RestMethod -Headers	Request headers as a hashtable
+Invoke-RestMethod -InFile	Read request body from a file
+Invoke-RestMethod -MaximumRedirection	Maximum number of redirects
+Invoke-RestMethod -Method	HTTP request method
+Invoke-RestMethod -OutFile	Save response to file
+Invoke-RestMethod -PassThru	Return response when saving to file
+Invoke-RestMethod -Proxy	Proxy URI for this request
+Invoke-RestMethod -Uri	Request URI
+Invoke-RestMethod -UseBasicParsing	Use basic parsing in Windows PowerShell
+Invoke-RestMethod -UserAgent	Client user agent
+Invoke-WebRequest	Fetch web pages, headers and files
+Invoke-WebRequest -Body	Request body
+Invoke-WebRequest -ContentType	Media type of the request body
+Invoke-WebRequest -Headers	Request headers as a hashtable
+Invoke-WebRequest -InFile	Read request body from a file
+Invoke-WebRequest -MaximumRedirection	Maximum number of redirects
+Invoke-WebRequest -Method	HTTP request method
+Invoke-WebRequest -OutFile	Save response to file
+Invoke-WebRequest -PassThru	Return response when saving to file
+Invoke-WebRequest -Proxy	Proxy URI for this request
+Invoke-WebRequest -Uri	Request URI
+Invoke-WebRequest -UseBasicParsing	Use basic parsing in Windows PowerShell
+Invoke-WebRequest -UserAgent	Client user agent
 Select-String	Find text matching a pattern
 Set-Location	Change directory
 ansible	Define and run a single Ansible task 'playbook' against a set of hosts
@@ -702,6 +728,8 @@ command:Get-Command	Look up commands
 command:Get-Content	Read file contents
 command:Get-Help	Display PowerShell help
 command:Get-Process	List processes
+command:Invoke-RestMethod	Request and parse API responses
+command:Invoke-WebRequest	Fetch web pages, headers and files
 command:Select-String	Find text matching a pattern
 command:Set-Location	Change directory
 command:ansible	Define and run a single Ansible task 'playbook' against a set of hosts
@@ -778,6 +806,8 @@ command:hostnamectl	Inspect hostname settings
 command:htop	Browse process activity
 command:id	Show user identity
 command:ip	Inspect network configuration
+command:irm	Request and parse API responses
+command:iwr	Fetch web pages, headers and files
 command:java	Launch a Java application
 command:journalctl	Inspect system logs
 command:jq	Process JSON
