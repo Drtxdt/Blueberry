@@ -25,7 +25,7 @@ def source_digest():
     return digest.hexdigest()
 
 
-def prepare(version, spec, dotnet):
+def prepare(version, spec, dotnet, patch_tag):
     source = OUTPUT / "src" / version
     archive = ROOT / "target" / "psreadline-upstream" / (version + ".zip")
     archive.parent.mkdir(parents=True, exist_ok=True)
@@ -65,7 +65,7 @@ def prepare(version, spec, dotnet):
     subprocess.run([dotnet, "build", str(project), "-c", "Release", "-f", framework,
                     "--source", "https://api.nuget.org/v3/index.json",
                     "-p:TargetFrameworks=" + framework, "-p:RestoreIgnoreFailedSources=false",
-                    "-p:InformationalVersion=" + version + "+blueberry.editor.v1.3"],
+                    "-p:InformationalVersion=" + version + "+" + patch_tag.replace("-", ".")],
                    cwd=ROOT, env=env, check=True)
     built = source / "PSReadLine" / "bin" / "Release" / framework
     module = OUTPUT / "modules" / version / "PSReadLine" / version
@@ -118,7 +118,7 @@ def main():
     parser.add_argument("--dotnet", default="dotnet")
     args = parser.parse_args()
     lock = json.loads((VENDOR / "upstream.json").read_text())
-    modules = [prepare(version, spec, args.dotnet) for version, spec in lock["versions"].items()]
+    modules = [prepare(version, spec, args.dotnet, lock["patch"]) for version, spec in lock["versions"].items()]
     (OUTPUT / "manifest.json").write_text(json.dumps({"patch": lock["patch"], "source_sha256": source_digest(), "modules": modules}, indent=2), encoding="utf-8")
     print("Private editor modules ready: " + str(OUTPUT / "manifest.json"))
 

@@ -6,6 +6,13 @@ module. `patches/` adjusts the upstream input loop and redraw threshold; `Editor
 implements the common version 1 contract. Without a registration the original
 editor loop and key handlers remain in control.
 
+With Windows PowerShell 5.1 and the private 2.4.5 editor, the terminal layout
+lookup reuses one in-memory process snapshot for the parent chain. It preserves
+the original visible-window, Explorer and console checks, the 20-hop limit and
+the thread-zero fallback. The lookup disposes of the snapshot before returning.
+It does not log or cache the process list. PowerShell 7 keeps the upstream
+per-parent lookup. The 2.0.0 editor does not perform this lookup.
+
 On Windows, install .NET SDK 8.0.425, Python 3 and Git, then run:
 
 ```powershell

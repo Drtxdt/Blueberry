@@ -90,3 +90,46 @@
                  {
                      // We won't render, but most likely the tokens will be different, so make
                      // sure we don't use old tokens, also allow garbage to get collected.
+--- a/PSReadLine/PlatformWindows.cs
++++ b/PSReadLine/PlatformWindows.cs
+@@ -1048,4 +1048,5 @@
+     private static uint GetTerminalOwnerThreadId()
+     {
++        Process[] snapshot = null;
+         try
+         {
+@@ -1063,5 +1064,13 @@
+             // Limit for parent process walk-up for not getting stuck in a loop (possible in case pid reuse).
+             const int iterationLimit = 20;
+-            var process = Process.GetCurrentProcess();
++            using var self = Process.GetCurrentProcess();
++            var process = self;
++            if (Environment.Version.Major == 4)
++            {
++                // Desktop CLR otherwise repeats the same system process snapshot
++                // for each ancestor. Only inspect the chain of this console.
++                snapshot = Process.GetProcesses();
++                process = snapshot.First(item => item.Id == self.Id);
++            }
+
+             for (int i = 0; i < iterationLimit; ++i)
+@@ -1096,5 +1105,7 @@
+                 // Now we get its parent process and continue with the check.
+                 int parentId = GetParentPid(process);
+-                process = Process.GetProcessById(parentId);
++                process = snapshot == null
++                    ? Process.GetProcessById(parentId)
++                    : snapshot.First(item => item.Id == parentId);
+             }
+         }
+@@ -1103,3 +1114,10 @@
+             // No access to the process, or the process is already dead.
+             // Either way, we cannot determine the owner thread of the terminal window.
++        }
++        finally
++        {
++            if (snapshot != null)
++            {
++                foreach (var item in snapshot) item.Dispose();
++            }
+         }
