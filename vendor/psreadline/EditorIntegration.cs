@@ -10,7 +10,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.3"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.4"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -96,6 +96,16 @@ namespace Microsoft.PowerShell
             registration.BatchText = true;
         }
 
+        // Opt-in only. The last key of a burst and every non-text key still
+        // use Before, so the bridge can check real geometry before redraw.
+        public static void SetQueuedTextBefore(IDisposable owner, Action before)
+        {
+            var registration = _singleton._editorIntegration;
+            if (registration == null || !ReferenceEquals(registration, owner) || !registration.BatchText)
+                throw new InvalidOperationException("Expected queued text registration");
+            registration.QueuedBefore = before;
+        }
+
         // No key is inserted and no callback is run on the caller's thread.
         public static void RequestEditorRefresh()
         {
@@ -106,6 +116,7 @@ namespace Microsoft.PowerShell
         private sealed class EditorRegistration : IDisposable
         {
             internal bool BatchText;
+            internal Action QueuedBefore;
             internal readonly Action<string, string> Begin;
             internal readonly Action Before, After, Refresh, End;
             internal readonly Func<ConsoleKeyInfo?, object, bool, bool> Key;
@@ -202,16 +213,20 @@ namespace Microsoft.PowerShell
                 && !char.IsSurrogate(info.KeyChar) && !_dispatchTable.ContainsKey(key);
         }
 
+        private bool EditorCanDeferText(EditorRegistration registration, PSKeyInfo key)
+        {
+            return registration != null && registration.Active
+                && registration.BatchText && _queuedKeys.Count != 0 && !InViCommandMode()
+                && _visualSelectionCommandCount == 0 && EditorPlainText(key)
+                && EditorPlainText(_queuedKeys.Peek());
+        }
+
         private void EditorDispatchKey(PSKeyInfo key)
         {
             // The read worker is parked until the next ReadKey. Peek only
             // while dispatching on the outer input loop's owning thread.
             // Keep all individual SelfInsert calls and their undo records.
-            var registration = _editorIntegration;
-            _editorDeferTextRender = registration != null && registration.Active
-                && registration.BatchText && _queuedKeys.Count != 0 && !InViCommandMode()
-                && _visualSelectionCommandCount == 0 && EditorPlainText(key)
-                && EditorPlainText(_queuedKeys.Peek());
+            _editorDeferTextRender = EditorCanDeferText(_editorIntegration, key);
             try { ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null); }
             finally { _editorDeferTextRender = false; }
         }
@@ -221,7 +236,9 @@ namespace Microsoft.PowerShell
             if (_editorTraceEnabled) _editorTracePoints[2] = Stopwatch.GetTimestamp();
             var registration = _editorIntegration;
             if (registration == null || !registration.Active) return false;
-            EditorCall(registration, registration.Before);
+            var queued = registration.QueuedBefore != null && _lastRenderTime.ElapsedMilliseconds < 50
+                && EditorCanDeferText(registration, key);
+            EditorCall(registration, queued ? registration.QueuedBefore : registration.Before);
             if (_editorIntegration != registration || registration.Key == null || InViCommandMode()) {
                 if (_editorTraceEnabled) _editorTracePoints[3] = Stopwatch.GetTimestamp();
                 return false;

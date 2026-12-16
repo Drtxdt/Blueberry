@@ -13,7 +13,14 @@ def exercise(exe, shell):
                    XDG_CONFIG_HOME=tmp, XDG_CACHE_HOME=tmp, TERM="xterm-256color")
         # Keep an unexpected submission local and observable even on failure.
         stub = Path(tmp)/"git"
-        stub.write_text("#!/bin/sh\necho UNEXPECTED_SUBMISSION\n")
+        # Fish's stock prompt probes the repository with git rev-parse.
+        # Only an actual attempt to run the line under test is a submission.
+        stub.write_text("""#!/bin/sh
+case "$1" in
+    sw|switch) echo UNEXPECTED_SUBMISSION; touch "$HOME/submitted" ;;
+    *) exit 1 ;;
+esac
+""")
         stub.chmod(0o700)
         env["PATH"] = tmp+os.pathsep+env["PATH"]
         cfg = Path(tmp)/"config.toml"
@@ -67,6 +74,8 @@ def exercise(exe, shell):
             tmux("send-keys", "-l", "printf 'BB%s\\n' RESTORED")
             tmux("send-keys", "Enter")
             wait_for("BBRESTORED")
+            if (Path(tmp)/"submitted").exists():
+                raise AssertionError((shell, "submitted buffer"))
             print("PASS tmux", shell, "resize / accept / interrupt",flush=True)
         finally:
             tmux("kill-server", check=False)

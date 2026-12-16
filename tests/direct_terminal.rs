@@ -1567,6 +1567,9 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "abcdefghij\x1b[D\x1b[D7",
             "abcde\x18\x01fghij",
             "typing\x1a\x19done",
+            "cargo build --features bloom,berry,next\x1a\x19",
+            "cargo build --features 中文路径\x1b[D\x1b[Dnew-",
+            "git switch topic\x18\x01branch-suffix",
         ]
     };
     let mut results = Vec::new();

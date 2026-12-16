@@ -70,6 +70,7 @@ namespace Blueberry.Direct {
         static readonly Queue<ConsoleKeyInfo> navigationKeys = new Queue<ConsoleKeyInfo>();
         static string queriedLine;
         static int queriedCursor;
+        static bool modifiedShortcuts;
         static string hubChord, refreshChord, triggerChord, searchChord, resourcesChord;
         static bool searching;
         public static bool EditorHooks { get; private set; }
@@ -303,9 +304,13 @@ namespace Blueberry.Direct {
                     // An ordinary character may itself be a Blueberry shortcut.
                     // Only opt in when every shortcut requires a modifier.
                     var batch = api.GetMethod("EnableQueuedTextRendering");
-                    if (batch != null && Array.TrueForAll(new[] {hubChord, refreshChord, triggerChord, searchChord, resourcesChord},
-                            chord => chord.IndexOf('+') >= 0))
+                    modifiedShortcuts = Array.TrueForAll(new[] {hubChord, refreshChord, triggerChord, searchChord, resourcesChord},
+                        chord => chord.IndexOf('+') >= 0);
+                    if (batch != null && modifiedShortcuts) {
                         batch.Invoke(null, new object[] {editorRegistration});
+                        var queued = api.GetMethod("SetQueuedTextBefore");
+                        if (queued != null) queued.Invoke(null, new object[] {editorRegistration, (Action)BeforeQueuedText});
+                    }
                     enabled = true;
                 } else {
                     InitializeLegacy(initialization, out snapshotTicks, out registrationTicks);
@@ -506,10 +511,22 @@ namespace Blueberry.Direct {
             SendKey(k);
             return true;
         }
+        static bool PlainInputOnly() {
+            return !nativeHistory && interaction=="completion" && displayed==null &&
+                !navigationPending && nativeOverlay==null && ownedRows.Count==0;
+        }
+        static void BeforeQueuedText() {
+            ConfirmNativeEdit();
+            // A retained rectangle is for reflow, not a reason to query ConPTY
+            // for the same dimensions on every unpainted key of a paste.
+            if (!PlainInputOnly()) Clear();
+        }
         static bool EditorKey(ConsoleKeyInfo? key, object nativeHandler, bool builtin) {
             if (!editing || !AutomaticMenu || !key.HasValue) return false;
             ConfirmNativeEdit();
             var k = key.Value;
+            if (modifiedShortcuts && builtin && nativeHandler==null && k.Modifiers==0 &&
+                !Char.IsControl(k.KeyChar) && PlainInputOnly()) return false;
             var action = nativeHandler as Delegate;
             string name = action == null ? null : action.Method.Name;
             string nativeLine=null; int nativeCursor;
