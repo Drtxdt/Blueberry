@@ -1570,6 +1570,10 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "cargo build --features bloom,berry,next\x1a\x19",
             "cargo build --features 中文路径\x1b[D\x1b[Dnew-",
             "git switch topic\x18\x01branch-suffix",
+            "cargo build --features long-prefix\x1b[D\x1b[D!tail",
+            "git status --short\x01\x7fgit switch branch-a",
+            "echo text\x18\x01more\x1a\x19",
+            "git switch 主题分支😀-topic",
         ]
     };
     let mut results = Vec::new();
@@ -1692,6 +1696,14 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             && results[1][8].ends_with("typingdone"),
         "queued text must stop at navigation, a chord or undo/redo: {:?}",
         &results[1][6..]
+    );
+    ensure!(
+        results[1][12].ends_with("cargo build --features long-pref!tailix")
+            && results[1][13].ends_with("git switch branch-a")
+            && results[1][14].ends_with("echo textCHORDmore")
+            && results[1][15].ends_with("git switch 主题分支😀-topic"),
+        "a burst crossing an editing key must retain its suffix: {:?}",
+        &results[1][12..]
     );
     Ok(())
 }

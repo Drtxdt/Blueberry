@@ -10,7 +10,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.5"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.6"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -206,11 +206,29 @@ namespace Microsoft.PowerShell
 
         private bool _editorDeferTextRender;
 
-        private bool EditorPlainText(PSKeyInfo key)
+        // Set on the editor thread immediately before signalling the reader.
+        // The reader may collect a burst, but never inspects user bindings or
+        // touches editor state. Dispatch and undo still run one key at a time.
+        private volatile bool _editorReadBurst;
+
+        private bool EditorCanReadBurst()
+        {
+            var registration = _editorIntegration;
+            return registration != null && registration.Active && registration.BatchText
+                && registration.QueuedBefore != null && _options.EditMode != EditMode.Vi
+                && _visualSelectionCommandCount == 0;
+        }
+
+        private static bool EditorPrintable(PSKeyInfo key)
         {
             var info = key.AsConsoleKeyInfo();
             return info.Modifiers == 0 && !char.IsControl(info.KeyChar)
-                && !char.IsSurrogate(info.KeyChar) && !_dispatchTable.ContainsKey(key);
+                && !char.IsSurrogate(info.KeyChar);
+        }
+
+        private bool EditorPlainText(PSKeyInfo key)
+        {
+            return EditorPrintable(key) && !_dispatchTable.ContainsKey(key);
         }
 
         private bool EditorCanDeferText(EditorRegistration registration, PSKeyInfo key)

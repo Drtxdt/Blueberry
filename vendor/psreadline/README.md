@@ -113,3 +113,13 @@ normally. The optimization leaves the upstream policy in place for a
 selection, surrogate, modified key, custom binding, Vi command mode or
 screen reader mode. A printable Blueberry shortcut disables the extra
 coalescing for the registration.
+
+Patch v1.6 uses the existing bounded, nonblocking console read after a
+blocking read wakes up on printable text. A single paste can otherwise
+trigger an extra parse, paint and completion for just its first character.
+The reader stops collecting at the first non-text or modified key, when no
+more input is available, or at the existing 2 ms budget check. It never waits
+for a future character. Only the outer editor loop can opt in, with the queued
+text callback enabled. Vi mode, an active selection, nested key reads and
+the 2.4.5 screen reader path retain the upstream read policy. Key bindings,
+editing, undo and dispatch remain on the editor thread.
