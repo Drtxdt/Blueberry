@@ -228,10 +228,21 @@ mod tests {
         fs::create_dir(&tools).unwrap();
         let (index, path) = completed_index(&tools, "shutdown-command");
         let cache = root.path().join("commands.json");
-        let writer = CacheWriter::new(cache.clone(), Trace::default());
+        let mut writer = CacheWriter::new(cache.clone(), Trace::default());
+        // Observe the real worker without draining its queue before Drop.
+        // Drop still waits at most 250 ms, then detaches on slow storage.
+        let worker = writer.thread.take().unwrap();
         writer.submit(index);
         let started = Instant::now();
         drop(writer);
+        while !worker.is_finished() {
+            assert!(
+                started.elapsed() < Duration::from_secs(2),
+                "cache writer still running"
+            );
+            thread::sleep(Duration::from_millis(1));
+        }
+        worker.join().unwrap();
         assert!(started.elapsed() < Duration::from_secs(2));
         CommandIndex::load_with_env(&cache, &path, OsString::from(".EXE").as_os_str()).unwrap();
         fs::rename(&cache, root.path().join("retired-cache.json")).unwrap();

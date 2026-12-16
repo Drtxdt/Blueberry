@@ -77,6 +77,22 @@ esac
                 time.sleep(.04)
             else:
                 raise AssertionError((shell, "native line after Tab", view[-1000:]))
+            if shell == "fish":
+                # The stock prompt can still be running its VCS probe after a
+                # resize. SIGINT at that point can interrupt the prompt job
+                # instead of the editor. Verify a reversible native edit first.
+                # Fish --no-config doesn't guarantee Home/End bindings.
+                for key, expected in (("x", ("git switchx", "git switch x")),
+                                      ("BSpace", ("git switch",))):
+                    tmux("send-keys", key)
+                    until = time.monotonic()+7
+                    while time.monotonic()<until:
+                        active, current, view = editor_row()
+                        if not active and current.endswith(expected):
+                            break
+                        time.sleep(.04)
+                    else:
+                        raise AssertionError((shell, "native edit", key, current, view))
             tmux("send-keys", "C-c")
             until = time.monotonic()+7
             while time.monotonic()<until:
