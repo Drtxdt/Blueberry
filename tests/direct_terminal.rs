@@ -2448,6 +2448,35 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
 }
 
 #[test]
+fn direct_semantic_editor_changes_only_the_published_port() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"docker run -p 8080:80 --name 'demo' nginx:latest")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    wait_workflow_screen(&mut h, "edit action", |s| {
+        s.lines()
+            .any(|r| r.contains('›') && r.contains("编辑当前命令"))
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "list of fields", |s| {
+        s.contains("容器端口") && s.lines().any(|r| r.contains('›') && r.contains("主机端口"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("填写参数：主机端口", TIMEOUT)?;
+    h.send(b"3000")?;
+    h.wait_text("当前值：3000", TIMEOUT)?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "only selected port changed", |s| {
+        !s.contains("填写参数")
+            && s.replace('\n', "")
+                .contains("docker run -p 3000:80 --name 'demo' nginx:latest")
+    })?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_dropdown_tracks_the_visible_project_script_and_only_edits_the_line() -> Result<()> {
     let dir = direct_fixture()?;
     std::fs::write(

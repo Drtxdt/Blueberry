@@ -3,6 +3,7 @@ pub mod allocation_diagnostics;
 pub mod beta_metrics;
 mod bounded_process;
 pub mod cache_writer;
+pub mod command;
 pub mod completion;
 pub use blueberry_terminal::config;
 pub mod config_store;

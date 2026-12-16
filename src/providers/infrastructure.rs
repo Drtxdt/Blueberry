@@ -42,36 +42,81 @@ pub(super) fn collect_docker(query: &ProjectQuery, cancelled_flag: &AtomicBool) 
         "docker-compose.yaml",
         "docker-compose.yml",
     ];
-    let Some(path) = names.iter().find_map(|n| find_upwards(&query.cwd, n)) else {
+    // An explicit Compose file takes precedence over the default project.
+    // Do not treat "logs -f" as a filename.
+    let mut files = Vec::new();
+    let mut args = query
+        .args
+        .iter()
+        .map(String::as_str)
+        .skip_while(|a| *a != "compose")
+        .skip(1);
+    while let Some(arg) = args.next() {
+        match arg {
+            "-f" | "--file" => {
+                if let Some(value) = args.next() {
+                    files.push(value)
+                }
+            }
+            "-p" | "--project-name" | "--profile" | "--project-directory" | "--env-file" => {
+                args.next();
+            }
+            _ if arg.starts_with("--file=") => files.push(&arg[7..]),
+            _ if !arg.starts_with('-') => break,
+            _ => {}
+        }
+    }
+    let paths: Vec<_> = if files.is_empty() {
+        names
+            .iter()
+            .find_map(|n| find_upwards(&query.cwd, n))
+            .into_iter()
+            .collect()
+    } else {
+        files
+            .into_iter()
+            .filter(|f| {
+                *f != "-"
+                    && !f.starts_with('\\')
+                    && !f.starts_with("//")
+                    && !f.contains("://")
+                    && !f.contains('$')
+            })
+            .map(|f| resolve_path(&query.cwd, f))
+            .collect()
+    };
+    if paths.is_empty() {
         return result;
     };
-    result.project_root = path.parent().map(Path::to_path_buf);
-    add_watch_path(&mut result, &path);
-    if let Ok(text) = read_limited(&path, MANIFEST_LIMIT) {
-        let mut in_services = false;
-        let values = text.lines().filter_map(|line| {
-            if line.trim() == "services:" {
-                in_services = true;
-                return None;
-            }
-            if in_services && !line.starts_with(' ') && !line.trim().is_empty() {
-                in_services = false
-            }
-            if in_services {
-                let trimmed = line.trim();
-                (line.starts_with("  ") && !line.starts_with("    ") && trimmed.ends_with(':'))
-                    .then(|| trimmed.trim_end_matches(':').to_owned())
-            } else {
-                None
-            }
-        });
-        add_values(
-            &mut result,
-            values,
-            "Compose 服务",
-            "docker.compose.service",
-            &query.prefix,
-        );
+    for path in paths {
+        result.project_root = path.parent().map(Path::to_path_buf);
+        add_watch_path(&mut result, &path);
+        if let Ok(text) = read_limited(&path, MANIFEST_LIMIT) {
+            let mut in_services = false;
+            let values = text.lines().filter_map(|line| {
+                if line.trim() == "services:" {
+                    in_services = true;
+                    return None;
+                }
+                if in_services && !line.starts_with(' ') && !line.trim().is_empty() {
+                    in_services = false
+                }
+                if in_services {
+                    let trimmed = line.trim();
+                    (line.starts_with("  ") && !line.starts_with("    ") && trimmed.ends_with(':'))
+                        .then(|| trimmed.trim_end_matches(':').to_owned())
+                } else {
+                    None
+                }
+            });
+            add_values(
+                &mut result,
+                values,
+                "Compose 服务",
+                "docker.compose.service",
+                &query.prefix,
+            );
+        }
     }
     result.finish()
 }

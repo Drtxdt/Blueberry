@@ -273,7 +273,8 @@ pub struct TemplateForm {
     fields: Vec<TemplateParameter>,
     index: usize,
     values: BTreeMap<String, String>,
-    argument_mode: crate::invocation::ArgumentMode,
+    pub(crate) argument_mode: crate::invocation::ArgumentMode,
+    pub(crate) edit_context: Option<crate::model::InputContext>,
 }
 impl TemplateForm {
     pub fn new(template: CommandTemplate) -> Result<Self> {
@@ -325,6 +326,7 @@ impl TemplateForm {
             index: 0,
             values: BTreeMap::new(),
             argument_mode: Default::default(),
+            edit_context: None,
         })
     }
     pub fn with_shell(
@@ -371,6 +373,9 @@ impl TemplateForm {
     }
     /// Build provider input from the form, never the unrelated editor buffer.
     pub fn provider_context(&self) -> crate::model::InputContext {
+        if let Some(context) = &self.edit_context {
+            return context.clone();
+        }
         if !self.template.tokens.is_empty() {
             let mut words = Vec::new();
             for token in &self.template.tokens {

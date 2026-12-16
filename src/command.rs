@@ -1,0 +1,546 @@
+//! Lossless, cursor-scoped PowerShell bindings. Only literal spans are writable.
+use crate::{
+    engine::{analyze_quotes, decode_power_shell, lex_line},
+    hub::TemplateParameter,
+    invocation::{self, ArgumentMode},
+    model::{Candidate, InputContext, Replacement},
+    spec_catalog::{Catalog, Node, OptionDef, ValueKind, root_is_insensitive},
+};
+use anyhow::{Result, ensure};
+use serde::Serialize;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CommandModel {
+    #[serde(skip)]
+    original: String,
+    pub cursor: usize,
+    pub command: String,
+    pub context: String,
+    pub description: String,
+    pub segment: Replacement,
+    pub fields: Vec<ArgumentBinding>,
+    pub arguments: Vec<String>,
+    pub examples: Vec<String>,
+}
+#[derive(Debug, Clone, Serialize)]
+pub struct ArgumentBinding {
+    pub label: String,
+    pub option: String,
+    pub value: String,
+    pub description: String,
+    pub span: Replacement,
+    pub kind: String,
+    pub editable: bool,
+    pub missing: bool,
+    pub choices: Vec<String>,
+    pub provider: String,
+    #[serde(skip)]
+    pub arg_index: usize,
+    #[serde(skip)]
+    pub conflicts: Vec<String>,
+    #[serde(skip)]
+    pub requires: Vec<String>,
+    #[serde(skip)]
+    pub repeatable: bool,
+}
+#[derive(Clone, Debug, Serialize)]
+pub struct TextEdit {
+    pub range: Replacement,
+    pub text: String,
+}
+impl TextEdit {
+    pub fn apply(&self, line: &str) -> Result<String> {
+        ensure!(
+            line.get(self.range.start..self.range.end).is_some(),
+            "编辑范围不在当前命令内"
+        );
+        Ok(format!(
+            "{}{}{}",
+            &line[..self.range.start],
+            self.text,
+            &line[self.range.end..]
+        ))
+    }
+}
+
+fn literal(raw: &str) -> bool {
+    let (quote, closed) = analyze_quotes(raw);
+    if raw.contains(['\n', '\r', '\x60']) || raw.starts_with('@') {
+        return false;
+    }
+    match quote {
+        None => !raw.contains(['$', ',', '{', '}']),
+        Some(b'\'') => {
+            closed
+                && raw.starts_with('\'')
+                && raw.ends_with('\'')
+                && !raw[1..raw.len() - 1].replace("''", "").contains('\'')
+        }
+        _ => {
+            closed
+                && raw.starts_with('"')
+                && raw.ends_with('"')
+                && !raw.contains('$')
+                && !raw[1..raw.len() - 1].contains('"')
+        }
+    }
+}
+
+fn insertion_point(line: &str, end: usize, cursor: usize) -> usize {
+    if end < cursor
+        && line[end..cursor].chars().all(char::is_whitespace)
+        && (line[cursor..].is_empty() || line[cursor..].starts_with(char::is_whitespace))
+    {
+        cursor
+    } else {
+        end
+    }
+}
+
+fn positional(context: &str, create: bool) -> Option<(&'static str, &'static str)> {
+    Some(match context {
+        "git switch" if create => ("起点", "git.refs"),
+        "git switch" | "git checkout" => ("目标分支", "git.branches"),
+        "git show" | "git log" | "git diff" | "git rebase" => ("分支或引用", "git.refs"),
+        "npm run" | "npm run-script" => ("项目脚本", "npm.scripts"),
+        "pnpm run" => ("项目脚本", "pnpm.scripts"),
+        "yarn run" => ("项目脚本", "yarn.scripts"),
+        "bun run" => ("项目脚本", "bun.scripts"),
+        "docker compose up"
+        | "docker compose logs"
+        | "docker compose exec"
+        | "docker compose restart"
+        | "docker compose stop" => ("服务", "docker.compose.service"),
+        "docker run" => ("镜像", ""),
+        _ => return None,
+    })
+}
+
+fn binding(label: &str, raw: &str, start: usize, index: usize) -> ArgumentBinding {
+    ArgumentBinding {
+        label: label.into(),
+        option: String::new(),
+        value: decode_power_shell(raw),
+        description: String::new(),
+        span: Replacement {
+            start,
+            end: start + raw.len(),
+        },
+        kind: "text".into(),
+        editable: literal(raw),
+        missing: raw.is_empty(),
+        choices: vec![],
+        provider: String::new(),
+        arg_index: index,
+        conflicts: vec![],
+        requires: vec![],
+        repeatable: true,
+    }
+}
+fn option_label<'a>(context: &str, key: &'a str, provider: &str) -> &'a str {
+    match (context, key, provider) {
+        ("git switch", "-c" | "--create" | "-C" | "--force-create", _) => "新分支名称",
+        ("git", "-C", _) => "仓库目录",
+        ("docker run", "--name", _) => "容器名称",
+        ("docker run", "--detach" | "-d", _) => "后台运行",
+        ("docker run", "--rm", _) => "退出后自动删除",
+        ("docker compose", "-f" | "--file", _) => "Compose 配置文件",
+        (_, _, "cargo.packages") => "工作区包",
+        (_, _, "cargo.features") => "特性名称",
+        (_, _, "cargo.tests") => "测试目标",
+        (_, _, "cargo.bins") => "可执行目标",
+        (_, _, "cargo.examples") => "示例名称",
+        _ => key,
+    }
+}
+fn option<'a>(node: &'a Node, token: &str, ps: bool) -> Option<(&'a OptionDef, usize)> {
+    if let Some(opt) = node.options.iter().find(|o| o.matches_name(token, ps)) {
+        return Some((opt, 0));
+    }
+    node.options
+        .iter()
+        .filter_map(|o| {
+            let tail = o.matches_inline(token, ps)?;
+            let offset = token.len() - tail.len();
+            if offset == 2 && !o.names.iter().any(|s| s.len() == 2) {
+                return None;
+            }
+            Some((o, offset))
+        })
+        .max_by_key(|(o, offset)| (*offset, o.provider.is_some()))
+}
+impl CommandModel {
+    pub fn parse(line: &str, cursor: usize, catalog: &Catalog) -> Option<Self> {
+        if !line.is_char_boundary(cursor) || line.len() > 32768 || line.contains(['\r', '\n']) {
+            return None;
+        }
+        let tokens = lex_line(line);
+        // Do not cross subexpressions, redirections, splats, or comments.
+        let comment = tokens
+            .iter()
+            .position(|t| t.raw.starts_with('#'))
+            .unwrap_or(tokens.len());
+        if tokens.get(comment).is_some_and(|t| t.start <= cursor) {
+            return None;
+        }
+        let tokens = &tokens[..comment];
+        if tokens
+            .iter()
+            .any(|t| t.separator && !matches!(t.raw.as_str(), "|" | ";" | "&&" | "||"))
+        {
+            return None;
+        }
+        let first = tokens
+            .iter()
+            .rposition(|t| t.separator && t.end <= cursor)
+            .map_or(0, |i| i + 1);
+        let rest = tokens.get(first..)?;
+        let words = &rest[..rest.iter().position(|t| t.separator).unwrap_or(rest.len())];
+        let root = words.first()?;
+        if !literal(&root.raw) || cursor < root.start || words.len() > 512 {
+            return None;
+        }
+        let command = catalog.canonical_command(&decode_power_shell(&root.raw))?;
+        let mut node = catalog.nodes.get(&command)?;
+        let ps = root_is_insensitive(&command);
+        let mut model = Self {
+            original: line.into(),
+            cursor,
+            context: command.clone(),
+            command,
+            segment: Replacement {
+                start: root.start,
+                end: words.last()?.end,
+            },
+            description: String::new(),
+            examples: vec![],
+            arguments: words[1..]
+                .iter()
+                .map(|t| decode_power_shell(&t.raw))
+                .collect(),
+            fields: vec![],
+        };
+        let (mut i, mut positions, mut end_options, mut uncertain, mut create) =
+            (1, 0, false, false, false);
+        while i < words.len() {
+            let token = &words[i];
+            let raw = &token.raw;
+            if raw == "--" || raw == "--%" {
+                break;
+            }
+            if !end_options && raw.starts_with('-') && raw != "-" {
+                let def = option(node, raw, ps).or_else(|| {
+                    if node.path == "docker run" && raw == "--publish" {
+                        option(node, "-p", false)
+                    } else {
+                        None
+                    }
+                });
+                if let Some((def, offset)) = def {
+                    let name = if offset > 0 {
+                        raw[..offset].trim_end_matches(['=', ':'])
+                    } else {
+                        raw.as_str()
+                    };
+                    create |= node.path == "git switch"
+                        && matches!(name, "-c" | "--create" | "-C" | "--force-create");
+                    let takes = def.value != ValueKind::None;
+                    let separate = takes
+                        && offset == 0
+                        && !def.optional_value
+                        && words
+                            .get(i + 1)
+                            .is_some_and(|v| !v.raw.starts_with('-') || v.raw == "-");
+                    let (value, start) = if !takes || (def.optional_value && offset == 0) {
+                        (raw.as_str(), token.start)
+                    } else if offset > 0 {
+                        (&raw[offset..], token.start + offset)
+                    } else if separate {
+                        (words[i + 1].raw.as_str(), words[i + 1].start)
+                    } else {
+                        ("", insertion_point(line, token.end, cursor))
+                    };
+                    let source = def.provider.as_deref().unwrap_or_default();
+                    let mut f =
+                        binding(option_label(&node.path, name, source), value, start, i - 1);
+                    f.option = name.into();
+                    f.description = def.description.clone();
+                    f.provider = source.into();
+                    f.conflicts = def.conflicts.clone();
+                    f.requires = def.requires.clone();
+                    f.repeatable = def.repeatable;
+                    f.choices = def.values.iter().map(|v| v.name.clone()).collect();
+                    if !takes || (def.optional_value && offset == 0) {
+                        f.kind = "switch".into();
+                        f.value = "开启".into();
+                        f.choices = vec!["开启".into(), "关闭".into()];
+                    } else if def.value.is_directory() {
+                        f.kind = "directory".into()
+                    } else if def.value.is_path() {
+                        f.kind = "file".into()
+                    }
+                    if node.path == "docker run"
+                        && matches!(name, "-p" | "--publish")
+                        && !value.is_empty()
+                    {
+                        model.ports(f, value);
+                    } else {
+                        model.fields.push(f)
+                    }
+                    i += 1 + usize::from(separate);
+                    continue;
+                }
+                let mut f = binding("未知选项", raw, token.start, i - 1);
+                f.kind = "unknown".into();
+                f.editable = false;
+                if raw.starts_with("--") && !raw.contains('=') {
+                    f.choices = node
+                        .options
+                        .iter()
+                        .flat_map(|o| &o.names)
+                        .filter(|s| s.starts_with(raw.as_str()))
+                        .cloned()
+                        .collect();
+                    f.choices.sort();
+                    f.choices.dedup();
+                    if !f.choices.is_empty() {
+                        f.kind = "option".into();
+                        f.editable = true;
+                        f.label = "补全选项".into()
+                    }
+                }
+                uncertain = true;
+                model.fields.push(f);
+                i += 1;
+                continue;
+            }
+            let child = format!("{} {}", node.path, raw);
+            if positions == 0
+                && !uncertain
+                && node.children.contains(&child)
+                && let Some(next) = catalog.nodes.get(&child)
+            {
+                node = next;
+                i += 1;
+                continue;
+            }
+            let (label, source) = positional(&node.path, create).unwrap_or(("位置参数", ""));
+            let mut f = binding(label, raw, token.start, i - 1);
+            f.editable &= !uncertain;
+            f.provider = source.into();
+            if node.positional.is_path() {
+                f.kind = if node.positional.is_directory() {
+                    "directory"
+                } else {
+                    "file"
+                }
+                .into()
+            }
+            if !source.is_empty() {
+                f.kind = "text".into()
+            }
+            if matches!(
+                node.path.as_str(),
+                "docker run" | "docker compose exec" | "npm run" | "pnpm run"
+            ) {
+                end_options = true;
+                if positions > 0 {
+                    f.editable = false;
+                    f.label = "传递给程序".into();
+                    f.provider.clear()
+                }
+            }
+            if raw.starts_with('@') {
+                uncertain = true;
+            }
+            model.fields.push(f);
+            i += 1;
+            positions += 1;
+        }
+        model.context = node.path.clone();
+        model.description = node.description.clone();
+        model.examples = node.examples.clone();
+        if positions == 0
+            && !uncertain
+            && !create
+            && i == words.len()
+            && let Some((label, source)) = positional(&node.path, false)
+            && !matches!(node.path.as_str(), "git diff" | "git log" | "git rebase")
+        {
+            let mut field = binding(
+                label,
+                "",
+                insertion_point(line, model.segment.end, cursor),
+                words.len() - 1,
+            );
+            field.provider = source.into();
+            model.fields.push(field);
+        }
+        if model.context == "docker run"
+            && !uncertain
+            && let Some(image) = model.fields.iter().find(|f| f.label == "镜像").cloned()
+        {
+            for (name, label) in [("-d", "后台运行"), ("--rm", "退出后自动删除")] {
+                if !model.fields.iter().any(|f| f.label == label) {
+                    let mut field = binding(label, "", image.span.start, image.arg_index);
+                    field.kind = "switch".into();
+                    field.missing = false;
+                    field.option = name.into();
+                    field.value = "关闭".into();
+                    field.choices = vec!["关闭".into(), "开启".into()];
+                    model.fields.push(field);
+                }
+            }
+        }
+        Some(model)
+    }
+    fn ports(&mut self, mut f: ArgumentBinding, raw: &str) {
+        let bare = raw
+            .strip_suffix("/tcp")
+            .or_else(|| raw.strip_suffix("/udp"))
+            .unwrap_or(raw);
+        let mut parts = bare.rsplitn(3, ':');
+        let container = parts.next().unwrap_or_default();
+        let host = parts.next();
+        if container.parse::<u16>().is_err() || host.is_some_and(|h| h.parse::<u16>().is_err()) {
+            f.label = "端口映射".into();
+            f.editable = false;
+            self.fields.push(f);
+            return;
+        }
+        let split = bare.len() - container.len();
+        if let Some(h) = host {
+            let mut port = f.clone();
+            port.label = "主机端口".into();
+            port.kind = "port".into();
+            port.span.end = f.span.start + split - 1;
+            port.span.start = port.span.end - h.len();
+            port.value = h.into();
+            self.fields.push(port);
+        }
+        f.label = "容器端口".into();
+        f.kind = "port".into();
+        f.span.start += split;
+        f.span.end = f.span.start + container.len();
+        f.value = container.into();
+        if host.is_none() {
+            f.description = "仅指定容器端口，主机端口由 Docker 分配".into()
+        }
+        self.fields.push(f);
+    }
+    pub fn edit(&self, index: usize, value: &str, mode: ArgumentMode) -> Result<TextEdit> {
+        let f = self
+            .fields
+            .get(index)
+            .ok_or_else(|| anyhow::anyhow!("字段不存在"))?;
+        ensure!(f.editable, "表达式只能查看");
+        ensure!(
+            !value.trim().is_empty() && !value.chars().any(char::is_control),
+            "请输入有效的参数值"
+        );
+        let range = f.span;
+        let raw = &self.original[range.start..range.end];
+        let text = if f.value == value {
+            raw.into()
+        } else if f.kind == "switch" || f.kind == "option" {
+            ensure!(f.choices.iter().any(|v| v == value), "请选择列表中的值");
+            if f.kind == "option" {
+                value.into()
+            } else if value == "开启" {
+                format!("{} ", f.option)
+            } else {
+                String::new()
+            }
+        } else {
+            ensure!(
+                !value.starts_with('-') || f.kind == "port",
+                "不能将选项作为参数值"
+            );
+            if f.kind == "port" {
+                ensure!(
+                    value.parse::<u16>().is_ok_and(|n| n > 0)
+                        && value.bytes().all(|b| b.is_ascii_digit()),
+                    "端口范围为 1–65535"
+                );
+            }
+            if matches!(f.label.as_str(), "目标分支" | "新分支名称") {
+                blueberry_guide::validate("guided:branch", "branch", value)
+                    .map_err(anyhow::Error::msg)?;
+            }
+            let mut text = invocation::literal(value, mode);
+            if raw.starts_with('\'') && !text.starts_with('\'') {
+                text = format!("'{text}'")
+            }
+            if raw.starts_with('"')
+                && !value.contains(['"', '$', '\x60'])
+                && mode != ArgumentMode::NativeLegacy
+            {
+                text = format!("\"{value}\"");
+            }
+            if f.missing
+                && !self.original[..range.start].ends_with([':', '='])
+                && !self.original[..range.start].ends_with(char::is_whitespace)
+            {
+                text.insert(0, ' ')
+            }
+            text
+        };
+        Ok(TextEdit { range, text })
+    }
+    pub fn preview(&self, index: usize, value: &str, mode: ArgumentMode) -> Result<String> {
+        self.edit(index, value, mode)?.apply(&self.original)
+    }
+    pub(crate) fn provider_context(&self, f: &ArgumentBinding) -> InputContext {
+        let mut arguments = self.arguments[..f.arg_index.min(self.arguments.len())].to_vec();
+        if !f.option.is_empty() {
+            arguments.push(f.option.clone())
+        }
+        InputContext {
+            command: self.command.clone(),
+            arguments,
+            ..Default::default()
+        }
+    }
+    pub(crate) fn field_candidates(&self) -> Vec<Candidate> {
+        self.fields
+            .iter()
+            .enumerate()
+            .map(|(i, f)| {
+                let value = if f.missing { "待填写" } else { &f.value };
+                Candidate {
+                    id: format!("editor:field:{i}"),
+                    label: format!("{}  {value}", f.label),
+                    description: if f.editable {
+                        f.description.clone()
+                    } else {
+                        "只读，保留原文".into()
+                    },
+                    detail: format!("{}\n{}", self.context, self.original),
+                    source: "命令编辑器".into(),
+                    ..Default::default()
+                }
+            })
+            .collect()
+    }
+    pub(crate) fn parameter(f: &ArgumentBinding) -> TemplateParameter {
+        TemplateParameter {
+            name: "value".into(),
+            label: f.label.clone(),
+            kind: if matches!(f.kind.as_str(), "option" | "switch") {
+                "enum"
+            } else if matches!(f.kind.as_str(), "file" | "directory") {
+                &f.kind
+            } else {
+                "text"
+            }
+            .into(),
+            required: true,
+            values: f.choices.clone(),
+            source: f.provider.clone(),
+            ..Default::default()
+        }
+    }
+    pub(crate) fn line(&self) -> &str {
+        &self.original
+    }
+}

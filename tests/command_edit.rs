@@ -1,0 +1,174 @@
+use blueberry::{command::CommandModel, invocation::ArgumentMode, spec_catalog::Catalog};
+fn model(line: &str, cursor: usize) -> CommandModel {
+    CommandModel::parse(line, cursor, Catalog::builtin()).unwrap_or_else(|| panic!("{line}"))
+}
+
+#[test]
+fn two_hundred_preserving_edits() {
+    let mut n = 0;
+    for (pattern, label, old, new) in [
+        (
+            "docker run -d -p # --name web nginx:latest",
+            "主机端口",
+            "8080:80",
+            "3000:80",
+        ),
+        (
+            "docker run -p 9000:90 -p # --rm demo",
+            "容器端口",
+            "8080:80",
+            "8080:3000",
+        ),
+        (
+            "git -C \"D:\\My Project\" switch -c #",
+            "新分支名称",
+            "feat",
+            "3000",
+        ),
+        ("git switch # --track", "目标分支", "dev", "3000"),
+        ("cargo test --release -p #", "工作区包", "core", "3000"),
+        (
+            "cargo test --features=# --test smoke",
+            "特性名称",
+            "all",
+            "3000",
+        ),
+        ("npm run # -- --key=unknown", "项目脚本", "build", "3000"),
+        ("pnpm run # -- --unknown", "项目脚本", "start", "3000"),
+        (
+            "docker compose -f compose.dev.yml up -d #",
+            "服务",
+            "api",
+            "3000",
+        ),
+        (
+            "Select-String -Pattern # -SimpleMatch",
+            "-Pattern",
+            "term",
+            "3000",
+        ),
+    ] {
+        for prefix in [
+            "",
+            "   ",
+            "Write-Output '管道🫐' | ",
+            "Get-Content \"中文 文件.txt\" | ",
+        ] {
+            for suffix in [
+                "",
+                "   ",
+                "  | Out-String",
+                " ; echo '另一个命令'",
+                " | Select-Object -First 2",
+            ] {
+                let line = format!("{prefix}{}{suffix}", pattern.replace('#', old));
+                let m = model(&line, line.len() - suffix.len());
+                let index = m
+                    .fields
+                    .iter()
+                    .rposition(|f| f.label == label)
+                    .unwrap_or_else(|| panic!("{line}: {:#?}", m.fields));
+                let output = m.preview(index, "3000", ArgumentMode::PowerShell).unwrap();
+                assert_eq!(
+                    output,
+                    format!("{prefix}{}{suffix}", pattern.replace('#', new)),
+                    "{line}"
+                );
+                n += 1;
+            }
+        }
+    }
+    assert_eq!(n, 200);
+}
+
+#[test]
+fn never_rewrite_an_expression_or_unrelated_argument() {
+    for s in [
+        "git switch $branch",
+        "git switch \"feat/$name\"",
+        "git switch 'unclosed",
+        "git switch --unknown value",
+        "git switch @args",
+    ] {
+        let m = model(s, s.len());
+        assert!(!m.fields.iter().any(|f| f.editable), "{s}");
+    }
+    let line = "git log --one --graph";
+    let m = model(line, 13);
+    assert_eq!(
+        m.preview(0, "--oneline", ArgumentMode::PowerShell).unwrap(),
+        "git log --oneline --graph"
+    );
+    let line = "git -C \"D:\\My Project\" switch -c";
+    let m = model(line, line.len());
+    let idx = m.fields.iter().position(|f| f.missing).unwrap();
+    assert_eq!(
+        m.preview(idx, "feature/demo", ArgumentMode::PowerShell)
+            .unwrap(),
+        format!("{line} feature/demo")
+    );
+    assert!(
+        m.preview(idx, "bad..ref", ArgumentMode::PowerShell)
+            .is_err()
+    );
+    let line = "docker run --opaque=123 -p 127.0.0.1:8080:80/tcp --name 'web' nginx:latest";
+    let m = model(line, line.len());
+    let idx = m.fields.iter().position(|f| f.label == "主机端口").unwrap();
+    assert_eq!(
+        m.preview(idx, "3000", ArgumentMode::PowerShell).unwrap(),
+        line.replace("8080", "3000")
+    );
+    assert!(m.preview(idx, "99999", ArgumentMode::PowerShell).is_err());
+    let name = m.fields.iter().position(|f| f.label == "容器名称").unwrap();
+    assert_eq!(
+        m.preview(name, "web2", ArgumentMode::PowerShell).unwrap(),
+        line.replace("'web'", "'web2'")
+    );
+}
+
+#[test]
+fn compose_file_and_switch_values() {
+    use blueberry::providers::{ProjectQuery, collect};
+    use std::sync::atomic::AtomicBool;
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("compose.dev.yml"),
+        "services:\n  web:\n    image: web\n",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.path().join("compose.yml"),
+        "services:\n  prod:\n    image: prod\n",
+    )
+    .unwrap();
+    let mut query = ProjectQuery::new(
+        0,
+        "docker",
+        ["compose", "-f", "compose.dev.yml", "up", "-d"],
+        "",
+        dir.path(),
+        Default::default(),
+    );
+    query.provider = Some("docker.compose.service".into());
+    let result = collect(&query, &AtomicBool::new(false));
+    assert_eq!(
+        result
+            .candidates
+            .iter()
+            .map(|v| v.value.as_str())
+            .collect::<Vec<_>>(),
+        ["web"]
+    );
+    let line = "docker run -d nginx";
+    let m = model(line, line.len());
+    for (name, value, result) in [
+        ("后台运行", "关闭", "docker run  nginx"),
+        ("退出后自动删除", "开启", "docker run -d --rm nginx"),
+    ] {
+        let idx = m.fields.iter().position(|f| f.label == name).unwrap();
+        assert_eq!(
+            m.preview(idx, value, ArgumentMode::PowerShell).unwrap(),
+            result
+        )
+    }
+}

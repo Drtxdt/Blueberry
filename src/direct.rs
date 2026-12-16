@@ -341,9 +341,15 @@ impl Session {
     }
     fn edit_command(&mut self, text: String, token: &str) -> Value {
         self.accepting = true;
-        self.ui = None;
+        let patch = self.ui.take().and_then(|ui| ui.patch);
+        let (start, end, text) = match patch {
+            Some(edit) if edit.range.start != edit.range.end => {
+                (edit.range.start, edit.range.end, edit.text)
+            }
+            _ => (0, self.line.len(), text),
+        };
         json!({"kind":"edit","token":token,"revision":self.revision,"expected_line":self.line,
-            "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),"start":0,"length":self.line.encode_utf16().count(),"text":text})
+            "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),"start":self.line[..start].encode_utf16().count(),"length":self.line[start..end].encode_utf16().count(),"text":text})
     }
     fn refresh_hub(&mut self, settings: &Config, token: &str, history: &[String]) -> Value {
         let ui = self.ui.as_mut().expect("active workbench");
@@ -471,7 +477,7 @@ impl Session {
             }
             "Backspace" => {
                 self.high_surrogate = None;
-                ui.input.pop();
+                ui.query_mut().unwrap().pop();
                 self.selected = 0;
             }
             "UpArrow" | "DownArrow" | "PageUp" | "PageDown" => {
@@ -508,7 +514,7 @@ impl Session {
                     self.high_surrogate = Some(unit);
                 } else if (0xdc00..=0xdfff).contains(&unit) {
                     if let Some(high) = self.high_surrogate.take() {
-                        ui.input.push(
+                        ui.type_text().push(
                             char::from_u32(
                                 0x10000 + (u32::from(high) - 0xd800) * 0x400 + u32::from(unit)
                                     - 0xdc00,
@@ -520,7 +526,7 @@ impl Session {
                     char::from_u32(u32::from(unit)).filter(|ch| !ch.is_control())
                 {
                     self.high_surrogate = None;
-                    ui.input.push(ch);
+                    ui.type_text().push(ch);
                 }
                 self.selected = 0;
             }

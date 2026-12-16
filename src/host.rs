@@ -1560,13 +1560,19 @@ impl State {
     }
 
     fn fill_workbench(&mut self, command: String, writer: &mut impl Write) -> Result<()> {
+        let (start, end, command) = match self.workbench.patch.take() {
+            Some(edit) if edit.range.start != edit.range.end => {
+                (edit.range.start, edit.range.end, edit.text)
+            }
+            _ => (0, self.line.len(), command),
+        };
         self.workbench.form = None;
         self.workbench.project = false;
         self.workbench.close();
         self.searching = false;
         self.completion = Completion {
-            replace_start: 0,
-            replace_end: self.line.len(),
+            replace_start: start,
+            replace_end: end,
             candidates: vec![Candidate {
                 label: command.clone(),
                 insert_text: command,
@@ -1665,7 +1671,8 @@ impl State {
             use crossterm::event::{KeyCode, KeyModifiers};
             match event {
                 Event::Paste(text) => {
-                    if let Some(query) = self.workbench.query_mut() {
+                    if self.workbench.active {
+                        let query = self.workbench.type_text();
                         query.push_str(&text.replace(['\r', '\n'], " "));
                     }
                     self.refresh_hub();
@@ -1689,7 +1696,7 @@ impl State {
                         return Ok(());
                     }
                     match key.code {
-                        KeyCode::BackTab if self.workbench.form.is_some() => {
+                        KeyCode::BackTab => {
                             if self.workbench.back() {
                                 self.request_form_values();
                                 self.refresh_hub();
@@ -1701,7 +1708,7 @@ impl State {
                                 .modifiers
                                 .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
                         {
-                            self.workbench.query_mut().unwrap().push(ch);
+                            self.workbench.type_text().push(ch);
                             self.refresh_hub();
                             return Ok(());
                         }

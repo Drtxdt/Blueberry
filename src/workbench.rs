@@ -10,6 +10,11 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Default)]
 pub(crate) struct Workbench {
     pub active: bool,
+    model: Option<crate::command::CommandModel>,
+    viewing_fields: bool,
+    editing: Option<usize>,
+    overwrite: bool,
+    pub(crate) patch: Option<crate::command::TextEdit>,
     pub input: String,
     pub form: Option<TemplateForm>,
     // The typed filter and the row being previewed are independent.
@@ -38,7 +43,25 @@ impl Workbench {
             result.pending = self.loading_values;
             return result;
         }
-        let (candidates, templates) = crate::hub::search_with_history_guided(
+        if self.viewing_fields
+            && let Some(model) = &self.model
+        {
+            let mut candidates = model.field_candidates();
+            let query = self.input.to_lowercase();
+            candidates.retain(|c| {
+                c.label.to_lowercase().contains(&query)
+                    || c.description.to_lowercase().contains(&query)
+            });
+            return Completion {
+                candidates,
+                argument_hint: format!(
+                    "编辑当前命令 · {} · Enter 修改 · Shift+Tab 返回 · Esc 取消  {}",
+                    model.context, self.input
+                ),
+                ..Default::default()
+            };
+        }
+        let (mut candidates, templates) = crate::hub::search_with_history_guided(
             settings,
             &self.input,
             history,
@@ -46,6 +69,40 @@ impl Workbench {
             crate::hub::guided_template(line, cursor),
         );
         self.templates = templates;
+        if self.input.is_empty() && !line.trim().is_empty() {
+            self.model = crate::command::CommandModel::parse(
+                line,
+                cursor,
+                crate::spec_catalog::Catalog::builtin(),
+            );
+            if let Some(model) = &self.model
+                && !model.fields.is_empty()
+            {
+                candidates.retain(|c| !c.id.contains("guided:"));
+                let missing = model
+                    .fields
+                    .iter()
+                    .find(|field| field.missing && field.editable);
+                let label = match missing {
+                    Some(f) if f.provider == "cargo.packages" => {
+                        "编辑当前命令 · 继续填写 Cargo 包".to_owned()
+                    }
+                    Some(f) => format!("编辑当前命令 · 继续填写{}", f.label),
+                    None => "编辑当前命令".to_owned(),
+                };
+                candidates.insert(
+                    0,
+                    Candidate {
+                        id: "editor:start".into(),
+                        label,
+                        description: model.description.clone(),
+                        detail: line.into(),
+                        source: "命令编辑器".into(),
+                        ..Default::default()
+                    },
+                );
+            }
+        }
         let mut hint = "工作台".to_owned();
         if !self.input.is_empty() {
             hint.push_str(" · 搜索：");
@@ -137,12 +194,33 @@ impl Workbench {
     pub fn query(&self) -> Option<&str> {
         self.active.then_some(&self.input)
     }
+    pub fn type_text(&mut self) -> &mut String {
+        if std::mem::take(&mut self.overwrite) {
+            self.input.clear()
+        }
+        self.chosen = None;
+        self.error = None;
+        &mut self.input
+    }
     pub fn query_mut(&mut self) -> Option<&mut String> {
+        self.overwrite = false;
         self.error = None;
         self.chosen = None;
         self.active.then_some(&mut self.input)
     }
     pub fn back(&mut self) -> bool {
+        if self.viewing_fields || self.editing.is_some() {
+            self.overwrite = false;
+            self.viewing_fields = self.editing.take().is_some();
+            self.form = None;
+            self.loading_values = false;
+            self.input.clear();
+            self.chosen = None;
+            self.error = None;
+            self.generation = self.generation.wrapping_add(1);
+            self.selection.reset();
+            return true;
+        }
         let Some(form) = self.form.as_mut() else {
             return false;
         };
@@ -189,6 +267,7 @@ impl Workbench {
         } else {
             row
         };
+        self.overwrite = false;
         self.input.clone_from(&target.insert_text);
         self.chosen = None;
         self.error = None;
@@ -198,7 +277,12 @@ impl Workbench {
         let row = rows.get(selected)?;
         let (position, count) = form.position();
         Some(crate::menu::FormView {
-            preview: form.preview_value(&row.insert_text),
+            preview: if let (Some(m), Some(i)) = (&self.model, self.editing) {
+                m.preview(i, &row.insert_text, form.argument_mode)
+                    .unwrap_or_else(|_| m.line().into())
+            } else {
+                form.preview_value(&row.insert_text)
+            },
             label: form.current()?.label_or_name().to_owned(),
             position,
             count,
@@ -225,6 +309,16 @@ impl Workbench {
             .as_deref()
             .or_else(|| implicit.map(|row| row.insert_text.as_str()))
             .unwrap_or(&self.input);
+        if let (Some(model), Some(index)) = (&self.model, self.editing) {
+            let result = (|| {
+                let edit = model.edit(index, value, form.argument_mode)?;
+                let text = edit.apply(model.line())?;
+                self.patch = Some(edit);
+                Ok(Some(text))
+            })();
+            self.error = result.as_ref().err().map(|e: &anyhow::Error| e.to_string());
+            return result;
+        }
         let result =
             self.form
                 .as_mut()
@@ -256,6 +350,48 @@ impl Workbench {
     ) -> Result<Option<String>> {
         let project = candidate.id.starts_with("hub:project:");
         let result = (|| {
+            if candidate.id.starts_with("editor:") {
+                let model = self.model.as_ref().context("当前命令已变更")?;
+                self.input.clear();
+                self.chosen = None;
+                self.selection.reset();
+                self.generation = self.generation.wrapping_add(1);
+                let index = if candidate.id == "editor:start" {
+                    model.fields.iter().position(|f| f.missing && f.editable)
+                } else {
+                    Some(
+                        candidate
+                            .id
+                            .strip_prefix("editor:field:")
+                            .context("无效字段")?
+                            .parse()?,
+                    )
+                };
+                let Some(index) = index else {
+                    self.viewing_fields = true;
+                    return Ok(None);
+                };
+                let f = model.fields.get(index).context("字段已变更")?;
+                anyhow::ensure!(f.editable, "该字段包含表达式或参数含义不确定，已保留原文");
+                let param = crate::command::CommandModel::parameter(f);
+                self.loading_values = param.needs_values();
+                let mut form = TemplateForm::new(CommandTemplate {
+                    id: format!("editor:{index}"),
+                    tokens: vec!["{value}".into()],
+                    parameters: vec![param],
+                    ..Default::default()
+                })?;
+                form.edit_context = Some(model.provider_context(f));
+                self.form = Some(form.with_shell(environment, commands, cwd));
+                self.editing = Some(index);
+                self.viewing_fields = false;
+                self.overwrite = !f.missing;
+                if !f.missing {
+                    self.input.clone_from(&f.value)
+                }
+                self.project = false;
+                return Ok(None);
+            }
             if project {
                 crate::packs::verify_approval(cwd)?;
             }

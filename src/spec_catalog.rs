@@ -69,13 +69,13 @@ impl OptionDef {
         self.names.first().map(String::as_str).unwrap_or("")
     }
 
-    fn matches_name(&self, token: &str, insensitive: bool) -> bool {
+    pub(crate) fn matches_name(&self, token: &str, insensitive: bool) -> bool {
         self.names
             .iter()
             .any(|name| token_eq(name, token, insensitive))
     }
 
-    fn matches_inline<'a>(&self, token: &'a str, insensitive: bool) -> Option<&'a str> {
+    pub(crate) fn matches_inline<'a>(&self, token: &'a str, insensitive: bool) -> Option<&'a str> {
         if self.value == ValueKind::None {
             return None;
         }
@@ -1604,7 +1604,7 @@ fn starts_with(candidate: &str, prefix: &str, insensitive: bool) -> bool {
         .is_some_and(|head| token_eq(head, prefix, insensitive))
 }
 
-fn root_is_insensitive(root: &str) -> bool {
+pub(crate) fn root_is_insensitive(root: &str) -> bool {
     root == "pwsh"
         || (root.contains('-')
             && crate::tool_registry::definition(root).is_some_and(|tool| tool.help == "powershell"))

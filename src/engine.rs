@@ -1777,14 +1777,14 @@ fn clamp_cursor(line: &str, cursor: usize) -> usize {
 }
 
 #[derive(Clone, Debug)]
-struct Token {
-    start: usize,
-    end: usize,
-    raw: String,
-    separator: bool,
+pub(crate) struct Token {
+    pub(crate) start: usize,
+    pub(crate) end: usize,
+    pub(crate) raw: String,
+    pub(crate) separator: bool,
 }
 
-fn lex_line(line: &str) -> Vec<Token> {
+pub(crate) fn lex_line(line: &str) -> Vec<Token> {
     let bytes = line.as_bytes();
     let mut tokens = Vec::new();
     let mut cursor = 0;
@@ -1961,7 +1961,7 @@ impl TokenContext {
     }
 }
 
-fn analyze_quotes(raw: &str) -> (Option<u8>, bool) {
+pub(crate) fn analyze_quotes(raw: &str) -> (Option<u8>, bool) {
     let bytes = raw.as_bytes();
     let mut quote = 0u8;
     let mut first_quote = None;
@@ -2010,7 +2010,7 @@ pub fn space_after(text: &str) -> bool {
     quote.is_none() || closed
 }
 
-fn decode_power_shell(raw: &str) -> String {
+pub(crate) fn decode_power_shell(raw: &str) -> String {
     let bytes = raw.as_bytes();
     let mut result = String::new();
     let mut quote = 0u8;
