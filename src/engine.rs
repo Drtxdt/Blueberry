@@ -226,6 +226,37 @@ impl Discovery {
         }
     }
 
+    /// Seed only names and executable paths. A directory timestamp does not
+    /// capture chmod or a retargeted symlink, so the scan always continues.
+    #[cfg(unix)]
+    pub(crate) fn unix_seed(&self, path: &Path) -> Option<CommandIndex> {
+        if !fs::symlink_metadata(path).is_ok_and(|m| m.is_file() && m.len() <= 16 * 1024 * 1024) {
+            return None;
+        }
+        let cache: CacheFile = serde_json::from_slice(&fs::read(path).ok()?).ok()?;
+        if cache.version != CACHE_VERSION || !cache.complete || cache.context != self.index.context
+        {
+            return None;
+        }
+        let mut seed = CommandIndex {
+            complete: false,
+            ..CommandIndex::default()
+        };
+        let roots: HashSet<_> = self.directories.iter().map(PathBuf::as_path).collect();
+        for cmd in cache.commands {
+            let file = cmd.executable_path?;
+            if !file.is_absolute()
+                || file.file_name()? != OsStr::new(&cmd.name)
+                || !roots.contains(file.parent()?)
+                || cmd.name.chars().any(char::is_control)
+            {
+                return None;
+            }
+            seed.insert_executable(cmd.name, file);
+        }
+        Some(seed)
+    }
+
     pub(crate) fn reuse_directories(&mut self, path: &Path) {
         // Never trust a directory record as a complete PATH snapshot.
         let path = path.with_extension("directories.json");
@@ -582,6 +613,14 @@ impl CommandIndex {
         );
     }
 
+    #[cfg(unix)]
+    pub(crate) fn same_executables(&self, other: &Self) -> bool {
+        self.entries
+            .iter()
+            .map(|c| &c.executable_path)
+            .eq(other.entries.iter().map(|c| &c.executable_path))
+    }
+
     pub(crate) fn has_directory_cache(&self) -> bool {
         !self.directory_cache.is_empty()
     }
@@ -661,10 +700,10 @@ impl CommandIndex {
         ));
 
         let write_result = (|| -> io::Result<()> {
-            let mut file = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&temporary)?;
+            let mut options = OpenOptions::new();
+            #[cfg(unix)]
+            std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+            let mut file = options.write(true).create_new(true).open(&temporary)?;
             file.write_all(bytes)?;
             file.flush()?;
             file.sync_all()?;
@@ -1630,6 +1669,9 @@ fn inspect_executable(entry: &fs::DirEntry, extensions: &[String]) -> EntryInspe
     #[cfg(unix)]
     if extensions.is_empty() {
         use std::os::unix::fs::PermissionsExt;
+        if name.chars().any(char::is_control) {
+            return EntryInspection::Ignore;
+        }
         let path = entry.path();
         if !fs::metadata(&path)
             .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)

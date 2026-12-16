@@ -306,6 +306,7 @@ pub fn start(
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
     let socket = dir.join("editor.sock");
+    let index_report = dir.join("index.json");
     let server = UnixListener::bind(&socket)?;
     let settings = config::load(path)?;
     let catalog = completion::catalog_path(&settings, path);
@@ -347,17 +348,48 @@ pub fn start(
             // Keep native edits and the first menu independent of PATH enumeration.
             let scan = engine.clone();
             std::thread::spawn(move || {
+                let started = std::time::Instant::now();
                 let path = env::var_os("PATH").unwrap_or_default();
                 let mut d = crate::engine::Discovery::new(&path, std::ffi::OsStr::new(""));
+                let cache = config::cache_dir().join("unix-commands.json");
+                let persistent =
+                    cache.is_absolute() && env::split_paths(&path).all(|p| p.is_absolute());
+                let seed = persistent
+                    .then(|| d.unix_seed(&cache))
+                    .flatten()
+                    .map(Arc::new);
+                if let Some(seed) = &seed {
+                    *scan.index.write().unwrap() = seed.clone();
+                }
                 let mut last = std::time::Instant::now();
                 while !d.step() {
-                    if last.elapsed() >= Duration::from_millis(100) {
+                    if seed.is_none() && last.elapsed() >= Duration::from_millis(100) {
                         let snapshot = Arc::new(d.snapshot());
                         *scan.index.write().unwrap() = snapshot;
                         last = std::time::Instant::now();
                     }
                 }
-                *scan.index.write().unwrap() = Arc::new(d.snapshot());
+                let final_index = Arc::new(d.snapshot());
+                *scan.index.write().unwrap() = final_index.clone();
+                if persistent
+                    && final_index.is_complete()
+                    && seed
+                        .as_ref()
+                        .is_none_or(|old| !old.same_executables(&final_index))
+                {
+                    let _ = final_index.save(&cache);
+                }
+                // Non-sensitive, per-session discovery identity for diagnostics.
+                // Publish only after a fresh scan. Never persist query text.
+                let state = serde_json::json!({
+                    "seed": seed.is_some(), "complete": final_index.is_complete(),
+                    "commands": final_index.len(),
+                    "scan_ms": started.elapsed().as_secs_f64()*1000.0
+                });
+                let tmp = index_report.with_extension("tmp");
+                if std::fs::write(&tmp, state.to_string()).is_ok() {
+                    let _ = std::fs::rename(tmp, index_report);
+                }
             });
             for stream in server.incoming().flatten() {
                 if Arc::strong_count(&engine) > 8 {
@@ -379,4 +411,52 @@ pub fn start(
         .replace("@TRIGGER@", &trigger.to_string())
         .replace("@HUB@", &hub.to_string())
         .replace("@AUTO@", if auto { "1" } else { "0" }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn cache_seeds_names_only_and_does_not_skip_chmod() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let bin = dir.path().join("bin");
+        std::fs::create_dir(&bin).unwrap();
+        let tool = bin.join("two-words");
+        std::fs::write(&tool, "").unwrap();
+        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let cache = dir.path().join("cache.json");
+        let scan = || crate::engine::Discovery::new(bin.as_os_str(), std::ffi::OsStr::new(""));
+        let mut first = scan();
+        while !first.step() {}
+        let index = first.snapshot();
+        index.save(&cache).unwrap();
+        let mut next = scan();
+        let seed = next.unix_seed(&cache).unwrap();
+        assert_eq!(seed.len(), 1);
+        assert!(index.same_executables(&seed));
+        assert!(!seed.is_complete());
+        assert_eq!(
+            std::fs::metadata(&cache).unwrap().permissions().mode() & 0o077,
+            0
+        );
+        std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o600)).unwrap();
+        while !next.step() {}
+        assert!(!next.snapshot().same_executables(&seed));
+        std::fs::write(&cache, "{").unwrap();
+        assert!(scan().unix_seed(&cache).is_none());
+    }
+
+    #[test]
+    fn a_newer_zle_packet_interrupts_debounce_without_losing_bytes() {
+        let (server, mut editor) = UnixStream::pair().unwrap();
+        let mut input = BufReader::new(&server);
+        assert!(!Engine::superseded(&mut input, Duration::ZERO).unwrap());
+        writeln!(editor, "auto\t2").unwrap();
+        assert!(Engine::superseded(&mut input, Duration::from_secs(1)).unwrap());
+        assert!(server.read_timeout().unwrap().is_none());
+        let mut line = String::new();
+        assert!(read_line(&mut input, &mut line).unwrap());
+        assert_eq!(line, "auto\t2");
+    }
 }
