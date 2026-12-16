@@ -669,6 +669,22 @@ struct State {
     pending_history_paste: Option<(String, u64)>,
 }
 
+// The nested adapter can lose its event writer while an edit is already
+// waiting in the opposite direction. Track the two directions independently.
+fn record_event_fallback(status: &mut Value, event: &Value) -> bool {
+    if !status.is_object()
+        || event["transport"] != "osc"
+        || !matches!(event["request_transport"].as_str(), Some("pipe" | "file"))
+        || (status["transport"] == "osc"
+            && status["request_transport"] == event["request_transport"])
+    {
+        return false;
+    }
+    status["transport"] = json!("osc");
+    status["request_transport"] = event["request_transport"].clone();
+    true
+}
+
 impl State {
     fn request_form_values(&mut self) {
         self.form_values_request = self.form_values_request.wrapping_add(1);
@@ -840,6 +856,11 @@ impl State {
         }
     }
     fn message(&mut self, value: Value, _writer: &mut impl Write, worker: &Worker) -> Result<()> {
+        if value["event"] != "capabilities"
+            && record_event_fallback(&mut self.adapter_status, &value)
+        {
+            self.status_writer.update(self.adapter_status.clone());
+        }
         self.trace.event(
             "nested_message",
             Some(self.revision),
@@ -3417,6 +3438,25 @@ mod snapshot_tests {
             selection_after_refresh(&full, 2, true, &Completion::default()),
             0
         );
+    }
+    #[test]
+    fn nested_event_fallback_preserves_the_reported_edit_route() {
+        let mut status = json!({"transport":"pipe", "ready":true});
+        let half = json!({"event":"buffer","transport":"osc","request_transport":"pipe"});
+        assert!(!record_event_fallback(&mut Value::Null, &half));
+        assert!(!record_event_fallback(
+            &mut status,
+            &json!({"event":"buffer"})
+        ));
+        assert!(record_event_fallback(&mut status, &half));
+        assert_eq!(
+            status,
+            json!({"transport":"osc","request_transport":"pipe","ready":true})
+        );
+        assert!(!record_event_fallback(&mut status, &half));
+        let full = json!({"event":"buffer","transport":"osc","request_transport":"file"});
+        assert!(record_event_fallback(&mut status, &full));
+        assert_eq!(status["request_transport"], "file");
     }
     #[test]
     fn default_host_and_explicit_compatibility_transport() {
