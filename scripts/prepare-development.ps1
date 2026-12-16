@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [string]$Source = (Join-Path $PSScriptRoot '..\target\release\blueberry.exe'),
-    [string]$Destination = (Join-Path $env:LOCALAPPDATA 'Blueberry-Dev')
+    [string]$Destination,
+    [ValidateSet('Dev', 'Next')][string]$Channel = 'Dev'
 )
 $ErrorActionPreference = 'Stop'
 function Get-BlueberryCandidateHash([string]$FilePath) {
@@ -14,6 +15,9 @@ function Get-BlueberryCandidateHash([string]$FilePath) {
         finally { $stream.Dispose() }
     } finally { $hash.Dispose() }
 }
+$name = "Blueberry-$Channel"
+$fileName = $name.ToLowerInvariant() + '.exe'
+if (-not $Destination) { $Destination = Join-Path $env:LOCALAPPDATA $name }
 $Source = (Resolve-Path -LiteralPath $Source).Path
 $Destination = [System.IO.Path]::GetFullPath($Destination)
 if (Test-Path -LiteralPath $Destination) { throw "Choose an unused directory. Already exists at $Destination" }
@@ -22,7 +26,7 @@ $null = New-Item -ItemType Directory -Path $Destination
 $config = Join-Path $Destination 'config'
 $null = New-Item -ItemType Directory -Path $config
 $null = New-Item -ItemType Directory -Path (Join-Path $Destination 'cache')
-$exe = Join-Path $Destination 'blueberry-dev.exe'
+$exe = Join-Path $Destination $fileName
 [System.IO.File]::Copy($Source, $exe, $false)
 if ((Get-BlueberryCandidateHash $exe) -ne $expected) { throw 'Copy verification failed' }
 $utf8 = [Text.UTF8Encoding]::new($false)
@@ -35,8 +39,8 @@ record = false
 [trigger]
 vscode_light = false
 '@, $utf8)
-$entry = Join-Path $Destination 'Blueberry-Dev.cmd'
-[System.IO.File]::WriteAllText($entry, "@echo off{N}setlocal{N}""%~dp0blueberry-dev.exe"" run --host-mode direct %*{N}exit /b %errorlevel%{N}".Replace('{N}',[Environment]::NewLine), [Text.Encoding]::ASCII)
+$entry = Join-Path $Destination "$name.cmd"
+[System.IO.File]::WriteAllText($entry, "@echo off{N}setlocal{N}""%~dp0$fileName"" run --host-mode direct %*{N}exit /b %errorlevel%{N}".Replace('{N}',[Environment]::NewLine), [Text.Encoding]::ASCII)
 & $exe config check
 if ($LASTEXITCODE -ne 0) { throw 'Development config check failed' }
 [PSCustomObject]@{Entry=$entry;Executable=$exe;SHA256=$expected;Config=$config}

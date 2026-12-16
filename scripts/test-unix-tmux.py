@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
 import time
 
@@ -50,5 +49,14 @@ def exercise(exe, shell):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[2:] or ["bash","zsh","fish"]:
-        exercise(str(Path(sys.argv[1]).resolve()), name)
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", type=Path)
+    parser.add_argument("shells", nargs="*", default=["bash","zsh","fish"])
+    parser.add_argument("--repeat", type=int, default=1)
+    args = parser.parse_args()
+    if args.repeat < 1:
+        parser.error("Expected a positive repetition count")
+    for name in args.shells:
+        for i in range(args.repeat):
+            exercise(str(args.exe.resolve()), name)

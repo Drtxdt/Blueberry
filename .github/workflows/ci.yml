@@ -101,7 +101,7 @@ jobs:
   pr-gate:
     name: PR acceptance
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance]
+    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful functional, package and applicable review checks
@@ -112,7 +112,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           for job, check in json.loads(os.environ["RESULTS"]).items():
-              expected = "skipped" if job in {"review-profile-ab", "terminal-endurance"} and os.environ["REVIEW_MATRIX"] == "false" else "success"
+              expected = "skipped" if job in {"review-profile-ab", "terminal-endurance", "unix-endurance"} and os.environ["REVIEW_MATRIX"] == "false" else "success"
               if check["result"] != expected:
                   raise SystemExit(f"{job}: {check['result']}, expected {expected}")
           PY
@@ -165,6 +165,26 @@ jobs:
         run: |
           python3 -B scripts/test-unix-sessions.py ./target/debug/blueberry
           python3 -B scripts/test-unix-tmux.py ./target/debug/blueberry
+  unix-endurance:
+    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
+    needs: [quick]
+    name: Linux PTY and tmux x60 / ${{ matrix.shell }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [bash, zsh, fish]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update -qq && sudo apt-get install -y fish zsh tmux
+      - run: cargo build --locked --release --bin blueberry
+      - name: Exercise native editor and enhanced menu in independent sessions
+        run: |
+          python3 -B scripts/test-unix-sessions.py ./target/release/blueberry "${{ matrix.shell }}" --repeat 60
+          python3 -B scripts/test-unix-tmux.py ./target/release/blueberry "${{ matrix.shell }}" --repeat 60
   terminal-endurance:
     if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
     needs: [quick]

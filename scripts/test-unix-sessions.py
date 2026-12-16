@@ -41,7 +41,11 @@ class Session:
             except OSError as e:
                 os.write(2, str(e).encode())
                 os._exit(1)
-        self.poll(.5)
+        # Wait for the editor instead of assuming a fixed startup duration.
+        if shell == "fish":
+            self.poll(.5)
+        else:
+            self.expect("\x1b[?2004h", 8, raw=True)
         self.send("printf 'BB%s\\n' READY\r")
         self.expect("BBREADY", 8)
         self.poll(.2)
@@ -250,13 +254,18 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("exe",type=Path)
     parser.add_argument("shells",nargs="*",default=["bash","zsh","fish"])
+    parser.add_argument("--repeat", type=int, default=1)
     opts=parser.parse_args()
+    if opts.repeat < 1:
+        parser.error("Expected a positive repetition count")
     failed=[]
     for sh in opts.shells:
         try:
-            check(str(opts.exe.resolve()),sh)
-            if sh=="bash": languages(str(opts.exe.resolve()))
-            if sh=="zsh": automatic(str(opts.exe.resolve()))
+            for i in range(opts.repeat):
+                check(str(opts.exe.resolve()),sh)
+                if sh=="bash": languages(str(opts.exe.resolve()))
+                if sh=="zsh": automatic(str(opts.exe.resolve()))
+                print(f"{sh} session {i+1}/{opts.repeat}", flush=True)
         except Exception as error:
             failed.append(sh)
             print("FAIL",sh, str(error), flush=True)

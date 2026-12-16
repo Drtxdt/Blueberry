@@ -118,3 +118,7 @@ if [[ @AUTO@ == 1 && $(bindkey '^M') == *' accept-line' && $(bindkey '^J') == *'
     add-zle-hook-widget line-pre-redraw _bb_redraw
     add-zle-hook-widget line-finish _bb_finish
 fi
+
+if [[ $BLUEBERRY_BIN == */blueberry-next ]] && ! command -v blueberry-next >/dev/null 2>&1; then
+    blueberry-next() { "$BLUEBERRY_BIN" "$@"; }
+fi

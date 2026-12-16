@@ -24,3 +24,9 @@ end
 __blueberry_bind \e\[@TRIGGER@~ menu
 __blueberry_bind \e\[@HUB@~ hub
 functions -e __blueberry_bind
+
+if string match -q '*/blueberry-next' -- "$BLUEBERRY_BIN"; and not type -q blueberry-next
+    function blueberry-next
+        "$BLUEBERRY_BIN" $argv
+    end
+end

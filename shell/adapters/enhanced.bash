@@ -20,3 +20,7 @@ _blueberry_bind() {
 _blueberry_bind @TRIGGER@ menu
 _blueberry_bind @HUB@ hub
 unset -f _blueberry_bind
+
+if [[ $BLUEBERRY_BIN == */blueberry-next ]] && ! command -v blueberry-next >/dev/null 2>&1; then
+    blueberry-next() { "$BLUEBERRY_BIN" "$@"; }
+fi
