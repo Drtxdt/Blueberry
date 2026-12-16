@@ -25,6 +25,8 @@ pub struct CommandModel {
 #[derive(Debug, Clone, Serialize)]
 pub struct ArgumentBinding {
     pub label: String,
+    pub raw: String,
+    pub quote: Option<char>,
     pub option: String,
     pub value: String,
     pub description: String,
@@ -119,6 +121,8 @@ fn positional(context: &str, create: bool) -> Option<(&'static str, &'static str
 fn binding(label: &str, raw: &str, start: usize, index: usize) -> ArgumentBinding {
     ArgumentBinding {
         label: label.into(),
+        raw: raw.into(),
+        quote: analyze_quotes(raw).0.map(char::from),
         option: String::new(),
         value: decode_power_shell(raw),
         description: String::new(),
@@ -154,7 +158,12 @@ fn option_label<'a>(context: &str, key: &'a str, provider: &str) -> &'a str {
     }
 }
 fn option<'a>(node: &'a Node, token: &str, ps: bool) -> Option<(&'a OptionDef, usize)> {
-    if let Some(opt) = node.options.iter().find(|o| o.matches_name(token, ps)) {
+    if let Some(opt) = node
+        .options
+        .iter()
+        .filter(|o| o.matches_name(token, ps))
+        .max_by_key(|o| o.provider.is_some())
+    {
         return Some((opt, 0));
     }
     node.options
@@ -416,6 +425,7 @@ impl CommandModel {
             port.span.end = f.span.start + split - 1;
             port.span.start = port.span.end - h.len();
             port.value = h.into();
+            port.raw = h.into();
             self.fields.push(port);
         }
         f.label = "容器端口".into();
@@ -423,6 +433,7 @@ impl CommandModel {
         f.span.start += split;
         f.span.end = f.span.start + container.len();
         f.value = container.into();
+        f.raw = container.into();
         if host.is_none() {
             f.description = "仅指定容器端口，主机端口由 Docker 分配".into()
         }

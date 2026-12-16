@@ -16,6 +16,17 @@ const MAX_ROWS: usize = 100;
 const MAX_WIDTH: usize = 512;
 const MAX_RESULTS: usize = 1_000;
 
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct DiagnosticsConfig {
+    pub project: bool,
+}
+impl Default for DiagnosticsConfig {
+    fn default() -> Self {
+        Self { project: true }
+    }
+}
+
 /// Top-level Blueberry configuration.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -26,6 +37,7 @@ pub struct Config {
     pub history: HistoryConfig,
     pub ui: UiConfig,
     pub completion: CompletionConfig,
+    pub diagnostics: DiagnosticsConfig,
     /// Offline overrides keyed by the full canonical command context.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub descriptions: BTreeMap<String, String>,

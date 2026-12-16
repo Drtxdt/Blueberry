@@ -29,6 +29,17 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// 离线解释当前命令。cursor 按 UTF-8 字节计。
+    Inspect {
+        #[arg(long)]
+        line: String,
+        #[arg(long)]
+        cursor: Option<usize>,
+        #[arg(long, default_value = ".")]
+        cwd: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
     /// Print session-scoped native completions. Does not change startup files.
     Init {
         #[arg(long, value_enum)]
@@ -1427,6 +1438,45 @@ fn execute() -> Result<u32> {
                 StartupAction::Status => "status",
             };
             blueberry::startup::run(action, profile.as_deref(), owned_only)
+        }
+        Command::Inspect {
+            line,
+            cursor,
+            cwd,
+            json,
+        } => {
+            let cursor = cursor.unwrap_or(line.len());
+            validate_cursor(&line, cursor)?;
+            let settings = config::load(cli.config.as_deref())?;
+            let path = catalog_directory(&settings, cli.config.as_deref());
+            let custom = path
+                .try_exists()?
+                .then(|| load_catalog(&path))
+                .transpose()?;
+            let model = blueberry::command::CommandModel::parse(
+                &line,
+                cursor,
+                custom.as_ref().unwrap_or(Catalog::builtin()),
+            )
+            .context("无法可靠解析该命令或光标所在片段，保留原文")?;
+            let result = blueberry::inspect::inspect(
+                model,
+                settings.diagnostics.project.then_some(cwd.as_path()),
+            );
+            if json {
+                println!("{}", serde_json::to_string_pretty(&result)?)
+            } else {
+                for row in result.explanation {
+                    println!("{row}")
+                }
+                for d in result.diagnostics {
+                    println!("[{}] {}  {}", d.severity, d.message, d.advice)
+                }
+                if let Some(h) = result.help {
+                    println!("示例  {}\n注意  {}\n{}", h.example, h.caution, h.url)
+                }
+            }
+            Ok(0)
         }
         Command::Complete {
             line,

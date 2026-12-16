@@ -15,6 +15,7 @@ pub mod engine;
 mod environment;
 pub mod host;
 pub mod hub;
+pub mod inspect;
 pub use blueberry_parser::invocation;
 pub use blueberry_terminal::input;
 pub mod maintenance;

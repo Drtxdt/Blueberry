@@ -91,6 +91,15 @@ fn render_overlay(
         let form = state
             .workbench
             .form_view(&state.completion.candidates, state.selected);
+        let context_help = if state.details && !state.workbench.active {
+            crate::inspect::extra(
+                &state.line,
+                state.cursor,
+                state.completion.candidates.get(state.selected),
+            )
+        } else {
+            None
+        };
         draw_overlay(
             &mut state.overlay,
             state.parser.screen(),
@@ -106,6 +115,7 @@ fn render_overlay(
                 incomplete: state.completion.pending,
                 details: state.details,
                 detail_page: state.detail_page,
+                context_help: context_help.as_deref(),
                 argument_hint: Some(state.completion.argument_hint.as_str()),
                 searching: state.searching && state.workbench.query().is_none(),
                 diagnostic: state
@@ -2085,7 +2095,7 @@ impl State {
                     .candidates
                     .get(self.selected)
                     .map(|c| {
-                        crate::menu::detail_lines(
+                        crate::menu::expanded_lines(
                             c,
                             (self.parser.screen().size().1 as usize).min(
                                 if self.config.ui.width == 0 {
@@ -2094,6 +2104,12 @@ impl State {
                                     self.config.ui.width
                                 },
                             ),
+                            if self.workbench.active {
+                                None
+                            } else {
+                                crate::inspect::extra(&self.line, self.cursor, Some(c))
+                            }
+                            .as_deref(),
                         )
                         .len()
                         .saturating_sub(1)

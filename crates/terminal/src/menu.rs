@@ -36,6 +36,7 @@ pub struct MenuState<'a> {
     pub incomplete: bool,
     pub details: bool,
     pub detail_page: usize,
+    pub context_help: Option<&'a str>,
     pub argument_hint: Option<&'a str>,
     pub searching: bool,
     pub diagnostic: Option<&'a str>,
@@ -189,14 +190,14 @@ pub fn render_with_state(
     }
     if state.details {
         push(&format!("{}：{}", candidate.label, candidate.description));
-        for line in detail_lines(candidate, frame.width as usize)
+        for line in expanded_lines(candidate, frame.width as usize, state.context_help)
             .iter()
             .skip(state.detail_page * 3)
             .take(3)
         {
             push(line);
         }
-        if candidate.detail.is_empty() {
+        if candidate.detail.is_empty() && state.context_help.is_none() {
             push("暂无更多说明；接受候选只插入文本。");
         }
     }
@@ -243,7 +244,13 @@ fn localized_hint(text: &str) -> std::borrow::Cow<'_, str> {
 }
 
 pub fn detail_lines(candidate: &Candidate, width: usize) -> Vec<String> {
+    expanded_lines(candidate, width, None)
+}
+pub fn expanded_lines(candidate: &Candidate, width: usize, help: Option<&str>) -> Vec<String> {
     let mut parts = Vec::new();
+    if let Some(text) = help {
+        parts.push(text.to_owned());
+    }
     if !candidate.detail.is_empty() {
         parts.push(candidate.detail.trim().to_owned());
     }

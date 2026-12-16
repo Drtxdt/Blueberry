@@ -2448,6 +2448,34 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
 }
 
 #[test]
+fn direct_inspect_keeps_the_line_read_only() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git log --one --graph")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("解释当前命令", TIMEOUT)?;
+    h.send(b"\x1b[B")?;
+    wait_workflow_screen(&mut h, "inspection action", |s| {
+        s.lines()
+            .any(|r| r.contains('›') && r.contains("解释当前命令"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("当前规格未识别 --one", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.wait_text("当前规格未识别 --one", TIMEOUT)?;
+    h.send(b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_")?;
+    wait_workflow_screen(&mut h, "inspection closed", |s| {
+        s.contains("git log --one --graph")
+            && !s.contains("当前规格未识别")
+            && !s.contains("命令解释")
+    })?;
+    h.send(b"\x03")?;
+    wait_workflow_screen(&mut h, "line cancelled", |s| s.matches("PS ").count() >= 2)?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_semantic_editor_changes_only_the_published_port() -> Result<()> {
     let dir = direct_fixture()?;
     let mut h = start(dir.path())?;

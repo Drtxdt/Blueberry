@@ -12,6 +12,8 @@ pub(crate) struct Workbench {
     pub active: bool,
     model: Option<crate::command::CommandModel>,
     viewing_fields: bool,
+    explanations: Option<Vec<Candidate>>,
+    project_diagnostics: bool,
     editing: Option<usize>,
     overwrite: bool,
     pub(crate) patch: Option<crate::command::TextEdit>,
@@ -42,6 +44,24 @@ impl Workbench {
             let mut result = crate::hub::form_completion(form, &self.input, line.len());
             result.pending = self.loading_values;
             return result;
+        }
+        if let Some(rows) = &self.explanations {
+            let q = self.input.to_lowercase();
+            return Completion {
+                candidates: rows
+                    .iter()
+                    .filter(|c| {
+                        c.label.to_lowercase().contains(&q)
+                            || c.description.to_lowercase().contains(&q)
+                    })
+                    .cloned()
+                    .collect(),
+                argument_hint: format!(
+                    "命令解释 · F1 详情 · Shift+Tab 返回 · Esc 关闭  {}",
+                    self.input
+                ),
+                ..Default::default()
+            };
         }
         if self.viewing_fields
             && let Some(model) = &self.model
@@ -102,6 +122,22 @@ impl Workbench {
                     },
                 );
             }
+        }
+        if let Some(model) = &self.model
+            && (self.input.is_empty() || "解释当前命令 诊断 explain".contains(&self.input))
+        {
+            self.project_diagnostics = settings.diagnostics.project;
+            candidates.insert(
+                usize::from(candidates.first().is_some_and(|c| c.id == "editor:start")),
+                Candidate {
+                    id: "inspect:start".into(),
+                    label: "解释当前命令".into(),
+                    description: model.description.clone(),
+                    detail: model.line().into(),
+                    source: "语义诊断".into(),
+                    ..Default::default()
+                },
+            )
         }
         let mut hint = "工作台".to_owned();
         if !self.input.is_empty() {
@@ -209,7 +245,7 @@ impl Workbench {
         self.active.then_some(&mut self.input)
     }
     pub fn back(&mut self) -> bool {
-        if self.viewing_fields || self.editing.is_some() {
+        if self.explanations.take().is_some() || self.viewing_fields || self.editing.is_some() {
             self.overwrite = false;
             self.viewing_fields = self.editing.take().is_some();
             self.form = None;
@@ -350,6 +386,18 @@ impl Workbench {
     ) -> Result<Option<String>> {
         let project = candidate.id.starts_with("hub:project:");
         let result = (|| {
+            if candidate.id.starts_with("inspect:") {
+                if candidate.id == "inspect:start" {
+                    let m = self.model.clone().context("待解释命令已变更")?;
+                    self.explanations = Some(
+                        crate::inspect::inspect(m, self.project_diagnostics.then_some(cwd)).rows(),
+                    );
+                    self.input.clear();
+                    self.selection.reset();
+                    self.generation = self.generation.wrapping_add(1);
+                }
+                return Ok(None);
+            }
             if candidate.id.starts_with("editor:") {
                 let model = self.model.as_ref().context("当前命令已变更")?;
                 self.input.clear();

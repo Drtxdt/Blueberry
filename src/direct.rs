@@ -91,6 +91,7 @@ struct Session {
     history_pending: bool,
     history_partial: bool,
     details: bool,
+    detail_page: usize,
 }
 use crate::workbench::Workbench;
 
@@ -120,6 +121,7 @@ impl Session {
             history_pending: false,
             history_partial: false,
             details: false,
+            detail_page: 0,
         }
     }
     fn query(&mut self, value: &Value) -> Result<()> {
@@ -214,6 +216,11 @@ impl Session {
             .ui
             .as_ref()
             .and_then(|ui| ui.form_view(&completion.candidates, self.selected));
+        let help = if self.details && self.ui.is_none() {
+            crate::inspect::extra(&self.line, self.cursor, candidate)
+        } else {
+            None
+        };
         let menu = crate::menu::render_with_state(
             &completion.candidates,
             self.selected,
@@ -228,6 +235,8 @@ impl Session {
                 workbench: self.ui.is_some(),
                 incomplete: completion.pending,
                 details: self.details,
+                detail_page: self.detail_page,
+                context_help: help.as_deref(),
                 searching: self.searching,
                 diagnostic: self
                     .ui
@@ -400,6 +409,29 @@ impl Session {
             ));
         });
     }
+    fn scroll_help(&mut self, key: &str, candidate: Option<&Candidate>) -> bool {
+        if !self.details || !matches!(key, "PageDown" | "PageUp") {
+            self.detail_page = 0;
+            return false;
+        }
+        let extra = if self.ui.is_none() {
+            crate::inspect::extra(&self.line, self.cursor, candidate)
+        } else {
+            None
+        };
+        let max = candidate.map_or(0, |c| {
+            crate::menu::expanded_lines(c, (self.width as usize).clamp(1, 100), extra.as_deref())
+                .len()
+                .saturating_sub(1)
+                / 3
+        });
+        self.detail_page = if key == "PageUp" {
+            self.detail_page.saturating_sub(1)
+        } else {
+            (self.detail_page + 1).min(max)
+        };
+        true
+    }
     fn ui_key(
         &mut self,
         value: &Value,
@@ -427,6 +459,11 @@ impl Session {
         self.revision = next;
         self.selected_id = None;
         let key = value["key"].as_str().unwrap_or("");
+        if self.scroll_help(key, seen.as_ref().map(|v| &v.2))
+            && let Some(rows) = self.last_completion.clone()
+        {
+            return Ok(self.paint_snapshot(rows, settings, token));
+        }
         if key == "F1" {
             self.details = !self.details;
             if let Some(rows) = self.last_completion.clone() {
@@ -562,7 +599,12 @@ impl Session {
         let count = completion.candidates.len();
         self.revision = next;
         self.geometry(value);
-        self.selected = if value["key"] == "F1" {
+        self.selected = if self.scroll_help(
+            value["key"].as_str().unwrap_or(""),
+            completion.candidates.get(current),
+        ) {
+            current
+        } else if value["key"] == "F1" {
             self.details = !self.details;
             current
         } else if value["key"] == "PageDown" || value["key"] == "PageUp" {
