@@ -119,6 +119,11 @@ def session(opts, base, language, peer, count):
     with tempfile.TemporaryDirectory(prefix="bbpaired-") as tmp:
         root = Path(tmp)
         tools["fixture"](root)
+        if opts.suite == "contexts":
+            # Measure static Docker options without reading a live daemon.
+            docker = root/"tools/docker"
+            docker.write_text("#!/bin/sh\nexit 1\n")
+            docker.chmod(0o700)
         other = None
         if peer:
             other = root/"psc"
@@ -161,7 +166,7 @@ def measure(opts):
     bridge = digest(base/("PSCompletions."+opts.shell))
     if bridge != BRIDGES[opts.shell]:
         raise ValueError(f"Unrecognized {opts.shell} bridge")
-    result = dict(shell=opts.shell, build=digest(opts.exe), peer="PSCompletions 8.0.6",
+    result = dict(shell=opts.shell, suite=opts.suite, build=digest(opts.exe), peer="PSCompletions 8.0.6",
                   peer_hash=HASH, peer_catalog_count=catalog["count"],
                   peer_bridge=bridge, packages=packages,
                   sessions=[])
@@ -171,13 +176,26 @@ def measure(opts):
                 name = "PSCompletions" if peer else "Blueberry"
                 rows = session(opts, base, lang, peer, opts.count)
                 result["sessions"].append(dict(language=lang, round=repeat+1, tool=name, rows=rows))
+                # Dynamic menus can display names from the user's machine.
+                # Keep ranks and successful buffers, never unrelated names.
+                if opts.suite == "contexts":
+                    for row in rows:
+                        row.pop("visible")
+                        if not row["correct"]:
+                            row.pop("buffer")
                 timings = [r["first_ms"] for r in rows if r["first_ms"] is not None]
                 print(name, lang, len(rows), "top3", sum(r["top3"] for r in rows),
                       "correct", sum(r["correct"] for r in rows), "timed", len(timings),
                       "median_ms", statistics.median(timings) if timings else None, flush=True)
-                if opts.count < len(TASKS):
+                if opts.count < len(TASKS) and opts.suite == "shared":
                     print([(r["line"], r["visible"][:4], r["buffer"]) for r in rows])
     return result
+
+
+def context_tasks():
+    source = Path(__file__).resolve().parents[1]/"tests/fixtures/context-quality.txt"
+    return [tuple(row.split("|", 1)) for row in source.read_text(encoding="utf8").splitlines()
+            if row and not row.startswith("[")]
 
 
 if __name__ == "__main__":
@@ -186,10 +204,15 @@ if __name__ == "__main__":
     parser.add_argument("peer", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--shell", choices=["bash", "zsh"], default="bash")
-    parser.add_argument("--count", type=int, default=len(TASKS))
+    parser.add_argument("--suite", choices=["shared", "contexts"], default="shared")
+    parser.add_argument("--count", type=int)
     parser.add_argument("--rounds", type=int, default=2)
     args = parser.parse_args()
     args.exe = args.exe.resolve()
+    if args.suite == "contexts":
+        TASKS = context_tasks()
+    if args.count is None:
+        args.count = len(TASKS)
     if not 0 < args.count <= len(TASKS) or args.rounds < 1:
         parser.error("Invalid trial count")
     with args.output.open("x") as out:

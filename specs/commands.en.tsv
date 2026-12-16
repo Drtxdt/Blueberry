@@ -22,6 +22,7 @@ apt autoremove	Remove unused packages
 apt build-dep	Install/remove packages in an attempt to satisfy the build dependencies for a source package
 apt changelog	Show the changelog for a package
 apt clean	Remove downloaded package files
+apt depends	List package dependencies
 apt download	Download package binary into the current directory
 apt edit-sources	Edit the list of package sources
 apt full-upgrade	Install available upgrades, removing currently installed packages if needed to upgrade the system as a whole
@@ -30,12 +31,15 @@ apt install --simulate	Simulate running this command and show it's output, witho
 apt list	List packages
 apt list --installed	List installed packages
 apt list --upgradable	List upgradable packages
+apt policy	Inspect version and repository priorities
 apt purge	Remove package(s) and their configuration files
+apt rdepends	Show reverse dependencies
 apt reinstall	Reinstall package(s)
 apt remove	Remove package(s)
 apt satisfy	Satisfy package dependencies
 apt search	Search for packages
 apt show	Show package details
+apt showsrc	Show source package metadata
 apt source	Fetch package source files
 apt update	Update the package database
 apt upgrade	Install all available upgrades
@@ -658,10 +662,28 @@ clang++ -std	Language standard to compile for
 clang-format	Format C family source
 cmake	Command-line interface of the cross-platform buildsystem generator CMake
 cmake --build	Project binary directory to be built and must be first. This is required unless a preset is specified
+cmake --build --clean-first	Clean before building
+cmake --build --config	Select a build configuration
 cmake --build --preset	Use a build preset to specify build options
 cmake --build --target	Build <tgt> instead of the default target. Multiple targets may be given, separated by spaces
+cmake --build --verbose	Print build command lines
+cmake --help	Show command-line help
+cmake --help-command	Read documentation for a CMake command
+cmake --help-command-list	List documented CMake commands
+cmake --help-module	Read documentation for a CMake module
+cmake --help-variable	Read documentation for a CMake variable
 cmake --install	Project binary directory to install. This is required and must be first
+cmake --install --component	Install one component
+cmake --install --config	Choose the build configuration to install
+cmake --install --prefix	Override the installation prefix
+cmake --list-presets	List available project presets
 cmake --preset	Reads a preset from <path-to-source>/CMakePresets.json and <path-to-source>/CMakeUserPresets.json. The preset may specify the generator and the build
+cmake --toolchain	Specify the toolchain file
+cmake --version	Print the CMake version
+cmake -B	Specify the build directory
+cmake -D	Define a CMake cache entry
+cmake -G	Select a build system generator
+cmake -S	Specify the source directory
 cmp	Compare bytes
 code	Visual Studio Code
 code --diff	Compare two files with each other
@@ -2234,10 +2256,44 @@ ping -W	Time in milliseconds to wait for a reply for each packet sent. If a repl
 ping -c	Stop after sending (and receiving) count ECHO_RESPONSE packets. If this option is not specified, ping will operate until inter- rupted. If this option
 ping -i	Wait wait seconds between sending each packet. The default is to wait for one second between each packet. The wait time may be fractional, but only th
 pip	Python package manager
+pip cache	Inspect and manage the pip cache
+pip cache dir	Show the cache directory
+pip cache info	Show cache statistics
+pip cache list	List cached wheels
+pip cache purge	Clear the pip cache
+pip cache remove	Remove matching cached wheels
+pip check	Check for broken package dependencies
+pip config	Read and edit pip configuration
+pip config debug	List configuration files and settings
+pip config get	Read a configuration value
+pip config list	List active settings
+pip config set	Write a configuration value
+pip config unset	Remove a configuration key
+pip debug	Show interpreter and installation diagnostics
+pip download	Download distributions without installing them
+pip freeze	Print installed packages in requirements format
+pip freeze --all	Include bootstrap packages
+pip freeze --exclude	Exclude a package by name
+pip freeze --local	Only report packages local to this environment
+pip index	Query a package index
+pip index versions	List available package versions
+pip inspect	Report environment metadata as JSON
 pip install	Install packages
+pip install --constraint	Constrain versions with a file
+pip install --dry-run	Preview installation without changing the environment
+pip install --editable	Install a project in editable mode
+pip install --find-links	Search a directory or page for distributions
+pip install --index-url	Set the package index URL
+pip install --no-cache-dir	Disable pip caching for this installation
+pip install --no-deps	Skip dependency installation
+pip install --no-index	Ignore package indexes
+pip install --requirement	Read requirements from a file
+pip install --upgrade	Upgrade the requested packages
+pip install --user	Install into the user site directory
 pip list	List installed packages
 pip show	Show information about installed packages
 pip uninstall	Uninstall packages
+pip wheel	Build wheel archives from packages
 pipx	Install isolated Python applications
 pipx --help	Show help for pipx
 pipx completions	Print instructions on enabling shell completions for pipx
@@ -2765,6 +2821,40 @@ unzip	Extract ZIP archives
 unzip -l	List the contents of a zip file without extracting
 uptime	Show uptime
 uv	Manage Python projects and packages
+uv pip check	Check installed packages for dependency conflicts
+uv pip compile	Resolve requirements into a pinned dependency list
+uv pip freeze	Print installed packages with pinned versions
+uv pip install	Install packages into an environment
+uv pip install --constraint	Constrain versions with a file
+uv pip install --editable	Install a project in editable mode
+uv pip install --index-url	Set the package index URL
+uv pip install --no-cache	Avoid the persistent cache
+uv pip install --no-deps	Skip dependency installation
+uv pip install --python	Select the target interpreter
+uv pip install --requirement	Read requirements from a file
+uv pip install --upgrade	Upgrade the requested packages
+uv pip list	List packages in the environment
+uv pip show	Show package metadata and installation location
+uv pip sync	Sync an environment with a requirements file
+uv pip tree	Show the installed dependency tree
+uv pip uninstall	Remove packages from an environment
+uv python dir	Show the managed Python installation directory
+uv python find	Locate a matching Python interpreter
+uv python install	Install a Python interpreter
+uv python list	List Python interpreters
+uv python list --only-installed	List installed interpreters only
+uv python pin	Pin the project Python version
+uv python uninstall	Uninstall a uv-managed interpreter
+uv tool dir	Print the tool installation directory
+uv tool install	Install a command-line tool in an isolated environment
+uv tool install --force	Replace an existing tool
+uv tool install --python	Select Python for the tool
+uv tool install --with	Include another requirement in the tool environment
+uv tool list	List installed command-line tools
+uv tool run	Run a tool in an isolated environment
+uv tool uninstall	Remove a tool and its environment
+uv tool update-shell	Update the shell search path for tool executables
+uv tool upgrade	Upgrade an installed tool
 vim	Edit text files
 vim -O	Like -o but split vertically
 vim -R	Readonly mode (like 'view')

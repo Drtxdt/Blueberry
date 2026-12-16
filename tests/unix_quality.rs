@@ -103,7 +103,9 @@ fn top_three_and_single_token_edits_by_family_and_shell() {
     let fixture = concat!(
         include_str!("fixtures/completion-quality.txt"),
         "\n",
-        include_str!("fixtures/unix-quality.txt")
+        include_str!("fixtures/unix-quality.txt"),
+        "\n",
+        include_str!("fixtures/context-quality.txt")
     );
     let dir = tempfile::tempdir().unwrap();
     let mut count = 0;

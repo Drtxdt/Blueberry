@@ -35,6 +35,19 @@ Blueberry 保留原生 Tab，提供独立工作台、中文意图编辑与本地
 
 两种 Shell 下的前三差异仍然只来自 `npm ins`。PSCompletions 的 8.0.6 Fish 脚本注明需要 Fish 4.0+，本机隔离包为 Fish 3.3.1，因此 Fish 只记录 Blueberry 自身结果。此表无法评价双方在 PowerShell 或 Fish 上的相对表现。
 
+## 新命令上下文的盲测与修复
+
+第二组[36 道题](../../tests/fixtures/context-quality.txt)在看到结果前固定。涵盖 12 个工具族，包括多级子命令、选项和部分参数。每个 Shell 各 144 次观测，方法同上。首次发现缺口后，另用隔离夹具重复测试，屏蔽真实 Docker 服务，只保留题目、名次和成功回填行。表中列出这份可复核的结果。
+
+| 测试 | Blueberry 前三命中和回填 | PSCompletions 前三命中和回填 |
+| --- | ---: | ---: |
+| [Bash 修复前](contexts-before-bash.json) | 112/144 | 140/144 |
+| [Zsh 修复前](contexts-before-zsh.json) | 112/144 | 140/144 |
+| [Bash 修复后](contexts-after-bash.json) | 144/144 | 140/144 |
+| [Zsh 修复后](contexts-after-zsh.json) | 144/144 | 140/144 |
+
+修复前的 Next（`ea68751`）每轮有 8 题没有提供目标项。对照工具每轮有 1 题未在初始可见行里找到目标，输入为 `docker run --na`。这里没有遍历屏幕之外的所有项。**对照工具在新题上的初始覆盖更好。** 补充 [uv 的子命令](https://docs.astral.sh/uv/reference/cli/)、[pip 的缓存选项](https://pip.pypa.io/en/stable/cli/pip/)、[CMake 的帮助和预设选项](https://cmake.org/cmake/help/latest/manual/cmake.1.html)以及 [APT 的依赖与策略查询](https://manpages.debian.org/trixie/apt/apt.8.en.html)后，用本地 Linux Release 复测。修复后的结果只反映回归表现。两组结果都不能外推到其他命令。
+
 ## 复现方法
 
 在隔离测试账户中准备 Bash、Python 3.8 以上、git 及两个项目的可执行文件。先从上面的 Gallery 版本页获取 nupkg，验证 SHA-256 为 `2B5D1FC3C12C0951917A01082A8860ADB79F2CF9534E7BF7ACAB26B0D9DC8858`。将其中的原版 `PSCompletions.bash`、`completions/` 和 `bin/linux-x64/` 放到新建的测试目录。给予该目录下两个二进制执行权限。以下命令会通过 PSCompletions 获取官方命令包。先核实来源并在隔离环境使用，因为对照软件的包可能包含脚本。
@@ -50,6 +63,8 @@ peer=/absolute/path/to/isolated/psc
 )
 python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./paired-new.json
 python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./paired-zsh.json --shell zsh
+python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./contexts-bash.json --suite contexts
+python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./contexts-zsh.json --shell zsh --suite contexts
 ```
 
 对照脚本校验两个 8.0.6 二进制及所选 Shell 桥接脚本的摘要，复制到临时目录再配置语言。来源包的 `.update` 标识、桥接脚本和 Blueberry 的摘要随结果保存。在线目录和包会变动，比较前应先核对版本。脚本不会写入个人配置或历史。

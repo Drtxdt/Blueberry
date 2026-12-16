@@ -75,18 +75,46 @@ options = [
 
 [[nodes]]
 path = "apt"
-description = "管理Debian软件包"
-detail = "管理Debian软件包。"
+description = "管理 Debian 软件包"
+detail = "管理 Debian 软件包。"
 positional = "value"
 examples = ["apt list --installed"]
 keywords = ["unix", "Manage Debian packages"]
-children = ["update", "upgrade", "full-upgrade", "install", "reinstall", "remove", "purge", "autoremove", "list", "search", "show", "satisfy", "clean", "edit-sources", "source", "build-dep", "download", "autoclean", "changelog"]
+children = ["update", "upgrade", "full-upgrade", "install", "reinstall", "remove", "purge", "autoremove", "list", "search", "show", "satisfy", "clean", "edit-sources", "source", "build-dep", "download", "autoclean", "changelog", "depends", "rdepends", "policy", "showsrc"]
 options = [
   {name="--installed", description="限定已安装软件包", detail="限定已安装软件包。", value_kind="none"},
   {name="--upgradable", description="只列可升级软件包", detail="只列可升级软件包。", value_kind="none"},
   {name="--simulate", description="只模拟操作", detail="只模拟操作。", value_kind="none"},
   {name="--quiet", description="减少输出", detail="减少输出。", value_kind="none"},
 ]
+
+[[nodes]]
+path = "apt depends"
+description = "列出软件包依赖的其他包"
+detail = "列出软件包依赖的其他包。"
+positional = "value"
+examples = ["apt depends bash"]
+
+[[nodes]]
+path = "apt rdepends"
+description = "查找依赖指定包的软件包"
+detail = "查找依赖指定包的软件包。"
+positional = "value"
+examples = ["apt rdepends bash"]
+
+[[nodes]]
+path = "apt policy"
+description = "查看候选版本和软件源优先级"
+detail = "查看候选版本和软件源优先级。"
+positional = "value"
+examples = ["apt policy bash"]
+
+[[nodes]]
+path = "apt showsrc"
+description = "显示源码包信息"
+detail = "显示源码包信息。"
+positional = "value"
+examples = ["apt showsrc bash"]
 
 [[nodes]]
 path = "apt autoclean"

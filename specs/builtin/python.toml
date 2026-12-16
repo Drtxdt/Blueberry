@@ -75,6 +75,85 @@ detail = "使用 pip 兼容接口管理依赖。"
 positional = "none"
 option_sets = ["LEARNABLE_uv_pip"]
 examples = ["uv pip --help"]
+children = ["install", "uninstall", "compile", "sync", "freeze", "list", "show", "tree", "check"]
+
+[[nodes]]
+path = "uv pip install"
+description = "把 Python 包安装到指定环境"
+detail = "把 Python 包安装到指定环境。"
+positional = "path"
+provider = "powershell.paths"
+examples = ["uv pip install requests"]
+options = [
+  { name = "--requirement", description = "从文件读取依赖", detail = "从文件读取依赖。", value_kind = "path", names = ["-r"], value_name = "FILE" },
+  { name = "--constraint", description = "用约束文件限制版本", detail = "用约束文件限制版本。", value_kind = "path", names = ["-c"], value_name = "FILE" },
+  { name = "--no-deps", description = "不安装依赖包", detail = "不安装依赖包。", value_kind = "none" },
+  { name = "--upgrade", description = "升级指定包", detail = "升级指定包。", value_kind = "none", names = ["-U"] },
+  { name = "--editable", description = "以可编辑方式安装项目", detail = "以可编辑方式安装项目。", value_kind = "path", names = ["-e"], value_name = "FILE" },
+  { name = "--index-url", description = "指定软件包索引地址", detail = "指定软件包索引地址。", value_kind = "text", names = ["-i"], value_name = "VALUE" },
+  { name = "--no-cache", description = "本次不使用持久缓存", detail = "本次不使用持久缓存。", value_kind = "none" },
+  { name = "--python", description = "指定要使用的解释器", detail = "指定要使用的解释器。", value_kind = "text", names = ["-p"], value_name = "VALUE" },
+]
+
+[[nodes]]
+path = "uv pip uninstall"
+description = "从环境移除指定包"
+detail = "从环境移除指定包。"
+positional = "value"
+provider = "python.dependencies"
+examples = ["uv pip uninstall requests"]
+
+[[nodes]]
+path = "uv pip compile"
+description = "把依赖声明编译为锁定的依赖列表"
+detail = "把依赖声明编译为锁定的依赖列表。"
+positional = "path"
+provider = "powershell.paths"
+examples = ["uv pip compile requirements.in"]
+
+[[nodes]]
+path = "uv pip sync"
+description = "同步环境以匹配依赖列表"
+detail = "同步环境以匹配依赖列表。"
+positional = "path"
+provider = "powershell.paths"
+examples = ["uv pip sync requirements.txt"]
+
+[[nodes]]
+path = "uv pip freeze"
+description = "输出当前环境中包的固定版本"
+detail = "输出当前环境中包的固定版本。"
+positional = "none"
+examples = ["uv pip freeze"]
+
+[[nodes]]
+path = "uv pip list"
+description = "列出当前环境中的包"
+detail = "列出当前环境中的包。"
+positional = "none"
+examples = ["uv pip list"]
+
+[[nodes]]
+path = "uv pip show"
+description = "查看指定包的版本与安装位置"
+detail = "查看指定包的版本与安装位置。"
+positional = "value"
+provider = "python.dependencies"
+examples = ["uv pip show requests"]
+
+[[nodes]]
+path = "uv pip tree"
+description = "显示当前环境的依赖树"
+detail = "显示当前环境的依赖树。"
+positional = "none"
+examples = ["uv pip tree"]
+
+[[nodes]]
+path = "uv pip check"
+description = "检查已安装包的依赖是否兼容"
+detail = "检查已安装包的依赖是否兼容。"
+positional = "none"
+examples = ["uv pip check"]
 
 [[nodes]]
 path = "uv python"
@@ -83,6 +162,52 @@ detail = "管理 Python 解释器。"
 positional = "none"
 option_sets = ["LEARNABLE_uv_python"]
 examples = ["uv python --help"]
+children = ["list", "find", "install", "uninstall", "pin", "dir"]
+
+[[nodes]]
+path = "uv python list"
+description = "列出可用的 Python 解释器"
+detail = "列出可用的 Python 解释器。"
+positional = "none"
+examples = ["uv python list"]
+options = [
+  { name = "--only-installed", description = "只列出已安装的解释器", detail = "只列出已安装的解释器。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "uv python find"
+description = "查找符合版本要求的解释器路径"
+detail = "查找符合版本要求的解释器路径。"
+positional = "value"
+examples = ["uv python find 3.12"]
+
+[[nodes]]
+path = "uv python install"
+description = "下载并安装指定版本的 Python"
+detail = "下载并安装指定版本的 Python。"
+positional = "value"
+examples = ["uv python install 3.12"]
+
+[[nodes]]
+path = "uv python uninstall"
+description = "移除由 uv 管理的解释器"
+detail = "移除由 uv 管理的解释器。"
+positional = "value"
+examples = ["uv python uninstall 3.12"]
+
+[[nodes]]
+path = "uv python pin"
+description = "为当前项目固定解释器版本"
+detail = "为当前项目固定解释器版本。"
+positional = "value"
+examples = ["uv python pin 3.12"]
+
+[[nodes]]
+path = "uv python dir"
+description = "显示托管解释器的安装目录"
+detail = "显示托管解释器的安装目录。"
+positional = "none"
+examples = ["uv python dir"]
 
 [[nodes]]
 path = "uv tool"
@@ -91,6 +216,61 @@ detail = "管理独立 Python 工具。"
 positional = "none"
 option_sets = ["LEARNABLE_uv_tool"]
 examples = ["uv tool --help"]
+children = ["install", "run", "list", "upgrade", "uninstall", "dir", "update-shell"]
+
+[[nodes]]
+path = "uv tool install"
+description = "在独立环境里安装命令行工具"
+detail = "在独立环境里安装命令行工具。"
+positional = "value"
+examples = ["uv tool install ruff"]
+options = [
+  { name = "--with", description = "在工具环境内同时安装依赖", detail = "在工具环境内同时安装依赖。", value_kind = "text", value_name = "VALUE" },
+  { name = "--python", description = "选择运行工具的 Python 版本", detail = "选择运行工具的 Python 版本。", value_kind = "text", names = ["-p"], value_name = "VALUE" },
+  { name = "--force", description = "替换已安装的工具", detail = "替换已安装的工具。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "uv tool run"
+description = "在隔离环境中运行工具"
+detail = "在隔离环境中运行工具。"
+positional = "value"
+examples = ["uv tool run ruff check"]
+
+[[nodes]]
+path = "uv tool list"
+description = "列出已安装的命令行工具"
+detail = "列出已安装的命令行工具。"
+positional = "none"
+examples = ["uv tool list"]
+
+[[nodes]]
+path = "uv tool upgrade"
+description = "升级已安装的命令行工具"
+detail = "升级已安装的命令行工具。"
+positional = "value"
+examples = ["uv tool upgrade ruff"]
+
+[[nodes]]
+path = "uv tool uninstall"
+description = "移除已安装的工具及其环境"
+detail = "移除已安装的工具及其环境。"
+positional = "value"
+examples = ["uv tool uninstall ruff"]
+
+[[nodes]]
+path = "uv tool dir"
+description = "显示工具的安装目录"
+detail = "显示工具的安装目录。"
+positional = "none"
+examples = ["uv tool dir"]
+
+[[nodes]]
+path = "uv tool update-shell"
+description = "更新 Shell 设置以便找到工具"
+detail = "更新 Shell 设置以便找到工具。"
+positional = "none"
+examples = ["uv tool update-shell --help"]
 
 [[nodes]]
 path = "uv lock"
@@ -105,10 +285,159 @@ path = "pip"
 description = "管理 Python 包"
 detail = "安装、查看和移除当前 Python 环境中的包。"
 positional = "none"
-children = ["install", "uninstall", "show", "list"]
+children = ["install", "uninstall", "show", "list", "freeze", "check", "download", "wheel", "inspect", "cache", "config", "index", "debug"]
 option_sets = ["BLUEBERRY_COMMON_HELP"]
 keywords = ["Python 包", "依赖"]
 examples = ["pip show requests"]
+
+[[nodes]]
+path = "pip freeze"
+description = "按 requirements 格式列出已安装包"
+detail = "按 requirements 格式列出已安装包。"
+positional = "none"
+examples = ["pip freeze"]
+options = [
+  { name = "--all", description = "包含引导安装工具", detail = "包含引导安装工具。", value_kind = "none" },
+  { name = "--local", description = "只列出当前虚拟环境中的包", detail = "只列出当前虚拟环境中的包。", value_kind = "none" },
+  { name = "--exclude", description = "忽略指定的包", detail = "忽略指定的包。", value_kind = "text", value_name = "VALUE" },
+]
+
+[[nodes]]
+path = "pip check"
+description = "检查已安装包的依赖冲突"
+detail = "检查已安装包的依赖冲突。"
+positional = "none"
+examples = ["pip check"]
+
+[[nodes]]
+path = "pip download"
+description = "下载包到本地目录"
+detail = "下载包到本地目录。"
+positional = "value"
+examples = ["pip download requests"]
+
+[[nodes]]
+path = "pip wheel"
+description = "构建可安装的 wheel 包"
+detail = "构建可安装的 wheel 包。"
+positional = "path"
+provider = "powershell.paths"
+examples = ["pip wheel ."]
+
+[[nodes]]
+path = "pip inspect"
+description = "以 JSON 格式查看环境信息"
+detail = "以 JSON 格式查看环境信息。"
+positional = "none"
+examples = ["pip inspect"]
+
+[[nodes]]
+path = "pip cache"
+description = "查看和管理 pip 下载缓存"
+detail = "查看和管理 pip 下载缓存。"
+positional = "none"
+examples = ["pip cache info"]
+children = ["info", "list", "dir", "remove", "purge"]
+
+[[nodes]]
+path = "pip cache info"
+description = "查看缓存统计"
+detail = "查看缓存统计。"
+positional = "none"
+examples = ["pip cache info --help"]
+
+[[nodes]]
+path = "pip cache list"
+description = "列出缓存的 wheel 包"
+detail = "列出缓存的 wheel 包。"
+positional = "value"
+examples = ["pip cache list --help"]
+
+[[nodes]]
+path = "pip cache dir"
+description = "显示缓存路径"
+detail = "显示缓存路径。"
+positional = "none"
+examples = ["pip cache dir --help"]
+
+[[nodes]]
+path = "pip cache remove"
+description = "删除与名称匹配的缓存"
+detail = "删除与名称匹配的缓存。"
+positional = "value"
+examples = ["pip cache remove --help"]
+
+[[nodes]]
+path = "pip cache purge"
+description = "清空 pip 的全部缓存"
+detail = "清空 pip 的全部缓存。"
+positional = "none"
+examples = ["pip cache purge --help"]
+
+[[nodes]]
+path = "pip config"
+description = "查看或修改 pip 配置"
+detail = "查看或修改 pip 配置。"
+positional = "none"
+examples = ["pip config list"]
+children = ["list", "get", "set", "unset", "debug"]
+
+[[nodes]]
+path = "pip config list"
+description = "列出当前生效的配置"
+detail = "列出当前生效的配置。"
+positional = "none"
+examples = ["pip config list --help"]
+
+[[nodes]]
+path = "pip config get"
+description = "读取配置值"
+detail = "读取配置值。"
+positional = "value"
+examples = ["pip config get --help"]
+
+[[nodes]]
+path = "pip config set"
+description = "写入配置值"
+detail = "写入配置值。"
+positional = "value"
+examples = ["pip config set --help"]
+
+[[nodes]]
+path = "pip config unset"
+description = "移除指定配置项"
+detail = "移除指定配置项。"
+positional = "value"
+examples = ["pip config unset --help"]
+
+[[nodes]]
+path = "pip config debug"
+description = "列出配置文件及加载顺序"
+detail = "列出配置文件及加载顺序。"
+positional = "none"
+examples = ["pip config debug --help"]
+
+[[nodes]]
+path = "pip index"
+description = "查询软件包索引"
+detail = "查询软件包索引。"
+positional = "none"
+examples = ["pip index versions requests"]
+children = ["versions"]
+
+[[nodes]]
+path = "pip index versions"
+description = "列出可用的包版本"
+detail = "列出可用的包版本。"
+positional = "value"
+examples = ["pip index versions --help"]
+
+[[nodes]]
+path = "pip debug"
+description = "输出 Python 和 pip 兼容性信息"
+detail = "输出 Python 和 pip 兼容性信息。"
+positional = "none"
+examples = ["pip debug"]
 
 [[nodes]]
 path = "pip install"
@@ -117,6 +446,19 @@ detail = "从索引或本地路径安装 Python 包。"
 positional = "path"
 provider = "powershell.paths"
 examples = ["pip install -r requirements.txt"]
+options = [
+  { name = "--requirement", description = "从文件读取依赖", detail = "从文件读取依赖。", value_kind = "path", names = ["-r"], value_name = "FILE" },
+  { name = "--constraint", description = "用约束文件限制版本", detail = "用约束文件限制版本。", value_kind = "path", names = ["-c"], value_name = "FILE" },
+  { name = "--no-deps", description = "不安装依赖包", detail = "不安装依赖包。", value_kind = "none" },
+  { name = "--upgrade", description = "升级指定包", detail = "升级指定包。", value_kind = "none", names = ["-U"] },
+  { name = "--editable", description = "以可编辑方式安装项目", detail = "以可编辑方式安装项目。", value_kind = "path", names = ["-e"], value_name = "FILE" },
+  { name = "--index-url", description = "指定软件包索引地址", detail = "指定软件包索引地址。", value_kind = "text", names = ["-i"], value_name = "VALUE" },
+  { name = "--no-cache-dir", description = "本次安装不使用 pip 缓存", detail = "本次安装不使用 pip 缓存。", value_kind = "none" },
+  { name = "--dry-run", description = "只显示安装计划", detail = "只显示安装计划。", value_kind = "none" },
+  { name = "--user", description = "仅为当前用户安装", detail = "仅为当前用户安装。", value_kind = "none" },
+  { name = "--no-index", description = "不查询软件包索引", detail = "不查询软件包索引。", value_kind = "none" },
+  { name = "--find-links", description = "从目录或页面收集发行包", detail = "从目录或页面收集发行包。", value_kind = "text", names = ["-f"], value_name = "VALUE" },
+]
 
 [[nodes]]
 path = "pip uninstall"
