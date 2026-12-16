@@ -1513,12 +1513,10 @@ fn execute() -> Result<u32> {
             trace.mark("run_maintenance_begin");
             blueberry::maintenance::resume_before_run()?;
             trace.mark("run_maintenance_end");
-            if !no_profile && blueberry::setup::take_first_hint() {
-                println!(
-                    "Blueberry 提示：首次使用可运行 `blueberry setup`，两分钟了解补全、图标和自动启动设置。"
-                );
-            }
             let (mode, transport) = host::resolve_host(host_mode, transport)?;
+            if !no_profile && mode == host::HostMode::Nested {
+                blueberry::setup::show_first_hint(&config::load(cli.config.as_deref())?);
+            }
             anyhow::ensure!(
                 psreadline_version.is_none() || mode == host::HostMode::Direct,
                 "--psreadline-version requires --host-mode direct"

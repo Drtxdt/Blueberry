@@ -786,6 +786,7 @@ pub fn ensure_bootstrap(directory: &Path) -> Result<PathBuf> {
     let mut digest = Sha256::new();
     digest.update(assembly);
     digest.update(include_bytes!("../shell/direct.ps1"));
+    digest.update(include_bytes!("../shell/direct-optional.ps1"));
     let hash = format!("{:x}", digest.finalize());
     let directory = directory.join(format!("direct-{}", &hash[..16]));
     std::fs::create_dir_all(&directory)?;
@@ -795,6 +796,10 @@ pub fn ensure_bootstrap(directory: &Path) -> Result<PathBuf> {
     crate::editor::install_asset(
         &script,
         format!("\u{feff}{}", include_str!("../shell/direct.ps1")).as_bytes(),
+    )?;
+    crate::editor::install_asset(
+        &directory.join("direct-optional.ps1"),
+        format!("\u{feff}{}", include_str!("../shell/direct-optional.ps1")).as_bytes(),
     )?;
     Ok(script)
 }
@@ -841,6 +846,24 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     let endpoint = thread::Builder::new()
         .name("blueberry-endpoint".into())
         .spawn(crate::pipe::PipeServer::new_direct)?;
+    // On Windows PowerShell, resolving redirected Documents and filtering
+    // inherited Core modules costs more than reading the bootstrap. Do it
+    // once, in parallel, and use the same ordering for discovery and launch.
+    let editor_started = Instant::now();
+    let shell = options.shell.clone();
+    let version = options.psreadline_version;
+    let preparation = attached
+        .is_none()
+        .then(|| {
+            thread::Builder::new()
+                .name("blueberry-editor".into())
+                .spawn(move || -> Result<_> {
+                    let modules = crate::pty::module_search_paths(&shell);
+                    let editor = crate::editor::select_with_modules(&shell, version, &modules)?;
+                    Ok((modules, editor))
+                })
+        })
+        .transpose()?;
     let configuration_started = Instant::now();
     let settings = config::load(options.config_path.as_deref())?;
     trace.event(
@@ -866,11 +889,15 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
         Some(resources_started.elapsed()),
         None,
     );
-    let editor_started = Instant::now();
-    let editor = if attached.is_none() {
-        crate::editor::select(&options.shell, options.psreadline_version)?
+    if attached.is_none() && !options.no_profile {
+        crate::setup::show_first_hint(&settings);
+    }
+    let (mut modules, editor) = if let Some(preparation) = preparation {
+        preparation
+            .join()
+            .map_err(|_| anyhow::anyhow!("editor preparation exited"))??
     } else {
-        None
+        (Vec::new(), None)
     };
     trace.event(
         "direct_editor_prepare",
@@ -910,7 +937,6 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     } else if settings.history.inline && settings.trigger.history {
         command.env("BLUEBERRY_INLINE_HISTORY", "1");
     }
-    let mut modules = crate::pty::module_search_paths(&options.shell);
     if let Some(editor) = &editor {
         modules.insert(0, editor.module_root.clone());
         command

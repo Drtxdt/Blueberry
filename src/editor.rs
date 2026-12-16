@@ -87,7 +87,7 @@ fn manifest_version(path: &Path) -> Option<String> {
     })
 }
 
-fn discover(shell: &Path) -> Option<String> {
+fn discover(shell: &Path, modules: &[PathBuf]) -> Option<String> {
     if std::env::var("BLUEBERRY_NO_HISTORY").as_deref() == Ok("1")
         && let Some(path) = std::env::var_os("BLUEBERRY_TEST_PSREADLINE_MODULE")
     {
@@ -107,7 +107,7 @@ fn discover(shell: &Path) -> Option<String> {
         .file_name()?
         .to_string_lossy()
         .eq_ignore_ascii_case("powershell.exe");
-    let mut roots = crate::pty::module_search_paths(shell);
+    let mut roots = modules.to_vec();
     if let Some(program_files) = std::env::var_os("ProgramFiles") {
         roots.push(PathBuf::from(program_files).join(if legacy {
             "WindowsPowerShell/Modules"
@@ -160,8 +160,16 @@ pub fn install_asset(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 pub fn select(shell: &Path, selection: PsReadLineVersion) -> Result<Option<SelectedEditor>> {
+    select_with_modules(shell, selection, &crate::pty::module_search_paths(shell))
+}
+
+pub(crate) fn select_with_modules(
+    shell: &Path,
+    selection: PsReadLineVersion,
+    modules: &[PathBuf],
+) -> Result<Option<SelectedEditor>> {
     let version = match selection {
-        PsReadLineVersion::Auto => discover(shell),
+        PsReadLineVersion::Auto => discover(shell, modules),
         PsReadLineVersion::V200 => Some("2.0.0".into()),
         PsReadLineVersion::V245 => Some("2.4.5".into()),
     };
