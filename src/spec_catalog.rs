@@ -777,14 +777,34 @@ impl Catalog {
         let Some(root) = self.canonical_command(command) else {
             return imported(&normalize_command(command), preceding_args, prefix);
         };
+        self.complete_root(root, preceding_args, prefix)
+    }
+    /// A POSIX executable wins over a Windows-only alias, e.g. ls and cd.
+    pub(crate) fn shell_root(&self, name: &str, unix: bool) -> Option<String> {
+        if unix && self.nodes.contains_key(name) {
+            Some(name.into())
+        } else {
+            self.canonical_command(name)
+        }
+    }
+    pub(crate) fn complete_root(
+        &self,
+        root: String,
+        preceding_args: &[String],
+        prefix: &str,
+    ) -> Option<SpecResult> {
         let parsed = self.parse(&root, preceding_args)?;
         // Localized definitions own their options. Keep the rest of the offline
         // catalog available without reviving a user-hidden or consumed option.
         let extend_builtin = parsed.node.source == "builtin"
-            && matches!(
-                root.as_str(),
-                "aws" | "az" | "gcloud" | "code" | "node" | "npx" | "pytest" | "rg" | "ruff"
-            );
+            && (self
+                .nodes
+                .get(&root)
+                .is_some_and(|n| n.keywords.iter().any(|k| k == "unix"))
+                || matches!(
+                    root.as_str(),
+                    "aws" | "az" | "gcloud" | "code" | "node" | "npx" | "pytest" | "rg" | "ruff"
+                ));
         let context = parsed.path.join(" ");
         let insensitive = root_is_insensitive(&root);
         let mut result = SpecResult {

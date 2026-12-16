@@ -103,15 +103,18 @@ pub(crate) fn plan_window(
             .cloned()
             .unwrap_or_else(|| index.input_context(line, cursor)),
     );
-    if !posix
-        && let Some(result) = crate::environment::complete(
+    let variables = if posix {
+        crate::environment::posix(line, cursor, &context, &environment)
+    } else {
+        crate::environment::complete(
             line,
             cursor,
             &mut context,
             &environment,
             window.environment_history,
         )
-    {
+    };
+    if let Some(result) = variables {
         return (
             result,
             SourceRequest {
@@ -132,6 +135,12 @@ pub(crate) fn plan_window(
         );
     }
     let spec = if posix
+        && !context.suppressed
+        && !context.command_position
+        && catalog.shell_root(&context.command, true) != catalog.canonical_command(&context.command)
+    {
+        catalog.complete_root(context.command.clone(), &context.arguments, &context.prefix)
+    } else if posix
         && !context.suppressed
         && !context.command_position
         && catalog
@@ -253,6 +262,14 @@ pub fn merge(
                 request.paths
             };
         }
+    }
+    if base
+        .candidates
+        .first()
+        .is_some_and(|c| c.source == "shell.env")
+    {
+        base.candidates.truncate(limit);
+        return base;
     }
     let mut paths = Vec::new();
     for candidate in std::mem::take(&mut base.candidates) {
@@ -392,6 +409,16 @@ pub fn apply_dialect(
     if shell == blueberry_cli::Shell::Fish {
         request.argument_mode = crate::invocation::ArgumentMode::Fish;
         for c in &mut base.candidates {
+            if c.source == "shell.env" {
+                if let Some(name) = c
+                    .insert_text
+                    .strip_prefix("${")
+                    .and_then(|s| s.strip_suffix('}'))
+                {
+                    c.insert_text = format!("${name}");
+                }
+                continue;
+            }
             c.insert_text = blueberry_parser::unix_line::fish_quote(&c.label);
         }
     }

@@ -77,11 +77,44 @@ ps.regex|Select-String -Pattern '['|The string [ is not a valid regular expressi
         }
     }
     assert_eq!(seen.len(), 50);
-    assert_eq!(include_str!("../specs/fixes.zh.txt").lines().count(), 50);
+    assert_eq!(include_str!("../specs/fixes.zh.txt").lines().count(), 100);
     assert!(
         suggest("docker compose -f prod.yml up bad", "no such service: bad")[0]
             .command
             .is_none()
     );
     assert!(suggest("git push ; echo another", "has no upstream branch").is_empty());
+}
+
+#[test]
+fn linux_evidence_needs_a_matching_command_and_never_copies_error_text() {
+    use blueberry::fix::suggest_for;
+    use blueberry_cli::Shell;
+    let mut ids = std::collections::BTreeSet::new();
+    for row in include_str!("fixtures/unix-fixes.txt").lines() {
+        let mut f = row.split('|');
+        let id = f.next().unwrap();
+        let line = f.next().unwrap();
+        let error = f.next().unwrap();
+        assert!(ids.insert(id));
+        for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+            let suggestions = suggest_for(line, &format!("{error}; echo UNTRUSTED"), sh);
+            assert_eq!(suggestions.len(), 1, "{sh:?} {line} {suggestions:?}");
+            let s = &suggestions[0];
+            assert_eq!(s.id, id);
+            assert!(!s.details().contains("UNTRUSTED") && s.source.starts_with("https://"));
+            assert!(
+                s.command
+                    .as_ref()
+                    .is_none_or(|cmd| !cmd.contains("UNTRUSTED") && !cmd.contains([';', '|', '&']))
+            );
+            for (cmd, evidence) in [(line, ""), (line, "unrelated"), ("pwd", error), ("", error)] {
+                assert!(
+                    suggest_for(cmd, evidence, sh).is_empty(),
+                    "{cmd} {evidence}"
+                );
+            }
+        }
+    }
+    assert_eq!(ids.len(), 50);
 }

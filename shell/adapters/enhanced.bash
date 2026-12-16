@@ -2,7 +2,7 @@
 _blueberry_edit() {
     local line=$READLINE_LINE point=$READLINE_POINT reply
     [[ $line != *$'\n'* && $line != *$'\t'* ]] || return 0
-    reply=$(printf '%s' "$line" | "$BLUEBERRY_BIN" __editor "$1" "$point") || return 0
+    reply=$({ printf '%s\0' "$line"; compgen -A alias; printf '\0'; compgen -A function; } | "$BLUEBERRY_BIN" __editor "$1" "$point") || return 0
     [[ $READLINE_LINE == "$line" && $READLINE_POINT == "$point" &&
        $reply == *$'\t'* && ${reply%%$'\t'*} =~ ^[0-9]+$ ]] || return 0
     READLINE_LINE=${reply#*$'\t'}

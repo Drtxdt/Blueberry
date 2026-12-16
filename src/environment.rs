@@ -22,6 +22,121 @@ const COMMON: &[(&str, &str)] = &[
     ("ALL_PROXY", "通用代理地址"),
 ];
 
+/// Complete identifiers only. Preserve the user's surrounding quotes, suffix,
+/// assignment value and any unrelated command text.
+pub(crate) fn posix(
+    line: &str,
+    cursor: usize,
+    ctx: &InputContext,
+    environment: &BTreeMap<String, String>,
+) -> Option<Completion> {
+    if ctx.suppressed {
+        return None;
+    }
+    let token = line.get(ctx.replace_start..cursor)?;
+    let assignment = ctx.command == "export" && !token.starts_with('$');
+    let (start, prefix, braced) = if assignment {
+        if token.contains('=') {
+            return Some(Completion::default());
+        }
+        (ctx.replace_start, token, false)
+    } else {
+        let i = token.rfind('$')?;
+        let before = &token[..i];
+        let mut quote = None;
+        let mut escape = false;
+        for c in before.chars() {
+            if escape {
+                escape = false;
+                continue;
+            }
+            if c == '\\' && quote != Some('\'') {
+                escape = true;
+                continue;
+            }
+            if quote == Some(c) {
+                quote = None
+            } else if quote.is_none() && matches!(c, '\'' | '"') {
+                quote = Some(c)
+            }
+        }
+        if escape || quote == Some('\'') {
+            return None;
+        }
+        let raw = &token[i + 1..];
+        (
+            ctx.replace_start + i,
+            raw.strip_prefix('{').unwrap_or(raw),
+            raw.starts_with('{'),
+        )
+    };
+    let valid = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
+    if !prefix.bytes().all(valid) {
+        return None;
+    }
+    let mut end = cursor
+        + line
+            .get(cursor..)?
+            .bytes()
+            .take_while(|b| valid(*b))
+            .count();
+    if braced && line[end..].starts_with('}') {
+        end += 1
+    }
+    let equals = assignment && !line[end..].starts_with('=');
+    let mut result = Completion {
+        replace_start: start,
+        replace_end: end,
+        ..Default::default()
+    };
+    let mut seen = HashSet::new();
+    for (name, description) in COMMON
+        .iter()
+        .copied()
+        .filter(|(k, _)| !matches!(*k, "USERPROFILE" | "PSModulePath" | "TEMP"))
+        .chain([
+            ("HOME", "当前用户的主目录"),
+            ("SHELL", "登录 Shell"),
+            ("EDITOR", "首选文本编辑器"),
+            ("LANG", "界面语言与区域"),
+            ("PWD", "当前工作目录"),
+        ])
+        .chain(
+            environment
+                .keys()
+                .map(|k| (k.as_str(), "当前会话的环境变量")),
+        )
+    {
+        if !name.starts_with(prefix)
+            || !safe_name(name)
+            || !name.bytes().all(valid)
+            || name.as_bytes()[0].is_ascii_digit()
+            || !seen.insert(name)
+        {
+            continue;
+        }
+        let insert = if assignment {
+            format!("{name}{}", if equals { "=" } else { "" })
+        } else if braced {
+            format!("${{{name}}}")
+        } else {
+            format!("${name}")
+        };
+        result.candidates.push(Candidate {
+            id: format!("shell.env:{name}"),
+            label: insert.clone(),
+            insert_text: insert,
+            description: description.into(),
+            source: "shell.env".into(),
+            ..Default::default()
+        });
+        if result.candidates.len() == 128 {
+            break;
+        }
+    }
+    Some(result)
+}
+
 const PROXY_PAIR: &str =
     r#"$env:HTTP_PROXY="http://127.0.0.1:7897"; $env:HTTPS_PROXY="http://127.0.0.1:7897""#;
 

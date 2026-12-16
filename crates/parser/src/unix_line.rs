@@ -143,6 +143,13 @@ pub fn command_start(words: &[Word<'_>]) -> Option<usize> {
             continue;
         }
         match w.raw {
+            "env"
+                if words
+                    .get(i + 1)
+                    .is_none_or(|w| w.raw.starts_with("--") && w.raw != "--") =>
+            {
+                return Some(i);
+            }
             "command" | "env" | "sudo" => {
                 i += 1;
                 while let Some(next) = words.get(i) {

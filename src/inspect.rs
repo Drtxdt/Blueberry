@@ -43,6 +43,25 @@ pub(crate) fn reference(context: &str) -> String {
                 _ => sub.replace(' ', "/"),
             }
         ),
+        "cmake" => "https://cmake.org/cmake/help/latest/manual/cmake.1.html".into(),
+        "make" => "https://www.gnu.org/software/make/manual/".into(),
+        "ninja" => "https://ninja-build.org/manual.html".into(),
+        "gcc" | "g++" => "https://gcc.gnu.org/onlinedocs/gcc/".into(),
+        "clang" | "clang++" => "https://clang.llvm.org/docs/UsersManual.html".into(),
+        "cd" => {
+            "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html".into()
+        }
+        "snap" => "https://snapcraft.io/docs/snap-commands".into(),
+        "tmux" | "systemctl" | "journalctl" => {
+            format!("https://man7.org/linux/man-pages/man1/{tool}.1.html")
+        }
+        "apt" | "apt-cache" | "apt-get" => {
+            format!("https://manpages.debian.org/stable/apt/{tool}.8.en.html")
+        }
+        "dpkg" => "https://manpages.debian.org/stable/dpkg/dpkg.1.en.html".into(),
+        _ if tool.starts_with(|c: char| c.is_ascii_lowercase()) => {
+            format!("https://manpages.debian.org/{tool}")
+        }
         _ => format!(
             "https://learn.microsoft.com/powershell/module/microsoft.powershell.{}/{}",
             if matches!(tool, "Select-String" | "Get-FileHash") {

@@ -85,7 +85,8 @@ pub fn interact() -> Result<u32> {
     ensure!(kind == "menu" || kind == "hub", "Invalid operation");
     let point = args.next().context("Missing cursor")?.parse::<usize>()?;
     let mut line = String::new();
-    std::io::stdin().take(32769).read_to_string(&mut line)?;
+    std::io::stdin().take(131072).read_to_string(&mut line)?;
+    let (line, names) = line.split_once('\0').unwrap_or((&line, ""));
     let cwd = env::current_dir()?;
     let cwd = cwd.to_str().context("Non UTF-8 cwd")?;
     if line.len() > 32768 || cwd.chars().chain(line.chars()).any(char::is_control) {
@@ -95,6 +96,11 @@ pub fn interact() -> Result<u32> {
         UnixStream::connect(env::var_os("BLUEBERRY_EDITOR_SOCKET").context("No active session")?)?;
     socket.set_read_timeout(Some(Duration::from_secs(5)))?;
     let mut input = BufReader::new(socket.try_clone()?);
+    let mut names = context::session_names(names);
+    while serde_json::to_string(&names)?.len() > 98304 {
+        names.truncate(names.len() / 2)
+    }
+    writeln!(socket, "names\t{}", serde_json::to_string(&names)?)?;
     writeln!(socket, "{kind}\t0\t{point}\t{cwd}\t{line}")?;
     let mut display = Display::enter()?;
     let mut action = String::from("redraw");

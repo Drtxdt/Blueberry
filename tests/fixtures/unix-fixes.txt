@@ -1,0 +1,50 @@
+apt.missing|apt install absent|E: Unable to locate package absent
+apt.candidate|apt-get install old|E: Package old has no installation candidate
+apt.lock|apt upgrade|E: Could not get lock /var/lib/dpkg/lock
+apt.access|apt install demo|E: Unable to acquire the dpkg frontend lock
+apt.broken|apt-get install libx|The following packages have unmet dependencies
+apt.dns|apt update|Temporary failure resolving 'repo.example'
+apt.release|apt update|The repository does not have a Release file
+apt.interrupted|apt install demo|E: dpkg was interrupted
+dpkg.arch|dpkg -i demo.deb|package architecture (arm64) does not match system (amd64)
+dpkg.conflict|dpkg -i demo.deb|trying to overwrite /usr/bin/demo
+snap.missing|snap install missing|error: snap missing not found
+system.unit|systemctl status missing|Unit missing.service could not be found
+system.boot|systemctl status|System has not been booted with systemd as init system
+system.masked|systemctl start db|Unit db.service is masked
+system.failure|systemctl restart db|the control process exited with error code
+system.auth|systemctl stop db|Interactive authentication required
+journal.none|journalctl -b|No journal files were found
+make.target|make absent|No rule to make target 'absent'
+make.file|make|No targets specified and no makefile found
+make.tab|make all|Makefile:3: missing separator
+make.permission|make test|./test: Permission denied
+ninja.file|ninja|error: loading 'build.ninja'
+ninja.target|ninja missing|ninja: error: unknown target missing
+cmake.source|cmake -S src|does not appear to contain CMakeLists.txt
+cmake.cache|cmake --build out|Error: could not load cache
+cmake.preset|cmake --preset abc|Could not read presets from this directory
+cmake.generator|cmake -B out|Does not match the generator used previously
+gcc.missing|gcc -c hello.c|hello.c: No such file or directory
+gcc.input|gcc -Wall|fatal error: no input files
+gcc.link|g++ main.o|undefined reference to demo
+gcc.multiple|gcc a.o b.o|multiple definition of demo
+gcc.flag|gcc -bad file.c|unrecognized command-line option '-bad'
+ld.library|ld -ltest|cannot find -ltest
+pkg.missing|pkg-config --libs foo|Package foo was not found in the pkg-config search path
+ls.missing|ls missing|ls: cannot access missing: No such file or directory
+cd.missing|cd missing|cd: missing: No such file or directory
+cd.file|cd file|cd: file: Not a directory
+cp.directory|cp src dest|cp: -r not specified; omitting directory src
+cp.same|cp a a|cp: a and a are the same file
+mv.missing|mv absent dest|mv: cannot stat absent
+mkdir.exists|mkdir existing|mkdir: File exists
+mkdir.parent|mkdir p/q|cannot create directory: No such file or directory
+access.path|cat secret|cat: secret: Permission denied
+fs.full|touch a|No space left on device
+fs.readonly|touch a|Read-only file system
+tar.format|tar -tf bad|This does not look like a tar archive
+gzip.format|gzip -t archive|not in gzip format
+tmux.none|tmux attach-session|no server running on socket
+tmux.duplicate|tmux new-session -s dev|duplicate session: dev
+tmux.target|tmux attach-session -t gone|can't find session: gone

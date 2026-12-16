@@ -3,7 +3,7 @@ function __blueberry_edit
     set -l line (commandline -b | string collect)
     set -q line[1]; or set line ""
     set -l point (commandline -C)
-    set -l reply (printf %s "$line" | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" | string split -m1 \t)
+    set -l reply (begin; printf '%s\0\0' "$line"; functions --names; end | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" | string split -m1 \t)
     if test (count $reply) = 2; and string match -qr '^[0-9]+$' -- "$reply[1]"
         set -l before (commandline -b | string collect)
         set -q before[1]; or set before ""

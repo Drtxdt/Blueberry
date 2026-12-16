@@ -299,11 +299,9 @@ impl Search {
                     / (tf + 1.2 * (0.25 + 0.75 * doc.length / INDEX.average));
             }
         }
-        if score == 0.
-            && (matched == 0
-                || matched * 2 < self.tokens.len()
-                || matched == 1 && self.tokens.len() > 1)
-        {
+        // A rare technical term may be the only useful word in a long
+        // natural-language question. Common bigrams still need corroboration.
+        if score == 0. && (matched == 0 || (matched * 2 < self.tokens.len() && bm < 2.4)) {
             return None;
         }
         Some(score + bm.min(18.) + project.boost(t))
@@ -311,7 +309,7 @@ impl Search {
 }
 
 #[test]
-fn top_three_across_six_tool_families() {
+fn top_three_by_tool_family() {
     let cases = include_str!("../../tests/intent_cases.txt");
     let mut settings = config::Config::default();
     settings.history.private = true;
@@ -352,7 +350,7 @@ fn top_three_across_six_tool_families() {
         }
     }
     println!("Top 3 {families:?}");
-    assert_eq!(count, 150);
+    assert_eq!(count, 300);
     for (family, (hits, n)) in families {
         assert!(hits * 100 >= 95 * n, "{family} {hits}/{n}")
     }

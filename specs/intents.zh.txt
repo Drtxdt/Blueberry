@@ -33,3 +33,22 @@ ps-tail 跟随日志 日志尾部 查看日志末尾 chakanrizhimowei ckrzmw
 ps-hash 文件校验 计算哈希 文件摘要 jisuanhaxi jshx
 rg-search 搜项目代码 全文检索 查代码 quanwenjiansuo qwjs
 codex-review 看代码 代码审查 代码评审 shenchadaima daimashencha
+files-ls-lah 点文件 隐藏目录 隐藏文件列表 目录列表
+files-pwd-p 当前路径 当前目录 真实路径 工作目录 目录的绝对路径
+files-find 递归文件列表 所有文件 目录内文件
+files-find-empty 空文件夹 目录为空 文件夹为空 空目录
+files-tree-l-2 文件夹结构 目录层次 树状目录 查看文件树
+files-du-sh 目录多大 目录容量 文件夹大小 目录有多大
+text-tail-n-50 末尾行 末尾内容 最后几行 文件尾部
+text-wc-l 文件总行数 多少行 行数统计
+text-sort-u 去掉重复行 去掉 重复行删除 排序去重
+system-uptime 运行时长 开机时长 启动多久 多长时间 负载均值
+system-pgrep-a 匹配进程 查找进程 进程命令 进程参数
+system-lsblk-f 文件系统类型 磁盘挂载 分区类型
+system-systemd-analyze-blame 开机慢 最慢 服务开机 启动慢 启动排行
+network-hostname-s 本机名称 主机叫什么 机器名字 什么名字 计算机名
+packages-apt-cache-policy 版本优先级 软件源优先级 可用版本 优先级
+packages-dpkg-s 提供文件 文件归属 软件提供 路径对应包 查找路径
+terminal-which-a 程序装在哪 命令在哪 命令路径 安装位置
+files-realpath 完整路径 文件全路径 路径规范化
+terminal-man 联机手册 帮助页 命令帮助 手册页

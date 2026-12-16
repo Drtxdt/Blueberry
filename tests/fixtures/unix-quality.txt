@@ -1,0 +1,84 @@
+[Files]
+ls --al|--all
+ls --hum|--human-readable
+ls --rec|--recursive
+cp --arc|--archive
+cp --rec|--recursive
+cp --int|--interactive
+mv --no-cl|--no-clobber
+mkdir --par|--parents
+find -nam|-name
+find -maxd|-maxdepth
+fd --hid|--hidden
+fd --ext|--extension
+tree --dir|--dirsfirst
+du --max|--max-depth
+df --pri|--print-type
+stat --for|--format
+tar --lis|--list
+gzip --dec|--decompress
+chmod --rec|--recursive
+sha256sum --che|--check
+[Text]
+grep --ign|--ignore-case
+grep --lin|--line-number
+grep --fix|--fixed-strings
+grep --exc|--exclude-dir
+sed --expr|--expression
+sed --reg|--regexp-extended
+sort --num|--numeric-sort
+sort --hum|--human-numeric-sort
+sort --rev|--reverse
+uniq --cou|--count
+cut --fie|--fields
+wc --lin|--lines
+xargs --max-p|--max-procs
+xargs --nul|--null
+jq --raw-o|--raw-output
+jq --comp|--compact-output
+less --cho|--chop-long-lines
+head --lin|--lines
+tail --fol|--follow
+diff --uni|--unified
+[System]
+systemctl sta|status
+systemctl res|restart
+systemctl list-u|list-units
+systemctl --us|--user
+journalctl --uni|--unit
+journalctl --sin|--since
+ps --fo|--forest
+free --hum|--human
+apt ins|install
+apt-get upd|update
+apt-cache pol|policy
+dpkg --sta|--status
+snap li|list
+tmux new-s|new-session
+tmux attach-s|attach-session
+tmux list-se|list-sessions
+ip addr|address
+ip route sh|show
+curl --loc|--location
+wget --cont|--continue
+[Build]
+gcc -Wa|-Wall
+gcc -Wex|-Wextra
+clang -fsy|-fsyntax-only
+clang-format --dry|--dry-run
+ld --sha|--shared
+nm --def|--defined-only
+pkg-config --mod|--modversion
+meson com|compile
+meson set|setup
+podman ima|image
+podman volume l|ls
+podman container in|inspect
+podman network cre|create
+podman compose bu|build
+podman machine sta|start
+podman pod lo|logs
+podman system pr|prune
+pipx ins|install
+brew ser|services
+brew services res|restart

@@ -11,7 +11,7 @@ _bb_manual() {
     local before=$BUFFER point=$CURSOR result pos
     (( ++_bb_seq ))
     _bb_close
-    result=$(print -rn -- "$before" | "$BLUEBERRY_BIN" __editor "$1" "$point") || return 0
+    result=$({ print -rn -- "$before"$'\0'; print -rl -- ${(k)aliases}; print -rn -- $'\0'; print -rl -- ${(k)functions}; } | "$BLUEBERRY_BIN" __editor "$1" "$point") || return 0
     pos=${result%%$'\t'*}
     if [[ $result == *$'\t'* && $pos == <-> && $before == "$BUFFER" && $point == $CURSOR ]]; then
         BUFFER=${result#*$'\t'}

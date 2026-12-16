@@ -2091,7 +2091,12 @@ pub fn format_value_with_mode(
         raw: raw.into(),
         separator: false,
     };
-    if mode == crate::invocation::ArgumentMode::NativeLegacy {
+    if matches!(
+        mode,
+        crate::invocation::ArgumentMode::NativeLegacy
+            | crate::invocation::ArgumentMode::Posix
+            | crate::invocation::ArgumentMode::Fish
+    ) {
         crate::invocation::literal(value, mode)
     } else {
         format_insert(value, &TokenContext::from(line, &token, cursor), true)

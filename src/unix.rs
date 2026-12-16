@@ -23,13 +23,14 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
     sync::{
-        Arc, OnceLock,
+        Arc, RwLock,
         atomic::{AtomicU64, Ordering},
     },
     time::Duration,
 };
 
 mod client;
+mod context;
 mod panel;
 pub use client::interact;
 
@@ -37,7 +38,8 @@ struct Engine {
     shell: Shell,
     settings: Config,
     catalog: Arc<Catalog>,
-    index: OnceLock<CommandIndex>,
+    index: RwLock<Arc<CommandIndex>>,
+    local: context::Local,
     environment: Arc<BTreeMap<String, String>>,
     learning: Option<Learning>,
     revisions: AtomicU64,
@@ -55,7 +57,8 @@ impl Engine {
             shell,
             settings,
             catalog: Arc::new(catalog),
-            index: OnceLock::new(),
+            index: Default::default(),
+            local: Default::default(),
             environment: Arc::new(
                 env::vars_os()
                     .filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)))
@@ -67,22 +70,17 @@ impl Engine {
     }
     fn query(&self, s: &Snapshot, cwd: &Path) -> Completion {
         let context = blueberry_parser::posix::context(&s.line, s.cursor);
-        let fallback = CommandIndex::default();
-        let index = if context.command_position {
-            self.index.get_or_init(CommandIndex::discover)
-        } else {
-            &fallback
-        };
+        let index = self.index.read().unwrap().clone();
         let usage = self.learning.as_ref().map(Learning::snapshot);
         let (mut base, mut request) = completion::plan_window(
-            index,
+            &index,
             &self.catalog,
             &s.line,
             s.cursor,
             cwd,
             Some(&context),
             s.revision,
-            self.environment.clone(),
+            self.local.environment(&self.environment, &context),
             self.settings.completion.fuzzy,
             self.settings.dynamic_for(&context.command),
             &self.settings.descriptions,
@@ -94,6 +92,9 @@ impl Engine {
             },
         );
         completion::apply_dialect(s.shell, &mut base, &mut request);
+        if self.settings.dynamic_for(&context.command) {
+            self.local.extend(s, &context, cwd, &mut base);
+        }
         let parts = sources::collect_once(&request);
         let mut result = completion::merge(
             base,
@@ -152,6 +153,10 @@ impl Engine {
         let mut automatic = None;
         let mut buffer = String::new();
         while read_line(&mut input, &mut buffer)? {
+            if let Some(data) = buffer.strip_prefix("names\t") {
+                self.local.update(data)?;
+                continue;
+            }
             let mut parts = buffer.splitn(5, '\t');
             let kind = parts.next().unwrap_or("");
             let id = parts.next().context("Missing request id")?.parse::<u64>()?;
@@ -277,6 +282,22 @@ pub fn start(
                 return;
             };
             let engine = Arc::new(engine);
+            // WSL can inherit hundreds of slow mounted Windows directories.
+            // Keep native edits and the first menu independent of PATH enumeration.
+            let scan = engine.clone();
+            std::thread::spawn(move || {
+                let path = env::var_os("PATH").unwrap_or_default();
+                let mut d = crate::engine::Discovery::new(&path, std::ffi::OsStr::new(""));
+                let mut last = std::time::Instant::now();
+                while !d.step() {
+                    if last.elapsed() >= Duration::from_millis(100) {
+                        let snapshot = Arc::new(d.snapshot());
+                        *scan.index.write().unwrap() = snapshot;
+                        last = std::time::Instant::now();
+                    }
+                }
+                *scan.index.write().unwrap() = Arc::new(d.snapshot());
+            });
             for stream in server.incoming().flatten() {
                 if Arc::strong_count(&engine) > 8 {
                     continue;

@@ -1,0 +1,158 @@
+use blueberry::{
+    command::CommandModel, completion, engine::CommandIndex, sources, spec_catalog::Catalog,
+};
+use blueberry_cli::Shell;
+use std::{collections::BTreeMap, path::Path, sync::Arc};
+
+fn complete(line: &str, cursor: usize, sh: Shell, cwd: &Path) -> blueberry::model::Completion {
+    let c = blueberry_parser::posix::context(line, cursor);
+    let env = BTreeMap::from([("BLUE_TEST".to_owned(), "secret-NEVER".to_owned())]);
+    let (mut b, mut req) = completion::plan_for(
+        &CommandIndex::default(),
+        Catalog::builtin(),
+        line,
+        cursor,
+        cwd,
+        Some(&c),
+        1,
+        Arc::new(env),
+        true,
+        false,
+        &BTreeMap::new(),
+        true,
+    );
+    completion::apply_dialect(sh, &mut b, &mut req);
+    let u = sources::collect_once(&req);
+    completion::merge(
+        b,
+        &req,
+        [Some(&u[0]), Some(&u[1])],
+        None,
+        100,
+        &BTreeMap::new(),
+    )
+}
+
+#[test]
+fn unix_names_do_not_expand_and_preserve_assignment_values() {
+    for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+        for (left, right, expected) in [
+            ("echo $BLU", "", "echo $BLUE_TEST"),
+            (
+                "echo \"${HO",
+                "}\"",
+                if sh == Shell::Fish {
+                    "echo \"$HOME\""
+                } else {
+                    "echo \"${HOME}\""
+                },
+            ),
+            ("export HTTP_P", "=keep", "export HTTP_PROXY=keep"),
+            ("export HTTP_P", "", "export HTTP_PROXY="),
+        ] {
+            let mut line = format!("{left}{right}");
+            let r = complete(&line, left.len(), sh, Path::new("."));
+            assert!(!format!("{r:?}").contains("secret-NEVER"));
+            let c = r
+                .candidates
+                .first()
+                .unwrap_or_else(|| panic!("{sh:?} {line}"));
+            line.replace_range(r.replace_start..r.replace_end, &c.insert_text);
+            assert_eq!(line, expected, "{sh:?}");
+        }
+        for text in ["echo '$BLU", r"echo \$BLU", "export HTTP_PROXY=secr"] {
+            assert!(
+                complete(text, text.len(), sh, Path::new("."))
+                    .candidates
+                    .iter()
+                    .all(|c| c.source != "shell.env")
+            );
+        }
+    }
+}
+
+#[test]
+fn validate_every_unix_context_and_platform_alias_resolution() {
+    let all = Catalog::builtin().list();
+    assert!(all.iter().filter(|r| !r.path.contains(' ')).count() >= 200);
+    assert!(all.len() >= 1500);
+    let file: toml::Value = toml::from_str(include_str!("../specs/builtin/unix.toml")).unwrap();
+    for node in file["nodes"].as_array().unwrap() {
+        let path = node["path"].as_str().unwrap();
+        let m = CommandModel::parse_for(path, path.len(), Catalog::builtin(), Shell::Bash)
+            .unwrap_or_else(|| panic!("{path}"));
+        assert_eq!(m.context, path);
+        assert!(
+            node["description"]
+                .as_str()
+                .unwrap()
+                .chars()
+                .any(|c| ('一'..='龥').contains(&c))
+        );
+    }
+    assert_eq!(
+        CommandModel::parse("ls", 2, Catalog::builtin())
+            .unwrap()
+            .command,
+        "Get-ChildItem"
+    );
+}
+
+#[test]
+fn top_three_and_single_token_edits_by_family_and_shell() {
+    let fixture = concat!(
+        include_str!("fixtures/completion-quality.txt"),
+        "\n",
+        include_str!("fixtures/unix-quality.txt")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let mut count = 0;
+    for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+        let mut family = "";
+        let mut scores = BTreeMap::<&str, (usize, usize, Vec<&str>)>::new();
+        for row in fixture.lines().filter(|s| !s.is_empty()) {
+            if row.starts_with('[') {
+                family = row;
+                continue;
+            }
+            if family == "[PowerShell]" {
+                continue;
+            }
+            let (input, label) = row.split_once('|').unwrap();
+            let prefix = &input[..=input.rfind(' ').unwrap()];
+            let left = format!("echo '中文🫐' | {input}");
+            let tail = " > 'log file'";
+            let mut line = format!("{left}{}{tail}", label.chars().last().unwrap());
+            let r = complete(&line, left.len(), sh, dir.path());
+            let s = scores.entry(family).or_default();
+            s.1 += 1;
+            count += 1;
+            let Some((index, c)) = r
+                .candidates
+                .iter()
+                .enumerate()
+                .find(|(_, c)| c.label == label)
+            else {
+                s.2.push(input);
+                continue;
+            };
+            if index < 3 {
+                s.0 += 1
+            } else {
+                s.2.push(input)
+            }
+            line.replace_range(r.replace_start..r.replace_end, &c.insert_text);
+            assert_eq!(
+                line,
+                format!("echo '中文🫐' | {prefix}{label}{tail}"),
+                "{sh:?}"
+            );
+        }
+        eprintln!("{sh:?} {scores:?}");
+        assert!(
+            scores.values().all(|(hits, n, _)| *hits * 100 >= 95 * n),
+            "{sh:?} {scores:?}"
+        );
+    }
+    assert!(count >= 480);
+}

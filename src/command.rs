@@ -293,7 +293,7 @@ impl CommandModel {
         if !literal(&root.raw) || cursor < root.start || words.len() > 512 {
             return None;
         }
-        let command = catalog.canonical_command(&decode(&root.raw))?;
+        let command = catalog.shell_root(&decode(&root.raw), dialect.is_some())?;
         let mut node = catalog.nodes.get(&command)?;
         let ps = shell.powershell() && root_is_insensitive(&command);
         let mut model = Self {

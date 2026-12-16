@@ -2555,7 +2555,7 @@ mod template_tests {
     #[test]
     fn builtin_workflows_render_optional_flags_and_rewind_context() {
         let templates = super::workflow_templates();
-        assert_eq!(templates.len(), 80);
+        assert_eq!(templates.len(), 155);
         assert!(templates.iter().all(|t| !t.tags.is_empty()));
         let template = templates
             .iter()

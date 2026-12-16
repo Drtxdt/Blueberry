@@ -262,22 +262,33 @@ pub(super) fn collect_helm(query: &ProjectQuery, cancelled_flag: &AtomicBool) ->
 
 pub(super) fn collect_ssh(query: &ProjectQuery, _: &AtomicBool) -> ProviderResult {
     let mut result = ProviderResult::default();
-    let Some(profile) = query.environment.get("USERPROFILE") else {
+    let Some(profile) = query
+        .environment
+        .get("USERPROFILE")
+        .or_else(|| query.environment.get("HOME"))
+    else {
         return result;
     };
     let path = PathBuf::from(profile).join(".ssh/config");
+    if !path.symlink_metadata().is_ok_and(|m| m.is_file()) {
+        return result;
+    }
     add_watch_path(&mut result, &path);
     if let Ok(text) = read_limited(&path, MANIFEST_LIMIT) {
         let hosts = text
             .lines()
             .filter_map(|line| {
                 let t = line.trim();
-                let rest = t
-                    .strip_prefix("Host ")
-                    .or_else(|| t.strip_prefix("host "))?;
+                let mut words = t.split('#').next()?.split_whitespace();
+                if !words.next()?.eq_ignore_ascii_case("host") {
+                    return None;
+                }
                 Some(
-                    rest.split_whitespace()
-                        .filter(|h| !h.contains(['*', '?', '!']))
+                    words
+                        .filter(|h| {
+                            !h.starts_with('-')
+                                && h.chars().all(|c| c.is_alphanumeric() || "._-".contains(c))
+                        })
                         .map(str::to_owned)
                         .collect::<Vec<_>>(),
                 )

@@ -112,6 +112,20 @@ def check(exe, shell):
             else:
                 s.send("git() { printf 'ARGV=<%s>\\n' \"$@\"; }\r")
             s.poll(.18)
+            if shell=="fish":
+                s.send("function bbtestfunction; end; set -gx BB_TEST_NAME NEVEREXPOSE\r")
+            else:
+                s.send("bbtestfunction() { :; }; export BB_TEST_NAME=NEVEREXPOSE\r")
+            s.poll(.2)
+            for query,target in [("bbtestfun","bbtestfunction"),("echo $BB_TEST","BB_TEST_NAME"),("ls --hum","--human-readable")]:
+                s.send(query)
+                s.poll(.15)
+                s.send("\x1b[17~")
+                s.expect(target)
+                assert "NEVEREXPOSE" not in plain(s.data)
+                s.send("\x1b")
+                s.expect("\x1b[?1049l",raw=True)
+                s.cancel()
             s.send("echo '中文🫐' | git sw")
             s.poll(.1)
             s.send("\x1b[17~")
