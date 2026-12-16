@@ -1,6 +1,7 @@
 """Recalculate the visible-menu statistics from local synthetic observations."""
 
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -17,17 +18,20 @@ here = Path(__file__).resolve().parent
 folder = Path(sys.argv[1]) if len(sys.argv) > 1 else here / "observations"
 tasks = load(here / "questions.json")
 assert len(tasks) == 79
-if not any(folder.glob("conpty-framed-*.json")):
+observations = set(folder.glob("conpty-framed-*.json"))
+if not observations:
     sys.exit("No observations found")
+relays = set()
+builds = {"next": set(), "psc": set()}
 for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
     if not list(folder.glob(f"conpty-framed-{shell}-*.json")):
         continue
     for engine in ["next", "psc"]:
         rows = []
-        identities = set()
         for order in [1, 2]:
             for lang in ["zh-CN", "en-US"]:
                 path = folder / f"conpty-framed-{shell}-{order}-{lang}-{engine}.json"
+                observations.remove(path)
                 d = load(path)
                 assert (
                     d["engine"] == engine
@@ -35,7 +39,13 @@ for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
                     and d["language"] == lang
                     and d["order"] == order
                 )
-                identities.add(json.dumps(d["hashes"], sort_keys=True))
+                builds[engine].add(json.dumps(d["hashes"], sort_keys=True))
+                # Archived pywinpty reports had no relay. Never mix them
+                # with byte-preserving measurements or different relays.
+                relay = d.get("relay_sha256")
+                if "relay_sha256" in d:
+                    assert re.fullmatch("[0-9A-F]{64}", relay)
+                relays.add(relay)
                 assert [
                     [x["line"], x["expected"], x["suite"]] for x in d["tests"]
                 ] == tasks
@@ -56,7 +66,8 @@ for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
                         rank + int(engine == "psc") if correct and rank else None
                     )
                     rows.append(x)
-        assert len(identities) == 1
+        assert len(builds[engine]) == 1
+        assert len(relays) == 1
         print(
             shell,
             engine,
@@ -69,3 +80,4 @@ for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
             round(statistics.mean(x["keys"] for x in rows if x["keys"]), 2),
         )
         print("outside top three", sorted({x["line"] for x in rows if not x["top3"]}))
+assert not observations, observations

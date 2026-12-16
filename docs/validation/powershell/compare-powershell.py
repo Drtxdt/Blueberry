@@ -1,4 +1,4 @@
-"""ConPTY comparison on synthetic, history-free inputs. Requires pywinpty and pyte.
+"""ConPTY comparison on synthetic, history-free inputs. Requires paired_conpty and pyte.
 Use only a verified Gallery 8.0.6 distribution and nonpersonal test packages.
 """
 
@@ -9,6 +9,7 @@ import os
 import queue
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -16,7 +17,8 @@ import time
 from pathlib import Path
 
 import pyte
-from winpty import Backend, PtyProcess
+from conpty_stream import terminal_text, visible_rows
+from wcwidth import wcwidth
 
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -41,7 +43,23 @@ parser.add_argument(
 parser.add_argument(
     "--out", type=Path, required=True, help="New and empty destination for results"
 )
+parser.add_argument(
+    "--relay",
+    type=Path,
+    help="Override the built Rust test program for this mode",
+)
+parser.add_argument(
+    "--timing", action="store_true", help="Measure the frozen shared first choices"
+)
 args = parser.parse_args()
+profile, name = (
+    ("release", "paired_latency") if args.timing else ("debug", "paired_conpty")
+)
+relay = (
+    args.relay or here.parents[2] / "target" / profile / "examples" / f"{name}.exe"
+).resolve()
+if not relay.is_file():
+    parser.error(f"Missing {profile} fixture program: {relay}")
 root = args.out.resolve()
 module = args.module.resolve(strict=True)
 fixture = args.data.resolve(strict=True)
@@ -193,20 +211,23 @@ class Term:
         self.part = ""
         self.lines = home / "lines"
         self.q = queue.Queue()
-        self.proc = PtyProcess.spawn(
-            cmd, cwd=str(home), dimensions=(30, 120), env=env, backend=Backend.ConPTY
+        self.proc = subprocess.Popen(
+            [str(relay), *cmd],
+            cwd=home,
+            env=env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
         )
+        self.scr.write_process_input = self.reply
 
         def read():
             try:
-                while True:
-                    txt = self.proc.read(8192)
-                    if txt:
-                        self.q.put((time.perf_counter(), txt))
-                    else:
-                        break
-            except (OSError, EOFError):
-                pass
+                for txt in terminal_text(self.proc.stdout):
+                    self.q.put((time.perf_counter(), txt))
+            except (OSError, ValueError) as error:
+                self.q.put((time.perf_counter(), error))
+            finally:
+                self.q.put((time.perf_counter(), None))
 
         self.th = threading.Thread(target=read, daemon=True)
         self.th.start()
@@ -227,13 +248,17 @@ class Term:
         return (self.home / "ok").read_text(encoding="utf8")
 
     def view(self):
-        return [s.rstrip() for s in self.scr.display if s.strip()]
+        return list(visible_rows(self.scr, wcwidth))
 
     def pump(self, timeout):
         try:
             _, chunk = self.q.get(timeout=max(0, timeout))
         except queue.Empty:
             return False
+        if isinstance(chunk, Exception):
+            raise chunk
+        if chunk is None:
+            raise EOFError("Terminal ended before the comparison completed")
         if self.peer:
             self.stream.feed(chunk)
         else:
@@ -252,9 +277,11 @@ class Term:
                     break
             if chunk:
                 self.stream.feed(chunk)
-        if "\x1b[6n" in chunk:
-            self.proc.write(f"\x1b[{self.scr.cursor.y + 1};{self.scr.cursor.x + 1}R")
         return True
+
+    def reply(self, txt):
+        # pyte parses even a cursor request split across pipe reads.
+        self.send(txt.replace("\x9b", "\x1b["))
 
     def wait(self, test, seconds=2):
         end = time.perf_counter() + seconds
@@ -278,16 +305,22 @@ class Term:
 
     def send(self, txt):
         t = time.perf_counter()
-        self.proc.write(txt)
+        self.proc.stdin.write(txt.encode("utf-8"))
+        self.proc.stdin.flush()
         return t
 
     def close(self):
         try:
-            self.proc.terminate(force=True)
-            self.th.join(1)
-            self.proc.close()
-        except (OSError, EOFError):
-            pass
+            self.proc.stdin.close()
+            self.proc.wait(timeout=10)
+            if self.proc.returncode:
+                raise RuntimeError(f"ConPTY relay exited with {self.proc.returncode}")
+        finally:
+            if self.proc.poll() is None:
+                self.proc.kill()
+                self.proc.wait()
+            self.th.join(timeout=2)
+            self.proc.stdout.close()
 
 
 def run(peer, v, exe, fn, lang="zh-CN"):
@@ -423,35 +456,48 @@ def main(v):
         for lang in ["zh-CN", "en-US"]:
             for peer in [False, True] if order == 1 else [True, False]:
                 key = "psc" if peer else "next"
-                filename = root / (
-                    "conpty-framed-"
-                    + v
-                    + "-"
-                    + str(order)
-                    + "-"
-                    + lang
-                    + "-"
-                    + key
-                    + ".json"
-                )
-                row = run(peer, v, exe, compare, lang)
+                suffix = f"{v}-{order}-{lang}-{key}.json"
+                if args.timing:
+                    from paired_timing import measure
+
+                    filename = root / f"timing-{suffix}"
+                    with tempfile.TemporaryDirectory(
+                        dir=root, ignore_cleanup_errors=True
+                    ) as d:
+                        home = Path(d)
+                        cmd, env = setup(home, peer, lang, v, exe)
+                        row = measure(home, relay, cmd, env)
+                else:
+                    filename = root / f"conpty-framed-{suffix}"
+                    row = run(peer, v, exe, compare, lang)
                 assert row["editor"] == ("2.0.0" if v == "51" else "2.4.5")
                 row.update(
                     engine=key,
                     hashes=hashes if peer else {"exe": sha(exe)},
+                    relay_sha256=sha(relay),
                     language=lang,
                     order=order,
                 )
-                print(
-                    filename.name,
-                    *(sum(r[k] for r in row["tests"]) for k in ["correct", "top3"]),
-                    [r["line"] for r in row["tests"] if not r["correct"]][:10],
-                    flush=True,
+                if args.timing:
+                    print(
+                        filename.name,
+                        sum(r[0] for r in row["rows"][1:]),
+                        "of 56",
+                        flush=True,
+                    )
+                else:
+                    print(
+                        filename.name,
+                        *(sum(r[k] for r in row["tests"]) for k in ["correct", "top3"]),
+                        [r["line"] for r in row["tests"] if not r["correct"]][:10],
+                        flush=True,
+                    )
+                data = json.dumps(
+                    row, indent=None if args.timing else 2, ensure_ascii=False
                 )
-                filename.write_text(
-                    json.dumps(row, indent=2, ensure_ascii=False) + "\n",
-                    encoding="utf8",
-                )
+                if args.timing:
+                    data = data.replace("], [", "],\n[")
+                filename.write_text(data + "\n", encoding="utf8", newline="\n")
 
 
 if __name__ == "__main__":
