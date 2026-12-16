@@ -76,9 +76,12 @@ static HELP: LazyLock<BTreeMap<&str, Help>> = LazyLock::new(|| {
 });
 impl Help {
     fn text(&self) -> String {
+        format!("{}\n{}", self.purpose, self.details())
+    }
+    fn details(&self) -> String {
         format!(
-            "{}\n示例  {}\n注意  {}\n{}",
-            self.purpose, self.example, self.caution, self.url
+            "示例  {}\n注意  {}\n{}",
+            self.example, self.caution, self.url
         )
     }
 }
@@ -175,6 +178,10 @@ pub fn inspect(model: CommandModel, cwd: Option<&Path>) -> Inspection {
     let mut diagnostics = vec![];
     let mut seen = BTreeSet::new();
     let mut checked = BTreeSet::new();
+    let no_positional_required = model
+        .arguments
+        .iter()
+        .any(|a| matches!(a.as_str(), "--help" | "-h"));
     let mut conflicts = BTreeSet::new();
     let has = |arg: &str| {
         model
@@ -222,8 +229,7 @@ pub fn inspect(model: CommandModel, cwd: Option<&Path>) -> Inspection {
                     model.context.as_str(),
                     "git switch" | "docker run" | "docker compose exec"
                 ))
-                && !has("--help")
-                && !has("-h")
+                && !no_positional_required
                 && !(model.context == "git switch" && (has("--detach") || has("-d")))
             {
                 report(
@@ -330,12 +336,15 @@ impl Inspection {
         let detail = self
             .help
             .as_ref()
-            .map(Help::text)
+            .map(Help::details)
             .unwrap_or_else(|| self.model.examples.join("\n"));
         let mut rows = vec![Candidate {
             id: "inspect:overview".into(),
             label: self.model.context.clone(),
-            description: self.explanation[0].clone(),
+            description: self
+                .help
+                .as_ref()
+                .map_or_else(|| self.model.description.clone(), |h| h.purpose.into()),
             detail: detail.clone(),
             source: "命令解释".into(),
             ..Default::default()
@@ -353,20 +362,19 @@ impl Inspection {
                     d.message
                 ),
                 description: d.advice.clone(),
-                detail: format!("{}\n{}", d.message, detail),
+                detail: detail.clone(),
                 source: "语义诊断".into(),
                 ..Default::default()
             })
         }
-        for (mut row, line) in self
+        for mut row in self
             .model
             .field_candidates()
             .into_iter()
             .zip(&self.model.fields)
             .filter_map(|(row, f)| active(f).then_some(row))
-            .zip(self.explanation.iter().skip(1))
         {
-            row.detail = format!("{line}\n{detail}");
+            row.detail = detail.clone();
             row.id = format!("inspect:{}", row.id);
             row.source = "参数解释".into();
             rows.push(row);

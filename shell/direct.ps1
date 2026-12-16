@@ -82,6 +82,10 @@ if (($env:BLUEBERRY_RECORD -eq '1' -or $env:BLUEBERRY_OBSERVE -eq '1') -and [Blu
         $global:BlueberryAcceptedLine
     }
 }
+if ($env:BLUEBERRY_DEV_ENTRY) {
+    Set-Alias -Scope Global -Name blueberry-dev -Value $env:BLUEBERRY_DEV_ENTRY
+    $env:BLUEBERRY_DEV_ENTRY = $null
+}
 $env:BLUEBERRY_RECORD = $null
 $env:BLUEBERRY_OBSERVE = $null
 if (-not [Blueberry.Direct.Bridge]::AutomaticMenu) {

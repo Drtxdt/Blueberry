@@ -172,3 +172,14 @@ fn compose_file_and_switch_values() {
         )
     }
 }
+
+#[test]
+fn switch_before_a_missing_image_is_delimited() {
+    let line = "docker run";
+    let m = model(line, line.len());
+    let i = m.fields.iter().position(|f| f.option == "-d").unwrap();
+    assert_eq!(
+        m.preview(i, "开启", ArgumentMode::PowerShell).unwrap(),
+        "docker run -d"
+    );
+}

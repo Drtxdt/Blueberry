@@ -663,24 +663,6 @@ impl Worker {
                             .collect::<Vec<_>>();
                         sources.set_provider_watches(root, &watch_paths, &recursive_watch_paths);
                     }
-                    // Report the most recently returned provider snapshots.
-                    // Unchanged hot queries do not cause another disk write.
-                    let provider_state = json!({
-                        "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
-                        "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
-                        "lanes": parts.iter().enumerate().map(|(slot, part)| {
-                            part.as_ref().map(|p| json!({
-                                "kind": if slot == 0 { "project" } else { "paths" },
-                                "complete": !p.incomplete,
-                                "candidates": p.candidates.len(),
-                                "diagnostics": p.diagnostics,
-                            }))
-                        }).collect::<Vec<_>>()
-                    });
-                    if parts.iter().all(Option::is_some) && provider_state != last_source_status {
-                        source_status.update(provider_state.clone());
-                        last_source_status = provider_state;
-                    }
                     let merging = Instant::now();
                     let mut result = crate::completion::merge(
                         base,
@@ -734,6 +716,27 @@ impl Worker {
                         .is_err()
                     {
                         break;
+                    }
+                    // Status telemetry belongs after first paint has been queued.
+                    if parts.iter().all(Option::is_some) {
+                        // Report the most recently returned provider snapshots.
+                        // Unchanged hot queries do not cause another disk write.
+                        let provider_state = json!({
+                            "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
+                            "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
+                            "lanes": parts.iter().enumerate().map(|(slot, part)| {
+                                part.as_ref().map(|p| json!({
+                                    "kind": if slot == 0 { "project" } else { "paths" },
+                                    "complete": !p.incomplete,
+                                    "candidates": p.candidates.len(),
+                                    "diagnostics": p.diagnostics,
+                                }))
+                            }).collect::<Vec<_>>()
+                        });
+                        if provider_state != last_source_status {
+                            source_status.update(provider_state.clone());
+                            last_source_status = provider_state;
+                        }
                     }
                 }
                 // A partial index is never published as a complete cache.

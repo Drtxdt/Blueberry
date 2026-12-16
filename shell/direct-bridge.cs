@@ -922,6 +922,12 @@ namespace Blueberry.Direct {
                 if (start < 0 || length < 0 || start > line.Length - length || SplitsPair(line, start) || SplitsPair(line, start + length)) return false;
                 Clear(); expectedUiEditRevision=-1;
                 replace(start, length, text, null, null);
+                // A missing field used to replace the entire line. Keep its end-caret behavior
+                // while giving PSReadLine only the insertion as the undoable edit.
+                if (length==0 && Json.Long(frame,"finish_line")==1) {
+                    var move=api.GetMethod("SetCursorPosition",new Type[]{typeof(int)});
+                    if(move!=null) move.Invoke(null,new object[]{line.Length+text.Length});
+                }
                 searching=false;
                 TracePoint("editor_edit_applied",revision,Json.Long(frame,"frame_id"),Stopwatch.GetTimestamp());
                 if (Json.String(frame, "ack") == "applied")

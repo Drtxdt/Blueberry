@@ -133,6 +133,7 @@ impl Session {
             .context("missing confirmed cursor")?;
         let cursor =
             protocol::utf16_to_byte(line, cursor16 as usize).context("invalid UTF-16 cursor")?;
+        self.detail_page = 0;
         self.manual = value["manual"] == true;
         self.searching = value["searching"] == true;
         self.revision = revision;
@@ -172,7 +173,7 @@ impl Session {
         self.revision = revision;
         self.geometry(value);
         Some(match self.last_completion.clone() {
-            Some(completion) => self.render((*completion).clone(), settings, token),
+            Some(completion) => self.paint_snapshot(completion, settings, token),
             None => self.clear_frame(token),
         })
     }
@@ -251,7 +252,6 @@ impl Session {
                         .then_some("没有匹配的候选")
                     }),
                 argument_hint: Some(&completion.argument_hint),
-                ..Default::default()
             },
             self.available_rows
                 .unwrap_or_else(|| self.rows.saturating_sub(tail_rows + 2))
@@ -351,14 +351,15 @@ impl Session {
     fn edit_command(&mut self, text: String, token: &str) -> Value {
         self.accepting = true;
         let patch = self.ui.take().and_then(|ui| ui.patch);
+        let finish_line = patch
+            .as_ref()
+            .is_some_and(|e| e.range.start == e.range.end && e.range.end < self.line.len());
         let (start, end, text) = match patch {
-            Some(edit) if edit.range.start != edit.range.end => {
-                (edit.range.start, edit.range.end, edit.text)
-            }
+            Some(edit) => (edit.range.start, edit.range.end, edit.text),
             _ => (0, self.line.len(), text),
         };
         json!({"kind":"edit","token":token,"revision":self.revision,"expected_line":self.line,
-            "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),"start":self.line[..start].encode_utf16().count(),"length":self.line[start..end].encode_utf16().count(),"text":text})
+            "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),"start":self.line[..start].encode_utf16().count(),"length":self.line[start..end].encode_utf16().count(),"text":text,"finish_line":u8::from(finish_line)})
     }
     fn refresh_hub(&mut self, settings: &Config, token: &str, history: &[String]) -> Value {
         let ui = self.ui.as_mut().expect("active workbench");
@@ -396,9 +397,20 @@ impl Session {
         self.values_requested = generation;
         let field = field.clone();
         let context = ui.form.as_ref().unwrap().provider_context();
+        let definition = ui
+            .catalog
+            .as_ref()
+            .and_then(|c| c.sources.get(&field.source))
+            .cloned();
         thread::spawn(move || {
             let started = Instant::now();
-            let values = crate::hub::parameter_suggestions(&field, &context, &cwd, &environment);
+            let values = crate::hub::parameter_suggestions_in(
+                &field,
+                &context,
+                &cwd,
+                &environment,
+                definition.as_ref(),
+            );
             let _ = tx.send(HostEvent::FormValues(
                 generation,
                 field.name,
@@ -641,8 +653,7 @@ impl Session {
         }
         // Navigation refers to a displayed snapshot, which may precede the
         // most recent asynchronous result.
-        self.last_completion = Some(completion.clone());
-        Ok(self.render((*completion).clone(), settings, token))
+        Ok(self.paint_snapshot(completion, settings, token))
     }
 }
 
@@ -765,6 +776,10 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     }
     let mut pipe = crate::pipe::PipeServer::new_direct()?;
     let mut command = Command::new(&options.shell);
+    command.env_remove("BLUEBERRY_DEV_ENTRY");
+    if config::development_root().is_some() {
+        command.env("BLUEBERRY_DEV_ENTRY", std::env::current_exe()?);
+    }
     if settings.quick_fix.observe && !settings.history.is_private() {
         command.env("BLUEBERRY_OBSERVE", "1");
     } else {
@@ -1371,6 +1386,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 });
                                 let mut workbench = Workbench::default();
                                 workbench.open();
+                                workbench.catalog =
+                                    worker.0.0.lock().unwrap().catalog_snapshot.clone();
                                 workbench.ranking = crate::hub::intent::Context::new(
                                     &session.cwd,
                                     learning.as_ref().map(Learning::snapshot),
@@ -1419,7 +1436,10 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 queued_at: arrived,
                             };
                             active_query = Some(query.clone());
-                            Arc::make_mut(&mut environment).remove("BLUEBERRY_REMOTE_REQUESTED");
+                            if environment.contains_key("BLUEBERRY_REMOTE_REQUESTED") {
+                                Arc::make_mut(&mut environment)
+                                    .remove("BLUEBERRY_REMOTE_REQUESTED");
+                            }
                             worker.update(|w| w.query = Some(query));
                         }
                         Some("accept") if ready => {

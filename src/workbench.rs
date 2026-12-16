@@ -10,6 +10,7 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Default)]
 pub(crate) struct Workbench {
     pub active: bool,
+    pub(crate) catalog: Option<std::sync::Arc<crate::spec_catalog::Catalog>>,
     pub(crate) ranking: crate::hub::intent::Context,
     pub(crate) last_failed: Option<String>,
     fix_line: Option<String>,
@@ -85,7 +86,7 @@ impl Workbench {
             }
             return Completion {
                 candidates: rows,
-                argument_hint: format!("修复 · Tab 填回 · F1 详情 · Esc 忽略  {tail}"),
+                argument_hint: format!("修复 · Tab 填回 · Esc 忽略  {tail}"),
                 ..Default::default()
             };
         }
@@ -105,10 +106,7 @@ impl Workbench {
                     })
                     .cloned()
                     .collect(),
-                argument_hint: format!(
-                    "命令解释 · F1 详情 · Shift+Tab 返回 · Esc 关闭  {}",
-                    self.input
-                ),
+                argument_hint: format!("命令解释 · Shift+Tab 返回 · Esc 关闭  {}", self.input),
                 ..Default::default()
             };
         }
@@ -143,7 +141,9 @@ impl Workbench {
             self.model = crate::command::CommandModel::parse(
                 line,
                 cursor,
-                crate::spec_catalog::Catalog::builtin(),
+                self.catalog
+                    .as_deref()
+                    .unwrap_or_else(|| crate::spec_catalog::Catalog::builtin()),
             );
             if let Some(model) = &self.model
                 && !model.fields.is_empty()
@@ -176,7 +176,8 @@ impl Workbench {
         if let Some(model) = &self.model
             && (self.input.is_empty() || "解释当前命令 诊断 explain".contains(&self.input))
         {
-            self.project_diagnostics = settings.diagnostics.project;
+            self.project_diagnostics =
+                settings.diagnostics.project && settings.dynamic_for(&model.command);
             candidates.insert(
                 usize::from(candidates.first().is_some_and(|c| c.id == "editor:start")),
                 Candidate {

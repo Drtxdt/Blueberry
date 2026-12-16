@@ -28,6 +28,29 @@ dynamic = true
 append_space = true
 up_arrow_history = true
 
+# Enabled categories apply to automatic requests. Ctrl+Space is always manual.
+[trigger]
+command = true
+subcommand = true
+option = true
+path = true
+environment = true
+history = true
+min_chars = 0
+delay_ms = 0
+characters = "" # e.g. "$-/ " to bypass min_chars for enabled categories
+vscode_light = false # turn off automatic requests only when TERM_PROGRAM=vscode
+
+# [tools.git.trigger]
+# delay_ms = 25
+# option = false
+
+[diagnostics]
+project = true # check project names when explicitly explaining a command
+
+[quick_fix]
+observe = false # direct editor only, in-memory last command, directory and status
+
 [keys]
 trigger = "Ctrl+Space"
 native = "Ctrl+Alt+Space"

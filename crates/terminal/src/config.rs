@@ -535,8 +535,25 @@ impl Config {
     }
 }
 
+/// The side-by-side candidate keeps all mutable state next to its own executable.
+/// No process-wide APPDATA or PATH overrides are needed by the child shell.
+pub fn development_root() -> Option<&'static Path> {
+    static ROOT: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    ROOT.get_or_init(|| {
+        let path = std::env::current_exe().ok()?;
+        if !path.file_stem()?.eq_ignore_ascii_case("blueberry-dev") {
+            return None;
+        }
+        Some(path.parent()?.to_owned())
+    })
+    .as_deref()
+}
+
 /// Return the platform-specific cache directory used by Blueberry.
 pub fn cache_dir() -> PathBuf {
+    if let Some(root) = development_root() {
+        return root.join("cache");
+    }
     #[cfg(windows)]
     {
         if let Some(root) = env::var_os("LOCALAPPDATA") {
@@ -567,6 +584,9 @@ pub fn example() -> &'static str {
 }
 
 fn config_root() -> PathBuf {
+    if let Some(root) = development_root() {
+        return root.join("config");
+    }
     #[cfg(windows)]
     {
         if let Some(root) = env::var_os("APPDATA") {

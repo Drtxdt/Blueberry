@@ -684,9 +684,21 @@ impl State {
         let request = self.form_values_request;
         let name = field.name.clone();
         let tx = self.event_tx.clone();
+        let definition = self
+            .workbench
+            .catalog
+            .as_ref()
+            .and_then(|c| c.sources.get(&field.source))
+            .cloned();
         thread::spawn(move || {
             let started = Instant::now();
-            let values = crate::hub::parameter_suggestions(&field, &context, &cwd, &environment);
+            let values = crate::hub::parameter_suggestions_in(
+                &field,
+                &context,
+                &cwd,
+                &environment,
+                definition.as_ref(),
+            );
             let _ = tx.send(HostEvent::FormValues(
                 request,
                 name,
@@ -1162,7 +1174,13 @@ impl State {
                         delay: trigger.delay,
                         queued_at: Instant::now(),
                     };
-                    Arc::make_mut(&mut self.shell_environment).remove("BLUEBERRY_REMOTE_REQUESTED");
+                    if self
+                        .shell_environment
+                        .contains_key("BLUEBERRY_REMOTE_REQUESTED")
+                    {
+                        Arc::make_mut(&mut self.shell_environment)
+                            .remove("BLUEBERRY_REMOTE_REQUESTED");
+                    }
                     self.schedule_metadata();
                     worker.update(|w| w.query = Some(query));
                 }
@@ -1577,9 +1595,7 @@ impl State {
 
     fn fill_workbench(&mut self, command: String, writer: &mut impl Write) -> Result<()> {
         let (start, end, command) = match self.workbench.patch.take() {
-            Some(edit) if edit.range.start != edit.range.end => {
-                (edit.range.start, edit.range.end, edit.text)
-            }
+            Some(edit) => (edit.range.start, edit.range.end, edit.text),
             _ => (0, self.line.len(), command),
         };
         self.workbench.form = None;
@@ -2325,6 +2341,7 @@ impl State {
                     work.query = None;
                 });
                 self.workbench.open();
+                self.workbench.catalog = worker.0.0.lock().unwrap().catalog_snapshot.clone();
                 self.workbench.ranking = crate::hub::intent::Context::new(
                     &self.cwd,
                     self.config

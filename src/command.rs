@@ -333,7 +333,13 @@ impl CommandModel {
                 i += 1;
                 continue;
             }
-            let (label, source) = positional(&node.path, create).unwrap_or(("位置参数", ""));
+            let (label, source) = positional(&node.path, create).unwrap_or((
+                "位置参数",
+                node.provider
+                    .as_deref()
+                    .filter(|s| s.starts_with("local."))
+                    .unwrap_or_default(),
+            ));
             let mut f = binding(label, raw, token.start, i - 1);
             f.editable &= !uncertain;
             f.provider = source.into();
@@ -373,7 +379,12 @@ impl CommandModel {
             && !uncertain
             && !create
             && i == words.len()
-            && let Some((label, source)) = positional(&node.path, false)
+            && let Some((label, source)) = positional(&node.path, false).or_else(|| {
+                node.provider
+                    .as_deref()
+                    .filter(|s| s.starts_with("local."))
+                    .map(|s| ("位置参数", s))
+            })
             && !matches!(node.path.as_str(), "git diff" | "git log" | "git rebase")
         {
             let mut field = binding(
@@ -458,7 +469,19 @@ impl CommandModel {
             if f.kind == "option" {
                 value.into()
             } else if value == "开启" {
-                format!("{} ", f.option)
+                let before = if self.original[..range.start].ends_with(char::is_whitespace) {
+                    ""
+                } else {
+                    " "
+                };
+                let after = if self.original[range.end..].is_empty()
+                    || self.original[range.end..].starts_with(char::is_whitespace)
+                {
+                    ""
+                } else {
+                    " "
+                };
+                format!("{before}{}{after}", f.option)
             } else {
                 String::new()
             }

@@ -326,10 +326,10 @@ fn collect_inner(
             if linked(&meta)
                 || (!meta.is_dir() && !meta.is_file())
                 || (!def.extension.is_empty()
-                    && !entry
+                    && entry
                         .path()
                         .extension()
-                        .is_some_and(|s| s == def.extension.as_str()))
+                        .is_none_or(|s| s != def.extension.as_str()))
             {
                 continue;
             }

@@ -1,14 +1,14 @@
 # 编写本地补全规格
 
-Blueberry 读取 UTF-8 TOML。用开发版的可执行文件运行以下命令，避免把测试规格安装到其他版本。创建和安装都拒绝覆盖同名文件。
+Blueberry 读取 UTF-8 TOML。请在[开发版会话](command-intelligence.md)里使用临时别名 `blueberry-dev`，避免把测试规格安装到其他版本。创建和安装都拒绝覆盖同名文件。
 
 ```powershell
-blueberry specs init my-cli
-blueberry specs validate .\my-cli.toml
-blueberry specs test .\my-cli.toml
-blueberry specs install .\my-cli.toml
-blueberry specs check
-blueberry specs list
+blueberry-dev specs init my-cli
+blueberry-dev specs validate .\my-cli.toml
+blueberry-dev specs test .\my-cli.toml
+blueberry-dev specs install .\my-cli.toml
+blueberry-dev specs check
+blueberry-dev specs list
 ```
 
 ## 从一个文件开始
@@ -37,6 +37,6 @@ blueberry specs list
 
 ## English quick start
 
-Run the six commands at the top in a disposable directory. Edit the generated TOML and add a fixture for each new source. Use `specs validate` for grammar and reference checks, then `specs test` to assert completion labels in isolated directories. Install only after checking the changes to existing nodes. A new session picks up installed specs.
+Run the six commands at the top in a disposable directory inside the [development session](command-intelligence.en.md). Use the full path to the new executable outside that session. Edit the generated TOML and add a fixture for each new source. Use `specs validate` for grammar and reference checks, then `specs test` to assert completion labels in isolated directories. Install only after checking the changes to existing nodes. A new session picks up installed specs.
 
 The [working examples](../examples/specs/dev-tools.toml) show JSON object keys, TOML table keys, directory entries and audited providers. Paths are relative to the current project directory. Use forward slashes. Shell code, custom executables, links and network paths are disallowed. Keep fixtures small, local and free of secrets. The [schema](../examples/specs/schema.json) lists fields and built-in provider IDs.

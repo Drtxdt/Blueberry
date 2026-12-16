@@ -698,7 +698,27 @@ pub fn parameter_suggestions(
     cwd: &Path,
     environment: &BTreeMap<String, String>,
 ) -> Result<Vec<String>, String> {
+    parameter_suggestions_in(field, context, cwd, environment, None)
+}
+pub(crate) fn parameter_suggestions_in(
+    field: &TemplateParameter,
+    context: &crate::model::InputContext,
+    cwd: &Path,
+    environment: &BTreeMap<String, String>,
+    definition: Option<&crate::sdk::Definition>,
+) -> Result<Vec<String>, String> {
     let cancelled = AtomicBool::new(false);
+    if let Some(def) = definition {
+        let query = crate::providers::ProjectQuery {
+            cwd: cwd.into(),
+            ..Default::default()
+        };
+        let r = crate::sdk::collect(def, &query, &cancelled);
+        if r.incomplete {
+            return Err(r.diagnostics.join("、"));
+        }
+        return Ok(r.candidates.into_iter().map(|c| c.value).collect());
+    }
     if matches!(field.kind.as_str(), "file" | "directory") {
         let mut cache = crate::paths::PathCache::default();
         let context = crate::model::InputContext::default();
@@ -1723,7 +1743,11 @@ fn actions() -> Vec<SavedCommand> {
     .into_iter()
     .map(|(n, c, d)| SavedCommand {
         name: n.into(),
-        command: c.into(),
+        command: if config::development_root().is_some() {
+            c.replacen("blueberry ", "blueberry-dev ", 1)
+        } else {
+            c.into()
+        },
         description: d.into(),
         tags: vec!["Blueberry 操作".into()],
         kind: HubKind::Action,

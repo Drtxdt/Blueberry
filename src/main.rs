@@ -1505,10 +1505,9 @@ fn execute() -> Result<u32> {
                 custom.as_ref().unwrap_or(Catalog::builtin()),
             )
             .context("无法可靠解析该命令或光标所在片段，保留原文")?;
-            let result = blueberry::inspect::inspect(
-                model,
-                settings.diagnostics.project.then_some(cwd.as_path()),
-            );
+            let check_project =
+                settings.diagnostics.project && settings.dynamic_for(&model.command);
+            let result = blueberry::inspect::inspect(model, check_project.then_some(cwd.as_path()));
             if json {
                 println!("{}", serde_json::to_string_pretty(&result)?)
             } else {

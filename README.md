@@ -79,6 +79,21 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 | Ctrl+Alt+C · Ctrl+Alt+R | 刷新命令索引、重载配置 |
 | Ctrl+Alt+D | 手动读取当前工具的资源候选 |
 
+### 开发分支里的命令助手
+
+已经写好一条长命令，只想改端口？输入 `docker run -p 8080:80 --name web nginx`，按 **Ctrl+Alt+P**，选择 **编辑当前命令 → 主机端口**。输入 `3000` 后，预览里只会改动主机端口。确认后命令留在编辑行，仍可撤销。
+
+![开发版实测，选中主机端口并保留其他字段](docs/assets/command-fields.png)
+
+| 想做的事 | 在工作台试试 |
+| --- | --- |
+| 看懂 `cargo test --release -p` 缺了什么 | 选“解释当前命令”，查看缺失的工作区包与示例 |
+| 根据报错找下一步 | 输入 `xf`，粘贴一行已脱敏的报错。Tab 只填回建议，Esc 忽略 |
+| 从指定分支开始开发 | 搜索“从 main 开个新分支”，确认新分支名和预填起点 |
+| 在 VS Code 里只用手动触发 | 在开发版设置按 Ctrl+4，再按 Ctrl+S 保存 |
+
+上述功能可与 Beta 3 并行试用。[本机启动与中文使用指南](docs/command-intelligence.md) · [English guide](docs/command-intelligence.en.md) · [编写补全规格](docs/spec-sdk.md) · [本轮回归和性能](docs/validation/command-intelligence.md)
+
 ### 在开发版中试用参数下拉菜单
 
 从当前分支构建后，运行仓库里的可执行文件。上面的 Beta 3 下载包仍使用旧表单。

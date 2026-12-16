@@ -155,9 +155,11 @@ pub fn suggest(line: &str, error: &str) -> Vec<FixSuggestion> {
 
 impl FixSuggestion {
     pub fn details(&self) -> String {
+        format!("{}\n{}", self.cause, self.instructions())
+    }
+    fn instructions(&self) -> String {
         format!(
-            "{}\n{}\n影响  {} · {}\n{}",
-            self.cause,
+            "{}\n影响  {} · {}\n{}",
             self.advice,
             self.risk,
             if self.network {
@@ -172,9 +174,13 @@ impl FixSuggestion {
         Candidate {
             id: format!("fix:{}", self.id),
             label: self.command.clone().unwrap_or_else(|| self.cause.into()),
-            description: format!("{} · {}", self.cause, self.risk),
+            description: if self.command.is_some() {
+                self.cause.into()
+            } else {
+                "仅供核对，未提供可插入的命令".into()
+            },
             insert_text: self.command.clone().unwrap_or_default(),
-            detail: self.details(),
+            detail: self.instructions(),
             source: "本地修复建议".into(),
             ..Default::default()
         }
