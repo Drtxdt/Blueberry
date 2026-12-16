@@ -8,6 +8,7 @@ case "direct_readline_begin": return true;
 case "direct_session_command_batch": return true;
 case "direct_session_command_send": return true;
 case "direct_background_jit": return true;
+case "direct_desktop_input_jit": return true;
 case "direct_bridge_jit": return true;
 case "direct_background_jit_failed": return true;
 case "direct_binding_audit": return true;

@@ -37,6 +37,8 @@ namespace Blueberry.Direct {
         static string shellVersionText;
         static int startupPreparation, startupPreparationReported, startupPreparationCount;
         static int editorPreparation, editorPreparationReported, editorPrepared, editorFailed;
+        static int desktopInputPrepared;
+        static long desktopInputTicks;
         static long editorStarted, editorFinished;
         static long startupPreparationStarted, startupPreparationFinished;
         static Version moduleVersion;
@@ -482,6 +484,20 @@ namespace Blueberry.Direct {
             StartupPoint("direct_bridge_jit_finished",finished);
             TraceStage("direct_bridge_jit",finished-startupPreparationStarted,startupPreparationCount);
         }
+        // Only the two pinned Desktop editors need this additional preparation.
+        // Resolve each unique helper on its declaring type. A future missing
+        // method must remain nonfatal and show up as a failed preparation.
+        static void PrepareInput(Type type, ref int prepared, ref int failed, params string[] names) {
+            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
+            foreach(string name in names) {
+                try {
+                    var method=type==null ? null : type.GetMethod(name,flags);
+                    if(method==null || method.ContainsGenericParameters || method.IsAbstract) { failed++; continue; }
+                    RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                    prepared++;
+                } catch { failed++; }
+            }
+        }
         public static void PrepareEditor(Type readLine) {
             if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
             const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
@@ -491,7 +507,8 @@ namespace Blueberry.Direct {
             // constructor, even for instance methods. PSConsoleReadLine opens
             // the current runspace in its constructor. Initialize it here on
             // the shell thread before the compiler can race the first cmdlet.
-            if(Environment.Version.Major==4)
+            bool desktop=Environment.Version.Major==4;
+            if(desktop)
                 RuntimeHelpers.RunClassConstructor(readLine.TypeHandle);
             new Thread(delegate() {
                 editorStarted=Stopwatch.GetTimestamp();
@@ -504,12 +521,21 @@ namespace Blueberry.Direct {
                             try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
                         }
                     }
-                    var platform=readLine.Assembly.GetType("Microsoft.PowerShell.PlatformWindows");
-                    if(platform!=null) {
-                        foreach(MethodInfo method in platform.GetMethods(flags)) {
-                            if(method.Name!="Init" || method.ContainsGenericParameters || method.IsAbstract) continue;
-                            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
-                        }
+                    if(desktop) {
+                        // PlatformWindows is in the global namespace in both
+                        // versions. CoreCLR showed a higher startup cost when
+                        // preparing these helpers, so keep its original list.
+                        long started=Stopwatch.GetTimestamp();
+                        int previous=prepared;
+                        PrepareInput(readLine,ref prepared,ref failed,
+                            "EditorCanReadBurst","EditorPrintable","ReadAvailableKeys","SaveEditItem");
+                        PrepareInput(readLine.Assembly.GetType("PlatformWindows"),ref prepared,ref failed,
+                            "Init","SetOurInputMode");
+                        PrepareInput(readLine.Assembly.GetType("Microsoft.PowerShell.PSKeyInfo"),ref prepared,ref failed,
+                            "KeyInfoAsString","FromConsoleKeyInfo");
+                        PrepareInput(typeof(Bridge),ref prepared,ref failed,"PumpCommands");
+                        desktopInputPrepared=prepared-previous;
+                        desktopInputTicks=Stopwatch.GetTimestamp()-started;
                     }
                 } catch { failed++; }
                 editorPrepared=prepared; editorFailed=failed;
@@ -521,6 +547,7 @@ namespace Blueberry.Direct {
             long finished=Volatile.Read(ref editorFinished);
             if(!diagnostic || !negotiated || finished==0 || Interlocked.Exchange(ref editorPreparationReported,1)!=0) return;
             TraceStage("direct_background_jit",finished-editorStarted,editorPrepared);
+            if(Environment.Version.Major==4) TraceStage("direct_desktop_input_jit",desktopInputTicks,desktopInputPrepared);
             StartupPoint("direct_background_jit_started",editorStarted);
             StartupPoint("direct_background_jit_finished",finished);
             if(editorFailed>0) TraceStage("direct_background_jit_failed",0,editorFailed);

@@ -860,6 +860,52 @@ fn direct_history_respects_disabled_policy_and_custom_up_binding() -> Result<()>
 }
 
 #[test]
+fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
+    if trace_disabled() || std::env::var("BLUEBERRY_TEST_DISABLE_PREJIT").as_deref() == Ok("1") {
+        return Ok(());
+    }
+    let dir = tempfile::tempdir()?;
+    let mut shell = start(dir.path())?;
+    shell.send(b"git sw")?;
+    shell.wait_text("switch", TIMEOUT)?;
+    shell.finish(TIMEOUT)?;
+    let status = std::fs::read_dir(dir.path())?
+        .filter_map(Result::ok)
+        .find_map(|entry| std::fs::read(entry.path().join("adapter.json")).ok())
+        .context("missing editor identity")?;
+    let status: serde_json::Value = serde_json::from_slice(&status)?;
+    ensure!(status["editor_mode"] == "editor_hooks_v1");
+    let version = status["shell_version"]
+        .as_str()
+        .context("missing shell version")?;
+    let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+    let events: Vec<serde_json::Value> = trace
+        .lines()
+        .map(serde_json::from_str)
+        .collect::<Result<_, _>>()?;
+    ensure!(events.iter().any(|e| e["event"] == "direct_background_jit"));
+    let helpers: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_input_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    if version.starts_with("5.1.") {
+        // Four editing methods, two global PlatformWindows methods, two
+        // PSKeyInfo methods, and the bridge's command pump, exactly once.
+        ensure!(
+            helpers == [Some(9)],
+            "missing first-key helpers: {helpers:?}"
+        );
+    } else {
+        ensure!(
+            helpers.is_empty(),
+            "extra preparation on PowerShell {version}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn direct_late_frames_wake_editor_without_another_key_or_character_bindings() -> Result<()> {
     let evidence =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/input-protocol-evidence");
