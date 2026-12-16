@@ -484,6 +484,13 @@ impl Session {
                     ui.generation = self.revision;
                 }
             }
+            "Tab" if ui.fixing() => {
+                if let Some((_, _, row, _)) = seen
+                    && let Some(command) = ui.confirm_fix(&row)
+                {
+                    return Ok(self.edit_command(command, token));
+                }
+            }
             "Tab" if ui.form.is_some() => {
                 if let Some(rows) = self.last_completion.as_ref() {
                     ui.complete_field(&rows.candidates, self.selected);
@@ -758,6 +765,11 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     }
     let mut pipe = crate::pipe::PipeServer::new_direct()?;
     let mut command = Command::new(&options.shell);
+    if settings.quick_fix.observe && !settings.history.is_private() {
+        command.env("BLUEBERRY_OBSERVE", "1");
+    } else {
+        command.env_remove("BLUEBERRY_OBSERVE");
+    }
     if settings.history.record && !settings.history.is_private() {
         command.env("BLUEBERRY_RECORD", "1");
     } else {
@@ -877,6 +889,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     let descriptions = Arc::new(settings.descriptions.clone());
     let mut environment = Arc::new(std::env::vars().collect::<BTreeMap<_, _>>());
     let mut session = Session::new();
+    let mut last_run: Option<crate::fix::LastRun> = None;
     let mut ready = false;
     let mut automatic = false;
     let journal = (settings.history.record && !settings.history.is_private() && attached.is_none())
@@ -1091,6 +1104,19 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             }
                         }
                         Some("accepted") if ready => {
+                            last_run = match (
+                                value["line"].as_str(),
+                                value["cwd"].as_str(),
+                                value["success"].as_bool(),
+                            ) {
+                                (Some(line), Some(cwd), Some(success))
+                                    if settings.quick_fix.observe
+                                        && !settings.history.is_private() =>
+                                {
+                                    crate::fix::LastRun::capture(line, Path::new(cwd), success)
+                                }
+                                _ => None,
+                            };
                             if let (Some(journal), Some(line), Some(cwd)) =
                                 (&journal, value["line"].as_str(), value["cwd"].as_str())
                             {
@@ -1341,6 +1367,12 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 });
                                 let mut workbench = Workbench::default();
                                 workbench.open();
+                                if settings.quick_fix.observe && !settings.history.is_private() {
+                                    workbench.last_failed = last_run
+                                        .as_ref()
+                                        .and_then(|r| r.failed_at(&session.cwd))
+                                        .map(str::to_owned);
+                                }
                                 workbench.generation = session.revision;
                                 session.ui = Some(workbench);
                                 pipe.write_json(&session.refresh_hub(&settings, &token, &history))?;

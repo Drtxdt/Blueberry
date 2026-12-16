@@ -29,6 +29,15 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// 仅用手动提供的报错生成本地建议。不会执行命令。
+    Fix {
+        #[arg(long)]
+        line: String,
+        #[arg(long, default_value = "")]
+        error: String,
+        #[arg(long)]
+        json: bool,
+    },
     /// 离线解释当前命令。cursor 按 UTF-8 字节计。
     Inspect {
         #[arg(long)]
@@ -1438,6 +1447,22 @@ fn execute() -> Result<u32> {
                 StartupAction::Status => "status",
             };
             blueberry::startup::run(action, profile.as_deref(), owned_only)
+        }
+        Command::Fix { line, error, json } => {
+            let rows = blueberry::fix::suggest(&line, &error);
+            if json {
+                println!("{}", serde_json::to_string_pretty(&rows)?)
+            } else if rows.is_empty() {
+                println!("暂时没有可靠的建议。请提供对应命令和一行错误信息。")
+            } else {
+                for row in rows {
+                    println!("{}", row.details());
+                    if let Some(command) = row.command {
+                        println!("建议检查  {command}")
+                    }
+                }
+            }
+            Ok(0)
         }
         Command::Inspect {
             line,

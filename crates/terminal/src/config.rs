@@ -27,6 +27,12 @@ impl Default for DiagnosticsConfig {
     }
 }
 
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct QuickFixConfig {
+    pub observe: bool,
+}
+
 /// Top-level Blueberry configuration.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -38,6 +44,7 @@ pub struct Config {
     pub ui: UiConfig,
     pub completion: CompletionConfig,
     pub diagnostics: DiagnosticsConfig,
+    pub quick_fix: QuickFixConfig,
     /// Offline overrides keyed by the full canonical command context.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub descriptions: BTreeMap<String, String>,

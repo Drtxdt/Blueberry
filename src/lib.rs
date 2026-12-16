@@ -13,6 +13,7 @@ pub mod conpty;
 pub mod editor;
 pub mod engine;
 mod environment;
+pub mod fix;
 pub mod host;
 pub mod hub;
 pub mod inspect;

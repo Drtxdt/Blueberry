@@ -2448,6 +2448,37 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
 }
 
 #[test]
+fn direct_quick_fix_tab_only_inserts_reviewed_text() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git push")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("修复命令", TIMEOUT)?;
+    workflow_text(&mut h, "xf")?;
+    wait_workflow_screen(&mut h, "repair action", |s| {
+        s.contains("搜索：xf") && s.lines().any(|r| r.contains('›') && r.contains("修复命令"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("粘贴一行错误信息", TIMEOUT)?;
+    workflow_text(&mut h, "has no upstream branch")?;
+    h.wait_text("git branch -vv", TIMEOUT)?;
+    h.send(b"\t")?;
+    wait_workflow_screen(&mut h, "only inserted", |s| {
+        !s.contains("修复")
+            && s.lines()
+                .any(|r| r.contains("PS ") && r.contains("git branch -vv"))
+    })?;
+    h.send(b"\x03")?;
+    wait_workflow_screen(&mut h, "cancelled", |s| s.matches("PS ").count() >= 2)?;
+    h.finish(TIMEOUT)?;
+    if let Ok(trace) = std::fs::read_to_string(dir.path().join("trace.jsonl")) {
+        assert!(!trace.contains("upstream branch"));
+    }
+    Ok(())
+}
+
+#[test]
 fn direct_inspect_keeps_the_line_read_only() -> Result<()> {
     let dir = direct_fixture()?;
     let mut h = start(dir.path())?;
@@ -3113,6 +3144,31 @@ fn direct_path_changes_are_visible_without_manual_refresh() -> Result<()> {
     );
     h.send(b"\x01\x7f")?;
     h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_quick_fix_memory_is_independent_of_history() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[quick_fix]\nobserve=true\n[history]\nrecord=false\nignore_psreadline=true\n[learning]\nenabled=false\n",
+    )?;
+    std::fs::write(dir.path().join("isolated-journal"), "")?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"cmd.exe /d /c exit 7\r")?;
+    wait_workflow_screen(&mut h, "failed command returned", |s| {
+        s.matches("PS ").count() >= 2
+    })?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("修复上条失败命令", TIMEOUT)?;
+    h.send(b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_")?;
+    wait_workflow_screen(&mut h, "fix closed", |s| !s.contains("修复上条失败命令"))?;
+    h.send(b"if ($null -eq $env:BLUEBERRY_OBSERVE) {Write-Output 'OBSERVE_CLEARED'}\r")?;
+    h.wait_line("OBSERVE_CLEARED", TIMEOUT)?;
+    h.finish(TIMEOUT)?;
+    ensure!(!dir.path().join("config.history.json").exists());
+    Ok(())
 }
 
 #[test]

@@ -1739,6 +1739,14 @@ impl State {
                             );
                             return Ok(());
                         }
+                        KeyCode::Tab if self.workbench.fixing() => {
+                            if let Some(shown) = self.presented_candidate.as_ref()
+                                && let Some(command) = self.workbench.confirm_fix(&shown.candidate)
+                            {
+                                return self.fill_workbench(command, writer);
+                            }
+                            return Ok(());
+                        }
                         KeyCode::Tab if self.workbench.form.is_some() => {
                             self.workbench
                                 .complete_field(&self.completion.candidates, self.selected);
@@ -3261,7 +3269,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
             // mistake a partially repainted selector for a completed frame.
             let value = json!({"event":"hub_presented", "revision":shown.revision,
                 "label":shown.candidate.label, "id":shown.candidate.id,
-                "query":state.workbench.query(),
+                "query":if state.workbench.fixing(){None}else{state.workbench.query()},
                 "field":state.workbench.form.as_ref().map(|form| form.position()),
                 "incomplete":state.completion.incomplete});
             frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());

@@ -10,6 +10,9 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Default)]
 pub(crate) struct Workbench {
     pub active: bool,
+    pub(crate) last_failed: Option<String>,
+    fix_line: Option<String>,
+    manual_command: bool,
     model: Option<crate::command::CommandModel>,
     viewing_fields: bool,
     explanations: Option<Vec<Candidate>>,
@@ -31,6 +34,18 @@ pub(crate) struct Workbench {
 }
 
 impl Workbench {
+    pub fn fixing(&self) -> bool {
+        self.fix_line.is_some() || self.manual_command
+    }
+    pub fn confirm_fix(&self, row: &Candidate) -> Option<String> {
+        let line = self.fix_line.as_ref()?;
+        crate::fix::rows(line, &self.input)
+            .into_iter()
+            .find(|r| {
+                r.id == row.id && r.insert_text == row.insert_text && !r.insert_text.is_empty()
+            })
+            .map(|r| r.insert_text)
+    }
     pub fn completion(
         &mut self,
         settings: &crate::config::Config,
@@ -40,6 +55,39 @@ impl Workbench {
         pending: bool,
         partial: bool,
     ) -> Completion {
+        if self.manual_command {
+            return Completion {
+                candidates: vec![Candidate {
+                    id: "fix:manual".into(),
+                    label: "输入出错的命令".into(),
+                    description: self.input.clone(),
+                    source: "本地修复建议".into(),
+                    ..Default::default()
+                }],
+                argument_hint: "命令 · Enter 继续 · Esc 取消".into(),
+                ..Default::default()
+            };
+        }
+        if let Some(line) = &self.fix_line {
+            let tail = self
+                .input
+                .chars()
+                .rev()
+                .take(36)
+                .collect::<Vec<_>>()
+                .into_iter()
+                .rev()
+                .collect::<String>();
+            let mut rows = crate::fix::rows(line, &self.input);
+            if let Some(first) = rows.first_mut() {
+                first.detail.push_str(&format!("\n命令  {line}"));
+            }
+            return Completion {
+                candidates: rows,
+                argument_hint: format!("修复 · Tab 填回 · F1 详情 · Esc 忽略  {tail}"),
+                ..Default::default()
+            };
+        }
         if let Some(form) = &self.form {
             let mut result = crate::hub::form_completion(form, &self.input, line.len());
             result.pending = self.loading_values;
@@ -138,6 +186,40 @@ impl Workbench {
                     ..Default::default()
                 },
             )
+        }
+        if self.input.is_empty()
+            || "修复命令 错误 quick fix xf".contains(&self.input.to_lowercase())
+        {
+            let previous = line.trim().is_empty() && self.last_failed.is_some();
+            let index = if !self.input.is_empty() || previous {
+                0
+            } else if line.trim().is_empty() {
+                4.min(candidates.len())
+            } else {
+                candidates
+                    .iter()
+                    .take_while(|c| matches!(c.id.as_str(), "inspect:start" | "editor:start"))
+                    .count()
+            };
+            candidates.insert(
+                index,
+                Candidate {
+                    id: "fix:start".into(),
+                    label: if previous {
+                        "修复上条失败命令"
+                    } else {
+                        "修复命令 · 粘贴错误信息"
+                    }
+                    .into(),
+                    description: "按 Tab 只填回建议。请先移除报错中的密钥。".into(),
+                    detail: "使用本地规则，不自动读取命令输出。".into(),
+                    source: "工作台".into(),
+                    ..Default::default()
+                },
+            );
+            if !line.trim().is_empty() {
+                self.last_failed = Some(line.to_owned());
+            }
         }
         let mut hint = "工作台".to_owned();
         if !self.input.is_empty() {
@@ -245,6 +327,15 @@ impl Workbench {
         self.active.then_some(&mut self.input)
     }
     pub fn back(&mut self) -> bool {
+        if self.fixing() {
+            self.manual_command = false;
+            self.fix_line = None;
+            self.input.clear();
+            self.selection.reset();
+            self.error = None;
+            self.generation = self.generation.wrapping_add(1);
+            return true;
+        }
         if self.explanations.take().is_some() || self.viewing_fields || self.editing.is_some() {
             self.overwrite = false;
             self.viewing_fields = self.editing.take().is_some();
@@ -386,6 +477,23 @@ impl Workbench {
     ) -> Result<Option<String>> {
         let project = candidate.id.starts_with("hub:project:");
         let result = (|| {
+            if candidate.id.starts_with("fix:") {
+                match candidate.id.as_str() {
+                    "fix:start" => {
+                        self.fix_line = self.last_failed.clone();
+                        self.manual_command = self.fix_line.is_none();
+                    }
+                    "fix:manual" if self.manual_command && !self.input.trim().is_empty() => {
+                        self.fix_line = Some(self.input.clone());
+                        self.manual_command = false;
+                    }
+                    _ => return Ok(None),
+                }
+                self.input.clear();
+                self.selection.reset();
+                self.generation = self.generation.wrapping_add(1);
+                return Ok(None);
+            }
             if candidate.id.starts_with("inspect:") {
                 if candidate.id == "inspect:start" {
                     let m = self.model.clone().context("待解释命令已变更")?;

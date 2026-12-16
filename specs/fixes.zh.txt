@@ -1,0 +1,50 @@
+git.repo|git|not a git repository~不是一个 git 仓库|当前目录不属于 Git 工作区|检查仓库根目录或 -C 指向的位置|Get-Location|只读|0
+git.upstream|git push|has no upstream branch~没有上游分支|当前分支未关联上游|查看跟踪关系，核对远端和分支后再选择是否设置上游|git branch -vv|后续推送会更新远端|1
+git.reject|git push|non-fast-forward~fetch first|推送未能快进远端|先检查本地与远程跟踪分支的差异，避免强制推送|git log --oneline --graph --all -20|同步会访问远端|1
+git.refspec|git push|src refspec|推送来源无法匹配本地引用|确认分支名和是否已有提交|git branch --show-current|重新推送影响远端|1
+git.conflict|git merge|automatic merge failed~merge conflict in|合并留下冲突|逐个检查未合并文件，解决后再暂存|git diff --name-only --diff-filter=U|解决冲突会改动文件|0
+git.dirty|git switch,git checkout|would be overwritten by checkout~would be overwritten by switch|切换可能覆盖未保存改动|核对文件后再决定提交或保存改动|git status --short|覆盖会丢失改动|0
+git.badref|git switch|invalid reference|找不到切换目标|核对大小写以及本地和远程跟踪分支|git branch --all|只读|0
+git.duplicate|git switch,git branch|already exists|目标分支名已被占用|先查看现有分支，不要直接强制重建|git branch --list|强制重建会移动分支指针|0
+git.identity|git commit|author identity unknown~please tell me who you are|提交身份未配置|检查仓库的作者配置后设置正确身份|git config --get user.name|配置可能包含个人信息|0
+git.empty|git commit|nothing to commit~no changes added to commit|没有可提交的暂存内容|核对未跟踪文件和暂存差异|git status --short|只读|0
+git.diverged|git pull|need to specify how to reconcile divergent branches~not possible to fast-forward|本地和上游历史分叉|检查提交图，按团队约定选择合并或变基|git log --oneline --graph --all -20|变基会重写历史|1
+git.unmerged|git pull,git commit|unmerged files|工作区仍有冲突文件|查看未合并路径，处理完再继续|git diff --name-only --diff-filter=U|解决冲突会改动文件|0
+npm.script|npm run,npm run-script|missing script:|当前包未定义该脚本|列出当前包的可用脚本，核对名称和目录|npm run|执行脚本前检查内容|0
+npm.manifest|npm|could not read package.json~enoent: no such file or directory, open 'package.json|找不到项目清单|检查目录和清单名称|Get-ChildItem -Name package.json|只读|0
+npm.peer|npm install,npm ci|eresolve unable to resolve dependency tree~eresolve could not resolve|依赖版本约束冲突|核对同级依赖要求，避免强制安装|npm ls --depth=0|安装可能运行项目脚本|1
+npm.registry|npm install,npm ci|e404~404 not found|注册表没有返回依赖|核对包名、版本和注册表，不要粘贴凭据|npm config get registry|重新安装将访问注册表|1
+npm.lock|npm ci|can only install packages when~can only be installed with an existing package-lock|清单和锁文件不匹配或缺失|检查锁文件差异，确认包管理器|git diff -- package.json package-lock.json|更新锁文件会修改项目|0
+pnpm.script|pnpm run|err_pnpm_no_script~missing script:|当前工作区包没有此脚本|核对所在包及脚本列表|pnpm run|执行脚本前检查内容|0
+pnpm.lock|pnpm install|err_pnpm_outdated_lockfile|冻结安装检测到锁文件过期|比较清单和锁文件，确认是否需要重新生成|git diff -- package.json pnpm-lock.yaml|更新锁文件会修改项目|1
+pnpm.root|pnpm add|err_pnpm_adding_to_root|操作落在工作区根包|先确认目标子包，不要盲目添加根包选项|pnpm list -r --depth -1|添加依赖会修改清单|0
+pnpm.manifest|pnpm|err_pnpm_no_importer_manifest_found|当前路径没有包清单|确认工作区根目录或进入目标包|Get-Location|只读|0
+cargo.manifest|cargo|could not find `cargo.toml`~could not find cargo.toml|没有找到 Cargo 清单|进入包目录或指定 --manifest-path|Get-Location|只读|0
+cargo.feature|cargo build,cargo test,cargo check,cargo run|does not contain this feature~does not have that feature~does not have these features|选中的包没有该特性|核对清单中的 features 和选中包|cargo metadata --no-deps --format-version 1 --offline|元数据可能含本机路径|0
+cargo.package|cargo test,cargo build,cargo check,cargo run|package id specification|工作区中未匹配到包|核对 -p 使用的是清单包名|cargo metadata --no-deps --format-version 1 --offline|元数据可能含本机路径|0
+cargo.test|cargo test|no test target named|没有对应集成测试目标|检查 tests 目录，单元测试可按名称筛选|Get-ChildItem -Name tests|只读|0
+cargo.bin|cargo run,cargo build|no bin target named|找不到二进制目标|确认 --bin 指定的是目标名|cargo metadata --no-deps --format-version 1 --offline|元数据可能含本机路径|0
+cargo.multi|cargo run|could not determine which binary to run|存在多个启动目标|查看目标后显式指定 --bin|cargo metadata --no-deps --format-version 1 --offline|启动程序会执行项目代码|0
+cargo.lock|cargo build,cargo test,cargo check|needs to be updated but --locked~cannot update the lock file|锁文件与本次解析不符|核对清单修改和锁文件差异|git diff -- Cargo.toml Cargo.lock|更新锁文件可能访问注册表|1
+cargo.tool|cargo|no such command:|工具链未提供此子命令|列出当前可用的 Cargo 子命令|cargo --list|只读|0
+docker.daemon|docker|cannot connect to the docker daemon~is the docker daemon running|Docker 引擎连接失败|检查服务状态和当前上下文|docker context show|连接上下文可能指向远端|0
+docker.name|docker run|is already in use by container|容器名称可能冲突|核对已存在容器并选择新名称，不自动删除|docker ps -a|可能连接远程引擎|1
+docker.port|docker run,docker compose up|port is already allocated~address already in use|主机端口已被占用|查看占用并在编辑器中调整主机端口|Get-NetTCPConnection -State Listen|不要直接结束占用进程|0
+docker.image|docker run,docker pull|pull access denied~manifest unknown|镜像、标签或访问权限异常|核对镜像全名和仓库权限|docker image ls|可能连接远程引擎|1
+docker.container|docker exec,docker logs,docker start|no such container|容器名或 ID 不存在|核对当前上下文以及停止的容器|docker ps -a|可能连接远程引擎|1
+compose.service|docker compose|no such service:|服务名与配置不匹配|核对 -f 配置并查看服务名|docker compose config --services|配置可能引用其他文件|0
+compose.file|docker compose|no configuration file provided|没有找到 Compose 文件|检查目录，必要时在子命令前加 -f|Get-ChildItem -Name *compose*.y*ml|只读|0
+python.import|python|modulenotfounderror: no module named|解释器无法找到模块|检查当前解释器与安装环境，模块名不一定是包名|python -I -m pip --version|检查隔离环境中的 pip|0
+python.file|python|can't open file|脚本路径找不到或不可读|检查当前目录和带空格的文件路径|Get-Location|只读|0
+python.syntax|python|syntaxerror: invalid syntax|解释器无法解析脚本|核对 Python 版本和报错附近的语法|python --version|只读|0
+pip.version|pip install|no matching distribution found~could not find a version that satisfies|没有兼容的发行包|核对平台、Python 版本和版本约束|python --version|重试安装会访问包索引|1
+pip.managed|pip install|externally-managed-environment|系统环境由发行版管理|先确认虚拟环境，避免覆盖系统依赖|Get-Command python -All|全局安装可能损坏系统环境|0
+pip.requirements|pip install|could not open requirements file|依赖文件不可读|检查 -r 后的路径和文件权限|Get-Location|只读|0
+uv.env|uv pip|no virtual environment found|没有找到可用的虚拟环境|确认项目位置及虚拟环境是否存在|Test-Path .venv|创建环境会写入文件|0
+uv.resolve|uv sync,uv add,uv lock|no solution found when resolving|依赖约束无法同时满足|核对 Python 版本条件和依赖区间|Get-Content -LiteralPath pyproject.toml|清单可能包含内部地址|0
+ps.path|Get-Content,Get-ChildItem,Set-Location|cannot find path~找不到路径|目标路径不存在|核对工作目录，含方括号时使用 -LiteralPath|Get-Location|只读|0
+ps.parameter|Get-Content,Get-ChildItem,Get-Process,Select-String|a parameter cannot be found that matches parameter name~找不到与参数名称|当前版本不支持该参数|查询当前会话的命令语法|Get-Command -Syntax Get-Content|只读|0
+ps.module|Import-Module|no valid module file was found~未在任何模块目录中找到|PowerShell 模块不可用|核对已安装模块及版本|Get-Module -ListAvailable|输出可能含本机路径|0
+ps.process|Get-Process|cannot find a process~找不到名为|未匹配到进程|检查进程名或核对进程 ID|Get-Process|只读|0
+ps.access|Get-Content,Get-ChildItem|access to the path~access is denied~拒绝访问|当前身份无法读取路径|核对所有者和访问范围，不自动提权||权限变更会影响其他用户|0
+ps.regex|Select-String|not a valid regular expression~invalid pattern~不是有效的正则表达式|正则表达式语法不正确|若希望按字面搜索，检查 -SimpleMatch|Get-Command -Syntax Select-String|只读|0

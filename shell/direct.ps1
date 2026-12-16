@@ -57,7 +57,7 @@ if (-not [Blueberry.Direct.Bridge]::EditorHooks) {
 # PSReadLine receives the previous command's status as the first operation
 # of PSConsoleHostReadLine. Observe only its accepted return value. In-flight
 # edits and cancelled buffers never enter the opt-in journal.
-if ($env:BLUEBERRY_RECORD -eq '1' -and [Blueberry.Direct.Bridge]::EditorHooks) {
+if (($env:BLUEBERRY_RECORD -eq '1' -or $env:BLUEBERRY_OBSERVE -eq '1') -and [Blueberry.Direct.Bridge]::EditorHooks) {
     $global:BlueberryAcceptedLine = $null
     $global:BlueberryAcceptedCwd = $null
     $global:BlueberryOriginalReadLine = $function:global:PSConsoleHostReadLine
@@ -83,6 +83,7 @@ if ($env:BLUEBERRY_RECORD -eq '1' -and [Blueberry.Direct.Bridge]::EditorHooks) {
     }
 }
 $env:BLUEBERRY_RECORD = $null
+$env:BLUEBERRY_OBSERVE = $null
 if (-not [Blueberry.Direct.Bridge]::AutomaticMenu) {
     Write-Warning ('Blueberry 自动菜单已停用：' + [Blueberry.Direct.Bridge]::DisabledReason)
 }

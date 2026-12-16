@@ -19,7 +19,7 @@ pub struct Help {
     pub url: String,
 }
 
-fn reference(context: &str) -> String {
+pub(crate) fn reference(context: &str) -> String {
     let (tool, sub) = context.split_once(' ').unwrap_or((context, ""));
     match tool {
         "git" => format!("https://git-scm.com/docs/git-{sub}"),

@@ -336,6 +336,22 @@ const FIELDS: &[Field] = &[
         "仅在支持该功能的 PSReadLine 中显示灰字历史。隔离或隐私模式优先。",
         Kind::Toggle
     ),
+    field!(
+        "diagnostics",
+        "project",
+        "工作台",
+        "检查本地项目资源",
+        "解释命令时检查包、特性、脚本和服务名称。",
+        Kind::Toggle
+    ),
+    field!(
+        "quick_fix",
+        "observe",
+        "工作台",
+        "记住上一条命令",
+        "仅当前会话内存，记录命令、目录和成功状态。重启独立入口生效，隐私模式禁用。",
+        Kind::Toggle
+    ),
 ];
 const ACTIONS: &[&str] = &[
     "保存",
