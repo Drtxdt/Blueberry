@@ -21,6 +21,7 @@ pub use blueberry_parser::invocation;
 pub use blueberry_terminal::input;
 pub mod maintenance;
 pub use blueberry_terminal::menu;
+pub mod menu_filter;
 pub mod metrics;
 pub mod migration;
 pub use blueberry_core::model;

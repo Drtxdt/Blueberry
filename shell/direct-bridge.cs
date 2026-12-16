@@ -402,6 +402,7 @@ namespace Blueberry.Direct {
                         if(method!=null) method.Invoke(null,new object[]{key,null});
                         return;
                     }
+                    if(StartFilter(key)) continue;
                     if(key.Key==ConsoleKey.Tab || key.Key==ConsoleKey.Enter) { AcceptAfterNavigation(); break; }
                     if(key.Key==ConsoleKey.UpArrow || key.Key==ConsoleKey.DownArrow || key.Key==ConsoleKey.F1) { Navigate(key); continue; }
                     // Completion mode is selection-only. Text editing remains
@@ -497,6 +498,14 @@ namespace Blueberry.Direct {
             StartupPoint("direct_background_jit_finished",finished);
             if(editorFailed>0) TraceStage("direct_background_jit_failed",0,editorFailed);
         }
+        static bool StartFilter(ConsoleKeyInfo k) {
+            if (displayed == null || k.Modifiers != ConsoleModifiers.Control ||
+                (k.Key != ConsoleKey.F && k.Key != ConsoleKey.T) ||
+                String.IsNullOrEmpty(Json.String(displayed,"candidate_id"))) return false;
+            interaction="filter";
+            SendKey(k);
+            return true;
+        }
         static bool EditorKey(ConsoleKeyInfo? key, object nativeHandler, bool builtin) {
             if (!editing || !AutomaticMenu || !key.HasValue) return false;
             ConfirmNativeEdit();
@@ -541,6 +550,8 @@ namespace Blueberry.Direct {
                 RememberNativeEdit(k,name,nativeLine,builtin);
                 return false;
             }
+            if ((nativeHandler==null || (builtin && (name=="ForwardChar" || name=="SwapCharacters" || name=="TransposeCharacters")))
+                && StartFilter(k)) return true;
             if (!builtin) { ResetNavigation(); displayed=null; return false; }
             if (displayed != null && String.IsNullOrEmpty(Json.String(displayed,"candidate_id"))) {
                 if(k.Key==ConsoleKey.Escape) { Query("cancel"); return true; }

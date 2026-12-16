@@ -3259,3 +3259,20 @@ fn direct_unmatched_status_dismisses_until_next_edit() -> Result<()> {
     h.send(b"\x03")?;
     h.finish(TIMEOUT)
 }
+
+#[test]
+fn direct_filter_only_patches_the_seen_candidate() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git s")?;
+    h.wait_text("switch", TIMEOUT)?;
+    h.send(b"\x06")?;
+    h.wait_text("筛选", TIMEOUT)?;
+    h.send(b"^sw*ch")?;
+    h.wait_text("^sw*ch", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.wait_text("git switch", TIMEOUT)?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}

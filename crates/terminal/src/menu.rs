@@ -14,8 +14,24 @@ use crate::model::{Candidate, CandidateKind};
 
 /// A fully rendered menu. `width` is the maximum display width of every line
 /// after ANSI sequences are removed.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct HitMap {
+    pub first_row: usize,
+    pub start: usize,
+    pub count: usize,
+    pub split: Option<usize>,
+    pub width: usize,
+}
+impl HitMap {
+    pub fn candidate(self, x: usize, y: usize) -> Option<usize> {
+        let row = y.checked_sub(self.first_row)?;
+        (x < self.width && row < self.count && self.split.is_none_or(|split| x < split))
+            .then_some(self.start + row)
+    }
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MenuFrame {
+    pub hits: HitMap,
     pub lines: Vec<String>,
     pub width: u16,
 }
@@ -58,6 +74,7 @@ pub fn render_with_state(
             .or(state.argument_hint.filter(|hint| !hint.is_empty()));
         let Some(text) = text.filter(|_| available_rows > 0 && available_width > 0) else {
             return MenuFrame {
+                hits: HitMap::default(),
                 lines: Vec::new(),
                 width: 0,
             };
@@ -70,6 +87,7 @@ pub fn render_with_state(
         let mut text = truncate_to_width(&sanitize_text(&localized_hint(text)), usize::from(width));
         text.push_str(&" ".repeat(usize::from(width).saturating_sub(display_width(&text))));
         return MenuFrame {
+            hits: HitMap::default(),
             lines: vec![paint_span(
                 &text,
                 FragmentRole::Description,
@@ -98,6 +116,7 @@ pub fn render_with_state(
     let border_rows = if config.ui.border == "none" { 0 } else { 2 };
     if available_rows == 0 {
         return MenuFrame {
+            hits: HitMap::default(),
             lines: Vec::new(),
             width: 0,
         };
@@ -176,7 +195,7 @@ pub fn render_with_state(
             ));
         } else {
             push(&format!(
-                "{}/{}{} · F1 详情 · {}",
+                "{}/{}{} · F1 详情 · {}{}",
                 selected + 1,
                 candidates.len(),
                 if state.incomplete {
@@ -185,6 +204,13 @@ pub fn render_with_state(
                     ""
                 },
                 source,
+                match candidate.kind {
+                    CandidateKind::Directory => " · 继续选择路径",
+                    CandidateKind::Subcommand => " · 进入子命令",
+                    CandidateKind::Option if candidate.insert_text.ends_with('=') =>
+                        " · 填写选项值",
+                    _ => "",
+                }
             ));
         }
     }
@@ -385,6 +411,7 @@ fn render_form(
 ) -> MenuFrame {
     if width == 0 || rows == 0 {
         return MenuFrame {
+            hits: HitMap::default(),
             lines: Vec::new(),
             width: 0,
         };
@@ -423,6 +450,7 @@ fn render_form(
     );
     let cells = frame.width as usize;
     if !bordered && rows >= 2 {
+        frame.hits.first_row += 1;
         frame.lines.insert(0, caption(title, cells, &config.ui));
     }
     let mut push = |text: &str| {
@@ -508,6 +536,7 @@ fn render_with_layout(
     };
     if candidate_count == 0 || available_width == 0 {
         return MenuFrame {
+            hits: HitMap::default(),
             lines: Vec::new(),
             width: 0,
         };
@@ -516,6 +545,7 @@ fn render_with_layout(
     let frame_width = usize::from(menu_width(available_width, &config.ui));
     if frame_width == 0 {
         return MenuFrame {
+            hits: HitMap::default(),
             lines: Vec::new(),
             width: 0,
         };
@@ -526,6 +556,7 @@ fn render_with_layout(
     let page_rows = max_rows.min(candidate_count);
     if page_rows == 0 {
         return MenuFrame {
+            hits: HitMap::default(),
             lines: Vec::new(),
             width: 0,
         };
@@ -726,6 +757,13 @@ fn render_with_layout(
     }
 
     MenuFrame {
+        hits: HitMap {
+            first_row: usize::from(bordered),
+            start: page_start,
+            count: page_rows,
+            width: frame_width,
+            split: split.then_some(left + usize::from(bordered) + 1),
+        },
         lines,
         width: frame_width as u16,
     }
@@ -1191,6 +1229,31 @@ pub fn sanitize_text(text: &str) -> String {
 fn find_matches(text: &str, query: &str) -> Vec<(usize, usize)> {
     if query.is_empty() {
         return Vec::new();
+    }
+    if !query.contains("**") && (query.starts_with('^') || query.contains('*')) {
+        let parts = if let Some(q) = query.strip_prefix('*') {
+            q.chars()
+                .filter(|c| *c != '*')
+                .map(|c| c.to_string())
+                .collect::<Vec<_>>()
+        } else {
+            query
+                .trim_start_matches('^')
+                .split('*')
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .collect()
+        };
+        let mut spans = Vec::new();
+        let mut offset = 0;
+        for part in parts {
+            let Some(&(a, b)) = find_matches(&text[offset..], &part).first() else {
+                return vec![];
+            };
+            spans.push((offset + a, offset + b));
+            offset += b;
+        }
+        return spans;
     }
     let folded_query = query.to_lowercase();
     if folded_query.is_empty() {

@@ -407,6 +407,11 @@ impl Workbench {
         self.error = None;
         index
     }
+    #[cfg(unix)]
+    pub fn focus_field(&mut self, rows: &[Candidate], index: usize) {
+        self.chosen = rows.get(index).map(|c| c.insert_text.clone());
+        self.error = None;
+    }
     pub fn complete_field(&mut self, rows: &[Candidate], selected: usize) {
         let Some(row) = rows.get(selected) else {
             return;

@@ -9,10 +9,13 @@ pub(super) struct Panel<'a> {
     all: Completion,
     rows: Completion,
     ui: Workbench,
+    parents: Vec<(Snapshot, crate::menu_filter::Filter, usize)>,
     selected: usize,
     details: bool,
     page: usize,
-    filter: String,
+    filter: crate::menu_filter::Filter,
+    hits: menu::HitMap,
+    click: Option<(usize, std::time::Instant)>,
 }
 impl<'a> Panel<'a> {
     pub fn new(engine: &'a Engine, original: Snapshot, cwd: &'a Path, hub: bool) -> Self {
@@ -37,9 +40,12 @@ impl<'a> Panel<'a> {
             rows: Completion::default(),
             ui,
             selected: 0,
+            parents: vec![],
             details: false,
             page: 0,
-            filter: String::new(),
+            filter: Default::default(),
+            hits: Default::default(),
+            click: None,
         };
         panel.refresh();
         panel
@@ -48,13 +54,7 @@ impl<'a> Panel<'a> {
         self.selected = 0;
         self.page = 0;
         if !self.ui.active {
-            self.rows = self.all.clone();
-            if !self.filter.is_empty() {
-                let q = self.filter.to_lowercase();
-                self.rows.candidates.retain(|c| {
-                    c.label.to_lowercase().contains(&q) || c.description.to_lowercase().contains(&q)
-                });
-            }
+            self.rows = self.filter.apply(&self.all, &self.original.line);
             return;
         }
         if self.ui.loading_values
@@ -87,6 +87,15 @@ impl<'a> Panel<'a> {
         let s = &self.original;
         let row = self.rows.candidates.get(self.selected);
         if !self.ui.active {
+            if self.filter.marked() {
+                let edit = self.filter.edit(
+                    &self.all,
+                    &s.line,
+                    row,
+                    self.engine.settings.completion.append_space,
+                )?;
+                return Ok(Some(s.accept(s, edit.range, &edit.text)?));
+            }
             return row
                 .map(|r| self.engine.accept(s, &self.rows, r, self.cwd))
                 .transpose();
@@ -119,11 +128,11 @@ impl<'a> Panel<'a> {
         self.refresh();
         Ok(None)
     }
-    fn paint(&self, width: u16, height: u16) -> String {
+    fn paint(&mut self, width: u16, height: u16) -> String {
         let width = width.saturating_sub(1).min(400);
         let body = height.saturating_sub(4).min(100) as usize;
         let form = self.ui.form_view(&self.rows.candidates, self.selected);
-        let query = self.ui.query().unwrap_or(&self.filter);
+        let query = self.ui.query().unwrap_or(&self.filter.text);
         let frame = menu::render_with_state(
             &self.rows.candidates,
             self.selected,
@@ -147,6 +156,7 @@ impl<'a> Panel<'a> {
             },
             body,
         );
+        self.hits = frame.hits;
         let clip = |s: &str| truncate_to_width(&sanitize_text(s), width.into());
         let header = if self.ui.active {
             "Blueberry 工作台"
@@ -154,12 +164,32 @@ impl<'a> Panel<'a> {
             "Blueberry 补全"
         };
         let mut lines = vec![
-            clip(&format!("{header}  ›  {}", self.original.line)),
-            clip(&format!("› {query}")),
+            clip(&format!(
+                "{header}  ›  {}",
+                if self.ui.active {
+                    None
+                } else {
+                    self.filter.preview(
+                        &self.all,
+                        &self.original.line,
+                        self.rows.candidates.get(self.selected),
+                        self.engine.settings.completion.append_space,
+                    )
+                }
+                .as_deref()
+                .unwrap_or(&self.original.line)
+            )),
+            if self.ui.active {
+                clip(&format!("› {query}"))
+            } else {
+                clip(&self.filter.caption())
+            },
         ];
         lines.extend(frame.lines);
         let len = self.rows.candidates.len();
-        let help = if self.ui.fixing() {
+        let help = if !self.ui.active {
+            "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · F1 详情 · Esc 取消"
+        } else if self.ui.fixing() {
             "Tab 填回 · Esc 忽略"
         } else {
             "↑↓ 选择 · Enter 确认 · F1 详情 · Esc 取消"
@@ -179,7 +209,106 @@ impl<'a> Panel<'a> {
             let w = fields.next().context("width")?.parse::<u16>()?;
             let h = fields.next().context("height")?.parse::<u16>()?;
             let key = fields.next().context("event")?;
+            let key = if key.starts_with("click:") || key.starts_with("wheel_") {
+                let mut parts = key.split(':');
+                let action = parts.next().unwrap_or_default();
+                let x = parts.next().context("mouse x")?.parse::<usize>()?;
+                let y = parts.next().context("mouse y")?.parse::<usize>()?;
+                if action == "click" {
+                    if let Some(index) =
+                        y.checked_sub(2).and_then(|row| self.hits.candidate(x, row))
+                    {
+                        self.selected = index;
+                        if self.ui.form.is_some() {
+                            self.ui.focus_field(&self.rows.candidates, index);
+                        }
+                        let double = self
+                            .click
+                            .is_some_and(|(i, t)| i == index && t.elapsed().as_millis() < 400);
+                        self.click = Some((index, std::time::Instant::now()));
+                        if double { "enter" } else { "redraw" }
+                    } else {
+                        "redraw"
+                    }
+                } else if self.hits.split.is_some_and(|split| x >= split) {
+                    self.details = true;
+                    if action == "wheel_up" {
+                        "page_up"
+                    } else {
+                        "page_down"
+                    }
+                } else if action == "wheel_up" {
+                    "prev"
+                } else {
+                    "next"
+                }
+            } else {
+                self.click = None;
+                key
+            };
             match key {
+                "right"
+                    if !self.ui.active
+                        && self.filter.text.is_empty()
+                        && !self.filter.marked()
+                        && self.parents.len() < 16 =>
+                {
+                    if let Some(row) = self.rows.candidates.get(self.selected)
+                        && let Ok(next) = self
+                            .filter
+                            .edit(&self.all, &self.original.line, Some(row), true)
+                            .and_then(|e| self.original.accept(&self.original, e.range, &e.text))
+                        && next.line != self.original.line
+                    {
+                        let mut rows = self.engine.query(&next, self.cwd);
+                        if rows.candidates.is_empty()
+                            && next.cursor == next.line.len()
+                            && next.line.ends_with(' ')
+                        {
+                            // Ask the spec for flags without committing the synthetic dash.
+                            let mut flags = next.clone();
+                            flags.line.push('-');
+                            flags.cursor += 1;
+                            rows = self.engine.query(&flags, self.cwd);
+                            rows.replace_end = next.cursor;
+                            rows.candidates.retain(|r| {
+                                r.replacement.is_none()
+                                    && r.kind == crate::model::CandidateKind::Option
+                            });
+                        }
+                        if !rows.candidates.is_empty() {
+                            self.parents.push((
+                                std::mem::replace(&mut self.original, next),
+                                std::mem::take(&mut self.filter),
+                                self.selected,
+                            ));
+                            self.all = rows;
+                            self.refresh();
+                        }
+                    }
+                }
+                "back" if !self.ui.active && !self.parents.is_empty() => {
+                    let (s, f, i) = self.parents.pop().unwrap();
+                    self.original = s;
+                    self.filter = f;
+                    self.all = self.engine.query(&self.original, self.cwd);
+                    self.refresh();
+                    self.selected = i.min(self.rows.candidates.len().saturating_sub(1));
+                }
+                "mark" if !self.ui.active => {
+                    if let Some(row) = self.rows.candidates.get(self.selected) {
+                        self.ui.error = self
+                            .filter
+                            .toggle(row, &self.original.line)
+                            .err()
+                            .map(|e| e.to_string());
+                        self.rows = self.filter.apply(&self.all, &self.original.line);
+                    }
+                }
+                k if !self.ui.active && self.filter.input(k) => {
+                    self.ui.error = None;
+                    self.refresh();
+                }
                 "redraw" => {}
                 "tab" | "enter" => match self.confirm(key == "tab") {
                     Ok(Some(edit)) => {
@@ -228,7 +357,7 @@ impl<'a> Panel<'a> {
                     let query = if self.ui.active {
                         self.ui.type_text()
                     } else {
-                        &mut self.filter
+                        &mut self.filter.text
                     };
                     if key == "clear" {
                         query.clear()
@@ -241,7 +370,7 @@ impl<'a> Panel<'a> {
                     let query = if self.ui.active {
                         self.ui.type_text()
                     } else {
-                        &mut self.filter
+                        &mut self.filter.text
                     };
                     let text = &s[5..];
                     if query.len() + text.len() <= 8192 && !text.chars().any(char::is_control) {

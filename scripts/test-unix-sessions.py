@@ -73,7 +73,7 @@ class Session:
             text = self.poll(.035)
             if fragment in (self.data.decode(errors="replace") if raw else text):
                 return text
-        raise AssertionError(f"missing {fragment!r}, got {bytes(self.data[-650:])!r}")
+        raise AssertionError(f"missing {fragment!r}, got {plain(self.data).replace(chr(9472),str())[-1050:]!r}")
 
     def cancel(self):
         self.send("\x03")
@@ -98,6 +98,8 @@ def check(exe, shell):
     with tempfile.TemporaryDirectory(prefix="blueberry-pty-") as name:
         root = Path(name)
         (root/"native-tab-file").touch()
+        (root/"select-A").touch()
+        (root/"select-B").touch()
         (root/"package.json").write_text('{"scripts":{"build-web":"false","build-docs":"false"}}')
         s = Session(exe, shell, root)
         try:
@@ -120,6 +122,30 @@ def check(exe, shell):
             s.send("\r")
             s.expect("ARGV=<switch>")
             s.poll(.2)
+            s.send("git sw")
+            s.poll(.12)
+            s.send("\x1b[17~")
+            s.expect("switch")
+            s.send("\x1b[C")
+            s.expect("--quiet")
+            s.send("\x1b[Z")
+            s.expect("switch")
+            s.send("^sx*ch\x1b[D\x1b[D\x1b[D\x7fw")
+            s.expect("git switch")
+            s.send("\t")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("echo ./select-")
+            s.poll(.15)
+            s.send("\x1b[17~")
+            s.expect("select-B")
+            s.send("\x14\x1b[<0;5;5M\x1b[<0;5;5m\x14")
+            s.expect("已选 2")
+            s.send("\r")
+            s.expect("\x1b[?1049l",raw=True)
+            s.send("\r")
+            s.expect("./select-A ./select-B")
+            s.poll(.15)
             s.send("cargo test --release -p")
             s.poll(.2)
             s.send("\x1b[18~")

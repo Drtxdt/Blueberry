@@ -148,6 +148,10 @@ pub(crate) fn plan_window(
     let expression = folded_prefix.starts_with("$env:") || folded_prefix.starts_with("${env:");
     let explicit_path = (context.prefix.contains(['/', '\\']) || context.prefix.starts_with('~'))
         && (context.command_position
+            || (posix
+                && ["./", "../", "/", "~/"]
+                    .iter()
+                    .any(|p| context.prefix.starts_with(p)))
             || spec
                 .as_ref()
                 .is_none_or(|s| s.path_values || s.options_ended));

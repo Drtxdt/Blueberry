@@ -86,6 +86,7 @@ struct Session {
     selection: crate::selection::SelectionState,
     cwd: PathBuf,
     ui: Option<Workbench>,
+    filter: Option<(crate::menu_filter::Filter, Arc<Completion>)>,
     high_surrogate: Option<u16>,
     values_requested: u64,
     history_pending: bool,
@@ -116,6 +117,7 @@ impl Session {
             selection: Default::default(),
             cwd: PathBuf::new(),
             ui: None,
+            filter: None,
             high_surrogate: None,
             values_requested: 0,
             history_pending: false,
@@ -134,6 +136,8 @@ impl Session {
         let cursor =
             protocol::utf16_to_byte(line, cursor16 as usize).context("invalid UTF-16 cursor")?;
         self.detail_page = 0;
+        self.filter = None;
+        self.high_surrogate = None;
         self.manual = value["manual"] == true;
         self.searching = value["searching"] == true;
         self.revision = revision;
@@ -228,6 +232,7 @@ impl Session {
             self.ui
                 .as_ref()
                 .and_then(Workbench::query)
+                .or_else(|| self.filter.as_ref().map(|(f, _)| f.text.as_str()))
                 .unwrap_or(&self.line[..self.cursor]),
             self.width.saturating_sub(1),
             settings,
@@ -291,7 +296,7 @@ impl Session {
             "candidate_id":id, "expected_line":self.line, "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),
             "lines":menu.lines, "width":menu.width, "tail_rows":tail_rows, "incomplete":completion.incomplete,
             "columns":self.width,"available_rows":self.available_rows,
-            "interaction":if self.ui.as_ref().is_some_and(|ui|ui.form.is_some()) {"form"} else if self.ui.is_some() {"hub"} else {"completion"}})
+            "interaction":if self.filter.is_some() {"filter"} else if self.ui.as_ref().is_some_and(|ui|ui.form.is_some()) {"form"} else if self.ui.is_some() {"hub"} else {"completion"}})
     }
     fn presented(&mut self, value: &Value) {
         if value["revision"].as_u64() != Some(self.revision) {
@@ -349,8 +354,16 @@ impl Session {
             "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor)})
     }
     fn edit_command(&mut self, text: String, token: &str) -> Value {
-        self.accepting = true;
         let patch = self.ui.take().and_then(|ui| ui.patch);
+        self.edit_patch(patch, text, token)
+    }
+    fn edit_patch(
+        &mut self,
+        patch: Option<crate::command::TextEdit>,
+        text: String,
+        token: &str,
+    ) -> Value {
+        self.accepting = true;
         let finish_line = patch
             .as_ref()
             .is_some_and(|e| e.range.start == e.range.end && e.range.end < self.line.len());
@@ -485,8 +498,119 @@ impl Session {
         }
         if key == "Escape" || (key == "C" && value["modifiers"].as_u64() == Some(4)) {
             self.ui = None;
+            self.filter = None;
             self.visible.clear();
             return Ok(self.clear_frame(token));
+        }
+        let modifiers = value["modifiers"].as_u64().unwrap_or_default();
+        let input = if modifiers & 6 == 0 {
+            let unit = value["character_unit"].as_u64().unwrap_or_default() as u16;
+            let high = self.high_surrogate.take();
+            if (0xd800..=0xdbff).contains(&unit) {
+                self.high_surrogate = Some(unit);
+                None
+            } else {
+                char::decode_utf16(high.into_iter().chain([unit]))
+                    .flatten()
+                    .find(|c| !c.is_control())
+            }
+        } else {
+            None
+        };
+        if self.ui.is_none() && self.filter.is_none() && modifiers == 4 && matches!(key, "F" | "T")
+        {
+            if let Some((_, identity, _, all)) = &seen {
+                self.selected = all
+                    .candidates
+                    .iter()
+                    .position(|c| c.identity() == identity)
+                    .unwrap_or_default();
+                self.filter = Some((Default::default(), all.clone()));
+            } else {
+                return Ok(self.clear_frame(token));
+            }
+        }
+        if let Some((filter, all)) = &mut self.filter {
+            let mut error = None;
+            let focused = seen.as_ref().map(|v| &v.2);
+            match key {
+                "Tab" if modifiers & 1 != 0 => {
+                    let (_, rows) = self.filter.take().unwrap();
+                    self.selected = 0;
+                    return Ok(self.paint_snapshot(rows, settings, token));
+                }
+                "Tab" | "Enter" => {
+                    match filter.edit(all, &self.line, focused, settings.completion.append_space) {
+                        Ok(edit) => {
+                            self.filter = None;
+                            return Ok(self.edit_patch(Some(edit), String::new(), token));
+                        }
+                        Err(e) => error = Some(e.to_string()),
+                    }
+                }
+                "T" if modifiers == 4 => {
+                    if let Some(row) = focused {
+                        error = filter.toggle(row, &self.line).err().map(|e| e.to_string());
+                    }
+                }
+                "UpArrow" | "DownArrow" | "PageUp" | "PageDown" => {
+                    let n = self
+                        .last_completion
+                        .as_ref()
+                        .map_or(0, |c| c.candidates.len());
+                    let step = if key.starts_with("Page") {
+                        settings.ui.max_rows
+                    } else {
+                        1
+                    };
+                    let forward = matches!(key, "DownArrow" | "PageDown");
+                    if n > 0 {
+                        self.selected = if forward {
+                            (self.selected + step).min(n - 1)
+                        } else {
+                            self.selected.saturating_sub(step)
+                        };
+                    }
+                    self.detail_page = 0;
+                }
+                _ => {
+                    let typed;
+                    let op = match key {
+                        "Home" => "home",
+                        "End" => "end",
+                        "LeftArrow" => "left",
+                        "RightArrow" => "right",
+                        "Backspace" => "delete",
+                        "Delete" => "delete_right",
+                        "U" if modifiers == 4 => "clear",
+                        _ => {
+                            typed = input.map(|c| format!("type:{c}")).unwrap_or_default();
+                            &typed
+                        }
+                    };
+                    if filter.input(op) && !matches!(op, "home" | "end" | "left" | "right") {
+                        self.selected = 0;
+                        self.detail_page = 0;
+                    }
+                }
+            }
+            let mut result = filter.apply(all, &self.line);
+            result.argument_hint = filter.caption();
+            if let Some(preview) = filter.preview(
+                all,
+                &self.line,
+                result.candidates.get(self.selected),
+                settings.completion.append_space,
+            ) {
+                result.argument_hint.push_str("  ›  ");
+                result.argument_hint.push_str(&preview);
+            } else if result.candidates.is_empty() {
+                result.argument_hint.push_str("  ·  没有匹配的候选");
+            }
+            result.error = error;
+            result.pending = false;
+            result.incomplete = false;
+            return Ok(self.paint_snapshot(Arc::new(result), settings, token));
         }
         let ui = self.ui.as_mut().context("no active workbench")?;
         ui.error = None;
@@ -564,26 +688,8 @@ impl Session {
                     }
                 }
             }
-            _ if value["modifiers"].as_u64().unwrap_or(0) & 6 == 0 => {
-                let unit = value["character_unit"].as_u64().unwrap_or(0) as u16;
-                if (0xd800..=0xdbff).contains(&unit) {
-                    self.high_surrogate = Some(unit);
-                } else if (0xdc00..=0xdfff).contains(&unit) {
-                    if let Some(high) = self.high_surrogate.take() {
-                        ui.type_text().push(
-                            char::from_u32(
-                                0x10000 + (u32::from(high) - 0xd800) * 0x400 + u32::from(unit)
-                                    - 0xdc00,
-                            )
-                            .unwrap(),
-                        );
-                    }
-                } else if let Some(ch) =
-                    char::from_u32(u32::from(unit)).filter(|ch| !ch.is_control())
-                {
-                    self.high_surrogate = None;
-                    ui.type_text().push(ch);
-                }
+            _ if input.is_some() => {
+                ui.type_text().push(input.unwrap());
                 self.selected = 0;
             }
             _ => {}
@@ -1468,6 +1574,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                         Some("ui_key") if ready => {
                             trace.event("direct_ui_key", value["revision"].as_u64(), None, None);
                             trace.flush();
+                            // An explicit palette/filter owns its visible snapshot until the next native edit.
+                            active_query = None;
                             let frame = match session.ui_key(
                                 &value,
                                 &settings,
@@ -1537,6 +1645,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                 if let HostEvent::Completion(revision, _, _) = &event
                     && ready
                     && session.ui.is_none()
+                    && session.filter.is_none()
                     && !session.accepting
                     && active_query.as_ref().is_some_and(|query| {
                         query.revision == *revision
