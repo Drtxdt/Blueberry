@@ -463,8 +463,8 @@ namespace Blueberry.Direct {
                 foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint","PlainInputOnly","BeforeQueuedText","StartFilter","ResetNavigation","PrepareEditor","ReportEditorPreparation"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
-                foreach(string name in new string[]{"Encode","Parse"}) {
-                    try { RuntimeHelpers.PrepareMethod(typeof(Json).GetMethod(name).MethodHandle); prepared++; } catch { }
+                foreach(string name in new string[]{"Frame","AppendText","AppendValue","Parse"}) {
+                    try { RuntimeHelpers.PrepareMethod(typeof(Json).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
                 var parser=typeof(Json).GetNestedType("Parser",BindingFlags.NonPublic);
                 foreach(MethodInfo method in parser.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.DeclaredOnly)) {
@@ -1051,7 +1051,7 @@ namespace Blueberry.Direct {
             string kind=Json.String(message,"event");
             if((kind=="trace" || kind=="trace_point") && !DiagnosticContract.Valid(message)) return;
             message["token"] = token;
-            byte[] bytes = Encoding.UTF8.GetBytes(Json.Encode(message) + "\n");
+            byte[] bytes = Json.Frame(message);
             if (bytes.Length > 1048576) { connected = false; return; }
             try { lock (writeLock) { pipe.Write(bytes, 0, bytes.Length); pipe.Flush(); } }
             catch { connected = false; }
@@ -1342,24 +1342,75 @@ namespace Blueberry.Direct {
     public static class Json {
         public static long Long(Dictionary<string, object> value, string key) { object item; return value.TryGetValue(key, out item) && item is long ? (long)item : -1; }
         public static string String(Dictionary<string, object> value, string key) { object item; return value.TryGetValue(key, out item) ? item as string : null; }
+        // Encode a frame once. Do not allocate a string/list for every nested
+        // dictionary, item and character in a session command snapshot.
         public static string Encode(object value) {
-            if (value == null) return "null";
-            var text = value as string;
-            if (text != null) {
-                var output = new StringBuilder("\"");
-                foreach (char c in text) {
-                    if (c == '"' || c == '\\') { output.Append('\\'); output.Append(c); }
-                    else if (c < 32 || Char.IsSurrogate(c)) output.Append("\\u" + ((int)c).ToString("x4"));
-                    else output.Append(c);
-                }
-                return output.Append('"').ToString();
+            var output = new StringBuilder(256);
+            AppendValue(output, value);
+            return output.ToString();
+        }
+        internal static byte[] Frame(Dictionary<string, object> message) {
+            var output = new StringBuilder(512);
+            AppendValue(output, message);
+            return Encoding.UTF8.GetBytes(output.Append('\n').ToString());
+        }
+        static void AppendText(StringBuilder output, string text) {
+            const string hex = "0123456789abcdef";
+            output.Append('"');
+            int start=0;
+            for(int i=0;i<text.Length;i++) {
+                char c=text[i];
+                if(c >= ' ' && c!='"' && c!='\\' && !Char.IsSurrogate(c)) continue;
+                if(start<i) output.Append(text,start,i-start);
+                if(c=='"' || c=='\\') output.Append('\\').Append(c);
+                else output.Append("\\u").Append(hex[c>>12]).Append(hex[(c>>8)&15])
+                    .Append(hex[(c>>4)&15]).Append(hex[c&15]);
+                start=i+1;
             }
-            if (value is bool) return (bool)value ? "true" : "false";
-            var map = value as IDictionary;
-            if (map != null) { var items = new List<string>(); foreach (DictionaryEntry entry in map) items.Add(Encode(entry.Key)+":"+Encode(entry.Value)); return "{"+System.String.Join(",",items.ToArray())+"}"; }
-            var sequence = value as IEnumerable;
-            if (sequence != null) { var items = new List<string>(); foreach (object item in sequence) items.Add(Encode(item)); return "["+System.String.Join(",",items.ToArray())+"]"; }
-            return Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture);
+            if(start<text.Length) output.Append(text,start,text.Length-start);
+            output.Append('"');
+        }
+        static void AppendValue(StringBuilder output, object value) {
+            if(value==null) { output.Append("null"); return; }
+            var text=value as string;
+            if(text!=null) { AppendText(output,text); return; }
+            if(value is bool) { output.Append((bool)value ? "true" : "false"); return; }
+            bool comma=false;
+            var fields=value as Dictionary<string,object>;
+            if(fields!=null) {
+                output.Append('{');
+                foreach(var pair in fields) {
+                    if(comma) output.Append(',');
+                    AppendText(output,pair.Key);
+                    output.Append(':');
+                    AppendValue(output,pair.Value);
+                    comma=true;
+                }
+                output.Append('}'); return;
+            }
+            var map=value as IDictionary;
+            if(map!=null) {
+                output.Append('{');
+                foreach(DictionaryEntry entry in map) {
+                    if(comma) output.Append(',');
+                    AppendValue(output,entry.Key);
+                    output.Append(':');
+                    AppendValue(output,entry.Value);
+                    comma=true;
+                }
+                output.Append('}'); return;
+            }
+            var sequence=value as IEnumerable;
+            if(sequence!=null) {
+                output.Append('[');
+                foreach(object item in sequence) {
+                    if(comma) output.Append(',');
+                    AppendValue(output,item);
+                    comma=true;
+                }
+                output.Append(']'); return;
+            }
+            output.Append(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture));
         }
         public static object Parse(string text) { var parser = new Parser(text); object value = parser.Value(0); parser.Space(); if (parser.At != text.Length) throw new InvalidDataException("trailing JSON"); return value; }
         class Parser {
