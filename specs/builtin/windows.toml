@@ -39,181 +39,181 @@ keywords = ["管理 Scoop 软件包", "Windows"]
 [[nodes]]
 path = "scoop install"
 name = "install"
-description = "管理 Scoop 软件包：install"
-detail = "管理 Scoop 软件包：install。"
+description = "安装应用"
+detail = "安装应用。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop install --help"]
-keywords = ["管理 Scoop 软件包", "install"]
+keywords = ["管理 Scoop 软件包", "install", "安装应用"]
 
 [[nodes]]
 path = "scoop uninstall"
 name = "uninstall"
-description = "管理 Scoop 软件包：uninstall"
-detail = "管理 Scoop 软件包：uninstall。"
+description = "卸载应用"
+detail = "卸载应用。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop uninstall --help"]
-keywords = ["管理 Scoop 软件包", "uninstall"]
+keywords = ["管理 Scoop 软件包", "uninstall", "卸载应用"]
 provider = "windows.scoop_packages"
 
 [[nodes]]
 path = "scoop update"
 name = "update"
-description = "管理 Scoop 软件包：update"
-detail = "管理 Scoop 软件包：update。"
+description = "更新 Scoop 或指定应用"
+detail = "更新 Scoop 或指定应用。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop update --help"]
-keywords = ["管理 Scoop 软件包", "update"]
+keywords = ["管理 Scoop 软件包", "update", "更新 Scoop 或指定应用"]
 provider = "windows.scoop_packages"
 
 [[nodes]]
 path = "scoop search"
 name = "search"
-description = "管理 Scoop 软件包：search"
-detail = "管理 Scoop 软件包：search。"
+description = "按名称搜索应用"
+detail = "按名称搜索应用。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop search --help"]
-keywords = ["管理 Scoop 软件包", "search"]
+keywords = ["管理 Scoop 软件包", "search", "按名称搜索应用"]
 
 [[nodes]]
 path = "scoop list"
 name = "list"
-description = "管理 Scoop 软件包：list"
-detail = "管理 Scoop 软件包：list。"
+description = "列出已安装的应用"
+detail = "列出已安装的应用。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop list --help"]
-keywords = ["管理 Scoop 软件包", "list"]
+keywords = ["管理 Scoop 软件包", "list", "列出已安装的应用"]
 
 [[nodes]]
 path = "scoop info"
 name = "info"
-description = "管理 Scoop 软件包：info"
-detail = "管理 Scoop 软件包：info。"
+description = "查看应用版本、来源与安装状态"
+detail = "查看应用版本、来源与安装状态。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop info --help"]
-keywords = ["管理 Scoop 软件包", "info"]
+keywords = ["管理 Scoop 软件包", "info", "查看应用版本、来源与安装状态"]
 provider = "windows.scoop_packages"
 
 [[nodes]]
 path = "scoop bucket"
 name = "bucket"
-description = "管理 Scoop 软件包：bucket"
-detail = "管理 Scoop 软件包：bucket。"
+description = "管理应用清单仓库"
+detail = "管理应用清单仓库。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop bucket --help"]
-keywords = ["管理 Scoop 软件包", "bucket"]
+keywords = ["管理 Scoop 软件包", "bucket", "管理应用清单仓库"]
 
 [[nodes]]
 path = "scoop cache"
 name = "cache"
-description = "管理 Scoop 软件包：cache"
-detail = "管理 Scoop 软件包：cache。"
+description = "查看或清理下载缓存"
+detail = "查看或清理下载缓存。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop cache --help"]
-keywords = ["管理 Scoop 软件包", "cache"]
+keywords = ["管理 Scoop 软件包", "cache", "查看或清理下载缓存"]
 
 [[nodes]]
 path = "scoop cleanup"
 name = "cleanup"
-description = "管理 Scoop 软件包：cleanup"
-detail = "管理 Scoop 软件包：cleanup。"
+description = "清理应用的旧版本"
+detail = "清理应用的旧版本。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop cleanup --help"]
-keywords = ["管理 Scoop 软件包", "cleanup"]
+keywords = ["管理 Scoop 软件包", "cleanup", "清理应用的旧版本"]
 
 [[nodes]]
 path = "scoop config"
 name = "config"
-description = "管理 Scoop 软件包：config"
-detail = "管理 Scoop 软件包：config。"
+description = "查看或修改 Scoop 设置"
+detail = "查看或修改 Scoop 设置。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop config --help"]
-keywords = ["管理 Scoop 软件包", "config"]
+keywords = ["管理 Scoop 软件包", "config", "查看或修改 Scoop 设置"]
 
 [[nodes]]
 path = "scoop export"
 name = "export"
-description = "管理 Scoop 软件包：export"
-detail = "管理 Scoop 软件包：export。"
+description = "导出当前安装的应用清单"
+detail = "导出当前安装的应用清单。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop export --help"]
-keywords = ["管理 Scoop 软件包", "export"]
+keywords = ["管理 Scoop 软件包", "export", "导出当前安装的应用清单"]
 
 [[nodes]]
 path = "scoop import"
 name = "import"
-description = "管理 Scoop 软件包：import"
-detail = "管理 Scoop 软件包：import。"
+description = "按清单恢复应用"
+detail = "按清单恢复应用。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop import --help"]
-keywords = ["管理 Scoop 软件包", "import"]
+keywords = ["管理 Scoop 软件包", "import", "按清单恢复应用"]
 
 [[nodes]]
 path = "scoop status"
 name = "status"
-description = "管理 Scoop 软件包：status"
-detail = "管理 Scoop 软件包：status。"
+description = "检查可用更新"
+detail = "检查可用更新。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop status --help"]
-keywords = ["管理 Scoop 软件包", "status"]
+keywords = ["管理 Scoop 软件包", "status", "检查可用更新"]
 
 [[nodes]]
 path = "scoop checkup"
 name = "checkup"
-description = "管理 Scoop 软件包：checkup"
-detail = "管理 Scoop 软件包：checkup。"
+description = "诊断 Scoop 环境问题"
+detail = "诊断 Scoop 环境问题。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop checkup --help"]
-keywords = ["管理 Scoop 软件包", "checkup"]
+keywords = ["管理 Scoop 软件包", "checkup", "诊断 Scoop 环境问题"]
 
 [[nodes]]
 path = "scoop reset"
 name = "reset"
-description = "管理 Scoop 软件包：reset"
-detail = "管理 Scoop 软件包：reset。"
+description = "重建应用入口并切换版本"
+detail = "重建应用入口并切换版本。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop reset --help"]
-keywords = ["管理 Scoop 软件包", "reset"]
+keywords = ["管理 Scoop 软件包", "reset", "重建应用入口并切换版本"]
 
 [[nodes]]
 path = "scoop shim"
 name = "shim"
-description = "管理 Scoop 软件包：shim"
-detail = "管理 Scoop 软件包：shim。"
+description = "管理命令行快捷入口"
+detail = "管理命令行快捷入口。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["scoop shim --help"]
-keywords = ["管理 Scoop 软件包", "shim"]
+keywords = ["管理 Scoop 软件包", "shim", "管理命令行快捷入口"]
 
 [[nodes]]
 path = "choco"
@@ -229,137 +229,137 @@ keywords = ["管理 Chocolatey 软件包", "Windows"]
 [[nodes]]
 path = "choco install"
 name = "install"
-description = "管理 Chocolatey 软件包：install"
-detail = "管理 Chocolatey 软件包：install。"
+description = "安装 Chocolatey 软件包"
+detail = "安装 Chocolatey 软件包。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco install --help"]
-keywords = ["管理 Chocolatey 软件包", "install"]
+keywords = ["管理 Chocolatey 软件包", "install", "安装 Chocolatey 软件包"]
 
 [[nodes]]
 path = "choco uninstall"
 name = "uninstall"
-description = "管理 Chocolatey 软件包：uninstall"
-detail = "管理 Chocolatey 软件包：uninstall。"
+description = "卸载指定软件包"
+detail = "卸载指定软件包。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco uninstall --help"]
-keywords = ["管理 Chocolatey 软件包", "uninstall"]
+keywords = ["管理 Chocolatey 软件包", "uninstall", "卸载指定软件包"]
 provider = "windows.choco_packages"
 
 [[nodes]]
 path = "choco upgrade"
 name = "upgrade"
-description = "管理 Chocolatey 软件包：upgrade"
-detail = "管理 Chocolatey 软件包：upgrade。"
+description = "升级已安装的软件包"
+detail = "升级已安装的软件包。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco upgrade --help"]
-keywords = ["管理 Chocolatey 软件包", "upgrade"]
+keywords = ["管理 Chocolatey 软件包", "upgrade", "升级已安装的软件包"]
 provider = "windows.choco_packages"
 
 [[nodes]]
 path = "choco search"
 name = "search"
-description = "管理 Chocolatey 软件包：search"
-detail = "管理 Chocolatey 软件包：search。"
+description = "从软件源搜索包"
+detail = "从软件源搜索包。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco search --help"]
-keywords = ["管理 Chocolatey 软件包", "search"]
+keywords = ["管理 Chocolatey 软件包", "search", "从软件源搜索包"]
 
 [[nodes]]
 path = "choco list"
 name = "list"
-description = "管理 Chocolatey 软件包：list"
-detail = "管理 Chocolatey 软件包：list。"
+description = "列出软件包"
+detail = "列出软件包。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco list --help"]
-keywords = ["管理 Chocolatey 软件包", "list"]
+keywords = ["管理 Chocolatey 软件包", "list", "列出软件包"]
 
 [[nodes]]
 path = "choco info"
 name = "info"
-description = "管理 Chocolatey 软件包：info"
-detail = "管理 Chocolatey 软件包：info。"
+description = "查看软件包详情"
+detail = "查看软件包详情。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco info --help"]
-keywords = ["管理 Chocolatey 软件包", "info"]
+keywords = ["管理 Chocolatey 软件包", "info", "查看软件包详情"]
 provider = "windows.choco_packages"
 
 [[nodes]]
 path = "choco pack"
 name = "pack"
-description = "管理 Chocolatey 软件包：pack"
-detail = "管理 Chocolatey 软件包：pack。"
+description = "从清单构建软件包"
+detail = "从清单构建软件包。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco pack --help"]
-keywords = ["管理 Chocolatey 软件包", "pack"]
+keywords = ["管理 Chocolatey 软件包", "pack", "从清单构建软件包"]
 
 [[nodes]]
 path = "choco push"
 name = "push"
-description = "管理 Chocolatey 软件包：push"
-detail = "管理 Chocolatey 软件包：push。"
+description = "向软件源发布软件包"
+detail = "向软件源发布软件包。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco push --help"]
-keywords = ["管理 Chocolatey 软件包", "push"]
+keywords = ["管理 Chocolatey 软件包", "push", "向软件源发布软件包"]
 
 [[nodes]]
 path = "choco source"
 name = "source"
-description = "管理 Chocolatey 软件包：source"
-detail = "管理 Chocolatey 软件包：source。"
+description = "管理软件源"
+detail = "管理软件源。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco source --help"]
-keywords = ["管理 Chocolatey 软件包", "source"]
+keywords = ["管理 Chocolatey 软件包", "source", "管理软件源"]
 
 [[nodes]]
 path = "choco config"
 name = "config"
-description = "管理 Chocolatey 软件包：config"
-detail = "管理 Chocolatey 软件包：config。"
+description = "读取或修改 Chocolatey 设置"
+detail = "读取或修改 Chocolatey 设置。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco config --help"]
-keywords = ["管理 Chocolatey 软件包", "config"]
+keywords = ["管理 Chocolatey 软件包", "config", "读取或修改 Chocolatey 设置"]
 
 [[nodes]]
 path = "choco feature"
 name = "feature"
-description = "管理 Chocolatey 软件包：feature"
-detail = "管理 Chocolatey 软件包：feature。"
+description = "管理可选功能"
+detail = "管理可选功能。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco feature --help"]
-keywords = ["管理 Chocolatey 软件包", "feature"]
+keywords = ["管理 Chocolatey 软件包", "feature", "管理可选功能"]
 
 [[nodes]]
 path = "choco pin"
 name = "pin"
-description = "管理 Chocolatey 软件包：pin"
-detail = "管理 Chocolatey 软件包：pin。"
+description = "固定版本或取消固定"
+detail = "固定版本或取消固定。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["choco pin --help"]
-keywords = ["管理 Chocolatey 软件包", "pin"]
+keywords = ["管理 Chocolatey 软件包", "pin", "固定版本或取消固定"]
 
 [[nodes]]
 path = "wsl"
@@ -387,123 +387,123 @@ keywords = ["创建、检查和解压归档文件", "Windows"]
 [[nodes]]
 path = "7z a"
 name = "a"
-description = "创建、检查和解压归档文件：a"
-detail = "创建、检查和解压归档文件：a。"
+description = "把文件添加到压缩包"
+detail = "把文件添加到压缩包。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z a --help"]
-keywords = ["创建、检查和解压归档文件", "a"]
+keywords = ["创建、检查和解压归档文件", "a", "把文件添加到压缩包"]
 
 [[nodes]]
 path = "7z b"
 name = "b"
-description = "创建、检查和解压归档文件：b"
-detail = "创建、检查和解压归档文件：b。"
+description = "测试压缩与解压性能"
+detail = "测试压缩与解压性能。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z b --help"]
-keywords = ["创建、检查和解压归档文件", "b"]
+keywords = ["创建、检查和解压归档文件", "b", "测试压缩与解压性能"]
 
 [[nodes]]
 path = "7z d"
 name = "d"
-description = "创建、检查和解压归档文件：d"
-detail = "创建、检查和解压归档文件：d。"
+description = "从压缩包中删除文件"
+detail = "从压缩包中删除文件。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z d --help"]
-keywords = ["创建、检查和解压归档文件", "d"]
+keywords = ["创建、检查和解压归档文件", "d", "从压缩包中删除文件"]
 
 [[nodes]]
 path = "7z e"
 name = "e"
-description = "创建、检查和解压归档文件：e"
-detail = "创建、检查和解压归档文件：e。"
+description = "解压到同一目录，忽略原有目录结构"
+detail = "解压到同一目录，忽略原有目录结构。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z e --help"]
-keywords = ["创建、检查和解压归档文件", "e"]
+keywords = ["创建、检查和解压归档文件", "e", "解压到同一目录，忽略原有目录结构"]
 
 [[nodes]]
 path = "7z h"
 name = "h"
-description = "创建、检查和解压归档文件：h"
-detail = "创建、检查和解压归档文件：h。"
+description = "计算文件哈希值"
+detail = "计算文件哈希值。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z h --help"]
-keywords = ["创建、检查和解压归档文件", "h"]
+keywords = ["创建、检查和解压归档文件", "h", "计算文件哈希值"]
 
 [[nodes]]
 path = "7z i"
 name = "i"
-description = "创建、检查和解压归档文件：i"
-detail = "创建、检查和解压归档文件：i。"
+description = "列出支持的格式与编解码器"
+detail = "列出支持的格式与编解码器。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z i --help"]
-keywords = ["创建、检查和解压归档文件", "i"]
+keywords = ["创建、检查和解压归档文件", "i", "列出支持的格式与编解码器"]
 
 [[nodes]]
 path = "7z l"
 name = "l"
-description = "创建、检查和解压归档文件：l"
-detail = "创建、检查和解压归档文件：l。"
+description = "列出压缩包中的文件"
+detail = "列出压缩包中的文件。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z l --help"]
-keywords = ["创建、检查和解压归档文件", "l"]
+keywords = ["创建、检查和解压归档文件", "l", "列出压缩包中的文件"]
 
 [[nodes]]
 path = "7z rn"
 name = "rn"
-description = "创建、检查和解压归档文件：rn"
-detail = "创建、检查和解压归档文件：rn。"
+description = "重命名压缩包中的文件"
+detail = "重命名压缩包中的文件。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z rn --help"]
-keywords = ["创建、检查和解压归档文件", "rn"]
+keywords = ["创建、检查和解压归档文件", "rn", "重命名压缩包中的文件"]
 
 [[nodes]]
 path = "7z t"
 name = "t"
-description = "创建、检查和解压归档文件：t"
-detail = "创建、检查和解压归档文件：t。"
+description = "检查压缩包完整性"
+detail = "检查压缩包完整性。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z t --help"]
-keywords = ["创建、检查和解压归档文件", "t"]
+keywords = ["创建、检查和解压归档文件", "t", "检查压缩包完整性"]
 
 [[nodes]]
 path = "7z u"
 name = "u"
-description = "创建、检查和解压归档文件：u"
-detail = "创建、检查和解压归档文件：u。"
+description = "更新压缩包中的文件"
+detail = "更新压缩包中的文件。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z u --help"]
-keywords = ["创建、检查和解压归档文件", "u"]
+keywords = ["创建、检查和解压归档文件", "u", "更新压缩包中的文件"]
 
 [[nodes]]
 path = "7z x"
 name = "x"
-description = "创建、检查和解压归档文件：x"
-detail = "创建、检查和解压归档文件：x。"
+description = "按原有目录结构解压"
+detail = "按原有目录结构解压。"
 positional = "path"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["7z x --help"]
-keywords = ["创建、检查和解压归档文件", "x"]
+keywords = ["创建、检查和解压归档文件", "x", "按原有目录结构解压"]
 
 [[nodes]]
 path = "robocopy"
@@ -586,118 +586,118 @@ keywords = ["管理 Windows 服务", "Windows"]
 [[nodes]]
 path = "sc query"
 name = "query"
-description = "管理 Windows 服务：query"
-detail = "管理 Windows 服务：query。"
+description = "查询服务状态"
+detail = "查询服务状态。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc query --help"]
-keywords = ["管理 Windows 服务", "query"]
+keywords = ["管理 Windows 服务", "query", "查询服务状态"]
 provider = "windows.services"
 
 [[nodes]]
 path = "sc queryex"
 name = "queryex"
-description = "管理 Windows 服务：queryex"
-detail = "管理 Windows 服务：queryex。"
+description = "查询服务状态和进程 ID"
+detail = "查询服务状态和进程 ID。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc queryex --help"]
-keywords = ["管理 Windows 服务", "queryex"]
+keywords = ["管理 Windows 服务", "queryex", "查询服务状态和进程 ID"]
 provider = "windows.services"
 
 [[nodes]]
 path = "sc start"
 name = "start"
-description = "管理 Windows 服务：start"
-detail = "管理 Windows 服务：start。"
+description = "启动服务"
+detail = "启动服务。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc start --help"]
-keywords = ["管理 Windows 服务", "start"]
+keywords = ["管理 Windows 服务", "start", "启动服务"]
 provider = "windows.services"
 
 [[nodes]]
 path = "sc stop"
 name = "stop"
-description = "管理 Windows 服务：stop"
-detail = "管理 Windows 服务：stop。"
+description = "停止服务"
+detail = "停止服务。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc stop --help"]
-keywords = ["管理 Windows 服务", "stop"]
+keywords = ["管理 Windows 服务", "stop", "停止服务"]
 provider = "windows.services"
 
 [[nodes]]
 path = "sc create"
 name = "create"
-description = "管理 Windows 服务：create"
-detail = "管理 Windows 服务：create。"
+description = "注册新服务"
+detail = "注册新服务。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc create --help"]
-keywords = ["管理 Windows 服务", "create"]
+keywords = ["管理 Windows 服务", "create", "注册新服务"]
 
 [[nodes]]
 path = "sc delete"
 name = "delete"
-description = "管理 Windows 服务：delete"
-detail = "管理 Windows 服务：delete。"
+description = "删除服务注册项"
+detail = "删除服务注册项。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc delete --help"]
-keywords = ["管理 Windows 服务", "delete"]
+keywords = ["管理 Windows 服务", "delete", "删除服务注册项"]
 provider = "windows.services"
 
 [[nodes]]
 path = "sc config"
 name = "config"
-description = "管理 Windows 服务：config"
-detail = "管理 Windows 服务：config。"
+description = "修改服务配置"
+detail = "修改服务配置。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc config --help"]
-keywords = ["管理 Windows 服务", "config"]
+keywords = ["管理 Windows 服务", "config", "修改服务配置"]
 provider = "windows.services"
 
 [[nodes]]
 path = "sc description"
 name = "description"
-description = "管理 Windows 服务：description"
-detail = "管理 Windows 服务：description。"
+description = "读取或修改服务说明"
+detail = "读取或修改服务说明。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc description --help"]
-keywords = ["管理 Windows 服务", "description"]
+keywords = ["管理 Windows 服务", "description", "读取或修改服务说明"]
 
 [[nodes]]
 path = "sc failure"
 name = "failure"
-description = "管理 Windows 服务：failure"
-detail = "管理 Windows 服务：failure。"
+description = "配置服务失败后的恢复操作"
+detail = "配置服务失败后的恢复操作。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc failure --help"]
-keywords = ["管理 Windows 服务", "failure"]
+keywords = ["管理 Windows 服务", "failure", "配置服务失败后的恢复操作"]
 
 [[nodes]]
 path = "sc qc"
 name = "qc"
-description = "管理 Windows 服务：qc"
-detail = "管理 Windows 服务：qc。"
+description = "查看服务配置"
+detail = "查看服务配置。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["sc qc --help"]
-keywords = ["管理 Windows 服务", "qc"]
+keywords = ["管理 Windows 服务", "qc", "查看服务配置"]
 
 [[nodes]]
 path = "reg"
@@ -713,123 +713,123 @@ keywords = ["查询和修改 Windows 注册表", "Windows"]
 [[nodes]]
 path = "reg add"
 name = "add"
-description = "查询和修改 Windows 注册表：add"
-detail = "查询和修改 Windows 注册表：add。"
+description = "添加或修改注册表项和值"
+detail = "添加或修改注册表项和值。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg add --help"]
-keywords = ["查询和修改 Windows 注册表", "add"]
+keywords = ["查询和修改 Windows 注册表", "add", "添加或修改注册表项和值"]
 
 [[nodes]]
 path = "reg compare"
 name = "compare"
-description = "查询和修改 Windows 注册表：compare"
-detail = "查询和修改 Windows 注册表：compare。"
+description = "比较两个注册表项"
+detail = "比较两个注册表项。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg compare --help"]
-keywords = ["查询和修改 Windows 注册表", "compare"]
+keywords = ["查询和修改 Windows 注册表", "compare", "比较两个注册表项"]
 
 [[nodes]]
 path = "reg copy"
 name = "copy"
-description = "查询和修改 Windows 注册表：copy"
-detail = "查询和修改 Windows 注册表：copy。"
+description = "复制注册表项"
+detail = "复制注册表项。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg copy --help"]
-keywords = ["查询和修改 Windows 注册表", "copy"]
+keywords = ["查询和修改 Windows 注册表", "copy", "复制注册表项"]
 
 [[nodes]]
 path = "reg delete"
 name = "delete"
-description = "查询和修改 Windows 注册表：delete"
-detail = "查询和修改 Windows 注册表：delete。"
+description = "删除注册表项或值"
+detail = "删除注册表项或值。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg delete --help"]
-keywords = ["查询和修改 Windows 注册表", "delete"]
+keywords = ["查询和修改 Windows 注册表", "delete", "删除注册表项或值"]
 
 [[nodes]]
 path = "reg export"
 name = "export"
-description = "查询和修改 Windows 注册表：export"
-detail = "查询和修改 Windows 注册表：export。"
+description = "将注册表项导出为文件"
+detail = "将注册表项导出为文件。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg export --help"]
-keywords = ["查询和修改 Windows 注册表", "export"]
+keywords = ["查询和修改 Windows 注册表", "export", "将注册表项导出为文件"]
 
 [[nodes]]
 path = "reg import"
 name = "import"
-description = "查询和修改 Windows 注册表：import"
-detail = "查询和修改 Windows 注册表：import。"
+description = "从文件导入注册表数据"
+detail = "从文件导入注册表数据。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg import --help"]
-keywords = ["查询和修改 Windows 注册表", "import"]
+keywords = ["查询和修改 Windows 注册表", "import", "从文件导入注册表数据"]
 
 [[nodes]]
 path = "reg load"
 name = "load"
-description = "查询和修改 Windows 注册表：load"
-detail = "查询和修改 Windows 注册表：load。"
+description = "加载已保存的注册表配置单元"
+detail = "加载已保存的注册表配置单元。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg load --help"]
-keywords = ["查询和修改 Windows 注册表", "load"]
+keywords = ["查询和修改 Windows 注册表", "load", "加载已保存的注册表配置单元"]
 
 [[nodes]]
 path = "reg query"
 name = "query"
-description = "查询和修改 Windows 注册表：query"
-detail = "查询和修改 Windows 注册表：query。"
+description = "查询注册表项和值"
+detail = "查询注册表项和值。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg query --help"]
-keywords = ["查询和修改 Windows 注册表", "query"]
+keywords = ["查询和修改 Windows 注册表", "query", "查询注册表项和值"]
 
 [[nodes]]
 path = "reg restore"
 name = "restore"
-description = "查询和修改 Windows 注册表：restore"
-detail = "查询和修改 Windows 注册表：restore。"
+description = "从备份还原注册表项"
+detail = "从备份还原注册表项。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg restore --help"]
-keywords = ["查询和修改 Windows 注册表", "restore"]
+keywords = ["查询和修改 Windows 注册表", "restore", "从备份还原注册表项"]
 
 [[nodes]]
 path = "reg save"
 name = "save"
-description = "查询和修改 Windows 注册表：save"
-detail = "查询和修改 Windows 注册表：save。"
+description = "备份注册表项及其子项"
+detail = "备份注册表项及其子项。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg save --help"]
-keywords = ["查询和修改 Windows 注册表", "save"]
+keywords = ["查询和修改 Windows 注册表", "save", "备份注册表项及其子项"]
 
 [[nodes]]
 path = "reg unload"
 name = "unload"
-description = "查询和修改 Windows 注册表：unload"
-detail = "查询和修改 Windows 注册表：unload。"
+description = "卸载已加载的注册表配置单元"
+detail = "卸载已加载的注册表配置单元。"
 positional = "value"
 children = []
 option_sets = ["WINDOWS_HELP_OPTIONS"]
 examples = ["reg unload --help"]
-keywords = ["查询和修改 Windows 注册表", "unload"]
+keywords = ["查询和修改 Windows 注册表", "unload", "卸载已加载的注册表配置单元"]
 
 [[nodes]]
 path = "Get-Module"
@@ -922,4 +922,671 @@ option_sets = ["POWERSHELL_MANAGEMENT_OPTIONS"]
 examples = ["Expand-Archive .\\src.zip .\\src"]
 keywords = ["解压 ZIP 归档", "Windows"]
 
+[[nodes]]
+path = "Get-Content"
+description = "读取文件或按行跟踪日志"
+detail = "读取文件或按行跟踪日志。"
+positional = "path"
+examples = ["Get-Content -LiteralPath app.log -Tail 30 -Wait"]
+keywords = ["读取文件或按行跟踪日志", "PowerShell"]
+[[nodes.options]]
+name = "-LiteralPath"
+description = "按原样读取文件路径"
+detail = "按原样读取文件路径。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Path"
+description = "指定文件或通配符"
+detail = "指定文件或通配符。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Raw"
+description = "将整个文件作为一个字符串读取"
+detail = "将整个文件作为一个字符串读取。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Tail"
+description = "从文件末尾读取指定行数"
+detail = "从文件末尾读取指定行数。"
+value_kind = "text"
+[[nodes.options]]
+name = "-TotalCount"
+description = "从开头读取指定行数"
+detail = "从开头读取指定行数。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Wait"
+description = "持续显示追加的内容"
+detail = "持续显示追加的内容。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Encoding"
+description = "指定读取文件的字符编码"
+detail = "指定读取文件的字符编码。"
+value_kind = "text"
+values = [
+    { name = "UTF8", description = "按 UTF-8 读取" },
+    { name = "Unicode", description = "按 UTF-16 小端读取" },
+    { name = "ASCII", description = "按 ASCII 读取" },
+    { name = "UTF32", description = "按 UTF-32 读取" },
+]
+[[nodes.options]]
+name = "-ReadCount"
+description = "每批读取的行数"
+detail = "每批读取的行数。"
+value_kind = "text"
 
+[[nodes]]
+path = "Select-String"
+description = "搜索文本并显示匹配的行"
+detail = "搜索文本并显示匹配的行。"
+positional = "path"
+examples = ["Select-String -Path *.rs -Pattern main"]
+keywords = ["搜索文本并显示匹配的行", "PowerShell"]
+[[nodes.options]]
+name = "-Pattern"
+description = "指定搜索的文字或正则表达式"
+detail = "指定搜索的文字或正则表达式。"
+value_kind = "text"
+[[nodes.options]]
+name = "-LiteralPath"
+description = "按原样指定文件路径"
+detail = "按原样指定文件路径。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Path"
+description = "指定待搜索的文件"
+detail = "指定待搜索的文件。"
+value_kind = "path"
+[[nodes.options]]
+name = "-SimpleMatch"
+description = "将模式当作普通文本"
+detail = "将模式当作普通文本。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Context"
+description = "显示匹配行前后的内容"
+detail = "显示匹配行前后的内容。"
+value_kind = "text"
+[[nodes.options]]
+name = "-CaseSensitive"
+description = "区分英文大小写"
+detail = "区分英文大小写。"
+value_kind = "none"
+[[nodes.options]]
+name = "-AllMatches"
+description = "保留每行的全部匹配"
+detail = "保留每行的全部匹配。"
+value_kind = "none"
+[[nodes.options]]
+name = "-List"
+description = "每个文件只取第一个匹配"
+detail = "每个文件只取第一个匹配。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Quiet"
+description = "只返回是否找到匹配"
+detail = "只返回是否找到匹配。"
+value_kind = "none"
+
+[[nodes]]
+path = "Get-Process"
+description = "按名称或编号查看进程"
+detail = "按名称或编号查看进程。"
+positional = "value"
+examples = ["Get-Process -Name pwsh"]
+keywords = ["按名称或编号查看进程", "PowerShell"]
+[[nodes.options]]
+name = "-Name"
+description = "按进程名或通配符筛选"
+detail = "按进程名或通配符筛选。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Id"
+description = "按进程编号查询"
+detail = "按进程编号查询。"
+value_kind = "text"
+[[nodes.options]]
+name = "-FileVersionInfo"
+description = "显示可执行文件版本"
+detail = "显示可执行文件版本。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Module"
+description = "查看已加载的模块"
+detail = "查看已加载的模块。"
+value_kind = "none"
+
+[[nodes]]
+path = "Get-FileHash"
+description = "计算文件的校验摘要"
+detail = "计算文件的校验摘要。"
+positional = "path"
+examples = ["Get-FileHash -LiteralPath app.zip -Algorithm SHA256"]
+keywords = ["计算文件的校验摘要", "PowerShell"]
+[[nodes.options]]
+name = "-Path"
+description = "指定要校验的文件"
+detail = "指定要校验的文件。"
+value_kind = "path"
+[[nodes.options]]
+name = "-LiteralPath"
+description = "直接使用文件名，不展开通配符"
+detail = "直接使用文件名，不展开通配符。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Algorithm"
+description = "选择计算摘要的算法"
+detail = "选择计算摘要的算法。"
+value_kind = "text"
+values = [
+    { name = "SHA256", description = "默认算法，适合核对发布包" },
+    { name = "SHA384", description = "生成 384 位摘要" },
+    { name = "SHA512", description = "生成 512 位摘要" },
+    { name = "SHA1", description = "兼容旧校验记录" },
+    { name = "MD5", description = "兼容旧校验记录" },
+]
+[[nodes.options]]
+name = "-InputStream"
+description = "从输入流读取内容"
+detail = "从输入流读取内容。"
+value_kind = "text"
+
+[[nodes]]
+path = "Test-Path"
+description = "检查目录或文件是否存在"
+detail = "检查目录或文件是否存在。"
+positional = "path"
+examples = ["Test-Path -Path ./src -PathType Container"]
+keywords = ["检查目录或文件是否存在", "PowerShell"]
+[[nodes.options]]
+name = "-Path"
+description = "检查路径或通配符"
+detail = "检查路径或通配符。"
+value_kind = "path"
+[[nodes.options]]
+name = "-LiteralPath"
+description = "按原样检查路径"
+detail = "按原样检查路径。"
+value_kind = "path"
+[[nodes.options]]
+name = "-PathType"
+description = "限定检查对象的类型"
+detail = "限定检查对象的类型。"
+value_kind = "text"
+values = [
+    { name = "Container", description = "目录或其他容器" },
+    { name = "Leaf", description = "文件或其他叶节点" },
+    { name = "Any", description = "任意现有项目" },
+]
+[[nodes.options]]
+name = "-IsValid"
+description = "检查路径格式是否有效"
+detail = "检查路径格式是否有效。"
+value_kind = "none"
+
+[[nodes]]
+path = "Resolve-Path"
+description = "将相对路径解析成完整路径"
+detail = "将相对路径解析成完整路径。"
+positional = "path"
+examples = ["Resolve-Path -LiteralPath ."]
+keywords = ["将相对路径解析成完整路径", "PowerShell"]
+[[nodes.options]]
+name = "-Path"
+description = "展开路径中的通配符"
+detail = "展开路径中的通配符。"
+value_kind = "path"
+[[nodes.options]]
+name = "-LiteralPath"
+description = "保留路径中的特殊字符"
+detail = "保留路径中的特殊字符。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Relative"
+description = "返回相对于当前位置的路径"
+detail = "返回相对于当前位置的路径。"
+value_kind = "none"
+
+[[nodes]]
+path = "Get-Location"
+description = "查看当前目录或位置栈"
+detail = "查看当前目录或位置栈。"
+positional = "none"
+examples = ["Get-Location"]
+keywords = ["查看当前目录或位置栈", "PowerShell"]
+[[nodes.options]]
+name = "-PSDrive"
+description = "查看指定驱动器的当前位置"
+detail = "查看指定驱动器的当前位置。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Stack"
+description = "显示保存的位置栈"
+detail = "显示保存的位置栈。"
+value_kind = "none"
+[[nodes.options]]
+name = "-StackName"
+description = "指定位置栈的名称"
+detail = "指定位置栈的名称。"
+value_kind = "text"
+
+[[nodes]]
+path = "New-Item"
+description = "在指定位置新建文件或目录"
+detail = "在指定位置新建文件或目录。"
+positional = "path"
+examples = ["New-Item -ItemType Directory -Name notes"]
+keywords = ["在指定位置新建文件或目录", "PowerShell"]
+[[nodes.options]]
+name = "-ItemType"
+description = "指定要新建的项目类型"
+detail = "指定要新建的项目类型。"
+value_kind = "text"
+values = [
+    { name = "Directory", description = "新建目录" },
+    { name = "File", description = "新建普通文件" },
+    { name = "SymbolicLink", description = "创建符号链接" },
+    { name = "HardLink", description = "创建硬链接" },
+]
+[[nodes.options]]
+name = "-Path"
+description = "设置目标路径"
+detail = "设置目标路径。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Name"
+description = "指定新项目名称"
+detail = "指定新项目名称。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Value"
+description = "设置初始内容"
+detail = "设置初始内容。"
+value_kind = "text"
+[[nodes.options]]
+name = "-WhatIf"
+description = "预览操作，保留现有文件"
+detail = "预览操作，保留现有文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Confirm"
+description = "执行前请求确认"
+detail = "执行前请求确认。"
+value_kind = "none"
+
+[[nodes]]
+path = "Copy-Item"
+description = "复制文件或整个目录"
+detail = "复制文件或整个目录。"
+positional = "path"
+examples = ["Copy-Item -LiteralPath notes.md -Destination backup.md -WhatIf"]
+keywords = ["复制文件或整个目录", "PowerShell"]
+[[nodes.options]]
+name = "-LiteralPath"
+description = "按原样指定源路径"
+detail = "按原样指定源路径。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Path"
+description = "指定源路径或通配符"
+detail = "指定源路径或通配符。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Destination"
+description = "设置复制目标"
+detail = "设置复制目标。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Recurse"
+description = "复制子目录及文件"
+detail = "复制子目录及文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "-PassThru"
+description = "返回复制后的对象"
+detail = "返回复制后的对象。"
+value_kind = "none"
+[[nodes.options]]
+name = "-WhatIf"
+description = "预览复制操作"
+detail = "预览复制操作。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Confirm"
+description = "复制前请求确认"
+detail = "复制前请求确认。"
+value_kind = "none"
+
+[[nodes]]
+path = "Move-Item"
+description = "移动文件或目录"
+detail = "移动文件或目录。"
+positional = "path"
+examples = ["Move-Item -Path *.log -Destination ./logs -WhatIf"]
+keywords = ["移动文件或目录", "PowerShell"]
+[[nodes.options]]
+name = "-Path"
+description = "指定要移动的项目"
+detail = "指定要移动的项目。"
+value_kind = "path"
+[[nodes.options]]
+name = "-LiteralPath"
+description = "按原样指定源路径"
+detail = "按原样指定源路径。"
+value_kind = "path"
+[[nodes.options]]
+name = "-Destination"
+description = "指定新位置"
+detail = "指定新位置。"
+value_kind = "path"
+[[nodes.options]]
+name = "-PassThru"
+description = "返回移动后的对象"
+detail = "返回移动后的对象。"
+value_kind = "none"
+[[nodes.options]]
+name = "-WhatIf"
+description = "预览移动操作"
+detail = "预览移动操作。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Confirm"
+description = "移动前请求确认"
+detail = "移动前请求确认。"
+value_kind = "none"
+
+[[nodes]]
+path = "Select-Object"
+description = "选择对象的属性或部分记录"
+detail = "选择对象的属性或部分记录。"
+positional = "value"
+examples = ["Get-Process -Name pwsh | Select-Object -First 5"]
+keywords = ["选择对象的属性或部分记录", "PowerShell"]
+[[nodes.options]]
+name = "-Property"
+description = "选择要保留的属性"
+detail = "选择要保留的属性。"
+value_kind = "text"
+[[nodes.options]]
+name = "-ExpandProperty"
+description = "展开指定属性的值"
+detail = "展开指定属性的值。"
+value_kind = "text"
+[[nodes.options]]
+name = "-First"
+description = "取开头几项"
+detail = "取开头几项。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Last"
+description = "取末尾几项"
+detail = "取末尾几项。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Skip"
+description = "跳过开头几项"
+detail = "跳过开头几项。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Unique"
+description = "合并重复的结果"
+detail = "合并重复的结果。"
+value_kind = "none"
+[[nodes.options]]
+name = "-ExcludeProperty"
+description = "排除指定属性"
+detail = "排除指定属性。"
+value_kind = "text"
+
+[[nodes]]
+path = "Sort-Object"
+description = "按属性排序并去重"
+detail = "按属性排序并去重。"
+positional = "value"
+examples = ["Get-Process | Sort-Object -Property CPU -Descending"]
+keywords = ["按属性排序并去重", "PowerShell"]
+[[nodes.options]]
+name = "-Property"
+description = "按指定属性排序"
+detail = "按指定属性排序。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Descending"
+description = "从大到小排列"
+detail = "从大到小排列。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Unique"
+description = "只输出唯一项"
+detail = "只输出唯一项。"
+value_kind = "none"
+[[nodes.options]]
+name = "-CaseSensitive"
+description = "区分英文大小写"
+detail = "区分英文大小写。"
+value_kind = "none"
+
+[[nodes]]
+path = "Measure-Object"
+description = "统计行数、字数或数值分布"
+detail = "统计行数、字数或数值分布。"
+positional = "value"
+examples = ["Get-Content README.md | Measure-Object -Line"]
+keywords = ["统计行数、字数或数值分布", "PowerShell"]
+[[nodes.options]]
+name = "-Line"
+description = "统计行数"
+detail = "统计行数。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Word"
+description = "统计单词数"
+detail = "统计单词数。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Character"
+description = "统计字符数"
+detail = "统计字符数。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Sum"
+description = "计算总和"
+detail = "计算总和。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Average"
+description = "计算平均值"
+detail = "计算平均值。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Maximum"
+description = "查找最大值"
+detail = "查找最大值。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Minimum"
+description = "查找最小值"
+detail = "查找最小值。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Property"
+description = "指定统计的属性"
+detail = "指定统计的属性。"
+value_kind = "text"
+
+[[nodes]]
+path = "ConvertTo-Json"
+description = "把 PowerShell 对象转换为 JSON"
+detail = "把 PowerShell 对象转换为 JSON。"
+positional = "value"
+examples = ["Get-Location | ConvertTo-Json -Depth 2"]
+keywords = ["把 PowerShell 对象转换为 JSON", "PowerShell"]
+[[nodes.options]]
+name = "-InputObject"
+description = "指定要序列化的对象"
+detail = "指定要序列化的对象。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Depth"
+description = "设置嵌套层数，避免遗漏深层数据"
+detail = "设置嵌套层数，避免遗漏深层数据。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Compress"
+description = "输出单行紧凑格式"
+detail = "输出单行紧凑格式。"
+value_kind = "none"
+
+[[nodes]]
+path = "ConvertFrom-Json"
+description = "将 JSON 文本转换为 PowerShell 对象"
+detail = "将 JSON 文本转换为 PowerShell 对象。"
+positional = "value"
+examples = ["Get-Content -Raw package.json | ConvertFrom-Json"]
+keywords = ["将 JSON 文本转换为 PowerShell 对象", "PowerShell"]
+[[nodes.options]]
+name = "-InputObject"
+description = "指定要解析的 JSON 字符串"
+detail = "指定要解析的 JSON 字符串。"
+value_kind = "text"
+
+[[nodes]]
+path = "Get-Date"
+description = "显示日期并按指定格式输出"
+detail = "显示日期并按指定格式输出。"
+positional = "value"
+examples = ["Get-Date -Format yyyy-MM-dd"]
+keywords = ["显示日期并按指定格式输出", "PowerShell"]
+[[nodes.options]]
+name = "-Format"
+description = "选择日期和时间的显示格式"
+detail = "选择日期和时间的显示格式。"
+value_kind = "text"
+values = [
+    { name = "yyyy-MM-dd", description = "年、月、日" },
+    { name = "yyyyMMdd", description = "紧凑日期" },
+    { name = "HH:mm:ss", description = "时、分、秒" },
+]
+[[nodes.options]]
+name = "-Date"
+description = "指定日期和时间"
+detail = "指定日期和时间。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Year"
+description = "设置年份"
+detail = "设置年份。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Month"
+description = "设置月份"
+detail = "设置月份。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Day"
+description = "设置日号"
+detail = "设置日号。"
+value_kind = "text"
+[[nodes.options]]
+name = "-UFormat"
+description = "使用 Unix 风格的格式"
+detail = "使用 Unix 风格的格式。"
+value_kind = "text"
+
+[[nodes]]
+path = "Get-History"
+description = "查看当前 PowerShell 会话的历史命令"
+detail = "查看当前 PowerShell 会话的历史命令。"
+positional = "none"
+examples = ["Get-History -Count 10"]
+keywords = ["查看当前 PowerShell 会话的历史命令", "PowerShell"]
+[[nodes.options]]
+name = "-Count"
+description = "限制显示的命令数量"
+detail = "限制显示的命令数量。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Id"
+description = "查看指定编号的历史记录"
+detail = "查看指定编号的历史记录。"
+value_kind = "text"
+
+[[nodes]]
+path = "Get-Alias"
+description = "查找命令别名和实际指向"
+detail = "查找命令别名和实际指向。"
+positional = "value"
+examples = ["Get-Alias -Definition Get-ChildItem"]
+keywords = ["查找命令别名和实际指向", "PowerShell"]
+[[nodes.options]]
+name = "-Name"
+description = "按别名查询"
+detail = "按别名查询。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Definition"
+description = "按目标命令反查别名"
+detail = "按目标命令反查别名。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Scope"
+description = "指定查找范围"
+detail = "指定查找范围。"
+value_kind = "text"
+
+[[nodes]]
+path = "Get-Variable"
+description = "按名称或作用域查看变量"
+detail = "按名称或作用域查看变量。"
+positional = "value"
+examples = ["Get-Variable -Name PSVersionTable"]
+keywords = ["按名称或作用域查看变量", "PowerShell"]
+[[nodes.options]]
+name = "-Name"
+description = "按变量名筛选"
+detail = "按变量名筛选。"
+value_kind = "text"
+[[nodes.options]]
+name = "-Scope"
+description = "限定变量作用域"
+detail = "限定变量作用域。"
+value_kind = "text"
+[[nodes.options]]
+name = "-ValueOnly"
+description = "只返回变量值"
+detail = "只返回变量值。"
+value_kind = "none"
+[[nodes.options]]
+name = "-Exclude"
+description = "跳过指定名称"
+detail = "跳过指定名称。"
+value_kind = "text"
+
+[[nodes]]
+path = "Get-Service"
+description = "查询 Windows 服务状态"
+detail = "查询 Windows 服务状态。"
+positional = "value"
+examples = ["Get-Service -Name Spooler"]
+keywords = ["查询 Windows 服务状态", "PowerShell"]
+[[nodes.options]]
+name = "-Name"
+description = "按服务名称查询"
+detail = "按服务名称查询。"
+value_kind = "text"
+[[nodes.options]]
+name = "-DisplayName"
+description = "按显示名称查询"
+detail = "按显示名称查询。"
+value_kind = "text"
+[[nodes.options]]
+name = "-DependentServices"
+description = "列出依赖此服务的服务"
+detail = "列出依赖此服务的服务。"
+value_kind = "none"
+[[nodes.options]]
+name = "-RequiredServices"
+description = "列出运行所需的服务"
+detail = "列出运行所需的服务。"
+value_kind = "none"

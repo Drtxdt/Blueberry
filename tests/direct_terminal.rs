@@ -2448,6 +2448,67 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
 }
 
 #[test]
+fn direct_dropdown_tracks_the_visible_project_script_and_only_edits_the_line() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("package.json"),
+        r#"{"scripts":{"alpha-build":"echo unused","beta-check":"echo unused","gamma-test":"echo unused"}}"#,
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("工作台", TIMEOUT)?;
+    workflow_text(&mut h, "yxxmjb")?;
+    let focused = |screen: &str, name: &str| {
+        screen
+            .lines()
+            .any(|line| line.contains('›') && line.contains(name))
+    };
+    wait_workflow_screen(&mut h, "npm template", |screen| {
+        screen.contains("搜索：yxxmjb") && focused(screen, "运行 npm 项目脚本")
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "one script per row", |screen| {
+        screen.contains("填写参数：项目脚本")
+            && screen.contains("参数 1/1")
+            && screen.contains("1/3")
+            && focused(screen, "alpha-build")
+            && screen
+                .lines()
+                .any(|line| line.contains("beta-check") && !line.contains("alpha-build"))
+            && screen.contains("gamma-test")
+    })?;
+    h.send(b"\x1b[B")?;
+    wait_workflow_screen(&mut h, "highlight and preview after Down", |screen| {
+        focused(screen, "beta-check")
+            && screen.contains("2/3")
+            && screen.contains("当前值：beta-check")
+            && screen.contains("npm run beta-check")
+    })?;
+    workflow_text(&mut h, "gamm")?;
+    wait_workflow_screen(&mut h, "filter without losing the input", |screen| {
+        screen.contains("当前值：gamm")
+            && screen.contains("gamma-test")
+            && !screen.contains("alpha-build")
+    })?;
+    h.send(b"\t")?;
+    wait_workflow_screen(&mut h, "Tab fills only this field", |screen| {
+        screen.contains("填写参数")
+            && focused(screen, "gamma-test")
+            && screen.contains("当前值：gamma-test")
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "Enter only returns text", |screen| {
+        !screen.contains("填写参数")
+            && screen
+                .lines()
+                .any(|line| line.contains("PS ") && line.contains("npm run gamma-test"))
+    })?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_guided_form_cancel_preserves_right_text_and_confirm_does_not_execute() -> Result<()> {
     let dir = direct_fixture()?;
     let mut harness = start(dir.path())?;
@@ -2877,7 +2938,7 @@ fn exercise_builtin_workflow_cases_untraced(
         };
         let mut previous = h.completed_frame().map_or(0, |(sequence, _)| sequence);
         h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
-        // Search text is not echoed in the hub. A matching row can therefore
+        // A matching row during incremental search can still
         // belong to an earlier search revision. With tracing disabled, select
         // through observable native navigation instead of guessing readiness
         // from that unchanged row or adding a fixed delay.

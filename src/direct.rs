@@ -175,7 +175,6 @@ impl Session {
         })
     }
     fn render(&mut self, mut completion: Completion, settings: &Config, token: &str) -> Value {
-        self.frame += 1;
         if self.ui.is_none() {
             self.selected = self.selection.refresh(
                 self.last_completion.as_deref(),
@@ -195,19 +194,38 @@ impl Session {
         // Visible-frame validation and later layout reuse the same immutable
         // snapshot. Keep candidate strings once, after selection has resolved
         // any incomplete refresh; accepted frames never observe later mutation.
-        let completion = Arc::new(completion);
+        self.paint_snapshot(Arc::new(completion), settings, token)
+    }
+    // Navigation changes only the focus. Reuse the immutable list even when
+    // the user pages rapidly through a large set of project values.
+    fn paint_snapshot(
+        &mut self,
+        completion: Arc<Completion>,
+        settings: &Config,
+        token: &str,
+    ) -> Value {
+        self.frame += 1;
         let candidate = completion.candidates.get(self.selected);
         let id = candidate
             .map(|c| c.identity().to_owned())
             .unwrap_or_default();
         let tail_rows = tail_rows(&self.line[self.cursor..], self.width);
+        let form = self
+            .ui
+            .as_ref()
+            .and_then(|ui| ui.form_view(&completion.candidates, self.selected));
         let menu = crate::menu::render_with_state(
             &completion.candidates,
             self.selected,
-            &self.line[..self.cursor],
+            self.ui
+                .as_ref()
+                .and_then(Workbench::query)
+                .unwrap_or(&self.line[..self.cursor]),
             self.width.saturating_sub(1),
             settings,
             crate::menu::MenuState {
+                form: form.as_ref(),
+                workbench: self.ui.is_some(),
                 incomplete: completion.pending,
                 details: self.details,
                 searching: self.searching,
@@ -281,6 +299,9 @@ impl Session {
         }
     }
     fn accept(&self, value: &Value, token: &str) -> Option<Value> {
+        if self.ui.is_some() {
+            return None;
+        }
         let requested_frame = value["frame_id"].as_u64()?;
         let (frame, identity, candidate, completion) = self
             .visible
@@ -344,7 +365,12 @@ impl Session {
         let Some(ui) = &self.ui else {
             return;
         };
-        let Some(field) = ui.form.as_ref().and_then(|form| form.current()).cloned() else {
+        let Some(field) = ui
+            .form
+            .as_ref()
+            .and_then(|form| form.current())
+            .filter(|f| f.needs_values())
+        else {
             return;
         };
         let generation = ui.generation;
@@ -353,6 +379,7 @@ impl Session {
             return;
         }
         self.values_requested = generation;
+        let field = field.clone();
         let context = ui.form.as_ref().unwrap().provider_context();
         thread::spawn(move || {
             let started = Instant::now();
@@ -396,9 +423,12 @@ impl Session {
         let key = value["key"].as_str().unwrap_or("");
         if key == "F1" {
             self.details = !self.details;
+            if let Some(rows) = self.last_completion.clone() {
+                return Ok(self.paint_snapshot(rows, settings, token));
+            }
             return Ok(self.refresh_hub(settings, token, history));
         }
-        if key == "Escape" {
+        if key == "Escape" || (key == "C" && value["modifiers"].as_u64() == Some(4)) {
             self.ui = None;
             self.visible.clear();
             return Ok(self.clear_frame(token));
@@ -411,18 +441,32 @@ impl Session {
                     ui.generation = self.revision;
                 }
             }
+            "Tab" if ui.form.is_some() => {
+                if let Some(rows) = self.last_completion.as_ref() {
+                    ui.complete_field(&rows.candidates, self.selected);
+                }
+            }
             "Enter" => {
                 if ui.form.is_some() {
-                    if let Ok(Some(command)) = ui.advance(&self.cwd) {
+                    let shown = seen.as_ref().map(|(_, _, candidate, _)| candidate);
+                    if let Ok(Some(command)) = ui.advance(&self.cwd, shown) {
                         return Ok(self.edit_command(command, token));
                     }
-                    ui.generation = self.revision;
+                    if ui.error.is_none() {
+                        ui.generation = self.revision;
+                    }
                 } else if let Some((_, _, candidate, _)) = seen {
                     match ui.activate(&candidate, shell.0, shell.1, &self.cwd) {
                         Ok(Some(command)) => return Ok(self.edit_command(command, token)),
                         Ok(None) => ui.generation = self.revision,
                         Err(_) => {}
                     }
+                } else if self
+                    .last_completion
+                    .as_ref()
+                    .is_some_and(|list| !list.candidates.is_empty())
+                {
+                    ui.error = Some("候选已更新，请确认高亮项后再按 Enter".into());
                 }
             }
             "Backspace" => {
@@ -431,8 +475,16 @@ impl Session {
                 self.selected = 0;
             }
             "UpArrow" | "DownArrow" | "PageUp" | "PageDown" => {
-                if ui.form.is_some() && matches!(key, "UpArrow" | "DownArrow") {
-                    ui.cycle(key == "DownArrow");
+                if ui.form.is_some() {
+                    if let Some(rows) = self.last_completion.clone() {
+                        self.selected = ui.move_form(
+                            &rows.candidates,
+                            self.selected,
+                            matches!(key, "DownArrow" | "PageDown"),
+                            matches!(key, "PageUp" | "PageDown").then_some(settings.ui.max_rows),
+                        );
+                        return Ok(self.paint_snapshot(rows, settings, token));
+                    }
                 } else if let Some((_, identity, _, completion)) = seen {
                     let count = completion.candidates.len();
                     if count > 0 {
@@ -1239,16 +1291,10 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                     w.cancel = true;
                                     w.query = None;
                                 });
-                                session.ui = Some(Workbench {
-                                    input: String::new(),
-                                    active: true,
-                                    form: None,
-                                    project: false,
-                                    templates: Default::default(),
-                                    error: None,
-                                    generation: session.revision,
-                                    ..Default::default()
-                                });
+                                let mut workbench = Workbench::default();
+                                workbench.open();
+                                workbench.generation = session.revision;
+                                session.ui = Some(workbench);
                                 pipe.write_json(&session.refresh_hub(&settings, &token, &history))?;
                                 continue;
                             }
@@ -1492,6 +1538,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                         && let Some(form) = ui.form.as_mut()
                         && form.current().is_some_and(|field| field.name == name)
                     {
+                        ui.loading_values = false;
                         match values {
                             Ok(values) => form.set_values(&name, values),
                             Err(error) => ui.error = Some(error),

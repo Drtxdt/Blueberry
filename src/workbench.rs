@@ -12,6 +12,9 @@ pub(crate) struct Workbench {
     pub active: bool,
     pub input: String,
     pub form: Option<TemplateForm>,
+    // The typed filter and the row being previewed are independent.
+    chosen: Option<String>,
+    pub loading_values: bool,
     pub project: bool,
     pub templates: BTreeMap<String, CommandTemplate>,
     pub error: Option<String>,
@@ -31,7 +34,9 @@ impl Workbench {
         partial: bool,
     ) -> Completion {
         if let Some(form) = &self.form {
-            return crate::hub::form_completion(form, &self.input, line.len());
+            let mut result = crate::hub::form_completion(form, &self.input, line.len());
+            result.pending = self.loading_values;
+            return result;
         }
         let (candidates, templates) = crate::hub::search_with_history_guided(
             settings,
@@ -41,6 +46,19 @@ impl Workbench {
             crate::hub::guided_template(line, cursor),
         );
         self.templates = templates;
+        let mut hint = "工作台".to_owned();
+        if !self.input.is_empty() {
+            hint.push_str(" · 搜索：");
+            hint.push_str(&self.input);
+        }
+        if partial {
+            hint.push_str(" · 部分历史");
+        }
+        if candidates.is_empty() {
+            hint.push_str(" · 没有匹配项 · Esc 取消");
+        } else {
+            hint.push_str(" · Enter 选择 · Esc 取消");
+        }
         Completion {
             pending: false,
             error: None,
@@ -48,12 +66,7 @@ impl Workbench {
             replace_end: line.len(),
             candidates,
             incomplete: pending,
-            argument_hint: if partial {
-                "工作台 · 部分历史 · Enter 填回 · Esc 取消"
-            } else {
-                "工作台 · Enter 填回 · Esc 取消"
-            }
-            .into(),
+            argument_hint: hint,
         }
     }
     pub fn refreshed_selection(
@@ -62,7 +75,24 @@ impl Workbench {
         selected: usize,
         next: &mut Completion,
     ) -> usize {
-        if self.input != self.last_query || self.form.is_some() {
+        if self.form.is_some() {
+            if self.input != self.last_query {
+                self.chosen = None;
+                self.last_query.clone_from(&self.input);
+            }
+            if let Some(value) = &self.chosen {
+                if let Some(index) = next
+                    .candidates
+                    .iter()
+                    .position(|row| &row.insert_text == value)
+                {
+                    return index;
+                }
+                self.chosen = None;
+            }
+            return 0;
+        }
+        if self.input != self.last_query {
             self.selection.reset();
         }
         self.last_query.clone_from(&self.input);
@@ -108,6 +138,8 @@ impl Workbench {
         self.active.then_some(&self.input)
     }
     pub fn query_mut(&mut self) -> Option<&mut String> {
+        self.error = None;
+        self.chosen = None;
         self.active.then_some(&mut self.input)
     }
     pub fn back(&mut self) -> bool {
@@ -118,40 +150,95 @@ impl Workbench {
             return false;
         }
         self.input = form.current_value().to_owned();
+        self.chosen = None;
+        self.loading_values = form.current().is_some_and(|f| f.needs_values());
         self.error = None;
         self.generation = self.generation.wrapping_add(1);
         true
     }
-    pub fn cycle(&mut self, forward: bool) -> bool {
-        let Some(field) = self
-            .form
-            .as_ref()
-            .and_then(|form| form.current())
-            .filter(|field| !field.values.is_empty())
-        else {
-            return false;
+    /// No field identity or typed prefix changes while browsing, so an
+    /// asynchronous refresh cannot turn an arrow key into a new search.
+    pub fn move_form(
+        &mut self,
+        rows: &[Candidate],
+        current: usize,
+        forward: bool,
+        page: Option<usize>,
+    ) -> usize {
+        if rows.is_empty() {
+            return 0;
+        }
+        let index = if let Some(step) = page {
+            self.page(current, rows.len(), step, forward)
+        } else {
+            self.navigate(current, rows.len(), forward)
         };
-        let index = field.values.iter().position(|value| value == &self.input);
-        let next = match index {
-            Some(index) if forward => (index + 1) % field.values.len(),
-            Some(0) => field.values.len() - 1,
-            Some(index) => index - 1,
-            None if forward => 0,
-            None => field.values.len() - 1,
-        };
-        self.input = field.values[next].clone();
+        self.chosen = Some(rows[index].insert_text.clone());
         self.error = None;
-        true
+        index
     }
-    pub fn advance(&mut self, cwd: &Path) -> Result<Option<String>> {
+    pub fn complete_field(&mut self, rows: &[Candidate], selected: usize) {
+        let Some(row) = rows.get(selected) else {
+            return;
+        };
+        // Tab on the editable row completes its best match. A manually
+        // highlighted row always wins. No field transition happens here.
+        let target = if selected == 0 && !self.input.is_empty() && row.id.starts_with("hub-input:")
+        {
+            rows.get(1).unwrap_or(row)
+        } else {
+            row
+        };
+        self.input.clone_from(&target.insert_text);
+        self.chosen = None;
+        self.error = None;
+    }
+    pub fn form_view(&self, rows: &[Candidate], selected: usize) -> Option<crate::menu::FormView> {
+        let form = self.form.as_ref()?;
+        let row = rows.get(selected)?;
+        let (position, count) = form.position();
+        Some(crate::menu::FormView {
+            preview: form.preview_value(&row.insert_text),
+            label: form.current()?.label_or_name().to_owned(),
+            position,
+            count,
+        })
+    }
+    pub fn advance(&mut self, cwd: &Path, shown: Option<&Candidate>) -> Result<Option<String>> {
+        let form = self.form.as_ref().context("参数表单尚未打开")?;
+        let field = form.current().context("参数表单已经结束")?;
+        // Only accept an implicit first suggestion when it has actually
+        // reached the screen. A late reply must never replace a literal edit.
+        let implicit = shown.filter(|row| {
+            ((self.input.is_empty() && field.required && field.default.is_empty())
+                || (field.kind == "enum"
+                    && !self.input.is_empty()
+                    && row
+                        .insert_text
+                        .to_lowercase()
+                        .contains(&self.input.to_lowercase())))
+                && row.id == form.value_id(&row.insert_text)
+                && field.values.contains(&row.insert_text)
+        });
+        let value = self
+            .chosen
+            .as_deref()
+            .or_else(|| implicit.map(|row| row.insert_text.as_str()))
+            .unwrap_or(&self.input);
         let result =
             self.form
                 .as_mut()
-                .context("no active form")?
-                .advance(&self.input, self.project, cwd);
+                .context("参数表单尚未打开")?
+                .advance(value, self.project, cwd);
         match &result {
             Ok(None) => {
                 self.input.clear();
+                self.chosen = None;
+                self.loading_values = self
+                    .form
+                    .as_ref()
+                    .and_then(|form| form.current())
+                    .is_some_and(|f| f.needs_values());
                 self.error = None;
                 self.generation = self.generation.wrapping_add(1);
             }
@@ -179,6 +266,8 @@ impl Workbench {
             if form.is_empty() {
                 return form.finish().map(Some);
             }
+            self.loading_values = form.current().is_some_and(|f| f.needs_values());
+            self.chosen = None;
             self.form = Some(form);
             self.project = project;
             self.input.clear();
@@ -196,6 +285,116 @@ impl Workbench {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn script_form() -> Result<Workbench> {
+        let mut state = Workbench::default();
+        state.open();
+        state.form = Some(TemplateForm::new(CommandTemplate {
+            tokens: vec![
+                "npm".into(),
+                "run".into(),
+                "{script}".into(),
+                "{flag}".into(),
+            ],
+            parameters: vec![
+                crate::hub::TemplateParameter {
+                    name: "script".into(),
+                    label: "项目脚本".into(),
+                    kind: "dynamic".into(),
+                    required: true,
+                    values: vec![
+                        "build".into(),
+                        "serve dev".into(),
+                        "serve dev".into(),
+                        "test".into(),
+                    ],
+                    ..Default::default()
+                },
+                crate::hub::TemplateParameter {
+                    name: "flag".into(),
+                    kind: "enum".into(),
+                    flag: "--mode".into(),
+                    default: "正常".into(),
+                    values: vec!["正常".into(), "调试".into()],
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        })?);
+        Ok(state)
+    }
+
+    fn refresh(state: &mut Workbench) -> (Completion, usize) {
+        let mut completion =
+            crate::hub::form_completion(state.form.as_ref().unwrap(), &state.input, 0);
+        let active = state.refreshed_selection(None, 0, &mut completion);
+        (completion, active)
+    }
+
+    #[test]
+    fn form_filter_tab_default_back_and_quoted_preview_agree_with_the_edit() -> Result<()> {
+        let mut ui = script_form()?;
+        ui.query_mut().unwrap().push_str("ERV");
+        let (filtered, index) = refresh(&mut ui);
+        assert_eq!(filtered.candidates.len(), 2);
+        assert_eq!(filtered.candidates[index].insert_text, "ERV");
+        ui.complete_field(&filtered.candidates, index);
+        let (all, index) = refresh(&mut ui);
+        assert_eq!(ui.input, "serve dev");
+        assert_eq!(
+            ui.form_view(&all.candidates, index).unwrap().preview,
+            "npm run 'serve dev'"
+        );
+        assert!(
+            ui.advance(Path::new("."), all.candidates.get(index))?
+                .is_none()
+        );
+        let (mode, index) = refresh(&mut ui);
+        assert_eq!(mode.candidates.len(), 2);
+        assert!(mode.candidates[index].label.contains("默认值"));
+        ui.complete_field(&mode.candidates, index);
+        assert_eq!(ui.input, "正常");
+        assert!(ui.back());
+        assert_eq!(ui.input, "serve dev");
+        assert!(ui.advance(Path::new("."), None)?.is_none());
+        let (mode, index) = refresh(&mut ui);
+        ui.move_form(&mode.candidates, index, true, None);
+        let (mode, index) = refresh(&mut ui);
+        let preview = ui.form_view(&mode.candidates, index).unwrap().preview;
+        assert_eq!(preview, "npm run 'serve dev' --mode '调试'");
+        assert_eq!(
+            ui.advance(Path::new("."), mode.candidates.get(index))?,
+            Some(preview)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn form_pages_keep_identity_across_refresh_and_never_accept_an_unseen_default() -> Result<()> {
+        let mut ui = script_form()?;
+        let (all, index) = refresh(&mut ui);
+        assert_eq!(all.candidates.len(), 3);
+        assert!(ui.advance(Path::new("."), None).is_err());
+        ui.move_form(&all.candidates, index, true, Some(8));
+        ui.form.as_mut().unwrap().set_values(
+            "script",
+            vec!["test".into(), "serve dev".into(), "build".into()],
+        );
+        let (reordered, selected) = refresh(&mut ui);
+        assert_eq!(reordered.candidates[selected].insert_text, "test");
+        assert_eq!(selected, 0);
+        assert_eq!(ui.input, "");
+        ui.query_mut().unwrap().push_str("custom");
+        let (edited, index) = refresh(&mut ui);
+        assert_eq!(edited.candidates[index].insert_text, "custom");
+        assert!(
+            ui.advance(Path::new("."), all.candidates.first())?
+                .is_none()
+        );
+        assert!(ui.back());
+        assert_eq!(ui.input, "custom");
+        Ok(())
+    }
+
     #[test]
     fn form_errors_back_navigation_and_cancel_share_one_state_contract() -> Result<()> {
         let mut state = Workbench::default();
@@ -238,21 +437,24 @@ mod tests {
         );
         state.input = "bad".into();
         let generation = state.generation;
-        assert!(state.advance(Path::new(".")).is_err());
+        assert!(state.advance(Path::new("."), None).is_err());
         assert_eq!(state.input, "bad");
         assert_eq!(state.generation, generation);
         assert!(state.error.is_some());
-        assert!(state.cycle(false));
-        assert_eq!(state.input, "two");
-        assert!(state.advance(Path::new("."))?.is_none());
+        state.input.clear();
+        let options = crate::hub::form_completion(state.form.as_ref().unwrap(), "", 0);
+        state.move_form(&options.candidates, 0, false, None);
+        assert_eq!(state.chosen.as_deref(), Some("two"));
+        assert!(state.advance(Path::new("."), None)?.is_none());
         assert!(state.back());
         assert_eq!(state.input, "two");
-        assert!(state.cycle(true));
-        assert_eq!(state.input, "one");
-        assert!(state.advance(Path::new("."))?.is_none());
+        let options = crate::hub::form_completion(state.form.as_ref().unwrap(), &state.input, 0);
+        state.move_form(&options.candidates, 0, true, None);
+        assert_eq!(state.chosen.as_deref(), Some("one"));
+        assert!(state.advance(Path::new("."), None)?.is_none());
         state.input = "中文 path".into();
         assert_eq!(
-            state.advance(Path::new("."))?.as_deref(),
+            state.advance(Path::new("."), None)?.as_deref(),
             Some("git switch one '中文 path'")
         );
         state.close();

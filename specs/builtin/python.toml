@@ -248,3 +248,212 @@ positional = "value"
 provider = "poetry.environments"
 examples = ["poetry env list"]
 
+[[nodes]]
+path = "pytest"
+description = "发现并运行 Python 测试"
+detail = "发现并运行 Python 测试。"
+positional = "path"
+examples = ["pytest -k login -v"]
+keywords = ["发现并运行 Python 测试", "pytest"]
+[[nodes.options]]
+name = "-k"
+description = "按测试名称表达式筛选"
+detail = "按测试名称表达式筛选。"
+value_kind = "text"
+[[nodes.options]]
+name = "-m"
+description = "按测试标记筛选"
+detail = "按测试标记筛选。"
+value_kind = "text"
+[[nodes.options]]
+name = "-x"
+description = "遇到首次失败后停止"
+detail = "遇到首次失败后停止。"
+value_kind = "none"
+[[nodes.options]]
+name = "-v"
+description = "显示各测试的详细结果"
+detail = "显示各测试的详细结果。"
+value_kind = "none"
+[[nodes.options]]
+name = "-q"
+description = "精简终端输出"
+detail = "精简终端输出。"
+value_kind = "none"
+[[nodes.options]]
+name = "-s"
+description = "禁用标准输出捕获"
+detail = "禁用标准输出捕获。"
+value_kind = "none"
+[[nodes.options]]
+name = "--collect-only"
+description = "只收集测试用例"
+detail = "只收集测试用例。"
+value_kind = "none"
+[[nodes.options]]
+name = "--maxfail"
+description = "失败达到指定次数后停止"
+detail = "失败达到指定次数后停止。"
+value_kind = "text"
+[[nodes.options]]
+name = "--lf"
+description = "仅重新运行上次失败的用例"
+detail = "仅重新运行上次失败的用例。"
+value_kind = "none"
+[[nodes.options]]
+name = "--tb"
+description = "设置异常回溯的显示方式"
+detail = "设置异常回溯的显示方式。"
+value_kind = "text"
+values = [
+    { name = "short", description = "精简回溯" },
+    { name = "long", description = "完整回溯" },
+    { name = "line", description = "每次失败显示一行" },
+    { name = "no", description = "隐藏回溯" },
+]
+[[nodes.options]]
+name = "--durations"
+description = "列出耗时最长的测试"
+detail = "列出耗时最长的测试。"
+value_kind = "text"
+[[nodes.options]]
+name = "--help"
+description = "查看测试选项"
+detail = "查看测试选项。"
+value_kind = "none"
+
+[[nodes]]
+path = "ruff"
+children = ["ruff check", "ruff format", "ruff rule", "ruff version"]
+description = "检查并格式化 Python 代码"
+detail = "检查并格式化 Python 代码。"
+positional = "none"
+examples = ["ruff check ."]
+keywords = ["检查并格式化 Python 代码", "ruff"]
+[[nodes.options]]
+name = "--version"
+description = "查看 Ruff 版本"
+detail = "查看 Ruff 版本。"
+value_kind = "none"
+[[nodes.options]]
+name = "--help"
+description = "查看命令帮助"
+detail = "查看命令帮助。"
+value_kind = "none"
+[[nodes.options]]
+name = "--config"
+description = "读取指定的配置文件"
+detail = "读取指定的配置文件。"
+value_kind = "path"
+[[nodes.options]]
+name = "--isolated"
+description = "忽略本地配置"
+detail = "忽略本地配置。"
+value_kind = "none"
+
+[[nodes]]
+path = "ruff check"
+description = "检查代码规范并报告问题"
+detail = "检查代码规范并报告问题。"
+positional = "path"
+examples = ["ruff check --select F src"]
+keywords = ["检查代码规范并报告问题", "ruff"]
+[[nodes.options]]
+name = "--select"
+description = "指定要检查的规则或前缀"
+detail = "指定要检查的规则或前缀。"
+value_kind = "text"
+[[nodes.options]]
+name = "--ignore"
+description = "跳过指定规则"
+detail = "跳过指定规则。"
+value_kind = "text"
+[[nodes.options]]
+name = "--fix"
+description = "应用可自动修复的修改"
+detail = "应用可自动修复的修改。"
+value_kind = "none"
+[[nodes.options]]
+name = "--diff"
+description = "只显示修复差异"
+detail = "只显示修复差异。"
+value_kind = "none"
+[[nodes.options]]
+name = "--statistics"
+description = "按规则统计问题"
+detail = "按规则统计问题。"
+value_kind = "none"
+[[nodes.options]]
+name = "--output-format"
+description = "设置诊断输出格式"
+detail = "设置诊断输出格式。"
+value_kind = "text"
+values = [
+    { name = "concise", description = "显示精简诊断" },
+    { name = "full", description = "显示源码上下文" },
+    { name = "json", description = "输出 JSON 诊断" },
+]
+[[nodes.options]]
+name = "--no-cache"
+description = "不读取本地检查缓存"
+detail = "不读取本地检查缓存。"
+value_kind = "none"
+[[nodes.options]]
+name = "--watch"
+description = "持续监听文件改动"
+detail = "持续监听文件改动。"
+value_kind = "none"
+
+[[nodes]]
+path = "ruff format"
+description = "按 Ruff 风格格式化文件"
+detail = "按 Ruff 风格格式化文件。"
+positional = "path"
+examples = ["ruff format --check src"]
+keywords = ["按 Ruff 风格格式化文件", "ruff"]
+[[nodes.options]]
+name = "--check"
+description = "只检查格式，不改写文件"
+detail = "只检查格式，不改写文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "--diff"
+description = "显示需要调整的差异"
+detail = "显示需要调整的差异。"
+value_kind = "none"
+[[nodes.options]]
+name = "--line-length"
+description = "设置建议行宽"
+detail = "设置建议行宽。"
+value_kind = "text"
+[[nodes.options]]
+name = "--no-cache"
+description = "不读取格式缓存"
+detail = "不读取格式缓存。"
+value_kind = "none"
+
+[[nodes]]
+path = "ruff rule"
+description = "查看指定规则的说明和示例"
+detail = "查看指定规则的说明和示例。"
+positional = "value"
+examples = ["ruff rule F401"]
+keywords = ["查看指定规则的说明和示例", "ruff"]
+[[nodes.options]]
+name = "--all"
+description = "显示全部规则"
+detail = "显示全部规则。"
+value_kind = "none"
+
+[[nodes]]
+path = "ruff version"
+description = "显示 Ruff 版本信息"
+detail = "显示 Ruff 版本信息。"
+positional = "none"
+examples = ["ruff version"]
+keywords = ["显示 Ruff 版本信息", "ruff"]
+[[nodes.options]]
+name = "--help"
+description = "查看子命令帮助"
+detail = "查看子命令帮助。"
+value_kind = "none"

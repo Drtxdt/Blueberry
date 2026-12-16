@@ -204,3 +204,181 @@ options = [{ name = "--preset", description = "选择测试预设", detail = "�
 keywords = ["CMake 测试", "运行测试"]
 examples = ["ctest --preset unit"]
 
+[[nodes]]
+path = "rg"
+description = "用 ripgrep 搜索项目中的文本"
+detail = "用 ripgrep 搜索项目中的文本。"
+positional = "value"
+examples = ["rg -n main src"]
+keywords = ["用 ripgrep 搜索项目中的文本", "rg"]
+[[nodes.options]]
+name = "--line-number"
+description = "显示匹配所在行号"
+detail = "显示匹配所在行号。"
+value_kind = "none"
+[[nodes.options]]
+name = "-n"
+description = "在结果中显示行号"
+detail = "在结果中显示行号。"
+value_kind = "none"
+[[nodes.options]]
+name = "--ignore-case"
+description = "忽略大小写"
+detail = "忽略大小写。"
+value_kind = "none"
+[[nodes.options]]
+name = "-i"
+description = "忽略大小写"
+detail = "忽略大小写。"
+value_kind = "none"
+[[nodes.options]]
+name = "--smart-case"
+description = "仅当模式包含大写字母时区分大小写"
+detail = "仅当模式包含大写字母时区分大小写。"
+value_kind = "none"
+[[nodes.options]]
+name = "--fixed-strings"
+description = "把搜索词当作普通文本"
+detail = "把搜索词当作普通文本。"
+value_kind = "none"
+[[nodes.options]]
+name = "-F"
+description = "按普通文本匹配"
+detail = "按普通文本匹配。"
+value_kind = "none"
+[[nodes.options]]
+name = "--glob"
+description = "按文件名模式包含或排除文件"
+detail = "按文件名模式包含或排除文件。"
+value_kind = "text"
+[[nodes.options]]
+name = "-g"
+description = "按文件名模式筛选"
+detail = "按文件名模式筛选。"
+value_kind = "text"
+[[nodes.options]]
+name = "--type"
+description = "限制搜索的文件类型"
+detail = "限制搜索的文件类型。"
+value_kind = "text"
+values = [
+    { name = "rust", description = "Rust 源文件" },
+    { name = "py", description = "Python 文件" },
+    { name = "js", description = "JavaScript 文件" },
+    { name = "ts", description = "TypeScript 文件" },
+    { name = "json", description = "JSON 文件" },
+    { name = "toml", description = "TOML 文件" },
+    { name = "md", description = "Markdown 文件" },
+]
+[[nodes.options]]
+name = "-t"
+description = "按文件类型筛选"
+detail = "按文件类型筛选。"
+value_kind = "text"
+values = [
+    { name = "rust", description = "Rust 源文件" },
+    { name = "py", description = "Python 文件" },
+    { name = "js", description = "JavaScript 文件" },
+    { name = "ts", description = "TypeScript 文件" },
+    { name = "json", description = "JSON 文件" },
+    { name = "toml", description = "TOML 文件" },
+    { name = "md", description = "Markdown 文件" },
+]
+[[nodes.options]]
+name = "--hidden"
+description = "同时搜索隐藏文件"
+detail = "同时搜索隐藏文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "--files"
+description = "只列出可搜索的文件"
+detail = "只列出可搜索的文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "--files-with-matches"
+description = "只输出命中的文件名"
+detail = "只输出命中的文件名。"
+value_kind = "none"
+[[nodes.options]]
+name = "--context"
+description = "显示匹配行前后的内容"
+detail = "显示匹配行前后的内容。"
+value_kind = "text"
+[[nodes.options]]
+name = "--count"
+description = "输出每个文件中的匹配行数"
+detail = "输出每个文件中的匹配行数。"
+value_kind = "none"
+[[nodes.options]]
+name = "--word-regexp"
+description = "匹配完整单词"
+detail = "匹配完整单词。"
+value_kind = "none"
+[[nodes.options]]
+name = "--help"
+description = "查看搜索选项"
+detail = "查看搜索选项。"
+value_kind = "none"
+
+[[nodes]]
+path = "code"
+description = "用 VS Code 打开项目或文件"
+detail = "用 VS Code 打开项目或文件。"
+positional = "path"
+examples = ["code --reuse-window ."]
+keywords = ["用 VS Code 打开项目或文件", "code"]
+[[nodes.options]]
+name = "--reuse-window"
+description = "在已有窗口打开"
+detail = "在已有窗口打开。"
+value_kind = "none"
+[[nodes.options]]
+name = "-r"
+description = "复用现有窗口"
+detail = "复用现有窗口。"
+value_kind = "none"
+[[nodes.options]]
+name = "--new-window"
+description = "在新窗口打开"
+detail = "在新窗口打开。"
+value_kind = "none"
+[[nodes.options]]
+name = "-n"
+description = "新建编辑器窗口"
+detail = "新建编辑器窗口。"
+value_kind = "none"
+[[nodes.options]]
+name = "--wait"
+description = "等待打开的文件关闭"
+detail = "等待打开的文件关闭。"
+value_kind = "none"
+[[nodes.options]]
+name = "--goto"
+description = "跳转到文件中的行或列"
+detail = "跳转到文件中的行或列。"
+value_kind = "path"
+[[nodes.options]]
+name = "--diff"
+description = "比较两个文件"
+detail = "比较两个文件。"
+value_kind = "path"
+[[nodes.options]]
+name = "--list-extensions"
+description = "列出已安装扩展"
+detail = "列出已安装扩展。"
+value_kind = "none"
+[[nodes.options]]
+name = "--show-versions"
+description = "同时显示扩展版本"
+detail = "同时显示扩展版本。"
+value_kind = "none"
+[[nodes.options]]
+name = "--disable-extensions"
+description = "本次启动禁用所有扩展"
+detail = "本次启动禁用所有扩展。"
+value_kind = "none"
+[[nodes.options]]
+name = "--profile"
+description = "选择编辑器配置文件"
+detail = "选择编辑器配置文件。"
+value_kind = "text"

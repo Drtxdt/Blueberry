@@ -88,6 +88,9 @@ fn render_overlay(
                 .get(state.completion.replace_start..state.cursor)
                 .unwrap_or("")
         });
+        let form = state
+            .workbench
+            .form_view(&state.completion.candidates, state.selected);
         draw_overlay(
             &mut state.overlay,
             state.parser.screen(),
@@ -98,16 +101,19 @@ fn render_overlay(
             query,
             &state.config,
             crate::menu::MenuState {
+                form: form.as_ref(),
+                workbench: state.workbench.active,
                 incomplete: state.completion.pending,
                 details: state.details,
                 detail_page: state.detail_page,
                 argument_hint: Some(state.completion.argument_hint.as_str()),
                 searching: state.searching && state.workbench.query().is_none(),
-                diagnostic: state.notification.as_deref().or(status).or_else(|| {
-                    (state.completion.candidates.is_empty()
-                        && state.workbench.query().is_some_and(|q| !q.is_empty()))
-                    .then_some("无匹配命令")
-                }),
+                diagnostic: state
+                    .workbench
+                    .error
+                    .as_deref()
+                    .or(state.notification.as_deref())
+                    .or(status),
             },
         )?;
         state.presented_candidate = state
@@ -657,7 +663,7 @@ impl State {
         let Some(field) = self.workbench.form.as_ref().and_then(|form| form.current()) else {
             return;
         };
-        if !matches!(field.kind.as_str(), "file" | "directory") && field.source.is_empty() {
+        if !field.needs_values() {
             return;
         }
         let field = field.clone();
@@ -679,13 +685,6 @@ impl State {
                 environment,
             ));
         });
-    }
-    fn cycle_form_value(&mut self, forward: bool) -> bool {
-        if !self.workbench.cycle(forward) {
-            return false;
-        }
-        self.refresh_hub();
-        true
     }
     fn refresh_hub(&mut self) {
         if !self.workbench.active {
@@ -1677,6 +1676,8 @@ impl State {
                     if input::configured(&Event::Key(key), &self.config.keys)
                         .is_some_and(|i| matches!(i, Input::Hub))
                         || key.code == KeyCode::Esc
+                        || (key.code == KeyCode::Char('c')
+                            && key.modifiers == KeyModifiers::CONTROL)
                     {
                         self.workbench.close();
                         self.workbench.form = None;
@@ -1709,11 +1710,26 @@ impl State {
                             self.refresh_hub();
                             return Ok(());
                         }
+                        KeyCode::Up | KeyCode::Down | KeyCode::PageUp | KeyCode::PageDown
+                            if self.workbench.form.is_some() =>
+                        {
+                            self.selected = self.workbench.move_form(
+                                &self.completion.candidates,
+                                self.selected,
+                                matches!(key.code, KeyCode::Down | KeyCode::PageDown),
+                                matches!(key.code, KeyCode::PageUp | KeyCode::PageDown)
+                                    .then_some(self.config.ui.max_rows),
+                            );
+                            return Ok(());
+                        }
+                        KeyCode::Tab if self.workbench.form.is_some() => {
+                            self.workbench
+                                .complete_field(&self.completion.candidates, self.selected);
+                            self.refresh_hub();
+                            return Ok(());
+                        }
                         KeyCode::Up | KeyCode::Down => {
                             let forward = key.code == KeyCode::Down;
-                            if self.cycle_form_value(forward) {
-                                return Ok(());
-                            }
                             self.selected = self.workbench.navigate(
                                 self.selected,
                                 self.completion.candidates.len(),
@@ -1746,15 +1762,15 @@ impl State {
                         }
                         KeyCode::Enter => {
                             if self.workbench.form.is_some() {
-                                let command = match self.workbench.advance(&self.cwd) {
+                                let shown = self
+                                    .presented_candidate
+                                    .as_ref()
+                                    .map(|shown| &shown.candidate);
+                                let command = match self.workbench.advance(&self.cwd, shown) {
                                     Ok(command) => command,
-                                    Err(error) => {
-                                        self.notification = Some(format!("{error:#}"));
-                                        return Ok(());
-                                    }
+                                    Err(_) => return Ok(()),
                                 };
                                 let Some(command) = command else {
-                                    *self.workbench.query_mut().unwrap() = String::new();
                                     self.request_form_values();
                                     self.refresh_hub();
                                     return Ok(());
@@ -3045,9 +3061,10 @@ pub fn run(options: RunOptions) -> Result<u32> {
                         && let Some(form) = state.workbench.form.as_mut()
                         && form.current().is_some_and(|field| field.name == name)
                     {
+                        state.workbench.loading_values = false;
                         match values {
                             Ok(values) => form.set_values(&name, values),
-                            Err(error) => state.notification = Some(error),
+                            Err(error) => state.workbench.error = Some(error),
                         }
                         state.refresh_hub();
                         ui_dirty = true;

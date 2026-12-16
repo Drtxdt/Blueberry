@@ -43,6 +43,10 @@ const PSDIR: Field = Field {
     flag: "-LiteralPath",
     required: true,
 };
+const PROJECT_VALUE: Field = Field {
+    kind: "dynamic",
+    ..NAME
+};
 const CARGO: Field = Field {
     name: "package",
     label: "工作区包",
@@ -509,5 +513,248 @@ pub const PRESETS: &[Preset] = &[
         tokens: &["Get-Process", "-Name", "{name}"],
         description: "按进程名筛选本机进程，支持通配符",
         field: Some(NAME),
+    },
+    Preset {
+        id: "git-file-log",
+        terms: &[
+            "查看文件改名历史",
+            "ckwjgmls",
+            "chakanwenjiangaiminglishi",
+            "file history",
+        ],
+        tokens: &["git", "log", "--follow", "--oneline", "--", "{path}"],
+        description: "按重命名前后的文件路径追踪提交",
+        field: Some(FILE),
+    },
+    Preset {
+        id: "git-branch-contains",
+        terms: &[
+            "查找包含提交的分支",
+            "czbhtjdfz",
+            "chazhaobaohantijiaodefenzhi",
+            "branches containing commit",
+        ],
+        tokens: &["git", "branch", "--contains", "{revision}"],
+        description: "列出包含指定提交的本地分支",
+        field: Some(REVISION),
+    },
+    Preset {
+        id: "git-diff-stat",
+        terms: &[
+            "查看改动统计",
+            "ckgdtj",
+            "chakangaidongtongji",
+            "diff statistics",
+        ],
+        tokens: &["git", "diff", "--stat", "{revision}"],
+        description: "按文件汇总增加和删除的行数，留空比较工作区与暂存区",
+        field: Some(Field {
+            required: false,
+            ..REVISION
+        }),
+    },
+    Preset {
+        id: "cargo-bin",
+        terms: &[
+            "运行二进制目标",
+            "yxejzmb",
+            "yunxingerjinzhimubiao",
+            "cargo run bin",
+        ],
+        tokens: &["cargo", "run", "--bin", "{bin}"],
+        description: "选择 Cargo 项目里的可执行目标",
+        field: Some(Field {
+            name: "bin",
+            label: "可执行目标",
+            source: "cargo.bins",
+            ..PROJECT_VALUE
+        }),
+    },
+    Preset {
+        id: "cargo-example",
+        terms: &[
+            "运行示例程序",
+            "yxslcx",
+            "yunxingshilichengxu",
+            "cargo run example",
+        ],
+        tokens: &["cargo", "run", "--example", "{example}"],
+        description: "从 Cargo 示例目标中选择程序",
+        field: Some(Field {
+            name: "example",
+            label: "示例名称",
+            source: "cargo.examples",
+            ..PROJECT_VALUE
+        }),
+    },
+    Preset {
+        id: "npm-version",
+        terms: &["查询包版本", "cxbbb", "chaxunbaobanben", "npm view version"],
+        tokens: &["npm", "view", "{package}", "version"],
+        description: "执行后从 npm 注册表查询包版本",
+        field: Some(PACKAGE),
+    },
+    Preset {
+        id: "pnpm-why",
+        terms: &["追踪依赖来源", "zzylly", "zhuizongyilailaiyuan", "pnpm why"],
+        tokens: &["pnpm", "why", "{package}"],
+        description: "查看哪些工作区依赖了指定的包",
+        field: Some(PACKAGE),
+    },
+    Preset {
+        id: "node-test",
+        terms: &[
+            "运行 Node 测试",
+            "yxnodecs",
+            "yunxingnodeceshi",
+            "node test",
+        ],
+        tokens: &["node", "--test", "{path}"],
+        description: "用 Node.js 内置测试运行器运行一个文件",
+        field: Some(Field {
+            label: "测试文件",
+            ..FILE
+        }),
+    },
+    Preset {
+        id: "python-json",
+        terms: &["格式化 JSON 文件", "gshjson", "geshihuajson", "format json"],
+        tokens: &["python", "-m", "json.tool", "{path}"],
+        description: "验证文件并在终端打印格式化结果，保留原文件",
+        field: Some(FILE),
+    },
+    Preset {
+        id: "python-select-test",
+        terms: &[
+            "筛选测试用例",
+            "sxcsyl",
+            "shaixuanceshiyongli",
+            "pytest filter",
+        ],
+        tokens: &["python", "-m", "pytest", "-k", "{filter}"],
+        description: "按名称表达式筛选 pytest 用例",
+        field: Some(Field {
+            name: "filter",
+            label: "名称表达式",
+            ..NAME
+        }),
+    },
+    Preset {
+        id: "ruff-check",
+        terms: &[
+            "检查 Python 代码",
+            "jcpydm",
+            "jianchapythondaima",
+            "ruff check",
+        ],
+        tokens: &["ruff", "check", "{path}"],
+        description: "使用 Ruff 检查指定目录，留空检查当前项目",
+        field: Some(Field {
+            required: false,
+            ..DIR
+        }),
+    },
+    Preset {
+        id: "ruff-format",
+        terms: &[
+            "检查 Python 格式",
+            "jcpygs",
+            "jianchapythongeshi",
+            "ruff format check",
+        ],
+        tokens: &["ruff", "format", "--check", "{path}"],
+        description: "检查格式并保留原文件，留空检查当前项目",
+        field: Some(Field {
+            required: false,
+            ..DIR
+        }),
+    },
+    Preset {
+        id: "ps-exists",
+        terms: &[
+            "检查路径是否存在",
+            "jcljsfcz",
+            "jianchalujingshifoucunzai",
+            "test path",
+        ],
+        tokens: &["Test-Path", "-LiteralPath", "{path}"],
+        description: "按字面路径检查项目是否存在",
+        field: Some(FILE),
+    },
+    Preset {
+        id: "code-open",
+        terms: &["打开项目目录", "dkxmml", "dakaixiangmumulu", "open project"],
+        tokens: &["code", "--reuse-window", "{path}"],
+        description: "在已有 VS Code 窗口中打开所选目录",
+        field: Some(DIR),
+    },
+    Preset {
+        id: "dotnet-test",
+        terms: &[
+            "运行 dotnet 测试",
+            "yxdncs",
+            "yunxingdotnetceshi",
+            "dotnet test",
+        ],
+        tokens: &["dotnet", "test", "{project}"],
+        description: "选择本地项目运行测试",
+        field: Some(Field {
+            name: "project",
+            label: "项目文件",
+            source: "dotnet.projects",
+            ..PROJECT_VALUE
+        }),
+    },
+    Preset {
+        id: "go-test",
+        terms: &["运行 Go 测试", "yxgocs", "yunxinggoceshi", "go test"],
+        tokens: &["go", "test", "./..."],
+        description: "运行当前模块下所有包的测试",
+        field: None,
+    },
+    Preset {
+        id: "conda-activate",
+        terms: &[
+            "进入 Conda 环境",
+            "jrcondahj",
+            "jinrucondahuanjing",
+            "conda activate",
+        ],
+        tokens: &["conda", "activate", "{env}"],
+        description: "选择本机 Conda 环境",
+        field: Some(Field {
+            name: "env",
+            label: "环境名称",
+            source: "conda.environments",
+            ..PROJECT_VALUE
+        }),
+    },
+    Preset {
+        id: "kube-logs",
+        terms: &[
+            "查看 Kubernetes 日志",
+            "ckk8srz",
+            "chakankubernetesrizhi",
+            "kubectl logs",
+        ],
+        tokens: &["kubectl", "logs", "{pod}"],
+        description: "手动输入 Pod 名称，执行后读取日志",
+        field: Some(Field {
+            name: "pod",
+            label: "Pod 名称",
+            ..NAME
+        }),
+    },
+    Preset {
+        id: "ssh-connect",
+        terms: &["连接 SSH 主机", "ljsshzj", "lianjiesshzhuji", "ssh host"],
+        tokens: &["ssh", "{host}"],
+        description: "选择本地 SSH 配置中的主机别名",
+        field: Some(Field {
+            name: "host",
+            label: "主机别名",
+            source: "ssh.hosts",
+            ..PROJECT_VALUE
+        }),
     },
 ];

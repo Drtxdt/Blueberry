@@ -583,3 +583,219 @@ help = "sectioned"
 required = []
 providers = ["db.mongo"]
 resources = "manual"
+
+[[tools]]
+name = "Get-Content"
+aliases = ["get-content", "gc"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Select-String"
+aliases = ["select-string", "sls"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-Process"
+aliases = ["get-process", "gps"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-FileHash"
+aliases = ["get-filehash"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Test-Path"
+aliases = ["test-path"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Resolve-Path"
+aliases = ["resolve-path", "rvpa"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-Location"
+aliases = ["get-location", "gl"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "New-Item"
+aliases = ["new-item", "ni"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Copy-Item"
+aliases = ["copy-item", "copy", "cpi"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Move-Item"
+aliases = ["move-item", "move", "mi"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Select-Object"
+aliases = ["select-object", "select"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Sort-Object"
+aliases = ["sort-object"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Measure-Object"
+aliases = ["measure-object", "measure"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "ConvertTo-Json"
+aliases = ["convertto-json"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "ConvertFrom-Json"
+aliases = ["convertfrom-json"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-Date"
+aliases = ["get-date"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-History"
+aliases = ["get-history", "h", "ghy"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-Alias"
+aliases = ["get-alias", "gal"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-Variable"
+aliases = ["get-variable", "gv"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "Get-Service"
+aliases = ["get-service", "gsv"]
+help = "powershell"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "node"
+aliases = ["node.exe"]
+help = "sectioned"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "npx"
+aliases = ["npx.cmd", "npx.ps1"]
+help = "sectioned"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "pytest"
+aliases = ["pytest.exe"]
+help = "sectioned"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "rustfmt"
+aliases = ["rustfmt.exe"]
+help = "sectioned"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "rg"
+aliases = ["rg.exe"]
+help = "sectioned"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "code"
+aliases = ["code.cmd", "code.exe"]
+help = "sectioned"
+required = []
+providers = []
+resources = "local"
+
+[[tools]]
+name = "ruff"
+aliases = ["ruff.exe"]
+help = "sectioned"
+required = ["check", "format", "rule", "version"]
+providers = []
+resources = "local"

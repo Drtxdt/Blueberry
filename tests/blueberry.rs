@@ -13,6 +13,55 @@ fn cli(dir: &std::path::Path) -> Command {
     proc
 }
 #[test]
+fn localized_builtin_values_and_options_work_offline() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("config.toml"), "").unwrap();
+    for (line, expected) in [
+        ("Test-Path -PathType ", "Container"),
+        ("test-path -pathtype l", "Leaf"),
+        ("Get-Content -encoding utf", "UTF8"),
+        ("Get-Content -encoding:utf", "-encoding:UTF8"),
+        ("Get-FileHash -Algorithm sha", "SHA256"),
+        ("Select-String -Patt", "-Pattern"),
+        ("node --ch", "--check"),
+        ("node --inter", "--interactive"),
+        ("python -m js", "json.tool"),
+        ("pytest --col", "--collect-only"),
+        ("ruff ch", "check"),
+        ("ruff.exe check --sel", "--select"),
+        ("rg --sm", "--smart-case"),
+        ("code --reu", "--reuse-window"),
+    ] {
+        let out = cli(dir.path())
+            .args(["complete", "--shell", "pwsh", "--line", line, "--json"])
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{line} {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let result: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        let matching: Vec<_> = result["candidates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|c| c["label"] == expected)
+            .collect();
+        assert_eq!(matching.len(), 1, "{line} expected a single {expected}");
+        assert_eq!(matching[0]["insert_text"], expected, "{line}");
+        assert!(
+            matching[0]["description"]
+                .as_str()
+                .unwrap()
+                .chars()
+                .any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c)),
+            "{line} expected a Chinese description"
+        );
+    }
+}
+
+#[test]
 fn offline_context_regressions() {
     let index = CommandIndex::default();
     let config = Config::default();
@@ -63,6 +112,48 @@ fn offline_context_regressions() {
         }
     }
 }
+#[test]
+fn new_chinese_guides_accept_initials_and_quote_each_field() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("config.toml"), "").unwrap();
+    for (query, fields, preview) in [
+        (
+            "sswjnr",
+            &["path=docs/我的 笔记.txt", "pattern=书签"][..],
+            "Select-String -SimpleMatch -LiteralPath 'docs/我的 笔记.txt' -Pattern '书签'",
+        ),
+        (
+            "搜索项目文本",
+            &["pattern=todo list"],
+            "rg -n -F -- 'todo list'",
+        ),
+        (
+            "dkxmml",
+            &["path=src demo"],
+            "code --reuse-window 'src demo'",
+        ),
+        (
+            "compose-exec",
+            &["service=api"],
+            "docker compose exec api sh",
+        ),
+    ] {
+        let mut cmd = cli(dir.path());
+        cmd.args(["guide", query, "--json"]);
+        for field in fields {
+            cmd.args(["--set", field]);
+        }
+        let out = cmd.output().unwrap();
+        assert!(
+            out.status.success(),
+            "{query} {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let items: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(items[0]["command"], preview, "{query}");
+    }
+}
+
 #[test]
 fn intents_aliases_and_preview_never_execute() {
     let dir = tempfile::tempdir().unwrap();

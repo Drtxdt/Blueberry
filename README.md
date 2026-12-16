@@ -33,7 +33,7 @@
 | 找环境变量 | 输入 `$env:ht`，或在双引号里输入 `$env:pa`。只补变量名，不展示当前值 |
 | 配置本地代理 | 输入 `$env:HTTP_PROXY=`，按 Tab 同时填入 HTTP 和 HTTPS 两条赋值。示例端口是 7897，执行前请按需修改 |
 | 查参数用法 | 输入 `git log --`，按 F1 查看选项、示例和来源 |
-| 按用途找命令 | 按 Ctrl+Alt+P 打开工作台。56 个离线向导覆盖 Git、Cargo、Python、Node、容器和 PowerShell 等任务 |
+| 按用途找命令 | 按 Ctrl+Alt+P 打开工作台。Beta 3 的 56 个离线向导覆盖 Git、Cargo、Python、Node、容器和 PowerShell 等任务 |
 
 ## 哪种工具更适合你
 
@@ -79,6 +79,28 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 | Ctrl+Alt+C · Ctrl+Alt+R | 刷新命令索引、重载配置 |
 | Ctrl+Alt+D | 手动读取当前工具的资源候选 |
 
+### 在开发版中试用参数下拉菜单
+
+从当前分支构建后，运行仓库里的可执行文件。上面的 Beta 3 下载包仍使用旧表单。
+
+```powershell
+cargo build --release --locked --bin blueberry
+.\target\release\blueberry.exe run --shell pwsh.exe
+```
+
+在有多个分支的 Git 仓库里按 **Ctrl+Alt+P**，输入 `qhfz`，选中“切换 Git 分支”后按 Enter。标题会显示字段名、当前步骤和是否必填。每个分支独占一行，`›` 标出当前选择，右侧同步预览命令。窄窗口把预览移到列表下方。
+
+![开发版 PowerShell 参数菜单，左侧选中 feature/search，右侧预览 git switch feature/search](docs/assets/blueberry-parameters.png)
+
+| 操作 | 在参数表单中的作用 |
+| --- | --- |
+| ↑ / ↓、PageUp / PageDown | 选择或翻页。直接键入文字可筛选候选 |
+| Tab | 补全当前值，留在这一项。手动输入的文本可以用 Enter 原样确认 |
+| Enter、Shift+Tab | 确认当前参数、回到上一个参数。选中“跳过此项”可以留空 |
+| Esc、Ctrl+C | 取消填写，保留原命令行 |
+
+最后一次确认只把命令填回编辑器。检查无误后再按 Enter 执行。还可以试试 `yxxmjb` 选择 npm 脚本，`sswjnr` 搜索文件内容，或 `ssxmwb` 搜索项目文本。
+
 ### 配置和隐私
 
 - `blueberry config edit` 打开中文设置页，`blueberry tools` 管理工具，`blueberry doctor` 诊断键位冲突、编辑器和终端连接。配置文件位于 `%APPDATA%\Blueberry\config.toml`。
@@ -97,7 +119,7 @@ blueberry specs list
 blueberry migrate --check
 ```
 
-内置中文规格覆盖 73 个根命令、756 个上下文。[离线扩展索引](specs/fig/coverage.json)另含 708 个根命令、49,465 个上下文，两者有重叠。只导入可静态读取的声明，运行时不执行 Fig 的 JavaScript 生成器。可用[个人 TOML 规格](docs/specifications.md)补充命令和说明。
+开发版提供 80 个离线向导，内置中文规格覆盖 100 个根命令、787 个上下文。Beta 3 覆盖 73 个根命令、756 个上下文。[离线扩展索引](specs/fig/coverage.json)另含 708 个根命令、49,465 个上下文，两者有重叠。只导入可静态读取的声明，运行时不执行 Fig 的 JavaScript 生成器。可用[个人 TOML 规格](docs/specifications.md)补充命令和说明。
 
 官方 Windows Terminal 可用 `blueberry terminal-profile --install --shell pwsh.exe` 注册专用入口。可选增强组件独立下载，提供原位菜单覆层和历史属性恢复。安装、升级及回滚见[安装指南](docs/installation.md)。
 

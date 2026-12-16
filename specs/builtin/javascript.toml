@@ -1345,3 +1345,112 @@ option_sets = ["BLUEBERRY_COMMON_HELP"]
 keywords = ["前端", "脚本", "测试"]
 examples = ["bun run test"]
 
+[[nodes]]
+path = "node"
+description = "运行 JavaScript 文件和 Node.js 测试"
+detail = "运行 JavaScript 文件和 Node.js 测试。"
+positional = "path"
+examples = ["node --test"]
+keywords = ["运行 JavaScript 文件和 Node.js 测试", "node"]
+[[nodes.options]]
+name = "--check"
+description = "仅检查语法，不执行脚本"
+detail = "仅检查语法，不执行脚本。"
+value_kind = "none"
+[[nodes.options]]
+name = "-c"
+description = "仅检查脚本语法"
+detail = "仅检查脚本语法。"
+value_kind = "none"
+[[nodes.options]]
+name = "--eval"
+description = "执行一段 JavaScript 代码"
+detail = "执行一段 JavaScript 代码。"
+value_kind = "text"
+[[nodes.options]]
+name = "--print"
+description = "执行表达式并打印结果"
+detail = "执行表达式并打印结果。"
+value_kind = "text"
+[[nodes.options]]
+name = "--test"
+description = "使用内置测试运行器"
+detail = "使用内置测试运行器。"
+value_kind = "none"
+[[nodes.options]]
+name = "--test-name-pattern"
+description = "按名称筛选测试"
+detail = "按名称筛选测试。"
+value_kind = "text"
+[[nodes.options]]
+name = "--watch"
+description = "监听文件变化并重启"
+detail = "监听文件变化并重启。"
+value_kind = "none"
+[[nodes.options]]
+name = "--env-file"
+description = "从文件加载环境变量"
+detail = "从文件加载环境变量。"
+value_kind = "path"
+[[nodes.options]]
+name = "--require"
+description = "启动时预加载模块"
+detail = "启动时预加载模块。"
+value_kind = "text"
+[[nodes.options]]
+name = "--input-type"
+description = "设置标准输入或内联代码的模块类型"
+detail = "设置标准输入或内联代码的模块类型。"
+value_kind = "text"
+values = [
+    { name = "module", description = "按 ES 模块解析" },
+    { name = "commonjs", description = "按 CommonJS 模块解析" },
+]
+[[nodes.options]]
+name = "--enable-source-maps"
+description = "使用源映射还原调用栈"
+detail = "使用源映射还原调用栈。"
+value_kind = "none"
+[[nodes.options]]
+name = "--version"
+description = "显示 Node.js 版本"
+detail = "显示 Node.js 版本。"
+value_kind = "none"
+[[nodes.options]]
+name = "--help"
+description = "查看运行参数"
+detail = "查看运行参数。"
+value_kind = "none"
+
+[[nodes]]
+path = "npx"
+description = "运行 npm 包提供的命令"
+detail = "运行 npm 包提供的命令。"
+positional = "value"
+examples = ["npx --package typescript -- tsc --version"]
+keywords = ["运行 npm 包提供的命令", "npx"]
+[[nodes.options]]
+name = "--package"
+description = "选择提供可执行命令的包"
+detail = "选择提供可执行命令的包。"
+value_kind = "text"
+[[nodes.options]]
+name = "--call"
+description = "指定要运行的命令"
+detail = "指定要运行的命令。"
+value_kind = "text"
+[[nodes.options]]
+name = "--workspace"
+description = "选择工作区成员"
+detail = "选择工作区成员。"
+value_kind = "text"
+[[nodes.options]]
+name = "--workspaces"
+description = "在所有工作区执行"
+detail = "在所有工作区执行。"
+value_kind = "none"
+[[nodes.options]]
+name = "--include-workspace-root"
+description = "同时包含工作区根项目"
+detail = "同时包含工作区根项目。"
+value_kind = "none"

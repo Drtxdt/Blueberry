@@ -76,29 +76,28 @@ impl OptionDef {
     }
 
     fn matches_inline<'a>(&self, token: &'a str, insensitive: bool) -> Option<&'a str> {
+        if self.value == ValueKind::None {
+            return None;
+        }
         for name in &self.names {
-            if self.value == ValueKind::None {
+            let Some(head) = token.get(..name.len()) else {
+                continue;
+            };
+            if !token_eq(head, name, insensitive) {
                 continue;
             }
-            if name.starts_with("--") {
-                // A long option always uses `=` for the option/value
-                // boundary. `value_delimiter` describes separators inside
-                // the value (for example `--features=a,b`); it must never
-                // make `--features,a` look like an attached option value.
-                let marker = format!("{name}=");
-                if token.len() >= marker.len()
-                    && token
-                        .get(..marker.len())
-                        .is_some_and(|head| token_eq(head, &marker, insensitive))
-                {
-                    return token.get(marker.len()..);
-                }
-            } else if token.len() > name.len()
-                && token
-                    .get(..name.len())
-                    .is_some_and(|head| token_eq(head, name, insensitive))
-            {
-                return token.get(name.len()..);
+            let suffix = &token[name.len()..];
+            // A comma can separate values, never the option and its first value.
+            // PowerShell's -PathType is a separate parameter from -Path.
+            let value = if name.starts_with("--") {
+                suffix.strip_prefix('=')
+            } else if insensitive {
+                suffix.strip_prefix(':')
+            } else {
+                (!suffix.is_empty()).then_some(suffix)
+            };
+            if value.is_some() {
+                return value;
             }
         }
         None
@@ -755,9 +754,8 @@ impl Catalog {
         prefix: &str,
     ) -> Option<SpecResult> {
         let mut result = self.complete_unfiltered(command, preceding_args, prefix)?;
-        let insensitive = result.context.starts_with("pwsh")
-            || result.context.starts_with("Set-Location")
-            || result.context.starts_with("Get-ChildItem");
+        let insensitive =
+            root_is_insensitive(result.context.split_whitespace().next().unwrap_or_default());
         result
             .candidates
             .retain(|candidate| starts_with(&candidate.name, prefix, insensitive));
@@ -774,12 +772,15 @@ impl Catalog {
             return imported(&normalize_command(command), preceding_args, prefix);
         };
         let parsed = self.parse(&root, preceding_args)?;
-        // Only enrich stock cloud contexts. Learned and user-authored lists can
-        // intentionally hide commands, and must remain authoritative.
-        let cloud =
-            matches!(root.as_str(), "aws" | "az" | "gcloud") && parsed.node.source == "builtin";
+        // Localized definitions own their options. Keep the rest of the offline
+        // catalog available without reviving a user-hidden or consumed option.
+        let extend_builtin = parsed.node.source == "builtin"
+            && matches!(
+                root.as_str(),
+                "aws" | "az" | "gcloud" | "code" | "node" | "npx" | "pytest" | "rg" | "ruff"
+            );
         let context = parsed.path.join(" ");
-        let insensitive = root == "pwsh" || root == "Set-Location" || root == "Get-ChildItem";
+        let insensitive = root_is_insensitive(&root);
         let mut result = SpecResult {
             candidates: Vec::new(),
             context,
@@ -894,7 +895,7 @@ impl Catalog {
         }
         result.path_values = parsed.node.positional.is_path();
         result.directories_only = parsed.node.positional.is_directory();
-        if cloud
+        if extend_builtin
             && !parsed.options_ended
             && let Some(extra) = imported(&root, preceding_args, prefix)
         {
@@ -902,17 +903,20 @@ impl Catalog {
                 return Some(extra);
             }
             if extra.context == result.context {
-                let existing = result
+                let mut existing = result
                     .candidates
                     .iter()
-                    .map(|c| c.name.clone())
+                    .map(|c| c.name.as_str())
                     .collect::<BTreeSet<_>>();
-                result.candidates.extend(
-                    extra
-                        .candidates
-                        .into_iter()
-                        .filter(|c| !existing.contains(&c.name)),
-                );
+                for option in &parsed.node.options {
+                    existing.extend(option.names.iter().map(String::as_str));
+                }
+                let additions = extra
+                    .candidates
+                    .into_iter()
+                    .filter(|c| !existing.contains(c.name.as_str()))
+                    .collect::<Vec<_>>();
+                result.candidates.extend(additions);
             }
         }
         Some(result)
@@ -924,6 +928,7 @@ impl Catalog {
         let mut pending: Option<&OptionDef> = None;
         let mut options_ended = false;
         let mut allow_subcommands = !node.children.is_empty();
+        let insensitive = root_is_insensitive(root);
         let mut seen_options: BTreeSet<String> = BTreeSet::new();
         let mut index = 0;
         while index < args.len() {
@@ -948,15 +953,14 @@ impl Catalog {
                 continue;
             }
             if !options_ended && token.starts_with('-') && token != "-" {
-                if let Some(option) = find_option(&node.options, token, root_is_insensitive(root)) {
+                if let Some(option) = find_option(&node.options, token, insensitive) {
                     seen_options.insert(option.name().to_owned());
-                    let attached = option
-                        .matches_inline(token, root_is_insensitive(root))
-                        .is_some();
+                    let attached = option.matches_inline(token, insensitive).is_some();
                     if option.value != ValueKind::None && !option.optional_value && !attached {
                         pending = Some(option);
                     }
-                } else if let Some((options, has_value)) = find_short_cluster(&node.options, token)
+                } else if !insensitive
+                    && let Some((options, has_value)) = find_short_cluster(&node.options, token)
                 {
                     for option in options {
                         seen_options.insert(option.name().to_owned());
@@ -977,9 +981,9 @@ impl Catalog {
                     .get(&format!("{} {token}", node.path));
                 if let Some(child_path) = alias_path.or_else(|| {
                     node.children.iter().find(|child_path| {
-                        self.nodes.get(*child_path).is_some_and(|child| {
-                            token_eq(&child.name, token, root_is_insensitive(root))
-                        })
+                        self.nodes
+                            .get(*child_path)
+                            .is_some_and(|child| token_eq(&child.name, token, insensitive))
                     })
                 }) && let Some(child) = self.nodes.get(child_path)
                 {
@@ -1441,8 +1445,9 @@ fn add_values(
 ) {
     let context = path.join(" ");
     for value in &option.values {
-        let name = if inline_prefix.is_some() {
-            inline_value_spelling(option.name(), &value.name, option.value_delimiter, prefix)
+        let name = if let Some(suffix) = inline_prefix {
+            // Preserve the typed spelling, including aliases, case and separator.
+            format!("{}{}", &prefix[..prefix.len() - suffix.len()], value.name)
         } else {
             value.name.clone()
         };
@@ -1456,28 +1461,6 @@ fn add_values(
             provider: option.provider.clone(),
             append_space: false,
         });
-    }
-    // The unfiltered API intentionally keeps every valid value. `complete`
-    // applies the old prefix filter after the parser has identified context;
-    // this keeps --name=value and short attached values lossless.
-    let _ = prefix;
-}
-
-fn inline_value_spelling(
-    option: &str,
-    value: &str,
-    delimiter: Option<char>,
-    prefix: &str,
-) -> String {
-    if option.starts_with("--") {
-        let assignment = if prefix.starts_with(&format!("{option}=")) {
-            '='
-        } else {
-            delimiter.unwrap_or('=')
-        };
-        format!("{option}{assignment}{value}")
-    } else {
-        format!("{option}{value}")
     }
 }
 
@@ -1622,7 +1605,9 @@ fn starts_with(candidate: &str, prefix: &str, insensitive: bool) -> bool {
 }
 
 fn root_is_insensitive(root: &str) -> bool {
-    matches!(root, "pwsh" | "Set-Location" | "Get-ChildItem")
+    root == "pwsh"
+        || (root.contains('-')
+            && crate::tool_registry::definition(root).is_some_and(|tool| tool.help == "powershell"))
 }
 
 struct Parsed<'a> {
@@ -1668,6 +1653,7 @@ pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<Spec
                 Kind::Value => CandidateKind::Value,
             };
             let description = match (root, item.label.as_str()) {
+                ("node", "--interactive" | "-i") => "进入 Node.js 交互式会话".into(),
                 ("node", "--inspect=") => "设置 Node.js 调试器地址和端口".into(),
                 ("npx", "--package") => "临时提供指定的 npm 包".into(),
                 ("curl", "--header" | "-H") => "添加请求头".into(),
