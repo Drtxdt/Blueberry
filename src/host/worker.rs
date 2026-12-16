@@ -26,7 +26,10 @@ pub(super) struct Work {
     pub(super) catalog_snapshot: Option<Arc<crate::spec_catalog::Catalog>>,
 }
 
-pub(super) struct Worker(pub(super) Arc<(Mutex<Work>, Condvar)>);
+pub(super) struct Worker(
+    pub(super) Arc<(Mutex<Work>, Condvar)>,
+    std::sync::mpsc::Receiver<()>,
+);
 
 impl Worker {
     pub(super) fn new(
@@ -38,7 +41,11 @@ impl Worker {
     ) -> Self {
         let shared = Arc::new((Mutex::new(Work::default()), Condvar::new()));
         let thread_shared = shared.clone();
+        let (closing, closed) = std::sync::mpsc::channel::<()>();
         thread::spawn(move || {
+            // Drop the sender last, after the source-status and cache writers.
+            // This also signals completion on an early return or unwind.
+            let _closing = closing;
             let help_shared = thread_shared.clone();
             let learner = crate::knowledge::Learner::new(
                 cache
@@ -750,7 +757,7 @@ impl Worker {
                 }
             }
         });
-        Self(shared)
+        Self(shared, closed)
     }
     pub(super) fn update(&self, change: impl FnOnce(&mut Work)) {
         let (lock, condition) = &*self.0;
@@ -762,6 +769,11 @@ impl Worker {
 impl Drop for Worker {
     fn drop(&mut self) {
         self.update(|w| w.stop = true);
+        // Give the worker's file owners a chance to drain and close before
+        // returning control to the shell. A blocked provider or full event
+        // queue must never prevent exit. CacheWriter bounds its own drain
+        // at 250 ms. A disconnected channel returns immediately in normal use.
+        let _ = self.1.recv_timeout(std::time::Duration::from_millis(350));
     }
 }
 
