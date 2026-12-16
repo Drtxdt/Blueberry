@@ -31,6 +31,8 @@ struct Cli {
 enum Command {
     /// 仅用手动提供的报错生成本地建议。不会执行命令。
     Fix {
+        #[arg(long, value_enum, default_value = "pwsh")]
+        shell: blueberry_cli::Shell,
         #[arg(long)]
         line: String,
         #[arg(long, default_value = "")]
@@ -40,6 +42,8 @@ enum Command {
     },
     /// 离线解释当前命令。cursor 按 UTF-8 字节计。
     Inspect {
+        #[arg(long, value_enum, default_value = "pwsh")]
+        shell: blueberry_cli::Shell,
         #[arg(long)]
         line: String,
         #[arg(long)]
@@ -227,6 +231,8 @@ enum Command {
     },
     /// Print runtime and configuration diagnostics.
     Doctor {
+        #[arg(long, value_enum)]
+        shell: Option<blueberry_cli::Shell>,
         #[arg(long)]
         json: bool,
     },
@@ -460,7 +466,7 @@ fn complete_line(
         }
     }
     let environment = Arc::new(env::vars().collect::<BTreeMap<_, _>>());
-    let (base, request) = completion::plan_for(
+    let (mut base, mut request) = completion::plan_for(
         &index,
         &catalog,
         line,
@@ -474,6 +480,7 @@ fn complete_line(
         &settings.descriptions,
         posix,
     );
+    completion::apply_dialect(shell, &mut base, &mut request);
     let updates = sources::collect_once(&request);
     let project_incomplete = updates[0].incomplete;
     let paths_incomplete = updates[1].incomplete;
@@ -958,7 +965,15 @@ fn in_vscode() -> bool {
         || env::var_os("VSCODE_PID").is_some()
 }
 
-fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
+fn run_doctor(
+    config_path: Option<&Path>,
+    json: bool,
+    shell: Option<blueberry_cli::Shell>,
+) -> Result<u32> {
+    let capabilities = shell.map(blueberry::adapters::capabilities);
+    if !json && let Some(summary) = &capabilities {
+        println!("Shell  {summary}");
+    }
     let adapter = env::var_os("BLUEBERRY_SESSION_DIR")
         .and_then(|directory| std::fs::read(PathBuf::from(directory).join("adapter.json")).ok())
         .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok());
@@ -1000,6 +1015,7 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             .as_ref()
             .map(|status| status["conpty"].clone())
             .unwrap_or(serde_json::Value::Null);
+        value["shell_capabilities"] = capabilities.unwrap_or_default();
         value["shell"] = adapter
             .as_ref()
             .and_then(|status| status["shell_version"].as_str())
@@ -1469,8 +1485,13 @@ fn execute() -> Result<u32> {
             };
             blueberry::startup::run(action, profile.as_deref(), owned_only)
         }
-        Command::Fix { line, error, json } => {
-            let rows = blueberry::fix::suggest(&line, &error);
+        Command::Fix {
+            line,
+            error,
+            json,
+            shell,
+        } => {
+            let rows = blueberry::fix::suggest_for(&line, &error, shell);
             if json {
                 println!("{}", serde_json::to_string_pretty(&rows)?)
             } else if rows.is_empty() {
@@ -1486,6 +1507,7 @@ fn execute() -> Result<u32> {
             Ok(0)
         }
         Command::Inspect {
+            shell,
             line,
             cursor,
             cwd,
@@ -1499,10 +1521,11 @@ fn execute() -> Result<u32> {
                 .try_exists()?
                 .then(|| load_catalog(&path))
                 .transpose()?;
-            let model = blueberry::command::CommandModel::parse(
+            let model = blueberry::command::CommandModel::parse_for(
                 &line,
                 cursor,
                 custom.as_ref().unwrap_or(Catalog::builtin()),
+                shell,
             )
             .context("无法可靠解析该命令或光标所在片段，保留原文")?;
             let check_project =
@@ -1650,7 +1673,7 @@ fn execute() -> Result<u32> {
             println!("{}", serde_json::to_string_pretty(&output)?);
             Ok(0)
         }
-        Command::Doctor { json } => run_doctor(cli.config.as_deref(), json),
+        Command::Doctor { json, shell } => run_doctor(cli.config.as_deref(), json, shell),
         Command::Tools { json } => blueberry::tools_ui::run(cli.config.as_deref(), json),
         Command::Setup => blueberry::setup::run(cli.config.as_deref()),
         Command::Hub {

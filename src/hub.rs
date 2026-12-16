@@ -1603,8 +1603,9 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
         blueberry_cli::Shell::Bash | blueberry_cli::Shell::Zsh => {
             crate::invocation::ArgumentMode::Posix
         }
+        blueberry_cli::Shell::Fish => crate::invocation::ArgumentMode::Fish,
         shell if shell.powershell() => crate::invocation::ArgumentMode::PowerShell,
-        _ => bail!("向导预览支持 PowerShell、Bash 和 Zsh"),
+        _ => bail!("向导预览支持 PowerShell、Bash、Zsh 和 Fish"),
     };
     if !options.json
         && options.shell.powershell()

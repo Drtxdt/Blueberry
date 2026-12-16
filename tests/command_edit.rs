@@ -4,81 +4,92 @@ fn model(line: &str, cursor: usize) -> CommandModel {
 }
 
 #[test]
-fn two_hundred_preserving_edits() {
-    let mut n = 0;
-    for (pattern, label, old, new) in [
-        (
-            "docker run -d -p # --name web nginx:latest",
-            "主机端口",
-            "8080:80",
-            "3000:80",
-        ),
-        (
-            "docker run -p 9000:90 -p # --rm demo",
-            "容器端口",
-            "8080:80",
-            "8080:3000",
-        ),
-        (
-            "git -C \"D:\\My Project\" switch -c #",
-            "新分支名称",
-            "feat",
-            "3000",
-        ),
-        ("git switch # --track", "目标分支", "dev", "3000"),
-        ("cargo test --release -p #", "工作区包", "core", "3000"),
-        (
-            "cargo test --features=# --test smoke",
-            "特性名称",
-            "all",
-            "3000",
-        ),
-        ("npm run # -- --key=unknown", "项目脚本", "build", "3000"),
-        ("pnpm run # -- --unknown", "项目脚本", "start", "3000"),
-        (
-            "docker compose -f compose.dev.yml up -d #",
-            "服务",
-            "api",
-            "3000",
-        ),
-        (
-            "Select-String -Pattern # -SimpleMatch",
-            "-Pattern",
-            "term",
-            "3000",
-        ),
-    ] {
-        for prefix in [
-            "",
-            "   ",
-            "Write-Output '管道🫐' | ",
-            "Get-Content \"中文 文件.txt\" | ",
+fn eight_hundred_preserving_edits() {
+    use blueberry_cli::Shell;
+    for shell in [Shell::Pwsh, Shell::Bash, Shell::Zsh, Shell::Fish] {
+        let mut n = 0;
+        for (pattern, label, old, new) in [
+            (
+                "docker run -d -p # --name web nginx:latest",
+                "主机端口",
+                "8080:80",
+                "3000:80",
+            ),
+            (
+                "docker run -p 9000:90 -p # --rm demo",
+                "容器端口",
+                "8080:80",
+                "8080:3000",
+            ),
+            (
+                "git -C \"D:\\My Project\" switch -c #",
+                "新分支名称",
+                "feat",
+                "3000",
+            ),
+            ("git switch # --track", "目标分支", "dev", "3000"),
+            ("cargo test --release -p #", "工作区包", "core", "3000"),
+            (
+                "cargo test --features=# --test smoke",
+                "特性名称",
+                "all",
+                "3000",
+            ),
+            ("npm run # -- --key=unknown", "项目脚本", "build", "3000"),
+            ("pnpm run # -- --unknown", "项目脚本", "start", "3000"),
+            (
+                "docker compose -f compose.dev.yml up -d #",
+                "服务",
+                "api",
+                "3000",
+            ),
+            (
+                "Select-String -Pattern # -SimpleMatch",
+                "-Pattern",
+                "term",
+                "3000",
+            ),
         ] {
-            for suffix in [
+            for prefix in [
                 "",
                 "   ",
-                "  | Out-String",
-                " ; echo '另一个命令'",
-                " | Select-Object -First 2",
+                "Write-Output '管道🫐' | ",
+                "Get-Content \"中文 文件.txt\" | ",
             ] {
-                let line = format!("{prefix}{}{suffix}", pattern.replace('#', old));
-                let m = model(&line, line.len() - suffix.len());
-                let index = m
-                    .fields
-                    .iter()
-                    .rposition(|f| f.label == label)
-                    .unwrap_or_else(|| panic!("{line}: {:#?}", m.fields));
-                let output = m.preview(index, "3000", ArgumentMode::PowerShell).unwrap();
-                assert_eq!(
-                    output,
-                    format!("{prefix}{}{suffix}", pattern.replace('#', new)),
-                    "{line}"
-                );
-                n += 1;
+                for suffix in [
+                    "",
+                    "   ",
+                    "  | Out-String",
+                    " ; echo '另一个命令'",
+                    " | Select-Object -First 2",
+                ] {
+                    let line = format!("{prefix}{}{suffix}", pattern.replace('#', old));
+                    let m = CommandModel::parse_for(
+                        &line,
+                        line.len() - suffix.len(),
+                        Catalog::builtin(),
+                        shell,
+                    )
+                    .unwrap_or_else(|| panic!("{line}"));
+                    let index = m
+                        .fields
+                        .iter()
+                        .rposition(|f| f.label == label)
+                        .unwrap_or_else(|| panic!("{line}: {:#?}", m.fields));
+                    let output = m
+                        .preview(index, "3000", blueberry::command::literal_mode(shell))
+                        .unwrap();
+                    assert_eq!(
+                        output,
+                        format!("{prefix}{}{suffix}", pattern.replace('#', new)),
+                        "{line}"
+                    );
+                    n += 1;
+                }
             }
         }
+        assert_eq!(n, 200);
     }
-    assert_eq!(n, 200);
 }
 
 #[test]
@@ -182,4 +193,77 @@ fn switch_before_a_missing_image_is_delimited() {
         m.preview(i, "开启", ArgumentMode::PowerShell).unwrap(),
         "docker run -d"
     );
+}
+
+#[test]
+fn unix_parser_observes_literal_boundaries_and_expansions() {
+    use blueberry_cli::Shell;
+    for shell in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+        let parse = |s: &str| CommandModel::parse_for(s, s.len(), Catalog::builtin(), shell);
+        let m = parse(r"echo '🫐' | env LANG=C sudo git -C My\ Repo switch -c topic").unwrap();
+        assert_eq!(m.context, "git switch");
+        assert_eq!(m.fields[0].value, "My Repo");
+        assert!(
+            m.preview(1, "new-topic", blueberry::command::literal_mode(shell))
+                .unwrap()
+                .ends_with("-c new-topic")
+        );
+        assert!(parse("git switch $(echo main)").is_none());
+        assert!(
+            parse("git switch $branch")
+                .unwrap()
+                .fields
+                .iter()
+                .all(|f| !f.editable)
+        );
+        assert!(parse("git switch main # ignore").is_none());
+        let line = "cargo test -p util > output";
+        let m = CommandModel::parse_for(line, line.find('>').unwrap(), Catalog::builtin(), shell)
+            .unwrap();
+        assert_eq!(
+            m.preview(0, "demo name", blueberry::command::literal_mode(shell))
+                .unwrap(),
+            "cargo test -p 'demo name' > output"
+        );
+    }
+}
+
+#[test]
+fn native_cli_inspection_and_fix_use_the_requested_dialect() {
+    let root = tempfile::tempdir().unwrap();
+    std::fs::write(root.path().join("test.toml"), "schema_version = 2\n").unwrap();
+    for shell in ["bash", "zsh", "fish"] {
+        let run = |args: &[&str]| {
+            let output = std::process::Command::new(env!("CARGO_BIN_EXE_blueberry"))
+                .current_dir(root.path())
+                .args(["--config", "test.toml"])
+                .args(args)
+                .args(["--shell", shell, "--json"])
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()
+        };
+        let report = run(&[
+            "inspect",
+            "--line",
+            "echo 'hi' | env LANG=C cargo test --release -p",
+        ]);
+        assert_eq!(report["context"], "cargo test");
+        assert_eq!(report["diagnostics"][0]["code"], "missing_value");
+        let rows = run(&[
+            "fix",
+            "--line",
+            "git push",
+            "--error",
+            "has no upstream branch",
+        ]);
+        assert_eq!(rows[0]["command"], "git branch -vv");
+        let capabilities = run(&["doctor"]);
+        assert_eq!(capabilities["shell_capabilities"]["name"], shell);
+    }
 }

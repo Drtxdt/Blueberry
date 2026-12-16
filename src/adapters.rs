@@ -186,3 +186,16 @@ pub fn run(exe: &Path, shell: Shell, no_profile: bool, config: Option<&Path>) ->
         .with_context(|| format!("无法启动 {}", exe.display()))?;
     Ok(status.code().unwrap_or(1) as u32)
 }
+
+pub fn capabilities(shell: Shell) -> serde_json::Value {
+    let (editor, enhanced, automatic, units) = match shell {
+        Shell::Bash => ("readline", cfg!(unix), false, "editor"),
+        Shell::Fish => ("commandline", cfg!(unix), false, "characters"),
+        Shell::Zsh => ("zle", cfg!(unix), cfg!(unix), "characters"),
+        Shell::Pwsh | Shell::Powershell => ("PSReadLine", cfg!(windows), cfg!(windows), "utf16"),
+        _ => ("native", false, false, "native"),
+    };
+    serde_json::json!({"name":format!("{shell:?}").to_lowercase(),"editor":editor,
+        "enhanced_available":enhanced,"automatic_supported":automatic,"cursor":units,
+        "native_tab":!shell.powershell(),"byte_offsets":"utf8"})
+}

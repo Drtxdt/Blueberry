@@ -266,8 +266,10 @@ impl PathCache {
         result.incomplete = result.scan_pending || snapshot.had_error;
         let entries = &snapshot.entries;
         let needle = scan_needle.to_lowercase();
-        let separator = if mode == crate::invocation::ArgumentMode::Posix
-            || display_value.contains('/') && !display_value.contains('\\')
+        let separator = if matches!(
+            mode,
+            crate::invocation::ArgumentMode::Posix | crate::invocation::ArgumentMode::Fish
+        ) || display_value.contains('/') && !display_value.contains('\\')
         {
             '/'
         } else if display_value.contains('\\') {
@@ -300,8 +302,11 @@ impl PathCache {
                     String::new()
                 }
             );
-            let formatted = if mode == crate::invocation::ArgumentMode::Posix
-                || mode == crate::invocation::ArgumentMode::NativeLegacy && !preserves_expression
+            let formatted = if matches!(
+                mode,
+                crate::invocation::ArgumentMode::Posix | crate::invocation::ArgumentMode::Fish
+            ) || mode == crate::invocation::ArgumentMode::NativeLegacy
+                && !preserves_expression
             {
                 crate::invocation::literal(&format!("{head}{insert}"), mode)
             } else {

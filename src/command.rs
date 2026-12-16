@@ -1,4 +1,4 @@
-//! Lossless, cursor-scoped PowerShell bindings. Only literal spans are writable.
+//! Lossless, cursor-scoped shell bindings. Only literal spans are writable.
 use crate::{
     engine::{analyze_quotes, decode_power_shell, lex_line},
     hub::TemplateParameter,
@@ -7,7 +7,69 @@ use crate::{
     spec_catalog::{Catalog, Node, OptionDef, ValueKind, root_is_insensitive},
 };
 use anyhow::{Result, ensure};
+use blueberry_cli::Shell;
+use blueberry_parser::unix_line::{self, Dialect};
 use serde::Serialize;
+pub fn dialect(shell: Shell) -> Option<Dialect> {
+    match shell {
+        Shell::Bash => Some(Dialect::Bash),
+        Shell::Zsh => Some(Dialect::Zsh),
+        Shell::Fish => Some(Dialect::Fish),
+        _ => None,
+    }
+}
+pub fn literal_mode(shell: Shell) -> ArgumentMode {
+    match dialect(shell) {
+        Some(Dialect::Fish) => ArgumentMode::Fish,
+        Some(_) => ArgumentMode::Posix,
+        None => ArgumentMode::PowerShell,
+    }
+}
+
+fn segment_tokens(line: &str, cursor: usize, d: Dialect) -> Option<Vec<crate::engine::Token>> {
+    let tokens = unix_line::words(line, d)?;
+    let start = tokens
+        .iter()
+        .rposition(|w| {
+            w.operator
+                && matches!(w.raw, "|" | "|&" | "&&" | "||" | ";" | "&")
+                && w.start + w.raw.len() <= cursor
+        })
+        .map_or(0, |i| i + 1);
+    let tail = &tokens[start..];
+    let end = tail.iter().position(|w| w.operator).unwrap_or(tail.len());
+    if tail.get(end).is_some_and(|w| w.start < cursor) {
+        return None;
+    }
+    let segment = &tail[..end];
+    // Only unambiguous trailing redirects are outside the editable region.
+    if let Some(op) = tail.get(end)
+        && matches!(op.raw, ">" | ">>" | "<")
+    {
+        if segment.last().is_some_and(|w| {
+            w.start + w.raw.len() == op.start && w.raw.bytes().all(|c| c.is_ascii_digit())
+        }) || tail.get(end + 1).is_none_or(|w| w.operator)
+            || tail.get(end + 2).is_some_and(|w| !w.operator)
+        {
+            return None;
+        }
+    }
+    let root = unix_line::command_start(segment)?;
+    if !segment.get(root)?.literal {
+        return None;
+    }
+    Some(
+        segment[root..]
+            .iter()
+            .map(|w| crate::engine::Token {
+                raw: w.raw.into(),
+                start: w.start,
+                end: w.start + w.raw.len(),
+                separator: false,
+            })
+            .collect(),
+    )
+}
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CommandModel {
@@ -180,10 +242,34 @@ fn option<'a>(node: &'a Node, token: &str, ps: bool) -> Option<(&'a OptionDef, u
 }
 impl CommandModel {
     pub fn parse(line: &str, cursor: usize, catalog: &Catalog) -> Option<Self> {
+        Self::parse_for(line, cursor, catalog, Shell::Pwsh)
+    }
+    pub fn parse_for(line: &str, cursor: usize, catalog: &Catalog, shell: Shell) -> Option<Self> {
         if !line.is_char_boundary(cursor) || line.len() > 32768 || line.contains(['\r', '\n']) {
             return None;
         }
-        let tokens = lex_line(line);
+        let dialect = dialect(shell);
+        let tokens = match dialect {
+            Some(d) => segment_tokens(line, cursor, d)?,
+            None if shell.powershell() => lex_line(line),
+            _ => return None,
+        };
+        let decode = |s: &str| match dialect {
+            Some(d) => unix_line::decode(s, d).map_or_else(|| s.to_owned(), |d| d.0),
+            None => decode_power_shell(s),
+        };
+        let binding = |label: &str, raw: &str, start: usize, index: usize| {
+            let mut field = binding(label, raw, start, index);
+            if let Some(d) = dialect {
+                field.quote = raw.chars().next().filter(|c| matches!(c, '\'' | '"'));
+                field.editable = false;
+                if let Some((value, literal)) = unix_line::decode(raw, d) {
+                    field.value = value;
+                    field.editable = literal;
+                }
+            }
+            field
+        };
         // Do not cross subexpressions, redirections, splats, or comments.
         let comment = tokens
             .iter()
@@ -209,9 +295,9 @@ impl CommandModel {
         if !literal(&root.raw) || cursor < root.start || words.len() > 512 {
             return None;
         }
-        let command = catalog.canonical_command(&decode_power_shell(&root.raw))?;
+        let command = catalog.canonical_command(&decode(&root.raw))?;
         let mut node = catalog.nodes.get(&command)?;
-        let ps = root_is_insensitive(&command);
+        let ps = shell.powershell() && root_is_insensitive(&command);
         let mut model = Self {
             original: line.into(),
             cursor,
@@ -223,10 +309,7 @@ impl CommandModel {
             },
             description: String::new(),
             examples: vec![],
-            arguments: words[1..]
-                .iter()
-                .map(|t| decode_power_shell(&t.raw))
-                .collect(),
+            arguments: words[1..].iter().map(|t| decode(&t.raw)).collect(),
             fields: vec![],
         };
         let (mut i, mut positions, mut end_options, mut uncertain, mut create) =
@@ -508,6 +591,8 @@ impl CommandModel {
             if raw.starts_with('"')
                 && !value.contains(['"', '$', '\x60'])
                 && mode != ArgumentMode::NativeLegacy
+                && (!matches!(mode, ArgumentMode::Posix | ArgumentMode::Fish)
+                    || !value.contains(['\\', '!']))
             {
                 text = format!("\"{value}\"");
             }

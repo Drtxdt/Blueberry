@@ -1,17 +1,18 @@
 //! Quick Fix is deliberately evidence-based. Never interpolate pasted output.
 use crate::{command::CommandModel, model::Candidate, spec_catalog::Catalog};
 use serde::Serialize;
-use std::{
-    path::{Path, PathBuf},
-    sync::LazyLock,
-};
+#[cfg(any(windows, test))]
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
+#[cfg(any(windows, test))]
 #[derive(Clone, Debug)]
 pub(crate) struct LastRun {
     line: String,
     cwd: PathBuf,
     success: bool,
 }
+#[cfg(any(windows, test))]
 impl LastRun {
     pub fn capture(line: &str, cwd: &Path, success: bool) -> Option<Self> {
         blueberry_history::eligible(line).then(|| Self {
@@ -90,6 +91,9 @@ fn source(context: &str) -> String {
 }
 
 pub fn suggest(line: &str, error: &str) -> Vec<FixSuggestion> {
+    suggest_for(line, error, blueberry_cli::Shell::Pwsh)
+}
+pub fn suggest_for(line: &str, error: &str, shell: blueberry_cli::Shell) -> Vec<FixSuggestion> {
     let line = line.trim();
     if error.trim().is_empty()
         || error.len() > 8192
@@ -98,12 +102,15 @@ pub fn suggest(line: &str, error: &str) -> Vec<FixSuggestion> {
     {
         return vec![];
     }
-    let Some(model) = CommandModel::parse(line, line.len(), Catalog::builtin()) else {
+    let Some(model) = CommandModel::parse_for(line, line.len(), Catalog::builtin(), shell) else {
         return vec![];
     };
     let evidence = crate::knowledge::clean(error).to_ascii_lowercase();
     let mut results = vec![];
     for rule in RULES.iter() {
+        if !shell.powershell() && rule.id.starts_with("ps.") {
+            continue;
+        }
         let Some(context) = rule.contexts.split(',').find(|&ctx| {
             model.context == ctx
                 || model
@@ -186,8 +193,8 @@ impl FixSuggestion {
         }
     }
 }
-pub(crate) fn rows(line: &str, error: &str) -> Vec<Candidate> {
-    let mut rows = suggest(line, error)
+pub(crate) fn rows(line: &str, error: &str, shell: blueberry_cli::Shell) -> Vec<Candidate> {
+    let mut rows = suggest_for(line, error, shell)
         .iter()
         .map(FixSuggestion::row)
         .collect::<Vec<_>>();

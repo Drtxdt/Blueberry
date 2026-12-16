@@ -42,6 +42,7 @@ pub use blueberry_ranking::ranking;
 pub mod reload;
 use blueberry_session::selection;
 pub mod sdk;
+pub mod session_edit;
 pub mod settings;
 pub mod setup;
 pub mod sources;

@@ -10,6 +10,7 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Default)]
 pub(crate) struct Workbench {
     pub active: bool,
+    pub shell: Option<blueberry_cli::Shell>,
     pub(crate) catalog: Option<std::sync::Arc<crate::spec_catalog::Catalog>>,
     pub(crate) ranking: crate::hub::intent::Context,
     pub(crate) last_failed: Option<String>,
@@ -36,12 +37,30 @@ pub(crate) struct Workbench {
 }
 
 impl Workbench {
+    fn dialect(&self) -> blueberry_cli::Shell {
+        self.shell.unwrap_or(blueberry_cli::Shell::Pwsh)
+    }
+    fn prepare_form(
+        &self,
+        mut form: TemplateForm,
+        env: &BTreeMap<String, String>,
+        commands: &[ShellCommand],
+        cwd: &Path,
+    ) -> TemplateForm {
+        if self.dialect().powershell() {
+            form.with_shell(env, commands, cwd)
+        } else {
+            form.argument_mode = crate::command::literal_mode(self.dialect());
+            form
+        }
+    }
+
     pub fn fixing(&self) -> bool {
         self.fix_line.is_some() || self.manual_command
     }
     pub fn confirm_fix(&self, row: &Candidate) -> Option<String> {
         let line = self.fix_line.as_ref()?;
-        crate::fix::rows(line, &self.input)
+        crate::fix::rows(line, &self.input, self.dialect())
             .into_iter()
             .find(|r| {
                 r.id == row.id && r.insert_text == row.insert_text && !r.insert_text.is_empty()
@@ -80,7 +99,7 @@ impl Workbench {
                 .into_iter()
                 .rev()
                 .collect::<String>();
-            let mut rows = crate::fix::rows(line, &self.input);
+            let mut rows = crate::fix::rows(line, &self.input, self.dialect());
             if let Some(first) = rows.first_mut() {
                 first.detail.push_str(&format!("\n命令  {line}"));
             }
@@ -138,12 +157,13 @@ impl Workbench {
         );
         self.templates = templates;
         if self.input.is_empty() && !line.trim().is_empty() {
-            self.model = crate::command::CommandModel::parse(
+            self.model = crate::command::CommandModel::parse_for(
                 line,
                 cursor,
                 self.catalog
                     .as_deref()
                     .unwrap_or_else(|| crate::spec_catalog::Catalog::builtin()),
+                self.dialect(),
             );
             if let Some(model) = &self.model
                 && !model.fields.is_empty()
@@ -301,6 +321,7 @@ impl Workbench {
         let generation = self.generation.wrapping_add(1);
         *self = Self {
             active: true,
+            shell: self.shell,
             generation,
             ..Self::default()
         };
@@ -308,6 +329,7 @@ impl Workbench {
     pub fn close(&mut self) {
         let generation = self.generation.wrapping_add(1);
         *self = Self {
+            shell: self.shell,
             generation,
             ..Self::default()
         };
@@ -541,7 +563,7 @@ impl Workbench {
                     ..Default::default()
                 })?;
                 form.edit_context = Some(model.provider_context(f));
-                self.form = Some(form.with_shell(environment, commands, cwd));
+                self.form = Some(self.prepare_form(form, environment, commands, cwd));
                 self.editing = Some(index);
                 self.viewing_fields = false;
                 self.overwrite = !f.missing;
@@ -557,7 +579,7 @@ impl Workbench {
             let Some(template) = self.templates.get(&candidate.id).cloned() else {
                 return Ok(Some(candidate.insert_text.clone()));
             };
-            let form = TemplateForm::new(template)?.with_shell(environment, commands, cwd);
+            let form = self.prepare_form(TemplateForm::new(template)?, environment, commands, cwd);
             if form.is_empty() {
                 return form.finish().map(Some);
             }
