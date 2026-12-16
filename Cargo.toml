@@ -22,7 +22,8 @@ unicode-segmentation = "1"
 vt100 = "0.16.2"
 uuid = { version = "1", features = ["v4"] }
 sha2 = "0.10"
-notify = "8.2"
+# Windows blocks until a filesystem notification instead of waking every 100 ms.
+notify = "9"
 tempfile = "3"
 blueberry-core = { path = "crates/core" }
 blueberry-terminal = { path = "crates/terminal" }
