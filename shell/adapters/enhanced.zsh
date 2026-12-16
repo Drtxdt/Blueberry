@@ -1,6 +1,6 @@
 # Keep tab, completion plugins and the main editor map intact.
 typeset -gi _bb_seq=0 _bb_active=0 _bb_fd=-1 _bb_pt=-1
-typeset -g _bb_last='' _bb_post=''
+typeset -g _bb_last='' _bb_post='' _bb_pending=''
 _bb_close() {
     [[ $POSTDISPLAY == "$_bb_post" ]] && POSTDISPLAY=''
     _bb_post=''
@@ -18,7 +18,10 @@ _bb_manual() {
         CURSOR=$pos
         _bb_last=$BUFFER _bb_pt=$CURSOR
     fi
-    zle -R
+    # Alternate-screen restore plus a pending SIGWINCH can leave ZLE's
+    # incremental display cache out of sync (only the inserted suffix was
+    # visible under tmux). Force the builtin to redraw the complete buffer.
+    zle .redisplay
 }
 _bb_open_menu() { _bb_manual menu }
 _bb_open_hub() { _bb_manual hub }
@@ -41,25 +44,41 @@ _bb_send() {
     print -rn -u $_bb_fd -- "$1"$'\t'"$_bb_seq"$'\t'"$CURSOR"$'\t'"$PWD"$'\t'"$BUFFER"$'\n' || _bb_close
 }
 _bb_redraw() {
+    # A single paste can issue a redraw hook per byte. Invalidate the
+    # previous request, then defer parsing and copying until the last key.
+    if (( PENDING || KEYS_QUEUED_COUNT )); then
+        (( ++_bb_seq ))
+        (( _bb_active )) && _bb_close
+        _bb_pt=-1
+        return 0
+    fi
     emulate -L zsh
     [[ $_bb_last == "$BUFFER" && $_bb_pt == $CURSOR ]] && return 0
     _bb_close
     _bb_last=$BUFFER _bb_pt=$CURSOR
     (( ++_bb_seq ))
     [[ -n $BUFFER && -z $POSTDISPLAY && $KEYMAP != vicmd && $BUFFER != *[[:cntrl:]]* && $PWD != *[[:cntrl:]]* ]] || return 0
-    (( ! PENDING && ! KEYS_QUEUED_COUNT )) || return 0
     _bb_send auto
 }
 _bb_ready() {
     emulate -L zsh
-    local packet
+    local packet chunk
     local -a fields
-    if ! IFS= read -r -u $1 packet; then
+    # One bounded read per readiness event. A stream read may contain
+    # part of a UTF-8 character, several replies, or both.
+    if ! sysread -i "$1" -s 16384 chunk; then
         zle -F $1
         _bb_fd=-1
         _bb_close
         return 0
     fi
+    _bb_pending+=$chunk
+    [[ $_bb_pending == *$'\n'* ]] || return 0
+    packet=${_bb_pending%$'\n'*}
+    _bb_pending=${_bb_pending##*$'\n'}
+    # Requests and replies are ordered. Earlier frames cannot belong
+    # to the newest revision, even when the editor now has the same text.
+    packet=${packet##*$'\n'}
     fields=("${(@ps:\t:)packet}")
     [[ $fields[1] == $_bb_seq && $BUFFER == "$_bb_last" && $CURSOR == $_bb_pt ]] || return 0
     _bb_close
@@ -101,7 +120,7 @@ _bb_key() {
     bindkey "$1" _bb_dispatch
 }
 if [[ @AUTO@ == 1 && $(bindkey '^M') == *' accept-line' && $(bindkey '^J') == *' accept-line' ]] &&
-   zmodload zsh/net/socket && zsocket "$BLUEBERRY_EDITOR_SOCKET"; then
+   zmodload zsh/net/socket zsh/system zsh/zleparameter && zsocket "$BLUEBERRY_EDITOR_SOCKET"; then
     _bb_fd=$REPLY
     typeset -gA _bb_original _bb_action
     zle -N _bb_ready
@@ -115,7 +134,11 @@ if [[ @AUTO@ == 1 && $(bindkey '^M') == *' accept-line' && $(bindkey '^J') == *'
     _bb_key $'\eOA' prev
     [[ $(bindkey $'\e') == *' undefined-key' ]] && _bb_key $'\e' skip
     autoload -Uz add-zle-hook-widget
-    add-zle-hook-widget line-pre-redraw _bb_redraw
+    if (( ${+widgets[zle-line-pre-redraw]} )); then
+        add-zle-hook-widget line-pre-redraw _bb_redraw
+    else
+        zle -N zle-line-pre-redraw _bb_redraw
+    fi
     add-zle-hook-widget line-finish _bb_finish
 fi
 

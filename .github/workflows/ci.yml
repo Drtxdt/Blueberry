@@ -151,8 +151,7 @@ jobs:
         shell: bash
         run: |
           if [[ $RUNNER_OS == Linux ]]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y fish zsh tmux
+            bash scripts/prepare-ci-shells.sh
           else
             brew install fish
           fi
@@ -163,6 +162,7 @@ jobs:
       - name: Exercise real Bash, Zsh and Fish sessions and tmux
         if: runner.os == 'Linux'
         run: |
+          zsh -df scripts/test-zle-frames.zsh
           python3 -B scripts/test-unix-sessions.py ./target/debug/blueberry
           python3 -B scripts/test-unix-tmux.py ./target/debug/blueberry
   unix-endurance:
@@ -179,12 +179,24 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: sudo apt-get update -qq && sudo apt-get install -y fish zsh tmux
+      - run: bash scripts/prepare-ci-shells.sh
       - run: cargo build --locked --release --bin blueberry
       - name: Exercise native editor and enhanced menu in independent sessions
         run: |
           python3 -B scripts/test-unix-sessions.py ./target/release/blueberry "${{ matrix.shell }}" --repeat 60
           python3 -B scripts/test-unix-tmux.py ./target/release/blueberry "${{ matrix.shell }}" --repeat 60
+      - name: Measure paired startup, complete menu, navigation and idle CPU
+        run: python3 -B scripts/benchmark-unix.py ./target/release/blueberry "${{ matrix.shell }}" "metrics-${{ matrix.shell }}.json"
+      - name: Measure automatic ZLE separately
+        if: always() && matrix.shell == 'zsh' && !cancelled()
+        run: python3 -B scripts/benchmark-unix.py ./target/release/blueberry zle metrics-zle.json
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: linux-editor-${{ matrix.shell }}-${{ github.sha }}
+          path: metrics-*.json
+          if-no-files-found: error
+          retention-days: 30
   terminal-endurance:
     if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
     needs: [quick]

@@ -11,6 +11,11 @@ def exercise(exe, shell):
         env = dict(PATH=os.environ["PATH"], HOME=tmp, USER="tester",
                    LANG="C.UTF-8", SHELL="/bin/bash", BLUEBERRY_NO_HISTORY="1",
                    XDG_CONFIG_HOME=tmp, XDG_CACHE_HOME=tmp, TERM="xterm-256color")
+        # Keep an unexpected submission local and observable even on failure.
+        stub = Path(tmp)/"git"
+        stub.write_text("#!/bin/sh\necho UNEXPECTED_SUBMISSION\n")
+        stub.chmod(0o700)
+        env["PATH"] = tmp+os.pathsep+env["PATH"]
         cfg = Path(tmp)/"config.toml"
         cfg.write_text("[unix]\nautomatic=false\n[learning]\nenabled=false\n")
         sock = str(Path(tmp)/"tmux.sock")
@@ -37,9 +42,28 @@ def exercise(exe, shell):
             tmux("resize-window", "-x", "55", "-y", "16")
             wait_for("switch")
             tmux("send-keys", "Tab")
-            wait_for("git switch")
+            # The menu header itself previews "git switch". Require the
+            # shell view after the alternate screen has actually closed.
+            until = time.monotonic()+7
+            while time.monotonic()<until:
+                view = tmux("capture-pane", "-p", "-J")
+                active = tmux("display-message", "-p", "#{alternate_on}").strip()
+                if active == "0" and "git switch" in view.replace("\n", "") and "Blueberry" not in view:
+                    break
+                time.sleep(.04)
+            else:
+                raise AssertionError((shell, "native line after Tab", view[-1000:]))
             tmux("send-keys", "C-c")
-            time.sleep(.2)
+            until = time.monotonic()+7
+            while time.monotonic()<until:
+                view = tmux("capture-pane", "-p", "-J").strip()
+                if "UNEXPECTED_SUBMISSION" in view:
+                    raise AssertionError((shell, "submitted buffer", view))
+                if view and "git switch" not in view.splitlines()[-1]:
+                    break
+                time.sleep(.04)
+            else:
+                raise AssertionError((shell, "line not cancelled", view))
             tmux("send-keys", "-l", "printf 'BB%s\\n' RESTORED")
             tmux("send-keys", "Enter")
             wait_for("BBRESTORED")

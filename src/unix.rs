@@ -250,11 +250,13 @@ impl Engine {
                             {
                                 let marker = if i == *selected { "›" } else { " " };
                                 let label = crate::menu::sanitize_text(&c.label);
-                                let mut c = c.clone();
-                                if en {
-                                    crate::locale::localize(&mut c);
-                                }
-                                let description = crate::menu::sanitize_text(&c.description);
+                                let description = if en {
+                                    let mut translated = c.clone();
+                                    crate::locale::localize(&mut translated);
+                                    crate::menu::sanitize_text(&translated.description)
+                                } else {
+                                    crate::menu::sanitize_text(&c.description)
+                                };
                                 lines.push(crate::menu::truncate_to_width(
                                     &format!("{marker} {label}  {description}"),
                                     80,
@@ -276,7 +278,7 @@ impl Engine {
                             response = format!("list\t{}", lines.join("\t"));
                         }
                     }
-                    writeln!(out, "{id}\t{response}")?;
+                    out.write_all(format!("{id}\t{response}\n").as_bytes())?;
                 }
                 _ => anyhow::bail!("Unsupported editor request"),
             }
