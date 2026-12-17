@@ -1,0 +1,155 @@
+git-switch	Switch Git branches	Choose a branch from this repository.
+git-create	Create a Git branch	Switch to a new branch from an optional starting point.
+git-worktree-add	Add a Git worktree	Choose a directory, branch and starting revision.
+git-worktree-select	Open a Git worktree	Change to the directory of an existing worktree.
+git-log	Show Git history	List commits for a revision or a file.
+git-diff	Compare Git changes	Limit the diff to a revision or path.
+uv-venv	Create a virtual environment with uv	Choose a directory and Python version.
+uv-sync	Sync a uv project	Install the project dependencies and any selected group.
+uv-run	Run a project script with uv	Select a script from the Python project.
+uv-pytest	Run pytest with uv	Choose a test path and optional filter.
+cargo-build	Build a Rust workspace	Choose a Cargo package and features.
+cargo-test	Run Cargo tests	Select a package, features and test target.
+npm-run	Run an npm script	Choose a script from package.json.
+pnpm-run	Run a pnpm script	Choose a script from package.json.
+yarn-run	Run a Yarn script	Choose a script from package.json.
+bun-run	Run a Bun script	Choose a script from package.json.
+compose-up	Start Compose services	Start the selected service in the background.
+compose-logs	Follow Compose logs	Stream logs for the selected Compose service.
+ps-find	Find files in PowerShell	Search a directory recursively using a file name pattern.
+codex-review	Review changes with Codex	Choose the base branch for the review.
+ps-search	Search file contents in PowerShell	Find literal text in the selected files.
+rg-search	Search the project with ripgrep	Show line numbers for literal matches.
+conda-run	Run in a Conda environment	Select an environment and a program.
+compose-exec	Open a shell in a Compose service	Choose a running service and the shell to start.
+kube-exec	Open a shell in a Kubernetes pod	Enter the pod name and the shell to start.
+git-undo	Undo the last commit and keep changes	Move HEAD back one commit. Check for shared history first.
+git-status	Check working tree status	Show the current branch and a summary of changes.
+git-staged	Review staged changes	Compare the index with HEAD for the selected path.
+git-stage	Stage a file	Add its current contents to the index.
+git-unstage	Unstage a file	Remove changes from the index and keep the working copy.
+git-blame	Find the last change to each line	Show the commit and author for each line.
+git-show	Inspect a commit	Show the commit message and patch for a revision.
+git-fetch	Fetch from all remotes	Update remote references over the network.
+git-graph	View the Git branch graph	Show all branches, tags and commit subjects.
+git-stash-list	List Git stashes	Review saved sets of uncommitted changes.
+cargo-check	Check a Rust project	Look for compiler errors without linking.
+cargo-clippy	Run Clippy	Check a package for common Rust mistakes.
+cargo-format	Check Rust formatting	Check all workspace sources without changing them.
+cargo-doc	Build Rust documentation	Generate local docs without dependency documentation.
+cargo-tree	Inspect Cargo dependencies	Show the dependency tree of a package.
+cargo-release	Build a release binary	Use the Cargo release profile.
+npm-scripts	List npm scripts	Show script names and commands from package.json.
+npm-deps	List direct npm dependencies	Show the top level of the installed dependency tree.
+npm-why	Explain an npm dependency	Show why this package was installed.
+npm-outdated	Find outdated npm dependencies	Check the registry for newer versions.
+npm-test	Run npm tests	Run the test script defined by this project.
+node-check	Check JavaScript syntax	Parse the script without running it.
+python-venv	Create a Python virtual environment	Choose a directory for the new environment.
+python-pip-list	List Python packages	Show installed packages for the current interpreter.
+python-pip-show	Inspect a Python package	Display its version, location and dependencies.
+python-pip-check	Check Python dependencies	Report missing or incompatible packages.
+python-test	Run a pytest target	Choose a test file or directory.
+python-freeze	Export Python package versions	Print package requirements for the current interpreter.
+ps-location	Change directory	Use a literal path, including any brackets.
+ps-tail	Read the end of a log	Show the last 50 lines of a file.
+ps-hash	Compute a file hash	Get the SHA-256 digest with PowerShell.
+ps-open	Read a file as text	Read the entire file as a single string.
+ps-where	Find a PowerShell command	List all matching commands, including aliases.
+ps-files	List hidden items in PowerShell	Include hidden entries in the selected directory.
+ps-children	List directory contents	Browse files and folders with Get-ChildItem.
+ps-process	Find processes in PowerShell	Look up running processes by name.
+git-file-log	Follow a file across renames	Show one line per commit in the file history.
+git-branch-contains	Find branches containing a commit	List local branches that include a revision.
+git-diff-stat	Summarize Git changes	Count changed files, insertions and deletions.
+cargo-bin	Run a Rust binary target	Choose a binary from the Cargo project.
+cargo-example	Run a Rust example	Choose an example target from the project.
+npm-version	Look up an npm package version	Read version metadata from the registry.
+pnpm-why	Trace a pnpm dependency	Find packages that depend on the selected package.
+node-test	Run Node.js tests	Use the built-in Node.js test runner.
+python-json	Format a JSON file	Pretty-print and validate JSON using Python.
+python-select-test	Filter pytest cases	Select tests with a keyword expression.
+ruff-check	Lint Python with Ruff	Check a file or directory for lint violations.
+ruff-format	Check Python formatting	Report files that Ruff would reformat.
+ps-exists	Check whether a path exists	Test a literal file or directory path.
+code-open	Open a project in VS Code	Reuse an existing editor window.
+dotnet-test	Run .NET tests	Select a project or solution to test.
+go-test	Run Go tests	Test packages below the current directory.
+conda-activate	Activate a Conda environment	Switch the current shell to the selected environment.
+kube-logs	Read Kubernetes pod logs	Select a pod in the current cluster context.
+ssh-connect	Connect to an SSH host	Choose a host alias from your SSH configuration.
+files-ls-lah	List files including hidden entries	Show details and human-readable sizes.
+files-pwd-p	Show the physical working directory	Resolve symbolic links in the current path.
+files-realpath	Resolve an absolute path	Print the canonical name of a file or folder.
+files-stat	Inspect file metadata	Show permissions, ownership, size and timestamps.
+files-file	Identify a file type	Inspect the file contents to infer its format.
+files-find	Find files recursively	List regular files under a directory.
+files-find-folders	Find directories recursively	List directories under the starting path.
+files-find-empty	Find empty files and directories	Search recursively from the selected path.
+files-tree-l-2	Show two directory levels	Print the first two levels as a tree.
+files-du-sh	Measure directory size	Summarize disk usage in readable units.
+files-df-h	Check available disk space	Show usage for mounted file systems.
+files-readlink-f	Resolve a symbolic link	Follow links to the final absolute path.
+files-sha256sum	Compute a SHA-256 checksum	Print a file digest for comparison.
+files-tar-tf	List a tar archive	Show member paths without extracting files.
+files-unzip-l	List a ZIP archive	Show file names and sizes without extracting.
+files-gzip-t	Test a gzip archive	Check the compressed data for errors.
+text-head-n-20	Read the start of a file	Show the first 20 lines.
+text-tail-n-50	Read the end of a file	Show the last 50 lines.
+text-tail-f	Follow a log file	Show new lines as the file grows.
+text-wc-l	Count lines	Count newline characters in a file.
+text-wc-c	Count bytes	Print the size of a file in bytes.
+text-sort-u	Sort unique lines	Sort the file and suppress duplicate lines.
+text-sort-n	Sort lines numerically	Compare the numeric values at the start of each line.
+text-uniq-c	Count adjacent duplicates	Print a count for each group of identical lines.
+text-grep-in	Search text ignoring case	Search recursively and show matching line numbers.
+text-cut-d-f1	Extract the first comma-separated field	Read up to the first comma on each line.
+text-jq	Format JSON with jq	Pretty-print JSON from the selected file.
+text-jq-keys	List JSON keys	Read the keys of a top-level object.
+text-less-n	Page through numbered lines	Browse a file with line numbers.
+text-cat-n	Number every line	Print the file with numbered lines.
+system-free-h	Inspect memory usage	Show RAM and swap in readable units.
+system-uptime	Check system load	Show uptime, user count and load averages.
+system-ps-ef	List all processes	Show process owners, IDs and command lines.
+system-pgrep-a	Find processes by name	Print matching process IDs and full commands.
+system-top-b-n-1	Capture a resource snapshot	Display one noninteractive update from top.
+system-uname-r	Show the kernel release	Print the running kernel version.
+system-lsblk-f	List file systems on block devices	Show device names, formats and mount points.
+system-findmnt-target	Identify a mount point	Find the file system containing a path.
+system-id	Check user and group IDs	Show the current identity and group membership.
+system-who	List logged-in users	Show active system login sessions.
+system-date-u	Show UTC time	Print the current date and time in UTC.
+system-systemctl-failed	Find failed systemd units	List units currently marked as failed.
+system-systemctl-status	Check service status	Inspect the state and recent log of a systemd unit.
+system-systemctl-list-timers	List systemd timers	Show upcoming and previous timer activations.
+system-systemctl-cat	Read a unit configuration	Display the unit file and its overrides.
+system-journalctl-u	Read a service log	Filter journal entries by unit.
+system-journalctl-b	Read logs since boot	Restrict the journal to the current boot.
+system-journalctl-disk-usage	Check journal disk usage	Show space used by journal files.
+system-systemd-analyze-blame	Inspect boot timings	Sort units by initialization time.
+network-ip-brief-address	Check network addresses	Show a compact list of interfaces and addresses.
+network-ip-route-show	Show the routing table	List configured network routes.
+network-ss-ltn	List listening TCP ports	Show numeric local addresses and ports.
+network-hostname-s	Show the short hostname	Print the computer name without its domain.
+network-ping-c-3	Check host reachability	Send three echo requests to a host.
+network-dig	Look up DNS records	Query a domain name using the configured resolver.
+network-curl-head	Inspect HTTP headers	Send a HEAD request to the selected URL.
+packages-apt-list-installed	List installed APT packages	Show local package names and versions.
+packages-apt-list-upgradable	Find available APT upgrades	Use the current package index to list upgrades.
+packages-apt-search	Search APT packages	Search package names and descriptions.
+packages-apt-show	Read APT package information	Show package metadata from the local index.
+packages-apt-cache-policy	Check the candidate package version	Show installed and available versions and priorities.
+packages-apt-cache-depends	Inspect APT dependencies	List dependencies of the selected package.
+packages-dpkg-l	List files installed by a package	Look up file paths in the local package database.
+packages-dpkg-s	Find the package that owns a file	Look up an installed path in the package database.
+packages-dpkg-audit	Check for incomplete installations	Report partially installed or inconsistent packages.
+terminal-tmux-list-sessions	List tmux sessions	Show sessions on the current tmux server.
+terminal-tmux-attach-session-t	Attach to a tmux session	Choose an existing session by name.
+terminal-tmux-new-session-s	Create a tmux session	Start a named terminal session.
+terminal-tmux-list-panes	List tmux panes	Show panes in the current window.
+terminal-tmux-list-keys	Inspect tmux key bindings	Show shortcuts configured on the current server.
+terminal-which-a	Locate an executable	List all matching programs on PATH.
+terminal-man	Read a manual page	Look up a command in the local manual.
+build-cmake-list-presets	List CMake presets	Show configuration presets in this project.
+build-gcc-wall-fsyntax-only	Check C source syntax	Enable common warnings and stop before compilation.
+build-nm-defined-only	List defined symbols	Show symbols defined in a binary or object file.

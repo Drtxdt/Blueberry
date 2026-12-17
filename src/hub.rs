@@ -1,10 +1,12 @@
 pub(crate) mod intent;
+mod presentation;
 use crate::{
     config,
     model::{Candidate, CandidateKind},
 };
 use anyhow::{Context, Result, bail};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
+pub(crate) use presentation::GuideView;
 use serde::{Deserialize, Serialize};
 #[cfg(any(windows, test))]
 use std::time::Duration;
@@ -542,6 +544,15 @@ pub fn form_completion(
     entered: &str,
     original_len: usize,
 ) -> crate::model::Completion {
+    form_completion_for(form, entered, original_len, false)
+}
+
+pub(crate) fn form_completion_for(
+    form: &TemplateForm,
+    entered: &str,
+    original_len: usize,
+    english: bool,
+) -> crate::model::Completion {
     let Some(field) = form.current() else {
         return Default::default();
     };
@@ -610,11 +621,33 @@ pub fn form_completion(
             };
             (entered.to_owned(), hint)
         } else if !field.default.is_empty() {
-            (format!("默认值：{}", field.default), "直接确认使用默认值")
+            (
+                if english {
+                    format!("Default: {}", field.default)
+                } else {
+                    format!("默认值：{}", field.default)
+                },
+                "直接确认使用默认值",
+            )
         } else if !field.required {
-            ("跳过此项".into(), "留空继续")
+            (
+                if english {
+                    "Skip this field"
+                } else {
+                    "跳过此项"
+                }
+                .into(),
+                "留空继续",
+            )
         } else {
-            (format!("输入{name}"), "等待输入")
+            (
+                if english {
+                    format!("Enter {name}")
+                } else {
+                    format!("输入{name}")
+                },
+                "等待输入",
+            )
         };
         candidates.insert(
             0,
@@ -634,7 +667,14 @@ pub fn form_completion(
     }
     let status = if field.required { "必填" } else { "可选" };
     let label = name.strip_suffix("（可选）").unwrap_or(name);
-    let mut heading = format!("填写参数：{label} · 参数 {position}/{count} · {status}");
+    let mut heading = if english {
+        format!(
+            "Argument: {label} · {position}/{count} · {}",
+            crate::locale::term(status)
+        )
+    } else {
+        format!("填写参数：{label} · 参数 {position}/{count} · {status}")
+    };
     if !field.flag.is_empty() {
         heading.push_str(&format!(" · {}", field.flag));
     }
@@ -1619,12 +1659,17 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
     let query = original.to_lowercase();
     let values = blueberry_guide::assignments(&options.values).map_err(anyhow::Error::msg)?;
     let mut items = workflow_templates();
+    let settings = config::load(config_path)?;
+    let view = GuideView::new(options.shell, settings.english(""));
+    items.retain_mut(|t| view.adapt_shell(t));
     let exact = items
         .iter()
         .find(|t| {
             t.id == query
                 || t.id.strip_prefix("builtin:") == Some(&query)
                 || t.name.to_lowercase() == query
+                || presentation::translation(&t.id)
+                    .is_some_and(|(title, _)| title.eq_ignore_ascii_case(&query))
                 || t.tags.iter().any(|tag| tag.to_lowercase() == query)
         })
         .map(|t| t.id.clone());
@@ -1649,7 +1694,9 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
         items.len()
     );
     let mut result = Vec::new();
-    for item in items {
+    for mut item in items {
+        let language = settings.english(item.tokens.first().map_or("", String::as_str));
+        GuideView::new(options.shell, language).translate(&mut item);
         for key in values.keys() {
             anyhow::ensure!(
                 item.parameters.iter().any(|p| &p.name == key),
@@ -1668,7 +1715,6 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
             .collect::<Vec<_>>();
         let mut suggestions = BTreeMap::new();
         if options.choices {
-            let settings = config::load(config_path)?;
             let cwd = env::current_dir()?;
             let environment = env::vars().collect();
             let mut form = TemplateForm::new(item.clone())?;
@@ -1717,8 +1763,13 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
     Ok(0)
 }
 
-fn builtins() -> Vec<SavedCommand> {
-    templates_as_commands(workflow_templates())
+fn builtins(view: GuideView) -> Vec<SavedCommand> {
+    let mut templates = workflow_templates();
+    templates.retain_mut(|t| view.adapt_shell(t));
+    for t in &mut templates {
+        view.translate(t);
+    }
+    templates_as_commands(templates)
 }
 
 fn actions() -> Vec<SavedCommand> {
@@ -1904,8 +1955,9 @@ pub fn run(config_path: Option<&Path>, query: Option<&str>) -> Result<u32> {
     items.extend(project_templates_as_commands(
         crate::packs::approved_templates(&std::env::current_dir()?)?,
     ));
-    items.extend(builtins());
-    items.extend(actions());
+    let view = GuideView::new(blueberry_cli::Shell::Pwsh, settings.english(""));
+    items.extend(builtins(view));
+    items.extend(view.actions());
     if settings.history.use_native() {
         items.extend(history(settings.workbench.history_limit));
     }
@@ -2184,6 +2236,7 @@ pub fn search_with_history_guided(
         history_path,
         guided,
         &intent::Context::default(),
+        GuideView::new(blueberry_cli::Shell::Pwsh, settings.english("")),
     )
 }
 pub(crate) fn search_in(
@@ -2193,18 +2246,22 @@ pub(crate) fn search_in(
     history_path: Option<&Path>,
     guided: Option<CommandTemplate>,
     project: &intent::Context,
+    view: GuideView,
 ) -> (Vec<Candidate>, BTreeMap<String, CommandTemplate>) {
     let saved = cached_commands();
     let mut items = saved.favorites;
-    if let Some(guided) = guided {
+    if let Some(mut guided) = guided
+        && view.adapt_shell(&mut guided)
+    {
+        view.translate(&mut guided);
         items.insert(0, guided_as_command(guided));
     }
     items.extend(templates_as_commands(saved.templates));
     items.extend(project_templates_as_commands(
         crate::packs::cached_templates(),
     ));
-    items.extend(builtins());
-    items.extend(actions());
+    items.extend(builtins(view));
+    items.extend(view.actions());
     items.extend(
         (if settings.history.is_private() {
             vec![]
@@ -2219,7 +2276,12 @@ pub(crate) fn search_in(
         .map(|command| SavedCommand {
             name: command.lines().next().unwrap_or("").to_owned(),
             command,
-            description: "PowerShell 历史".into(),
+            description: if view.english {
+                "Shell history"
+            } else {
+                "Shell 历史"
+            }
+            .into(),
             tags: Vec::new(),
             kind: HubKind::History,
             template: None,
@@ -2257,6 +2319,12 @@ pub(crate) fn search_in(
             } else {
                 format!("hub:{index}:{}", item.command)
             };
+            let generated = matches!(item.kind, HubKind::Action | HubKind::Guided)
+                || item.kind == HubKind::Template
+                    && item
+                        .template
+                        .as_ref()
+                        .is_some_and(|t| presentation::translation(&t.id).is_some());
             if let Some(template) = item.template {
                 templates.insert(id.clone(), template);
             }
@@ -2270,7 +2338,8 @@ pub(crate) fn search_in(
                 label: item.name,
                 insert_text: item.command.clone(),
                 description: if review.is_some() {
-                    "项目命令包来源、校验与批准差异；F1 查看".into()
+                    crate::locale::text(view.english, "项目命令包来源、校验与批准差异；F1 查看")
+                        .into_owned()
                 } else {
                     item.description.clone()
                 },
@@ -2290,8 +2359,14 @@ pub(crate) fn search_in(
                     "Blueberry 工作台".into()
                 },
                 detail: review.unwrap_or_else(|| {
-                    let mut detail = format!("命令  {}", item.command);
-                    if !item.tags.is_empty() {
+                    let mut detail = format!(
+                        "{}  {}",
+                        if view.english { "Command" } else { "命令" },
+                        item.command
+                    );
+                    if !item.tags.is_empty() && view.english && !generated {
+                        detail.push_str(&format!("\nKeywords  {}", item.tags.join(", ")));
+                    } else if !item.tags.is_empty() && !view.english {
                         detail.push_str(&format!("\n关键词  {}", item.tags.join("、")));
                     }
                     detail

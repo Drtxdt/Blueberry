@@ -222,7 +222,13 @@ impl Session {
             .as_ref()
             .and_then(|ui| ui.form_view(&completion.candidates, self.selected));
         let help = if self.details && self.ui.is_none() {
-            crate::inspect::extra(&self.line, self.cursor, candidate)
+            crate::inspect::extra(
+                &self.line,
+                self.cursor,
+                candidate,
+                settings.english(&self.line),
+                blueberry_cli::Shell::Pwsh,
+            )
         } else {
             None
         };
@@ -435,20 +441,31 @@ impl Session {
             ));
         });
     }
-    fn scroll_help(&mut self, key: &str, candidate: Option<&Candidate>) -> bool {
+    fn scroll_help(&mut self, key: &str, candidate: Option<&Candidate>, settings: &Config) -> bool {
         if !self.details || !matches!(key, "PageDown" | "PageUp") {
             self.detail_page = 0;
             return false;
         }
         let extra = if self.ui.is_none() {
-            crate::inspect::extra(&self.line, self.cursor, candidate)
+            crate::inspect::extra(
+                &self.line,
+                self.cursor,
+                candidate,
+                settings.english(&self.line),
+                blueberry_cli::Shell::Pwsh,
+            )
         } else {
             None
         };
         let max = candidate.map_or(0, |c| {
-            crate::menu::expanded_lines(c, (self.width as usize).clamp(1, 100), extra.as_deref())
-                .len()
-                .saturating_sub(1)
+            crate::menu::expanded_lines_for(
+                c,
+                (self.width as usize).clamp(1, 100),
+                extra.as_deref(),
+                settings.english(&self.line),
+            )
+            .len()
+            .saturating_sub(1)
                 / 3
         });
         self.detail_page = if key == "PageUp" {
@@ -485,7 +502,7 @@ impl Session {
         self.revision = next;
         self.selected_id = None;
         let key = value["key"].as_str().unwrap_or("");
-        if self.scroll_help(key, seen.as_ref().map(|v| &v.2))
+        if self.scroll_help(key, seen.as_ref().map(|v| &v.2), settings)
             && let Some(rows) = self.last_completion.clone()
         {
             return Ok(self.paint_snapshot(rows, settings, token));
@@ -728,6 +745,7 @@ impl Session {
         self.selected = if self.scroll_help(
             value["key"].as_str().unwrap_or(""),
             completion.candidates.get(current),
+            settings,
         ) {
             current
         } else if value["key"] == "F1" {

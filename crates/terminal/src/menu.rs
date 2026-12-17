@@ -68,7 +68,7 @@ pub fn render_with_state(
     state: MenuState,
     available_rows: usize,
 ) -> MenuFrame {
-    let english = config.english(if state.command.is_empty() {
+    let english = config.english(if state.command.is_empty() && !state.workbench {
         query
     } else {
         state.command
@@ -275,7 +275,7 @@ pub fn render_with_state(
     }
     if state.details {
         push(&format!("{}：{}", candidate.label, candidate.description));
-        for line in expanded_lines(candidate, frame.width as usize, state.context_help)
+        for line in expanded_lines_for(candidate, frame.width as usize, state.context_help, english)
             .iter()
             .skip(state.detail_page * 3)
             .take(3)
@@ -335,6 +335,14 @@ pub fn detail_lines(candidate: &Candidate, width: usize) -> Vec<String> {
     expanded_lines(candidate, width, None)
 }
 pub fn expanded_lines(candidate: &Candidate, width: usize, help: Option<&str>) -> Vec<String> {
+    expanded_lines_for(candidate, width, help, false)
+}
+pub fn expanded_lines_for(
+    candidate: &Candidate,
+    width: usize,
+    help: Option<&str>,
+    english: bool,
+) -> Vec<String> {
     let mut parts = Vec::new();
     if let Some(text) = help {
         parts.push(text.to_owned());
@@ -343,14 +351,21 @@ pub fn expanded_lines(candidate: &Candidate, width: usize, help: Option<&str>) -
         parts.push(candidate.detail.trim().to_owned());
     }
     if !candidate.source.is_empty() {
-        parts.push(format!("来源：{}", display_source(&candidate.source)));
+        let source = display_source(&candidate.source);
+        parts.push(if english {
+            format!("Source: {}", crate::locale::term(source))
+        } else {
+            format!("来源：{source}")
+        });
     }
     if !candidate.description_source.is_empty() && candidate.description_source != candidate.source
     {
-        parts.push(format!(
-            "说明来源：{}",
-            display_source(&candidate.description_source)
-        ));
+        let source = display_source(&candidate.description_source);
+        parts.push(if english {
+            format!("Description: {}", crate::locale::term(source))
+        } else {
+            format!("说明来源：{source}")
+        });
     }
     if !candidate.match_reason.is_empty() {
         parts.push(candidate.match_reason.clone());
@@ -417,6 +432,7 @@ struct Layout<'a> {
     max_rows: usize,
     border: &'a str,
     form: Option<&'a FormView>,
+    english: bool,
     title: Option<&'a str>,
     panel: bool,
 }
@@ -513,6 +529,7 @@ fn render_form(
             border: if bordered { &config.ui.border } else { "none" },
             title: Some(title),
             form: Some(form),
+            english,
             panel: true,
         },
     );
@@ -573,7 +590,11 @@ fn render_form(
     }
     push(&crate::locale::text(english, &status));
     if state.details {
-        push(&format!("{} · {}", row.source, form.preview));
+        push(&format!(
+            "{} · {}",
+            crate::locale::text(english, &row.source),
+            form.preview
+        ));
     } else if narrow {
         push(&format!(
             "{}  {}",
@@ -601,6 +622,7 @@ fn render_with_layout(
         max_rows,
         border,
         form,
+        english,
         title,
         panel,
     } = layout;
@@ -703,26 +725,25 @@ fn render_with_layout(
         if let Some(form) = form {
             let value = if !active.insert_text.is_empty() {
                 active.insert_text.as_str()
-            } else if active.label == "跳过此项" {
-                "跳过此项"
+            } else if matches!(active.label.as_str(), "跳过此项" | "Skip this field") {
+                &active.label
+            } else if english {
+                "Waiting for input"
             } else {
                 "待输入"
             };
             wrap_into(
                 &mut notes,
-                &format!(
-                    "{}{value}",
-                    if config.ui.language.english() {
-                        "Current: "
-                    } else {
-                        "当前值："
-                    }
-                ),
+                &format!("{}{value}", if english { "Current: " } else { "当前值：" }),
                 right,
                 height.saturating_sub(2).max(1),
             );
             let info = if active.description.is_empty() {
-                &active.source
+                if english {
+                    crate::locale::term(&active.source)
+                } else {
+                    &active.source
+                }
             } else {
                 &active.description
             };
@@ -733,11 +754,7 @@ fn render_with_layout(
                 &mut notes,
                 &format!(
                     "{}  {}",
-                    if config.ui.language.english() {
-                        "Preview"
-                    } else {
-                        "预览"
-                    },
+                    if english { "Preview" } else { "预览" },
                     form.preview
                 ),
                 right,

@@ -243,8 +243,17 @@ impl Search {
         if self.query.is_empty() {
             return Some(0.);
         }
+        // English names remain searchable in a Chinese session as well.
+        let translated = if self.query.is_ascii() && item.kind == HubKind::Template {
+            item.template
+                .as_ref()
+                .and_then(|t| presentation::translation(&t.id))
+                .map_or("", |p| p.0)
+        } else {
+            ""
+        };
         let all = format!(
-            "{} {} {} {}",
+            "{} {} {} {} {translated}",
             item.name,
             item.description,
             item.command,
@@ -325,7 +334,15 @@ fn top_three_by_tool_family() {
         };
         for q in fields {
             count += 1;
-            let (rows, templates) = search_in(&settings, q, &[], None, None, &Context::default());
+            let (rows, templates) = search_in(
+                &settings,
+                q,
+                &[],
+                None,
+                None,
+                &Context::default(),
+                GuideView::new(blueberry_cli::Shell::Pwsh, false),
+            );
             let metric = families.entry(family).or_default();
             metric.1 += 1;
             let top = rows
@@ -360,7 +377,16 @@ fn package_manager_project_bias() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("pnpm-lock.yaml"), "").unwrap();
     let ctx = Context::new(dir.path(), None);
-    let rows = search_in(&Default::default(), "运行脚本", &[], None, None, &ctx).0;
+    let rows = search_in(
+        &Default::default(),
+        "运行脚本",
+        &[],
+        None,
+        None,
+        &ctx,
+        GuideView::new(blueberry_cli::Shell::Pwsh, false),
+    )
+    .0;
     assert!(
         rows[0].id.ends_with("pnpm-run"),
         "{:?}",

@@ -96,6 +96,8 @@ fn render_overlay(
                 &state.line,
                 state.cursor,
                 state.completion.candidates.get(state.selected),
+                state.config.english(&state.line),
+                blueberry_cli::Shell::Pwsh,
             )
         } else {
             None
@@ -2160,7 +2162,13 @@ impl State {
                             if self.workbench.active {
                                 None
                             } else {
-                                crate::inspect::extra(&self.line, self.cursor, Some(c))
+                                crate::inspect::extra(
+                                    &self.line,
+                                    self.cursor,
+                                    Some(c),
+                                    self.config.english(&self.line),
+                                    blueberry_cli::Shell::Pwsh,
+                                )
                             }
                             .as_deref(),
                         )

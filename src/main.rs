@@ -1682,7 +1682,7 @@ fn execute() -> Result<u32> {
                     println!("[{}] {}  {}", d.severity, d.message, d.advice)
                 }
                 if let Some(h) = result.help {
-                    println!("示例  {}\n注意  {}\n{}", h.example, h.caution, h.url)
+                    println!("{}", h.details(settings.english(&line)))
                 }
             }
             Ok(0)

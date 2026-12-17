@@ -72,6 +72,8 @@ fn segment_tokens(line: &str, cursor: usize, d: Dialect) -> Option<Vec<crate::en
 #[derive(Debug, Clone, Serialize)]
 pub struct CommandModel {
     #[serde(skip)]
+    builtin: bool,
+    #[serde(skip)]
     original: String,
     pub cursor: usize,
     pub command: String,
@@ -84,6 +86,8 @@ pub struct CommandModel {
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct ArgumentBinding {
+    #[serde(skip)]
+    description_key: Option<String>,
     pub label: String,
     pub raw: String,
     pub quote: Option<char>,
@@ -104,6 +108,33 @@ pub struct ArgumentBinding {
     pub requires: Vec<String>,
     #[serde(skip)]
     pub repeatable: bool,
+}
+impl ArgumentBinding {
+    pub(crate) fn display_value<'a>(&self, value: &'a str, english: bool) -> &'a str {
+        if english && self.kind == "switch" {
+            crate::locale::term(value)
+        } else {
+            value
+        }
+    }
+    pub(crate) fn display_description(&self, english: bool) -> &str {
+        if !self.editable {
+            return if english {
+                "Read-only. The original text will be preserved."
+            } else {
+                "只读，保留原文"
+            };
+        }
+        if english && let Some(id) = &self.description_key {
+            if self.description == "仅指定容器端口，主机端口由 Docker 分配" {
+                return crate::locale::term(&self.description);
+            }
+            if let Some(description) = crate::locale::description(id) {
+                return description;
+            }
+        }
+        &self.description
+    }
 }
 #[derive(Clone, Debug, Serialize)]
 pub struct TextEdit {
@@ -180,6 +211,7 @@ fn positional(context: &str, create: bool) -> Option<(&'static str, &'static str
 
 fn binding(label: &str, raw: &str, start: usize, index: usize) -> ArgumentBinding {
     ArgumentBinding {
+        description_key: None,
         label: label.into(),
         raw: raw.into(),
         quote: analyze_quotes(raw).0.map(char::from),
@@ -239,6 +271,15 @@ fn option<'a>(node: &'a Node, token: &str, ps: bool) -> Option<(&'a OptionDef, u
         .max_by_key(|(o, offset)| (*offset, o.provider.is_some()))
 }
 impl CommandModel {
+    pub(crate) fn display_description(&self, english: bool) -> &str {
+        if english
+            && self.builtin
+            && let Some(s) = crate::locale::description(&self.context)
+        {
+            return s;
+        }
+        &self.description
+    }
     pub fn parse(line: &str, cursor: usize, catalog: &Catalog) -> Option<Self> {
         Self::parse_for(line, cursor, catalog, Shell::Pwsh)
     }
@@ -297,6 +338,7 @@ impl CommandModel {
         let mut node = catalog.nodes.get(&command)?;
         let ps = shell.powershell() && root_is_insensitive(&command);
         let mut model = Self {
+            builtin: false,
             original: line.into(),
             cursor,
             context: command.clone(),
@@ -366,6 +408,9 @@ impl CommandModel {
                         binding(option_label(&node.path, name, source), value, start, i - 1);
                     f.option = name.into();
                     f.description = def.description.clone();
+                    if def.source == "builtin" {
+                        f.description_key = Some(format!("{} {}", node.path, def.name()));
+                    }
                     f.provider = source.into();
                     f.conflicts = def.conflicts.clone();
                     f.requires = def.requires.clone();
@@ -455,6 +500,7 @@ impl CommandModel {
             positions += 1;
         }
         model.context = node.path.clone();
+        model.builtin = node.source == "builtin";
         model.description = node.description.clone();
         model.examples = node.examples.clone();
         if positions == 0
@@ -543,6 +589,13 @@ impl CommandModel {
             "请输入有效的参数值"
         );
         let range = f.span;
+        // Only the two synthetic switch choices have translated spellings.
+        // Literal user values (including "On", "Off" and "关闭") stay untouched.
+        let value = match (f.kind.as_str(), value) {
+            ("switch", "On") => "开启",
+            ("switch", "Off") => "关闭",
+            _ => value,
+        };
         let raw = &self.original[range.start..range.end];
         let text = if f.value == value {
             raw.into()
@@ -619,20 +672,25 @@ impl CommandModel {
             ..Default::default()
         }
     }
-    pub(crate) fn field_candidates(&self) -> Vec<Candidate> {
+    pub(crate) fn field_candidates(&self, english: bool) -> Vec<Candidate> {
         self.fields
             .iter()
             .enumerate()
             .map(|(i, f)| {
-                let value = if f.missing { "待填写" } else { &f.value };
+                let label = if english {
+                    crate::locale::term(&f.label)
+                } else {
+                    &f.label
+                };
+                let value = if f.missing {
+                    if english { "Required" } else { "待填写" }
+                } else {
+                    f.display_value(&f.value, english)
+                };
                 Candidate {
                     id: format!("editor:field:{i}"),
-                    label: format!("{}  {value}", f.label),
-                    description: if f.editable {
-                        f.description.clone()
-                    } else {
-                        "只读，保留原文".into()
-                    },
+                    label: format!("{label}  {value}"),
+                    description: f.display_description(english).into(),
                     detail: format!("{}\n{}", self.context, self.original),
                     source: "命令编辑器".into(),
                     ..Default::default()

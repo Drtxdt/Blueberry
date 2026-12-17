@@ -21,6 +21,12 @@ fn part(s: &str) -> String {
     if let Some(v) = UI.get(s) {
         return (*v).into();
     }
+    // The tail of a hint may be a literal query or pasted diagnostic.
+    if let Some((key, input)) = s.split_once("  ")
+        && key.starts_with("Esc ")
+    {
+        return format!("{}  {input}", part(key));
+    }
     for (prefix, en) in [
         ("筛选  ", "Filter  "),
         ("已选 ", "Marked "),
@@ -73,7 +79,13 @@ pub fn text(english: bool, s: &str) -> Cow<'_, str> {
     )
 }
 pub fn localize(row: &mut Candidate) {
-    if row.description_source != "user" && !row.source.to_ascii_lowercase().ends_with(".toml") {
+    if row.description_source != "user"
+        && !row.source.to_ascii_lowercase().ends_with(".toml")
+        && !row.id.starts_with("editor:")
+        && !row.id.starts_with("inspect:")
+        && !row.id.starts_with("hub:")
+        && row.id != "fix:manual"
+    {
         if let Some(s) = description(&row.id) {
             row.description = s.into();
             row.language = "en".into();
@@ -82,16 +94,11 @@ pub fn localize(row: &mut Candidate) {
             row.language = "en".into();
         }
     }
-    if row.id.starts_with("hub:template:builtin:")
-        || matches!(
-            row.id.as_str(),
-            "editor:start" | "inspect:start" | "fix:start" | "fix:manual"
-        )
-    {
+    if matches!(
+        row.id.as_str(),
+        "editor:start" | "inspect:start" | "fix:start" | "fix:manual"
+    ) {
         row.label = text(true, &row.label).into_owned();
-        if row.id.starts_with("hub:template:builtin:") {
-            row.description = row.insert_text.clone();
-        }
     }
     row.match_reason = text(true, &row.match_reason).into_owned();
 }

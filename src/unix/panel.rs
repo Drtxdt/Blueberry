@@ -133,6 +133,18 @@ impl<'a> Panel<'a> {
         let body = height.saturating_sub(4).min(100) as usize;
         let form = self.ui.form_view(&self.rows.candidates, self.selected);
         let query = self.ui.query().unwrap_or(&self.filter.text);
+        let en = self.engine.settings.english(&self.original.line);
+        let help = if self.details && !self.ui.active {
+            crate::inspect::extra(
+                &self.original.line,
+                self.original.cursor,
+                self.rows.candidates.get(self.selected),
+                en,
+                self.engine.shell,
+            )
+        } else {
+            None
+        };
         let frame = menu::render_with_state(
             &self.rows.candidates,
             self.selected,
@@ -146,6 +158,7 @@ impl<'a> Panel<'a> {
                 incomplete: self.rows.pending,
                 details: self.details,
                 detail_page: self.page,
+                context_help: help.as_deref(),
                 argument_hint: Some(&self.rows.argument_hint),
                 diagnostic: self
                     .ui
@@ -159,7 +172,6 @@ impl<'a> Panel<'a> {
         );
         self.hits = frame.hits;
         let clip = |s: &str| truncate_to_width(&sanitize_text(s), width.into());
-        let en = self.engine.settings.english(&self.original.line);
         let header = if en {
             if self.ui.active {
                 "Blueberry Workbench"

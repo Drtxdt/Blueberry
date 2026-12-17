@@ -96,35 +96,72 @@ static HELP: LazyLock<BTreeMap<&str, Help>> = LazyLock::new(|| {
         })
         .collect()
 });
-impl Help {
-    fn text(&self) -> String {
-        format!("{}\n{}", self.purpose, self.details())
+static HELP_EN: LazyLock<BTreeMap<&str, Help>> = LazyLock::new(|| {
+    include_str!("../specs/knowledge.en.txt")
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split('|');
+            let key = fields.next()?;
+            let original = HELP.get(key)?;
+            Some((
+                key,
+                Help {
+                    purpose: fields.next()?,
+                    caution: fields.next()?,
+                    ..original.clone()
+                },
+            ))
+        })
+        .collect()
+});
+
+fn help_for(context: &str, english: bool) -> Option<&'static Help> {
+    if english && let Some(help) = HELP_EN.get(context) {
+        return Some(help);
     }
-    fn details(&self) -> String {
+    HELP.get(context)
+}
+
+impl Help {
+    pub fn details(&self, english: bool) -> String {
+        let (example, caution) = if english {
+            ("Example", "Caution")
+        } else {
+            ("示例", "注意")
+        };
         format!(
-            "示例  {}\n注意  {}\n{}",
+            "{example}  {}\n{caution}  {}\n{}",
             self.example, self.caution, self.url
         )
     }
 }
-pub(crate) fn extra(line: &str, cursor: usize, c: Option<&Candidate>) -> Option<String> {
+pub(crate) fn extra(
+    line: &str,
+    cursor: usize,
+    c: Option<&Candidate>,
+    english: bool,
+    shell: blueberry_cli::Shell,
+) -> Option<String> {
     let c = c?;
-    let m = CommandModel::parse(line, cursor, Catalog::builtin())?;
+    let m = CommandModel::parse_for(line, cursor, Catalog::builtin(), shell)?;
     let context = if c.kind == CandidateKind::Subcommand {
         format!("{} {}", m.context, c.label)
     } else {
         m.context.clone()
     };
-    let h = HELP
-        .get(context.as_str())
-        .or_else(|| HELP.get(m.context.as_str()))?;
-    let mut text = h.text();
+    let h = help_for(&context, english).or_else(|| help_for(&m.context, english))?;
+    let mut text = format!("{}\n{}", h.purpose, h.details(english));
     if let Some(f) = m
         .fields
         .iter()
         .find(|f| f.span.start <= cursor && cursor <= f.span.end && !f.missing)
     {
-        text = format!("{}  {}\n{}", f.label, f.value, text)
+        let label = if english {
+            crate::locale::term(&f.label)
+        } else {
+            &f.label
+        };
+        text = format!("{label}  {}\n{text}", f.display_value(&f.value, english))
     }
     Some(text)
 }
@@ -355,14 +392,14 @@ pub fn inspect(model: CommandModel, cwd: Option<&Path>) -> Inspection {
 }
 impl Inspection {
     pub fn english(&mut self) {
-        if let Some(text) = crate::locale::description(&self.model.context) {
-            self.model.description = text.into();
-            if let Some(first) = self.explanation.first_mut() {
-                *first = format!("{}  {text}", self.model.context);
-            }
-            if let Some(h) = &mut self.help {
-                h.purpose = text;
-            }
+        self.model.description = self.model.display_description(true).to_owned();
+        self.help = help_for(&self.model.context, true).cloned();
+        if let Some(first) = self.explanation.first_mut() {
+            let purpose = self
+                .help
+                .as_ref()
+                .map_or(self.model.description.as_str(), |h| h.purpose);
+            *first = format!("{}  {purpose}", self.model.context);
         }
         for (line, f) in self
             .explanation
@@ -370,16 +407,15 @@ impl Inspection {
             .skip(1)
             .zip(self.model.fields.iter().filter(|f| active(f)))
         {
-            let label = if f.option.is_empty() {
-                crate::locale::term(&f.label)
-            } else {
-                &f.option
-            };
-            let desc = crate::locale::description(&format!("{} {}", self.model.context, f.option))
-                .unwrap_or_else(|| crate::locale::term(&f.description));
+            let label = crate::locale::term(&f.label);
+            let desc = f.display_description(true);
             *line = format!(
                 "{label}  {}  {desc}",
-                if f.missing { "Missing" } else { &f.value }
+                if f.missing {
+                    "Missing"
+                } else {
+                    f.display_value(&f.value, true)
+                }
             );
         }
         for issue in &mut self.diagnostics {
@@ -416,11 +452,11 @@ impl Inspection {
         }
     }
 
-    pub(crate) fn rows(&self) -> Vec<Candidate> {
+    pub(crate) fn rows(&self, english: bool) -> Vec<Candidate> {
         let detail = self
             .help
             .as_ref()
-            .map(Help::details)
+            .map(|help| help.details(english))
             .unwrap_or_else(|| self.model.examples.join("\n"));
         let mut rows = vec![Candidate {
             id: "inspect:overview".into(),
@@ -438,10 +474,14 @@ impl Inspection {
                 id: format!("inspect:issue:{i}"),
                 label: format!(
                     "{}  {}",
-                    match d.severity {
-                        "error" => "错误",
-                        "warning" => "警告",
-                        _ => "提示",
+                    if english {
+                        d.severity
+                    } else {
+                        match d.severity {
+                            "error" => "错误",
+                            "warning" => "警告",
+                            _ => "提示",
+                        }
                     },
                     d.message
                 ),
@@ -453,7 +493,7 @@ impl Inspection {
         }
         for mut row in self
             .model
-            .field_candidates()
+            .field_candidates(english)
             .into_iter()
             .zip(&self.model.fields)
             .filter_map(|(row, f)| active(f).then_some(row))
@@ -464,5 +504,25 @@ impl Inspection {
             rows.push(row);
         }
         rows
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn translated_help_keeps_every_example_and_link() {
+        assert_eq!(HELP.len(), HELP_EN.len());
+        assert_eq!(
+            HELP_EN.len(),
+            include_str!("../specs/knowledge.en.txt").lines().count()
+        );
+        for (key, original) in HELP.iter() {
+            let english = &HELP_EN[key];
+            assert_eq!(english.example, original.example);
+            assert_eq!(english.url, original.url);
+            assert!(!english.purpose.is_empty() && !english.caution.is_empty());
+            assert!(english.caution.is_ascii() && english.purpose.is_ascii());
+        }
     }
 }

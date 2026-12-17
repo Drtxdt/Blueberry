@@ -112,7 +112,8 @@ impl Workbench {
             };
         }
         if let Some(form) = &self.form {
-            let mut result = crate::hub::form_completion(form, &self.input, line.len());
+            let mut result =
+                crate::hub::form_completion_for(form, &self.input, line.len(), self.english);
             result.pending = self.loading_values;
             return result;
         }
@@ -134,12 +135,21 @@ impl Workbench {
         if self.viewing_fields
             && let Some(model) = &self.model
         {
-            let mut candidates = model.field_candidates();
+            let mut candidates = model.field_candidates(self.english);
             let query = self.input.to_lowercase();
-            candidates.retain(|c| {
-                c.label.to_lowercase().contains(&query)
-                    || c.description.to_lowercase().contains(&query)
-            });
+            if !query.is_empty() {
+                candidates = candidates
+                    .into_iter()
+                    .zip(&model.fields)
+                    .filter(|(c, f)| {
+                        c.label.to_lowercase().contains(&query)
+                            || c.description.to_lowercase().contains(&query)
+                            || f.label.to_lowercase().contains(&query)
+                            || f.description.to_lowercase().contains(&query)
+                    })
+                    .map(|(c, _)| c)
+                    .collect();
+            }
             return Completion {
                 candidates,
                 argument_hint: format!(
@@ -156,10 +166,8 @@ impl Workbench {
             None,
             crate::hub::guided_template(line, cursor),
             &self.ranking,
+            crate::hub::GuideView::new(self.dialect(), self.english),
         );
-        if !self.dialect().powershell() {
-            candidates.retain(|c| !c.id.contains("builtin:ps-"));
-        }
         self.templates = templates;
         if self.input.is_empty() && !line.trim().is_empty() {
             self.model = crate::command::CommandModel::parse_for(
@@ -190,7 +198,7 @@ impl Workbench {
                     Candidate {
                         id: "editor:start".into(),
                         label,
-                        description: model.description.clone(),
+                        description: model.display_description(self.english).into(),
                         detail: line.into(),
                         source: "命令编辑器".into(),
                         ..Default::default()
@@ -208,7 +216,7 @@ impl Workbench {
                 Candidate {
                     id: "inspect:start".into(),
                     label: "解释当前命令".into(),
-                    description: model.description.clone(),
+                    description: model.display_description(self.english).into(),
                     detail: model.line().into(),
                     source: "语义诊断".into(),
                     ..Default::default()
@@ -537,7 +545,7 @@ impl Workbench {
                     if self.english {
                         report.english();
                     }
-                    self.explanations = Some(report.rows());
+                    self.explanations = Some(report.rows(self.english));
                     self.input.clear();
                     self.selection.reset();
                     self.generation = self.generation.wrapping_add(1);
@@ -567,7 +575,17 @@ impl Workbench {
                 };
                 let f = model.fields.get(index).context("字段已变更")?;
                 anyhow::ensure!(f.editable, "该字段包含表达式或参数含义不确定，已保留原文");
-                let param = crate::command::CommandModel::parameter(f);
+                let mut param = crate::command::CommandModel::parameter(f);
+                if self.english {
+                    param.label = crate::locale::term(&f.label).into();
+                    if f.kind == "switch" {
+                        param.values = f
+                            .choices
+                            .iter()
+                            .map(|v| f.display_value(v, true).to_owned())
+                            .collect();
+                    }
+                }
                 self.loading_values = param.needs_values();
                 let mut form = TemplateForm::new(CommandTemplate {
                     id: format!("editor:{index}"),
@@ -581,7 +599,7 @@ impl Workbench {
                 self.viewing_fields = false;
                 self.overwrite = !f.missing;
                 if !f.missing {
-                    self.input.clone_from(&f.value)
+                    self.input = f.display_value(&f.value, self.english).into()
                 }
                 self.project = false;
                 return Ok(None);
@@ -815,5 +833,100 @@ mod tests {
             state.refreshed_selection(Some(&next), 0, &mut final_result),
             0
         );
+    }
+
+    #[test]
+    fn english_editor_translates_the_field_but_never_the_user_value() -> Result<()> {
+        use blueberry_cli::Shell;
+        let settings: crate::config::Config =
+            toml::from_str("[ui]\nlanguage='zh-CN'\n[tools.docker]\nlanguage='en-US'")?;
+        let line = "docker run -p 8080:80 --name 关闭 nginx";
+        let dir = tempfile::tempdir()?;
+        let env = BTreeMap::new();
+        for shell in [
+            Shell::Powershell,
+            Shell::Pwsh,
+            Shell::Bash,
+            Shell::Zsh,
+            Shell::Fish,
+        ] {
+            let mut ui = Workbench {
+                shell: Some(shell),
+                ..Default::default()
+            };
+            ui.open();
+            let rows =
+                |ui: &mut Workbench| ui.completion(&settings, line, line.len(), &[], false, false);
+            let menu = rows(&mut ui);
+            assert_eq!(menu.candidates[0].id, "editor:start");
+            assert_eq!(menu.candidates[0].description, "Run a container");
+            ui.activate(&menu.candidates[0], &env, &[], dir.path())?;
+            let fields = rows(&mut ui);
+            let port = &fields.candidates[0];
+            assert_eq!(port.label, "Host port  8080");
+            assert!(port.description.is_ascii(), "{}", port.description);
+            assert!(
+                fields
+                    .candidates
+                    .iter()
+                    .any(|c| c.label == "Container name  关闭")
+            );
+            assert!(
+                fields
+                    .candidates
+                    .iter()
+                    .any(|c| c.label == "Run in background  Off")
+            );
+            for query in ["host", "主机"] {
+                ui.input = query.into();
+                assert_eq!(rows(&mut ui).candidates[0].id, port.id);
+            }
+            ui.activate(port, &env, &[], dir.path())?;
+            ui.type_text().push_str("3000");
+            let form = rows(&mut ui);
+            assert!(form.argument_hint.contains("Host port"));
+            let expected = "docker run -p 3000:80 --name 关闭 nginx";
+            assert_eq!(ui.form_view(&form.candidates, 0).unwrap().preview, expected);
+            assert_eq!(
+                ui.advance(dir.path(), form.candidates.first())?.as_deref(),
+                Some(expected)
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn localized_switch_choices_preserve_the_command_and_original_flag() -> Result<()> {
+        let config: crate::config::Config = toml::from_str("[ui]\nlanguage='en-US'")?;
+        let line = "docker run --name Off nginx";
+        let mut ui = Workbench::default();
+        ui.open();
+        let cwd = tempfile::tempdir()?;
+        let rows = |ui: &mut Workbench| ui.completion(&config, line, line.len(), &[], false, false);
+        let first = rows(&mut ui);
+        ui.activate(&first.candidates[0], &BTreeMap::new(), &[], cwd.path())?;
+        let fields = rows(&mut ui);
+        let toggle = fields
+            .candidates
+            .iter()
+            .find(|c| c.label.starts_with("Run in background"))
+            .unwrap();
+        ui.activate(toggle, &BTreeMap::new(), &[], cwd.path())?;
+        let options = rows(&mut ui);
+        assert_eq!(
+            options
+                .candidates
+                .iter()
+                .map(|c| &*c.label)
+                .collect::<Vec<_>>(),
+            ["Off", "On"]
+        );
+        ui.move_form(&options.candidates, 0, true, None);
+        assert_eq!(
+            ui.advance(cwd.path(), options.candidates.get(1))?
+                .as_deref(),
+            Some("docker run --name Off -d nginx")
+        );
+        Ok(())
     }
 }

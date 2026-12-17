@@ -285,3 +285,131 @@ tmux 会话	tmux session
 目标目录	Target directory
 用户名	User name
 参数表单	Argument form
+Pod 名称	Pod name
+Python 版本	Python version
+Shell 名称	Shell
+主机别名	Host alias
+主机名	Host name
+会话名	Session name
+依赖组	Dependency group
+分支或引用	Branch or revision
+包名或关键词	Package or keyword
+包（留空使用默认成员）	Package (blank for default members)
+单元名称	Unit name
+可执行目标	Binary target
+名称表达式	Name pattern
+命令名称	Command name
+域名	Domain
+基准分支	Base branch
+工作目录	Working directory
+已有分支或起点	Existing branch or starting point
+手册名称	Manual page
+搜索文字	Search text
+搜索模式	Search pattern
+搜索目录	Search directory
+文件名模式	File name pattern
+新分支	New branch
+新分支名称	New branch name
+服务名称	Service name
+比较引用	Revision to compare
+测试名称表达式	Test name expression
+测试文件	Test file
+测试目标	Test target
+测试路径	Test path
+特性	Features
+环境名称	Environment name
+环境目录	Environment directory
+示例名称	Example name
+程序名	Program
+网址	URL
+起始目录	Starting directory
+起点	Starting point
+软件包名	Package name
+进程名称	Process name
+项目文件	Project file
+仓库目录	Repository directory
+服务	Service
+后台运行	Run in background
+退出后自动删除	Remove on exit
+Compose 配置文件	Compose file
+特性名称	Feature name
+补全选项	Complete option
+未知选项	Unknown option
+位置参数	Positional argument
+传递给程序	Program argument
+发布容器端口	Publish a container port
+端口映射	Port mapping
+仅指定容器端口，主机端口由 Docker 分配	Docker assigns the host port
+待填写	Required
+只读，保留原文	Read-only. The original text will be preserved.
+参数	Argument
+暂不支持	Unavailable
+没有匹配项，请修改筛选	No matches. Change the filter.
+没有匹配项，使用输入值	No matches. Use the typed value.
+手动输入	Manual entry
+直接确认使用默认值	Confirm to use the default
+留空继续	Leave blank to continue
+等待输入	Waiting for input
+可选值	Choices
+项目候选	Project suggestions
+错误	Error
+警告	Warning
+提示	Note
+注意	Caution
+重新运行引导	Run setup again
+重新选择常用初始设置	Change common startup preferences
+管理工具	Manage tools
+查看工具入口、规则和学习状态	View command sources, rules and learning status
+审查项目命令包	Review project packs
+预览当前仓库的声明式操作与变更	Inspect project actions and changes
+项目命令包来源、校验与批准差异；F1 查看	Press F1 to review the source, checksum and approval changes
+打开设置	Open settings
+调整外观、补全和快捷键	Change appearance, completions and shortcuts
+运行诊断	Run diagnostics
+检查配置、适配器和安装状态	Check configuration, shell integration and installation
+从当前命令继续；确认只填回，不执行	Continue editing the current command. Confirm to insert.
+继续填写 Git 目标分支	Choose a Git branch
+继续填写 Git 引用	Choose a Git revision
+继续填写 Cargo 运行目标	Choose a Cargo binary
+继续填写 Cargo 示例	Choose a Cargo example
+继续填写 npm 脚本	Choose an npm script
+继续填写 pnpm 脚本	Choose a pnpm script
+继续填写 yarn 脚本	Choose a Yarn script
+继续填写 bun 脚本	Choose a Bun script
+继续填写 Git 分支	Enter a Git branch name
+继续填写 Cargo 包	Choose a Cargo package
+继续填写 Cargo 特性	Choose Cargo features
+继续填写 Cargo 测试目标	Choose a Cargo test target
+继续填写 Compose 服务	Choose a Compose service
+继续填写 Compose 日志服务	Choose a service to follow
+候选已更新，请确认高亮项后再按 Enter	Suggestions changed. Check the highlighted row and press Enter again.
+该字段包含表达式或参数含义不确定，已保留原文	This argument is an expression or is ambiguous. The original text was kept.
+表达式只能查看	Expressions are read-only
+请输入有效的参数值	Enter a valid argument
+请选择列表中的值	Select a value from the list
+不能将选项作为参数值	An option cannot be used as an argument value
+端口范围为 1–65535	Enter a port from 1 to 65535
+当前命令	Current command
+本地分支	Local branches
+本地引用	Local references
+本地工作树	Worktrees
+本地分支与引用	Branches and references
+Cargo 工作区包	Workspace packages
+Cargo 可执行目标	Cargo binaries
+Cargo 示例	Cargo examples
+Cargo 测试	Cargo tests
+Compose 服务	Compose services
+Python 依赖组	Python dependency groups
+Python 脚本	Python scripts
+Python 测试	Python tests
+PowerShell 历史	PowerShell history
+↑↓ 选择	↑↓ Select
+Esc 关闭	Esc Close
+Esc 忽略	Esc Dismiss
+Shift+Tab 上一项	Shift+Tab Previous
+Enter 下一项	Enter Next
+Enter 确认	Enter Confirm
+Git 工作树	Git worktrees
+.NET 项目	.NET projects
+Conda 环境	Conda environments
+用户	User
