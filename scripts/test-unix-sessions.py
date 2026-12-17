@@ -223,8 +223,10 @@ def languages(exe):
             s.send("\x1b[18~")
             s.expect("Edit command")
             assert "创建 Git" not in plain(s.data)
+            assert plain(s.data).count("Esc Cancel") == 1
             s.send("\r")
             s.expect("Host port")
+            assert "Enter Edit" in plain(s.data) and "Enter Confirm" not in plain(s.data)
             assert "Container port" in plain(s.data) and "后台运行" not in plain(s.data)
             s.send("\r")
             s.expect("Argument: Host port")

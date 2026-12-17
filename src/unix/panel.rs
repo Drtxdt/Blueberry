@@ -206,19 +206,19 @@ impl<'a> Panel<'a> {
             },
         ];
         lines.extend(frame.lines);
-        // Forms already show their own context-dependent Enter / Tab actions.
-        // When the shared footer didn't fit, keep a compact fallback here.
-        if form.is_none() || !frame.has_status {
-            let help = match (self.ui.active, self.ui.fixing(), frame.has_status) {
-                (false, _, true) => {
-                    "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · Esc 取消"
-                }
-                (false, _, false) => {
-                    "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · F1 详情 · Esc 取消"
-                }
-                (_, true, _) => "Tab 填回 · Esc 忽略",
-                (_, _, true) => "↑↓ 选择 · Enter 确认 · Esc 取消",
-                _ => "↑↓ 选择 · Enter 确认 · F1 详情 · Esc 取消",
+        // A workbench hint names the actual action (edit, inspect or fix).
+        // Generic Enter advice would contradict read-only and Tab-only views.
+        let shared_controls = frame.has_status
+            && (form.is_some() || (self.ui.active && !self.rows.argument_hint.is_empty()));
+        if !shared_controls {
+            let help = if self.ui.fixing() {
+                "Tab 填回 · Esc 忽略"
+            } else if self.ui.active {
+                "↑↓ 选择 · F1 详情 · Esc 取消"
+            } else if frame.has_status {
+                "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · Esc 取消"
+            } else {
+                "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · F1 详情 · Esc 取消"
             };
             let help = crate::locale::text(en, help);
             let len = self.rows.candidates.len();
