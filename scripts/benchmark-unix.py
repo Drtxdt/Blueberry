@@ -19,6 +19,7 @@ import signal
 import statistics
 import struct
 import subprocess
+import sys
 import tempfile
 import termios
 import time
@@ -43,6 +44,30 @@ def isolated_build(parser, exe):
     if exe.stem.lower() in ("blueberry-next", "blueberry-dev"):
         parser.error("Use an uninstalled copy named blueberry to isolate the on-disk cache")
     return exe
+
+
+def child_pids(process):
+    # Children can be reparented to another thread when their creator exits.
+    # Rescan this process from scratch on thread churn. Never skip a missing
+    # process, drop an unreadable list or restart the CPU measurement window.
+    tasks = process/"task"
+    leader = tasks/process.name
+    for _ in range(5):
+        threads = set(tasks.iterdir())
+        if leader not in threads:
+            raise RuntimeError(f"missing thread group leader for {process}")
+        children = set()
+        for thread in threads:
+            try:
+                children.update(map(int, (thread/"children").read_text().split()))
+            except (FileNotFoundError, ProcessLookupError):
+                if thread == leader or thread in set(tasks.iterdir()):
+                    raise
+                break
+        else:
+            if threads == set(tasks.iterdir()):
+                return sorted(children)
+    raise RuntimeError(f"thread list did not stabilize for {process}")
 
 
 def fixture(root):
@@ -156,18 +181,36 @@ class Terminal:
         self.read(b"\x00", .008, partial=True)
 
     def close(self):
+        # A run is only valid if the wrapped editor actually exited and the
+        # owner removed its session. A forced exit used to leave an index
+        # behind that could be mistaken for the next cold start.
+        reaped = False
         try:
-            self.write(b"\x03")
-            self.read(self.prompt, .25, partial=True)
-            self.write(b"exit\r")
-            for _ in range(100):
-                if os.waitpid(self.pid, os.WNOHANG)[0]:
+            if sys.exc_info()[0] is not None:
+                # The editor may still be in a menu. Never submit that buffer.
+                return
+            self.cancel()
+            self.write(b"exit 0\r")
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                pid, status = os.waitpid(self.pid, os.WNOHANG)
+                if pid:
+                    reaped = True
+                    if not os.WIFEXITED(status) or os.WEXITSTATUS(status) != 0:
+                        raise RuntimeError(f"{self.shell} exited abnormally (wait status {status})")
+                    if any(self.session.glob("blueberry-shell-*")):
+                        raise RuntimeError(f"{self.shell} left a session behind")
                     return
-                time.sleep(.003)
-            os.kill(self.pid, signal.SIGTERM)
-            os.waitpid(self.pid, 0)
+                time.sleep(.005)
+            raise RuntimeError(f"{self.shell} did not exit cleanly")
         finally:
             os.close(self.fd)
+            if not reaped:
+                try:
+                    os.kill(self.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                os.waitpid(self.pid, 0)
 
     def index_state(self, mode):
         for _ in range(1000):
@@ -189,8 +232,7 @@ class Terminal:
         identity = []
         for pid in pids:
             task = Path(f"/proc/{pid}")
-            for child_list in task.glob("task/*/children"):
-                pids.extend(int(c) for c in child_list.read_text().split())
+            pids.extend(child_pids(task))
             fields = (task/"stat").read_text().rsplit(") ", 1)[1].split()
             # utime, stime, cutime, cstime include short-lived children reaped
             # between the two samples. Do not divide by logical processor count.
