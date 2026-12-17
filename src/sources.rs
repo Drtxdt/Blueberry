@@ -96,6 +96,40 @@ pub struct Sources {
     generation: u64,
 }
 
+// Ignore generated subtrees relative to each active watch. A workspace may
+// itself be under "target", or explicitly watch a path within a dependency.
+fn invalidation_mask(paths: &[PathBuf], domains: &HashMap<PathBuf, u8>) -> u8 {
+    if paths.is_empty() {
+        return 0b11;
+    }
+    let mut mask = 0;
+    for changed in paths {
+        let mut known = false;
+        for (root, domain) in domains {
+            if let Ok(relative) = changed.strip_prefix(root) {
+                known = true;
+                if relative.components().any(|part| {
+                    matches!(
+                        part.as_os_str().to_str(),
+                        Some("target" | "node_modules" | ".blueberry")
+                    )
+                }) {
+                    continue;
+                }
+            } else if root.starts_with(changed) {
+                known = true;
+            } else {
+                continue;
+            }
+            mask |= *domain;
+        }
+        if !known {
+            return 0b11;
+        }
+    }
+    mask
+}
+
 impl Sources {
     pub fn new(callback: impl Fn(SourceUpdate) + Send + Sync + 'static) -> Self {
         let callback: Callback = Arc::new(callback);
@@ -114,39 +148,17 @@ impl Sources {
         let watched = watch_domains.clone();
         let notify = callback.clone();
         let watcher = notify::recommended_watcher(move |result: notify::Result<notify::Event>| {
-            let mut domain_mask = 0u8;
-            if let Ok(event) = result {
-                if event.kind.is_access() {
-                    return;
-                }
-                if !event.paths.is_empty()
-                    && event.paths.iter().all(|path| {
-                        path.components().any(|part| {
-                            matches!(
-                                part.as_os_str().to_str(),
-                                Some("target" | "node_modules" | ".blueberry")
-                            )
-                        })
-                    })
-                {
-                    return;
-                }
-                if let Ok(domains) = watched.lock() {
-                    for changed in &event.paths {
-                        for (root, domain) in domains.iter() {
-                            if changed.starts_with(root) || root.starts_with(changed) {
-                                domain_mask |= *domain;
-                            }
-                        }
-                    }
-                }
+            let mask = match result {
+                Ok(event) if event.kind.is_access() => return,
+                Ok(event) => watched
+                    .lock()
+                    .map_or(0b11, |domains| invalidation_mask(&event.paths, &domains)),
+                Err(_) => 0b11,
+            };
+            if mask == 0 {
+                return;
             }
-            // Unknown watcher errors and events outside the current map must
-            // conservatively invalidate both lanes.
-            invalidated.fetch_or(
-                if domain_mask == 0 { 0b11 } else { domain_mask },
-                Ordering::Relaxed,
-            );
+            invalidated.fetch_or(mask, Ordering::Relaxed);
             notify(SourceUpdate::empty(0, SourceKind::Invalidated));
         })
         .ok();
@@ -283,7 +295,7 @@ impl Sources {
         }
         for path in recursive_paths {
             desired.insert(path.clone(), true);
-            domains.insert(path.clone(), 0b01);
+            domains.entry(path.clone()).or_insert(0b01);
         }
 
         let stale = self
@@ -675,9 +687,32 @@ mod tests {
     }
 
     #[test]
+    fn generated_paths_are_relative_to_each_watched_root() {
+        let root = PathBuf::from("target/worktree");
+        let explicit = root.join("node_modules/example");
+        let domains = HashMap::from([(root.clone(), 0b01), (explicit.clone(), 0b10)]);
+        let mask = |path| invalidation_mask(&[path], &domains);
+        assert_eq!(mask(root.join("src/lib.rs")), 0b01);
+        assert_eq!(mask(root.join("target/debug/app")), 0);
+        assert_eq!(mask(root.join(".blueberry/state.json")), 0);
+        assert_eq!(mask(root.join("node_modules/other/package.json")), 0);
+        assert_eq!(mask(explicit.join("package.json")), 0b10);
+        assert_eq!(mask(root.clone()), 0b11);
+        assert_eq!(mask(PathBuf::from("elsewhere")), 0b11);
+        assert_eq!(invalidation_mask(&[], &domains), 0b11);
+        assert_eq!(
+            invalidation_mask(
+                &[root.join("target/tmp"), root.join("Cargo.toml")],
+                &domains
+            ),
+            0b01
+        );
+    }
+
+    #[test]
     fn recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots() {
         let base = tempfile::tempdir().unwrap();
-        let first = base.path().join("first");
+        let first = base.path().join("target/first");
         let second = base.path().join("second");
         let first_nested = first.join("nested");
         fs::create_dir_all(&first_nested).unwrap();
