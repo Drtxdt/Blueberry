@@ -206,20 +206,32 @@ impl<'a> Panel<'a> {
             },
         ];
         lines.extend(frame.lines);
-        let len = self.rows.candidates.len();
-        let help = if !self.ui.active {
-            "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · F1 详情 · Esc 取消"
-        } else if self.ui.fixing() {
-            "Tab 填回 · Esc 忽略"
-        } else {
-            "↑↓ 选择 · Enter 确认 · F1 详情 · Esc 取消"
-        };
-        let help = crate::locale::text(en, help);
-        lines.push(clip(&format!(
-            "{}/{} · {help}",
-            (self.selected + 1).min(len),
-            len
-        )));
+        // Forms already show their own context-dependent Enter / Tab actions.
+        // When the shared footer didn't fit, keep a compact fallback here.
+        if form.is_none() || !frame.has_status {
+            let help = match (self.ui.active, self.ui.fixing(), frame.has_status) {
+                (false, _, true) => {
+                    "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · Esc 取消"
+                }
+                (false, _, false) => {
+                    "↑↓ 选择 · Tab 填回 · → 下层 · Shift+Tab 返回 · Ctrl+T 多选 · F1 详情 · Esc 取消"
+                }
+                (_, true, _) => "Tab 填回 · Esc 忽略",
+                (_, _, true) => "↑↓ 选择 · Enter 确认 · Esc 取消",
+                _ => "↑↓ 选择 · Enter 确认 · F1 详情 · Esc 取消",
+            };
+            let help = crate::locale::text(en, help);
+            let len = self.rows.candidates.len();
+            lines.push(if frame.has_status || len == 0 {
+                clip(&help)
+            } else {
+                clip(&format!(
+                    "{}/{} · {help}",
+                    (self.selected + 1).min(len),
+                    len
+                ))
+            });
+        }
         lines.truncate(height.saturating_sub(1) as usize);
         format!("\x1b[H\x1b[J{}", lines.join("\x1b[0m\r\n"))
     }

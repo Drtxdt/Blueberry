@@ -204,13 +204,17 @@ def check(exe, shell):
 
 def languages(exe):
     with tempfile.TemporaryDirectory(prefix="blueberry-language-") as name:
-        s=Session(exe,"bash",Path(name), config="[ui]\nlanguage='en-US'\n[tools.git]\nlanguage='zh-CN'")
+        s=Session(exe,"bash",Path(name),width=104, config="[ui]\nlanguage='en-US'\n[tools.git]\nlanguage='zh-CN'")
         try:
-            for cmd,text in [("cargo tes","Run tests"),("git sw","F1 详情")]:
+            for cmd,text in [("cargo tes","Run tests"),("cargo test --","Usage: --"),("git sw","F1 详情")]:
                 s.send(cmd)
                 s.poll(.12)
                 s.send("\x1b[17~")
                 s.expect(text)
+                if cmd.startswith("cargo"):
+                    frame = plain(s.data)
+                    assert "格式：" not in frame
+                    assert frame.count("F1 Details") == 1
                 s.send("\x1b")
                 s.expect("\x1b[?1049l",raw=True)
                 s.cancel()

@@ -31,6 +31,8 @@ impl HitMap {
 }
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MenuFrame {
+    /// The shared renderer already showed position and controls.
+    pub has_status: bool,
     pub hits: HitMap,
     pub lines: Vec<String>,
     pub width: u16,
@@ -102,11 +104,7 @@ pub fn render_with_state(
             })
             .or(state.argument_hint.filter(|hint| !hint.is_empty()));
         let Some(text) = text.filter(|_| available_rows > 0 && available_width > 0) else {
-            return MenuFrame {
-                hits: HitMap::default(),
-                lines: Vec::new(),
-                width: 0,
-            };
+            return MenuFrame::default();
         };
         let width = available_width.min(if config.ui.width == 0 {
             100
@@ -123,6 +121,7 @@ pub fn render_with_state(
         );
         text.push_str(&" ".repeat(usize::from(width).saturating_sub(display_width(&text))));
         return MenuFrame {
+            has_status: false,
             hits: HitMap::default(),
             lines: vec![paint_span(
                 &text,
@@ -151,11 +150,7 @@ pub fn render_with_state(
         + if state.details { 4 } else { 0 };
     let border_rows = if config.ui.border == "none" { 0 } else { 2 };
     if available_rows == 0 {
-        return MenuFrame {
-            hits: HitMap::default(),
-            lines: Vec::new(),
-            width: 0,
-        };
+        return MenuFrame::default();
     }
     let border = if available_rows < border_rows + 1 {
         "none"
@@ -199,13 +194,16 @@ pub fn render_with_state(
                 false,
                 &config.ui,
             ));
+            true
+        } else {
+            false
         }
     };
     if let Some(hint) = state.argument_hint.filter(|s| !s.is_empty()) {
         if english {
-            push(hint)
+            push(hint);
         } else {
-            push(&localized_hint(hint))
+            push(&localized_hint(hint));
         }
     }
     if state.searching {
@@ -234,7 +232,7 @@ pub fn render_with_state(
                 source
             ));
         } else {
-            push(&format!(
+            frame.has_status = push(&format!(
                 "{}/{}{} · F1 {} · {}{}",
                 selected + 1,
                 candidates.len(),
@@ -488,11 +486,7 @@ fn render_form(
     rows: usize,
 ) -> MenuFrame {
     if width == 0 || rows == 0 {
-        return MenuFrame {
-            hits: HitMap::default(),
-            lines: Vec::new(),
-            width: 0,
-        };
+        return MenuFrame::default();
     }
     let selected = selected.min(candidates.len() - 1);
     let row = &candidates[selected];
@@ -541,6 +535,9 @@ fn render_form(
     let mut push = |text: &str| {
         if frame.lines.len() < rows {
             frame.lines.push(caption(text, cells, &config.ui));
+            true
+        } else {
+            false
         }
     };
     if let Some(error) = state.diagnostic {
@@ -564,7 +561,7 @@ fn render_form(
     if candidates.len() > 1 {
         status.push_str(" · Tab 补全");
     }
-    status.push_str(" · Esc 取消");
+    status.push_str(" · F1 详情 · Esc 取消");
     if english {
         status = crate::locale::text(true, &status).into_owned();
     }
@@ -572,7 +569,7 @@ fn render_form(
         let count = if candidates.len() > 1 {
             format!("{}/{} ↑↓ ", selected + 1, candidates.len())
         } else if state.incomplete {
-            "加载中 ".into()
+            if english { "Loading " } else { "加载中 " }.into()
         } else {
             String::new()
         };
@@ -588,7 +585,7 @@ fn render_form(
         };
         status = format!("{count}Enter {action}{back} · Esc");
     }
-    push(&crate::locale::text(english, &status));
+    frame.has_status = push(&crate::locale::text(english, &status));
     if state.details {
         push(&format!(
             "{} · {}",
@@ -632,31 +629,19 @@ fn render_with_layout(
         candidates.len().min(config.completion.max_results)
     };
     if candidate_count == 0 || available_width == 0 {
-        return MenuFrame {
-            hits: HitMap::default(),
-            lines: Vec::new(),
-            width: 0,
-        };
+        return MenuFrame::default();
     }
 
     let frame_width = usize::from(menu_width(available_width, &config.ui));
     if frame_width == 0 {
-        return MenuFrame {
-            hits: HitMap::default(),
-            lines: Vec::new(),
-            width: 0,
-        };
+        return MenuFrame::default();
     }
 
     let focused = selected.is_some();
     let selected = selected.unwrap_or_default().min(candidate_count - 1);
     let page_rows = max_rows.min(candidate_count);
     if page_rows == 0 {
-        return MenuFrame {
-            hits: HitMap::default(),
-            lines: Vec::new(),
-            width: 0,
-        };
+        return MenuFrame::default();
     }
 
     let page_start = selected
@@ -864,6 +849,7 @@ fn render_with_layout(
     }
 
     MenuFrame {
+        has_status: false,
         hits: HitMap {
             first_row: usize::from(bordered),
             start: page_start,
