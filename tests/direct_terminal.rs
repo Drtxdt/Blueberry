@@ -861,11 +861,20 @@ fn direct_history_respects_disabled_policy_and_custom_up_binding() -> Result<()>
 
 #[test]
 fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
-    if trace_disabled() || std::env::var("BLUEBERRY_TEST_DISABLE_PREJIT").as_deref() == Ok("1") {
+    if trace_disabled() {
         return Ok(());
     }
     let dir = tempfile::tempdir()?;
     let mut shell = start(dir.path())?;
+    // Options are still constructed on the shell thread with the actual host.
+    // Check the filename only, without reading or writing any history.
+    shell.send_text(concat!(
+        "$o=Get-PSReadLineOption; if ($o.CommandColor -and $o.HistorySaveStyle -eq 'SaveNothing' ",
+        "-and [IO.Path]::GetFileName($o.HistorySavePath) -ceq ($Host.Name + '_history.txt')) ",
+        "{ [Console]::WriteLine('OPTIONS-'+'OK') }\r"
+    ))?;
+    wait_output_line(&mut shell, "OPTIONS-OK")?;
+    wait_editor_begin(&mut shell, dir.path(), 2)?;
     shell.send(b"git sw")?;
     shell.wait_text("switch", TIMEOUT)?;
     shell.finish(TIMEOUT)?;
@@ -883,10 +892,30 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         .lines()
         .map(serde_json::from_str)
         .collect::<Result<_, _>>()?;
+    if std::env::var("BLUEBERRY_TEST_DISABLE_PREJIT").as_deref() == Ok("1") {
+        ensure!(
+            !events.iter().any(|e| matches!(
+                e["event"].as_str(),
+                Some(
+                    "direct_bridge_jit"
+                        | "direct_background_jit"
+                        | "direct_desktop_input_jit"
+                        | "direct_desktop_color_jit"
+                )
+            )),
+            "disabled precompilation still ran"
+        );
+        return Ok(());
+    }
     ensure!(events.iter().any(|e| e["event"] == "direct_background_jit"));
     let helpers: Vec<_> = events
         .iter()
         .filter(|e| e["event"] == "direct_desktop_input_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    let colors: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_color_jit")
         .map(|e| e["count"].as_u64())
         .collect();
     if version.starts_with("5.1.") {
@@ -896,9 +925,18 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
             helpers == [Some(9)],
             "missing first-key helpers: {helpers:?}"
         );
+        let expected = match status["psreadline_version"].as_str() {
+            Some("2.0.0") => 20,
+            Some("2.4.5") => 24,
+            other => anyhow::bail!("unexpected Desktop editor {other:?}"),
+        };
+        ensure!(
+            colors == [Some(expected)],
+            "incomplete color preparation: {colors:?}"
+        );
     } else {
         ensure!(
-            helpers.is_empty(),
+            helpers.is_empty() && colors.is_empty(),
             "extra preparation on PowerShell {version}"
         );
     }

@@ -43,6 +43,7 @@
         "direct_session_command_send",
         "direct_background_jit",
         "direct_desktop_input_jit",
+        "direct_desktop_color_jit",
         "direct_bridge_jit",
         "direct_background_jit_failed",
         "direct_binding_audit",

@@ -39,6 +39,8 @@ namespace Blueberry.Direct {
         static int editorPreparation, editorPreparationReported, editorPrepared, editorFailed;
         static int desktopInputPrepared;
         static long desktopInputTicks;
+        static int desktopColorPrepared;
+        static long desktopColorTicks;
         static long editorStarted, editorFinished;
         static long startupPreparationStarted, startupPreparationFinished;
         static Version moduleVersion;
@@ -278,13 +280,48 @@ namespace Blueberry.Direct {
             }
         }
 
+        // Desktop CLR can run type initializers during PrepareMethod. Only the
+        // two pinned helper types below have runspace-independent defaults.
+        // Never construct options, read the console or access the editor here.
+        static void PrepareColorDefaults(Assembly editor) {
+            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
+            long started=Stopwatch.GetTimestamp();
+            int prepared=0;
+            try {
+                var options=editor.GetType("Microsoft.PowerShell.PSConsoleReadLineOptions",true);
+                var colors=editor.GetType("Microsoft.PowerShell.VTColorUtils",true);
+                foreach(var ctor in options.GetConstructors()) {
+                    RuntimeHelpers.PrepareMethod(ctor.MethodHandle);
+                    prepared++;
+                }
+                foreach(var method in colors.GetMethods(flags)) {
+                    if(method.Name!="AsEscapeSequence") continue;
+                    RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                    prepared++;
+                }
+                foreach(var method in options.GetMethods(flags)) {
+                    if(method.Name!="ResetColors" && !(method.Name.StartsWith("set_",StringComparison.Ordinal)
+                        && method.Name.EndsWith("Color",StringComparison.Ordinal))) continue;
+                    RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                    prepared++;
+                }
+            } catch {
+                // Optional compilation must never invalidate the verified DLL.
+            }
+            desktopColorPrepared=prepared;
+            desktopColorTicks=Stopwatch.GetTimestamp()-started;
+        }
+
         public static void PrepareDirectEditor(Type readLine) {
-            // Desktop CLR initializes the PSReadLine singleton on the shell
-            // thread. File hashing needs neither that instance nor a runspace.
             // Bind the result to this exact type and consume it only once.
+            // Keep all singleton and console initialization on the shell thread.
             if (Environment.Version.Major==4) {
-                preparedIdentity=System.Threading.Tasks.Task.Run(() =>
-                    new KeyValuePair<Type,string>(readLine, AssemblyIdentity(readLine)));
+                preparedIdentity=System.Threading.Tasks.Task.Run(() => {
+                    string hash=AssemblyIdentity(readLine);
+                    if(String.Equals(hash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)
+                        && !PrejitDisabled()) PrepareColorDefaults(readLine.Assembly);
+                    return new KeyValuePair<Type,string>(readLine,hash);
+                });
             }
             PrepareEditor(readLine);
         }
@@ -372,6 +409,8 @@ namespace Blueberry.Direct {
             long handshakeDeadline=Stopwatch.GetTimestamp()+Stopwatch.Frequency*5;
             while(connected && !negotiated && Stopwatch.GetTimestamp()<handshakeDeadline) arrived.WaitOne(10);
             if(!negotiated) Disable("direct protocol capabilities were not acknowledged");
+            if(EditorHooks && desktopColorTicks!=0)
+                TraceStage("direct_desktop_color_jit",desktopColorTicks,desktopColorPrepared);
             ReportStartupPreparation();
             ReportEditorPreparation();
             TraceStage("direct_binding_snapshot",snapshotTicks,originals.Count);
@@ -454,8 +493,11 @@ namespace Blueberry.Direct {
             Environment.SetEnvironmentVariable("BLUEBERRY_AUTOMATIC_MENU",AutomaticMenu ? "true" : "false");
             Environment.SetEnvironmentVariable("BLUEBERRY_AUTOMATIC_MENU_DISABLED_REASON",DisabledReason);
         }
+        static bool PrejitDisabled() {
+            return Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1";
+        }
         public static void PrepareStartup() {
-            if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
+            if(PrejitDisabled()) return;
             if(Interlocked.Exchange(ref startupPreparation,1)!=0) return;
             // Bridge-only preparation can overlap module/options initialization.
             // It has no reference to the editor type and cannot initialize that
@@ -499,7 +541,7 @@ namespace Blueberry.Direct {
             }
         }
         public static void PrepareEditor(Type readLine) {
-            if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
+            if(PrejitDisabled()) return;
             const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
             if(readLine.GetProperty("EditorIntegrationVersion",flags)==null) return;
             if(Interlocked.Exchange(ref editorPreparation,1)!=0) return;
