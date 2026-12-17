@@ -1765,3 +1765,51 @@ pub fn sdk_check(path: &Path, run: bool) -> anyhow::Result<usize> {
     }
     Ok(file.tests.len())
 }
+
+#[cfg(test)]
+mod translation_tests {
+    use super::*;
+
+    #[test]
+    fn built_in_details_read_in_english_without_rewriting_values() {
+        let mut missing = Vec::new();
+        let mut check = |key: String, description: &str, detail: &str| {
+            let mut row = crate::model::Candidate {
+                id: key,
+                description: description.into(),
+                detail: detail.into(),
+                source: "builtin".into(),
+                ..Default::default()
+            };
+            crate::locale::localize(&mut row);
+            if row
+                .description
+                .chars()
+                .chain(row.detail.chars())
+                .any(|c| ('\u{3400}'..='\u{9fff}').contains(&c))
+            {
+                missing.push(format!("{}: {} / {}", row.id, row.description, row.detail));
+            }
+        };
+        for node in Catalog::builtin().nodes.values() {
+            check(node.path.clone(), &node.description, &node.detail);
+            for option in &node.options {
+                let key = format!("{} {}", node.path, option.name());
+                check(key.clone(), &option.description, &option.detail);
+                for value in &option.values {
+                    check(
+                        format!("{key} {}", value.name),
+                        &value.description,
+                        &value.detail,
+                    );
+                }
+            }
+        }
+        assert!(
+            missing.is_empty(),
+            "{} untranslated rows: {:?}",
+            missing.len(),
+            &missing[..missing.len().min(15)]
+        );
+    }
+}

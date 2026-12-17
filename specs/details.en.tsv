@@ -1,0 +1,240 @@
+GET 和 HEAD 用于读取。写入类方法可能改变远端数据。	Use GET or HEAD to read data. Write requests can change remote data.
+PowerShell 5.1 中 curl 和 wget 通常是本命令的别名。要使用 curl 参数，请明确输入 curl.exe。	In Windows PowerShell 5.1, curl and wget may be aliases for this cmdlet. Use curl.exe to pass options to curl.
+rebase 前自动保存本地改动，并在 rebase 后尝试恢复。	Stash local changes before rebasing and try to reapply them afterward.
+不切换当前会话，直接在选定环境里执行命令。	Run the command in the selected environment without switching the current session.
+不要预先跳过看起来已经被上游包含的提交。	Reapply commits even if they appear to be present upstream.
+不进入交互式选择；与 --patch 互斥。	Skip interactive selection. Incompatible with --patch.
+为 lock 操作记录一段说明文字。	Record a reason for locking the worktree.
+为交互式 rebase 的每个提交追加一条 exec 指令；可重复使用。	Append an exec instruction to each commit in the interactive rebase. Can be repeated.
+为工具链添加或移除目标平台。	Add or remove target platforms for a toolchain.
+为当前项目目录选择 Rust 工具链。	Choose the Rust toolchain for the current project directory.
+为该标签引用创建 reflog。	Create a reflog for the tag.
+从 YAML 或 JSON 文件创建或更新资源。	Create or update resources from YAML or JSON.
+从 pyproject.toml 移除已有依赖。	Remove a dependency from pyproject.toml.
+从当前 Python 环境移除一个或多个包。	Uninstall one or more packages from the current Python environment.
+从当前或指定 Conda 环境移除已安装包。	Uninstall packages from the current or selected Conda environment.
+从指定提交或引用读取文件内容；默认从索引或 HEAD 读取。	Read files from a commit or ref. The default source is the index or HEAD.
+从指定文件逐行读取要恢复的路径规格。	Read one pathspec per line from a file.
+从指定构建目录读取并运行测试。	Run the tests defined in the specified build directory.
+从索引或本地路径安装 Python 包。	Install Python packages from an index or local path.
+从集群移除指定 Helm release。	Remove the selected Helm release from the cluster.
+以便于脚本解析的稳定格式列出工作树信息。	List worktrees in a stable format for scripts.
+以新 release 名称安装本地 Chart 或仓库 Chart。	Install a local or repository chart under a new release name.
+位于工作树内时输出 true。	Print true when inside a worktree.
+使用 IPv4 地址连接。	Connect using IPv4.
+使用 IPv6 地址连接。	Connect using IPv6.
+使用 reflog 辅助确定要重新应用的提交范围；与 --no-fork-point 互斥。	Use the reflog to find the commits to replay. Incompatible with --no-fork-point.
+使用 refs 开头的完整名称显示引用。	Show full ref names beginning with refs/.
+使用交互式或非交互式 rebase 时强制重新生成提交。	Force Git to recreate commits during a rebase.
+使用分支与上游的共同祖先作为重新应用提交的基准。	Use the merge base of the branch and its upstream as the starting point for replay.
+使用哈希表传递请求头。请勿把敏感信息写进历史记录。	Pass headers as a hash table. Keep secrets out of shell history.
+使用指定 Kubernetes 配置文件。	Use the specified Kubernetes configuration file.
+使用指定密钥为生成的合并提交签名；省略值时使用默认密钥。	Sign the merge commit with the given key. Omit the value to use the default key.
+使用指定密钥创建签名标签；通常与 --sign 一起使用。	Select a key for the signed tag, usually with --sign.
+使用指定文字作为标签说明；可重复组合多行说明。	Set the tag message. Repeat to add more paragraphs.
+使用指定格式显示标签及其关联对象。	Format the tag and its associated object.
+使用指定私钥进行身份验证。	Authenticate with the specified private key.
+使用新的 Chart 或 values 更新现有 release。	Update an existing release with a new chart or values.
+使用源码目录、构建目录或预设配置 CMake 项目。	Configure CMake using a source directory, build directory or preset.
+使用默认 GPG 密钥创建签名标签。	Sign the tag with the default GPG key.
+保存响应至本地。目标文件可能被覆盖。	Save the response locally. This can overwrite the destination file.
+保留其他本地分支引用的原位置；与 --update-refs 互斥。	Leave other local branch refs in place. Incompatible with --update-refs.
+允许 Git 合并没有共同祖先的两个历史。	Allow Git to merge histories with no common ancestor.
+允许对从根提交开始的整个分支历史执行 rebase。	Rebase the whole branch, starting at its root commit.
+列出、安装或删除本机 Rust 工具链。	List, install or remove local Rust toolchains.
+列出匹配模式的 Go 包。	List Go packages matching a pattern.
+列出匹配模式的标签；可选参数作为筛选模式。	List tags, optionally filtered by a pattern.
+列出工作树时显示额外路径和锁定信息。	Show extra path and lock information when listing worktrees.
+列出当前 Python 环境已经安装的包。	List installed packages in the current Python environment.
+列出当前上下文和命名空间中的 Helm release。	List Helm releases in the current context and namespace.
+列出指定种类的资源；资源名称由主动读取提供。	List resources of a given kind. Request a refresh to load resource names.
+列出本机进程；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	List local processes. Options come from PowerShell or local help on demand.
+列出过期的工作树引用但不删除它们。	List stale worktree entries without deleting them.
+创建 ZIP 归档；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Create a ZIP archive. Options come from PowerShell or local help on demand.
+创建、切换和管理 Conda 环境及其软件包。	Create, switch and manage Conda environments and their packages.
+创建、导出、更新和删除 Conda 环境。	Create, export, update or remove Conda environments.
+创建、检查和解压归档文件；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Create, inspect and extract archives. Options come from PowerShell or local help on demand.
+创建包含说明文字的附注标签。	Create an annotated tag with a message.
+创建工作树后立即锁定其目录，防止被清理。	Lock the new worktree immediately to prevent pruning.
+创建工作树时检出指定提交；与 --no-checkout 互斥。	Check out the specified commit when creating a worktree. Incompatible with --no-checkout.
+初始化、整理和编辑 go.mod。	Initialize, tidy or edit go.mod.
+删除指定的本地标签；与创建和验证选项互斥。	Delete local tags. Incompatible with creation and verification options.
+删除指定种类和名称的集群资源。	Delete a cluster resource by kind and name.
+即使可以快进也创建合并提交；与 --ff 和 --ff-only 互斥。	Create a merge commit even if a fast-forward is possible. Incompatible with --ff and --ff-only.
+即使当前分支已经是上游分支的后代也重新生成提交。	Recreate commits even if the current branch already descends from its upstream.
+即使标签已经存在也覆盖其引用。	Replace the tag even if it already exists.
+压缩传输数据，可能增加 CPU 消耗。	Compress data in transit. This may increase CPU usage.
+只使用显式的上游关系确定提交范围；与 --fork-point 互斥。	Use the upstream to select commits. Incompatible with --fork-point.
+只创建工作树目录和引用；与 --checkout 互斥。	Create the worktree directory and refs without checking out files.
+只在参数可解析为一个对象时成功。	Succeed only if the argument resolves to a single object.
+只对文件中列出的路径执行 reset。	Reset only the paths listed in the file.
+只显示不包含指定提交的标签；可重复指定提交。	Show tags that do not contain a given commit. Can be repeated.
+只显示包含指定提交的标签；可重复指定提交。	Show tags containing a given commit. Can be repeated.
+只显示直接指向指定对象的标签；可重复指定对象。	Show tags pointing directly to an object. Can be repeated.
+只构建指定目标。	Build only the specified target.
+只清理早于指定时间的无效工作树引用。	Prune invalid worktree entries older than the specified time.
+可靠复制目录和文件；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Copy directories and files. Options come from PowerShell or local help on demand.
+合并前自动保存本地改动，并在合并后尝试恢复。	Stash local changes before merging and try to reapply them afterward.
+向 pyproject.toml 添加 Python 依赖。	Add a Python dependency to pyproject.toml.
+在 CMake 构建目录中选择并运行测试。	Select and run tests in a CMake build directory.
+在 Poetry 虚拟环境中运行 pyproject.toml 声明的脚本。	Run a script declared in pyproject.toml inside the Poetry environment.
+在 Windows PowerShell 中跳过 Internet Explorer 解析器。PowerShell 7 已默认使用基础解析。	Skip the Internet Explorer parser in Windows PowerShell. PowerShell 7 already uses basic parsing.
+在可能时使用快进方式；与 --no-ff 和 --ff-only 互斥。	Fast-forward when possible. Incompatible with --no-ff and --ff-only.
+在合并成功后创建合并提交；与 --no-commit 互斥。	Commit a successful merge. Incompatible with --no-commit.
+在合并提交说明中包含指定数量的单行提交摘要。	Include the specified number of commit summaries in the merge message.
+在当前 PowerShell 会话中激活指定环境。	Activate the selected environment in this PowerShell session.
+在指定命名空间执行命令；按资源读取键获取远程候选。	Run in the specified namespace. Request a refresh to load remote suggestions.
+在新工作树中创建没有父提交的 orphan 分支。	Create an orphan branch with no parent commit in the new worktree.
+在新工作树中检出提交并保持 HEAD 分离。	Check out the commit in the new worktree with a detached HEAD.
+在本地改动不会与目标提交冲突时移动 HEAD；与其他 reset 模式互斥。	Move HEAD if local changes do not conflict with the target commit. Choose one reset mode.
+在本机路径与 SSH 主机之间复制文件。	Copy files between a local path and an SSH host.
+在终端宽度允许时以多列格式显示标签；可选列布局。	List tags in columns when the terminal is wide enough. The layout is optional.
+在重新应用提交时重建分支拓扑和合并提交。	Recreate the branch structure and merge commits while replaying commits.
+安装 PowerShell 模块；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Install a PowerShell module. Options come from PowerShell or local help on demand.
+安装、升级和管理当前集群中的 Helm release。远程 release 需主动读取。	Install, upgrade and manage Helm releases on the current cluster. Refresh explicitly to read remote releases.
+安装、查看和移除当前 Python 环境中的包。	Install, inspect and remove packages in the current Python environment.
+安装和选择 Rust 工具链、目标平台及组件。	Install and select Rust toolchains, targets and components.
+导入 PowerShell 模块；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Import a PowerShell module. Options come from PowerShell or local help on demand.
+将分支、标签或提交解析为对象标识，也可查询工作树与 Git 目录。	Resolve a branch, tag or commit to an object ID or find the worktree and Git directories.
+将失败的 exec 指令推迟到解决冲突后再次执行。	Reschedule a failed exec instruction after resolving conflicts.
+将工作树中的路径恢复到指定源版本；与 --staged 互斥。	Restore paths in the working tree from the selected source.
+将工作树路径相对于主工作树记录。	Store worktree paths relative to the main worktree.
+将引用解析为无歧义的简短名称。	Resolve a ref to an unambiguous short name.
+将本地文件作为请求正文发送。确认接收方和文件内容。	Send a local file as the request body. Check the recipient and file contents first.
+将活动子模块工作树也恢复到源版本。	Restore active submodule worktrees to the selected revision as well.
+将策略专用选项传递给已选择的 rebase 策略；可重复使用。	Pass options to the selected rebase strategy. Can be repeated.
+将策略专用选项传递给已选择的合并策略。	Pass an option to the selected merge strategy.
+将索引中的路径恢复到指定源版本；与 --worktree 互斥。	Restore paths in the index from the selected source.
+将路径规格输入文件中的 NUL 作为分隔符；需要 --pathspec-from-file。	Use NUL separators in the pathspec input file. Requires --pathspec-from-file.
+将软件包安装到当前或指定 Conda 环境。	Install packages in the current or specified Conda environment.
+将选定提交重新应用到指定的新基准上。	Replay the selected commits on a new base.
+当新分支名称只匹配一个远程分支时自动设置跟踪关系。	Set up tracking when the branch name matches exactly one remote branch.
+恢复源版本时保留目标中不在源版本里的路径；与 --overlay 互斥。	Keep paths that are absent from the source when restoring files.
+恢复源版本时删除目标中不再存在的路径；与 --no-overlay 互斥。	Remove paths that are absent from the source when restoring files.
+成功时省略非必要提示。	Suppress nonessential messages on success.
+打开编辑器修改自动生成的合并提交说明；与 --no-edit 互斥。	Open an editor for the generated merge message. Incompatible with --no-edit.
+执行 Ansible 临时任务；本机安装版本的完整参数会在进入上下文后按需学习。	Run an ad hoc Ansible task. Learn local options on demand.
+执行 Justfile 配方；本机安装版本的完整参数会在进入上下文后按需学习。	Run a Justfile recipe. Learn local options on demand.
+执行 Makefile 构建目标；本机安装版本的完整参数会在进入上下文后按需学习。	Build a Makefile target. Learn local options on demand.
+执行 Ninja 构建目标；本机安装版本的完整参数会在进入上下文后按需学习。	Build a Ninja target. Learn local options on demand.
+执行 Taskfile 任务；本机安装版本的完整参数会在进入上下文后按需学习。	Run a Taskfile task. Learn local options on demand.
+执行前请核对目标和影响范围。	Check the target and scope of changes before running this command.
+执行合并但保留暂存区和工作树供检查；与 --commit 互斥。	Stop before creating a merge commit so you can inspect the index and working tree.
+执行当前生成目录的安装规则。	Run the install rules for the current build directory.
+报告 OpenSSH 版本并退出。	Print the OpenSSH version and exit.
+拒绝缺少有效签名的待合并分支顶端提交。	Reject the merge if the tip of the incoming branch lacks a valid signature.
+指定 PowerShell 遇到错误时的处理方式。	Choose how PowerShell handles errors.
+指定 merge、diff3、zdiff3、ours 或 theirs 样式。	Choose a conflict style or the side to keep when resolving conflicts.
+指定 prune 清理工作树引用时采用的过期时间。	Set the expiration time for pruning worktree entries.
+指定 strip、whitespace 或 verbatim 作为说明清理方式。	Choose strip, whitespace or verbatim to clean up the message.
+指定此请求使用的代理 URI。	Set the proxy URI for this request.
+指定用于合并每个提交的策略名称。	Choose the strategy for merging each replayed commit.
+指定用于合并的策略名称，例如 ort 或 octopus。	Choose a merge strategy such as ort or octopus.
+指定要发送的数据。	Set the data to send.
+指定请求中的 User-Agent。	Set the User-Agent header.
+指定请求正文的媒体类型，例如 application/json。	Set the request body media type, such as application/json.
+指定远端账户名。	Specify the remote account name.
+按完整路径选择 Conda 环境。	Select a Conda environment by full path.
+按工作流预设依次执行配置、构建和测试步骤。	Run the configure, build and test steps in the workflow preset.
+按指定字段排序标签列表；可重复指定多个字段。	Sort tags by field. Repeat to use multiple fields.
+按目标提交更新活动子模块，并重置其工作树。	Update active submodules to the target commit and reset their worktrees.
+按锁文件安装当前 Poetry 项目的依赖。	Install the current Poetry project's dependencies using the lock file.
+无法快进时让合并失败；与 --ff 和 --no-ff 互斥。	Fail if a fast-forward is impossible. Incompatible with --ff and --no-ff.
+显示 Kubernetes 资源的详细状态和事件。	Show detailed status and events for a Kubernetes resource.
+显示 Pod 或工作负载中的容器日志。	Show container logs for a pod or workload.
+显示 PowerShell 命令的详细执行信息。	Show verbose information while running the PowerShell command.
+显示 prune 或 remove 将处理的内容而不实际修改引用。	Preview the entries affected by pruning or removal without changing refs.
+显示存储仓库元数据的目录。	Show the directory containing the repository metadata.
+显示当前命令的帮助和参数。	Show help and parameters for this command.
+显示当前子目录相对于工作树顶层的路径前缀。	Print the path prefix from the worktree root to this subdirectory.
+显示当前工具或子命令的帮助。	Show help for the current tool or subcommand.
+显示当前工具版本。	Show the tool version.
+显示当前工具的版本信息。	Show version information for the current tool.
+显示当前或指定 Conda 环境安装的软件包。	List packages in the current or selected Conda environment.
+显示当前环境中 Python 包的版本和安装位置。	Show the version and installation path of a Python package.
+显示指定 release 的资源和部署状态。	Show the release's resources and deployment status.
+显示每个被检查或清理的工作树引用。	Show each worktree entry being checked or pruned.
+构建和管理 Gradle 项目；本机安装版本的完整参数会在进入上下文后按需学习。	Build and manage Gradle projects. Learn local options on demand.
+构建和管理 Maven 项目；本机安装版本的完整参数会在进入上下文后按需学习。	Build and manage Maven projects. Learn local options on demand.
+构建已经配置的 CMake 生成目录。	Build a configured CMake directory.
+查找 PowerShell 命令；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Find PowerShell commands. Options come from PowerShell or local help on demand.
+查找命令或文件位置；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Locate a command or file. Options come from PowerShell or local help on demand.
+查看 PowerShell 帮助；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Read PowerShell help. Options come from PowerShell or local help on demand.
+查看 PowerShell 模块；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Inspect PowerShell modules. Options come from PowerShell or local help on demand.
+查看、选择和删除当前项目的虚拟环境。	Inspect, select or delete a virtual environment for this project.
+查看和更新网络配置；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Inspect and update network settings. Options come from PowerShell or local help on demand.
+查看和管理当前 Kubernetes 上下文中的工作负载与服务。远程资源需主动读取。	Manage workloads and services in the current Kubernetes context. Refresh explicitly to read remote resources.
+查看或切换 kubeconfig 中保存的上下文。	Inspect or switch contexts in kubeconfig.
+查看网络连接与监听端口；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Show network connections and listening ports. Options come from PowerShell or local help on demand.
+查询和修改 Windows 注册表；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Query or modify the Windows registry. Options come from PowerShell or local help on demand.
+查询和管理 SQLite 数据库；本地配置自动读取，远程资源仅在主动刷新后查询。	Query and manage SQLite databases. Local configuration is detected automatically.
+根据响应类型解读 JSON 或 XML。提交请求前请核对方法、地址和数据。	Parse a JSON or XML response by content type. Check the method, address and data before sending.
+检查 Chart 结构和值是否符合要求。	Check the chart structure and values.
+添加、更新和列出本机 Helm 仓库。	Add, update and list local Helm repositories.
+添加或移除 rustfmt、clippy 等组件。	Add or remove components such as rustfmt and clippy.
+渲染 Kubernetes 清单但不连接集群安装。	Render Kubernetes manifests locally without installing them on the cluster.
+生成工作树和暂存区结果，但不创建合并提交；与 --no-squash 互斥。	Prepare the merged index and working tree without creating a merge commit.
+用指定的配置文件替代默认用户配置。	Use the specified file in place of the default user configuration.
+直接使用自动生成的合并提交说明；与 --edit 互斥。	Accept the generated merge message. Incompatible with --edit.
+省略合并提交说明中的提交摘要；与 --log 互斥。	Omit commit summaries from the merge message. Incompatible with --log.
+禁用压缩合并；与 --squash 互斥。	Disable squash merging. Incompatible with --squash.
+移动 HEAD 并更新索引，保留工作树文件；这是默认模式。	Move HEAD and reset the index, keeping working tree files. This is the default mode.
+移动 HEAD 而不改变索引和工作树；与其他 reset 模式互斥。	Move HEAD without changing the index or working tree. Choose one reset mode.
+移动 rebase 中提交的本地分支引用；与 --no-update-refs 互斥。	Update local branch refs pointing to rebased commits. Incompatible with --no-update-refs.
+移除 PowerShell 模块；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Remove a PowerShell module. Options come from PowerShell or local help on demand.
+管理 AWS 服务与资源；本地配置自动读取，远程资源仅在主动刷新后查询。	Manage AWS services and resources. Local settings load automatically. Remote queries require an explicit refresh.
+管理 Ansible Vault 加密数据；本机安装版本的完整参数会在进入上下文后按需学习。	Manage encrypted Ansible Vault data. Learn local options on demand.
+管理 Ansible collection 与 role；本机安装版本的完整参数会在进入上下文后按需学习。	Manage Ansible collections and roles. Learn local options on demand.
+管理 Chocolatey 软件包；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Manage Chocolatey packages. Options come from PowerShell or local help on demand.
+管理 Google Cloud 资源；本地配置自动读取，远程资源仅在主动刷新后查询。	Manage Google Cloud resources. Local settings load automatically. Remote queries require an explicit refresh.
+管理 Microsoft Azure 资源；本地配置自动读取，远程资源仅在主动刷新后查询。	Manage Microsoft Azure resources. Local settings load automatically. Remote queries require an explicit refresh.
+管理 Node.js 包管理器版本；本机安装版本的完整参数会在进入上下文后按需学习。	Manage versions of Node.js package managers. Learn local options on demand.
+管理 OpenTofu 基础设施；本机安装版本的完整参数会在进入上下文后按需学习。	Manage OpenTofu infrastructure. Learn local options on demand.
+管理 Scoop 软件包；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Manage Scoop packages. Options come from PowerShell or local help on demand.
+管理 Terraform 基础设施；本机安装版本的完整参数会在进入上下文后按需学习。	Manage Terraform infrastructure. Learn local options on demand.
+管理 Windows Subsystem for Linux；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Manage Windows Subsystem for Linux. Options come from PowerShell or local help on demand.
+管理 Windows 服务；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Manage Windows services. Options come from PowerShell or local help on demand.
+管理由 go.work 连接的多个 Go 模块。	Manage multiple Go modules linked by go.work.
+结束本机进程；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Stop local processes. Options come from PowerShell or local help on demand.
+编译 Java 源文件；本机安装版本的完整参数会在进入上下文后按需学习。	Compile Java source files. Learn local options on demand.
+编译当前模块的包和命令。	Compile packages and commands in the current module.
+解压 ZIP 归档；本机版本的完整参数会按需学习或由 PowerShell 会话提供。	Extract a ZIP archive. Options come from PowerShell or local help on demand.
+让新分支跟踪指定的远程分支；可选值为远程分支名称。	Configure the new branch to track the selected remote branch.
+让索引和工作树匹配指定提交；未跟踪内容可能被覆盖。	Reset the index and working tree to a commit. Untracked content may be overwritten.
+设置请求目标的 URI。	Set the target URI for the request.
+读取 pyproject.toml 并管理依赖、脚本和环境。	Read pyproject.toml and manage dependencies, scripts and environments.
+调用生成器构建已经配置的目录。	Invoke the generator to build a configured directory.
+输出可区分当前仓库对象的短标识。	Print a short object ID that is unique in this repository.
+输出当前工作树顶层目录的绝对路径。	Print the absolute path of the worktree root.
+运行 Ansible Playbook；本机安装版本的完整参数会在进入上下文后按需学习。	Run an Ansible playbook. Learn local options on demand.
+运行 Deno JavaScript 与 TypeScript 工具链；本机安装版本的完整参数会在进入上下文后按需学习。	Run Deno tools for JavaScript and TypeScript. Learn local options on demand.
+运行 Java 应用程序；本机安装版本的完整参数会在进入上下文后按需学习。	Run Java applications. Learn local options on demand.
+运行 package.json 脚本、测试和依赖命令。	Run package.json scripts, tests and dependency commands.
+运行 package.json 脚本并管理工作区依赖。	Run package.json scripts and manage workspace dependencies.
+运行、构建、测试 Go 模块与工作区。	Run, build and test Go modules and workspaces.
+运行当前模块中指定包的测试。	Test the selected package in this module.
+运行当前项目中的 Go 文件或包。	Run Go files or packages in this project.
+连接 Pod 中的容器并运行命令。	Connect to a container in a pod and run a command.
+连接 SSH 配置主机并交互传输文件。	Connect to a configured SSH host to transfer files interactively.
+连接 ~/.ssh/config 中配置的主机或指定地址。	Connect to a host from ~/.ssh/config or to the given address.
+连接和管理 MongoDB；本地配置自动读取，远程资源仅在主动刷新后查询。	Connect to and manage MongoDB. Local settings load automatically. Remote queries require an explicit refresh.
+连接和管理 MySQL 数据库；本地配置自动读取，远程资源仅在主动刷新后查询。	Connect to and manage MySQL databases. Local settings load automatically. Remote queries require an explicit refresh.
+连接和管理 PostgreSQL 数据库；本地配置自动读取，远程资源仅在主动刷新后查询。	Connect to and manage PostgreSQL databases. Local settings load automatically. Remote queries require an explicit refresh.
+连接和管理 Redis；本地配置自动读取，远程资源仅在主动刷新后查询。	Connect to and manage Redis. Local settings load automatically. Remote queries require an explicit refresh.
+连接远程 SSH 端口。	Specify the remote SSH port.
+选择 CMakePresets.json 中的构建预设。	Select a build preset from CMakePresets.json.
+选择 CMakePresets.json 中的测试预设。	Select a test preset from CMakePresets.json.
+选择 CMakePresets.json 中的配置预设。	Select a configuration preset from CMakePresets.json.
+选择 become-empty、drop 或 keep 作为空提交的处理方式。	Choose how to handle commits that become empty during a rebase.
+选择 kubeconfig 中的上下文。	Select a context from kubeconfig.
+选择新终端默认使用的 Rust 工具链。	Select the default Rust toolchain for new terminals.
+选择要运行命令的 Conda 环境。	Select the Conda environment in which to run this command.
+逐个查看差异片段并选择是否恢复；与 --no-patch 互斥。	Review each hunk and choose whether to restore it. Incompatible with --no-patch.
+逐个选择要从索引移除的差异片段；与 --no-patch 互斥。	Choose individual hunks to unstage. Incompatible with --no-patch.
+遇到未合并索引项时跳过该路径。	Skip paths with unmerged index entries.
+配合 -OutFile 使用，在保存时输出响应对象。	Use with -OutFile to return the response object while saving to disk.
+重新应用提交时不运行可用的提交钩子；与 --verify 互斥。	Skip the rebase hook. Incompatible with --verify.
+重新应用提交时运行可用的提交钩子；与 --no-verify 互斥。	Run the rebase hook if present. Incompatible with --no-verify.
+重置索引并保留工作树中可合并的本地改动；与其他 reset 模式互斥。	Reset the index while preserving local changes that can be merged. Choose one reset mode.
+限制自动跟随重定向的次数。	Limit the number of automatic redirects.
+验证指定标签的签名；与创建和删除选项互斥。	Verify the signature of the specified tag. Incompatible with creation and deletion options.

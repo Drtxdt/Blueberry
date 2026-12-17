@@ -1016,13 +1016,16 @@ impl CommandIndex {
                 if !seen.insert(candidate.key.clone()) {
                     continue;
                 }
-                let description = override_value(overrides, &candidate.key)
-                    .unwrap_or_else(|| candidate.description.to_owned());
+                let (description, source) = match override_value(overrides, &candidate.key) {
+                    Some(text) => (text, "user"),
+                    None => (candidate.description, ""),
+                };
                 let insert_text = format_insert(&candidate.name, &token_context, false);
                 candidates.push(Candidate {
                     label: candidate.name,
                     insert_text,
                     description,
+                    description_source: source.into(),
                     kind: candidate.kind,
                     id: candidate.key,
                     source: candidate.source,
@@ -1193,10 +1196,12 @@ impl CommandIndex {
         let mut candidates = Vec::with_capacity(indices.len());
         for index in indices {
             let command = &self.entries[index];
+            let (description, description_source) = self.command_description(command, overrides);
             candidates.push(Candidate {
                 label: command.name.clone(),
                 insert_text: format_insert(&command.name, context, false),
-                description: self.command_description(command, overrides),
+                description,
+                description_source: description_source.into(),
                 kind: command.kind,
                 id: format!("command:{}", command.name),
                 detail: if command.kind == CandidateKind::Alias {
@@ -1233,12 +1238,12 @@ impl CommandIndex {
         &self,
         command: &IndexedCommand,
         overrides: &BTreeMap<String, String>,
-    ) -> String {
+    ) -> (String, &'static str) {
         // Let a configured description for the actual candidate win first.
         // This is important for aliases and locally-installed tools: the
         // visible name is the key a user can recognize and customize.
         if let Some(description) = override_value(overrides, &command.name) {
-            return description;
+            return (description, "user");
         }
 
         let (resolved, alias_targets) = self.resolve_command_with_alias_targets(&command.name);
@@ -1250,26 +1255,26 @@ impl CommandIndex {
         // `Set-Location` differently.
         for target in &alias_targets {
             if let Some(description) = override_value(overrides, target) {
-                return description;
+                return (description, "user");
             }
         }
         if let Some(description) = override_value(overrides, &resolved) {
-            return description;
+            return (description, "user");
         }
 
         if let Some(canonical) = specs::canonical_command(&resolved) {
             if let Some(description) = override_value(overrides, canonical) {
-                return description;
+                return (description, "user");
             }
             if let Some(description) = specs::describe_command(canonical) {
-                return description.to_owned();
+                return (description.to_owned(), "builtin");
             }
         }
 
         if command.kind == CandidateKind::Command
             && let Some(desc) = blueberry_catalog::root_description(&resolved)
         {
-            return desc.to_owned();
+            return (desc.to_owned(), "");
         }
 
         // Keep unknown descriptions factual. In particular, do not display a
@@ -1277,13 +1282,13 @@ impl CommandIndex {
         // human-authored command description. Alias targets are limited to
         // their first decoded token so arguments and bodies never leak into
         // the menu.
-        match command.kind {
+        let label = match command.kind {
             CandidateKind::Alias => "命令别名",
             CandidateKind::Function => "会话函数",
             CandidateKind::Cmdlet => "PowerShell 命令",
             _ => "本地程序",
-        }
-        .to_owned()
+        };
+        (label.to_owned(), "")
     }
 
     pub fn executable(&self, command: &str) -> Option<PathBuf> {

@@ -129,7 +129,7 @@ impl ArgumentBinding {
             if self.description == "仅指定容器端口，主机端口由 Docker 分配" {
                 return crate::locale::term(&self.description);
             }
-            if let Some(description) = crate::locale::description(id) {
+            if let Some(description) = crate::locale::builtin_description(id, &self.description) {
                 return description;
             }
         }
@@ -274,7 +274,7 @@ impl CommandModel {
     pub(crate) fn display_description(&self, english: bool) -> &str {
         if english
             && self.builtin
-            && let Some(s) = crate::locale::description(&self.context)
+            && let Some(s) = crate::locale::builtin_description(&self.context, &self.description)
         {
             return s;
         }
