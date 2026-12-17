@@ -168,6 +168,16 @@ fn live_adapter(harness: &mut Harness, directory: &Path) -> Result<Value> {
         let _ = harness.pump(timeout);
     })
 }
+
+fn metadata_ready(metadata: &Value) -> Result<bool> {
+    // Older hosts may report a launch error without setting 'complete'.
+    ensure!(
+        metadata["error"].is_null(),
+        "system metadata failed: {metadata}"
+    );
+    Ok(metadata["complete"] == true)
+}
+
 struct Sample {
     first_prompt: f64,
     first_input: f64,
@@ -399,15 +409,14 @@ fn measure(
             let deadline = Instant::now() + TIMEOUT;
             loop {
                 status = live_adapter(&mut harness, &directory.join("data"))?;
-                if status["system_commands"]["complete"] == true {
-                    ensure!(
-                        status["system_commands"]["error"].is_null(),
-                        "system metadata failed: {}",
-                        status["system_commands"]
-                    );
+                let metadata = &status["system_commands"];
+                if metadata_ready(metadata)? {
                     break;
                 }
-                ensure!(Instant::now() < deadline, "system metadata did not finish");
+                ensure!(
+                    Instant::now() < deadline,
+                    "system metadata did not finish: {metadata}"
+                );
                 let _ = harness.pump(Duration::from_millis(5));
             }
         }
@@ -846,6 +855,20 @@ pub fn run_with_options(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn metadata_errors_never_wait_for_a_completion_event() {
+        assert!(!metadata_ready(&json!({"complete":false,"error":null})).unwrap());
+        assert!(metadata_ready(&json!({"complete":true,"error":null})).unwrap());
+        for status in [
+            json!({"error":"launch failed"}),
+            json!({"complete":false,"error":"launch failed"}),
+            json!({"complete":true,"error":"launch failed"}),
+        ] {
+            let error = metadata_ready(&status).unwrap_err();
+            assert!(error.to_string().contains("launch failed"));
+        }
+    }
+
     #[test]
     fn reads_status_published_after_the_first_menu() -> Result<()> {
         let dir = tempfile::tempdir()?;

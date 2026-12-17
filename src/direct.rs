@@ -828,6 +828,11 @@ fn report_editor_exit(status: std::process::ExitStatus, trace: &Trace) -> u32 {
     code
 }
 
+fn system_discovery_failure(error: anyhow::Error) -> Value {
+    // A failure to start the worker has no later completion event.
+    json!({"source":"system module export metadata","count":0,"complete":true,"error":error.to_string()})
+}
+
 fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     ensure!(
         matches!(options.transport, Transport::Pipe),
@@ -1229,7 +1234,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             }) {
                                 Ok(discovery) => system_discovery = Some(discovery),
                                 Err(error) => {
-                                    adapter_status["system_commands"] = json!({"source":"system module export metadata","count":0,"error":error.to_string()});
+                                    adapter_status["system_commands"] =
+                                        system_discovery_failure(error);
                                     status_writer.update(adapter_status.clone());
                                 }
                             }
@@ -1431,8 +1437,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             ) {
                                 Ok(discovery) => system_discovery = Some(discovery),
                                 Err(error) => {
-                                    adapter_status["system_commands"]["error"] =
-                                        json!(error.to_string());
+                                    adapter_status["system_commands"] =
+                                        system_discovery_failure(error);
                                     status_writer.update(adapter_status.clone());
                                 }
                             }
@@ -1749,9 +1755,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 worker.update(|w| w.system_commands = Some(commands));
                             }
                             Err(error) => {
-                                adapter_status["system_commands"]["complete"] = json!(true);
-                                adapter_status["system_commands"]["error"] =
-                                    json!(error.to_string());
+                                adapter_status["system_commands"] = system_discovery_failure(error);
                             }
                         }
                         adapter_status["system_commands"]["cache"] =
@@ -1829,6 +1833,14 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn metadata_launch_errors_are_terminal() {
+        let status = system_discovery_failure(anyhow::anyhow!("worker unavailable"));
+        assert_eq!(status["complete"], true);
+        assert_eq!(status["count"], 0);
+        assert_eq!(status["error"], "worker unavailable");
+    }
+
     #[test]
     fn automatic_selection_follows_late_best_candidate() {
         let mut session = Session::new();
