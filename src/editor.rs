@@ -160,13 +160,60 @@ pub fn install_asset(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 pub fn select(shell: &Path, selection: PsReadLineVersion) -> Result<Option<SelectedEditor>> {
-    select_with_modules(shell, selection, &crate::pty::module_search_paths(shell))
+    install_selected(
+        shell,
+        selection,
+        &crate::pty::module_search_paths(shell),
+        false,
+    )
 }
 
 pub(crate) fn select_with_modules(
     shell: &Path,
     selection: PsReadLineVersion,
     modules: &[PathBuf],
+) -> Result<Option<SelectedEditor>> {
+    let desktop = shell
+        .file_name()
+        .is_some_and(|name| name.eq_ignore_ascii_case("powershell.exe"));
+    install_selected(shell, selection, modules, desktop)
+}
+
+// ConsoleHost normally imports PSReadLine before running user profiles and
+// the entry script. Only the standalone Desktop module uses this early window.
+// Keep both the managed profile export and the original module assets intact.
+const BRIDGE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/direct-bridge.dll"));
+const REQUIRE_BRIDGE: &str = "RequiredAssemblies = 'direct-bridge.dll'\r\n";
+const PREPARE_BRIDGE: &str = "\r\n[Blueberry.Direct.Bridge]::PrepareDesktopModule([Microsoft.PowerShell.PSConsoleReadLine])\r\n";
+
+fn desktop_script(name: &str, bytes: &[u8]) -> Result<Option<String>> {
+    match name {
+        "PSReadLine.psd1" => {
+            let manifest = std::str::from_utf8(bytes)?;
+            let (header, module) = manifest
+                .split_once("RootModule =")
+                .context("missing private editor root module")?;
+            ensure!(
+                !manifest.contains("RequiredAssemblies"),
+                "private editor already has a required assembly"
+            );
+            Ok(Some(format!(
+                "{header}{REQUIRE_BRIDGE}RootModule ={module}"
+            )))
+        }
+        "PSReadLine.psm1" => Ok(Some(format!(
+            "{}{PREPARE_BRIDGE}",
+            std::str::from_utf8(bytes)?
+        ))),
+        _ => Ok(None),
+    }
+}
+
+fn install_selected(
+    shell: &Path,
+    selection: PsReadLineVersion,
+    modules: &[PathBuf],
+    desktop: bool,
 ) -> Result<Option<SelectedEditor>> {
     let version = match selection {
         PsReadLineVersion::Auto => discover(shell, modules),
@@ -189,13 +236,25 @@ pub(crate) fn select_with_modules(
         digest.update(path.as_bytes());
         digest.update(hash.as_bytes());
     }
+    if desktop {
+        digest.update(REQUIRE_BRIDGE);
+        digest.update(PREPARE_BRIDGE);
+        digest.update(BRIDGE);
+    }
     let module_root = std::env::temp_dir()
         .join("blueberry-runtime")
         .join(format!("{:x}", digest.finalize()));
     let module = module_root.join("PSReadLine").join(&version);
     let mut dll_sha256 = String::new();
+    if desktop {
+        install_asset(&module.join("direct-bridge.dll"), BRIDGE)?;
+    }
     for (_, path, bytes, hash) in files {
-        install_asset(&module.join(path), bytes)?;
+        if desktop && let Some(script) = desktop_script(path, bytes)? {
+            install_asset(&module.join(path), script.as_bytes())?;
+        } else {
+            install_asset(&module.join(path), bytes)?;
+        }
         if *path == "Microsoft.PowerShell.PSReadLine.dll"
             || *path == "Microsoft.PowerShell.PSReadLine2.dll"
         {
@@ -212,6 +271,35 @@ pub(crate) fn select_with_modules(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_the_desktop_direct_module_prepares_the_packaged_bridge() -> Result<()> {
+        for selection in [PsReadLineVersion::V200, PsReadLineVersion::V245] {
+            let shell = Path::new("powershell.exe");
+            let direct = select_with_modules(shell, selection, &[])?.unwrap();
+            let stock = install_selected(shell, selection, &[], false)?.unwrap();
+            let core = select_with_modules(Path::new("pwsh.exe"), selection, &[])?.unwrap();
+            assert_eq!(core.manifest, stock.manifest);
+            assert_ne!(direct.manifest, stock.manifest);
+            assert_eq!(direct.dll_sha256, stock.dll_sha256);
+            assert_eq!(
+                manifest_version(&direct.manifest),
+                manifest_version(&stock.manifest)
+            );
+            let module = direct.manifest.parent().unwrap();
+            assert_eq!(std::fs::read(module.join("direct-bridge.dll"))?, BRIDGE);
+            assert_eq!(
+                std::fs::read_to_string(&direct.manifest)?.replace(REQUIRE_BRIDGE, ""),
+                std::fs::read_to_string(&stock.manifest)?
+            );
+            let script = std::fs::read_to_string(module.join("PSReadLine.psm1"))?;
+            assert_eq!(
+                script.strip_suffix(PREPARE_BRIDGE).unwrap(),
+                std::fs::read_to_string(stock.manifest.with_file_name("PSReadLine.psm1"))?
+            );
+        }
+        Ok(())
+    }
+
     #[test]
     fn manifest_version_is_literal_and_handles_old_version() {
         let dir = tempfile::tempdir().unwrap();

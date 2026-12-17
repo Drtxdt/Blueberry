@@ -29,7 +29,7 @@ elseif ($env:BLUEBERRY_INLINE_HISTORY -eq '1' -and (Get-Command Set-PSReadLineOp
     catch { Write-Verbose $_ }
 }
 $blueberryDirectModuleLoaded = if ($blueberryDirectScriptEnter) { [Diagnostics.Stopwatch]::GetTimestamp() } else { 0 }
-[Blueberry.Direct.Bridge]::StartDirect([Microsoft.PowerShell.PSConsoleReadLine], $PSVersionTable.PSVersion, $blueberryDirectModule.Version)
+$blueberryEntryAlias = [Blueberry.Direct.Bridge]::StartDirect([Microsoft.PowerShell.PSConsoleReadLine], $PSVersionTable.PSVersion, $blueberryDirectModule.Version)
 if ($blueberryDirectScriptEnter) {
     if ($blueberryDirectCommandEnter) { [Blueberry.Direct.Bridge]::StartupPoint('direct_command_enter', $blueberryDirectCommandEnter) }
     if ($blueberryDirectExplicitModuleReady) { [Blueberry.Direct.Bridge]::StartupPoint('direct_explicit_module_ready', $blueberryDirectExplicitModuleReady) }
@@ -39,18 +39,17 @@ if ($blueberryDirectScriptEnter) {
     [Blueberry.Direct.Bridge]::StartupPoint('direct_module_loaded', $blueberryDirectModuleLoaded)
     [Blueberry.Direct.Bridge]::StartupPoint('direct_assembly_loaded', $blueberryDirectAssemblyLoaded)
 }
-if (-not [Blueberry.Direct.Bridge]::EditorHooks -or $env:BLUEBERRY_RECORD -eq '1' -or $env:BLUEBERRY_OBSERVE -eq '1') {
-    . "$PSScriptRoot\direct-optional.ps1"
-}
-if ($env:BLUEBERRY_DEV_ENTRY) {
-    $entry = [IO.Path]::GetFileNameWithoutExtension($env:BLUEBERRY_DEV_ENTRY)
-    if ($entry -in 'blueberry-dev','blueberry-next') {
-        Set-Alias -Scope Global -Name $entry -Value $env:BLUEBERRY_DEV_ENTRY
+if ([Blueberry.Direct.Bridge]::NeedsOptionalSetup) {
+    try { . "$PSScriptRoot\direct-optional.ps1" }
+    finally {
+        $env:BLUEBERRY_RECORD = $null
+        $env:BLUEBERRY_OBSERVE = $null
     }
-    $env:BLUEBERRY_DEV_ENTRY = $null
 }
-$env:BLUEBERRY_RECORD = $null
-$env:BLUEBERRY_OBSERVE = $null
+if ($blueberryEntryAlias) {
+    try { Set-Alias -Scope Global -Name $blueberryEntryAlias -Value $env:BLUEBERRY_DEV_ENTRY }
+    finally { $env:BLUEBERRY_DEV_ENTRY = $null }
+}
 if (-not [Blueberry.Direct.Bridge]::AutomaticMenu) {
     Write-Warning ('Blueberry 自动菜单已停用：' + [Blueberry.Direct.Bridge]::DisabledReason)
 }

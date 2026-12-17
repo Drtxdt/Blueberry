@@ -266,11 +266,25 @@ namespace Blueberry.Direct {
         // Keep version conversion, one-shot environment reads and module
         // search path restoration inside the already compiled bridge. Windows
         // PowerShell would otherwise bind each method call on its first prompt.
-        public static void StartDirect(Type readLine, object shellVersion, Version editorVersion) {
+        public static bool NeedsOptionalSetup { get; private set; }
+
+        public static string StartDirect(Type readLine, object shellVersion, Version editorVersion) {
             Environment.SetEnvironmentVariable("BLUEBERRY_INLINE_HISTORY", null);
             Initialize(readLine, Environment.GetEnvironmentVariable("BLUEBERRY_PIPE_NAME"),
                 Environment.GetEnvironmentVariable("BLUEBERRY_TOKEN"), shellVersion.ToString(), editorVersion.ToString());
             PublishEnvironment();
+            NeedsOptionalSetup = !EditorHooks || Environment.GetEnvironmentVariable("BLUEBERRY_RECORD") != null
+                || Environment.GetEnvironmentVariable("BLUEBERRY_OBSERVE") != null;
+            // Avoid paying for a separate PowerShell method binding to inspect
+            // a process path. The script installs aliases only for named channels.
+            string entry = Environment.GetEnvironmentVariable("BLUEBERRY_DEV_ENTRY");
+            if(!String.IsNullOrEmpty(entry)) {
+                string name=Path.GetFileNameWithoutExtension(entry);
+                if(String.Equals(name,"blueberry-dev",StringComparison.OrdinalIgnoreCase)
+                    || String.Equals(name,"blueberry-next",StringComparison.OrdinalIgnoreCase)) return name;
+                Environment.SetEnvironmentVariable("BLUEBERRY_DEV_ENTRY",null);
+            }
+            return null;
         }
 
         static string AssemblyIdentity(Type readLine) {
@@ -327,10 +341,19 @@ namespace Blueberry.Direct {
             }
         }
 
-        public static void PrepareDirectEditor(Type readLine) {
+        // ConsoleHost may import this temporary module before the user's
+        // profile. Compile only bridge methods and verified, runspace-free
+        // defaults. The actual editor and bindings are selected after profiles.
+        public static void PrepareDesktopModule(Type readLine) {
+            if(Environment.Version.Major!=4 || editorPreparation!=0 || PrejitDisabled()) return;
+            PrepareStartup();
+            PrepareIdentity(readLine);
+        }
+
+        static void PrepareIdentity(Type readLine) {
             // Bind the result to this exact type and consume it only once.
             // Keep all singleton and console initialization on the shell thread.
-            if (Environment.Version.Major==4) {
+            if (Environment.Version.Major==4 && preparedIdentity==null) {
                 preparedIdentity=System.Threading.Tasks.Task.Run(() => {
                     string hash=AssemblyIdentity(readLine);
                     if(String.Equals(hash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)
@@ -341,6 +364,10 @@ namespace Blueberry.Direct {
                     return new KeyValuePair<Type,string>(readLine,hash);
                 });
             }
+        }
+
+        public static void PrepareDirectEditor(Type readLine) {
+            PrepareIdentity(readLine);
             PrepareEditor(readLine);
         }
 
