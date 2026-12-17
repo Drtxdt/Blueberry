@@ -901,6 +901,7 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
                         | "direct_background_jit"
                         | "direct_desktop_input_jit"
                         | "direct_desktop_color_jit"
+                        | "direct_desktop_key_table"
                 )
             )),
             "disabled precompilation still ran"
@@ -911,6 +912,11 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
     let helpers: Vec<_> = events
         .iter()
         .filter(|e| e["event"] == "direct_desktop_input_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    let key_tables: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_key_table")
         .map(|e| e["count"].as_u64())
         .collect();
     let colors: Vec<_> = events
@@ -925,6 +931,10 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
             helpers == [Some(9)],
             "missing first-key helpers: {helpers:?}"
         );
+        ensure!(
+            key_tables == [Some(1)],
+            "expected one default key table: {key_tables:?}"
+        );
         let expected = match status["psreadline_version"].as_str() {
             Some("2.0.0") => 20,
             Some("2.4.5") => 24,
@@ -936,7 +946,7 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         );
     } else {
         ensure!(
-            helpers.is_empty() && colors.is_empty(),
+            helpers.is_empty() && colors.is_empty() && key_tables.is_empty(),
             "extra preparation on PowerShell {version}"
         );
     }

@@ -40,7 +40,7 @@ namespace Blueberry.Direct {
         static int desktopInputPrepared;
         static long desktopInputTicks;
         static int desktopColorPrepared;
-        static long desktopColorTicks;
+        static long desktopColorTicks, desktopKeyTableTicks;
         static long editorStarted, editorFinished;
         static long startupPreparationStarted, startupPreparationFinished;
         static Version moduleVersion;
@@ -312,6 +312,21 @@ namespace Blueberry.Direct {
             desktopColorTicks=Stopwatch.GetTimestamp()-started;
         }
 
+        // In both pinned editors Keys contains only the default PSKeyInfo
+        // constants built from characters and ConsoleKey values. It neither
+        // resolves keyboard layouts nor installs bindings. The editor still
+        // builds its dispatch tables and reads user options on the shell thread.
+        static void PrepareKeyTable(Assembly editor) {
+            long started=Stopwatch.GetTimestamp();
+            try {
+                var keys=editor.GetType("Microsoft.PowerShell.Keys",true);
+                RuntimeHelpers.RunClassConstructor(keys.TypeHandle);
+                desktopKeyTableTicks=Stopwatch.GetTimestamp()-started;
+            } catch {
+                // No dependency on this optional helper in the editor API.
+            }
+        }
+
         public static void PrepareDirectEditor(Type readLine) {
             // Bind the result to this exact type and consume it only once.
             // Keep all singleton and console initialization on the shell thread.
@@ -319,7 +334,10 @@ namespace Blueberry.Direct {
                 preparedIdentity=System.Threading.Tasks.Task.Run(() => {
                     string hash=AssemblyIdentity(readLine);
                     if(String.Equals(hash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)
-                        && !PrejitDisabled()) PrepareColorDefaults(readLine.Assembly);
+                        && !PrejitDisabled()) {
+                        PrepareColorDefaults(readLine.Assembly);
+                        PrepareKeyTable(readLine.Assembly);
+                    }
                     return new KeyValuePair<Type,string>(readLine,hash);
                 });
             }
@@ -411,6 +429,8 @@ namespace Blueberry.Direct {
             if(!negotiated) Disable("direct protocol capabilities were not acknowledged");
             if(EditorHooks && desktopColorTicks!=0)
                 TraceStage("direct_desktop_color_jit",desktopColorTicks,desktopColorPrepared);
+            if(EditorHooks && desktopKeyTableTicks!=0)
+                TraceStage("direct_desktop_key_table",desktopKeyTableTicks,1);
             ReportStartupPreparation();
             ReportEditorPreparation();
             TraceStage("direct_binding_snapshot",snapshotTicks,originals.Count);
