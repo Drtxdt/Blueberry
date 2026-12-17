@@ -39,6 +39,8 @@ case "direct_script_enter": return true;
 case "direct_command_enter": return true;
 case "direct_explicit_module_ready": return true;
 case "direct_module_loaded": return true;
+case "direct_bridge_enter": return true;
+case "direct_bridge_ready": return true;
 case "direct_bridge_jit_started": return true;
 case "direct_bridge_jit_finished": return true;
 case "direct_module_lookup": return true;

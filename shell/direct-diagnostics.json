@@ -14,6 +14,8 @@
         "direct_command_enter",
         "direct_explicit_module_ready",
         "direct_module_loaded",
+        "direct_bridge_enter",
+        "direct_bridge_ready",
         "direct_bridge_jit_started",
         "direct_bridge_jit_finished",
         "direct_module_lookup",

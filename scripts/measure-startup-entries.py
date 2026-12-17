@@ -54,6 +54,8 @@ def attribute(report, trace):
         ("direct_spawn_begin", "direct_spawn_return"), ("direct_spawn_return", "direct_script_enter"),
         ("direct_script_enter", "direct_module_lookup"), ("direct_module_lookup", "direct_module_imported"),
         ("direct_script_enter", "direct_module_loaded"), ("direct_module_loaded", "direct_hello"),
+        ("direct_module_loaded", "direct_bridge_enter"), ("direct_bridge_enter", "direct_hello"),
+        ("direct_hello", "direct_bridge_ready"), ("direct_bridge_ready", "prompt"),
         ("attached_service_entry", "direct_hello"), ("launch", "prompt"), ("key_sent", "echo"), ("child_environment_published", "direct_environment_received"),
         ("direct_environment_received", "worker_index_started"), ("worker_index_started", "worker_index_finished"),
         ("visible_static", "worker_index_finished"), ("worker_index_finished", "complete_static"),

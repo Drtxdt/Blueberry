@@ -2,7 +2,11 @@
 # during product startup. The editing thread owns every console write.
 param([string]$EditorManifest)
 $blueberryDirectScriptEnter = if ($env:BLUEBERRY_DIRECT_TRACE -eq '1') { [Diagnostics.Stopwatch]::GetTimestamp() } else { 0 }
-$null = [Reflection.Assembly]::LoadFrom("$PSScriptRoot\direct-bridge.dll")
+# The private Desktop manifest requires the bridge before this script runs.
+# Core and sessions which loaded another editor still need the explicit load.
+if (-not ('Blueberry.Direct.Bridge' -as [type])) {
+    $null = [Reflection.Assembly]::LoadFrom("$PSScriptRoot\direct-bridge.dll")
+}
 $blueberryDirectAssemblyLoaded = if ($blueberryDirectScriptEnter) { [Diagnostics.Stopwatch]::GetTimestamp() } else { 0 }
 [Blueberry.Direct.Bridge]::PrepareStartup()
 $blueberryDirectModule = Get-Module PSReadLine
@@ -29,7 +33,7 @@ elseif ($env:BLUEBERRY_INLINE_HISTORY -eq '1' -and (Get-Command Set-PSReadLineOp
     catch { Write-Verbose $_ }
 }
 $blueberryDirectModuleLoaded = if ($blueberryDirectScriptEnter) { [Diagnostics.Stopwatch]::GetTimestamp() } else { 0 }
-$blueberryEntryAlias = [Blueberry.Direct.Bridge]::StartDirect([Microsoft.PowerShell.PSConsoleReadLine], $PSVersionTable.PSVersion, $blueberryDirectModule.Version)
+$blueberryEntryAlias = [Blueberry.Direct.Bridge]::StartDirect([Microsoft.PowerShell.PSConsoleReadLine], $PSVersionTable, $blueberryDirectModule.Version)
 if ($blueberryDirectScriptEnter) {
     if ($blueberryDirectCommandEnter) { [Blueberry.Direct.Bridge]::StartupPoint('direct_command_enter', $blueberryDirectCommandEnter) }
     if ($blueberryDirectExplicitModuleReady) { [Blueberry.Direct.Bridge]::StartupPoint('direct_explicit_module_ready', $blueberryDirectExplicitModuleReady) }

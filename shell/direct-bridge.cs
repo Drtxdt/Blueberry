@@ -268,10 +268,16 @@ namespace Blueberry.Direct {
         // PowerShell would otherwise bind each method call on its first prompt.
         public static bool NeedsOptionalSetup { get; private set; }
 
-        public static string StartDirect(Type readLine, object shellVersion, Version editorVersion) {
+        public static string StartDirect(Type readLine, IDictionary versionTable, Version editorVersion) {
+            long entered = diagnostic ? Stopwatch.GetTimestamp() : 0;
             Environment.SetEnvironmentVariable("BLUEBERRY_INLINE_HISTORY", null);
             Initialize(readLine, Environment.GetEnvironmentVariable("BLUEBERRY_PIPE_NAME"),
-                Environment.GetEnvironmentVariable("BLUEBERRY_TOKEN"), shellVersion.ToString(), editorVersion.ToString());
+                Environment.GetEnvironmentVariable("BLUEBERRY_TOKEN"), versionTable["PSVersion"].ToString(), editorVersion.ToString());
+            if (diagnostic) {
+                long ready = Stopwatch.GetTimestamp();
+                StartupPoint("direct_bridge_enter", entered);
+                StartupPoint("direct_bridge_ready", ready);
+            }
             PublishEnvironment();
             NeedsOptionalSetup = !EditorHooks || Environment.GetEnvironmentVariable("BLUEBERRY_RECORD") != null
                 || Environment.GetEnvironmentVariable("BLUEBERRY_OBSERVE") != null;

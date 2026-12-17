@@ -907,6 +907,23 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         .lines()
         .map(serde_json::from_str)
         .collect::<Result<_, _>>()?;
+    // The script publishes its timestamps after negotiation. Compare QPC
+    // values across the actual shell and supervisor, not trace file order.
+    let mut previous = 0;
+    for stage in [
+        "direct_module_loaded",
+        "direct_bridge_enter",
+        "direct_hello",
+        "direct_bridge_ready",
+    ] {
+        let tick = events
+            .iter()
+            .find(|e| e["event"] == stage)
+            .and_then(|e| e["qpc"].as_u64())
+            .with_context(|| format!("missing {stage} timestamp"))?;
+        ensure!(tick >= previous, "out-of-order timestamp for {stage}");
+        previous = tick;
+    }
     if std::env::var("BLUEBERRY_TEST_DISABLE_PREJIT").as_deref() == Ok("1") {
         ensure!(
             !events.iter().any(|e| matches!(
