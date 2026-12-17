@@ -17,8 +17,6 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-#[cfg(not(windows))]
-use std::thread;
 use std::time::{Duration, Instant};
 
 #[cfg(windows)]
@@ -1663,31 +1661,6 @@ fn git_program_from_environment(query: &ProjectQuery) -> PathBuf {
     PathBuf::from("git")
 }
 
-#[cfg(not(windows))]
-fn read_child_stdout(
-    mut stdout: impl Read,
-    limit: usize,
-    truncated: Arc<AtomicBool>,
-) -> (Vec<u8>, bool, bool) {
-    let mut bytes = Vec::new();
-    let mut buffer = [0u8; 8 * 1024];
-    loop {
-        match stdout.read(&mut buffer) {
-            Ok(0) => return (bytes, false, false),
-            Ok(count) => {
-                if bytes.len().saturating_add(count) > limit {
-                    truncated.store(true, Ordering::Release);
-                    bytes.truncate(limit);
-                    return (bytes, true, false);
-                }
-                bytes.extend_from_slice(&buffer[..count]);
-            }
-            Err(_) => return (bytes, false, true),
-        }
-    }
-}
-
-#[cfg(windows)]
 enum AvailableGitOutput {
     Empty,
     Progress,
@@ -1696,11 +1669,51 @@ enum AvailableGitOutput {
     Error,
 }
 
+#[cfg(unix)]
+fn read_available_git_stdout(
+    stdout: &mut std::process::ChildStdout,
+    bytes: &mut Vec<u8>,
+    limit: usize,
+    wait: bool,
+) -> AvailableGitOutput {
+    use nix::poll::{PollFd, PollFlags, poll};
+    use std::os::fd::AsFd;
+
+    // This is the sole reader. Wait for actual data or EOF, not a periodic
+    // timer. Bound each wait for cancellation, and never wait for inherited
+    // writers once the Git process has exited.
+    let mut fds = [PollFd::new(stdout.as_fd(), PollFlags::POLLIN)];
+    match poll(&mut fds, if wait { 2_u8 } else { 0 }) {
+        Ok(0) => return AvailableGitOutput::Empty,
+        // Let the caller recheck cancellation and retry, including when
+        // draining the final buffered bytes after the process has exited.
+        Err(nix::errno::Errno::EINTR) => return AvailableGitOutput::Progress,
+        Ok(_) => {}
+        Err(_) => return AvailableGitOutput::Error,
+    }
+    let mut buffer = [0_u8; 8192];
+    match stdout.read(&mut buffer) {
+        Ok(0) => AvailableGitOutput::Closed,
+        Ok(count) => {
+            let keep = count.min(limit.saturating_sub(bytes.len()));
+            bytes.extend_from_slice(&buffer[..keep]);
+            if keep < count {
+                AvailableGitOutput::Truncated
+            } else {
+                AvailableGitOutput::Progress
+            }
+        }
+        Err(error) if error.kind() == io::ErrorKind::Interrupted => AvailableGitOutput::Progress,
+        Err(_) => AvailableGitOutput::Error,
+    }
+}
+
 #[cfg(windows)]
 fn read_available_git_stdout(
     stdout: &mut std::process::ChildStdout,
     bytes: &mut Vec<u8>,
     limit: usize,
+    _wait: bool,
 ) -> AvailableGitOutput {
     const READ_CHUNK: usize = 64 * 1024;
     let mut available = 0u32;
@@ -1797,7 +1810,6 @@ mod spawn_budget_tests {
     }
 }
 
-#[cfg(windows)]
 fn run_fixed_git(
     query: &ProjectQuery,
     ctx: &GitContext,
@@ -1833,7 +1845,11 @@ fn run_fixed_git(
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
-    let mut child = match spawn_git_with_budget(&mut command, deadline, Command::spawn) {
+    #[cfg(windows)]
+    let spawned = spawn_git_with_budget(&mut command, deadline, Command::spawn);
+    #[cfg(unix)]
+    let spawned = command.spawn();
+    let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
             return FixedOutput {
@@ -1853,6 +1869,8 @@ fn run_fixed_git(
     let mut read_error = false;
     let mut was_cancelled = false;
     let mut timed_out = false;
+    #[cfg(unix)]
+    let mut eof_delay = Duration::from_micros(64);
 
     let status = loop {
         if cancelled(cancelled_flag) {
@@ -1867,7 +1885,7 @@ fn run_fixed_git(
         }
 
         let read_state = match stdout.as_mut() {
-            Some(stdout) => read_available_git_stdout(stdout, &mut bytes, GIT_OUTPUT_LIMIT),
+            Some(stdout) => read_available_git_stdout(stdout, &mut bytes, GIT_OUTPUT_LIMIT, true),
             None => AvailableGitOutput::Closed,
         };
         match read_state {
@@ -1902,7 +1920,7 @@ fn run_fixed_git(
                     }
                     let read_state = match stdout.as_mut() {
                         Some(stdout) => {
-                            read_available_git_stdout(stdout, &mut bytes, GIT_OUTPUT_LIMIT)
+                            read_available_git_stdout(stdout, &mut bytes, GIT_OUTPUT_LIMIT, false)
                         }
                         None => AvailableGitOutput::Closed,
                     };
@@ -1921,7 +1939,17 @@ fn run_fixed_git(
                 }
                 break Some(exit_status);
             }
-            Ok(None) => std::thread::sleep(Duration::from_millis(2)),
+            Ok(None) => {
+                #[cfg(windows)]
+                std::thread::sleep(Duration::from_millis(2));
+                // EOF can precede process exit. Avoid spinning if a wrapper
+                // closes stdout early but continues running.
+                #[cfg(unix)]
+                if matches!(read_state, AvailableGitOutput::Closed) {
+                    std::thread::sleep(eof_delay);
+                    eof_delay = (eof_delay * 2).min(Duration::from_millis(2));
+                }
+            }
             Err(_) => {
                 read_error = true;
                 let _ = child.kill();
@@ -1933,89 +1961,6 @@ fn run_fixed_git(
     FixedOutput {
         status,
         stdout: bytes,
-        truncated,
-        read_error,
-        cancelled: was_cancelled,
-        timed_out,
-        spawn_error: None,
-    }
-}
-
-#[cfg(not(windows))]
-fn run_fixed_git(
-    query: &ProjectQuery,
-    ctx: &GitContext,
-    args: &[&str],
-    deadline: &mut Instant,
-    cancelled_flag: &AtomicBool,
-) -> FixedOutput {
-    if cancelled(cancelled_flag) {
-        return FixedOutput {
-            status: None,
-            stdout: Vec::new(),
-            truncated: false,
-            read_error: false,
-            cancelled: true,
-            timed_out: false,
-            spawn_error: None,
-        };
-    }
-    let mut command = make_git_command(query, ctx, args);
-    command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-    let mut child = match command.spawn() {
-        Ok(child) => child,
-        Err(error) => {
-            return FixedOutput {
-                status: None,
-                stdout: Vec::new(),
-                truncated: false,
-                read_error: false,
-                cancelled: false,
-                timed_out: false,
-                spawn_error: Some(error.to_string()),
-            };
-        }
-    };
-    let stdout = child.stdout.take();
-    let truncated_flag = Arc::new(AtomicBool::new(false));
-    let reader_flag = Arc::clone(&truncated_flag);
-    let reader = thread::spawn(move || match stdout {
-        Some(stdout) => read_child_stdout(stdout, GIT_OUTPUT_LIMIT, reader_flag),
-        None => (Vec::new(), false, true),
-    });
-    let mut was_cancelled = false;
-    let mut timed_out = false;
-    let status = loop {
-        if cancelled(cancelled_flag) {
-            was_cancelled = true;
-            let _ = child.kill();
-            break child.wait().ok();
-        }
-        if truncated_flag.load(Ordering::Acquire) {
-            let _ = child.kill();
-            break child.wait().ok();
-        }
-        if Instant::now() >= *deadline {
-            timed_out = true;
-            let _ = child.kill();
-            break child.wait().ok();
-        }
-        match child.try_wait() {
-            Ok(Some(status)) => break Some(status),
-            Ok(None) => thread::sleep(Duration::from_millis(2)),
-            Err(_) => {
-                let _ = child.kill();
-                break child.wait().ok();
-            }
-        }
-    };
-    let (stdout, truncated, read_error) = reader.join().unwrap_or((Vec::new(), false, true));
-    FixedOutput {
-        status,
-        stdout,
         truncated,
         read_error,
         cancelled: was_cancelled,

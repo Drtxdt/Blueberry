@@ -102,6 +102,7 @@ dependencies = [
  "blueberry-terminal",
  "clap",
  "crossterm",
+ "nix",
  "notify",
  "portable-pty",
  "serde",

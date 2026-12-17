@@ -1301,6 +1301,63 @@ fn npm_nested_workspace_updates_and_invalid_manifests_are_reported() {
     );
 }
 
+#[cfg(unix)]
+#[test]
+fn git_does_not_wait_for_an_inherited_writer_after_the_command_exits() {
+    let root = tempdir().unwrap();
+    let script = "#!/bin/sh\nsleep 3 &\nprintf 'refs/heads/topic\\n'\n";
+    let request = unix_git_fixture(root.path(), script);
+    let started = std::time::Instant::now();
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(started.elapsed() < std::time::Duration::from_millis(1_800));
+    assert!(!result.incomplete, "{:?}", result.diagnostics);
+    assert!(result.candidates.iter().any(|c| c.value == "topic"));
+}
+
+#[cfg(unix)]
+fn unix_git_fixture(root: &Path, script: &str) -> ProjectQuery {
+    use std::os::unix::fs::PermissionsExt;
+    let git = root.join("git");
+    fs::write(&git, script).unwrap();
+    fs::set_permissions(&git, fs::Permissions::from_mode(0o700)).unwrap();
+    let mut request = query("git", &["merge"], "", root);
+    set_provider(&mut request, "git.refs");
+    request
+        .environment
+        .insert("PATH".into(), format!("{}:/usr/bin:/bin", root.display()));
+    request
+}
+
+#[cfg(unix)]
+#[test]
+fn git_checks_the_deadline_after_eof_and_bounds_large_snapshots() {
+    let root = tempdir().unwrap();
+    let request = unix_git_fixture(root.path(), "#!/bin/sh\nexec 1>&-\nexec sleep 3\n");
+    let started = std::time::Instant::now();
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(started.elapsed() < std::time::Duration::from_millis(1_800));
+    assert!(result.incomplete);
+    assert!(
+        result
+            .diagnostics
+            .iter()
+            .any(|s| s.contains("超过 1 秒截止时间"))
+    );
+
+    let request = unix_git_fixture(
+        root.path(),
+        "#!/bin/sh\nexec dd if=/dev/zero bs=65536 count=34\n",
+    );
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(result.incomplete);
+    assert!(
+        result
+            .diagnostics
+            .iter()
+            .any(|s| s.contains("输出超过预算"))
+    );
+}
+
 #[cfg(windows)]
 #[test]
 fn fake_git_deadline_and_output_budget_are_diagnostic_and_read_only() {
