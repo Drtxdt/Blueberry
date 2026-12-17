@@ -65,12 +65,51 @@ def attribute(report, trace):
     return spans
 
 
+def inventory_changed_before_timing(log):
+    # product-probe creates the isolated warm index before entering its timed
+    # loop. Never classify an error from a timed sample as a failed warmup.
+    prefix = "blueberry: fresh isolated cache was not built: "
+    message = log.read_text(encoding="utf-8").strip()
+    if not message.startswith(prefix):
+        return False
+    try:
+        state = json.loads(message[len(prefix):])
+    except json.JSONDecodeError:
+        return False
+    return (isinstance(state, dict) and state.get("cache") == "inventory_changed"
+            and state.get("complete") is True and "error" in state and state["error"] is None
+            and state.get("source") == "system module export metadata")
+
+
+def run_diagnostic(cmd, output, traces, warm_trace):
+    log = output.with_suffix(".log")
+
+    def run(path):
+        with path.open("x", encoding="utf-8") as stream:
+            subprocess.run(cmd, check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=180)
+
+    try:
+        run(log)
+    except subprocess.CalledProcessError as exc:
+        if (not warm_trace or exc.returncode != 1 or output.exists()
+                or (traces.exists() and any(traces.iterdir()))
+                or not inventory_changed_before_timing(log)):
+            raise
+        # Only a diagnostic warmup without measurements can be retried.
+        # Each invocation builds a new isolated index. Retain both logs.
+        print(f"{log.name}: inventory changed before timing, retrying preparation once", flush=True)
+        run(output.with_suffix(".retry.log"))
+        return True
+    return False
+
+
 def measure(args):
     if args.pairs < 2 or args.pairs % 2:
         raise ValueError("choose an even number of pairs for balanced AB/BA order")
     args.output.mkdir(parents=True, exist_ok=False)
     frozen = None
     pairs = []
+    repeated_preparations = []
     for pair in range(args.pairs):
         records = {}
         for entry in (("profile", "direct") if pair % 2 == 0 else ("direct", "profile")):
@@ -83,8 +122,8 @@ def measure(args):
                 cmd += ["--profile-entry", "--profile-fixture", str(args.fixture)]
             if args.trace:
                 cmd += ["--diagnostic-trace-directory", str(traces)]
-            with (args.output / (name + ".log")).open("w", encoding="utf-8") as log:
-                subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=180)
+            if run_diagnostic(cmd, output, traces, args.trace and args.cache == "warm"):
+                repeated_preparations.append(name)
             report = json.loads(output.read_bytes())
             current = identity(report)
             if (frozen is not None and current != frozen) or not report["editor_eligible"]:
@@ -101,6 +140,7 @@ def measure(args):
                 records[entry]["spans_ms"] = attribute(report, traces / "direct-product-0.jsonl")
         pairs.append(records)
     summary = {"diagnostic_only": True, "identity": frozen, "pairs": pairs, "unit": "ms",
+               "repeated_preparations": repeated_preparations,
                "profile_minus_direct_first_input_p50": statistics.median(
                    p["profile"]["candidate_first_input"] - p["direct"]["candidate_first_input"] for p in pairs)}
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
