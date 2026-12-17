@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pyte
 from conpty_stream import terminal_text, visible_rows
+from study_builds import PSC_806
 from wcwidth import wcwidth
 
 here = Path(__file__).resolve().parent
@@ -78,18 +79,13 @@ if any(
     for p in fixture.rglob("*")
 ):
     parser.error("Unexpected links in test fixture")
-hashes = {
-    "PSCompletions.ps1": "810C0434393A44D225F02AB2A2906F5E276ED983743DCA4BC2111E3A2971BE4C",
-    "bin/windows-x64/psc.exe": "51174F80E0D609C902BB0CF2BEB7308596AFBC78ABA58486C0D58749060CAD48",
-    "bin/windows-x64/psc-menu.exe": "172402284F368C882FDD9BF70E43BD8BFFF5541CCC4A1BFFF988EA9563C786FD",
-}
 
 
 def sha(p):
     return hashlib.sha256(p.read_bytes()).hexdigest().upper()
 
 
-for f, h in hashes.items():
+for f, h in PSC_806.items():
     assert sha(module / f) == h
 manifest = json.loads((here / "packages.json").read_text(encoding="utf8"))
 actual = {
@@ -473,7 +469,7 @@ def main(v):
                 assert row["editor"] == ("2.0.0" if v == "51" else "2.4.5")
                 row.update(
                     engine=key,
-                    hashes=hashes if peer else {"exe": sha(exe)},
+                    hashes=PSC_806 if peer else {"exe": sha(exe)},
                     relay_sha256=sha(relay),
                     language=lang,
                     order=order,

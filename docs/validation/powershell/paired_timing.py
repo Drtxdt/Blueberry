@@ -3,10 +3,13 @@
 import hashlib
 import json
 import math
+import re
 import statistics
 import subprocess
 import sys
 from pathlib import Path
+
+from study_builds import check_hashes
 
 here = Path(__file__).resolve().parent
 # Zero-based indices of the 56 shared first choices, frozen before the new
@@ -53,6 +56,7 @@ def valid(row):
 def audit(folder):
     if sys.flags.optimize:
         sys.exit("Verification requires assertions. Run without -O.")
+    archived = folder.resolve() == here / "timings"
     paths = set(folder.glob("timing-*.json"))
     if not paths:
         sys.exit("No timing observations found")
@@ -60,7 +64,9 @@ def audit(folder):
     engines = {"next": set(), "psc": set()}
     for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
         if not any(folder.glob(f"timing-{shell}-*.json")):
-            continue
+            if archived:
+                sys.exit(f"Missing archived PowerShell {shell} timings")
+            continue  # Allow a single editor in a fresh capture directory.
         for tool, hashes in engines.items():
             rows = []
             for order in (1, 2):
@@ -71,7 +77,15 @@ def audit(folder):
                     assert item["questions_sha256"] == digest
                     assert item["engine"] == tool and item["order"] == order
                     assert item["language"] == language and item["editor"] == editor
+                    check_hashes(tool, item["hashes"])
                     hashes.add(json.dumps(item["hashes"], sort_keys=True))
+                    if archived:
+                        # The two assays use different relays but the same tools.
+                        name = path.name.replace("timing-", "conpty-framed-", 1)
+                        other = here / "observations" / name
+                        observed = json.loads(other.read_text(encoding="utf8"))
+                        assert observed["hashes"] == item["hashes"], name
+                    assert re.fullmatch("[0-9A-F]{64}", item["relay_sha256"])
                     relays.add(item["relay_sha256"])
                     assert len(hashes) == len(relays) == 1
                     assert len(item["rows"]) == 57

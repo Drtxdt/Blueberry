@@ -324,12 +324,12 @@
       "line": "uv ru",
       "expected": "run",
       "suite": "shared",
-      "rank": null,
-      "top3": false,
-      "correct": false,
-      "visible": 0,
-      "keys": null,
-      "buffer": "uv ru"
+      "rank": 1,
+      "top3": true,
+      "correct": true,
+      "visible": 1,
+      "keys": 2,
+      "buffer": "uv run "
     },
     {
       "line": "docker pu",

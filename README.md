@@ -5,6 +5,8 @@
 [![Stable](https://img.shields.io/github/v/release/Drtxdt/Blueberry?label=stable)](https://github.com/Drtxdt/Blueberry/releases/latest)
 [![MIT](https://img.shields.io/badge/license-MIT-278475)](LICENSE)
 
+[English](README.en.md) · [试用跨终端候选版 Blueberry Next](#试用跨终端候选版-blueberry-next) · [对照实测](docs/validation/next.md)
+
 **记得想做什么，忘了命令怎么写？** Blueberry 是用 Rust 开发的离线终端补全工具。可以边打字边看中文说明，也可以在 PowerShell 里按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd>，输入“新建并切换分支”或 `xjbqhfz`，跟着向导填写分支名和起点。
 
 填完会回到编辑行，看到 `git switch -c feature/notes main`。你可以继续改，按 <kbd>Enter</kbd> 执行，或按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 取消。
@@ -79,15 +81,40 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 | Ctrl+Alt+C · Ctrl+Alt+R | 刷新命令索引、重载配置 |
 | Ctrl+Alt+D | 手动读取当前工具的资源候选 |
 
-### 跨终端候选版 Blueberry Next
+## 试用跨终端候选版 Blueberry Next
 
-[独立试用和按键说明](docs/blueberry-next.md) · [与 PSCompletions 的 Bash、Zsh、Fish 同题实测](docs/validation/bash-paired.md)
+**Next 从本分支构建，可以和上面的 Beta 3 并行使用。** 在 PowerShell、Bash、Zsh 或 Fish 输入 `docker run -p 8080:80 --name web nginx`，打开工作台，选“编辑当前命令 → 主机端口”，填入 `3000`。预览会显示 `3000:80`，命令仍留在编辑行。整个过程无需连接 Docker。
 
-在 WSL 或 Linux 用源码构建后，运行 `./target/release/blueberry run --shell zsh --integration enhanced`。把 `zsh` 换成 `bash` 或 `fish` 也可以。**F6** 打开菜单，**F7** 打开工作台，原生 Tab 继续可用。PowerShell 在菜单中按 **Ctrl+F** 筛选。候选版与上方发布的 Beta 3 分开安装。
+![WSL Bash 实录。F6 查看 git switch 选项并返回，F7 在下拉列表选中主机端口，将 8080 改为 3000，保留其余参数](docs/assets/blueberry-next-zh.gif)
 
-### 开发分支里的命令助手
+<sub>画面来自 WSL 的 Bash 和 tmux。示例使用临时项目与固定提示符，按实际终端字符和颜色绘制，另加按键提示并调整了停留时长。[复现演示与验收](docs/validation/next.md)</sub>
 
-已经写好一条长命令，只想改端口？输入 `docker run -p 8080:80 --name web nginx`，按 **Ctrl+Alt+P**，选择 **编辑当前命令 → 主机端口**。输入 `3000` 后，预览里只会改动主机端口。确认后命令留在编辑行，仍可撤销。
+| 入口 | 补全 | 工作台 | 编辑习惯 |
+| --- | --- | --- | --- |
+| PowerShell 5.1 / 7 | 逐键菜单，Ctrl+F 筛选 | Ctrl+Alt+P | 普通编辑行保留 PSReadLine 的 Enter 和鼠标选字 |
+| WSL / Linux Bash、Fish | F6 | F7 | 保留原生 Tab，菜单支持滚轮、单击和双击 |
+| WSL / Linux Zsh | ZLE 逐键提示，F6 完整菜单 | F7 | 检测到按键或显示冲突时让出相关绑定 |
+
+[独立安装、配置和退出](docs/blueberry-next.md) · [英语说明](README.en.md) · [补全包 SDK](docs/spec-sdk.md) · [测试记录与复现](docs/validation/next.md)
+
+### 同题实测
+
+两边都用真实编辑器验证回填。每道题在中文和英文下各测两次，交换工具顺序。PowerShell 测试用 `18f1fab`，Unix 测试使用[各轮归档的构建](docs/validation/bash-paired.md)。对照均为 PSCompletions 8.0.6。表中数字表示通过次数。
+
+| 题组 | 指标 | Blueberry Next | PSCompletions |
+| --- | --- | ---: | ---: |
+| [PowerShell 5.1 的 79 题](docs/validation/powershell/README.md) | 正确回填 | 316 / 316 | 312 / 316 |
+| [PowerShell 7 的 79 题](docs/validation/powershell/README.md) | 正确回填 | 316 / 316 | 312 / 316 |
+| 同一组 79 题 | 每代 PowerShell 前三命中 | 316 / 316 | 308 / 316 |
+| [Bash、Zsh、Fish 的 39 题](docs/validation/bash-paired.md) | 每种 Shell 正确回填 | 156 / 156 | 156 / 156 |
+| 同一组 39 题 | 每种 Shell 前三命中 | 156 / 156 | 152 / 156 |
+| [Bash、Zsh 新增的 36 题](docs/validation/bash-paired.md) | 修复前每种 Shell 正确回填 | 112 / 144 | 140 / 144 |
+
+PowerShell 两边成功项平均分别需要 1.08 和 2.33 次按键。该配置下 Next 自动弹出菜单，对照工具用 Tab 触发。Unix 的 39 题中，前三差距全来自 `npm ins`。新增题首次测试中 PSCompletions 覆盖更好。补齐 uv、pip、CMake 和 APT 等上下文后，Next 在这组已见题的回归中达到 144 / 144。只比较首屏可见的候选，结果受题目、版本和配置影响。更多观察和各自的维护成本见[分项对照](docs/validation/next.md)。
+
+### 在工作台编辑已有命令
+
+下图是 PowerShell 里的同一个例子。选中“主机端口”后，右侧会预览只改了一个字段的命令。
 
 ![开发版实测，选中主机端口并保留其他字段](docs/assets/command-fields.png)
 
@@ -102,7 +129,7 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 
 ### 在开发版中试用参数下拉菜单
 
-从当前分支构建后，运行仓库里的可执行文件。上面的 Beta 3 下载包仍使用旧表单。
+按[独立构建说明](docs/blueberry-next.md)准备依赖后，也可以直接从仓库启动 PowerShell。上面的 Beta 3 下载包仍使用旧表单。
 
 ```powershell
 cargo build --release --locked --bin blueberry
@@ -140,7 +167,7 @@ blueberry specs list
 blueberry migrate --check
 ```
 
-开发版提供 80 个离线向导，内置中文规格覆盖 100 个根命令、787 个上下文。Beta 3 覆盖 73 个根命令、756 个上下文。[离线扩展索引](specs/fig/coverage.json)另含 708 个根命令、49,465 个上下文，两者有重叠。只导入可静态读取的声明，运行时不执行 Fig 的 JavaScript 生成器。可用[个人 TOML 规格](docs/specifications.md)补充命令和说明。
+Next 提供 155 个离线向导，内置中英文规格覆盖 237 个根命令、1,618 个上下文。上一版 Dev 提供 80 个向导，覆盖 100 个根命令、787 个上下文。Beta 3 覆盖 73 个根命令、756 个上下文。[离线扩展索引](specs/fig/coverage.json)另含 708 个根命令、49,465 个上下文，两者有重叠。只导入可静态读取的声明，运行时不执行 Fig 的 JavaScript 生成器。可用[个人 TOML 规格](docs/specifications.md)补充命令和说明。
 
 官方 Windows Terminal 可用 `blueberry terminal-profile --install --shell pwsh.exe` 注册专用入口。可选增强组件独立下载，提供原位菜单覆层和历史属性恢复。安装、升级及回滚见[安装指南](docs/installation.md)。
 

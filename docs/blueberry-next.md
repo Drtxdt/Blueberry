@@ -1,12 +1,15 @@
 # Blueberry Next 跨终端候选版
 
+[English](../README.en.md) · [中英文演示与同题对照](validation/next.md) · [补全包说明](spec-sdk.md)
+
 这个分支保留 Beta 3 的下载和升级路径。Next 是单独构建的日用候选版。它随会话启动，退出后结束，无需修改 PATH、默认终端或 Shell 启动脚本。安装脚本只接受未使用的目标目录。
 
 ## Windows x64
 
-先按[构建说明](../README.md)准备私有编辑器和 ConPTY。然后在仓库根目录运行下列命令。
+使用 Rust 1.94 或更高版本、Git、Python 3 和 PowerShell 7。在仓库根目录运行下列命令。第一步会通过网络准备私有 .NET SDK、PSReadLine 和 ConPTY，文件位于工作区的 `target` 目录中。
 
 ```powershell
+pwsh -NoProfile -File ./scripts/bootstrap-windows.ps1
 cargo build --release --locked --bin blueberry
 .\scripts\prepare-development.ps1 -Channel Next
 $next = "$env:LOCALAPPDATA\Blueberry-Next"
@@ -16,6 +19,19 @@ $next = "$env:LOCALAPPDATA\Blueberry-Next"
 ```
 
 已安装时直接打开 `Blueberry-Next.cmd`。在 PowerShell 里输入 `git sw`，按 Tab 填回。普通编辑行的 Enter 仍由 PSReadLine 处理。按 Ctrl+F 进入独立筛选，Ctrl+T 标记可多选项。在工作台、筛选或参数表单里确认只修改编辑行。按 Ctrl+Alt+P 可以编辑、解释当前命令，或搜索中文向导。F1 打开详情，Esc 取消。原生 PSReadLine 会话保留终端的鼠标文本选择。
+
+在 Ctrl+F 筛选中，← / → 移动搜索光标，Ctrl+U 清空，Shift+Tab 返回完整列表。普通编辑行用 Tab 连续填入子命令和选项。对照实测中会隔离历史和测试配置，日用时仍保留个人 Shell 配置。
+
+### 如果中断外部程序后 PowerShell 退出
+
+先回到原终端检查退出码和上一会话的状态。不要重复执行可能已经生效的命令。
+
+```powershell
+& "$next\blueberry-next.exe" doctor --json |
+    ConvertFrom-Json | Select-Object -ExpandProperty recovery
+```
+
+如果 `editor_exit_code` 为 `3762504530`（`0xE0434352`），宿主可能遇到了未处理的 .NET 异常。该退出码本身无法定位根因。先检查上一个程序的实际结果，再打开新的独立会话。可给启动器加 `--no-profile` 排查配置影响。Next 不会自动重放输入。[一次 7.6.11 的中断现场](https://github.com/Drtxdt/Blueberry/actions/runs/50071779863/job/154369738470)与 [PowerShell #28299](https://github.com/PowerShell/PowerShell/issues/28299) 的堆栈相符。保留退出码只改善了诊断，宿主仍可能遇到该异常。
 
 ## WSL 与 Linux x86_64
 
@@ -41,6 +57,14 @@ bash scripts/prepare-next.sh
 | 退出 | Esc 或 Ctrl+C 关闭菜单，输入 `exit` 退出会话 |
 
 Zsh 可用 ZLE 异步显示简短候选，F6 始终打开完整菜单。遇到已有绑定、插件占用 Enter 或显示区时优先保留原操作。Bash 和 Fish 用快捷键打开完整菜单。普通输入时 Tab 交给原生编辑器。多行、命令替换等无法确定范围的输入保持原样。长 PATH 在后台扫描，途中可能尚未找到所有可执行文件。下次启动可先读取目录状态匹配的索引，并重新扫描执行权限。动态项目结果最多复用 250 毫秒。
+
+## 用同一条命令检查回填
+
+1. 输入 `docker run -p 8080:80 --name web nginx`，按工作台快捷键。
+2. 选中“编辑当前命令”，再选“主机端口”。在下拉菜单检查当前步骤、选中行和右侧预览。
+3. 输入 `3000`，核对预览变成 `3000:80`，确认后编辑行中的 `--name web nginx` 应保持原样。按 Ctrl+C 清空，无需运行示例。
+
+输入 `$env:HTTP_` 可在 PowerShell 查找环境变量名，Unix 则可试 `$PA`。变量名本身也可能敏感。演示或分享截图时请使用临时环境。
 
 ## 语言、按键与隐私
 

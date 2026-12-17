@@ -6,6 +6,8 @@ import statistics
 import sys
 from pathlib import Path
 
+from study_builds import check_hashes
+
 if sys.flags.optimize:
     sys.exit("Verification requires assertions. Run without -O.")
 
@@ -24,8 +26,10 @@ if not observations:
 relays = set()
 builds = {"next": set(), "psc": set()}
 for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
-    if not list(folder.glob(f"conpty-framed-{shell}-*.json")):
-        continue
+    if not any(folder.glob(f"conpty-framed-{shell}-*.json")):
+        if folder.resolve() == here / "observations":
+            sys.exit(f"Missing archived PowerShell {shell} observations")
+        continue  # A fresh collection may cover a single shell.
     for engine in ["next", "psc"]:
         rows = []
         for order in [1, 2]:
@@ -39,6 +43,7 @@ for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
                     and d["language"] == lang
                     and d["order"] == order
                 )
+                check_hashes(engine, d["hashes"])
                 builds[engine].add(json.dumps(d["hashes"], sort_keys=True))
                 # Archived pywinpty reports had no relay. Never mix them
                 # with byte-preserving measurements or different relays.
@@ -51,8 +56,11 @@ for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
                 ] == tasks
                 for x in d["tests"]:
                     rank = x["rank"]
-                    assert rank is None or (1 <= rank <= x["visible"])
-                    assert x["top3"] == (rank is not None and rank <= 3)
+                    assert type(x["visible"]) is int and x["visible"] >= 0
+                    assert rank is None or (
+                        type(rank) is int and 1 <= rank <= x["visible"]
+                    )
+                    assert x["top3"] is (rank is not None and rank <= 3)
                     expected = x["line"].rsplit(" ", 1)[0] + " " + x["expected"]
                     actual = x["buffer"].rstrip(" ")
                     if x["suite"] == "cmdlet":
@@ -61,7 +69,7 @@ for shell, editor in [("51", "2.0.0"), ("7", "2.4.5")]:
                     correct = actual == expected and (
                         rank is not None or not x["visible"] and x["line"] != expected
                     )
-                    assert x["correct"] == correct
+                    assert x["correct"] is correct
                     assert x["keys"] == (
                         rank + int(engine == "psc") if correct and rank else None
                     )
