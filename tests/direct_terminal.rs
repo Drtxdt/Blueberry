@@ -688,7 +688,15 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 .iter()
                 .rev()
                 .find(|e| e["event"] == "editor_menu_written");
-            let classification = if disabled.is_some() {
+            let exit = events
+                .iter()
+                .rev()
+                .find(|e| e["event"] == "direct_editor_exit")
+                .and_then(|e| e["count"].as_u64())
+                .or_else(|| adapter.as_ref()?.get("editor_exit_code")?.as_u64());
+            let classification = if exit.is_some() {
+                "editor_exited"
+            } else if disabled.is_some() {
                 "service_disabled"
             } else if hello.is_none() {
                 "handshake_not_observed"
@@ -704,6 +712,7 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 directory.join("readline-timeout.json"),
                 serde_json::to_vec_pretty(&serde_json::json!({
                     "classification": classification,
+                    "editor_exit_code": exit,
                     "expected_begin_count": count,
                     "observed_begin_count": events.iter().filter(|e| e["event"] == "direct_readline_begin").count(),
                     "timeout_seconds": TIMEOUT.as_secs(),
@@ -715,6 +724,12 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                     "native_capture_error": native_capture,
                 }))?,
             )?;
+            if let Some(code) = exit {
+                anyhow::bail!(
+                    "PowerShell exited with 0x{code:08X} before ReadLine {count}; evidence: {}",
+                    directory.display()
+                );
+            }
             anyhow::bail!(
                 "expected ReadLine trace not observed within 20 seconds ({classification}); evidence: {}",
                 directory.display()
@@ -1865,6 +1880,61 @@ fn external_interrupt_helper() {
         std::env::var("BLUEBERRY_INTERRUPT_ROUND").unwrap()
     );
     std::thread::sleep(Duration::from_secs(60));
+}
+
+#[test]
+fn direct_preserves_clr_exit_even_when_the_pipe_closes_first() -> Result<()> {
+    // Simulate only the exception code in the private child. Do not intentionally
+    // cause a native crash or create a dump. Real Ctrl+C has a separate test.
+    let code = 0xe0434352u32;
+    let dir = check_direct_exit_code(code)?;
+    let bytes = std::fs::read_dir(dir.path())?
+        .filter_map(Result::ok)
+        .find_map(|entry| std::fs::read(entry.path().join("adapter.json")).ok())
+        .context("missing final editor status")?;
+    let status: serde_json::Value = serde_json::from_slice(&bytes)?;
+    ensure!(status["automatic_menu"] == false && status["editor_exit_code"] == code);
+    ensure!(
+        status["disabled_reason"]
+            .as_str()
+            .is_some_and(|s| s.contains("0xE0434352"))
+    );
+    if !trace_disabled() {
+        let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+        let exits: Vec<serde_json::Value> = trace
+            .lines()
+            .filter_map(|s| serde_json::from_str(s).ok())
+            .filter(|event: &serde_json::Value| event["event"] == "direct_editor_exit")
+            .collect();
+        ensure!(exits.len() == 1 && exits[0]["count"] == code);
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_preserves_wide_exit_codes_from_native_windows_processes() -> Result<()> {
+    check_direct_exit_code(513)?;
+    Ok(())
+}
+
+fn check_direct_exit_code(code: u32) -> Result<tempfile::TempDir> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.send_text(&format!("[Environment]::Exit({})\r", code as i32))?;
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    loop {
+        let status = h.process_status();
+        if status["state"] == "exited" {
+            ensure!(status["exit_code"] == code, "unexpected exit: {status}");
+            break;
+        }
+        ensure!(
+            std::time::Instant::now() < deadline,
+            "supervisor did not exit"
+        );
+        let _ = h.pump(Duration::from_millis(25));
+    }
+    Ok(dir)
 }
 
 #[test]

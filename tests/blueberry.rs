@@ -339,6 +339,34 @@ fn script_choices_read_project_data_only() {
 }
 
 #[test]
+fn doctor_does_not_recommend_continuing_in_a_crashed_shell() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("config.toml"), "").unwrap();
+    fs::write(
+        dir.path().join("adapter.json"),
+        r#"{"editor_exit_code":3762504530,"disabled_reason":"0xE0434352"}"#,
+    )
+    .unwrap();
+    for (lang, message) in [("en-US", "The shell exited"), ("zh-CN", "Shell 已退出")] {
+        let out = cli(dir.path())
+            .env("BLUEBERRY_SESSION_DIR", dir.path())
+            .env("BLUEBERRY_LANG", lang)
+            .args(["doctor", "--json"])
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        assert_eq!(data["recovery"]["editor_exit_code"], 0xe0434352u32);
+        assert!(
+            data["recovery"]["restore"]
+                .as_str()
+                .unwrap()
+                .starts_with(message)
+        );
+    }
+}
+
+#[test]
 fn doctor_reads_session_health_without_exposing_command_lines() {
     let dir = tempfile::tempdir().unwrap();
     fs::write(dir.path().join("config.toml"), "").unwrap();

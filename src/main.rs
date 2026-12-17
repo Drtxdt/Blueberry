@@ -1100,6 +1100,9 @@ fn run_doctor(
             .map(Path::to_path_buf)
             .unwrap_or_else(config::default_path);
         let loaded = config::load(config_path);
+        let english = loaded
+            .as_ref()
+            .is_ok_and(|settings| settings.ui.language.english());
         let mut value = match loaded {
             Ok(settings) => {
                 serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"platform":std::env::consts::OS,"arch":std::env::consts::ARCH,"config":path,"valid":true,"cache":config::cache_dir(),"dynamic":settings.completion.dynamic,"keys":settings.keys,"tool_registry":blueberry::tool_registry::TOOLS.iter().map(|tool|serde_json::json!({"name":tool.name,"help":tool.help,"providers":tool.providers,"resources":tool.resources,"required":tool.required})).collect::<Vec<_>>(),"help_cache":blueberry::knowledge::records(&blueberry::knowledge::cache_dir()).iter().map(|record|serde_json::json!({"command":record.entry.command,"context":record.context,"adapter":record.page.adapter,"commands_complete":record.page.commands_complete,"options_complete":record.page.options_complete,"stale":!blueberry::knowledge::current(record),"error":record.error})).collect::<Vec<_>>() })
@@ -1150,10 +1153,24 @@ fn run_doctor(
             .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
             .unwrap_or_default();
         value["command_index"] = sources["command_index"].clone();
-        value["recovery"] = adapter.as_ref().and_then(|s|{
-            s["disabled_reason"].as_str().filter(|reason| !reason.is_empty())
-                .map(|reason| serde_json::json!({"reason":reason,"action":"blueberry run --no-profile", "restore":"原生编辑仍可使用。退出当前子会话后可重新启动独立入口。"}))
-        }).unwrap_or_default();
+        value["recovery"] = adapter
+            .as_ref()
+            .and_then(|status| {
+                let reason = status["disabled_reason"].as_str().filter(|r| !r.is_empty())?;
+                let exited = status["editor_exit_code"].as_u64();
+                let restore = match (exited, english) {
+                    (Some(_), true) => "The shell exited. Start a new session. No commands were replayed.",
+                    (Some(_), false) => "Shell 已退出，请启动新会话。未重放命令。",
+                    (None, true) => "Native editing is still available. Exit this shell before restarting the standalone launcher.",
+                    (None, false) => "原生编辑仍可使用。退出当前子会话后可重新启动独立入口。",
+                };
+                let mut recovery = serde_json::json!({"reason":reason,"action":"blueberry run --no-profile","restore":restore});
+                if let Some(code) = exited {
+                    recovery["editor_exit_code"] = code.into();
+                }
+                Some(recovery)
+            })
+            .unwrap_or_default();
         value["providers"] = serde_json::json!({
             "active": sources["provider"], "lanes": sources["lanes"],
             "observed": !sources.is_null()
@@ -1952,6 +1969,10 @@ fn execute() -> Result<u32> {
 }
 fn main() -> std::process::ExitCode {
     match execute() {
+        // ExitCode::from(u8) loses native Windows status values such as
+        // 0xE0434352. All session guards have been dropped by execute().
+        #[cfg(windows)]
+        Ok(code) if code > u8::MAX as u32 => std::process::exit(code as i32),
         Ok(code) => std::process::ExitCode::from(code.min(255) as u8),
         Err(error) => {
             eprintln!("blueberry: {error:#}");

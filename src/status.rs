@@ -7,7 +7,7 @@ use std::{
 };
 #[derive(Default)]
 struct Pending {
-    value: Option<Value>,
+    value: Option<(Value, bool)>,
     stop: bool,
 }
 pub struct StatusWriter(
@@ -20,7 +20,7 @@ impl StatusWriter {
         let worker = shared.clone();
         let thread = thread::spawn(move || {
             loop {
-                let value = {
+                let (value, terminal) = {
                     let (lock, wake) = &*worker;
                     let mut pending = lock.lock().unwrap();
                     while pending.value.is_none() && !pending.stop {
@@ -42,18 +42,39 @@ impl StatusWriter {
                         let _ = crate::engine::replace_file(&temporary, &path);
                     }
                 }
+                if terminal {
+                    return;
+                }
             }
         });
         Self(shared, Some(thread))
     }
     pub fn update(&self, value: Value) {
+        self.enqueue(value, false);
+    }
+
+    /// On a confirmed shell crash, publish the exit code before the supervisor
+    /// leaves. Ordinary edits and normal shutdown retain their nonblocking path.
+    #[cfg(windows)]
+    pub fn finish(mut self, value: Value) {
+        self.enqueue(value, true);
+        self.join();
+    }
+
+    fn join(&mut self) {
+        if let Some(thread) = self.1.take() {
+            let _ = thread.join();
+        }
+    }
+
+    fn enqueue(&self, value: Value, terminal: bool) {
         #[cfg(windows)]
         let value = {
             let mut value = value;
             value["conpty"] = crate::conpty::loaded_identity();
             value
         };
-        self.0.0.lock().unwrap().value = Some(value);
+        self.0.0.lock().unwrap().value = Some((value, terminal));
         self.0.1.notify_one();
     }
 }
@@ -180,6 +201,17 @@ mod tests {
     }
 
     #[test]
+    fn final_status_supersedes_queued_disconnect_before_returning() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("adapter.json");
+        let writer = StatusWriter::new(path.clone());
+        writer.update(serde_json::json!({"value":1}));
+        writer.finish(serde_json::json!({"value":2}));
+        let published: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        assert_eq!(published["value"], 2);
+    }
+
+    #[test]
     fn a_newer_status_supersedes_a_blocked_snapshot() {
         let root = tempfile::tempdir().unwrap();
         let path = root.path().join("adapter.json");
@@ -202,8 +234,6 @@ impl Drop for StatusWriter {
     fn drop(&mut self) {
         self.0.0.lock().unwrap().stop = true;
         self.0.1.notify_one();
-        if let Some(thread) = self.1.take() {
-            let _ = thread.join();
-        }
+        self.join();
     }
 }

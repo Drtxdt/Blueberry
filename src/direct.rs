@@ -835,13 +835,6 @@ pub fn attach(options: RunOptions, pid: u32) -> Result<u32> {
 fn report_editor_exit(status: std::process::ExitStatus, trace: &Trace) -> u32 {
     let code = status.code().unwrap_or(1) as u32;
     trace.event("direct_editor_exit", None, None, Some(code as usize));
-    // A native CLR crash is different from a pipe failure or a user's exit 1.
-    // Never replay the last command or respawn over an existing shell.
-    if code == 0xe0434352 {
-        eprintln!(
-            "Blueberry：PowerShell 因未处理的 .NET 异常退出（0xE0434352）。请检查 PowerShell 更新，或用 blueberry run --no-profile 启动新会话。未重放命令。"
-        );
-    }
     trace.flush();
     code
 }
@@ -1832,20 +1825,38 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
             }
         }
     })();
-    if let Err(error) = &served {
+    let code = match served {
+        Ok(code) => code,
+        Err(error) => {
+            adapter_status["automatic_menu"] = json!(false);
+            adapter_status["disabled_reason"] =
+                json!(format!("direct service disabled: {error:#}"));
+            status_writer.update(adapter_status.clone());
+            pipe.disable();
+            drop(worker);
+            trace.event("direct_service_disabled", None, None, None);
+            trace.flush();
+            match child.as_mut() {
+                Some(editor) => report_editor_exit(editor.wait()?, &trace),
+                None => 0,
+            }
+        }
+    };
+    // The pipe can close before the process handle signals. Prefer the
+    // observed shell exit over a secondary disconnect. Never replay input.
+    if code == 0xe0434352 {
+        let reason = if settings.ui.language.english() {
+            "PowerShell exited with 0xE0434352 (possible unhandled .NET exception). Check for PowerShell updates or start a new session with blueberry run --no-profile. No commands were replayed."
+        } else {
+            "PowerShell 以 0xE0434352 退出，可能遇到了未处理的 .NET 异常。请检查 PowerShell 更新，或用 blueberry run --no-profile 启动新会话。未重放命令。"
+        };
+        eprintln!("Blueberry: {reason}");
         adapter_status["automatic_menu"] = json!(false);
-        adapter_status["disabled_reason"] = json!(format!("direct service disabled: {error:#}"));
-        status_writer.update(adapter_status);
-        pipe.disable();
-        drop(worker);
-        trace.event("direct_service_disabled", None, None, None);
-        trace.flush();
-        return Ok(match child.as_mut() {
-            Some(editor) => report_editor_exit(editor.wait()?, &trace),
-            None => 0,
-        });
+        adapter_status["editor_exit_code"] = json!(code);
+        adapter_status["disabled_reason"] = json!(reason);
+        status_writer.finish(adapter_status);
     }
-    served
+    Ok(code)
 }
 
 #[cfg(test)]
