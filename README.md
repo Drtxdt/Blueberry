@@ -81,7 +81,7 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 
 ### 跨终端候选版 Blueberry Next
 
-[独立试用和按键说明](docs/blueberry-next.md) · [与 PSCompletions 的 Bash 同题实测](docs/validation/bash-paired.md)
+[独立试用和按键说明](docs/blueberry-next.md) · [与 PSCompletions 的 Bash、Zsh、Fish 同题实测](docs/validation/bash-paired.md)
 
 在 WSL 或 Linux 用源码构建后，运行 `./target/release/blueberry run --shell zsh --integration enhanced`。把 `zsh` 换成 `bash` 或 `fish` 也可以。**F6** 打开菜单，**F7** 打开工作台，原生 Tab 继续可用。PowerShell 在菜单中按 **Ctrl+F** 筛选。候选版与上方发布的 Beta 3 分开安装。
 

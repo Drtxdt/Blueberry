@@ -74,7 +74,7 @@ record = false
 
 ## 验收边界
 
-[PowerShell 双版本对照](validation/powershell/README.md)和 [Bash 与 Zsh 对照](validation/bash-paired.md)只反映测试集。不能据此推断所有平台的性能。可用 `python3 -B scripts/test-unix-sessions.py ./target/release/blueberry --repeat 60` 和 `python3 -B scripts/test-unix-tmux.py ./target/release/blueberry --repeat 60` 复核真实编辑器。Linux 的 `python3 -B scripts/benchmark-unix.py ./target/release/blueberry bash bash.json` 支持 bash、zsh、fish、zle 四个入口。每次使用新的结果文件。ZLE 从键入开始计时，手动模式从 F6 开始。冷暖指应用索引。输入回显、首次调用和热查询分别记录。
+[PowerShell 双版本对照](validation/powershell/README.md)和 [Bash、Zsh 和 Fish 对照](validation/bash-paired.md)只反映测试集。不能据此推断所有平台的性能。可用 `python3 -B scripts/test-unix-sessions.py ./target/release/blueberry --repeat 60` 和 `python3 -B scripts/test-unix-tmux.py ./target/release/blueberry --repeat 60` 复核真实编辑器。Linux 的 `python3 -B scripts/benchmark-unix.py ./target/release/blueberry bash bash.json` 支持 bash、zsh、fish、zle 四个入口。每次使用新的结果文件。ZLE 从键入开始计时，手动模式从 F6 开始。冷暖指应用索引。输入回显、首次调用和热查询分别记录。
 
 Windows 使用 `product-probe` 和 `beta-probe --host-mode direct --transport pipe --samples 300`，设置 `BLUEBERRY_LONG_IDLE=1` 后会测量两种索引状态各五个独立的 30 秒进程树窗口。保留[正式验收门槛](qualification-1.0.md)。机器、桌面宿主和运行方式都会影响结果。Windows Terminal、VS Code 的中文输入法候选窗、失焦后恢复、主题与宿主快捷键仍需由维护者实测。macOS 维持预览。
 

@@ -36,6 +36,15 @@ def p95(rows):
     return sorted(rows)[math.ceil(len(rows)*.95)-1]
 
 
+def isolated_build(parser, exe):
+    exe = exe.resolve()
+    # Side-by-side editions choose their data directory from the executable
+    # name, even when the PTY has a private HOME and XDG_CACHE_HOME.
+    if exe.stem.lower() in ("blueberry-next", "blueberry-dev"):
+        parser.error("Use an uninstalled copy named blueberry to isolate the on-disk cache")
+    return exe
+
+
 def fixture(root):
     tools = root/"tools"
     tools.mkdir()
@@ -62,6 +71,7 @@ class Terminal:
     def __init__(self, exe, name, root, cache, enhanced=True, *, psc=None, language="zh-CN"):
         self.auto = name == "zle"
         self.shell = "zsh" if self.auto else name
+        self.device_query_tail = b""
         self.root = root
         self.session = root/"runtime"
         self.session.mkdir(mode=0o700, exist_ok=True)
@@ -124,6 +134,13 @@ class Terminal:
             stamp = now()
             if not part:
                 break
+            if self.shell == "fish":
+                # Fish 4 ends terminal capability discovery with DA1, including
+                # after the first prompt. A query may straddle two PTY reads.
+                stream = self.device_query_tail + part
+                self.device_query_tail = stream[-3:]
+                for _ in range(stream.count(b"\x1b[0c")):
+                    self.write(b"\x1b[?1;2c")
             data += part
             self.received = stamp
             if expected(data) if callable(expected) else expected in data:
@@ -315,9 +332,7 @@ if __name__ == "__main__":
     for name, value in dict(batches=2, pairs=30, samples=300, idle_count=5, idle_seconds=30).items():
         parser.add_argument("--"+name.replace("_","-"), type=int, default=value)
     args = parser.parse_args()
-    args.exe = args.exe.resolve()
-    if args.exe.stem == "blueberry-next":
-        parser.error("Use an uninstalled build to isolate the on-disk cache")
+    args.exe = isolated_build(parser, args.exe)
     if min(args.batches,args.pairs,args.samples)<1 or min(args.idle_count,args.idle_seconds)<0:
         parser.error("Invalid sample counts")
     full = (args.batches>=2 and args.pairs>=30 and args.samples>=300

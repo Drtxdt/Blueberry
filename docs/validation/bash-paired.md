@@ -1,4 +1,4 @@
-# Bash 与 Zsh 真实终端同题对照
+# Bash、Zsh 与 Fish 真实终端同题对照
 
 2026 年 12 月 16 日，在 WSL 2 的 Ubuntu 22.04 和 Bash 5.1 里，用同一份 120 × 30 PTY 夹具比较两个项目。Blueberry 使用开发分支的 Linux release 本地构建，PSCompletions 使用 [PowerShell Gallery 8.0.6](https://www.powershellgallery.com/packages/PSCompletions/8.0.6) 的原版 Bash 桥接与 Linux x64 二进制。[逐题记录和包标识](bash-paired.json)包含两边的候选顺序、捕获的编辑行和耗时。
 
@@ -33,7 +33,20 @@ Blueberry 保留原生 Tab，提供独立工作台、中文意图编辑与本地
 | Zsh | Blueberry | 156/156 | 156/156 | 2.13 | 1.78 / 2.87 | 2.38 / 3.61 |
 | Zsh | PSCompletions | 152/156 | 156/156 | 2.54 | 50.49 / 67.15 | 65.19 / 86.70 |
 
-两种 Shell 下的前三差异仍然只来自 `npm ins`。PSCompletions 的 8.0.6 Fish 脚本注明需要 Fish 4.0+，本机隔离包为 Fish 3.3.1，因此 Fish 只记录 Blueberry 自身结果。此表无法评价双方在 PowerShell 或 Fish 上的相对表现。
+两种 Shell 下的前三差异仍然只来自 `npm ins`。
+
+### Fish 4 复测
+
+2026 年 12 月 17 日在同一 WSL 发行版中，用 [Fish 4.9.3 的独立 Linux x64 二进制](https://github.com/fish-shell/fish-shell/releases/tag/4.9.3)复测了[同一组 39 道题](next-fish.json)。PSCompletions 8.0.6 的桥接脚本要求 Fish 4.0 以上。现有的私有 Fish 3.3.1 保持原样。Blueberry 使用 `4cd68ba` 的 Linux Release 副本。每一轮都更换临时主目录和缓存。两边的计时都从触发键开始，首行以收到候选字节为准，回填计时包括 F10 读取 Fish 的 `commandline -b`。
+
+| Fish 4.9.3 | 前三命中 | 回填正确 | 平均按键 | 首行 P50 / P95（ms） | 回填验证 P50 / P95（ms） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blueberry | 156/156 | 156/156 | 2.13 | 1.79 / 3.46 | 8.87 / 12.68 |
+| PSCompletions | 152/156 | 156/156 | 2.54 | 45.81 / 74.44 | 62.82 / 93.77 |
+
+前三差异同样来自 `npm ins`。按键、回填与上表可按 Shell 分别核对。各批次的构建和测试时间不同，不能用这些数值给 Shell 排快慢。首行出现和实际回填与性能门槛中的首个目标候选、完整菜单和导航分开计量。
+
+同一 Fish 4 环境还单独运行了 `scripts/benchmark-unix.py` 的完整矩阵。120 对启动中最慢一批的 P50 增量为 1.97 ms。3,600 次菜单与导航中，最慢一组的首项和完整菜单 P95 均为 6.58 ms，导航 P95 为 0.34 ms 以内。10 个 30 秒空闲窗口均低于单核 0.5%。其中有 12 次首项超过 8 ms，全部来自 Git 分支，最长 41.19 ms。全量记录保留了这些样本。该组测量只针对 Blueberry。
 
 ## 新命令上下文的盲测与修复
 
@@ -45,12 +58,15 @@ Blueberry 保留原生 Tab，提供独立工作台、中文意图编辑与本地
 | [Zsh 修复前](contexts-before-zsh.json) | 112/144 | 140/144 |
 | [Bash 修复后](contexts-after-bash.json) | 144/144 | 140/144 |
 | [Zsh 修复后](contexts-after-zsh.json) | 144/144 | 140/144 |
+| [Fish 4 修复后](contexts-after-fish.json) | 144/144 | 140/144 |
 
-修复前的 Next（`ea68751`）每轮有 8 题没有提供目标项。对照工具每轮有 1 题未在初始可见行里找到目标，输入为 `docker run --na`。这里没有遍历屏幕之外的所有项。**对照工具在新题上的初始覆盖更好。** 补充 [uv 的子命令](https://docs.astral.sh/uv/reference/cli/)、[pip 的缓存选项](https://pip.pypa.io/en/stable/cli/pip/)、[CMake 的帮助和预设选项](https://cmake.org/cmake/help/latest/manual/cmake.1.html)以及 [APT 的依赖与策略查询](https://manpages.debian.org/trixie/apt/apt.8.en.html)后，用本地 Linux Release 复测。修复后的结果只反映回归表现。两组结果都不能外推到其他命令。
+修复前的 Next（`ea68751`）每轮有 8 题没有提供目标项。对照工具每轮有 1 题未在初始可见行里找到目标，输入为 `docker run --na`。这里没有遍历屏幕之外的所有项。**对照工具在新题上的初始覆盖更好。** 补充 [uv 的子命令](https://docs.astral.sh/uv/reference/cli/)、[pip 的缓存选项](https://pip.pypa.io/en/stable/cli/pip/)、[CMake 的帮助和预设选项](https://cmake.org/cmake/help/latest/manual/cmake.1.html)以及 [APT 的依赖与策略查询](https://manpages.debian.org/trixie/apt/apt.8.en.html)后，用本地 Linux Release 复测。Fish 4 只参加了修复后的复测。修复后的结果只反映回归表现。两组结果都不能外推到其他命令。
 
 ## 复现方法
 
-在隔离测试账户中准备 Bash、Python 3.8 以上、git 及两个项目的可执行文件。先从上面的 Gallery 版本页获取 nupkg，验证 SHA-256 为 `2B5D1FC3C12C0951917A01082A8860ADB79F2CF9534E7BF7ACAB26B0D9DC8858`。将其中的原版 `PSCompletions.bash`、`completions/` 和 `bin/linux-x64/` 放到新建的测试目录。给予该目录下两个二进制执行权限。以下命令会通过 PSCompletions 获取官方命令包。先核实来源并在隔离环境使用，因为对照软件的包可能包含脚本。
+在 Linux 或 WSL 中直接执行 `python3 -B docs/validation/audit-unix.py` 可离线复算表格。它校验顺序、语言、题目、工具及包标识、回填、按键数和时间。共享题可从可见项重建排名，上下文题因隐私只保留名次。按键和回填时间只计算成功项，首行时间只计算实际返回候选的观测。
+
+如需重新采集，请在隔离测试账户中准备目标 Shell、Python 3.8 以上、git 及两个项目的可执行文件。先从上面的 Gallery 版本页获取 nupkg，验证 SHA-256 为 `2B5D1FC3C12C0951917A01082A8860ADB79F2CF9534E7BF7ACAB26B0D9DC8858`。将其中的原版 `PSCompletions.bash`、`PSCompletions.zsh`、`PSCompletions.fish`、`completions/` 和 `bin/linux-x64/` 放到新建的测试目录。给予该目录下两个二进制执行权限。以下命令会通过 PSCompletions 获取官方命令包。先核实来源并在隔离环境使用，因为对照软件的包可能包含脚本。
 
 ```bash
 cargo build --locked --release --bin blueberry
@@ -65,7 +81,12 @@ python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./paired-n
 python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./paired-zsh.json --shell zsh
 python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./contexts-bash.json --suite contexts
 python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./contexts-zsh.json --shell zsh --suite contexts
+# fish4 目录内应有已解压、可执行的 fish。
+PATH="$PWD/fish4:/usr/bin:/bin" python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./paired-fish.json --shell fish
+PATH="$PWD/fish4:/usr/bin:/bin" python3 -B scripts/compare-bash.py ./target/release/blueberry "$peer" ./contexts-fish.json --shell fish --suite contexts
 ```
+
+本次使用的 `fish-4.9.3-linux-x86_64.tar.xz` 的 SHA-256 为 `8f643d10ad1abb0ef7072764c01ceb5cf61b2d373fda400cf60f0bad69b7e095`。解压后的 Shell 摘要见两份 Fish 记录的 `shell_sha256`。如果复测独立候选版，请将二进制复制为临时目录中的 `blueberry`。直接调用 `blueberry-next` 和 `blueberry-dev` 会选择安装目录内的缓存，脚本会拒绝这两种文件名。
 
 对照脚本校验两个 8.0.6 二进制及所选 Shell 桥接脚本的摘要，复制到临时目录再配置语言。来源包的 `.update` 标识、桥接脚本和 Blueberry 的摘要随结果保存。在线目录和包会变动，比较前应先核对版本。脚本不会写入个人配置或历史。
 
