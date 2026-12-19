@@ -3,10 +3,39 @@ typeset -gi _bb_seq=0 _bb_active=0 _bb_fd=-1 _bb_pt=-1 _bb_watch=0 _bb_drawn=-1 
 typeset -g _bb_edit=''
 typeset -g _bb_last='' _bb_dir='' _bb_post='' _bb_pending='' _bb_env='' _bb_names='' _bb_size=''
 typeset -ga _bb_marks
+# ZLE moves the highlighted ranges when BUFFER changes. Removing the exact
+# strings from the previous redraw leaves stale colors on every keystroke.
+typeset -gi _bb_memo=0
+autoload -Uz is-at-least
+is-at-least 5.9 && _bb_memo=1
+_bb_unpaint() {
+    (( $#_bb_marks && $#region_highlight )) || return 0
+    if (( _bb_memo )); then
+        region_highlight=( "${(@)region_highlight:#*' memo=blueberry'}" )
+        return 0
+    fi
+    # Before 5.9 memo is not supported. Match the entire contiguous run of
+    # POSTDISPLAY styles, ignoring only the P-prefixed numeric coordinates.
+    # A plugin can add marks on either side or replace the whole array.
+    local -a marks=( "$region_highlight[@]" ) frame
+    local -i n=$#_bb_marks i
+    local coords='P<-> <-> '
+    local styles="${(F)${(@)_bb_marks#${~coords}}}"
+    for (( i=$#marks-n+1; i>0; --i )); do
+        [[ $marks[i] == P<->' '<->' '* ]] || continue
+        frame=( "${(@)marks[i,i+n-1]}" )
+        if [[ ${(F)frame#${~coords}} == "$styles" ]]; then
+            marks[i,i+n-1]=()
+            region_highlight=( "$marks[@]" )
+            return 0
+        fi
+    done
+    return 0
+}
 _bb_close() {
     [[ -n $_bb_post && $POSTDISPLAY == "$_bb_post" ]] && POSTDISPLAY=''
     if (( $#_bb_marks )); then
-        region_highlight=( "${(@)region_highlight:|_bb_marks}" )
+        _bb_unpaint
         _bb_marks=()
     fi
     _bb_post=''
@@ -148,7 +177,8 @@ _bb_redraw() {
     if [[ $_bb_last == "$BUFFER" && $_bb_pt == $CURSOR && $_bb_size == "$COLUMNS:$LINES" && $KEYMAP != vicmd ]]; then
         if (( _bb_active )) && [[ $POSTDISPLAY != "$_bb_post" ]]; then
             POSTDISPLAY=$_bb_post
-            region_highlight=( "${(@)region_highlight:|_bb_marks}" "$_bb_marks[@]" )
+            _bb_unpaint
+            region_highlight+=("$_bb_marks[@]")
         fi
         return 0
     fi
@@ -199,6 +229,7 @@ _bb_ready() {
             POSTDISPLAY=$_bb_post
             if [[ -z $PREDISPLAY && -n $fields[5] ]]; then
                 _bb_marks=("${(@s:;:)fields[5]}")
+                (( _bb_memo )) && _bb_marks=( "${(@)_bb_marks/%/ memo=blueberry}" )
                 region_highlight+=("$_bb_marks[@]")
             fi
         fi

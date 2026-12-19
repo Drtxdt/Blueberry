@@ -251,6 +251,41 @@ def exercise(editor, daily):
     return timings
 
 
+def frame_colors(exe):
+    # Foreign ranges before and after the frame must survive even on 5.8,
+    # where ZLE shifts every old menu range without an ownership tag.
+    observer = r"""
+_bb_test_colors() {
+    if [[ -z $_bb_foreign ]]; then
+        typeset -g _bb_foreign=1
+        region_highlight=("P0 0 bold" "$region_highlight[@]" "P0 0 underline")
+    fi
+    print -rl -- "$#_bb_marks" "$_bb_marks[@]" "$region_highlight[@]" >| "$BB_CASE/colors"
+    printf '\033]9009;colors\007'
+}
+zle -N _bb_test_colors
+bindkey '^[[19~' _bb_test_colors
+"""
+    with tempfile.TemporaryDirectory(prefix="bb-zle-colors-") as td:
+        root = Path(td)
+        fixture(root)
+        editor = Editor(str(exe), root, False, zsh_setup=observer)
+        try:
+            editor.send(until=READY, wait=12)
+            for key in (*"git sw", b"\x7f", "w", DOWN, TAB, b"\x15", "git sw", b"\x15"):
+                editor.send(key, wait=.15)
+                editor.send(b"\033[19~", b"9009;colors", 2)
+                count, *items = (root/"colors").read_text().splitlines()
+                n = int(count)
+                expected, actual = items[:n], items[n:]
+                assert bool(n) == (key not in (TAB, b"\x15")), (key, n)
+                foreign = [s for s in actual if s.endswith((" bold", " underline"))]
+                assert [s.split()[-1] for s in foreign] == ["bold", "underline"]
+                assert [s for s in actual if s not in foreign] == expected, (key, n, len(actual))
+        finally:
+            editor.close()
+
+
 def queued_insert(exe):
     # Stand-ins for the two generated wrappers. A similar-looking
     # wrapper for a user-defined edit must never go through .self-insert.
@@ -318,6 +353,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     exe = args.exe.resolve()
     if not args.daily:
+        frame_colors(exe)
         queued_insert(exe)
     with tempfile.TemporaryDirectory(prefix="bb-zle-") as td:
         base = Path(td)
