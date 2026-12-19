@@ -1,0 +1,50 @@
+# 第七阶段 Next 试用与证据
+
+本地开发包来自同一干净提交 `c446bc64f3b96dbaf2e03fad02fcc632ec7d5ba8`。本轮仍用 Beta 3 的版本字段，核对程序请看 `doctor --json` 中的构建提交。试用独立入口，退出后返回原 Shell。旧的 Beta、Dev 和自启配置保持原样。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `058076F2224FAEBDEDA3E93D9FA14656064F266253AEAFF58B512CC18C9478D7` |
+| Windows EXE | `FB186AC9D194D20D50A39A1A0F62772F8387E890D3AFB6F0D5BAD2C0C2D73B03` |
+| Linux GNU 压缩包 | `aa02025cdb95db3bc5787f1355edd2f7920fc8329d7b26fdc1f3531b07900013` |
+| Linux 程序 | `350b0db29866d2511103df6dd727e42f043f2166c59dbbe89d480cda5a0120e3` |
+
+## 试用和回退
+
+已有 Windows 独立 Next 的机器运行 `& "$env:LOCALAPPDATA\Blueberry-Next\Blueberry-Next.cmd"`。开发用 WSL 独立版从 `~/.local/opt/blueberry-next/launch-zsh` 进入，另有 Bash 和 Fish 启动器。新机器按[打包版安装说明](../linux-package.md)操作。
+
+1. 输入 `git sw`，查看分栏菜单。上下移动时检查高亮、右栏说明和页码是否同步。Tab 填入，Ctrl+C 取消。确认回到本行后再测试下一项。
+2. 在已激活相应环境的 Zsh 逐项输入 `py`、`cond`、`ros`、`cd ./`、`grep --ig`。切换 Conda 环境、目录和 ROS 工作区，验证列表跟随变化。缺少工具时保留未安装的事实。
+3. 在临时 Git 仓库改变分支名，再次输入相同前缀。检查旧名称消失，Tab 填入当前名称。测试含空格的中文路径时，检查原行两侧文本和光标，保留引号。
+4. Windows 开发版由[更新脚本](../../scripts/update-next.ps1)先保存旧程序，恢复时以备份为来源并分别提供两个 SHA-256。WSL 开发版的旧程序按摘要保存在私有备份目录，恢复时只替换独立程序。两侧分别校验了旧版备份、新版程序和原配置及启动器。
+
+## 自动验证覆盖
+
+- [Zsh 程序](../../scripts/test-zsh-ide.py)验证旧高亮清理、外部插件、Tab、中文和分支改名。Ubuntu 22.04、24.04、Debian 13 和 Arch 的隔离回归都验证了名称变更及子目录切换。本包在 WSL 运行日常和干净配置的完整测试，并通过三个 Xvfb 终端的焦点、尺寸和编辑检查。
+- 同一个 GNU 包在临时用户目录通过四个 Shell 的安装、升级中断、回退、卸载和重装。WSL 运行 Rust 工作区测试和严格 Clippy。自动功能测试与[性能记录](p7-performance.md)、[按键对照](p7-comparison.md)分列。
+- 用 [ROS 2 矩阵](../../scripts/test-ros2-matrix.sh)在各自断网的容器内跑两轮。原生 CLI 和监听者确认发布者后才验证 Blueberry。Humble、Jazzy、Lyrical 均通过两轮，原生发现分别耗时 1256/1172、1252/1191、1296/1203 ms。Jazzy 和 Lyrical 仅在隔离测试内使用本机环回地址。日常实时发现仍需显式开启。
+
+## Windows 启动复测
+
+在 Windows 上先准备两份原版 PSReadLine。用 [measure-local-startup.py](../../scripts/measure-local-startup.py) 指定绝对路径或仓库内路径。每组单独创建临时用户目录，先核对 PowerShell 报告的真实配置文件位置，再允许在新目录中准备测试配置。原生组使用原版 DLL。私有模块单独存放，只有自动启动候选进程获得其搜索路径。对每份结果核对两侧 DLL 摘要、版本、缓存和原始计时。
+
+```powershell
+python -B scripts/measure-local-startup.py --exe $exe --sha256 $exeHash --commit $commit `
+  --ps51 $windowsPowerShell --ps7 $pwsh --original200 $manifest200 --original245 $manifest245 `
+  --output $newDirectory
+```
+
+两批均为三个编辑器组合、独立与自动入口、冷与热缓存各 30 对。正式收集使用[串行协调器](../benchmark-artifacts.md)，检查 `entries.json` 的完整性、逐组结果和失败列表。完整采集与性能通过分别记录。
+
+首次试跑的 PowerShell 7 原生组意外加载了临时用户模块目录下的私有 DLL，该组作废。调整模块路径后，三个组合、两种入口、两种缓存均检查到不同且正确的 DLL。另一次空闲采集在准备阶段因临时目录没有 Documents 而中止。新批次先建立 Documents 并重新核对配置路径。两项异常均保留在本机。
+
+## 桌面验收
+
+以证据对应的两个原包和提交生成新清单。替换包后须重新生成。原始记录保存在本机，公开时只分享脱敏汇总。
+
+```powershell
+python -B scripts/desktop-acceptance.py prepare $zip $tar $commit $newWorksheet
+python -B scripts/desktop-acceptance.py check $zip $tar $commit $newWorksheet
+```
+
+Windows Terminal、VS Code、Remote WSL、GNOME Terminal、Konsole 和 kitty 分别记录干净配置和日常配置。实际输入法组词、选区、中文粘贴、焦点、缩放、快捷键和光标由操作者逐项确认。未测项保留空值，发现问题标为失败。自动 PTY 和隔离 X11 截图无法确认桌面输入法候选窗的位置。主分支和公开发布分别等待作者确认。
