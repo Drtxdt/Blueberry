@@ -16,6 +16,14 @@
 - 第二阶段重新计数的文件来自 `eaf0f3c8`，SHA-256 为 `34afc2efc0b4796658adc7345d0fe894e6cb4b5f94d7c2d0c14ef2132044dd26`。在 WSL Ubuntu 22.04，Bash 5.1、Zsh 5.8.1 和 Fish 3.3.1 分别完成 60 轮独立 PTY、60 轮 tmux，含自动与手动。额外测试的 Fish 4.9.3 在 tmux 缩放、回填、退格后偶发 Ctrl+C 未清空编辑行。保留回退点，暂不替换日常 Next。
 - 以上未覆盖正式性能样本、桌面矩阵、独立题集与第三方对照。早期超标和失败均保留。
 
+## 后续复测及独立 Next
+
+提交 `7145f5c3d913794c404562351f2de92e76d55970` 的 release SHA-256 为 `73003547fc2c1935173a2b61311843222b2783618f201120f5f2e2099b0bb83c`。Linux pwsh 三个目标通过复测。Fish 4 改为在编辑器绑定中读取原生命令行，避免额外运行提示符。早先只修改退格的版本在独立 PTY 的快速输入后仍复现过 Ctrl+C 留行，已弃用。新文件在 Fish 4.9.3 通过完整 60 轮独立 PTY 和 60 轮 tmux，每轮测试自动和手动两种入口。Bash、Fish 3.3、Fish 4.9.3 和隔离的 Zsh 各完成 16 项逐键和手动回填任务，另查错字退格、嵌套读取、撤销和中断。
+
+WSL 的独立 Next 已更新至这个文件。原三个启动器、配置逐个核对相同。备份摘要为 `e25af8abddb9451deb85ee4d1b0d396d2f26b2aee1133ca77e9d61f7dedc9231`，使用[第二阶段的回退步骤](p2-unix.md#回退)时将 `current` 换成本段的新摘要。已安装的 Next 在日常 Zsh 启动配置中完成 14 项任务以及 Conda 切换和恢复。其中单次 `python -m pi` 等待约 51 ms，`ros2 run demo_nodes_cpp talk` 约 30 ms。保留优化任务。
+
+[第二阶段 CI](https://github.com/Drtxdt/Blueberry/actions/runs/50484654411) 的 Bash 和 Fish 自动计时在 `ssbf2` 上中断。Ubuntu 自带的 `grub-mkpasswd-pbkdf2` 也匹配，旧检查固定要求 1/3。现在保留同一输入与系统 PATH，校验三条目标均在可见帧中，并拒绝仍包含 30 条夹具的旧前缀。非模糊任务仍要求三项。注入额外命令的本地冷热小样本均可跑完，Fish 的 Cargo 首项仍超标。没有修改硬门槛或删去失败记录。
+
 ## 复测
 
 Linux 需要 .NET SDK 8、Rust、pwsh 7.6、Python 3 和 pyte。私有模块来源与摘要由构建脚本校验。
