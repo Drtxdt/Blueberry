@@ -59,6 +59,22 @@ Git 中保留报告摘要、统计口径和 SHA-256。发布证据 schema 2 可�
 `resource-statistics.py` 从全部数组复算内存、峰值和单核 CPU，发布检查重复复算并
 拒绝重复进程会话或重复原始报告。schema 1 历史记录保留，但不代替本轮正式资源证据。
 
+### Windows 中文主机的控制台编码
+
+`powercfg.exe /GETACTIVESCHEME` 按当前控制台编码输出。采集器会对原始字节计算摘要。中文电源方案名在 CP936 和 UTF-8 下的摘要不同。核对机器、配置、终端尺寸和电源方案时，保留这种差异。即使解码后文字相同也不能修改报告或混用批次。
+
+热编辑使用 PowerShell 7 的 UTF-8 控制台时，也让资源采集任务在同样的控制台里执行。可将以下内容保存为一次性工作脚本，把脚本和解释器列入批次的冻结依赖。只在协调器新建的隐藏控制台内执行。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+$python, $rest = $args
+& $python @rest
+exit $LASTEXITCODE
+```
+
+将资源任务 `argv` 的原始 Python 命令作为独立参数，接在 `pwsh.exe -NoProfile -NonInteractive -File <工作脚本>` 后。使用已核验的绝对路径。开始长批次前，先在相同隔离用户和隐藏控制台内读取电源方案、模块版本和四个 Profile 路径，与热编辑环境比对。冻结后如果发生变化，保留失败并重新采集。
+
 Rust 分配诊断使用独立 `--features allocation-diagnostics` 构建及 trace 批次。
 `direct_menu_allocations` 记录渲染及候选快照复制的当前线程申请次数和申请字节数；
 `direct_frame_allocations` 记录帧序列化／发送的申请。计数不是驻留堆大小、复制字节

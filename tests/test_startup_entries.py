@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -44,6 +45,8 @@ class DiagnosticWarmup(unittest.TestCase):
         self.output = Path(temp.name) / "000-profile.json"
         self.traces = Path(temp.name) / "000-profile-trace"
         self.traces.mkdir()
+        self.scratch = self.output.parent / "scratch"
+        self.scratch.mkdir()
 
     def probe(self, messages, warm=True):
         def invoke(cmd, *, stdout, **kwargs):
@@ -54,7 +57,29 @@ class DiagnosticWarmup(unittest.TestCase):
             self.output.write_text("{}", encoding="utf-8")
 
         with patch.object(entries.subprocess, "run", side_effect=invoke):
-            return entries.run_diagnostic(["probe"], self.output, self.traces, warm)
+            return entries.run_diagnostic(["probe"], self.output, self.traces, warm, self.scratch if warm else None)
+
+    def test_warm_receipt_distinguishes_inventory_changes_without_copying_exports(self):
+        root = self.output.parent
+        folder = root / "blueberry-product-probe-1/warm-localappdata/Blueberry/cache/system-commands"
+        folder.mkdir(parents=True)
+        output = "C\\tcanary\\tFunction"
+        for key in ("a"*64, "b"*64):
+            doc = dict(identity=key, output=output, sha256=hashlib.sha256(output.encode()).hexdigest())
+            (folder / (key + ".json")).write_text(json.dumps(doc), encoding="utf-8")
+        (folder / ("c"*64 + ".json")).write_text(json.dumps(doc), encoding="utf-8")
+        (folder / ("d"*64 + ".json")).write_text("{", encoding="utf-8")
+        self.assertEqual(entries.cache_receipt(root), dict(distinct_valid_keys=2, invalid_records=2))
+        self.assertEqual(entries.cache_receipt(root, {"blueberry-product-probe-1"}),
+                         dict(distinct_valid_keys=0, invalid_records=0))
+
+    def test_timed_rebuild_is_not_a_preparation_error(self):
+        miss = 'blueberry: unexpected cache state in pair 0: {"cache":"rebuild","complete":true}\n'
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.probe(iter([miss, ""]))
+        self.assertFalse(self.output.with_suffix(".retry.log").exists())
+        self.assertEqual(json.loads(self.output.with_suffix(".cache.json").read_bytes()),
+                         dict(distinct_valid_keys=0, invalid_records=0))
 
     def test_only_untimed_inventory_churn_can_restart_once(self):
         self.assertTrue(self.probe(iter([self.changed, ""])))

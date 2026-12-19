@@ -1,10 +1,14 @@
 """Pair the managed Profile and dedicated executable entry, each with a native Shell control."""
 import argparse
+import hashlib
 import json
 import math
+import os
 from pathlib import Path
+import re
 import statistics
 import subprocess
+import tempfile
 
 
 def identity(report):
@@ -83,12 +87,43 @@ def inventory_changed_before_timing(log):
             and state.get("source") == "system module export metadata")
 
 
-def run_diagnostic(cmd, output, traces, warm_trace):
+def cache_receipt(scratch, previous=()):
+    # Each successful warmup publishes an index named after its exact inventory.
+    # Keep only counts in the CI artifact. Never upload module exports or paths.
+    keys = set()
+    invalid = 0
+    pattern = "blueberry-product-probe-*/warm-localappdata/Blueberry/cache/system-commands/*.json"
+    for path in scratch.glob(pattern):
+        if path.relative_to(scratch).parts[0] in previous:
+            continue
+        try:
+            if not re.fullmatch(r"[a-f0-9]{64}", path.stem) or path.stat().st_size > 8 * 1024 * 1024:
+                raise ValueError
+            value = json.loads(path.read_bytes())
+            if (not isinstance(value, dict) or value.get("identity") != path.stem
+                    or not isinstance(value.get("output"), str)
+                    or hashlib.sha256(value["output"].encode()).hexdigest() != value.get("sha256")):
+                raise ValueError
+            keys.add(path.stem)
+        except (OSError, ValueError):
+            invalid += 1
+    return dict(distinct_valid_keys=len(keys), invalid_records=invalid)
+
+
+def run_diagnostic(cmd, output, traces, warm_trace, scratch=None):
     log = output.with_suffix(".log")
 
     def run(path):
-        with path.open("x", encoding="utf-8") as stream:
-            subprocess.run(cmd, check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=180)
+        previous = {p.name for p in scratch.iterdir()} if scratch else set()
+        env = dict(os.environ, TEMP=str(scratch), TMP=str(scratch)) if scratch else None
+        try:
+            with path.open("x", encoding="utf-8") as stream:
+                subprocess.run(cmd, check=True, stdout=stream, stderr=subprocess.STDOUT, timeout=180, env=env)
+        finally:
+            if scratch:
+                report = cache_receipt(scratch, previous)
+                path.with_suffix(".cache.json").write_text(json.dumps(report) + "\n", encoding="utf-8")
+                print(f"{path.name} warm probe cache: {report}", flush=True)
 
     try:
         run(log)
@@ -112,6 +147,10 @@ def measure(args):
     frozen = None
     pairs = []
     repeated_preparations = []
+    # ConPTY is materialized under TEMP. Keep that path identical across
+    # both entry points and every pair, but count only each new probe root.
+    warm_trace = args.trace and args.cache == "warm"
+    scratch = Path(tempfile.mkdtemp(prefix="bb-")) if warm_trace else None
     for pair in range(args.pairs):
         records = {}
         for entry in (("profile", "direct") if pair % 2 == 0 else ("direct", "profile")):
@@ -124,7 +163,7 @@ def measure(args):
                 cmd += ["--profile-entry", "--profile-fixture", str(args.fixture)]
             if args.trace:
                 cmd += ["--diagnostic-trace-directory", str(traces)]
-            if run_diagnostic(cmd, output, traces, args.trace and args.cache == "warm"):
+            if run_diagnostic(cmd, output, traces, warm_trace, scratch):
                 repeated_preparations.append(name)
             report = json.loads(output.read_bytes())
             current = identity(report)
