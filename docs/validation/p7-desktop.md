@@ -37,6 +37,22 @@ printf '%s\n' "$out"
 
 修改 ZLE 的 256 色映射和窄屏选中行的对比度后，使用 `4a9ad56f` 在相同三个终端上重跑上述流程，三组均通过。复测可执行文件 SHA-256 为 `6c3024506d586f6a0a5fc04fb8a47a8e571af9b0d9f51251c84b96a9682f82b8`。
 
+## 桌面验收记录
+
+在同时拿到同一提交的 Windows 核心 ZIP 和 Linux GNU 原包后，用 Python 3.11 或更新版本在仓库根目录创建一份本机记录。先从可信的构建清单核对两份归档的 SHA-256。把下面的 `windows.zip`、`linux.tar.gz` 和 `COMMIT` 换成实际路径与完整提交号。使用新文件名，避免覆盖旧的失败记录。
+
+```text
+python -B scripts/desktop-acceptance.py prepare windows.zip linux.tar.gz COMMIT target/desktop.json
+python -B scripts/desktop-acceptance.py check windows.zip linux.tar.gz COMMIT target/desktop.json
+```
+
+`prepare` 只读归档、核对内嵌程序、记录摘要，所有检查项初始均为 `null`。手工测试后只把亲自确认的项填成 `true`。失败填 `false`，在 `notes` 保留复现步骤。记录只留本地，删去私人目录、历史、工作区名和屏幕上的个人信息后再考虑分享。
+
+- `desktop` 中 Windows Terminal 和 Windows 版 VS Code 使用 Windows 包。Remote WSL、GNOME Terminal 或 Console、Konsole、kitty 使用 Linux 包。每个终端分别记录干净配置与日常配置。增加其他 Shell 时复制同一终端的行，并写清终端版本、Shell、Shell 版本、语言、输入法和缩放。
+- 在未提交的编辑行输入 `git sw`，观察选中行和说明。按方向键、Tab 和 Esc，确认不会误执行。把光标移到已有参数前，在中文输入法中组词、选字，再撤销。检查候选窗位置、右侧内容、光标和菜单，随后用 Ctrl+C 清行。单行和多行粘贴分开试，检查选择复制、字体缩放、窄窗换行、焦点切换与快捷键冲突。进入嵌套程序并退出，检查按键和画面恢复。
+- `manual_acceptance` 沿用[发布校验器](../../scripts/verify-release-evidence.py)的安装、Windows 编辑器组合、VS Code 和作者实测字段。填入两款基线程序和独立终端组件的实测摘要。仅外部试用已获豁免。安装、跨行、颜色、原生窗口和中断细项见[实机清单](../v0.5.0-windows-terminal-acceptance.md)。
+- `check` 用相同的原包复核记录完整性。版本不符、换包、缺项或失败均会报错。这个检查无法判断人眼实际看到的内容。正式验收另行检查完整的发布证据与伴随终端组件，主分支重新打包后重新实测。
+
 ## 仍需人工确认
 
 - Windows Terminal、VS Code、Remote WSL 和 Linux 实机的输入法候选窗口、组词、不同缩放与字体、选择复制、快捷键冲突、鼠标、焦点切换和嵌套程序恢复。
