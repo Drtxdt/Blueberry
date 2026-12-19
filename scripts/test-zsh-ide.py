@@ -101,6 +101,13 @@ class Editor:
         cfg.write_text("schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n")
         self.pid, self.fd = pty.fork()
         if not self.pid:
+            # A runner can launch the test with a blocked or ignored SIGINT.
+            # Establish an ordinary foreground terminal before starting Zsh.
+            signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})
+            signal.signal(signal.SIGINT, signal.SIG_DFL)
+            attrs = termios.tcgetattr(0)
+            attrs[6][termios.VINTR] = b"\003"
+            termios.tcsetattr(0, termios.TCSANOW, attrs)
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 38, 126, 0, 0))
             os.chdir(root)
             env = dict(os.environ) if daily else dict(
@@ -217,7 +224,17 @@ def exercise(editor, daily):
     editor.check("grep --ignore-case abc")
     editor.new()
     editor.select("grep --ig", "--ignore-case")
-    editor.send(b"\003", READY, 6)
+    # The F10 inspection widget prints its marker while it is still running.
+    # Let ZLE return from that widget before sending a real terminal interrupt.
+    editor.send(wait=.05)
+    try:
+        editor.send(b"\003", READY, 6)
+    except AssertionError:
+        state = termios.tcgetattr(editor.fd)
+        print("SIGINT diagnostic", {"isig": bool(state[3] & termios.ISIG),
+              "intr": repr(state[6][termios.VINTR]),
+              "shell_foreground": os.tcgetpgrp(editor.fd) != editor.pid}, flush=True)
+        raise
     editor.check("", False)
     editor.select("git sw", "switch")
     editor.send(DOWN)

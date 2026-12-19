@@ -2,7 +2,9 @@
 
 [独立入口和操作](../blueberry-next.md) · [验收规则](../qualification-1.0.md) · [逐次性能数据](p1-zsh.json) · [调优前登记](holdout-v1.md)
 
-测试对象为开发提交 `2d38b1b` 的 x86_64 Linux release 构建，SHA-256 为 `0d64bf867a66821900c840b27043d29d7587b93f8b0d359b8ba623d28b1370b7`。Ubuntu 22.04 / WSL 2，Zsh 5.8.1，中文界面，Rust 1.94.1。仅供 Next 试用，保留原版本号。此次未发布，未改动 Windows 入口。
+当前 WSL Next 为 `8c2dca1`，SHA-256 为 `e25af8abddb9451deb85ee4d1b0d396d2f26b2aee1133ca77e9d61f7dedc9231`。进入日常 Zsh 再运行独立启动器，五个前缀和 F6 复查通过。旧版本均有按摘要命名的副本。下文保留早期观测。[第二轮逐次数据](p1c-zsh.json)记录了优化后原包的筛查。
+
+第一次测试对象为开发提交 `2d38b1b` 的 x86_64 Linux release 构建，SHA-256 为 `0d64bf867a66821900c840b27043d29d7587b93f8b0d359b8ba623d28b1370b7`。Ubuntu 22.04 / WSL 2，Zsh 5.8.1，中文界面，Rust 1.94.1。仅供 Next 试用，保留原版本号。此次未发布，未改动 Windows 入口。
 
 ## 亲自试用
 
@@ -15,7 +17,7 @@ set -e
 root="$HOME/.local/opt/blueberry-next"
 old=a8246654ca50fe0ae79b026926528b3908728ebe63face5883f61a98c1fe4958
 before="$HOME/.cache/blueberry-cross/saved-next/$old"
-current=0d64bf867a66821900c840b27043d29d7587b93f8b0d359b8ba623d28b1370b7
+current=e25af8abddb9451deb85ee4d1b0d396d2f26b2aee1133ca77e9d61f7dedc9231
 printf '%s  %s\n' "$old" "$before" "$current" "$root/blueberry-next" | sha256sum -c
 tmp=$(mktemp "$root/restore.XXXXXX")
 install -m700 "$before" "$tmp"
@@ -52,6 +54,21 @@ mv -T -- "$tmp" "$root/blueberry-next"
 | 空闲单核 CPU | 0.00% | 0.00% | < 0.5% |
 
 空闲值表示采样分辨率内未检测到 CPU 计时增量。此处只有阶段筛查，不计入正式排名。初次 [Ubuntu CI](https://github.com/Drtxdt/Blueberry/actions/runs/50474220645/job/155742199590) 未收到括号粘贴信号，未完成编辑器检查。复测改用 ZLE 自身的 line-init 事件，保留原验收项。
+
+## 第二轮原包
+
+先扫描 Linux 本机路径，挂载目录继续在后台更新。Zsh 语法高亮插件判断未完成的简单命令时，避免同步遍历 Windows 挂载路径。限定在检测到对应插件和挂载路径的 WSL 增强会话内。未改变 PATH 和命令解析。
+
+两套任务分别通过 16 和 14 组。日常环境的 `py`、切换后和恢复后单次分别为 6.18、3.95 和 2.81 ms。`python -m pi` 首次为 54.77 ms，`ros2 run demo_nodes_cp` 首次为 32.68 ms。仍需改善首次模块和工作区检索。
+
+| 同口径受控筛查 | 冷缓存 | 热缓存 |
+| --- | ---: | ---: |
+| 启动增量 P50 | 10.62 ms | 6.51 ms |
+| 最慢场景首项与完整菜单 P95 | 4.70 ms | 3.08 ms |
+| 最慢场景导航 P95 | 1.89 ms | 1.25 ms |
+| 空闲单核 CPU | 0.00% | 0.00% |
+
+[第二次 CI](https://github.com/Drtxdt/Blueberry/actions/runs/50474843312) 发现测试机自带的 python 干扰了仅有 python3 的用例，已隔离该项 PATH。[第三次 CI](https://github.com/Drtxdt/Blueberry/actions/runs/50475572085/job/155746480275) 在 Ctrl+C 后未等到编辑器就绪。上述两套本机实测均检查了真实 Ctrl+C。
 
 ## 复现
 
