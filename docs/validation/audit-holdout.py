@@ -1,0 +1,158 @@
+"""Score one pre-registered pair on the same reviewed tasks, without running a shell."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+import runpy
+
+BASE = Path(__file__).resolve().parent
+SCORE = runpy.run_path(str(BASE / "score-typing.py"))
+require = SCORE["require"]
+nanos = SCORE["AUDIT"]["nanos"]
+percentiles = SCORE["AUDIT"]["percentiles"]
+
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def read(b):
+    return json.loads(b, object_pairs_hook=SCORE["unique"])
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate(plan, registration):
+    deck = next((d for d in registration["decks"] if d["sha256"] == plan["deck_sha256"]), None)
+    require(deck is not None, "Unregistered deck")
+    require(plan["setup"] in ("fresh", "configured"), "Unknown installation")
+    require(tuple(plan["pair"]) in (*SCORE["PAIRS"], ("auto", "psc-tab")), "Unknown trigger pair")
+    for key in ("shell", "terminal", "machine", "cache", "peer_version"):
+        require(nonempty(plan[key]), "Missing trial context")
+    for key in ("blueberry", "peer", "editor", "package"):
+        require(re.fullmatch("[a-f0-9]{64}", plan[key]), "Invalid executable or package digest")
+    tasks = plan["tasks"]
+    require(len(tasks) == deck["count"] and Counter(t["group"] for t in tasks) == registration["quota"],
+            "Incomplete deck or group")
+    for index, task in enumerate(tasks, 1):
+        require(type(task["id"]) is int and task["id"] == index, "Missing or reordered task")
+        if task["scope"] in ("invalid", "unavailable"):
+            require(nonempty(task["reason"]), "Missing exclusion reason")
+            continue
+        require(task["scope"] in ("shared", "coverage"), "Unknown scope")
+        require(type(task["timed"]) is bool, "Unknown timing eligibility")
+        if not task["timed"]:
+            require(nonempty(task["reason"]), "Missing timing exclusion")
+        require(nonempty(task["typed"]) and isinstance(task["suffix"], str), "Missing edit context")
+        for key in ("labels", "buffers"):
+            require(isinstance(task[key], list) and task[key] and all(map(nonempty, task[key])),
+                    "Missing acceptable result")
+        suffix = task["suffix"]
+        require(all(b.endswith(suffix) for b in task["buffers"]), "Plan permits a damaged suffix")
+        if task["timed"]:
+            require(task["scope"] == "shared" and not matches(task, task["typed"] + suffix),
+                    "Timed input must need a shared edit")
+    return [t for t in tasks if t["scope"] in ("shared", "coverage")]
+
+
+def matches(task, actual):
+    # Equivalently quoted full lines must be declared before collection.
+    # One separator is optional unless a space already borders the edit.
+    end = task["suffix"]
+    for line in task["buffers"]:
+        cut = len(line) - len(end)
+        optional = not line[:cut].endswith(" ") and not end.startswith(" ")
+        if actual == line or (optional and actual == line[:cut] + " " + end):
+            return True
+    return False
+
+
+def observation(task, mode, row):
+    require(row["typed"] == task["typed"] and row["suffix"] == task["suffix"], "Wrong edit")
+    delay = row["after_input_ns"]
+    if mode in ("auto", "rfig"):
+        require(type(delay) is int and delay == 0, "Automatic clock did not start at input")
+    else:
+        nanos(delay)
+    menu = row["labels"]
+    require(isinstance(menu, list) and all(map(nonempty, menu)), "Expected visible labels")
+    rank = next((i for i, value in enumerate(menu, 1) if value in task["labels"]), None)
+    visible, accepted, finish = (row.get(k) for k in ("visible_ns", "accept_ns", "buffer_ns"))
+    if rank:
+        nanos(visible)
+    else:
+        require(visible is None and accepted is None, "Missing target cannot be timed as visible")
+    if accepted is not None:
+        require(nanos(accepted) >= visible, "Accepted before target appeared")
+    actual = row.get("buffer")
+    require((finish is None) == (actual is None), "Unpaired buffer witness")
+    if finish is not None:
+        require(isinstance(actual, str) and nanos(finish) >= (accepted or visible or 0), "Bad buffer clock")
+    direct = mode.startswith("psc-") and not menu and actual is not None and actual != task["typed"] + task["suffix"]
+    correct = (direct or accepted is not None) and matches(task, actual)
+    return dict(top3=int(bool(rank and rank <= 3)), correct=int(correct), direct=int(direct and correct),
+                input_visible=delay + visible if visible else None, trigger_visible=visible,
+                trigger_buffer=finish if correct else None)
+
+
+def summarize(tasks, mode, rows):
+    require(all(type(r["id"]) is int for r in rows)
+            and [r["id"] for r in rows] == [t["id"] for t in tasks], "Missing or reordered observation")
+    full = [(t, observation(t, mode, r)) for t, r in zip(tasks, rows)]
+    shared = [r for t, r in full if t["scope"] == "shared"]
+    timed = [r for t, r in full if t["timed"]]
+
+    def accuracy(values):
+        return dict(all=len(values), **{k: sum(r[k] for r in values) for k in ("correct", "top3", "direct")})
+
+    scores = dict(**accuracy(shared), timed=len(timed))
+    for key in SCORE["CLOCKS"]:
+        values = [r[key] for r in timed]
+        scores[key] = dict(missing=values.count(None), **(percentiles(values) if values else {}))
+    groups = {g: accuracy([r for t, r in full if t["group"] == g]) for g in sorted({t["group"] for t in tasks})}
+    return dict(shared=scores, applicable=accuracy([r for _, r in full]), groups=groups)
+
+
+def audit(plan_bytes, expected, report, registration):
+    require(digest(plan_bytes) == expected == report["plan_sha256"], "Trial plan changed")
+    plan = read(plan_bytes)
+    tasks = validate(plan, registration)
+    modes = plan["pair"]
+    runs = report["runs"]
+    require(len(runs) == 8, "Two languages, two orders and both tools required")
+    ordered = iter(runs)
+    output = {}
+    for lang in ("zh-CN", "en-US"):
+        rounds = []
+        for n in (1, 2):
+            groups = {}
+            for mode in modes if n == 1 else reversed(modes):
+                run = next(ordered)
+                require(type(run["round"]) is int and (run["language"], run["round"], run["mode"]) == (lang, n, mode),
+                        "Wrong language, round or tool order")
+                expected_exe = plan["blueberry" if mode == modes[0] else "peer"]
+                require(run["executable"] == expected_exe and run["editor"] == plan["editor"], "Changed build")
+                groups[mode] = summarize(tasks, mode, run["rows"])
+            left, right = (groups[mode]["shared"] for mode in modes)
+            delta = SCORE["difference"](left, right) if left["timed"] else None
+            rounds.append(dict(groups=groups, difference=delta))
+        output[lang] = rounds
+    return dict(plan_sha256=expected, scopes=dict(Counter(t["scope"] for t in plan["tasks"])), results=output)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("plan", type=Path)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--plan-sha256", required=True, help="Digest recorded before measuring either tool")
+    parser.add_argument("--deck", type=Path, required=True, help="Original deck after authorized unsealing")
+    args = parser.parse_args()
+    plan = args.plan.read_bytes()
+    require(digest(plan) == args.plan_sha256, "Unexpected review")
+    require(digest(args.deck.read_bytes()) == read(plan)["deck_sha256"], "Different source deck")
+    result = audit(plan, args.plan_sha256, read(args.report.read_bytes()), read((BASE / "holdout-v1.json").read_bytes()))
+    print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
