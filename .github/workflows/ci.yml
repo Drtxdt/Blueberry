@@ -986,7 +986,8 @@ jobs:
           New-Item -ItemType Directory $baseline -Force | Out-Null
           $base = 'https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/'
           $component = 'blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip'
-          foreach ($name in @('install.ps1', 'blueberry-v1.0.0-beta.3-windows-x64.zip', $component)) {
+          $archive = 'blueberry-v1.0.0-beta.3-windows-x64.zip'
+          foreach ($name in @('install.ps1', $archive, "$archive.sha256", $component)) {
             Invoke-WebRequest ($base + $name) -OutFile (Join-Path $baseline $name) -MaximumRetryCount 3
           }
           $fig = Join-Path $baseline 'fig.tgz'

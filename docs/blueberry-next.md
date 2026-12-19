@@ -2,7 +2,7 @@
 
 [English](../README.en.md) · [中英文演示与同题对照](validation/next.md) · [补全包说明](spec-sdk.md)
 
-这个分支保留 Beta 3 的下载和升级路径。Next 是单独构建的日用候选版。它随会话启动，退出后结束，无需修改 PATH、默认终端或 Shell 启动脚本。安装脚本只接受未使用的目标目录。
+这个分支保留 Beta 3 的下载和升级路径。Next 是单独构建的日用候选版。它随会话启动，退出后结束，无需修改 PATH、默认终端或 Shell 启动脚本。源码初装脚本只接受未使用的目标目录。Linux 用户也可以用[通用包安装和回退](linux-package.md)，它保留旧的源码版 Next。
 
 ## Windows x64
 
@@ -32,6 +32,23 @@ $next = "$env:LOCALAPPDATA\Blueberry-Next"
 ```
 
 如果 `editor_exit_code` 为 `3762504530`（`0xE0434352`），宿主可能遇到了未处理的 .NET 异常。该退出码本身无法定位根因。先检查上一个程序的实际结果，再打开新的独立会话。可给启动器加 `--no-profile` 排查配置影响。Next 不会自动重放输入。[一次 7.6.11 的中断现场](https://github.com/Drtxdt/Blueberry/actions/runs/50071779863/job/154369738470)与 [PowerShell #28299](https://github.com/PowerShell/PowerShell/issues/28299) 的堆栈相符。保留退出码只改善了诊断，宿主仍可能遇到该异常。
+
+### 更新或回退已有的 Windows Next
+
+从可信的测试记录核对目标程序和当前 Next 的 SHA-256，退出正在使用的 Next 窗口。在仓库根目录运行下列命令，替换两个占位符。脚本只替换独立的 `blueberry-next.exe`。复制后先用原配置验证，再用系统文件替换操作保留旧程序。摘要不符、文件被占用或配置不兼容时会报错。
+
+```powershell
+$source = '<新程序的 SHA-256>'
+$installed = '<当前 Next 的 SHA-256>'
+$receipt = ./scripts/update-next.ps1 -Source ./target/release/blueberry.exe -SourceSHA256 $source -InstalledSHA256 $installed
+$receipt.Backup
+```
+
+回退时用保存的旧程序做来源，交换新旧摘要。备份从不覆盖。重新打开 PowerShell 后可将 `$receipt.Backup` 换成实际的备份路径。
+
+```powershell
+./scripts/update-next.ps1 -Source $receipt.Backup -SourceSHA256 $installed -InstalledSHA256 $source
+```
 
 ## WSL 与 Linux x86_64
 
@@ -71,7 +88,7 @@ Linux pwsh 入口为本次子进程展开私有 PSReadLine 2.4.5。退出后清�
 
 从 `launch-bash`、`launch-zsh` 或 `launch-fish` 进入，输入 `py`、`cond`、`ros`、`cd ` 或 `grep --ig`。菜单打开时用 ↑↓ 选择，Tab 填入，Esc 保留原行。Zsh 也可以按 Enter 接受。Bash 和 Fish 的 Enter 仍然提交命令。宽窗口右栏显示选中项的说明。F6 打开可筛选的完整列表，F7 打开工作台。菜单关闭后 Tab 和历史键仍走原来的绑定。Zsh 已有 Enter 绑定不兼容时会提示原因。可在 Next 的配置文件中将 `[unix]` 下的 `automatic` 设为 `false`，新会话仅使用快捷键。
 
-Bash 需要原生 GNU/Linux 构建和支持加载内建命令的 GNU Readline。启动器将内嵌的 Rust 模块写入本次会话的私有目录，仅在子 Shell 中加载。系统禁用加载或临时目录禁止执行时，会提示改用手动菜单。自动菜单只在前台编辑时工作。Fish 3 在编辑器重绘时读取当前行，Fish 4 在按键绑定中读取原生编辑结果。输入密码或运行其他程序时暂停补全。旧版通过信号唤醒编辑器会干扰 Ctrl+C，已移除。
+Bash 需要原生 GNU/Linux 构建和支持加载内建命令的 GNU Readline。启动器将内嵌的 Rust 模块写入本次会话的私有目录，仅在子 Shell 中加载。系统禁用加载或临时目录禁止执行时，会提示改用手动菜单。自动菜单只在前台编辑时工作。Fish 3 和 4.0 在编辑器重绘时读取当前行，较新的 Fish 4 在按键绑定中读取原生编辑结果。输入密码或运行其他程序时暂停补全。旧版通过信号唤醒编辑器会干扰 Ctrl+C，已移除。
 
 Fish 3.6 / 3.7 在重绘前需要刷新编辑行快照。有自定义缩写时，Blueberry 会提示使用手动补全，避免缩写提前展开。退出本次会话可恢复所有原始按键。
 
