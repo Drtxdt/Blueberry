@@ -20,6 +20,8 @@
 
 首轮 26 题里 Blueberry 漏掉了 `cmake --install`。修正带连字符的子命令解析后，新增 13 题又暴露 `git rev-parse` 和 `ssh -F` 缺失。两处都已补齐。表格记录修正后的回归结果，属于已见题集。对照时 PSCompletions 有对应的包。其官方安装器未找到名为 python、ls、grep 的包，这些命令未纳入对照，也没有据此判断它缺少相关能力。GitHub 仓库的可见性不影响本次已核验的 Gallery 包。
 
+**2026-12-19 复核。** 当时缓存的 866 项目录中，`python3` 声明了 `python` 和 `python3`，`grep@GNU` 与 `grep@BSD` 都声明了 `grep`，还有独立的 `conda` 包。Linux 对照需按实际工具选择对应包，另测原生补全。目录的 SHA-256 为 `0a99576e638c13f9f32c7c5039b452815d04e132e25e3fa46a936ab185c00f41`。这次补充不改变上面 39 题的样本或结果。
+
 Blueberry 保留原生 Tab，提供独立工作台、中文意图编辑与本地修复。PSCompletions 提供独立的[菜单](https://pscompletions.abgox.com/en-US/docs/module-completion-menu)和[历史排序](https://pscompletions.abgox.com/en-US/docs/sort-completion-items)。本次未对其他平台、第三方脚本能力、命令编辑、诊断或修复做同题实测，不给出综合排名。
 
 ## Next 候选版复测

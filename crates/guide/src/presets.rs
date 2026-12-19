@@ -713,6 +713,66 @@ pub const PRESETS: &[Preset] = &[
         field: None,
     },
     Preset {
+        id: "ros2-show-interface",
+        terms: &[
+            "查看 ROS 2 接口",
+            "查看接口",
+            "ckjk",
+            "ckros2jk",
+            "chakanjiekou",
+            "ros2 interface show",
+        ],
+        tokens: &["ros2", "interface", "show", "{interface}"],
+        description: "从已加载的工作区选择消息、服务或动作类型",
+        field: Some(Field {
+            name: "interface",
+            label: "ROS 2 接口类型",
+            kind: "dynamic",
+            source: "ros2.interface",
+            ..NAME
+        }),
+    },
+    Preset {
+        id: "conda-list-packages",
+        terms: &[
+            "查看 Conda 环境中的包",
+            "查看环境包",
+            "ckhjb",
+            "chakanhuanjingbao",
+            "conda list",
+        ],
+        tokens: &["conda", "list", "{env}"],
+        description: "列出指定环境中的软件包，无需切换环境",
+        field: Some(Field {
+            name: "env",
+            label: "环境名称",
+            kind: "dynamic",
+            source: "conda.environments",
+            flag: "-n",
+            ..NAME
+        }),
+    },
+    Preset {
+        id: "conda-export-history",
+        terms: &[
+            "导出 Conda 环境",
+            "导出环境",
+            "dchj",
+            "daochuhuanjing",
+            "conda env export",
+        ],
+        tokens: &["conda", "env", "export", "{env}", "--from-history"],
+        description: "只导出显式请求安装的依赖，结果输出到终端",
+        field: Some(Field {
+            name: "env",
+            label: "环境名称",
+            kind: "dynamic",
+            source: "conda.environments",
+            flag: "-n",
+            ..NAME
+        }),
+    },
+    Preset {
         id: "conda-activate",
         terms: &[
             "进入 Conda 环境",

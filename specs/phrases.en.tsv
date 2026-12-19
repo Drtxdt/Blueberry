@@ -1,3 +1,48 @@
+先列出目录，再列出文件	List directories before files
+按目录顺序列出	Use directory order
+按文件大小排序	Sort by file size
+按时间排序	Sort by time
+按版本号排序	Sort by version number
+按扩展名排序	Sort by file extension
+选择显示或排序使用的时间	Choose the timestamp for listing or sorting
+上次访问时间	Last access time
+上次状态变更时间	Last status change
+文件创建时间	Creation time
+选择长格式的时间样式	Choose timestamps for long listings
+完整日期、时间和时区	Full date, time and timezone
+日期和时分	Date and time to the minute
+简短日期或时间	Short date or time
+按区域设置显示时间	Use locale-specific timestamps
+列出目录本身	List directories as entries
+忽略匹配的文件名	Ignore matching file names
+显示文件索引节点号	Show the inode number
+显示符号链接指向的文件	Follow symbolic links when listing
+选择二进制文件处理方式	Choose how to handle binary files
+报告二进制文件匹配	Report a matching binary file
+按文本处理	Treat files as text
+跳过二进制文件	Skip binary files
+选择目录处理方式	Choose how to handle directories
+尝试读取目录	Try reading directories
+跳过目录	Skip directories
+递归搜索	Search recursively
+选择设备文件处理方式	Choose how to handle device files
+读取设备文件	Read device files
+跳过设备文件	Skip device files
+跳过匹配的文件名	Skip matching file names
+从文件读取排除模式	Read exclusion patterns from a file
+显示匹配行之后的行数	Show lines after a match
+显示匹配行之前的行数	Show lines before a match
+限制每个文件的匹配行数	Limit matching lines per file
+只输出匹配的部分	Print only matched text
+统计各文件的匹配行数	Count matching lines in each file
+每行输出后刷新缓冲区	Flush output after each line
+要求整行匹配	Match entire lines
+在结果前显示文件名	Prefix results with file names
+省略结果中的文件名	Omit file names from results
+列出没有匹配项的文件	List files with no matches
+文件名后输出空字符	Terminate file names with NUL
+仅返回匹配状态	Return only the match status
+使用 Perl 兼容正则表达式	Use Perl-compatible regular expressions
 ANSI 渲染的 JSON 诊断信息	ANSI-rendered JSON diagnostics
 只显示有更新的包	Show outdated packages only
 只显示已是最新的包	Show up-to-date packages only

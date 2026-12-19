@@ -710,6 +710,10 @@ impl TemplateParameter {
             "docker.compose.service" => "Compose 服务",
             "dotnet.projects" => ".NET 项目",
             "conda.environments" => "Conda 环境",
+            "ros2.run" | "ros2.launch" if self.name == "package" => "已安装的 ROS 2 包",
+            "ros2.run" => "ROS 2 可执行程序",
+            "ros2.launch" => "ROS 2 启动文件",
+            "ros2.interface" => "ROS 2 接口类型",
             "ssh.hosts" => "主机别名",
             "python.groups" => "Python 依赖组",
             "python.scripts" => "Python 脚本",
@@ -1551,6 +1555,54 @@ fn workflow_templates() -> Vec<CommandTemplate> {
             vec![
                 field("pattern", "搜索文字", "text", "", "", true),
                 field("path", "搜索目录", "directory", "", "", false),
+            ],
+        ),
+        template(
+            "ros2-run",
+            "运行 ROS 2 节点",
+            &["ros2", "run", "{package}", "{executable}"],
+            "先选择本机 ROS 2 包，再选择其中的可执行程序",
+            vec![
+                field(
+                    "package",
+                    "含可执行程序的 ROS 2 包",
+                    "dynamic",
+                    "ros2.run",
+                    "",
+                    true,
+                ),
+                field(
+                    "executable",
+                    "ROS 2 可执行程序",
+                    "dynamic",
+                    "ros2.run",
+                    "",
+                    true,
+                ),
+            ],
+        ),
+        template(
+            "ros2-launch",
+            "启动 ROS 2 应用",
+            &["ros2", "launch", "{package}", "{launch}"],
+            "从已加载的工作区选择包及其启动文件",
+            vec![
+                field(
+                    "package",
+                    "含启动文件的 ROS 2 包",
+                    "dynamic",
+                    "ros2.launch",
+                    "",
+                    true,
+                ),
+                field(
+                    "launch",
+                    "ROS 2 启动文件",
+                    "dynamic",
+                    "ros2.launch",
+                    "",
+                    true,
+                ),
             ],
         ),
         template(
@@ -2646,7 +2698,7 @@ mod template_tests {
     #[test]
     fn builtin_workflows_render_optional_flags_and_rewind_context() {
         let templates = super::workflow_templates();
-        assert_eq!(templates.len(), 155);
+        assert_eq!(templates.len(), 160);
         assert!(templates.iter().all(|t| !t.tags.is_empty()));
         let template = templates
             .iter()
@@ -2694,6 +2746,49 @@ mod template_tests {
     }
 
     use super::*;
+
+    #[test]
+    fn ros_launch_guide_requeries_after_a_package_change() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let prefix = dir.path();
+        let index = prefix.join("share/ament_index/resource_index/packages");
+        std::fs::create_dir_all(&index)?;
+        for name in ["alpha", "bravo"] {
+            std::fs::write(index.join(name), "")?;
+            let launch = prefix.join("share").join(name).join("launch");
+            std::fs::create_dir_all(&launch)?;
+            std::fs::write(
+                launch.join(format!("{name}.launch.py")),
+                "raise Exception()",
+            )?;
+        }
+        let env = BTreeMap::from([("AMENT_PREFIX_PATH".into(), prefix.display().to_string())]);
+        let template = workflow_templates()
+            .into_iter()
+            .find(|t| t.id == "builtin:ros2-launch")
+            .unwrap();
+        let mut form = TemplateForm::new(template)?;
+        let choices = |form: &TemplateForm| {
+            parameter_suggestions(
+                form.current().unwrap(),
+                &form.provider_context(),
+                prefix,
+                &env,
+            )
+            .unwrap()
+        };
+        assert_eq!(choices(&form), ["alpha", "bravo"]);
+        assert!(!form.submit("alpha")?);
+        assert_eq!(choices(&form), ["alpha.launch.py"]);
+        form.set_values("launch", choices(&form));
+        assert!(form.back());
+        assert!(!form.submit("bravo")?);
+        assert!(form.current().unwrap().values.is_empty());
+        assert_eq!(choices(&form), ["bravo.launch.py"]);
+        assert!(form.submit("bravo.launch.py")?);
+        assert_eq!(form.finish()?, "ros2 launch bravo bravo.launch.py");
+        Ok(())
+    }
 
     #[test]
     fn structured_context_supplies_packages_features_and_back_navigation() -> Result<()> {

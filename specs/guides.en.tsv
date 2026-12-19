@@ -1,3 +1,8 @@
+ros2-run	Run a ROS 2 node	Choose an installed package and its executable.
+ros2-launch	Launch a ROS 2 application	Choose a package and launch file from the current workspace.
+ros2-show-interface	Inspect a ROS 2 interface	Choose a message, service or action type from the current workspace.
+conda-list-packages	List packages in a Conda environment	Select an environment without activating it.
+conda-export-history	Export a Conda environment	Print only explicitly requested dependencies to the terminal.
 git-switch	Switch Git branches	Choose a branch from this repository.
 git-create	Create a Git branch	Switch to a new branch from an optional starting point.
 git-worktree-add	Add a Git worktree	Choose a directory, branch and starting revision.

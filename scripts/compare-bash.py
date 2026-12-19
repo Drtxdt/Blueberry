@@ -40,6 +40,28 @@ TASKS = [
 HASH = {"psc": "452ca70b844aeff07a69f1b355fb867bd9af5f98b16520a5516becd8e8143e0b",
         "psc-menu": "d03fd86d5f78c4910b96d9ea9c50fa484ad96c332cb69355966e6afc2bce0f9b"}
 CAPTURE = b"\x1b[21~"
+# Previously seen developer tasks, independent of the sealed evaluation.
+# Use actual package IDs. The executable typed in the shell can be an alias.
+WORKFLOW_PACKAGES = {"python": "python3", "python3": "python3", "conda": "conda",
+                     "grep": "grep@GNU", "ls": "ls@GNU", "pip": "pip"}
+WORKFLOWS = [
+    ("python --ver", "--version"), ("python3 --he", "--help"),
+    ("python -m pip ins", "install"), ("python3 -m pip sho", "show"),
+    ("python -m pip install --req", "--requirement"),
+    ("python -m venv --sys", "--system-site-packages"),
+    ("python3 -m pytest --col", "--collect-only"),
+    ("conda act", "activate"), ("conda cre", "create"),
+    ("conda env cr", "create"), ("conda env exp", "export"),
+    ("conda env export --from", "--from-history"),
+    ("conda env update --pru", "--prune"), ("conda list --rev", "--revisions"),
+    ("conda run --no-ca", "--no-capture-output"), ("conda install --cha", "--channel"),
+    ("grep --ig", "--ignore-case"), ("grep --line-n", "--line-number"),
+    ("grep --rec", "--recursive"), ("grep --col", "--color"),
+    ("ls --al", "--all"), ("ls --hu", "--human-readable"),
+    ("ls --gro", "--group-directories-first"), ("ls --so", "--sort"),
+    ("pip ins", "install"), ("pip sho", "show"), ("pip unin", "uninstall"),
+    ("pip install --no-d", "--no-deps"),
+]
 INSTALL = (br"""__bb_read() { printf '\035%s\036' "$READLINE_LINE"; READLINE_LINE=""; READLINE_POINT=0; }; """
            br"""bind -x '"\e[21~":__bb_read'; printf 'BB%s\n' ARMED"""+b"\r")
 
@@ -74,7 +96,7 @@ def labels(raw, peer):
     return result
 
 
-def trial(t, peer, line, expected):
+def trial(t, peer, line, expected, *, allow_direct=False):
     t.write(line.encode())
     if t.shell == "fish":
         t.read(lambda raw: line.encode() in ansi.sub(b"", raw))
@@ -118,9 +140,15 @@ def trial(t, peer, line, expected):
         raise RuntimeError(f"missing start of {t.shell} editor capture")
     picked = raw.split(b"\x1d")[-1].split(b"\x1e")[0].decode(errors="replace")
     record["buffer"] = picked
-    record["correct"] = bool(rank and picked.rstrip(" ") == target)
+    # An editor may immediately fill a unique match without showing a
+    # menu. Credit the buffer but do not invent a rank or a visibility time.
+    direct = allow_direct and not menu and picked.rstrip(" ") == target and line != target
+    record["correct"] = bool((rank or direct) and picked.rstrip(" ") == target)
+    if allow_direct:
+        record["direct"] = direct
     if record["correct"]:
-        record.update(keys=(1+rank if rank else 1), complete_ms=(finish-start)/1e6)
+        record.update(keys=(1 if direct else 1+rank),
+                      complete_ms=None if direct else (finish-start)/1e6)
     return record
 
 
@@ -162,7 +190,7 @@ def session(opts, base, language, peer, count):
             t.read(b"\0", .04, partial=True)
             rows = []
             for line, target in TASKS[:count]:
-                rows.append(trial(t, peer, line, target))
+                rows.append(trial(t, peer, line, target, allow_direct=opts.suite == "workflows"))
             return rows
         finally:
             t.close()
@@ -187,6 +215,14 @@ def measure(opts):
     if not shell:
         raise ValueError("Missing " + opts.shell)
     result["shell_sha256"] = digest(Path(shell))
+    if opts.suite == "workflows":
+        aliases = json.loads((base/"data/settings.json").read_text())["alias"]
+        for command, package in WORKFLOW_PACKAGES.items():
+            if (package not in packages or packages[package] != catalog["update"].get(package)
+                    or command not in aliases.get(package, [])):
+                raise ValueError(f"Missing or stale mapping for {command} in {package}")
+        result["command_packages"] = WORKFLOW_PACKAGES
+        result["catalog_sha256"] = digest(base/"data/temp/completions.json")
     for lang in ("zh-CN", "en-US"):
         for repeat in range(opts.rounds):
             for peer in ([False, True] if repeat%2==0 else [True, False]):
@@ -195,7 +231,7 @@ def measure(opts):
                 result["sessions"].append(dict(language=lang, round=repeat+1, tool=name, rows=rows))
                 # Dynamic menus can display names from the user's machine.
                 # Keep ranks and successful buffers, never unrelated names.
-                if opts.suite == "contexts":
+                if opts.suite in ("contexts", "workflows"):
                     for row in rows:
                         row.pop("visible")
                         if not row["correct"]:
@@ -221,13 +257,15 @@ if __name__ == "__main__":
     parser.add_argument("peer", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--shell", choices=sorted(BRIDGES), default="bash")
-    parser.add_argument("--suite", choices=["shared", "contexts"], default="shared")
+    parser.add_argument("--suite", choices=["shared", "contexts", "workflows"], default="shared")
     parser.add_argument("--count", type=int)
     parser.add_argument("--rounds", type=int, default=2)
     args = parser.parse_args()
     args.exe = tools["isolated_build"](parser, args.exe)
     if args.suite == "contexts":
         TASKS = context_tasks()
+    elif args.suite == "workflows":
+        TASKS = WORKFLOWS
     if args.count is None:
         args.count = len(TASKS)
     if not 0 < args.count <= len(TASKS) or args.rounds < 1:

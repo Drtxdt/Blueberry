@@ -34,6 +34,60 @@ fn complete(line: &str, cursor: usize, sh: Shell, cwd: &Path) -> blueberry::mode
 }
 
 #[test]
+fn gnu_choices_replace_only_the_active_value_and_allow_multiple_patterns() {
+    let root = tempfile::tempdir().unwrap();
+    std::fs::write(root.path().join("notes.txt"), "").unwrap();
+    for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+        for (typed, expected) in [
+            ("ls --gro", "ls --group-directories-first"),
+            ("ls --sort=ext", "ls --sort=extension"),
+            ("ls --time-style=lon", "ls --time-style=long-iso"),
+            ("ls --color=au", "ls --color=auto"),
+            ("grep --color=ne", "grep --color=never"),
+            (
+                "grep --binary-files=wit",
+                "grep --binary-files=without-match",
+            ),
+            ("grep --directories=rec", "grep --directories=recurse"),
+            ("grep -e 错误 --reg", "grep -e 错误 --regexp"),
+            (
+                "grep --exclude '*.txt' --excl",
+                "grep --exclude '*.txt' --exclude",
+            ),
+        ] {
+            let suffix = " | wc -l";
+            let line = format!("{typed}{suffix}");
+            let r = complete(&line, typed.len(), sh, root.path());
+            let edits = r
+                .candidates
+                .iter()
+                .take(3)
+                .map(|c| {
+                    let mut edited = line.clone();
+                    edited.replace_range(r.replace_start..r.replace_end, &c.insert_text);
+                    edited
+                })
+                .collect::<Vec<_>>();
+            assert!(
+                edits.contains(&format!("{expected}{suffix}")),
+                "{sh:?} {typed} {edits:?}"
+            );
+        }
+        for line in [
+            "ls --color ./no",
+            "grep --color 错误 ./no",
+            "grep --exclude-from ./no",
+        ] {
+            let result = complete(line, line.len(), sh, root.path());
+            assert!(
+                result.candidates.iter().any(|c| c.label == "notes.txt"),
+                "{sh:?} {line}"
+            );
+        }
+    }
+}
+
+#[test]
 fn grep_only_scans_files_after_the_pattern_or_at_a_file_argument() {
     let root = tempfile::tempdir().unwrap();
     std::fs::write(root.path().join("notes.txt"), "").unwrap();

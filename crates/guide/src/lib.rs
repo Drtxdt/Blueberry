@@ -62,6 +62,24 @@ pub fn terms(id: &str) -> &'static [&'static str] {
             "sousuoxiangmuwenben",
             "ripgrep search",
         ],
+        "ros2-run" => &[
+            "运行 ROS 2 节点",
+            "运行节点",
+            "运行ROS2节点",
+            "yxjd",
+            "yxros2jd",
+            "yunxingjiedian",
+            "ros2 run",
+        ],
+        "ros2-launch" => &[
+            "启动 ROS 2 应用",
+            "启动ROS2应用",
+            "运行启动文件",
+            "yxqdwj",
+            "qdros2yy",
+            "yunxingqidongwenjian",
+            "ros2 launch",
+        ],
         "conda-run" => &[
             "在 Conda 环境运行",
             "zcondahjyx",
@@ -123,6 +141,8 @@ const IDS: &[&str] = &[
     "ps-search",
     "rg-search",
     "conda-run",
+    "ros2-run",
+    "ros2-launch",
     "compose-exec",
     "kube-exec",
 ];
