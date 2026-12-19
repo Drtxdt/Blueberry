@@ -88,9 +88,28 @@ fn terminal(lines: &[String]) -> String {
     display
 }
 
-fn color(c: &str) -> Option<u16> {
-    let v = c.parse::<u8>().ok()? as u16;
-    Some((v * 5 + 127) / 255)
+// xterm's cube jumps straight from 0 to 95. A linear 0..5 conversion
+// made dark selection backgrounds much brighter than the other editors.
+// Neutral shades also have a finer ramp of their own at indices 232..255.
+fn indexed_color(rgb: [u8; 3]) -> u16 {
+    let rgb = rgb.map(i32::from);
+    let indices = rgb.map(|v| match v {
+        0..=47 => 0,
+        _ => 1 + (v - 75).max(0) / 40,
+    });
+    let cube = indices.map(|i| if i == 0 { 0 } else { 55 + 40 * i });
+    let gray = ((rgb.iter().sum::<i32>() - 9) / 30).clamp(0, 23);
+    let error = |color: [i32; 3]| {
+        rgb.iter()
+            .zip(color)
+            .map(|(a, b)| (a - b).pow(2))
+            .sum::<i32>()
+    };
+    if error([8 + 10 * gray; 3]) < error(cube) {
+        (232 + gray) as u16
+    } else {
+        (16 + 36 * indices[0] + 6 * indices[1] + indices[2]) as u16
+    }
 }
 
 fn style(sgr: &str) -> Option<String> {
@@ -104,10 +123,11 @@ fn style(sgr: &str) -> Option<String> {
                     return None;
                 }
                 // 256-colour cube also works on ZLE before 5.9.
-                let n = 16
-                    + 36 * color(codes.next()?)?
-                    + 6 * color(codes.next()?)?
-                    + color(codes.next()?)?;
+                let n = indexed_color([
+                    codes.next()?.parse().ok()?,
+                    codes.next()?.parse().ok()?,
+                    codes.next()?.parse().ok()?,
+                ]);
                 attrs.push(format!("{}={n}", if code == "38" { "fg" } else { "bg" }));
             }
             _ => return None,
@@ -148,6 +168,15 @@ fn zle(lines: &[String], mut offset: usize) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn zle_uses_actual_cube_and_neutral_shades() {
+        assert_eq!(super::indexed_color([38, 79, 120]), 24);
+        assert_eq!(super::indexed_color([80; 3]), 239);
+        assert_eq!(super::indexed_color([0; 3]), 16);
+        assert_eq!(super::indexed_color([255; 3]), 231);
+        assert!(super::style("38;2;256;0;0").is_none());
+    }
+
     #[test]
     fn zle_styles_use_character_offsets_across_lines() {
         let packet = super::zle(

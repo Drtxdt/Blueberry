@@ -29,6 +29,7 @@ public sealed class UnixBridge : IDisposable
     string[]? pending, visible;
     bool skip, active;
     volatile bool disconnected;
+    Process? relay;
 
     public UnixBridge(string endpoint, string binary, string keys, string trigger, string hub, bool auto)
     {
@@ -79,6 +80,7 @@ public sealed class UnixBridge : IDisposable
         End();
         registration.Dispose();
         socket.Dispose();
+        CloseRelay();
     }
 
     static bool Plain(string value) => !value.Any(char.IsControl);
@@ -227,23 +229,44 @@ public sealed class UnixBridge : IDisposable
         Editor.SetCursorPosition(units);
     }
 
+    void CloseRelay()
+    {
+        var process = relay;
+        relay = null;
+        if (process == null) return;
+        try { process.StandardInput.Dispose(); }
+        catch (IOException) { }
+        process.Dispose();
+    }
+
     void Manual(string action)
     {
         Invalidate();
         if (!Capture()) return;
-        var info = new ProcessStartInfo(program)
+        try
         {
-            UseShellExecute = false, WorkingDirectory = cwd,
-            RedirectStandardInput = true, RedirectStandardOutput = true,
-            StandardInputEncoding = Utf8, StandardOutputEncoding = Utf8,
-            ArgumentList = { "__editor", action, point.ToString(), "live" }
-        };
-        using var child = Process.Start(info) ?? throw new IOException();
-        child.StandardInput.Write(line);
-        child.StandardInput.Close();
-        string? edit = child.StandardOutput.ReadLine();
-        child.WaitForExit();
-        if (child.ExitCode == 0 && edit?.Split('\t', 2) is [var at, var text]) Apply(at, text);
+            if (relay == null || relay.HasExited)
+            {
+                CloseRelay();
+                relay = Process.Start(new ProcessStartInfo(program)
+                {
+                    UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true,
+                    StandardInputEncoding = Utf8, StandardOutputEncoding = Utf8,
+                    ArgumentList = { "__editor", "relay" }
+                }) ?? throw new IOException();
+            }
+            relay.StandardInput.WriteLine($"{action}\t{point}\t{cwd}\t{line}");
+            relay.StandardInput.Flush();
+            string? edit = relay.StandardOutput.ReadLine();
+            if (edit == null) CloseRelay();
+            else if (edit.Split('\t', 2) is [var at, var text]) Apply(at, text);
+        }
+        catch (IOException)
+        {
+            // An interrupt can close the foreground process group. Never
+            // replay the keystroke or apply a reply to a later prompt.
+            CloseRelay();
+        }
     }
 
     bool Key(ConsoleKeyInfo? key, object? binding, bool native)

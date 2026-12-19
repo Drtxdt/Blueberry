@@ -76,12 +76,84 @@ fn next_event() -> Result<Option<String>> {
     }
 }
 
+// Forking a large pwsh process for every F6/F7 can pause the editor for
+// tens of milliseconds. The relay sleeps on a private pipe between requests.
+// Keep a fresh foreground client for each menu so crossterm cannot deliver
+// type-ahead (or a pending Escape) from a previous invocation.
+#[cfg(blueberry_linux_editor)]
+fn relay() -> Result<u32> {
+    use std::{io::IsTerminal, process::Stdio};
+    let mut input = std::io::stdin().lock();
+    ensure!(!input.is_terminal(), "Expected a private editor pipe");
+    let program = env::current_exe()?;
+    loop {
+        let mut request = String::new();
+        if !read_line(&mut input, &mut request)? {
+            return Ok(0);
+        }
+        let (kind, point, cwd, line) = relay_request(&request).context("Invalid editor request")?;
+        let mut client = Command::new(&program)
+            .current_dir(cwd)
+            .args(["__editor", kind, &point.to_string(), "live"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()?;
+        let sent = client.stdin.take().unwrap().write_all(line.as_bytes());
+        let reply = client.wait_with_output()?;
+        let mut output = std::io::stdout().lock();
+        if sent.is_ok() && reply.status.success() && !reply.stdout.is_empty() {
+            output.write_all(&reply.stdout)?;
+        } else {
+            output.write_all(b"\n")?;
+        }
+        output.flush()?;
+    }
+}
+
+#[cfg(any(blueberry_linux_editor, test))]
+fn relay_request(input: &str) -> Option<(&str, usize, &Path, &str)> {
+    let mut fields = input.splitn(4, '\t');
+    let kind = fields.next()?;
+    let point = fields.next()?.parse::<usize>().ok()?;
+    let cwd = fields.next()?;
+    let line = fields.next()?;
+    (matches!(kind, "menu" | "hub")
+        && cwd.starts_with('/')
+        && line.len() <= 32768
+        && point <= line.chars().count()
+        && !cwd.chars().chain(line.chars()).any(char::is_control))
+    .then_some((kind, point, Path::new(cwd), line))
+}
+
+#[test]
+fn foreground_relay_limits_each_request_to_a_complete_line() {
+    assert_eq!(
+        relay_request("menu\t2\t/tmp/中文\t🍇中 x"),
+        Some(("menu", 2, Path::new("/tmp/中文"), "🍇中 x"))
+    );
+    assert!(relay_request("hub\t0\t/\t").is_some());
+    for bad in [
+        "exit\t0\t/\t",
+        "menu\t1\t/\t",
+        "menu\t0\t.\t",
+        "menu\t0\t/\tcmd\tline",
+        "menu\t1\t/\t🍇\r",
+        "menu\t0\t/\0\t",
+    ] {
+        assert!(relay_request(bad).is_none());
+    }
+}
+
 /// The shell passes only the operation and cursor as arguments. Buffer bytes
 /// travel through stdin. Never print executable shell syntax or terminal
 /// escapes on the return channel.
 pub fn interact() -> Result<u32> {
     let mut args = env::args().skip(2);
     let kind = args.next().context("Missing operation")?;
+    #[cfg(blueberry_linux_editor)]
+    if kind == "relay" {
+        return relay();
+    }
     ensure!(kind == "menu" || kind == "hub", "Invalid operation");
     let point = args.next().context("Missing cursor")?.parse::<usize>()?;
     let mut line = String::new();

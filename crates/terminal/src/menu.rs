@@ -1177,7 +1177,13 @@ fn style_prefix(role: FragmentRole, selected: bool, ui: &UiConfig) -> String {
             );
         }
         FragmentRole::Description => {
-            push_color_code(&mut codes, 38, &ui.description_color);
+            // The muted text colour belongs to the unselected background.
+            let color = if selected {
+                &ui.selected_foreground
+            } else {
+                &ui.description_color
+            };
+            push_color_code(&mut codes, 38, color);
             push_color_code(
                 &mut codes,
                 48,
@@ -1189,7 +1195,13 @@ fn style_prefix(role: FragmentRole, selected: bool, ui: &UiConfig) -> String {
             );
         }
         FragmentRole::Match => {
-            push_color_code(&mut codes, 38, &ui.match_color);
+            let emphasize = selected && matches!(ui.theme.as_str(), "light" | "high_contrast");
+            let color = if emphasize {
+                &ui.selected_foreground
+            } else {
+                &ui.match_color
+            };
+            push_color_code(&mut codes, 38, color);
             push_color_code(
                 &mut codes,
                 48,
@@ -1199,7 +1211,7 @@ fn style_prefix(role: FragmentRole, selected: bool, ui: &UiConfig) -> String {
                     &ui.background
                 },
             );
-            if ui.match_color == "default" {
+            if emphasize || ui.match_color == "default" {
                 codes.push("1".to_owned());
             }
         }
@@ -1598,6 +1610,24 @@ mod tests {
         assert!(!plain.contains('\x1b'));
         assert!(plain.contains("okBAD"));
         assert!(plain.contains("next"));
+    }
+
+    #[test]
+    fn selected_descriptions_and_light_matches_use_selection_colors() {
+        for theme in ["dark", "light", "high_contrast"] {
+            let mut cfg = Config::default();
+            cfg.ui.theme = theme.into();
+            cfg.apply_theme(None);
+            let selected = style_prefix(FragmentRole::Base, true, &cfg.ui);
+            assert_eq!(
+                style_prefix(FragmentRole::Description, true, &cfg.ui),
+                selected
+            );
+            if theme != "dark" {
+                let prefix = style_prefix(FragmentRole::Match, true, &cfg.ui);
+                assert_eq!(prefix, format!("{};1m", selected.trim_end_matches('m')));
+            }
+        }
     }
 
     #[test]

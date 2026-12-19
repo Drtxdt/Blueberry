@@ -39,6 +39,12 @@ fn gnu_choices_replace_only_the_active_value_and_allow_multiple_patterns() {
     std::fs::write(root.path().join("notes.txt"), "").unwrap();
     for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
         for (typed, expected) in [
+            ("git diff-", "git diff-files"),
+            ("git diff-i", "git diff-index"),
+            ("git diff-t", "git diff-tree"),
+            ("git diff-files --name-o", "git diff-files --name-only"),
+            ("git diff-index --ca", "git diff-index --cached"),
+            ("git diff-tree --no-comm", "git diff-tree --no-commit-id"),
             ("ls --gro", "ls --group-directories-first"),
             ("ls --sort=ext", "ls --sort=extension"),
             ("ls --time-style=lon", "ls --time-style=long-iso"),

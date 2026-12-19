@@ -182,6 +182,23 @@ class Session:
             self.send(b"\x1b", b"\x1b[?1049l")
             self.check("git sw")
             self.cancel()
+        # Reuse the relay across prompts, Unicode cursors and a working
+        # directory change. A cancellation must not leak into the next menu.
+        self.show("'蓝莓🍇' | git sw", "switch")
+        self.send(b"\x1b[17~", b"switch")
+        self.send(b"\t", b"\x1b[?1049l")
+        self.check("'蓝莓🍇' | git switch")
+        self.cancel()
+        sub = self.root / "工作目录"
+        sub.mkdir()
+        (sub / "unique-demo").mkdir()
+        self.send("Set-Location -LiteralPath './工作目录'\r", b"bb> ")
+        self.show("cd ./uniq", "unique-demo")
+        self.send(b"\x1b[17~", b"unique-demo")
+        self.send(b"\t", b"\x1b[?1049l")
+        self.check("cd ./unique-demo/")
+        self.cancel()
+        self.send("Set-Location ..\r", b"bb> ")
         # Force the editor past the bottom of the window. A scroll during
         # refresh must not call back into the console input reader.
         start = self.screen.scroll_count
@@ -199,6 +216,11 @@ class Session:
                   b"BBRUN")
         self.cancel()
         self.show("git sw", "switch")
+        self.cancel()
+        self.show("git sw", "switch")
+        self.send(b"\x1b[17~", b"switch")
+        self.send(b"\x03", b"\x1b[?1049l")
+        self.check("git sw")
         self.cancel()
         self.send(b"exit 23\r", timeout=1)
         pid, status = os.waitpid(self.pid, os.WNOHANG)

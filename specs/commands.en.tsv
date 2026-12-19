@@ -1764,6 +1764,37 @@ git diff --numstat	Shows number of added and deleted lines in decimal notation
 git diff --shortstat	Output only the last line of the --stat format containing total number of modified files
 git diff --staged	Show difference between the files in the staging area and the latest version
 git diff --stat	Generate a diffstat
+git diff-files	Compare the working tree with the index
+git diff-files --name-only	List changed paths only
+git diff-files --name-status	List paths and change types
+git diff-files --stat	Show a summary of changes per file
+git diff-files --numstat	Show added and deleted line counts per file
+git diff-files --patch	Generate a patch
+git diff-files --raw	Show raw differences
+git diff-files --quiet	Report differences using the exit status
+git diff-files -q	Omit deleted files
+git diff-index	Compare a tree with the working tree or index
+git diff-index --name-only	List changed paths only
+git diff-index --name-status	List paths and change types
+git diff-index --stat	Show a summary of changes per file
+git diff-index --numstat	Show added and deleted line counts per file
+git diff-index --patch	Generate a patch
+git diff-index --raw	Show raw differences
+git diff-index --quiet	Report differences using the exit status
+git diff-index --cached	Compare the tree with the index only
+git diff-index --merge-base	Compare from the merge base
+git diff-tree	Compare two tree objects
+git diff-tree --name-only	List changed paths only
+git diff-tree --name-status	List paths and change types
+git diff-tree --stat	Show a summary of changes per file
+git diff-tree --numstat	Show added and deleted line counts per file
+git diff-tree --patch	Generate a patch
+git diff-tree --raw	Show raw differences
+git diff-tree --quiet	Report differences using the exit status
+git diff-tree -r	Recurse into subdirectories
+git diff-tree --root	Compare a root commit with an empty tree
+git diff-tree --no-commit-id	Hide commit IDs
+git diff-tree --stdin	Read commits from standard input
 git fetch	Download objects and refs from another repository
 git fetch --all	Fetch all remotes
 git fetch --append	Append ref names and object names of fetched refs to the existing contents of .git/FETCH_HEAD
