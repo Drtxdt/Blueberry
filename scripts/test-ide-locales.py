@@ -37,8 +37,22 @@ def check(exe, shell, root, language, descriptions):
         # A user completer with no Blueberry candidates still owns Tab.
         # Fish can already show the completion in gray. Inspect its real
         # buffer to distinguish that native suggestion from an insertion.
-        data = editor.send("bbnative blue-n")
-        assert b"F7 " not in data
+        # A menu for the earlier "b" prefix is valid. Force that frame,
+        # then verify it has actually disappeared on the final input.
+        # Searching all historical PTY bytes would count a cleared frame.
+        if shell == "pwsh":
+            editor.send("b", b"F7 ")
+            editor.send("bnative blue-n")
+            editor.send()
+            screen = editor.screen
+        else:
+            terminal = TerminalScreen(126, 38)
+            terminal.feed(editor.send("b", b"F7 ", wait=5))
+            terminal.feed(editor.send("bnative blue-n"))
+            terminal.feed(editor.send(wait=.12))
+            screen = terminal.screen
+        remaining = [row for row in screen.display if "F7 " in row or "› " in row]
+        assert not remaining, (shell, language, descriptions, remaining)
         editor.check("bbnative blue-n")
         editor.send(b"\t")
         editor.check("bbnative blue-native-option")

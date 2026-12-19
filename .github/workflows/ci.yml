@@ -141,6 +141,8 @@ jobs:
           python3 -B docs/validation/powershell/audit.py
           python3 -B docs/validation/powershell/paired_timing.py
           python3 -B docs/validation/audit-unix.py
+          python3 -B docs/validation/audit-typing.py
+          python3 -B docs/validation/audit-typing.py docs/validation/p7-known-zsh-followup.json
   ros-graph:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     needs: [quick]

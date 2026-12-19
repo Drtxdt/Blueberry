@@ -63,6 +63,13 @@ finally:
 """
 
 
+def native_visible():
+    cli = Path("/opt/ros")/os.environ["ROS_DISTRO"]/"bin/ros2"
+    actual = subprocess.check_output(
+        [cli, "topic", "list", "--no-daemon", "--spin-time", "0.60"], timeout=4)
+    return b"/bb_orchid_topic" in actual.splitlines()
+
+
 @contextlib.contextmanager
 def observer():
     # Readiness is a real second ROS participant discovering the publisher.
@@ -77,16 +84,27 @@ def observer():
             rclpy.spin_once(n, timeout_sec=.1)
             # WSL Fast DDS can require several seconds to connect new peers.
             # Report this prerequisite separately. No Blueberry query is retried.
-            cli = Path("/opt/ros")/os.environ["ROS_DISTRO"]/"bin/ros2"
-            actual = subprocess.check_output(
-                [cli, "topic", "list", "--no-daemon", "--spin-time", "0.60"], timeout=4)
-            checks.append(b"/bb_orchid_topic" in actual.splitlines())
-            if checks[-1] and n.count_publishers("/bb_orchid_topic"):
+            fresh = native_visible()
+            steady = n.count_publishers("/bb_orchid_topic")
+            checks.append(dict(cli=fresh, listener=steady))
+            if fresh and steady:
                 break
         else:
             raise AssertionError(("Publisher not visible to native ROS", checks))
-        yield dict(resource="native_precondition", elapsed_ms=round((time.monotonic()-start)*1000),
-                   attempts=checks)
+        ready = dict(resource="native_precondition", elapsed_ms=round((time.monotonic()-start)*1000),
+                     attempts=checks, loopback_peer=os.environ.get("ROS_STATIC_PEERS") == "127.0.0.1")
+        try:
+            yield ready
+        except Exception:
+            # Diagnose discovery by a fresh vs established DDS participant.
+            # Never retry a menu or mask the original failure.
+            print(json.dumps(ready), file=sys.stderr)
+            try:
+                print(json.dumps(dict(listener=n.count_publishers("/bb_orchid_topic"),
+                                      cli=native_visible())), file=sys.stderr)
+            except Exception as diagnostic:
+                print("Secondary ROS probe failed", type(diagnostic).__name__, file=sys.stderr)
+            raise
     finally:
         n.destroy_node()
         rclpy.try_shutdown()
@@ -305,6 +323,10 @@ if __name__ == "__main__":
         else:
             os.environ.pop("ROS_LOCALHOST_ONLY", None)
             os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST"
+            # The isolated test container has only lo. Supply a loopback
+            # unicast peer to all participants, including the native CLI,
+            # so discovery need not depend on a multicast-capable interface.
+            os.environ.setdefault("ROS_STATIC_PEERS", "127.0.0.1")
         events = exercise(str(exe), Path(base))
     print(json.dumps(dict(sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
                           distro=os.environ["ROS_DISTRO"], events=events)))
