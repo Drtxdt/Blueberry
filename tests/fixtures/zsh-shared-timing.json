@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "shell": "zsh",
-  "description": "Known tasks. Use exact tokens, ignoring trailing spaces. The two grep spellings ending with = are accepted when they start an option value.",
+  "description": "Known tasks. Use exact tokens, ignoring trailing spaces. Accept a trailing = on GNU grep options that take a value. Keep the original buffer for inspection.",
   "tasks": [
     {
       "typed": "git sw",
@@ -136,7 +136,8 @@
       "typed": "grep --aft",
       "goal": "--after-context",
       "accept": [
-        "--after-context"
+        "--after-context",
+        "--after-context="
       ],
       "timed": true
     },
@@ -144,7 +145,8 @@
       "typed": "grep --bef",
       "goal": "--before-context",
       "accept": [
-        "--before-context"
+        "--before-context",
+        "--before-context="
       ],
       "timed": true
     },
