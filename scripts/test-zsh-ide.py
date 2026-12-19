@@ -21,11 +21,15 @@ import time
 F6, F9, F10 = b"\033[17~", b"\033[20~", b"\033[21~"
 TAB, DOWN, RIGHT, ESC = b"\t", b"\033[B", b"\033[C", b"\033"
 END = b"\033[?1049l"
-READY = b"\033[?2004h"
+READY = b"\033]9009;editor-ready\007"
 PROFILE = r"""
 unset HISTFILE
 SAVEHIST=0
 unsetopt INC_APPEND_HISTORY SHARE_HISTORY
+# Bracketed paste is a terminal preference, not an editor lifecycle event.
+_bb_test_ready() { printf '\033]9009;editor-ready\007' }
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-init _bb_test_ready
 _bb_test_read() {
     local cols=0
     [[ $POSTDISPLAY == *'│'*'│'*'│'* ]] && cols=1
@@ -89,6 +93,7 @@ def fixture(root):
 class Editor:
     def __init__(self, exe, root, daily):
         self.root = root
+        self.daily = daily
         (root / ".zshrc").write_text((DAILY if daily else CLEAN) + PROFILE)
         cfg = root / "settings.toml"
         cfg.write_text("schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n")
@@ -96,7 +101,10 @@ class Editor:
         if not self.pid:
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 38, 126, 0, 0))
             os.chdir(root)
-            env = dict(os.environ) if daily else dict(HOME=str(root), PATH="/usr/bin:/bin")
+            env = dict(os.environ) if daily else dict(
+                HOME=str(root), PATH="/usr/bin:/bin", USER="tester", SHELL="/usr/bin/zsh",
+                PS1="bb> ", PROMPT="bb> ", skip_global_compinit="1",
+            )
             env.update(BB_CASE=str(root), BB_REAL="1" if daily else "", LANG="C.UTF-8",
                        LC_ALL="C.UTF-8", BLUEBERRY_NO_HISTORY="1", BLUEBERRY_LANG="zh-CN",
                        XDG_CACHE_HOME=str(root/"cache"), ZDOTDIR=str(root),
@@ -119,7 +127,8 @@ class Editor:
             if until and (until in data or until in re.sub(rb"\033\[[0-9;?]*[a-zA-Z]", b"", data)):
                 break
         if until and until not in data and until not in re.sub(rb"\033\[[0-9;?]*[a-zA-Z]",b"",data):
-            raise AssertionError("missing editor marker " + repr(until))
+            detail = "" if self.daily else f" in isolated PTY {data[-420:]!r}"
+            raise AssertionError("missing editor marker " + repr(until) + detail)
         assert b"bad substitution" not in data and b"bad math expression" not in data
         return data
 
