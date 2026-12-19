@@ -121,6 +121,9 @@ pub struct ToolConfig {
     pub language: Option<Language>,
     pub trigger: Option<TriggerOverride>,
     pub dynamic: Option<bool>,
+    /// Explicit consent for live ROS graph discovery. Never implied by dynamic.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live_discovery: Option<bool>,
     pub help: Option<bool>,
     pub resources: Option<String>,
 }
@@ -400,6 +403,12 @@ impl Config {
             .to_ascii_lowercase();
         self.tools.get(&name).or_else(|| self.tools.get(command))
     }
+    pub fn ros_discovery(&self) -> bool {
+        self.dynamic_for("ros2")
+            && self.tools.get("ros2").is_some_and(|t| {
+                t.live_discovery == Some(true) && t.resources.as_deref() != Some("off")
+            })
+    }
     pub fn dynamic_for(&self, command: &str) -> bool {
         self.tool_override(command)
             .and_then(|tool| tool.dynamic)
@@ -472,6 +481,9 @@ impl Config {
             }
             if name.trim().is_empty() {
                 bail!("tool names must not be empty")
+            }
+            if tool.live_discovery.is_some() && name != "ros2" {
+                bail!("live_discovery is supported only for tools.ros2")
             }
             if let Some(policy) = tool.resources.as_deref()
                 && !matches!(policy, "inherit" | "automatic" | "manual" | "off")
@@ -763,6 +775,23 @@ pub(crate) fn is_valid_color(value: &str) -> bool {
 mod tests {
     use super::*;
     use std::fs;
+
+    #[test]
+    fn ros2_requires_a_separate_live_opt_in() {
+        assert!(!Config::default().ros_discovery());
+        for (field, expected) in [
+            ("", true),
+            ("dynamic=false", false),
+            ("resources='off'", false),
+        ] {
+            let c: Config =
+                toml::from_str(&format!("[tools.ros2]\nlive_discovery=true\n{field}")).unwrap();
+            c.validate().unwrap();
+            assert_eq!(c.ros_discovery(), expected);
+        }
+        let c: Config = toml::from_str("[tools.git]\nlive_discovery=true").unwrap();
+        assert!(c.validate().is_err());
+    }
 
     #[test]
     fn defaults_are_valid_and_example_round_trips() {

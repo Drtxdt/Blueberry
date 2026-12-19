@@ -821,5 +821,5 @@ name = "ros2"
 aliases = ["ros2.exe"]
 help = "ros2"
 required = []
-providers = ["ros2.run", "ros2.launch"]
+providers = ["ros2.run", "ros2.launch", "ros2.package", "ros2.interface"]
 resources = "local"

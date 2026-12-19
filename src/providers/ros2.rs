@@ -66,6 +66,132 @@ fn targets(dir: &Path, run: bool, first: bool, stop: &AtomicBool) -> Vec<String>
     values
 }
 
+// rosidl_interfaces is a line-oriented index. Read only its relative file
+// names. No interface definition, Python module or launch file is imported.
+fn interface_names(marker: &Path, pkg: &str, kind: &str) -> Vec<String> {
+    let Ok(meta) = marker.metadata() else {
+        return Vec::new();
+    };
+    if !meta.is_file() || meta.len() > 256 * 1024 {
+        return Vec::new();
+    }
+    let Ok(contents) = fs::read_to_string(marker) else {
+        return Vec::new();
+    };
+    contents
+        .lines()
+        .filter_map(|line| {
+            let (dir, file) = line.split_once('/')?;
+            let (name, ext) = file.rsplit_once('.')?;
+            (matches!(dir, "msg" | "srv" | "action")
+                && (dir == ext || ext == "idl")
+                && (kind.is_empty() || kind == dir)
+                && name.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
+                && name
+                    .bytes()
+                    .all(|ch| ch.is_ascii_alphanumeric() || ch == b'_'))
+            .then(|| format!("{pkg}/{dir}/{name}"))
+        })
+        .collect()
+}
+
+/// Return None while the user is entering an option value, or if the
+/// remaining arguments are ambiguous. A graph probe must never replace
+/// the argument of --qos-reliability, --field, --rate, etc.
+pub(crate) fn positional_count(args: &[String]) -> Option<usize> {
+    let mut args = args.iter();
+    let mut count = 0;
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--" => return Some(count + args.len()),
+            "--once"
+            | "--no-daemon"
+            | "--use-sim-time"
+            | "--verbose"
+            | "-v"
+            | "--include-hidden"
+            | "--include-hidden-nodes"
+            | "--all"
+            | "--feedback"
+            | "--raw"
+            | "--csv"
+            | "--full-length"
+            | "--no-arr"
+            | "--no-str"
+            | "--wall-time" => {}
+            "--rate" | "-r" | "--times" | "--qos-profile" | "--qos-depth" | "--qos-history"
+            | "--qos-reliability" | "--qos-durability" | "--field" | "--spin-time"
+            | "--timeout" | "--window" | "--truncate-length" | "--keep-alive" | "--node-name" => {
+                args.next()?;
+            }
+            value if value.starts_with("--") && value.contains('=') => {}
+            value if value.starts_with('-') => return None,
+            _ => count += 1,
+        }
+    }
+    Some(count)
+}
+
+fn value_index(q: &ProjectQuery, path: &str, stop: &AtomicBool) -> ProviderResult {
+    let mut out = ProviderResult::default();
+    let [group, verb, rest @ ..] = &q.args[..] else {
+        return out;
+    };
+    let Some(slot) = positional_count(rest) else {
+        return out;
+    };
+    let (resource, kind) = match (group.as_str(), verb.as_str(), slot) {
+        ("pkg", "prefix" | "xml" | "executables", 0) => ("packages", None),
+        ("interface", "package", 0) => ("rosidl_interfaces", None),
+        ("interface", "show" | "proto", 0) => ("rosidl_interfaces", Some("")),
+        ("topic", "echo" | "pub", 1) | ("topic", "find", 0) => ("rosidl_interfaces", Some("msg")),
+        ("service", "call", 1) | ("service", "find", 0) => ("rosidl_interfaces", Some("srv")),
+        ("action", "send_goal", 1) => ("rosidl_interfaces", Some("action")),
+        _ => return out,
+    };
+    let mut seen = BTreeSet::new();
+    for root in std::env::split_paths(path)
+        .filter(|p| p.is_absolute())
+        .take(256)
+    {
+        let dir = root.join("share/ament_index/resource_index").join(resource);
+        add_watch_path(&mut out, &dir);
+        let Ok(files) = fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in files.flatten().take(8192) {
+            if cancelled(stop) || out.candidates.len() >= 16384 {
+                out.incomplete = true;
+                return out.finish();
+            }
+            let Ok(pkg) = entry.file_name().into_string() else {
+                continue;
+            };
+            if !package(&pkg) || !entry.path().is_file() || !seen.insert(pkg.clone()) {
+                continue;
+            }
+            if let Some(kind) = kind {
+                add_values(
+                    &mut out,
+                    interface_names(&entry.path(), &pkg, kind),
+                    "ROS 2 接口类型",
+                    "ros2.interface",
+                    &q.prefix,
+                );
+            } else {
+                add_values(
+                    &mut out,
+                    [pkg],
+                    "已安装的 ROS 2 包",
+                    "ros2.package",
+                    &q.prefix,
+                );
+            }
+        }
+    }
+    out.finish()
+}
+
 pub(super) fn collect_ros2(q: &ProjectQuery, stop: &AtomicBool) -> ProviderResult {
     let mut result = ProviderResult::default();
     let Some(path) = q
@@ -82,7 +208,36 @@ pub(super) fn collect_ros2(q: &ProjectQuery, stop: &AtomicBool) -> ProviderResul
         return result;
     };
     let run = verb == "run";
-    if !run && verb != "launch" || args.len() > 1 || args.first().is_some_and(|s| !package(s)) {
+    if !run && verb != "launch" {
+        return value_index(q, path, stop);
+    }
+    let mut args = args;
+    while let Some(option) = args.first().filter(|s| s.starts_with('-')) {
+        let n = match (run, option.as_str()) {
+            (true, "--prefix") | (false, "--launch-prefix" | "--launch-prefix-filter") => 2,
+            (
+                false,
+                "-s"
+                | "-d"
+                | "-n"
+                | "-p"
+                | "-a"
+                | "--show-args"
+                | "--show-arguments"
+                | "--debug"
+                | "--print"
+                | "--noninteractive"
+                | "--print-description"
+                | "--show-all-subprocesses-output",
+            ) => 1,
+            _ => return result,
+        };
+        let Some(next) = args.get(n..) else {
+            return result;
+        };
+        args = next;
+    }
+    if args.len() > 1 || args.first().is_some_and(|s| !package(s)) {
         return result;
     }
     let mut seen = BTreeSet::new();
@@ -205,5 +360,25 @@ mod tests {
         assert_eq!(lookup("launch empty"), ["robot.launch.py"]);
         assert!(lookup("launch ../demo").is_empty());
         assert!(lookup("run empty").is_empty());
+        assert_eq!(lookup("launch --show-args empty"), ["robot.launch.py"]);
+        assert_eq!(lookup("run --prefix gdb demo"), ["tool0"]);
+        assert_eq!(lookup("pkg prefix"), ["demo", "empty"]);
+        for (i, root) in roots.iter().enumerate() {
+            let dir = root.join("share/ament_index/resource_index/rosidl_interfaces");
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("demo"), format!("msg/Test{i}.idl\nmsg/Test{i}.msg\nsrv/Add.srv\naction/Walk.action\nmsg/../Test.idl\nmsg/Bad;cmd.idl\n")).unwrap();
+        }
+        assert_eq!(lookup("interface package"), ["demo"]);
+        assert_eq!(
+            lookup("interface show"),
+            ["demo/action/Walk", "demo/msg/Test0", "demo/srv/Add"]
+        );
+        assert_eq!(lookup("topic pub /output"), ["demo/msg/Test0"]);
+        assert_eq!(lookup("topic pub --rate 2 /output"), ["demo/msg/Test0"]);
+        assert!(lookup("topic pub /output --rate").is_empty());
+        assert_eq!(lookup("topic find"), ["demo/msg/Test0"]);
+        assert_eq!(lookup("service call /compute"), ["demo/srv/Add"]);
+        assert_eq!(lookup("action send_goal /task"), ["demo/action/Walk"]);
+        assert!(lookup("topic pub /output demo/msg/Test0").is_empty());
     }
 }

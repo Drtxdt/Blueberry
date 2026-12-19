@@ -129,7 +129,7 @@ _bb_send() {
         print -r -u $_bb_fd -- size$'\t'$COLUMNS$'\t'$LINES
         _bb_size="$COLUMNS:$LINES"
     fi
-    [[ $1 == auto ]] && _bb_watch=$_bb_seq || _bb_watch=0
+    [[ $1 == auto || $1 == next || $1 == prev ]] && _bb_watch=$_bb_seq || _bb_watch=0
     print -r -u $_bb_fd -- "$1"$'\t'"$_bb_seq"$'\t'"$CURSOR"$'\t'"$PWD"$'\t'"$BUFFER" || _bb_close
 }
 _bb_redraw() {

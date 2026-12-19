@@ -3730,6 +3730,8 @@ use javascript::*;
 mod python;
 mod ros2;
 use python::*;
+#[cfg(unix)]
+pub(crate) use ros2::positional_count as ros2_positional_count;
 
 mod build_tools;
 use build_tools::*;

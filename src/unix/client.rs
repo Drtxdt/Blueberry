@@ -128,12 +128,21 @@ pub fn interact() -> Result<u32> {
                 println!("{offset}\t{text}");
                 return Ok(0);
             }
-            "paint" => {
+            "watch" if payload.is_empty() => {}
+            "paint" | "loading" | "watch" => {
                 let frame = serde_json::from_str::<String>(payload)?;
                 display.0.write_all(frame.as_bytes())?;
                 display.0.flush()?;
             }
             _ => anyhow::bail!("Unknown reply"),
+        }
+        if mode == "loading" && !event::poll(Duration::from_millis(80))? {
+            action = "refresh".into();
+            continue;
+        }
+        if mode == "watch" && !event::poll(Duration::from_millis(250))? {
+            action = "watch".into();
+            continue;
         }
         let Some(next) = next_event()? else { break };
         action = next;

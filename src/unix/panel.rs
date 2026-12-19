@@ -242,6 +242,20 @@ impl<'a> Panel<'a> {
             let w = fields.next().context("width")?.parse::<u16>()?;
             let h = fields.next().context("height")?.parse::<u16>()?;
             let key = fields.next().context("event")?;
+            // A setting may be switched off from a second terminal while
+            // this menu is open. Do not keep or apply a revoked selection.
+            if !self.ui.active && ros_graph::Graph::has_live(&self.all) {
+                if !self.engine.graph.current(None) {
+                    self.all = self.engine.query(&self.original, self.cwd);
+                    self.refresh();
+                    let mode = if self.all.pending { "loading" } else { "paint" };
+                    writeln!(out, "{mode}\t{}", serde_json::to_string(&self.paint(w, h))?)?;
+                    continue;
+                } else if key == "watch" {
+                    writeln!(out, "watch\t")?;
+                    continue;
+                }
+            }
             let key = if key.starts_with("click:") || key.starts_with("wheel_") {
                 let mut parts = key.split(':');
                 let action = parts.next().unwrap_or_default();
@@ -343,6 +357,10 @@ impl<'a> Panel<'a> {
                     self.refresh();
                 }
                 "redraw" => {}
+                "refresh" if self.all.pending && !self.ui.active => {
+                    self.all = self.engine.query(&self.original, self.cwd);
+                    self.refresh();
+                }
                 "tab" | "enter" => match self.confirm(key == "tab") {
                     Ok(Some(edit)) => {
                         writeln!(
@@ -413,7 +431,14 @@ impl<'a> Panel<'a> {
                 }
                 _ => {}
             }
-            writeln!(out, "paint\t{}", serde_json::to_string(&self.paint(w, h))?)?;
+            let mode = if self.all.pending && !self.ui.active {
+                "loading"
+            } else if !self.ui.active && ros_graph::Graph::has_live(&self.all) {
+                "watch"
+            } else {
+                "paint"
+            };
+            writeln!(out, "{mode}\t{}", serde_json::to_string(&self.paint(w, h))?)?;
         }
         Ok(())
     }

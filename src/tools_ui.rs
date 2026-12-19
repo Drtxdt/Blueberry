@@ -296,6 +296,28 @@ pub fn run(config_path: Option<&Path>, json: bool) -> Result<u32> {
                         )
                     }
                 }
+                KeyCode::F(6) if key.modifiers.is_empty() && cfg!(target_os = "linux") => {
+                    if let Some(index) = visible.get(selected).copied()
+                        && tools[index].command == "ros2"
+                    {
+                        let active =
+                            settings.tools.get("ros2").and_then(|t| t.live_discovery) == Some(true);
+                        match set_override(config_path, "ros2", "live_discovery", !active) {
+                            Ok(updated) => {
+                                settings = updated;
+                                notice = if active {
+                                    "已关闭 ROS 2 实时发现，本地工作区仍可用"
+                                } else if settings.ros_discovery() {
+                                    "已开启实时发现，会向当前 ROS 域发送发现请求"
+                                } else {
+                                    "已保存选择，动态候选或资源开关已关闭"
+                                }
+                                .into();
+                            }
+                            Err(error) => notice = format!("保存失败：{error:#}"),
+                        }
+                    }
+                }
                 KeyCode::Char(ch)
                     if !key
                         .modifiers
@@ -459,6 +481,23 @@ fn draw(
                     }
                 ),
             ];
+            if tool.command == "ros2" && cfg!(target_os = "linux") {
+                lines.insert(
+                    0,
+                    "会使用当前 ROS 域，可能产生网络流量。使用 --no-daemon，无需常驻服务。".into(),
+                );
+                lines.insert(
+                    0,
+                    format!(
+                        "F6 实时发现 {} · 关闭时仅读本地工作区",
+                        if settings.ros_discovery() {
+                            "已开启"
+                        } else {
+                            "已关闭"
+                        }
+                    ),
+                );
+            }
             if let Some(error) = &tool.error {
                 lines.insert(0, format!("最近错误：{error}"));
             }

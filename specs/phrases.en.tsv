@@ -1,4 +1,87 @@
 ANSI 渲染的 JSON 诊断信息	ANSI-rendered JSON diagnostics
+采用系统默认设置	Use system defaults
+保留最近的消息	Keep the most recent messages
+保留全部消息	Keep all messages
+可靠传输	Reliable delivery
+尽力传输	Best effort delivery
+为新订阅者保留样本	Retain samples for late subscribers
+不保存已发布的样本	Discard previously published samples
+传感器数据	Sensor data
+服务默认设置	Default service settings
+节点参数	Node parameters
+参数事件	Parameter events
+动作状态默认设置	Default action status settings
+使用 ament 和 CMake 构建	Build with ament and CMake
+创建 Python 包	Create a Python package
+使用标准 CMake 构建	Build with CMake
+使用 ament 和 Cargo 构建	Build with ament and Cargo
+无需常驻服务直接发现	Discover without the daemon
+指定发现等待秒数	Set discovery time in seconds
+使用仿真时间	Use simulated time
+选择服务质量预设	Choose a QoS profile
+设置历史队列深度	Set history depth
+指定历史保留策略	Set the history policy
+指定可靠性策略	Set the reliability policy
+指定持久性策略	Set the durability policy
+可执行程序前缀	Prefix the executable with a command
+查看可设置的启动参数	Show available launch arguments
+查看启动描述	Print the launch description
+禁用交互输入	Disable interactive input
+启用调试日志	Enable debug logging
+为启动的程序添加前缀	Prefix launched executables
+显示全部子进程输出	Show all subprocess output
+显示消息类型	Show message types
+统计话题数量	Count topics
+包含隐藏话题	Include hidden topics
+只显示某个字段	Select a message field
+只读取一条消息	Read a single message
+以逗号分隔字段	Separate fields with commas
+不截断字段	Show full field contents
+输出原始二进制消息	Output raw binary messages
+隐藏数组	Hide arrays
+隐藏字符串	Hide strings
+限制字段显示长度	Limit the displayed field length
+设置采样窗口	Set the sample window
+使用系统时钟	Use the system clock
+只发布一次	Publish once
+设置每秒发布次数	Set messages per second
+限制发布次数	Limit the number of messages
+设置发布后等待时间	Keep the publisher alive after sending
+指定发布节点名称	Set the publisher node name
+包括隐藏节点	Include hidden nodes
+统计节点数量	Count nodes
+包含隐藏名称	Include hidden names
+显示接口类型	Show interface types
+包含隐藏服务	Include hidden services
+统计服务数量	Count services
+设置每秒请求次数	Set requests per second
+显示动作反馈	Show action feedback
+包含隐藏节点	Include hidden nodes
+指定构建类型	Choose a build type
+设置依赖包	Specify dependencies
+设置许可证	Set the license
+设置输出目录	Select the destination directory
+生成示例节点	Generate an example node
+描述新包的用途	Describe the new package
+录制所有话题	Record all topics
+指定录制输出目录	Set the recording directory
+指定存储插件	Choose a storage plugin
+匹配要录制的话题	Match topics to record
+排除匹配的话题	Exclude matching topics
+启动后保持暂停	Start paused
+包含尚未发布的话题	Include unpublished topics
+设置单个文件字节上限	Limit bytes per file
+设置单个文件时长上限	Limit the duration of each file
+设置压缩格式	Select the compression format
+设置回放倍速	Set playback speed
+循环回放	Loop playback
+延迟开始回放	Delay playback
+只回放指定话题	Play only selected topics
+发布时钟信号	Publish clock messages
+从指定偏移开始回放	Start at an offset
+显示全部报告	Show all reports
+只显示未通过的检查	Show failed checks only
+将警告计入失败	Treat warnings as failures
 JSON 文件	JSON files
 JSON 编译器消息	JSON compiler messages
 JavaScript 文件	JavaScript files

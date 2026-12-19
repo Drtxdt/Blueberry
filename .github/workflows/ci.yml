@@ -101,7 +101,7 @@ jobs:
   pr-gate:
     name: PR acceptance
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance]
+    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful functional, package and applicable review checks
@@ -140,6 +140,20 @@ jobs:
           python3 -B docs/validation/powershell/audit.py
           python3 -B docs/validation/powershell/paired_timing.py
           python3 -B docs/validation/audit-unix.py
+  ros-graph:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [quick]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: jammy-ros
+      - run: cargo build --locked --release --bin blueberry
+      - name: Check ROS 2 Humble, Jazzy and Lyrical in isolated graphs
+        run: bash scripts/test-ros2-matrix.sh target/release/blueberry
   preview-shells:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     needs: [quick]

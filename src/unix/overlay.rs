@@ -123,6 +123,15 @@ impl Link {
                 if let Some((id, frame)) = response.split_once('\t')
                     && id.parse::<u64>()? == revision
                 {
+                    if frame == "refresh"
+                        && !navigating
+                        && !view.snapshot.is_empty()
+                        && view.foreground(&tty)
+                    {
+                        writeln!(send, "auto\t{revision}\t{}", view.snapshot)?;
+                        response.clear();
+                        continue;
+                    }
                     view.draw(&mut tty, frame)?;
                     if navigating {
                         write!(self.writer, "{navigation_token}handled\0")?;

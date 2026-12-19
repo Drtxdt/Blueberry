@@ -2,13 +2,31 @@ schema_version = 1
 name = ""
 version = ""
 
+[[option_sets]]
+id = "ROS2_DISCOVERY"
+options = [
+  {name="--no-daemon", description="无需常驻服务直接发现", detail="无需常驻服务直接发现。", value_kind="none"},
+  {name="--spin-time", description="指定发现等待秒数", detail="指定发现等待秒数。", value_kind="text"},
+  {name="--use-sim-time", description="使用仿真时间", detail="使用仿真时间。", value_kind="none"},
+]
+
+[[option_sets]]
+id = "ROS2_QOS"
+options = [
+  {name="--qos-profile", description="选择服务质量预设", detail="选择服务质量预设。", value_kind="text", values=[{name="system_default", description="采用系统默认设置"}, {name="sensor_data", description="传感器数据"}, {name="services_default", description="服务默认设置"}, {name="parameters", description="节点参数"}, {name="parameter_events", description="参数事件"}, {name="action_status_default", description="动作状态默认设置"}]},
+  {name="--qos-depth", description="设置历史队列深度", detail="设置历史队列深度。", value_kind="text"},
+  {name="--qos-history", description="指定历史保留策略", detail="指定历史保留策略。", value_kind="text", values=[{name="system_default", description="采用系统默认设置"}, {name="keep_last", description="保留最近的消息"}, {name="keep_all", description="保留全部消息"}]},
+  {name="--qos-reliability", description="指定可靠性策略", detail="指定可靠性策略。", value_kind="text", values=[{name="system_default", description="采用系统默认设置"}, {name="reliable", description="可靠传输"}, {name="best_effort", description="尽力传输"}]},
+  {name="--qos-durability", description="指定持久性策略", detail="指定持久性策略。", value_kind="text", values=[{name="system_default", description="采用系统默认设置"}, {name="transient_local", description="为新订阅者保留样本"}, {name="volatile", description="不保存已发布的样本"}]},
+]
+
 [[nodes]]
 path = "ros2"
 description = "管理 ROS 2 机器人工作区"
 detail = "使用当前工作区的包、节点和启动文件。"
 positional = "none"
 keywords = ["robotics", "Manage ROS 2 workspaces"]
-children = ["ros2 run", "ros2 launch"]
+children = ["ros2 run", "ros2 launch", "ros2 topic", "ros2 node", "ros2 service", "ros2 action", "ros2 param", "ros2 pkg", "ros2 interface", "ros2 bag", "ros2 doctor", "ros2 lifecycle", "ros2 component", "ros2 daemon", "ros2 multicast", "ros2 security", "ros2 plugin"]
 examples = ["ros2 run demo_nodes_cpp talker"]
 
 [[nodes]]
@@ -17,6 +35,9 @@ description = "运行包中的可执行程序"
 detail = "先选包，再选已安装的可执行程序。"
 positional = "value"
 provider = "ros2.run"
+options = [
+  {name="--prefix", description="可执行程序前缀", detail="可执行程序前缀。", value_kind="text"},
+]
 examples = ["ros2 run demo_nodes_cpp talker"]
 
 [[nodes]]
@@ -25,4 +46,698 @@ description = "加载包中的启动文件"
 detail = "先选包，再选 launch 目录中的启动文件。"
 positional = "value"
 provider = "ros2.launch"
+options = [
+  {name="--show-args", description="查看可设置的启动参数", detail="查看可设置的启动参数。", value_kind="none"},
+  {name="--print", description="查看启动描述", detail="查看启动描述。", value_kind="none"},
+  {name="--noninteractive", description="禁用交互输入", detail="禁用交互输入。", value_kind="none"},
+  {name="--debug", description="启用调试日志", detail="启用调试日志。", value_kind="none"},
+  {name="--launch-prefix", description="为启动的程序添加前缀", detail="为启动的程序添加前缀。", value_kind="text"},
+  {name="--show-all-subprocesses-output", description="显示全部子进程输出", detail="显示全部子进程输出。", value_kind="none"},
+]
 examples = ["ros2 launch demo_nodes_cpp talker_listener.launch.py"]
+
+[[nodes]]
+path = "ros2 topic"
+examples = ["ros2 topic list --show-types"]
+description = "查看和发布话题"
+detail = "查看和发布话题。"
+positional = "none"
+keywords = ["Inspect and publish topics"]
+children = ["ros2 topic list", "ros2 topic echo", "ros2 topic info", "ros2 topic type", "ros2 topic hz", "ros2 topic bw", "ros2 topic delay", "ros2 topic pub", "ros2 topic find"]
+
+[[nodes]]
+path = "ros2 topic list"
+examples = ["ros2 topic list --show-types"]
+description = "列出话题"
+detail = "列出话题。"
+positional = "none"
+option_sets = ["ROS2_DISCOVERY"]
+options = [
+  {name="--show-types", description="显示消息类型", detail="显示消息类型。", value_kind="none"},
+  {name="--verbose", description="显示详细信息", detail="显示详细信息。", value_kind="none"},
+  {name="--count-topics", description="统计话题数量", detail="统计话题数量。", value_kind="none"},
+  {name="--include-hidden-topics", description="包含隐藏话题", detail="包含隐藏话题。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 topic echo"
+examples = ["ros2 topic echo /chatter --once"]
+description = "显示话题中的消息"
+detail = "显示话题中的消息。"
+positional = "value"
+provider = "ros2.interface"
+option_sets = ["ROS2_DISCOVERY","ROS2_QOS"]
+options = [
+  {name="--field", description="只显示某个字段", detail="只显示某个字段。", value_kind="text"},
+  {name="--once", description="只读取一条消息", detail="只读取一条消息。", value_kind="none"},
+  {name="--csv", description="以逗号分隔字段", detail="以逗号分隔字段。", value_kind="none"},
+  {name="--full-length", description="不截断字段", detail="不截断字段。", value_kind="none"},
+  {name="--raw", description="输出原始二进制消息", detail="输出原始二进制消息。", value_kind="none"},
+  {name="--no-arr", description="隐藏数组", detail="隐藏数组。", value_kind="none"},
+  {name="--no-str", description="隐藏字符串", detail="隐藏字符串。", value_kind="none"},
+  {name="--truncate-length", description="限制字段显示长度", detail="限制字段显示长度。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 topic info"
+examples = ["ros2 topic info /chatter --verbose"]
+description = "查看发布者与订阅者"
+detail = "查看发布者与订阅者。"
+positional = "value"
+option_sets = ["ROS2_DISCOVERY"]
+options = [
+  {name="--verbose", description="显示详细信息", detail="显示详细信息。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 topic type"
+examples = ["ros2 topic type /chatter"]
+description = "显示话题的消息类型"
+detail = "显示话题的消息类型。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 topic hz"
+examples = ["ros2 topic hz /chatter"]
+description = "测量消息频率"
+detail = "测量消息频率。"
+positional = "value"
+options = [
+  {name="--window", description="设置采样窗口", detail="设置采样窗口。", value_kind="text"},
+  {name="--wall-time", description="使用系统时钟", detail="使用系统时钟。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 topic bw"
+examples = ["ros2 topic bw /chatter"]
+description = "估算话题带宽"
+detail = "估算话题带宽。"
+positional = "value"
+options = [
+  {name="--window", description="设置采样窗口", detail="设置采样窗口。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 topic delay"
+examples = ["ros2 topic delay /scan"]
+description = "测量消息传输延迟"
+detail = "测量消息传输延迟。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 topic pub"
+examples = ["ros2 topic pub /chatter std_msgs/msg/String \"{data: hello}\" --once"]
+description = "向话题发布消息"
+detail = "向话题发布消息。"
+positional = "value"
+provider = "ros2.interface"
+option_sets = ["ROS2_QOS"]
+options = [
+  {name="--once", description="只发布一次", detail="只发布一次。", value_kind="none"},
+  {name="--rate", description="设置每秒发布次数", detail="设置每秒发布次数。", value_kind="text"},
+  {name="--times", description="限制发布次数", detail="限制发布次数。", value_kind="text"},
+  {name="--keep-alive", description="设置发布后等待时间", detail="设置发布后等待时间。", value_kind="text"},
+  {name="--node-name", description="指定发布节点名称", detail="指定发布节点名称。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 topic find"
+examples = ["ros2 topic find std_msgs/msg/String"]
+description = "按消息类型查找话题"
+detail = "按消息类型查找话题。"
+positional = "value"
+provider = "ros2.interface"
+
+[[nodes]]
+path = "ros2 node"
+examples = ["ros2 node info /talker"]
+description = "查看节点"
+detail = "查看节点。"
+positional = "none"
+keywords = ["Inspect nodes"]
+children = ["ros2 node list", "ros2 node info"]
+
+[[nodes]]
+path = "ros2 node list"
+examples = ["ros2 node list"]
+description = "列出活动节点"
+detail = "列出活动节点。"
+positional = "none"
+option_sets = ["ROS2_DISCOVERY"]
+options = [
+  {name="--all", description="包括隐藏节点", detail="包括隐藏节点。", value_kind="none"},
+  {name="--count-nodes", description="统计节点数量", detail="统计节点数量。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 node info"
+examples = ["ros2 node info /talker"]
+description = "查看节点的通信接口"
+detail = "查看节点的通信接口。"
+positional = "value"
+option_sets = ["ROS2_DISCOVERY"]
+options = [
+  {name="--include-hidden", description="包含隐藏名称", detail="包含隐藏名称。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 service"
+examples = ["ros2 service type /add_two_ints"]
+description = "查询和调用服务"
+detail = "查询和调用服务。"
+positional = "none"
+keywords = ["Find and call services"]
+children = ["ros2 service list", "ros2 service type", "ros2 service call", "ros2 service find"]
+
+[[nodes]]
+path = "ros2 service list"
+examples = ["ros2 service list --show-types"]
+description = "列出服务"
+detail = "列出服务。"
+positional = "none"
+option_sets = ["ROS2_DISCOVERY"]
+options = [
+  {name="--show-types", description="显示接口类型", detail="显示接口类型。", value_kind="none"},
+  {name="--include-hidden-services", description="包含隐藏服务", detail="包含隐藏服务。", value_kind="none"},
+  {name="--count-services", description="统计服务数量", detail="统计服务数量。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 service type"
+examples = ["ros2 service type /add_two_ints"]
+description = "显示服务类型"
+detail = "显示服务类型。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 service call"
+examples = ["ros2 service call /add_two_ints example_interfaces/srv/AddTwoInts \"{a: 1, b: 2}\""]
+description = "发送服务请求"
+detail = "发送服务请求。"
+positional = "value"
+provider = "ros2.interface"
+options = [
+  {name="--rate", description="设置每秒请求次数", detail="设置每秒请求次数。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 service find"
+examples = ["ros2 service find std_srvs/srv/Trigger"]
+description = "按接口类型查找服务"
+detail = "按接口类型查找服务。"
+positional = "value"
+provider = "ros2.interface"
+
+[[nodes]]
+path = "ros2 action"
+examples = ["ros2 action info /fibonacci"]
+description = "查询动作并发送目标"
+detail = "查询动作并发送目标。"
+positional = "none"
+keywords = ["Inspect actions and send goals"]
+children = ["ros2 action list", "ros2 action info", "ros2 action send_goal"]
+
+[[nodes]]
+path = "ros2 action list"
+examples = ["ros2 action list"]
+description = "列出动作"
+detail = "列出动作。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 action info"
+examples = ["ros2 action info /fibonacci"]
+description = "查看动作客户端和服务端"
+detail = "查看动作客户端和服务端。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 action send_goal"
+examples = ["ros2 action send_goal /fibonacci example_interfaces/action/Fibonacci \"{order: 5}\" --feedback"]
+description = "向动作服务器发送目标"
+detail = "向动作服务器发送目标。"
+positional = "value"
+provider = "ros2.interface"
+options = [
+  {name="--feedback", description="显示动作反馈", detail="显示动作反馈。", value_kind="none"},
+  {name="--timeout", description="设置等待超时", detail="设置等待超时。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 param"
+examples = ["ros2 param list /talker"]
+description = "管理节点参数"
+detail = "管理节点参数。"
+positional = "none"
+keywords = ["Manage node parameters"]
+children = ["ros2 param list", "ros2 param get", "ros2 param describe", "ros2 param set", "ros2 param delete", "ros2 param dump", "ros2 param load"]
+
+[[nodes]]
+path = "ros2 param list"
+examples = ["ros2 param list /talker"]
+description = "列出参数"
+detail = "列出参数。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 param get"
+examples = ["ros2 param get /talker use_sim_time"]
+description = "读取参数值"
+detail = "读取参数值。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 param describe"
+examples = ["ros2 param describe /talker use_sim_time"]
+description = "查看参数描述与约束"
+detail = "查看参数描述与约束。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 param set"
+examples = ["ros2 param set /talker use_sim_time false"]
+description = "写入节点参数"
+detail = "写入节点参数。"
+positional = "value"
+option_sets = ["ROS2_DISCOVERY"]
+options = [
+  {name="--include-hidden-nodes", description="包含隐藏节点", detail="包含隐藏节点。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 param delete"
+examples = ["ros2 param delete --help"]
+description = "删除节点参数"
+detail = "删除节点参数。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 param dump"
+examples = ["ros2 param dump /talker"]
+description = "将参数导出为"
+detail = "将参数导出为。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 param load"
+examples = ["ros2 param load /talker params.yaml"]
+description = "从"
+detail = "从。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 pkg"
+examples = ["ros2 pkg prefix std_msgs"]
+description = "管理"
+detail = "管理。"
+positional = "none"
+keywords = ["Manage ROS packages"]
+children = ["ros2 pkg list", "ros2 pkg prefix", "ros2 pkg executables", "ros2 pkg xml", "ros2 pkg create"]
+
+[[nodes]]
+path = "ros2 pkg list"
+examples = ["ros2 pkg list"]
+description = "列出已安装的包"
+detail = "列出已安装的包。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 pkg prefix"
+examples = ["ros2 pkg prefix std_msgs"]
+description = "定位包的安装目录"
+detail = "定位包的安装目录。"
+positional = "value"
+provider = "ros2.package"
+
+[[nodes]]
+path = "ros2 pkg executables"
+examples = ["ros2 pkg executables demo_nodes_cpp"]
+description = "列出包内可执行文件"
+detail = "列出包内可执行文件。"
+positional = "value"
+provider = "ros2.package"
+
+[[nodes]]
+path = "ros2 pkg xml"
+examples = ["ros2 pkg xml std_msgs"]
+description = "查看包的清单"
+detail = "查看包的清单。"
+positional = "value"
+provider = "ros2.package"
+
+[[nodes]]
+path = "ros2 pkg create"
+examples = ["ros2 pkg create --build-type ament_python demo_pkg"]
+description = "创建软件包"
+detail = "创建软件包。"
+positional = "value"
+options = [
+  {name="--build-type", description="指定构建类型", detail="指定构建类型。", value_kind="text", values=[{name="ament_cmake", description="使用 ament 和 CMake 构建"}, {name="ament_python", description="创建 Python 包"}, {name="cmake", description="使用标准 CMake 构建"}, {name="ament_cargo", description="使用 ament 和 Cargo 构建"}]},
+  {name="--dependencies", description="设置依赖包", detail="设置依赖包。", value_kind="text"},
+  {name="--license", description="设置许可证", detail="设置许可证。", value_kind="text"},
+  {name="--destination-directory", description="设置输出目录", detail="设置输出目录。", value_kind="text"},
+  {name="--node-name", description="生成示例节点", detail="生成示例节点。", value_kind="text"},
+  {name="--description", description="描述新包的用途", detail="描述新包的用途。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 interface"
+examples = ["ros2 interface show std_msgs/msg/String"]
+description = "查看消息、服务和动作接口"
+detail = "查看消息、服务和动作接口。"
+positional = "none"
+keywords = ["Inspect message, service and action types"]
+children = ["ros2 interface show", "ros2 interface proto", "ros2 interface list", "ros2 interface package", "ros2 interface packages"]
+
+[[nodes]]
+path = "ros2 interface show"
+examples = ["ros2 interface show std_msgs/msg/String"]
+description = "展开接口定义"
+detail = "展开接口定义。"
+positional = "value"
+provider = "ros2.interface"
+
+[[nodes]]
+path = "ros2 interface proto"
+examples = ["ros2 interface proto geometry_msgs/msg/Twist"]
+description = "生成接口数据样例"
+detail = "生成接口数据样例。"
+positional = "value"
+provider = "ros2.interface"
+
+[[nodes]]
+path = "ros2 interface list"
+examples = ["ros2 interface list"]
+description = "列出接口"
+detail = "列出接口。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 interface package"
+examples = ["ros2 interface package std_msgs"]
+description = "列出指定包的接口"
+detail = "列出指定包的接口。"
+positional = "value"
+provider = "ros2.package"
+
+[[nodes]]
+path = "ros2 interface packages"
+examples = ["ros2 interface packages"]
+description = "列出提供接口的包"
+detail = "列出提供接口的包。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 bag"
+examples = ["ros2 bag record /chatter"]
+description = "录制和回放消息"
+detail = "录制和回放消息。"
+positional = "none"
+keywords = ["Record and play bags"]
+children = ["ros2 bag record", "ros2 bag play", "ros2 bag info", "ros2 bag reindex", "ros2 bag convert", "ros2 bag list"]
+
+[[nodes]]
+path = "ros2 bag record"
+examples = ["ros2 bag record /chatter"]
+description = "录制话题数据"
+detail = "录制话题数据。"
+positional = "value"
+options = [
+  {name="--all", description="录制所有话题", detail="录制所有话题。", value_kind="none"},
+  {name="--output", description="指定录制输出目录", detail="指定录制输出目录。", value_kind="text"},
+  {name="--storage", description="指定存储插件", detail="指定存储插件。", value_kind="text"},
+  {name="--regex", description="匹配要录制的话题", detail="匹配要录制的话题。", value_kind="text"},
+  {name="--exclude", description="排除匹配的话题", detail="排除匹配的话题。", value_kind="text"},
+  {name="--start-paused", description="启动后保持暂停", detail="启动后保持暂停。", value_kind="none"},
+  {name="--include-hidden-topics", description="包含隐藏话题", detail="包含隐藏话题。", value_kind="none"},
+  {name="--include-unpublished-topics", description="包含尚未发布的话题", detail="包含尚未发布的话题。", value_kind="none"},
+  {name="--max-bag-size", description="设置单个文件字节上限", detail="设置单个文件字节上限。", value_kind="text"},
+  {name="--max-bag-duration", description="设置单个文件时长上限", detail="设置单个文件时长上限。", value_kind="text"},
+  {name="--compression-format", description="设置压缩格式", detail="设置压缩格式。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 bag play"
+examples = ["ros2 bag play ./recording --rate 0.5"]
+description = "回放录制的数据"
+detail = "回放录制的数据。"
+positional = "path"
+options = [
+  {name="--rate", description="设置回放倍速", detail="设置回放倍速。", value_kind="text"},
+  {name="--loop", description="循环回放", detail="循环回放。", value_kind="none"},
+  {name="--start-paused", description="启动后保持暂停", detail="启动后保持暂停。", value_kind="none"},
+  {name="--delay", description="延迟开始回放", detail="延迟开始回放。", value_kind="text"},
+  {name="--topics", description="只回放指定话题", detail="只回放指定话题。", value_kind="text"},
+  {name="--clock", description="发布时钟信号", detail="发布时钟信号。", value_kind="none"},
+  {name="--start-offset", description="从指定偏移开始回放", detail="从指定偏移开始回放。", value_kind="text"},
+]
+
+[[nodes]]
+path = "ros2 bag info"
+examples = ["ros2 bag info ./recording"]
+description = "查看录制信息"
+detail = "查看录制信息。"
+positional = "path"
+
+[[nodes]]
+path = "ros2 bag reindex"
+examples = ["ros2 bag reindex --help"]
+description = "重建录制文件索引"
+detail = "重建录制文件索引。"
+positional = "path"
+
+[[nodes]]
+path = "ros2 bag convert"
+examples = ["ros2 bag convert --help"]
+description = "转换录制文件"
+detail = "转换录制文件。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 bag list"
+examples = ["ros2 bag list"]
+description = "查看可用存储插件"
+detail = "查看可用存储插件。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 doctor"
+examples = ["ros2 doctor hello"]
+description = "诊断"
+detail = "诊断。"
+positional = "none"
+keywords = ["Check the ROS environment"]
+children = ["ros2 doctor hello"]
+options = [
+  {name="--report", description="显示全部报告", detail="显示全部报告。", value_kind="none"},
+  {name="--report-failed", description="只显示未通过的检查", detail="只显示未通过的检查。", value_kind="none"},
+  {name="--include-warnings", description="将警告计入失败", detail="将警告计入失败。", value_kind="none"},
+]
+
+[[nodes]]
+path = "ros2 doctor hello"
+examples = ["ros2 doctor hello"]
+description = "测试主机之间的连通性"
+detail = "测试主机之间的连通性。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 lifecycle"
+examples = ["ros2 lifecycle get /controller"]
+description = "管理节点生命周期"
+detail = "管理节点生命周期。"
+positional = "none"
+keywords = ["Manage node lifecycles"]
+children = ["ros2 lifecycle get", "ros2 lifecycle list", "ros2 lifecycle nodes", "ros2 lifecycle set"]
+
+[[nodes]]
+path = "ros2 lifecycle get"
+examples = ["ros2 lifecycle get /controller"]
+description = "查看节点状态"
+detail = "查看节点状态。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 lifecycle list"
+examples = ["ros2 lifecycle list /controller"]
+description = "列出可用的状态转换"
+detail = "列出可用的状态转换。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 lifecycle nodes"
+examples = ["ros2 lifecycle nodes"]
+description = "列出生命周期节点"
+detail = "列出生命周期节点。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 lifecycle set"
+examples = ["ros2 lifecycle set /controller configure"]
+description = "触发节点状态转换"
+detail = "触发节点状态转换。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 component"
+examples = ["ros2 component types"]
+description = "管理组件容器"
+detail = "管理组件容器。"
+positional = "none"
+keywords = ["Manage component containers"]
+children = ["ros2 component list", "ros2 component load", "ros2 component unload", "ros2 component standalone", "ros2 component types"]
+
+[[nodes]]
+path = "ros2 component list"
+examples = ["ros2 component list"]
+description = "列出运行中的容器和组件"
+detail = "列出运行中的容器和组件。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 component load"
+examples = ["ros2 component load --help"]
+description = "加载组件"
+detail = "加载组件。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 component unload"
+examples = ["ros2 component unload --help"]
+description = "卸载组件"
+detail = "卸载组件。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 component standalone"
+examples = ["ros2 component standalone --help"]
+description = "在独立容器中运行组件"
+detail = "在独立容器中运行组件。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 component types"
+examples = ["ros2 component types"]
+description = "列出可用组件类型"
+detail = "列出可用组件类型。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 daemon"
+examples = ["ros2 daemon status"]
+description = "管理本机"
+detail = "管理本机。"
+positional = "none"
+keywords = ["Manage the ROS daemon"]
+children = ["ros2 daemon start", "ros2 daemon stop", "ros2 daemon status"]
+
+[[nodes]]
+path = "ros2 daemon start"
+examples = ["ros2 daemon start --help"]
+description = "启动守护进程"
+detail = "启动守护进程。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 daemon stop"
+examples = ["ros2 daemon stop --help"]
+description = "停止守护进程"
+detail = "停止守护进程。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 daemon status"
+examples = ["ros2 daemon status"]
+description = "检查运行状态"
+detail = "检查运行状态。"
+positional = "none"
+
+[[nodes]]
+path = "ros2 multicast"
+examples = ["ros2 multicast --help"]
+description = "检测多播通信"
+detail = "检测多播通信。"
+positional = "none"
+keywords = ["Test multicast"]
+children = ["ros2 multicast receive", "ros2 multicast send"]
+
+[[nodes]]
+path = "ros2 multicast receive"
+examples = ["ros2 multicast receive --help"]
+description = "接收多播测试数据"
+detail = "接收多播测试数据。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 multicast send"
+examples = ["ros2 multicast send --help"]
+description = "发送多播测试数据"
+detail = "发送多播测试数据。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 security"
+examples = ["ros2 security list_enclaves ./keystore"]
+description = "管理"
+detail = "管理。"
+positional = "none"
+keywords = ["Manage ROS security"]
+children = ["ros2 security list_enclaves", "ros2 security create_keystore", "ros2 security create_enclave", "ros2 security create_permission", "ros2 security generate_policy", "ros2 security generate_artifacts"]
+
+[[nodes]]
+path = "ros2 security list_enclaves"
+examples = ["ros2 security list_enclaves ./keystore"]
+description = "列出密钥库中的安全域"
+detail = "列出密钥库中的安全域。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 security create_keystore"
+examples = ["ros2 security create_keystore --help"]
+description = "创建密钥库"
+detail = "创建密钥库。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 security create_enclave"
+examples = ["ros2 security create_enclave --help"]
+description = "创建安全域"
+detail = "创建安全域。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 security create_permission"
+examples = ["ros2 security create_permission --help"]
+description = "生成权限文件"
+detail = "生成权限文件。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 security generate_policy"
+examples = ["ros2 security generate_policy --help"]
+description = "从当前 ROS 图生成策略"
+detail = "从当前 ROS 图生成策略。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 security generate_artifacts"
+examples = ["ros2 security generate_artifacts --help"]
+description = "按身份与策略生成安全文件"
+detail = "按身份与策略生成安全文件。"
+positional = "value"
+
+[[nodes]]
+path = "ros2 plugin"
+examples = ["ros2 plugin list"]
+description = "查看"
+detail = "查看。"
+positional = "none"
+keywords = ["Inspect ROS plugins"]
+children = ["ros2 plugin list"]
+
+[[nodes]]
+path = "ros2 plugin list"
+examples = ["ros2 plugin list"]
+description = "列出已安装的插件"
+detail = "列出已安装的插件。"
+positional = "none"

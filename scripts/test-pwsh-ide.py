@@ -20,6 +20,7 @@ import termios
 import time
 
 import pyte
+from unix_ide_fixture import fixture
 
 PROFILE = r"""
 function global:prompt { 'bb> ' }
@@ -42,7 +43,7 @@ class Session:
         profile = root / ".config/powershell/Microsoft.PowerShell_profile.ps1"
         profile.parent.mkdir(parents=True)
         profile.write_text(PROFILE)
-        (root / "项目 文件").mkdir()
+        fixture(root)
         config = root / "settings.toml"
         config.write_text("schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n")
         pwsh = shutil.which("pwsh")
@@ -53,7 +54,8 @@ class Session:
             signal.signal(signal.SIGINT, signal.SIG_DFL)
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 122, 0, 0))
             os.chdir(root)
-            env = dict(PATH=f"{Path(pwsh).parent}:/usr/bin:/bin", LANG="C.UTF-8",
+            env = dict(PATH=f"{Path(pwsh).parent}:{root}/base/bin:/usr/bin:/bin", LANG="C.UTF-8",
+                       AMENT_PREFIX_PATH=str(root/"ros"),
                        TERM="xterm-256color", HOME=str(root), USER="tester", SHELL=pwsh,
                        XDG_CONFIG_HOME=str(root / ".config"), XDG_CACHE_HOME=str(root / ".cache"),
                        POWERSHELL_UPDATECHECK="Off", POWERSHELL_TELEMETRY_OPTOUT="1",
@@ -149,6 +151,8 @@ class Session:
             ("git sw", "switch", "git switch"),
             ("Get-Ch", "Get-ChildItem", "Get-ChildItem"),
             ("get-ch", "Get-ChildItem", "Get-ChildItem"),
+            ("ros2 run demo_nodes_cpp tal", "talker", "ros2 run demo_nodes_cpp talker"),
+            ("ros2 interface show orchid_msgs/msg/Fl", "Flower", "ros2 interface show orchid_msgs/msg/Flower"),
             ("berryd", "berrydev", "berrydev"),
             ("$env:BB_P", "$env:BB_PEAR", "$env:BB_PEAR"),
             ("Get-Date | Get-Ch", "Get-ChildItem", "Get-Date | Get-ChildItem"),

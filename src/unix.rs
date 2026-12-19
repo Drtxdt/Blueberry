@@ -36,6 +36,7 @@ mod overlay;
 mod panel;
 #[cfg(blueberry_linux_editor)]
 pub(crate) mod pwsh;
+mod ros_graph;
 mod session;
 pub use client::interact;
 
@@ -45,11 +46,18 @@ struct Engine {
     catalog: Arc<Catalog>,
     session: session::Session,
     local: context::Local,
+    graph: ros_graph::Graph,
     learning: Option<Learning>,
     revisions: AtomicU64,
 }
 impl Engine {
-    fn new(shell: Shell, settings: Config, path: &Path, report: PathBuf) -> Result<Self> {
+    fn new(
+        shell: Shell,
+        settings: Config,
+        path: &Path,
+        report: PathBuf,
+        config_file: PathBuf,
+    ) -> Result<Self> {
         let catalog = if path.try_exists()? {
             Catalog::load_user_dir(path)?
         } else {
@@ -61,6 +69,7 @@ impl Engine {
             shell,
             settings,
             catalog: Arc::new(catalog),
+            graph: ros_graph::Graph::new(config_file, report.with_file_name("ros2.json")),
             session: session::Session::new(report)?,
             local: Default::default(),
             learning,
@@ -68,6 +77,14 @@ impl Engine {
         })
     }
     fn query(&self, s: &Snapshot, cwd: &Path) -> Completion {
+        self.query_for(s, cwd, None)
+    }
+    fn query_for(
+        &self,
+        s: &Snapshot,
+        cwd: &Path,
+        client: Option<(u64, &session::Writer)>,
+    ) -> Completion {
         let (runtime, index) = self.session.snapshot();
         let posix = !s.shell.powershell();
         let context = if posix {
@@ -96,6 +113,22 @@ impl Engine {
             },
         );
         completion::apply_dialect(s.shell, &mut base, &mut request);
+        if request.context.command == "ros2"
+            && !request.context.suppressed
+            && !request.context.prefix.starts_with(['-', '$'])
+            && let Some(resource) = ros_graph::Resource::for_arguments(&request.context.arguments)
+        {
+            request.paths = false;
+            request.project = false;
+            self.graph.project(
+                resource,
+                &runtime.vars,
+                client,
+                &mut base,
+                self.settings.english(&s.line),
+                &request.context.prefix,
+            );
+        }
         if self.settings.dynamic_for(&context.command) {
             self.local.extend(s, &context, cwd, &mut base);
         }
@@ -258,7 +291,11 @@ impl Engine {
                 continue;
             }
             if let Some(data) = buffer.strip_prefix("env\t") {
+                let previous = self.session.snapshot().0;
                 self.session.update(data)?;
+                if !Arc::ptr_eq(&previous, &self.session.snapshot().0) {
+                    self.graph.invalidate();
+                }
                 automatic = None;
                 continue;
             }
@@ -303,7 +340,7 @@ impl Engine {
                             {
                                 self.session.watch(id, &writer);
                             }
-                            let rows = self.query(&snapshot, &cwd);
+                            let rows = self.query_for(&snapshot, &cwd, Some((id, &writer)));
                             if !rows.candidates.is_empty() {
                                 automatic = Some((snapshot, cwd.clone(), rows, 0usize));
                             }
@@ -313,6 +350,9 @@ impl Engine {
                         && line == s.line
                         && point == s.point(CursorUnit::Character)
                         && root == &cwd
+                        && (kind == "auto"
+                            || !ros_graph::Graph::has_live(rows)
+                            || self.graph.current(Some((id, &writer))))
                     {
                         let n = rows.candidates.len();
                         match kind {
@@ -371,6 +411,10 @@ pub fn start(
     let index_report = dir.join("index.json");
     let server = UnixListener::bind(&socket)?;
     let settings = config::load(path)?;
+    let config_file = std::path::absolute(
+        path.map(Path::to_owned)
+            .unwrap_or_else(config::default_path),
+    )?;
     let catalog = completion::catalog_path(&settings, path);
     let unix = &settings.unix;
     let key = |s: &str| -> Result<u8> {
@@ -405,7 +449,8 @@ pub fn start(
     std::thread::Builder::new()
         .name("blueberry-session".into())
         .spawn(move || {
-            let Ok(engine) = Engine::new(shell, settings, &catalog, index_report) else {
+            let Ok(engine) = Engine::new(shell, settings, &catalog, index_report, config_file)
+            else {
                 eprintln!("Blueberry: cannot load completion catalog");
                 return;
             };

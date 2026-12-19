@@ -19,6 +19,9 @@ def fixture(root):
         file.parent.mkdir(parents=True, exist_ok=True)
         file.touch()
     (root / "项目 文件").mkdir()
+    index = root/"ros/share/ament_index/resource_index/rosidl_interfaces"
+    index.mkdir(parents=True)
+    (index/"orchid_msgs").write_text("msg/Flower.idl\nmsg/Flower.msg\nsrv/Bloom.srv\naction/Grow.action\n")
 
 
 def cases(daily=False):
@@ -33,5 +36,14 @@ def cases(daily=False):
         ("ros2 launch composition comp", "ros2 launch composition composition_demo.launch.py"),
     ]
     if not daily:
-        tasks += [("cd ~/项", "cd ~/'项目 文件/'"), ("python -m ide_orchi", "python -m ide_orchid")]
+        tasks += [
+            ("cd ~/项", "cd ~/'项目 文件/'"),
+            ("python -m ide_orchi", "python -m ide_orchid"),
+            ("ros2 topic ec", "ros2 topic echo"),
+            ("ros2 topic echo --on", "ros2 topic echo --once"),
+            ("ros2 pkg prefix demo_nodes_c", "ros2 pkg prefix demo_nodes_cpp"),
+            ("ros2 interface show orchid_msgs/msg/Fl", "ros2 interface show orchid_msgs/msg/Flower"),
+            ("ros2 action send_goal /grow orchid_m", "ros2 action send_goal /grow orchid_msgs/action/Grow"),
+            ("ros2 service call /bloom orchid_m", "ros2 service call /bloom orchid_msgs/srv/Bloom"),
+        ]
     return tasks

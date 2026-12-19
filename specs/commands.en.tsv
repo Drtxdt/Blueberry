@@ -1,4 +1,82 @@
 Get-ChildItem	List directory entries
+ros2 topic	Inspect and publish topics
+ros2 topic list	List topics
+ros2 topic echo	Display messages from a topic
+ros2 topic info	Inspect publishers and subscribers
+ros2 topic type	Show a topic's message type
+ros2 topic hz	Measure the message rate
+ros2 topic bw	Estimate bandwidth
+ros2 topic delay	Measure transmission delay
+ros2 topic pub	Publish a message
+ros2 topic find	Find topics by message type
+ros2 node	Inspect nodes
+ros2 node list	List active nodes
+ros2 node info	Inspect a node's communication interfaces
+ros2 service	Find and call services
+ros2 service list	List services
+ros2 service type	Display a service type
+ros2 service call	Send a service request
+ros2 service find	Find services by interface type
+ros2 action	Inspect actions and send goals
+ros2 action list	List actions
+ros2 action info	Show action clients and servers
+ros2 action send_goal	Send a goal to an action server
+ros2 param	Manage node parameters
+ros2 param list	List parameters
+ros2 param get	Read a parameter
+ros2 param describe	Inspect parameter constraints
+ros2 param set	Set a parameter
+ros2 param delete	Delete a parameter
+ros2 param dump	Export parameters as YAML
+ros2 param load	Load parameters from YAML
+ros2 pkg	Manage ROS 2 packages
+ros2 pkg list	List installed packages
+ros2 pkg prefix	Locate the installation prefix
+ros2 pkg executables	List package executables
+ros2 pkg xml	Display the package manifest
+ros2 pkg create	Create a package
+ros2 interface	Inspect message, service and action types
+ros2 interface show	Expand an interface definition
+ros2 interface proto	Generate sample interface data
+ros2 interface list	List interfaces
+ros2 interface package	List interfaces in a package
+ros2 interface packages	List packages with interfaces
+ros2 bag	Record and play bags
+ros2 bag record	Record topic data
+ros2 bag play	Play back recorded data
+ros2 bag info	Inspect bag metadata
+ros2 bag reindex	Rebuild a bag index
+ros2 bag convert	Convert recordings
+ros2 bag list	List storage plugins
+ros2 doctor	Check the ROS 2 environment
+ros2 doctor hello	Test connectivity between hosts
+ros2 lifecycle	Manage node lifecycles
+ros2 lifecycle get	Inspect node state
+ros2 lifecycle list	List available transitions
+ros2 lifecycle nodes	List lifecycle nodes
+ros2 lifecycle set	Trigger a state transition
+ros2 component	Manage component containers
+ros2 component list	List running containers and components
+ros2 component load	Load a component
+ros2 component unload	Unload a component
+ros2 component standalone	Run a component in a dedicated container
+ros2 component types	List available component types
+ros2 daemon	Manage the local ROS daemon
+ros2 daemon start	Start the daemon
+ros2 daemon stop	Stop the daemon
+ros2 daemon status	Check daemon status
+ros2 multicast	Test multicast
+ros2 multicast receive	Receive a multicast test packet
+ros2 multicast send	Send a multicast test packet
+ros2 security	Manage ROS security settings
+ros2 security list_enclaves	List enclaves in a keystore
+ros2 security create_keystore	Create a keystore
+ros2 security create_enclave	Create an enclave
+ros2 security create_permission	Generate permissions
+ros2 security generate_policy	Build a policy from the current graph
+ros2 security generate_artifacts	Generate security files from identities and policy
+ros2 plugin	Inspect ROS plugins
+ros2 plugin list	List installed plugins
 ros2	Work with a ROS 2 workspace
 ros2 launch	Load a package launch file
 ros2 run	Run an executable from a package

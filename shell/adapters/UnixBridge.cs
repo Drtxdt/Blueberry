@@ -185,6 +185,11 @@ public sealed class UnixBridge : IDisposable
         if (disconnected) throw new IOException();
         var reply = Interlocked.Exchange(ref pending, null);
         if (reply == null || !int.TryParse(reply[0], out int id) || id != sequence || !Matches()) return;
+        if (reply.Length == 2 && reply[1] == "refresh")
+        {
+            Send("auto");
+            return;
+        }
         Clear();
         visible = null;
         if (reply.Length != 6 || reply[1] != "list" ||
