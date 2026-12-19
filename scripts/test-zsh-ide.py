@@ -18,6 +18,8 @@ import tempfile
 import termios
 import time
 
+from unix_ide_fixture import cases, fixture
+
 F6, F9, F10 = b"\033[17~", b"\033[20~", b"\033[21~"
 TAB, DOWN, RIGHT, ESC = b"\t", b"\033[B", b"\033[C", b"\033"
 END = b"\033[?1049l"
@@ -70,26 +72,6 @@ DAILY = r"""
 unset ZDOTDIR
 source "$HOME/.zshrc"
 """
-
-
-def fixture(root):
-    for name in ["base/bin/python", "base/bin/ros2", "other/bin/python3",
-                 "ros/lib/demo_nodes_cpp/talker"]:
-        file = root / name
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text("exit 23\n")
-        file.chmod(0o755)
-    for name in ["base/conda-meta/history", "other/conda-meta/history",
-                 "base/lib/python3.10/site-packages/ide_orchid/__main__.py",
-                 "base/lib/python3.10/site-packages/pip/__main__.py",
-                 "other/lib/python3.10/site-packages/ide_tangerine/__main__.py",
-                 "ros/share/ament_index/resource_index/packages/demo_nodes_cpp",
-                 "ros/share/ament_index/resource_index/packages/composition",
-                 "ros/share/composition/launch/composition_demo.launch.py", "notes.txt"]:
-        file = root / name
-        file.parent.mkdir(parents=True, exist_ok=True)
-        file.touch()
-    (root / "项目 文件").mkdir()
 
 
 class Editor:
@@ -188,20 +170,8 @@ class Editor:
 
 def exercise(editor, daily):
     editor.send(until=READY, wait=20)
-    tasks = [
-        ("py", "python"), ("cond", "conda"), ("ros", "ros2"),
-        ("cd ./项", "cd './项目 文件/'"), ("gre", "grep"), ("grep --ig", "grep --ignore-case"),
-        ("grep -n 错误 ./no", "grep -n 错误 ./notes.txt"),
-        ("python -m pi", "python -m pip"), ("conda activate b", "conda activate base"),
-        ("ros2 ru", "ros2 run"), ("ros2 run demo_nodes_cp", "ros2 run demo_nodes_cpp"),
-        ("ros2 run demo_nodes_cpp talk", "ros2 run demo_nodes_cpp talker"),
-        ("ros2 launch composit", "ros2 launch composition"),
-        ("ros2 launch composition comp", "ros2 launch composition composition_demo.launch.py"),
-    ]
-    if not daily:
-        tasks += [("cd ~/项", "cd ~/'项目 文件/'"), ("python -m ide_orchi", "python -m ide_orchid")]
     timings = {}
-    for prefix, expected in tasks:
+    for prefix, expected in cases(daily):
         target = expected.split()[-1].strip("'").rstrip("/").split("/")[-1]
         print("testing", prefix, flush=True)
         timings[prefix] = editor.select(prefix, target)

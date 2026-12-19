@@ -32,6 +32,7 @@ use std::{
 mod client;
 mod context;
 mod inline;
+mod overlay;
 mod panel;
 mod session;
 pub use client::interact;
@@ -264,7 +265,7 @@ impl Engine {
                         .drive(&mut input, &mut out)?;
                     return Ok(());
                 }
-                "auto" | "next" | "prev" | "take" | "accepted" if self.shell == Shell::Zsh => {
+                "auto" | "next" | "prev" | "take" | "accepted" => {
                     let mut response = String::new();
                     if kind == "auto" {
                         automatic = None;
@@ -274,8 +275,9 @@ impl Engine {
                             if Self::superseded(&mut input, policy.delay)? {
                                 continue;
                             }
-                            if blueberry_parser::posix::context(line, snapshot.cursor)
-                                .command_position
+                            if self.shell == Shell::Zsh
+                                && blueberry_parser::posix::context(line, snapshot.cursor)
+                                    .command_position
                             {
                                 self.session.watch(id, &writer);
                             }
@@ -366,6 +368,17 @@ pub fn start(
         && settings.completion.auto_trigger
         && !(settings.trigger.vscode_light
             && env::var("TERM_PROGRAM").is_ok_and(|v| v.eq_ignore_ascii_case("vscode")));
+    let overlay = (auto
+        && (shell == Shell::Fish || (shell == Shell::Bash && cfg!(blueberry_readline))))
+    .then(|| overlay::Link::new(dir))
+    .transpose()?;
+    #[cfg(blueberry_readline)]
+    if auto && shell == Shell::Bash {
+        std::fs::write(
+            dir.join("readline.so"),
+            include_bytes!(concat!(env!("OUT_DIR"), "/readline.so")),
+        )?;
+    }
     std::thread::Builder::new()
         .name("blueberry-session".into())
         .spawn(move || {
@@ -374,6 +387,16 @@ pub fn start(
                 return;
             };
             let engine = Arc::new(engine);
+            if let Some(link) = overlay {
+                let work = engine.clone();
+                std::thread::spawn(move || {
+                    if let Err(e) = link.run(work) {
+                        eprintln!(
+                            "Blueberry: automatic menu unavailable ({e}). Use the manual menu key."
+                        );
+                    }
+                });
+            }
             if engine.settings.history.use_native() && engine.learning.is_some() {
                 let work = engine.clone();
                 std::thread::spawn(move || {

@@ -94,8 +94,8 @@ def fixture(root):
 
 class Terminal:
     def __init__(self, exe, name, root, cache, enhanced=True, *, psc=None, language="zh-CN"):
-        self.auto = name == "zle"
-        self.shell = "zsh" if self.auto else name
+        self.auto = name == "zle" or name.endswith("-auto")
+        self.shell = "zsh" if name == "zle" else name.removesuffix("-auto")
         self.device_query_tail = b""
         self.root = root
         self.session = root/"runtime"
@@ -254,23 +254,34 @@ class Terminal:
 
         def complete(data):
             nonlocal first
+            if self.auto and self.shell != "zsh":
+                data = data.rsplit(b"\x1b7", 1)[-1].replace(b"\x1b[1B", b"\n")
             text = ansi.sub(b"", data).replace(b"\r", b"")
             # Separate candidate rows from the preview. Require the actual
             # marked row and both alternatives in the visible list.
             rows = text.split(b"\n")[0 if self.auto else 2:]
+            if self.auto and self.shell != "zsh" and b"1/3 " not in text:
+                # Earlier prefixes can also contain the target. The final
+                # prefix has exactly the three fixture alternatives.
+                return False
             if first is None and any(marker in row and expected in row for row in rows):
                 first = self.received
             return (first is not None and expected+b"b" in text and b"1/" in text and
                     (b"F7 " if self.auto else b"Esc ") in text)
 
         finished, frame = self.read(complete)
-        shown = re.findall(re.escape(expected)+b"[abc]", ansi.sub(b"", frame))
+        final_frame = frame.rsplit(b"\x1b7", 1)[-1] if self.auto and self.shell != "zsh" else frame
+        shown = re.findall(re.escape(expected)+b"[abc]", ansi.sub(b"", final_frame))
         order = list(dict.fromkeys(shown))
         if len(order) < 2:
             raise RuntimeError(f"missing second row for {kind}")
         nav = self.write(DOWN)
 
         def moved(data):
+            if self.auto and self.shell != "zsh":
+                lines = ansi.sub(b"", data.replace(b"\x1b[1B", b"\n")).splitlines()
+                return any(marker in r and order[1] in r.split("│".encode())[:2][-1]
+                           for r in lines) and any(b"2/" in r and b"F7 " in r for r in lines)
             text = ansi.sub(b"", data)
             if self.auto:
                 # ZLE emits a delta: erase the first marker, move down one
@@ -382,7 +393,7 @@ def run(opts, root, report):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", type=Path)
-    parser.add_argument("shell", choices=["bash","zsh","fish","zle"])
+    parser.add_argument("shell", choices=["bash","zsh","fish","zle","bash-auto","fish-auto"])
     parser.add_argument("output", type=Path)
     for name, value in dict(batches=2, pairs=30, samples=300, idle_count=5, idle_seconds=30).items():
         parser.add_argument("--"+name.replace("_","-"), type=int, default=value)

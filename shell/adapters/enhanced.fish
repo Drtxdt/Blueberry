@@ -1,9 +1,16 @@
 # The result is data. Never evaluate returned text as a shell command.
 function __blueberry_edit
+    test "$__blueberry_editing" = 1; or return
     set -l line (commandline -b | string collect)
     set -q line[1]; or set line ""
     set -l point (commandline -C)
-    set -l reply (begin; printf '%s\0\0' "$line"; functions --names; end | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" | string split -m1 \t)
+    __blueberry_clear
+    set -l reply
+    if set -q __blueberry_env
+        set reply (printf '%s' "$line" | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" live | string split -m1 \t)
+    else
+        set reply (begin; printf '%s\0\0' "$line"; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" | string split -m1 \t)
+    end
     if test (count $reply) = 2; and string match -qr '^[0-9]+$' -- "$reply[1]"
         set -l before (commandline -b | string collect)
         set -q before[1]; or set before ""
@@ -12,6 +19,8 @@ function __blueberry_edit
             commandline -C "$reply[1]"
         end
     end
+    set -g __blueberry_skip (commandline -b | string collect)
+    set -g __blueberry_point (commandline -C)
     commandline -f repaint
 end
 function __blueberry_bind
@@ -24,6 +33,168 @@ end
 __blueberry_bind \e\[@TRIGGER@~ menu
 __blueberry_bind \e\[@HUB@~ hub
 functions -e __blueberry_bind
+
+# All drawing is confined to the active command line. A prompt hook runs
+# after Fish's own editing functions, including Unicode insertion and undo.
+function __blueberry_clear
+    if test @AUTO@ = 1; and test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
+        printf 'close\0' >"$__blueberry_in"
+        read -lz reply <"$__blueberry_out"
+    end
+end
+
+function __blueberry_sync --on-event fish_prompt
+    # Fish 3.3 also emits fish_prompt for a nested read, including read -s.
+    # Never arm that editor. Check before touching its command line.
+    set -g __blueberry_editing 0
+    set -q __blueberry_running; and return
+    test (status current-command) = fish; or return
+    set -g __blueberry_editing 1
+    test @AUTO@ = 1; or return
+    set -g __blueberry_point -1
+    test -p "$__blueberry_in"; or return
+    set -l values
+    for key in @SESSION_KEYS@
+        set -l value (string join : -- $$key | string collect)
+        if test (count $value) -gt 1; or string match -qr '[[:cntrl:]]' -- "$value"
+            set value ''
+        end
+        set -a values "$value"
+    end
+    set -l env (string join \t -- $values)
+    if test "$env" != "$__blueberry_env"
+        set -g __blueberry_env "$env"
+        printf 'env\t%s\0' "$env" >"$__blueberry_in"
+    end
+    set -l funcs (functions --names | string match -r '^[[:alnum:]_+.@:-]+$' | string join ' ')
+    set -l builtins (builtin -n | string join ' ')
+    set -l names (set --names --export | string join ' ')
+    set -l packet (string join \t -- '' "$funcs" "$builtins" "$names")
+    if test "$packet" != "$__blueberry_names"
+        set -g __blueberry_names "$packet"
+        printf 'shell\t%s\0' "$packet" >"$__blueberry_in"
+    end
+end
+
+function __blueberry_stop --on-event fish_preexec --on-event fish_exit
+    set -g __blueberry_running 1
+    set -e __blueberry_previous
+    set -e __blueberry_skip
+    __blueberry_clear
+    set -g __blueberry_editing 0
+end
+
+function __blueberry_resume --on-event fish_postexec
+    set -e __blueberry_running
+end
+
+function __blueberry_cancel --on-event fish_cancel
+    set -e __blueberry_previous
+    set -e __blueberry_skip
+    __blueberry_clear
+    set -g __blueberry_point -1
+end
+
+function __blueberry_dispatch
+    if test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
+        set -l line (commandline -b | string collect)
+        set -l point (commandline -C)
+        printf '%s\t%s\t%s\t%s\0' "$argv[1]" "$point" "$PWD" "$line" >"$__blueberry_in"
+        read -lz reply <"$__blueberry_out"
+        if test "$reply" = handled
+            set -g __blueberry_skip "$line"
+            set -g __blueberry_point "$point"
+            return
+        end
+        set -l fields (string split \t -- "$reply")
+        if test (count $fields) = 3; and test "$fields[1]" = edit; and string match -qr '^[0-9]+$' -- "$fields[2]"
+            if test (commandline -C) = "$point"; and test (commandline -b | string collect) = "$line"
+                set -g __blueberry_previous "$line"
+                set -g __blueberry_previous_point "$point"
+                commandline -r -- "$fields[3]"
+                commandline -C "$fields[2]"
+                set -g __blueberry_skip "$fields[3]"
+                set -g __blueberry_point "$fields[2]"
+            end
+            return
+        end
+    end
+    if functions -q "$argv[2]"
+        "$argv[2]"
+    else
+        commandline -f "$argv[2]"
+    end
+end
+
+# In Fish 3 an external commandline replacement can reset native undo.
+# Retain just one inverse edit for the unchanged, freshly inserted result.
+function __blueberry_undo
+    if test "$__blueberry_editing" = 1; and set -q __blueberry_previous; and test "$__blueberry_point" = (commandline -C); and test "$__blueberry_skip" = (commandline -b | string collect)
+        commandline -r -- "$__blueberry_previous"
+        commandline -C "$__blueberry_previous_point"
+        set -e __blueberry_previous
+        set -g __blueberry_point -1
+        commandline -f repaint
+    else
+        commandline -f undo repaint-mode
+    end
+end
+
+function __blueberry_map
+    if not bind --user -M "$argv[1]" "$argv[2]" >/dev/null 2>&1
+        bind -M "$argv[1]" "$argv[2]" $argv[3..]
+    else
+        printf 'Blueberry: custom key preserved in %s. Use the manual menu or change [unix] in config.toml.\n' "$argv[1]" >&2
+    end
+end
+
+set -g __blueberry_editing 0
+set -g __blueberry_in (string replace -r 'editor\.sock$' overlay.in -- "$BLUEBERRY_EDITOR_SOCKET")
+set -g __blueberry_out (string replace -r 'editor\.sock$' overlay.out -- "$BLUEBERRY_EDITOR_SOCKET")
+if test @AUTO@ = 1; and test -p "$__blueberry_in"
+    if functions -q fish_mode_prompt
+        functions -c fish_mode_prompt __blueberry_mode
+        set -g __blueberry_preserve_mode 1
+    end
+    function fish_mode_prompt
+        if set -q __blueberry_preserve_mode
+            __blueberry_mode
+        end
+        # Do not change the prompt width or wrap the last input column.
+        printf '\e[0m'
+        if test "$__blueberry_editing" = 1
+            set -l line (commandline -b)
+            set -l point (commandline -C)
+            if set -q line[2]
+                printf 'clear\0' >"$__blueberry_in"
+            else if test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
+                set -g __blueberry_point -1
+                printf 'auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
+            end
+        end
+    end
+    set -l mode default
+    if string match -q '*vi*' -- "$fish_key_bindings"
+        set mode insert
+    end
+    __blueberry_map $mode '' self-insert repaint-mode
+    __blueberry_map $mode ' ' self-insert expand-abbr repaint-mode
+    __blueberry_map $mode \x7f backward-delete-char repaint
+    __blueberry_map $mode \cu backward-kill-line repaint-mode
+    if string match -q '3.*' -- "$version"
+        __blueberry_map $mode \x1f __blueberry_undo
+    else
+        __blueberry_map $mode \x1f undo repaint-mode
+    end
+    __blueberry_map $mode \e\[D backward-char repaint-mode
+    __blueberry_map $mode \e\[C forward-char repaint-mode
+    __blueberry_map $mode \t '__blueberry_dispatch take complete'
+    __blueberry_map $mode \e\[A '__blueberry_dispatch prev up-or-search'
+    __blueberry_map $mode \e\[B '__blueberry_dispatch next down-or-search'
+    if test $mode = default
+        __blueberry_map $mode \e '__blueberry_dispatch cancel cancel'
+    end
+end
 
 if string match -q '*/blueberry-next' -- "$BLUEBERRY_BIN"; and not type -q blueberry-next
     function blueberry-next

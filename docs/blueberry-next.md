@@ -44,7 +44,7 @@ bash scripts/prepare-next.sh
 # 也可选择 launch-bash 或 launch-fish
 ```
 
-试用单次会话可直接执行 `./target/release/blueberry run --shell bash --integration enhanced`。省略增强选项时保留原生集成。诊断配置冲突可以加 `--no-profile`。默认会话读取已有的 Shell 配置。安装脚本不附带 Fish。如果系统里没有 Fish，且候选目录单独装有 `private/bin/fish`，`launch-fish` 会使用这个副本并自动加上 `--no-profile`。也可以显式传入该参数。只在父进程和当前编辑器间使用会话专属套接字。目录权限为 0700。手动打开菜单会暂时切入备用屏幕，退出菜单后恢复原输入行。
+试用单次会话可直接执行 `./target/release/blueberry run --shell bash`。在 Linux 里，Bash、Zsh 和 Fish 默认启用增强会话。要保留原生补全，可加 `--integration native`。诊断配置冲突可以加 `--no-profile`。默认会话读取已有的 Shell 配置。安装脚本不附带 Fish。如果系统里没有 Fish，且候选目录单独装有 `private/bin/fish`，`launch-fish` 会使用这个副本并自动加上 `--no-profile`。也可以显式传入该参数。父进程与当前编辑器通过会话专用的套接字和命名管道通信。目录权限为 0700。手动打开菜单会暂时切入备用屏幕，退出菜单后恢复原输入行。
 
 | 目标 | 操作 |
 | --- | --- |
@@ -56,9 +56,11 @@ bash scripts/prepare-next.sh
 | 根据报错找建议 | F7 搜索 `xf`，粘贴脱敏报错，用 Tab 填回建议 |
 | 退出 | Esc 或 Ctrl+C 关闭菜单，输入 `exit` 退出会话 |
 
-### 在 Zsh 里试用自动菜单
+### 在 Bash、Zsh 和 Fish 里试用自动菜单
 
-从上面的 `launch-zsh` 进入，输入 `py`、`cond`、`ros`、`cd ` 或 `grep --ig`。菜单打开时用 ↑↓ 选择，Tab 或 Enter 填入，Esc 保留原行。宽窗口右栏显示选中项的说明。F6 打开可筛选的完整列表，F7 打开工作台。菜单关闭后 Tab 和历史键仍走原来的绑定。已有 Enter 绑定不兼容时会提示原因。可在 Next 的配置文件中将 `[unix]` 下的 `automatic` 设为 `false`，新会话仅使用快捷键。Bash 和 Fish 当前使用手动入口。
+从 `launch-bash`、`launch-zsh` 或 `launch-fish` 进入，输入 `py`、`cond`、`ros`、`cd ` 或 `grep --ig`。菜单打开时用 ↑↓ 选择，Tab 填入，Esc 保留原行。Zsh 也可以按 Enter 接受。Bash 和 Fish 的 Enter 仍然提交命令。宽窗口右栏显示选中项的说明。F6 打开可筛选的完整列表，F7 打开工作台。菜单关闭后 Tab 和历史键仍走原来的绑定。Zsh 已有 Enter 绑定不兼容时会提示原因。可在 Next 的配置文件中将 `[unix]` 下的 `automatic` 设为 `false`，新会话仅使用快捷键。
+
+Bash 需要原生 GNU/Linux 构建和支持加载内建命令的 GNU Readline。启动器将内嵌的 Rust 模块写入本次会话的私有目录，仅在子 Shell 中加载。系统禁用加载或临时目录禁止执行时，会提示改用手动菜单。Fish 通过原有编辑器的重绘通知更新菜单，保留已绑定的用户按键。两种 Shell 的自动菜单都只在前台编辑时工作。
 
 | 试用输入 | 应该看到什么 |
 | --- | --- |
@@ -68,7 +70,7 @@ bash scripts/prepare-next.sh
 | `cd ~/项` | 保留 `~/` 展开，单独引用含空格的后缀 |
 | `grep -n 错误 ./` | 在模式后选择路径，也支持 `-e` 和 `-f` |
 
-若缺少命令，在同一 Shell 用 `whence -w python python3 conda ros2 cd grep` 检查。仅安装 python3 时输入 `python3`。确认 Conda 已初始化、ROS 已加载对应发行版或工作区。不同的 Shell 需要使用各自的初始化脚本。
+若缺少命令，在同一 Shell 用 `type python python3 conda ros2 cd grep` 检查。仅安装 python3 时输入 `python3`。确认 Conda 已初始化、ROS 已加载对应发行版或工作区。不同的 Shell 需要使用各自的初始化脚本。
 
 WSL 的 PATH 包含 `/mnt` 时，Linux 原生目录会先生成一份临时索引。挂载盘的完整扫描在后台继续。如果会话已加载兼容的 `zsh-syntax-highlighting`，Next 会在当前 Shell 为它的命令类型查询加一层检查，避免对未完成的首词同步遍历 Windows 目录。仅位于挂载盘的命令可能要等到词尾空格才显示正常语法颜色。实际命令解析与 PATH 保持原样，退出或关闭自动菜单后使用原插件。
 
@@ -114,7 +116,7 @@ record = false
 
 ## 验收边界
 
-[PowerShell 双版本对照](validation/powershell/README.md)和 [Bash、Zsh 和 Fish 对照](validation/bash-paired.md)只反映测试集。不能据此推断所有平台的性能。可用 `python3 -B scripts/test-unix-sessions.py ./target/release/blueberry --repeat 60` 和 `python3 -B scripts/test-unix-tmux.py ./target/release/blueberry --repeat 60` 复核真实编辑器。Linux 的 `python3 -B scripts/benchmark-unix.py ./target/release/blueberry bash bash.json` 支持 bash、zsh、fish、zle 四个入口。每次使用新的结果文件。ZLE 从键入开始计时，手动模式从 F6 开始。冷暖指应用索引。输入回显、首次调用和热查询分别记录。
+[PowerShell 双版本对照](validation/powershell/README.md)和 [Bash、Zsh 和 Fish 对照](validation/bash-paired.md)只反映测试集。不能据此推断所有平台的性能。可用 `python3 -B scripts/test-unix-sessions.py ./target/release/blueberry --repeat 60` 和 `python3 -B scripts/test-unix-tmux.py ./target/release/blueberry --repeat 60` 复核真实编辑器。Linux 的 `python3 -B scripts/benchmark-unix.py ./target/release/blueberry bash bash.json` 用 `bash`、`zsh`、`fish` 测手动模式，用 `bash-auto`、`zle`、`fish-auto` 测自动模式。每次使用新的结果文件。自动模式从键入开始计时，手动模式从 F6 开始。冷暖指应用索引。输入回显、首次调用和热查询分别记录。
 
 Windows 使用 `product-probe` 和 `beta-probe --host-mode direct --transport pipe --samples 300`，设置 `BLUEBERRY_LONG_IDLE=1` 后会测量两种索引状态各五个独立的 30 秒进程树窗口。保留[正式验收门槛](qualification-1.0.md)。机器、桌面宿主和运行方式都会影响结果。Windows Terminal、VS Code 的中文输入法候选窗、失焦后恢复、主题与宿主快捷键仍需由维护者实测。macOS 维持预览。
 

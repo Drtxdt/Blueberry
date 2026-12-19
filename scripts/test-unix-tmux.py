@@ -46,7 +46,7 @@ def isolated_server(tmp, env):
                         server.wait()
 
 
-def exercise(exe, shell):
+def exercise(exe, shell, automatic=False):
     with TemporaryDirectory(prefix="blueberry-tmux-") as tmp:
         env = {
             "PATH": os.environ["PATH"], "HOME": tmp, "USER": "tester",
@@ -66,7 +66,7 @@ esac
         stub.chmod(0o700)
         env["PATH"] = tmp+os.pathsep+env["PATH"]
         cfg = Path(tmp)/"config.toml"
-        cfg.write_text("[unix]\nautomatic=false\n[learning]\nenabled=false\n")
+        cfg.write_text(f"[unix]\nautomatic={str(automatic).lower()}\n[learning]\nenabled=false\n")
 
         def editor_row():
             # A joined capture (-J) can concatenate Fish's *previous* prompt
@@ -106,7 +106,15 @@ esac
             time.sleep(.45)
             tmux("send-keys", "-l", "git sw")
             wait_for("git sw")
-            tmux("send-keys", "F6")
+            if automatic:
+                wait_for("F7 ")
+                wait_for("switch")
+                tmux("send-keys", "Down")
+                wait_for("2/2")
+                tmux("send-keys", "Up")
+                wait_for("1/2")
+            else:
+                tmux("send-keys", "F6")
             wait_for("switch")
             tmux("resize-window", "-x", "55", "-y", "16")
             wait_for("switch")
@@ -166,7 +174,7 @@ esac
                 raise AssertionError((shell, "exit status", status, state))
             if (Path(tmp)/"submitted").exists():
                 raise AssertionError((shell, "submitted buffer"))
-    print("PASS tmux", shell, "resize / accept / interrupt / exit", flush=True)
+    print("PASS tmux", shell, "automatic" if automatic else "manual", "resize / accept / interrupt / exit", flush=True)
 
 
 if __name__ == "__main__":
@@ -181,3 +189,4 @@ if __name__ == "__main__":
     for name in args.shells:
         for i in range(args.repeat):
             exercise(str(args.exe.resolve()), name)
+            exercise(str(args.exe.resolve()), name, automatic=True)

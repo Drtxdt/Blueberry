@@ -902,7 +902,37 @@ fn generate_direct_diagnostics() {
     );
 }
 
+// A native GNU/Linux build embeds the Rust Readline builtin. It is never
+// loaded by Blueberry itself, system startup files or native-only sessions.
+fn embed_readline() {
+    println!("cargo:rustc-check-cfg=cfg(blueberry_readline)");
+    println!("cargo:rerun-if-changed=shell/adapters/readline.rs");
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("linux")
+        || env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("gnu")
+        || env::var_os("HOST") != env::var_os("TARGET")
+    {
+        return;
+    }
+    let output = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR")).join("readline.so");
+    let status = Command::new(env::var_os("RUSTC").expect("RUSTC"))
+        .args([
+            "--edition=2024",
+            "--crate-type=cdylib",
+            "-Cpanic=abort",
+            "-Copt-level=2",
+            "-Cstrip=symbols",
+            "shell/adapters/readline.rs",
+            "-o",
+        ])
+        .arg(output)
+        .status()
+        .expect("compile the Bash adapter");
+    assert!(status.success(), "failed to build the Readline adapter");
+    println!("cargo:rustc-cfg=blueberry_readline");
+}
+
 fn main() {
+    embed_readline();
     generate_direct_diagnostics();
     #[cfg(windows)]
     embed_conpty();

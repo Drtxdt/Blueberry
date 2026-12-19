@@ -1502,7 +1502,7 @@ fn execute() -> Result<u32> {
                     kind,
                     no_profile,
                     cli.config.as_deref(),
-                    integration.unwrap_or_default(),
+                    integration.unwrap_or_else(|| blueberry::adapters::default_integration(kind)),
                 );
             }
             if integration == Some(blueberry::adapters::Integration::Native) {

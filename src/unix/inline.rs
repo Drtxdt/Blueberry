@@ -8,9 +8,28 @@ pub(super) fn frame(
     rows: &Completion,
     selected: usize,
     s: &Snapshot,
-    (width, height): (u16, u16),
+    screen: (u16, u16),
     preview: &Snapshot,
 ) -> String {
+    let lines = render(config, rows, selected, s, screen);
+    let rendered = match s.shell {
+        Shell::Zsh => zle(&lines, s.line.chars().count()),
+        _ => terminal(&lines),
+    };
+    format!(
+        "list\t{}\t{}\t{rendered}",
+        preview.point(CursorUnit::Character),
+        preview.line
+    )
+}
+
+fn render(
+    config: &Config,
+    rows: &Completion,
+    selected: usize,
+    s: &Snapshot,
+    (width, height): (u16, u16),
+) -> Vec<String> {
     let ctx = blueberry_parser::posix::context(&s.line, s.cursor);
     let mut frame = crate::menu::render_with_state(
         &rows.candidates,
@@ -44,12 +63,25 @@ pub(super) fn frame(
             *last = crate::menu::truncate_to_width(&footer, frame.width as usize);
         }
     }
-    let rendered = zle(&frame.lines, s.line.chars().count());
-    format!(
-        "list\t{}\t{}\t{rendered}",
-        preview.point(CursorUnit::Character),
-        preview.line
-    )
+    frame.lines
+}
+
+// Reserve rows before saving the cursor. IND scrolls at the bottom margin
+// without losing the input column. Keep CR/LF, field separators and all
+// untrusted controls out of the transport. The renderer sanitizes labels.
+fn terminal(lines: &[String]) -> String {
+    let height = lines.len();
+    let mut display = format!("{height}\t");
+    if height != 0 {
+        display.push_str(&"\x1bD".repeat(height));
+        let _ = write!(display, "\x1b[{height}A\x1b7\x1b[0m");
+        for line in lines {
+            display.push_str("\x1b[1B\x1b[1G\x1b[2K");
+            display.push_str(line);
+        }
+        display.push_str("\x1b[0m\x1b8");
+    }
+    display
 }
 
 fn color(c: &str) -> Option<u16> {

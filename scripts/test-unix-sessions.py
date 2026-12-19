@@ -239,10 +239,32 @@ def languages(exe):
         finally:
             s.close()
 
-def automatic(exe):
+def automatic(exe, shell="zsh"):
     with tempfile.TemporaryDirectory(prefix="blueberry-zle-") as name:
-        s = Session(exe,"zsh",Path(name),auto=True)
+        s = Session(exe,shell,Path(name),auto=True)
         try:
+            if shell != "zsh":
+                if shell == "fish":
+                    s.send("function git; printf 'UNEXPECTED=<%s>\\n' $argv; end\r")
+                else:
+                    s.send("git() { printf 'UNEXPECTED=<%s>\\n' \"$@\"; }\r")
+                s.poll(.3)
+                s.send("git sw")
+                s.expect("F7 ")
+                s.send("\x1b[B")
+                s.expect("2/2")
+                s.send("\t")
+                result = s.poll(.3)
+                assert "how" in result and "UNEXPECTED=" not in result, repr(result[-250:])
+                s.cancel()
+                s.send("git log --one")
+                s.expect("oneline")
+                s.send("\x03")
+                s.poll(.2)
+                s.send("printf 'AFTER%s\\n' CANCEL\r")
+                s.expect("AFTERCANCEL")
+                print("PASS", shell, "automatic / accept without execution / cancel", flush=True)
+                return
             s.send("git() { printf 'UNEXPECTED=<%s>\\n' \"$@\"; }\r")
             s.poll(.25)
             for _ in range(3):
@@ -285,7 +307,7 @@ if __name__ == "__main__":
             for i in range(opts.repeat):
                 check(str(opts.exe.resolve()),sh)
                 if sh=="bash": languages(str(opts.exe.resolve()))
-                if sh=="zsh": automatic(str(opts.exe.resolve()))
+                automatic(str(opts.exe.resolve()), sh)
                 print(f"{sh} session {i+1}/{opts.repeat}", flush=True)
         except Exception as error:
             failed.append(sh)

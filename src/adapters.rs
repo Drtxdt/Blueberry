@@ -98,6 +98,14 @@ pub enum Integration {
     Enhanced,
 }
 
+pub fn default_integration(shell: Shell) -> Integration {
+    if cfg!(unix) && matches!(shell, Shell::Bash | Shell::Fish | Shell::Zsh) {
+        Integration::Enhanced
+    } else {
+        Integration::Native
+    }
+}
+
 pub fn run(
     exe: &Path,
     shell: Shell,
@@ -217,8 +225,8 @@ pub fn run(
 
 pub fn capabilities(shell: Shell) -> serde_json::Value {
     let (editor, enhanced, automatic, units) = match shell {
-        Shell::Bash => ("readline", cfg!(unix), false, "editor"),
-        Shell::Fish => ("commandline", cfg!(unix), false, "characters"),
+        Shell::Bash => ("readline", cfg!(unix), cfg!(blueberry_readline), "editor"),
+        Shell::Fish => ("commandline", cfg!(unix), cfg!(unix), "characters"),
         Shell::Zsh => ("zle", cfg!(unix), cfg!(unix), "characters"),
         Shell::Pwsh | Shell::Powershell => ("PSReadLine", cfg!(windows), cfg!(windows), "utf16"),
         _ => ("native", false, false, "native"),

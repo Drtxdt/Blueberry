@@ -169,6 +169,8 @@ jobs:
         run: |
           zsh -df scripts/test-zle-frames.zsh
           python3 -B scripts/test-zsh-ide.py ./target/debug/blueberry
+          python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry bash
+          python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry fish
           python3 -B scripts/test-unix-sessions.py ./target/debug/blueberry
           python3 -B scripts/test-unix-tmux.py ./target/debug/blueberry
   unix-endurance:
@@ -193,9 +195,12 @@ jobs:
           python3 -B scripts/test-unix-tmux.py ./target/release/blueberry "${{ matrix.shell }}" --repeat 60
       - name: Measure paired startup, complete menu, navigation and idle CPU
         run: python3 -B scripts/benchmark-unix.py ./target/release/blueberry "${{ matrix.shell }}" "metrics-${{ matrix.shell }}.json"
-      - name: Measure automatic ZLE separately
-        if: always() && matrix.shell == 'zsh' && !cancelled()
-        run: python3 -B scripts/benchmark-unix.py ./target/release/blueberry zle metrics-zle.json
+      - name: Measure automatic completion independently of the manual menu
+        if: always() && !cancelled()
+        run: |
+          mode="${{ matrix.shell }}-auto"
+          if [[ "$mode" = zsh-auto ]]; then mode=zle; fi
+          python3 -B scripts/benchmark-unix.py ./target/release/blueberry "$mode" "metrics-$mode.json"
       - uses: actions/upload-artifact@v4
         if: always() && !cancelled()
         with:
