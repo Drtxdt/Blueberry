@@ -95,14 +95,20 @@ fn command(kind: Resource, vars: &BTreeMap<String, String>) -> Option<Command> {
     }
     let root = Path::new("/opt/ros").join(distro);
     let active = env::split_paths(vars.get("AMENT_PREFIX_PATH")?).any(|p| p == root);
-    let exe = root.join("bin/ros2");
+    let exe = Path::new("/usr/bin/python3");
     if !active || !exe.is_file() {
         return None;
     }
-    let mut cmd = Command::new(&exe);
+    let mut cmd = Command::new(exe);
     cmd.current_dir("/")
         .env_clear()
-        .args([kind.family(), "list", "--no-daemon", "--spin-time", "0.60"])
+        .args([
+            "-I",
+            "-B",
+            "-c",
+            include_str!("ros_graph.py"),
+            kind.family(),
+        ])
         .env("PATH", "/usr/bin:/bin")
         .env("LANG", "C.UTF-8")
         .env("PYTHONNOUSERSITE", "1")
@@ -158,7 +164,7 @@ fn collect(
     })?;
     let data = std::str::from_utf8(&out.stdout).map_err(|_| "invalid")?;
     // Warnings about deprecated middleware settings may appear on stderr
-    // even when the CLI successfully returns an empty graph.
+    // even when the probe successfully returns an empty graph.
     let mut names: Vec<_> = data
         .lines()
         .filter(|s| valid_name(s))
@@ -285,7 +291,7 @@ impl Graph {
     }
 
     // One live stream per shell. Another edit for the same family updates
-    // the subscriber, without starting an extra CLI or blocking the editor.
+    // the subscriber, without starting an extra probe or blocking the editor.
     pub fn project(
         &self,
         kind: Resource,

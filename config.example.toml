@@ -96,7 +96,7 @@ suggestion_limit = 6
 
 # [tools.ros2]
 # live_discovery = false # Linux only. Opt in to ROS graph traffic on the current domain.
-# Uses the system ros2 CLI with --no-daemon. No setup files are sourced.
+# Uses a temporary system rclpy node. No daemon or setup scripts are started.
 
 [help]
 enabled = true # background help for recognized installations

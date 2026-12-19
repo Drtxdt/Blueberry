@@ -41,12 +41,23 @@ rclpy.init()
 n = rclpy.create_node("bb_orchid_node")
 publisher = n.create_publisher(String,"/bb_orchid_topic",10)
 service = n.create_service(Trigger,"/bb_orchid_service",lambda q,r:r)
-print('started',flush=True)
+try:
+    from example_interfaces.action import Fibonacci
+except ModuleNotFoundError as exc:
+    if exc.name != 'example_interfaces':
+        raise
+    action = None  # Minimal ros-core images have no action definitions.
+else:
+    from rclpy.action import ActionServer
+    action = ActionServer(n, Fibonacci, '/bb_orchid_action', lambda goal: Fibonacci.Result())
+print('action' if action is not None else 'started',flush=True)
 try:
     rclpy.spin(n)
 except (KeyboardInterrupt,rclpy.executors.ExternalShutdownException):
     pass
 finally:
+    if action is not None:
+        action.destroy()
     n.destroy_node()
     rclpy.try_shutdown()
 """
@@ -87,8 +98,9 @@ def graph(root):
                           stdout=subprocess.PIPE, text=True) as proc:
         try:
             assert select.select([proc.stdout], [], [], 10)[0]
-            assert proc.stdout.readline().strip() == "started"
-            yield
+            status = proc.stdout.readline().strip()
+            assert status in ("started", "action"), status
+            yield status == "action"
         finally:
             proc.send_signal(signal.SIGINT)
             try:
@@ -103,11 +115,15 @@ class Shell:
         self.root = root
         self.events = []
         (root/".bashrc").write_text(INIT)
+        # Do not let user Python files shadow system graph modules.
+        project = root/"project"
+        project.mkdir()
+        (project/"rclpy.py").write_text("raise RuntimeError('workspace module imported')\n")
         self.config = root/"settings.toml"
         self.configure(None)
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
-            os.chdir(root)
+            os.chdir(project)
             signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})
             signal.signal(signal.SIGINT, signal.SIG_DFL)
             fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 36, 130, 0, 0))
@@ -237,13 +253,15 @@ def exercise(exe, root):
         shell.query("ros2 pkg prefix std_ms", "ros2 pkg prefix std_msgs")
         assert not shell.report.exists()
         shell.configure(True)
-        with graph(root), observer() as ready:
+        with graph(root) as has_action, observer() as ready:
             shell.events.append(ready)
             shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
             shell.query("ros2 topic echo /bb_orchid_topic std_msgs/msg/Str",
                         "ros2 topic echo /bb_orchid_topic std_msgs/msg/String")
             shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
             shell.query("ros2 service type /bb_orchid_s", "ros2 service type /bb_orchid_service", True)
+            if has_action:
+                shell.query("ros2 action info /bb_or", "ros2 action info /bb_orchid_action", True)
             shell.domain(72)
             shell.missing()
             shell.domain(71)
@@ -261,6 +279,13 @@ def exercise(exe, root):
         shell.configure(True)
         time.sleep(2.1)
         shell.missing()
+        os.write(shell.fd, b"export ROS_SECURITY_STRATEGY=Enforce\r")
+        shell.receive(PROMPT)
+        shell.receive(timeout=.08)
+        os.write(shell.fd, b"ros2 topic echo /bb_or")
+        shell.event("not-sourced")
+        shell.clear()
+        shell.query("ros2 topic ec", "ros2 topic echo")
         return shell.events
     finally:
         shell.close()

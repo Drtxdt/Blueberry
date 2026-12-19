@@ -484,7 +484,7 @@ fn draw(
             if tool.command == "ros2" && cfg!(target_os = "linux") {
                 lines.insert(
                     0,
-                    "会使用当前 ROS 域，可能产生网络流量。使用 --no-daemon，无需常驻服务。".into(),
+                    "会在当前 ROS 域创建临时节点，可能产生网络流量。不会启动守护进程。".into(),
                 );
                 lines.insert(
                     0,
