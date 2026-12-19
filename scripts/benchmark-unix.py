@@ -277,6 +277,19 @@ class Terminal:
                 # row, draw the marker, then update the visible index to 2.
                 if b"\x1b[1B\r"+marker in data and marker+b"\r2" in text:
                     return True
+                # In a split frame ZLE often inserts/deletes a line or
+                # reuses a suffix. For a delta, verify the actual screen
+                # including the left column and updated position, never
+                # the preview alone. self.received remains the read time.
+                if b"2" in text and re.search(rb"\x1b\[\d+A",data):
+                    import pyte
+                    screen = pyte.Screen(120,30)
+                    pyte.ByteStream(screen).feed(b"BB> "+frame+data)
+                    left = [r.split(" │ ",1)[0] for r in screen.display]
+                    if any("›" in r and order[1].decode() in r for r in left) and any(
+                        r.startswith("2/") and "F7 " in r for r in screen.display
+                    ):
+                        return True
             return any(marker in r and order[1] in r for r in text.split(b"\n")[0 if self.auto else 2:])
 
         arrived, _ = self.read(moved)

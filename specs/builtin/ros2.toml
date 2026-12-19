@@ -1,0 +1,28 @@
+schema_version = 1
+name = ""
+version = ""
+
+[[nodes]]
+path = "ros2"
+description = "管理 ROS 2 机器人工作区"
+detail = "使用当前工作区的包、节点和启动文件。"
+positional = "none"
+keywords = ["robotics", "Manage ROS 2 workspaces"]
+children = ["ros2 run", "ros2 launch"]
+examples = ["ros2 run demo_nodes_cpp talker"]
+
+[[nodes]]
+path = "ros2 run"
+description = "运行包中的可执行程序"
+detail = "先选包，再选已安装的可执行程序。"
+positional = "value"
+provider = "ros2.run"
+examples = ["ros2 run demo_nodes_cpp talker"]
+
+[[nodes]]
+path = "ros2 launch"
+description = "加载包中的启动文件"
+detail = "先选包，再选 launch 目录中的启动文件。"
+positional = "value"
+provider = "ros2.launch"
+examples = ["ros2 launch demo_nodes_cpp talker_listener.launch.py"]

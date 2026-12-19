@@ -145,7 +145,9 @@ pub(crate) fn plan_window(
         && !context.command_position
         && catalog
             .canonical_command(&context.command)
-            .is_some_and(|target| target != context.command)
+            .is_some_and(|target| {
+                target != context.command && !matches!(target.as_str(), "python" | "pip" | "conda")
+            })
         && blueberry_catalog::contains(&context.command)
     {
         crate::spec_catalog::imported(&context.command, &context.arguments, &context.prefix)
@@ -164,7 +166,8 @@ pub(crate) fn plan_window(
             || spec
                 .as_ref()
                 .is_none_or(|s| s.path_values || s.options_ended));
-    let paths = !context.suppressed
+    let paths = (!posix || context.command != "grep" || grep_path_slot(&context.arguments))
+        && !context.suppressed
         && (expression
             || explicit_path
             || (!context.command_position
@@ -234,6 +237,56 @@ pub(crate) fn plan_window(
             fuzzy,
         },
     )
+}
+
+// A pattern can look like a path. Account for --, option arguments and
+// bundled short options before touching the directory at the cursor.
+fn grep_path_slot(args: &[String]) -> bool {
+    let mut pattern = false;
+    let mut options = true;
+    let mut pending = None;
+    for arg in args {
+        if pending.take().is_some() {
+            continue;
+        }
+        if options && arg == "--" {
+            options = false;
+        } else if options && arg.starts_with("--") {
+            let (key, attached) = arg
+                .split_once('=')
+                .map_or((arg.as_str(), false), |(k, _)| (k, true));
+            match key {
+                "--regexp" | "--file" => {
+                    pattern = true;
+                    if !attached {
+                        pending = Some(key == "--file");
+                    }
+                }
+                "--after-context" | "--before-context" | "--context" | "--max-count"
+                | "--exclude" | "--exclude-dir" | "--include" | "--devices" | "--directories"
+                | "--label" | "--binary-files" | "--exclude-from"
+                    if !attached =>
+                {
+                    pending = Some(key == "--exclude-from")
+                }
+                _ => {}
+            }
+        } else if options && arg.starts_with('-') && arg != "-" {
+            let mut flags = arg[1..].chars();
+            while let Some(c) = flags.next() {
+                if "efABCmDd".contains(c) {
+                    pattern |= matches!(c, 'e' | 'f');
+                    if flags.as_str().is_empty() {
+                        pending = Some(c == 'f');
+                    }
+                    break;
+                }
+            }
+        } else {
+            pattern = true;
+        }
+    }
+    pending.unwrap_or(pattern)
 }
 
 pub fn merge(

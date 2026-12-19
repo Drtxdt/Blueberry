@@ -1,4 +1,7 @@
 Get-ChildItem	List directory entries
+ros2	Work with a ROS 2 workspace
+ros2 launch	Load a package launch file
+ros2 run	Run an executable from a package
 Get-Command	Look up commands
 Get-Content	Read file contents
 Get-Help	Display PowerShell help
@@ -2049,6 +2052,8 @@ gradle wrapper	Generates a script, gradlew, that invokes a declared version of G
 gradle wrapper --help	Shows a help message with all available CLI options
 gradle wrapper --version	Prints Gradle, Groovy, Ant, JVM, and operating system version information
 grep	Search text by pattern
+grep --file	Read one pattern per line from a file
+grep --regexp	Specify a search pattern
 grep --context	Print NUM lines of output context. Places a line containing a group separator (--) between contiguous groups of matches. With the -o or --only-matchin
 grep --exclude-dir	If -R is specified, only directories matching the given filename pattern are searched. Note that --exclude-dir patterns take priority over --include-d
 grep --extended-regexp	Interpret PATTERN as an extended regular expression (-E is specified by POSIX.)

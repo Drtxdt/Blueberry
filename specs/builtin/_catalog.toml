@@ -5,6 +5,7 @@ name = "Blueberry built-in"
 version = "0.4"
 
 [aliases]
+ros2 = ["ros2", "ros2.exe"]
 codex = ["codex", "codex.exe", "codex.cmd", "codex.ps1"]
 python = ["python", "python3", "python.exe", "python3.exe"]
 uv = ["uv", "uv.exe"]

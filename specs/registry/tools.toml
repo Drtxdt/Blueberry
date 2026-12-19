@@ -45,7 +45,7 @@ name = "python"
 aliases = ["python3", "python.exe", "python3.exe"]
 help = "python"
 required = []
-providers = ["python.scripts", "python.dependencies", "python.environments", "python.groups", "python.tests"]
+providers = ["python.scripts", "python.dependencies", "python.environments", "python.groups", "python.tests", "python.modules"]
 resources = "local"
 
 [[tools]]
@@ -815,3 +815,11 @@ help = "powershell"
 required = []
 providers = []
 resources = "manual"
+
+[[tools]]
+name = "ros2"
+aliases = ["ros2.exe"]
+help = "ros2"
+required = []
+providers = ["ros2.run", "ros2.launch"]
+resources = "local"

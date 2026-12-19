@@ -689,10 +689,12 @@ fn render_with_layout(
         && ((form.is_some() && content_width >= 68 && max_rows >= 3)
             || (form.is_none()
                 && content_width >= if panel { 76 } else { 96 }
-                && (page_rows >= 3 || (panel && max_rows >= 3))
+                && max_rows >= 3
                 && (!active.description.is_empty() || !active.detail.is_empty())));
     let height = if split && panel {
         page_rows.max(max_rows.min(if form.is_some() { 5 } else { 8 }))
+    } else if split {
+        page_rows.max(3)
     } else {
         page_rows
     };

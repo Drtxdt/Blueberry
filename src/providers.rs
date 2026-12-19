@@ -86,6 +86,7 @@ pub enum ProviderKind {
     Pnpm,
     Python,
     Conda,
+    Ros2,
     Poetry,
     Yarn,
     Bun,
@@ -111,6 +112,7 @@ pub fn provider_for_command(command: &str) -> Option<ProviderKind> {
         "npm" => Some(ProviderKind::Npm),
         "pnpm" => Some(ProviderKind::Pnpm),
         "python" | "python3" | "pip" | "pip3" | "uv" => Some(ProviderKind::Python),
+        "ros2" => Some(ProviderKind::Ros2),
         "conda" | "mamba" | "micromamba" => Some(ProviderKind::Conda),
         "poetry" => Some(ProviderKind::Poetry),
         "yarn" => Some(ProviderKind::Yarn),
@@ -585,6 +587,7 @@ pub fn collect(query: &ProjectQuery, cancelled: &AtomicBool) -> ProviderResult {
         ProviderKind::Pnpm => collect_node(query, cancelled, true),
         ProviderKind::Yarn | ProviderKind::Bun => collect_node(query, cancelled, false),
         ProviderKind::Python => collect_python(query, cancelled),
+        ProviderKind::Ros2 => ros2::collect_ros2(query, cancelled),
         ProviderKind::Conda => collect_conda(query, cancelled),
         ProviderKind::Poetry => collect_python(query, cancelled),
         ProviderKind::Rustup => collect_rustup(query, cancelled),
@@ -634,6 +637,7 @@ fn selected_provider(query: &ProjectQuery) -> Option<ProviderKind> {
             "pnpm" => Some(ProviderKind::Pnpm),
             "python" => Some(ProviderKind::Python),
             "conda" => Some(ProviderKind::Conda),
+            "ros2" => Some(ProviderKind::Ros2),
             "poetry" => Some(ProviderKind::Poetry),
             "yarn" => Some(ProviderKind::Yarn),
             "bun" => Some(ProviderKind::Bun),
@@ -3724,6 +3728,7 @@ mod javascript;
 use javascript::*;
 
 mod python;
+mod ros2;
 use python::*;
 
 mod build_tools;

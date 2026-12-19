@@ -1,0 +1,243 @@
+//! One worker per shell. A scan can outlive an environment switch, but it
+//! cannot publish into the next PATH. Only the most recent rescan is queued.
+use super::*;
+use std::sync::{Mutex, Weak, mpsc};
+use std::time::Instant;
+
+pub(super) const KEYS: &[&str] = &[
+    "PATH",
+    "HOME",
+    "VIRTUAL_ENV",
+    "CONDA_PREFIX",
+    "CONDA_DEFAULT_ENV",
+    "CONDA_EXE",
+    "CONDA_ROOT",
+    "CONDA_ENVS_PATH",
+    "MAMBA_ROOT_PREFIX",
+    "PYTHONPATH",
+    "PYTHONHOME",
+    "AMENT_PREFIX_PATH",
+    "COLCON_PREFIX_PATH",
+    "ROS_DISTRO",
+    "ROS_DOMAIN_ID",
+    "KUBECONFIG",
+    "RUSTUP_HOME",
+    "ANSIBLE_INVENTORY",
+    "CARGO_HOME",
+    "XDG_CONFIG_HOME",
+];
+
+pub(super) fn packet() -> String {
+    KEYS.iter()
+        .map(|k| {
+            env::var(k)
+                .ok()
+                .filter(|s| !s.chars().any(char::is_control))
+                .unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join("\t")
+}
+
+pub(super) type Writer = Arc<Mutex<UnixStream>>;
+type Subscription = (u64, Weak<Mutex<UnixStream>>);
+
+pub(super) struct Runtime {
+    pub vars: Arc<BTreeMap<String, String>>,
+    pub sources: Mutex<sources::SessionSources>,
+}
+
+struct State {
+    runtime: Arc<Runtime>,
+    index: Arc<CommandIndex>,
+    generation: u64,
+    pending: bool,
+    watching: Option<Subscription>,
+}
+
+pub(super) struct Session {
+    state: Arc<RwLock<State>>,
+    rescan: mpsc::SyncSender<()>,
+}
+
+impl Session {
+    pub fn new(report: PathBuf) -> Result<Self> {
+        // Keep inherited variable names available for completion, but never
+        // request or persist arbitrary values from the interactive shell.
+        let vars = env::vars_os()
+            .filter_map(|(k, v)| {
+                let name = k.into_string().ok()?;
+                let value = if KEYS.contains(&name.as_str()) {
+                    v.into_string().ok()?
+                } else {
+                    String::new()
+                };
+                Some((name, value))
+            })
+            .collect();
+        let state = Arc::new(RwLock::new(State {
+            runtime: Arc::new(Runtime {
+                vars: Arc::new(vars),
+                sources: Mutex::default(),
+            }),
+            index: Arc::default(),
+            generation: 0,
+            pending: true,
+            watching: None,
+        }));
+        let (rescan, rx) = mpsc::sync_channel(1);
+        let scan = state.clone();
+        std::thread::Builder::new()
+            .name("blueberry-path".into())
+            .spawn(move || {
+                while rx.recv().is_ok() {
+                    let (generation, path) = {
+                        let live = scan.read().unwrap();
+                        (
+                            live.generation,
+                            live.runtime.vars.get("PATH").cloned().unwrap_or_default(),
+                        )
+                    };
+                    scan_path(&scan, generation, &path, &report);
+                }
+            })?;
+        rescan.try_send(())?;
+        Ok(Self { state, rescan })
+    }
+    pub fn update(&self, payload: &str) -> Result<()> {
+        let values: Vec<_> = payload.split('\t').collect();
+        ensure!(
+            values.len() == KEYS.len() && !values.iter().any(|s| s.chars().any(char::is_control)),
+            "Invalid session data"
+        );
+        let mut s = self.state.write().unwrap();
+        let mut vars = s.runtime.vars.as_ref().clone();
+        for (&key, value) in KEYS.iter().zip(values) {
+            if value.is_empty() {
+                vars.remove(key);
+            } else {
+                vars.insert(key.into(), value.into());
+            }
+        }
+        if vars == *s.runtime.vars {
+            return Ok(());
+        }
+        if vars.get("PATH") != s.runtime.vars.get("PATH") {
+            s.generation += 1;
+            s.index = Arc::default();
+            s.pending = true;
+            s.watching = None;
+            let _ = self.rescan.try_send(());
+        }
+        // In-flight queries finish with their own generation of provider caches.
+        s.runtime = Arc::new(Runtime {
+            vars: Arc::new(vars),
+            sources: Mutex::default(),
+        });
+        Ok(())
+    }
+    pub fn snapshot(&self) -> (Arc<Runtime>, Arc<CommandIndex>) {
+        let s = self.state.read().unwrap();
+        (s.runtime.clone(), s.index.clone())
+    }
+    pub fn watch(&self, id: u64, writer: &Writer) {
+        let mut live = self.state.write().unwrap();
+        live.watching = live.pending.then(|| (id, Arc::downgrade(writer)));
+    }
+}
+
+fn publish(state: &RwLock<State>, generation: u64, index: Arc<CommandIndex>, done: bool) -> bool {
+    let watch = {
+        let mut s = state.write().unwrap();
+        if generation != s.generation {
+            return false;
+        }
+        s.index = index;
+        s.pending = !done;
+        s.watching.take()
+    };
+    // No polling while idle. The shell rechecks the revision before requerying.
+    if let Some((id, writer)) = watch
+        && let Some(out) = writer.upgrade()
+    {
+        let _ = writeln!(out.lock().unwrap(), "{id}\trefresh");
+    }
+    true
+}
+
+fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) {
+    let started = Instant::now();
+    let mut d = crate::engine::Discovery::new(path.as_ref(), "".as_ref());
+    let cache = config::cache_dir().join("unix-commands.json");
+    let persistent = cache.is_absolute() && env::split_paths(path).all(|p| p.is_absolute());
+    let seed = persistent
+        .then(|| d.unix_seed(&cache))
+        .flatten()
+        .map(Arc::new);
+    if let Some(seed) = &seed
+        && !publish(state, generation, seed.clone(), false)
+    {
+        return;
+    }
+    // Publish an early native batch before slow mounted PATH entries.
+    // Subsequent snapshots are less frequent to avoid repeated index copies.
+    let mut interval = Duration::from_millis(6);
+    let mut last = Instant::now();
+    while !d.step() {
+        if state.read().unwrap().generation != generation {
+            return;
+        }
+        if seed.is_none() && last.elapsed() >= interval {
+            if !publish(state, generation, Arc::new(d.snapshot()), false) {
+                return;
+            }
+            interval = Duration::from_millis(75);
+            last = Instant::now();
+        }
+    }
+    let index = Arc::new(d.snapshot());
+    if !publish(state, generation, index.clone(), true) {
+        return;
+    }
+    if persistent
+        && index.is_complete()
+        && seed
+            .as_ref()
+            .is_none_or(|old| !old.same_executables(&index))
+    {
+        let _ = index.save(&cache);
+    }
+    let metrics = serde_json::json!({
+        "seed": seed.is_some(), "complete": index.is_complete(), "commands": index.len(),
+        "scan_ms": started.elapsed().as_secs_f64()*1000.0
+    });
+    let tmp = report.with_extension("tmp");
+    if std::fs::write(&tmp, metrics.to_string()).is_ok() {
+        let _ = std::fs::rename(tmp, report);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn stale_scan_and_environment_caches_cannot_cross_switches() {
+        let dir = tempfile::tempdir().unwrap();
+        let session = Session::new(dir.path().join("index.json")).unwrap();
+        let (before, _) = session.snapshot();
+        let mut fields = vec![""; KEYS.len()];
+        fields[0] = dir.path().to_str().unwrap();
+        fields[3] = "/new";
+        session.update(&fields.join("\t")).unwrap();
+        let (after, _) = session.snapshot();
+        assert!(!Arc::ptr_eq(&before, &after));
+        assert!(!publish(&session.state, 0, Arc::default(), true));
+        session.update(&fields.join("\t")).unwrap();
+        assert!(Arc::ptr_eq(&after, &session.snapshot().0));
+        fields[3] = "";
+        session.update(&fields.join("\t")).unwrap();
+        assert!(!session.snapshot().0.vars.contains_key("CONDA_PREFIX"));
+        assert_eq!(after.vars["CONDA_PREFIX"], "/new");
+        assert!(session.update("unexpected\tdata").is_err());
+    }
+}

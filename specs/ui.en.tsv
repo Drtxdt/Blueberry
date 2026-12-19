@@ -24,6 +24,14 @@ tmux 会话	tmux session
 仅修改	Modified
 会话函数	Session function
 会话别名	Session alias
+Shell 内建命令	Shell builtin
+本机 Conda 环境	Local Conda environment
+当前解释器的可运行模块	Runnable module in this Python environment
+含可执行程序的 ROS 2 包	ROS 2 package with executables
+含启动文件的 ROS 2 包	ROS 2 package with launch files
+ROS 2 可执行程序	ROS 2 executable
+ROS 2 启动文件	ROS 2 launch file
+请先加载工作区的 setup 文件	Source a workspace setup file first
 使用原生历史	Use shell history
 使用本地规则，不自动读取命令输出。	Local rules only. Command output is never collected automatically.
 保存	Save

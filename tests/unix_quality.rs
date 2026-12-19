@@ -34,6 +34,54 @@ fn complete(line: &str, cursor: usize, sh: Shell, cwd: &Path) -> blueberry::mode
 }
 
 #[test]
+fn grep_only_scans_files_after_the_pattern_or_at_a_file_argument() {
+    let root = tempfile::tempdir().unwrap();
+    std::fs::write(root.path().join("notes.txt"), "").unwrap();
+    for shell in [Shell::Zsh, Shell::Bash, Shell::Fish] {
+        for (args, expected) in [
+            ("-n", false),
+            ("-e", false),
+            ("--", false),
+            ("-f", true),
+            ("-n 错误", true),
+            ("-ie 错误", true),
+            ("-e错误", true),
+            ("--regexp=错误", true),
+            ("-C 2", false),
+            ("-C 2 错误", true),
+            ("-- -n", true),
+            ("-f patterns", true),
+        ] {
+            let line = format!("grep {args} ./no");
+            let rows = complete(&line, line.len(), shell, root.path());
+            assert_eq!(
+                rows.candidates.iter().any(|c| c.label == "notes.txt"),
+                expected,
+                "{line}"
+            );
+        }
+    }
+}
+
+#[test]
+fn unix_quoted_paths_do_not_execute_expansions_and_keep_following_words() {
+    let root = tempfile::tempdir().unwrap();
+    std::fs::create_dir(root.path().join("中文 $x")).unwrap();
+    for sh in [Shell::Zsh, Shell::Bash, Shell::Fish] {
+        for (left, right, expected) in [
+            ("cd \"中", "\" remains", "cd \"中文 \\$x/\" remains"),
+            ("cd '中", "' remains", "cd '中文 $x/' remains"),
+        ] {
+            let mut line = format!("{left}{right}");
+            let result = complete(&line, left.len(), sh, root.path());
+            let row = result.candidates.first().unwrap();
+            line.replace_range(result.replace_start..result.replace_end, &row.insert_text);
+            assert_eq!(line, expected);
+        }
+    }
+}
+
+#[test]
 fn unix_names_do_not_expand_and_preserve_assignment_values() {
     for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
         for (left, right, expected) in [

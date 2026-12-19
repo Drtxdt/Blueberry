@@ -31,22 +31,22 @@ use std::{
 
 mod client;
 mod context;
+mod inline;
 mod panel;
+mod session;
 pub use client::interact;
 
 struct Engine {
     shell: Shell,
     settings: Config,
     catalog: Arc<Catalog>,
-    index: RwLock<Arc<CommandIndex>>,
+    session: session::Session,
     local: context::Local,
-    sources: std::sync::Mutex<sources::SessionSources>,
-    environment: Arc<BTreeMap<String, String>>,
     learning: Option<Learning>,
     revisions: AtomicU64,
 }
 impl Engine {
-    fn new(shell: Shell, settings: Config, path: &Path) -> Result<Self> {
+    fn new(shell: Shell, settings: Config, path: &Path, report: PathBuf) -> Result<Self> {
         let catalog = if path.try_exists()? {
             Catalog::load_user_dir(path)?
         } else {
@@ -58,21 +58,15 @@ impl Engine {
             shell,
             settings,
             catalog: Arc::new(catalog),
-            index: Default::default(),
+            session: session::Session::new(report)?,
             local: Default::default(),
-            sources: Default::default(),
-            environment: Arc::new(
-                env::vars_os()
-                    .filter_map(|(k, v)| Some((k.into_string().ok()?, v.into_string().ok()?)))
-                    .collect(),
-            ),
             learning,
             revisions: AtomicU64::new(1),
         })
     }
     fn query(&self, s: &Snapshot, cwd: &Path) -> Completion {
         let context = blueberry_parser::posix::context(&s.line, s.cursor);
-        let index = self.index.read().unwrap().clone();
+        let (runtime, index) = self.session.snapshot();
         let usage = self.learning.as_ref().map(Learning::snapshot);
         let (mut base, mut request) = completion::plan_window(
             &index,
@@ -82,7 +76,7 @@ impl Engine {
             cwd,
             Some(&context),
             s.revision,
-            self.local.environment(&self.environment, &context),
+            self.local.environment(&runtime.vars, &context),
             self.settings.completion.fuzzy,
             self.settings.dynamic_for(&context.command),
             &self.settings.descriptions,
@@ -98,10 +92,22 @@ impl Engine {
             self.local.extend(s, &context, cwd, &mut base);
         }
         // Never queue a foreground menu behind an unrelated slow auto-query.
-        let parts = match self.sources.try_lock() {
+        let parts = match runtime.sources.try_lock() {
             Ok(mut sources) => sources.collect(&request),
             Err(_) => sources::collect_once(&request),
         };
+        if request.project && request.provider.as_deref() == Some("python.modules") {
+            // Builtin hints for third-party packages are not proof that the
+            // active interpreter can run them. Keep their richer descriptions
+            // only when the matching module is present.
+            base.candidates.retain(|row| {
+                !matches!(row.label.as_str(), "pip" | "pytest")
+                    || parts[0]
+                        .candidates
+                        .iter()
+                        .any(|found| found.label == row.label)
+            });
+        }
         let mut result = completion::merge(
             base,
             &request,
@@ -110,6 +116,36 @@ impl Engine {
             self.settings.completion.max_results,
             &self.settings.descriptions,
         );
+        if context.command_position {
+            let prefix = &context.prefix;
+            // Keep exact and learned picks ahead of documented tools, then
+            // preserve the existing order among equally strong matches.
+            result.candidates.sort_by_cached_key(|c| {
+                let known = self.catalog.describe_command(&c.label).is_some();
+                let learned = usage
+                    .as_ref()
+                    .is_some_and(|u| u.score_id(c.identity(), cwd).0 > 0);
+                (
+                    crate::ranking::match_class(&c.label, prefix, request.fuzzy),
+                    !learned,
+                    !known,
+                )
+            });
+            for row in &mut result.candidates {
+                if row.source.starts_with("shell.")
+                    && row.description_source != "user"
+                    && let Some(desc) = self.catalog.describe_command(&row.label)
+                {
+                    row.detail = std::mem::replace(&mut row.description, desc.to_owned());
+                    if self.settings.english(&s.line) {
+                        row.detail = crate::locale::term(&row.detail).to_owned();
+                        if let Some(summary) = crate::locale::description(&row.label) {
+                            row.description = summary.to_owned();
+                        }
+                    }
+                }
+            }
+        }
         result
             .candidates
             .retain(|row| !row.insert_text.chars().any(char::is_control));
@@ -122,6 +158,13 @@ impl Engine {
         row: &Candidate,
         cwd: &Path,
     ) -> Result<Snapshot> {
+        let edit = self.preview(s, c, row)?;
+        if let Some(learning) = &self.learning {
+            learning.accepted(row.identity(), cwd);
+        }
+        Ok(edit)
+    }
+    fn preview(&self, s: &Snapshot, c: &Completion, row: &Candidate) -> Result<Snapshot> {
         let range = row.replacement.unwrap_or(Replacement {
             start: c.replace_start,
             end: c.replace_end,
@@ -134,11 +177,7 @@ impl Engine {
         {
             insert.push(' ');
         }
-        let edit = s.accept(s, range, &insert)?;
-        if let Some(learning) = &self.learning {
-            learning.accepted(row.identity(), cwd);
-        }
-        Ok(edit)
+        s.accept(s, range, &insert)
     }
     fn snapshot(&self, line: &str, cursor: usize) -> Result<Snapshot> {
         ensure!(
@@ -187,10 +226,28 @@ impl Engine {
         let mut input = BufReader::new(&stream);
         let mut out = &stream;
         let mut automatic = None;
+        let writer = Arc::new(std::sync::Mutex::new(stream.try_clone()?));
+        let mut screen = (80, 24);
         let mut buffer = String::new();
         while read_line(&mut input, &mut buffer)? {
             if let Some(data) = buffer.strip_prefix("names\t") {
                 self.local.update(data)?;
+                continue;
+            }
+            if let Some(data) = buffer.strip_prefix("env\t") {
+                self.session.update(data)?;
+                automatic = None;
+                continue;
+            }
+            if let Some(data) = buffer.strip_prefix("shell\t") {
+                self.local.shell(data)?;
+                automatic = None;
+                continue;
+            }
+            if let Some(data) = buffer.strip_prefix("size\t") {
+                if let Some((w, h)) = data.split_once('\t') {
+                    screen = (w.parse()?, h.parse()?);
+                }
                 continue;
             }
             let mut parts = buffer.splitn(5, '\t');
@@ -207,7 +264,7 @@ impl Engine {
                         .drive(&mut input, &mut out)?;
                     return Ok(());
                 }
-                "auto" | "next" | "prev" | "take" if self.shell == Shell::Zsh => {
+                "auto" | "next" | "prev" | "take" | "accepted" if self.shell == Shell::Zsh => {
                     let mut response = String::new();
                     if kind == "auto" {
                         automatic = None;
@@ -216,6 +273,11 @@ impl Engine {
                         if policy.show && !line.trim().is_empty() {
                             if Self::superseded(&mut input, policy.delay)? {
                                 continue;
+                            }
+                            if blueberry_parser::posix::context(line, snapshot.cursor)
+                                .command_position
+                            {
+                                self.session.watch(id, &writer);
                             }
                             let rows = self.query(&snapshot, &cwd);
                             if !rows.candidates.is_empty() {
@@ -234,7 +296,12 @@ impl Engine {
                             "next" => *selected = (*selected + 1) % n,
                             _ => {}
                         }
-                        if kind == "take" {
+                        if kind == "accepted" {
+                            if let Some(learning) = &self.learning {
+                                learning.accepted(rows.candidates[*selected].identity(), &cwd);
+                            }
+                            continue;
+                        } else if kind == "take" {
                             let patch = self.accept(s, rows, &rows.candidates[*selected], &cwd)?;
                             response = format!(
                                 "edit\t{}\t{}",
@@ -242,43 +309,12 @@ impl Engine {
                                 patch.line
                             );
                         } else {
-                            let count = self.settings.ui.max_rows.clamp(1, 8);
-                            let start = *selected / count * count;
-                            let mut lines = vec![];
-                            let en = self.settings.english(line);
-                            for (i, c) in rows.candidates.iter().enumerate().skip(start).take(count)
-                            {
-                                let marker = if i == *selected { "›" } else { " " };
-                                let label = crate::menu::sanitize_text(&c.label);
-                                let description = if en {
-                                    let mut translated = c.clone();
-                                    crate::locale::localize(&mut translated);
-                                    crate::menu::sanitize_text(&translated.description)
-                                } else {
-                                    crate::menu::sanitize_text(&c.description)
-                                };
-                                lines.push(crate::menu::truncate_to_width(
-                                    &format!("{marker} {label}  {description}"),
-                                    80,
-                                ));
-                            }
-                            let key = &self.settings.unix;
-                            let (detail, hub) = if en {
-                                ("Details", "Workbench")
-                            } else {
-                                ("详情", "工作台")
-                            };
-                            lines.push(format!(
-                                "{}/{} · {} {detail} · {} {hub}",
-                                *selected + 1,
-                                n,
-                                key.trigger,
-                                key.hub
-                            ));
-                            response = format!("list\t{}", lines.join("\t"));
+                            let preview = self.preview(s, rows, &rows.candidates[*selected])?;
+                            response =
+                                inline::frame(&self.settings, rows, *selected, s, screen, &preview);
                         }
                     }
-                    out.write_all(format!("{id}\t{response}\n").as_bytes())?;
+                    writeln!(writer.lock().unwrap(), "{id}\t{response}")?;
                 }
                 _ => anyhow::bail!("Unsupported editor request"),
             }
@@ -333,7 +369,7 @@ pub fn start(
     std::thread::Builder::new()
         .name("blueberry-session".into())
         .spawn(move || {
-            let Ok(engine) = Engine::new(shell, settings, &catalog) else {
+            let Ok(engine) = Engine::new(shell, settings, &catalog, index_report) else {
                 eprintln!("Blueberry: cannot load completion catalog");
                 return;
             };
@@ -346,53 +382,6 @@ pub fn start(
                     }
                 });
             }
-            // WSL can inherit hundreds of slow mounted Windows directories.
-            // Keep native edits and the first menu independent of PATH enumeration.
-            let scan = engine.clone();
-            std::thread::spawn(move || {
-                let started = std::time::Instant::now();
-                let path = env::var_os("PATH").unwrap_or_default();
-                let mut d = crate::engine::Discovery::new(&path, std::ffi::OsStr::new(""));
-                let cache = config::cache_dir().join("unix-commands.json");
-                let persistent =
-                    cache.is_absolute() && env::split_paths(&path).all(|p| p.is_absolute());
-                let seed = persistent
-                    .then(|| d.unix_seed(&cache))
-                    .flatten()
-                    .map(Arc::new);
-                if let Some(seed) = &seed {
-                    *scan.index.write().unwrap() = seed.clone();
-                }
-                let mut last = std::time::Instant::now();
-                while !d.step() {
-                    if seed.is_none() && last.elapsed() >= Duration::from_millis(100) {
-                        let snapshot = Arc::new(d.snapshot());
-                        *scan.index.write().unwrap() = snapshot;
-                        last = std::time::Instant::now();
-                    }
-                }
-                let final_index = Arc::new(d.snapshot());
-                *scan.index.write().unwrap() = final_index.clone();
-                if persistent
-                    && final_index.is_complete()
-                    && seed
-                        .as_ref()
-                        .is_none_or(|old| !old.same_executables(&final_index))
-                {
-                    let _ = final_index.save(&cache);
-                }
-                // Non-sensitive, per-session discovery identity for diagnostics.
-                // Publish only after a fresh scan. Never persist query text.
-                let state = serde_json::json!({
-                    "seed": seed.is_some(), "complete": final_index.is_complete(),
-                    "commands": final_index.len(),
-                    "scan_ms": started.elapsed().as_secs_f64()*1000.0
-                });
-                let tmp = index_report.with_extension("tmp");
-                if std::fs::write(&tmp, state.to_string()).is_ok() {
-                    let _ = std::fs::rename(tmp, index_report);
-                }
-            });
             for stream in server.incoming().flatten() {
                 if Arc::strong_count(&engine) > 8 {
                     continue;
@@ -412,6 +401,7 @@ pub fn start(
     Ok(source
         .replace("@TRIGGER@", &trigger.to_string())
         .replace("@HUB@", &hub.to_string())
+        .replace("@SESSION_KEYS@", &session::KEYS.join(" "))
         .replace("@AUTO@", if auto { "1" } else { "0" }))
 }
 

@@ -1,7 +1,132 @@
 //! Provider implementations; shared policy remains in the parent module.
 use super::*;
 
+fn library_dirs(root: &Path) -> Vec<PathBuf> {
+    let mut dirs = vec![root.join("Lib")];
+    if let Ok(entries) = fs::read_dir(root.join("lib")) {
+        for e in entries.flatten().take(4096) {
+            if e.file_name()
+                .to_str()
+                .and_then(|s| s.strip_prefix("python3."))
+                .is_some_and(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))
+            {
+                dirs.push(e.path());
+            }
+        }
+    }
+    dirs
+}
+
+fn interpreter_root(query: &ProjectQuery) -> Option<PathBuf> {
+    for key in ["VIRTUAL_ENV", "CONDA_PREFIX", "PYTHONHOME"] {
+        if let Some(root) = query
+            .environment
+            .get(key)
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
+        {
+            return Some(root);
+        }
+    }
+    let name = executable_stem(&query.command);
+    if !matches!(name.as_str(), "python" | "python3") {
+        return None;
+    }
+    let file = if cfg!(windows) {
+        format!("{name}.exe")
+    } else {
+        name
+    };
+    for dir in std::env::split_paths(query.environment.get("PATH")?).take(256) {
+        if !dir.is_absolute() || !dir.join(&file).is_file() {
+            continue;
+        }
+        return if cfg!(windows) {
+            Some(dir)
+        } else {
+            dir.parent().map(Path::to_owned)
+        };
+    }
+    None
+}
+
+fn module_name(name: &str) -> bool {
+    name.chars().next().is_some_and(|c| c.is_alphabetic())
+        && name.chars().all(|c| c.is_alphanumeric() || c == '_')
+}
+
+fn modules(query: &ProjectQuery, stop: &AtomicBool) -> ProviderResult {
+    let mut result = ProviderResult::default();
+    let mut roots = vec![query.cwd.clone()];
+    if let Some(path) = query.environment.get("PYTHONPATH") {
+        roots.extend(
+            std::env::split_paths(path)
+                .filter(|p| p.is_absolute())
+                .take(32),
+        );
+    }
+    if let Some(root) = interpreter_root(query) {
+        for lib in library_dirs(&root) {
+            roots.extend([lib.join("site-packages"), lib.join("dist-packages"), lib]);
+        }
+        // venv installs its own packages but uses the base interpreter's stdlib.
+        if let Ok(config) = read_limited(&root.join("pyvenv.cfg"), 16384)
+            && let Some(home) = config
+                .lines()
+                .filter_map(|l| l.split_once('='))
+                .find_map(|(k, v)| (k.trim() == "home").then(|| PathBuf::from(v.trim())))
+            && home.is_absolute()
+        {
+            let base = if home.ends_with("bin") {
+                home.parent().unwrap_or(&home)
+            } else {
+                &home
+            };
+            roots.extend(library_dirs(base));
+        }
+    }
+    let mut seen = BTreeSet::new();
+    for dir in roots {
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
+        add_watch_path(&mut result, &dir);
+        for entry in entries.flatten().take(8192) {
+            if cancelled(stop) {
+                result.incomplete = true;
+                return result;
+            }
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            let module = name.strip_suffix(".py").unwrap_or(&name);
+            if !module_name(module) || seen.contains(module) {
+                continue;
+            }
+            let file = entry.path();
+            if if name.ends_with(".py") {
+                file.is_file()
+            } else {
+                file.join("__main__.py").is_file()
+            } {
+                seen.insert(module.to_owned());
+            }
+        }
+    }
+    add_values(
+        &mut result,
+        seen,
+        "当前解释器的可运行模块",
+        "python.module",
+        &query.prefix,
+    );
+    result.finish()
+}
+
 pub(super) fn collect_python(query: &ProjectQuery, cancelled_flag: &AtomicBool) -> ProviderResult {
+    if active_scope(query, "python") == "modules" {
+        return modules(query, cancelled_flag);
+    }
     let mut result = ProviderResult::default();
     if (active_scope(query, "python") == "dependencies"
         || matches!(executable_stem(&query.command).as_str(), "pip" | "pip3"))
@@ -11,7 +136,10 @@ pub(super) fn collect_python(query: &ProjectQuery, cancelled_flag: &AtomicBool) 
             .or_else(|| query.environment.get("CONDA_PREFIX"))
     {
         let root = PathBuf::from(root);
-        let candidates = [root.join("Lib/site-packages"), root.join("lib")];
+        let candidates = library_dirs(&root)
+            .into_iter()
+            .map(|d| d.join("site-packages"))
+            .chain([root.join("lib")]);
         for dir in candidates {
             add_watch_path(&mut result, &dir);
             if let Ok(entries) = fs::read_dir(dir) {
@@ -157,23 +285,74 @@ pub(super) fn collect_python(query: &ProjectQuery, cancelled_flag: &AtomicBool) 
 pub(super) fn collect_conda(query: &ProjectQuery, _: &AtomicBool) -> ProviderResult {
     let mut result = ProviderResult::default();
     let mut roots = BTreeSet::new();
-    for key in ["CONDA_PREFIX", "CONDA_ROOT", "MAMBA_ROOT_PREFIX"] {
-        if let Some(value) = query.environment.get(key).filter(|v| !v.is_empty()) {
-            roots.insert(PathBuf::from(value));
+    let mut dirs = BTreeSet::new();
+    let mut envs = BTreeSet::new();
+    let vars = &query.environment;
+    for key in ["CONDA_ROOT", "MAMBA_ROOT_PREFIX"] {
+        if let Some(p) = vars.get(key) {
+            roots.insert(PathBuf::from(p));
         }
     }
-    let mut envs = BTreeSet::new();
-    for root in roots {
-        if let Some(name) = root.file_name().and_then(|v| v.to_str()) {
-            envs.insert(name.to_owned());
+    if let Some(exe) = vars.get("CONDA_EXE").map(Path::new)
+        && let Some(root) = exe.parent().and_then(Path::parent)
+    {
+        roots.insert(root.to_owned());
+    }
+    if let Some(prefix) = vars.get("CONDA_PREFIX").map(Path::new) {
+        if let Some(dir) = prefix.parent().filter(|p| p.ends_with("envs")) {
+            dirs.insert(dir.to_owned());
+            if let Some(root) = dir.parent() {
+                roots.insert(root.to_owned());
+            }
+        } else if vars.get("CONDA_DEFAULT_ENV").is_none_or(|s| s == "base") {
+            roots.insert(prefix.to_owned());
         }
-        let env_dir = root.join("envs");
-        add_watch_path(&mut result, &env_dir);
-        if let Ok(entries) = fs::read_dir(env_dir) {
+        if prefix.join("conda-meta").is_dir()
+            && let Some(active) = vars.get("CONDA_DEFAULT_ENV")
+        {
+            envs.insert(active.clone());
+        }
+    }
+    if let Some(path) = vars.get("CONDA_ENVS_PATH") {
+        dirs.extend(std::env::split_paths(path));
+    }
+    for root in roots.into_iter().filter(|p| p.is_absolute()) {
+        if root.join("conda-meta").is_dir() {
+            envs.insert("base".to_owned());
+        }
+        dirs.insert(root.join("envs"));
+    }
+    if let Some(home) = vars
+        .get("HOME")
+        .or_else(|| vars.get("USERPROFILE"))
+        .map(Path::new)
+        && home.is_absolute()
+        && (vars.contains_key("CONDA_EXE") || !dirs.is_empty())
+    {
+        let dir = home.join(".conda");
+        dirs.insert(dir.join("envs"));
+        let file = dir.join("environments.txt");
+        if let Ok(data) = read_limited(&file, MANIFEST_LIMIT) {
+            add_watch_path(&mut result, &file);
+            for path in data.lines().take(512).map(Path::new) {
+                if path.is_absolute()
+                    && path.join("conda-meta").is_dir()
+                    && path.parent().is_some_and(|p| p.ends_with("envs"))
+                    && let Some(name) = path.file_name().and_then(|s| s.to_str())
+                {
+                    envs.insert(name.to_owned());
+                }
+            }
+        }
+    }
+    for dir in dirs.into_iter().filter(|p| p.is_absolute()).take(64) {
+        add_watch_path(&mut result, &dir);
+        if let Ok(entries) = fs::read_dir(dir) {
             envs.extend(
                 entries
                     .flatten()
-                    .filter(|e| e.path().is_dir())
+                    .take(2048)
+                    .filter(|e| e.path().join("conda-meta").is_dir())
                     .filter_map(|e| e.file_name().into_string().ok()),
             );
         }

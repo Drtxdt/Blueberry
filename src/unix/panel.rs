@@ -65,7 +65,7 @@ impl<'a> Panel<'a> {
                 field,
                 &form.provider_context(),
                 self.cwd,
-                &self.engine.environment,
+                &self.engine.session.snapshot().0.vars,
                 self.engine.catalog.sources.get(&field.source),
             );
             match result {
@@ -111,7 +111,7 @@ impl<'a> Panel<'a> {
             }
         } else if let Some(c) = row {
             self.ui
-                .activate(c, &self.engine.environment, &[], self.cwd)?
+                .activate(c, &self.engine.session.snapshot().0.vars, &[], self.cwd)?
         } else {
             None
         };

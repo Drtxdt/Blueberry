@@ -1994,6 +1994,8 @@ positional = "path"
 examples = ["grep -n TODO README.md"]
 keywords = ["unix", "Search text by pattern"]
 options = [
+  {name="--regexp", names=["-e"], description="指定匹配模式", detail="支持重复指定多个匹配模式。", value_kind="text"},
+  {name="--file", names=["-f"], description="从文件读取匹配模式", detail="文件每行包含一个匹配模式。", value_kind="path"},
   {name="--ignore-case", description="忽略大小写", detail="忽略大小写。", value_kind="none"},
   {name="--line-number", description="显示匹配行号", detail="显示匹配行号。", value_kind="none"},
   {name="--recursive", description="递归搜索", detail="递归搜索。", value_kind="none"},

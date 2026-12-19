@@ -1,3 +1,8 @@
+支持重复指定多个匹配模式。	Repeat this option to match several patterns.
+文件每行包含一个匹配模式。	Each line in the file is a pattern.
+使用当前工作区的包、节点和启动文件。	Use packages, nodes and launch files from the current workspace.
+先选包，再选 launch 目录中的启动文件。	Select a package and then a file in its launch directory.
+先选包，再选已安装的可执行程序。	Select a package and then an installed executable.
 GET 和 HEAD 用于读取。写入类方法可能改变远端数据。	Use GET or HEAD to read data. Write requests can change remote data.
 PowerShell 5.1 中 curl 和 wget 通常是本命令的别名。要使用 curl 参数，请明确输入 curl.exe。	In Windows PowerShell 5.1, curl and wget may be aliases for this cmdlet. Use curl.exe to pass options to curl.
 rebase 前自动保存本地改动，并在 rebase 后尝试恢复。	Stash local changes before rebasing and try to reapply them afterward.

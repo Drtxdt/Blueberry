@@ -96,11 +96,16 @@ pub fn interact() -> Result<u32> {
         UnixStream::connect(env::var_os("BLUEBERRY_EDITOR_SOCKET").context("No active session")?)?;
     socket.set_read_timeout(Some(Duration::from_secs(5)))?;
     let mut input = BufReader::new(socket.try_clone()?);
-    let mut names = context::session_names(names);
-    while serde_json::to_string(&names)?.len() > 98304 {
-        names.truncate(names.len() / 2)
+    // An automatic editor has already supplied its state on a persistent
+    // connection. Do not overwrite it with a subshell's incomplete view.
+    if args.next().as_deref() != Some("live") {
+        let mut names = context::session_names(names);
+        while serde_json::to_string(&names)?.len() > 98304 {
+            names.truncate(names.len() / 2)
+        }
+        writeln!(socket, "env\t{}", session::packet())?;
+        writeln!(socket, "names\t{}", serde_json::to_string(&names)?)?;
     }
-    writeln!(socket, "names\t{}", serde_json::to_string(&names)?)?;
     writeln!(socket, "{kind}\t0\t{point}\t{cwd}\t{line}")?;
     let mut display = Display::enter()?;
     let mut action = String::from("redraw");

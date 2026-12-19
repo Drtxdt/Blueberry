@@ -971,6 +971,7 @@ value_name = ""
 name = "-m"
 description = "按模块名称运行"
 detail = "按模块名称运行。"
+provider = "python.modules"
 value_kind = "text"
 values = [
     { name = "venv", description = "创建 Python 虚拟环境" },

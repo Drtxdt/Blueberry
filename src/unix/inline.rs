@@ -1,0 +1,126 @@
+//! Render the same frame as the foreground menu. ZLE exposes plain text and
+//! character ranges, so its editable buffer never contains terminal escapes.
+use super::*;
+use std::fmt::Write as _;
+
+pub(super) fn frame(
+    config: &Config,
+    rows: &Completion,
+    selected: usize,
+    s: &Snapshot,
+    (width, height): (u16, u16),
+    preview: &Snapshot,
+) -> String {
+    let ctx = blueberry_parser::posix::context(&s.line, s.cursor);
+    let mut frame = crate::menu::render_with_state(
+        &rows.candidates,
+        selected,
+        &ctx.prefix,
+        width.saturating_sub(2).clamp(4, 240),
+        config,
+        crate::menu::MenuState {
+            command: &s.line,
+            incomplete: rows.pending,
+            argument_hint: Some(&rows.argument_hint),
+            ..Default::default()
+        },
+        height.saturating_sub(4).clamp(1, 12) as usize,
+    );
+    if frame.has_status {
+        let keys = &config.unix;
+        let (details, hub, accept) = if config.english(&s.line) {
+            ("Details", "Workbench", "Insert")
+        } else {
+            ("详情", "工作台", "填入")
+        };
+        let footer = format!(
+            "{}/{} · Tab {accept} · {} {details} · {} {hub}",
+            selected + 1,
+            rows.candidates.len(),
+            keys.trigger,
+            keys.hub
+        );
+        if let Some(last) = frame.lines.last_mut() {
+            *last = crate::menu::truncate_to_width(&footer, frame.width as usize);
+        }
+    }
+    let rendered = zle(&frame.lines, s.line.chars().count());
+    format!(
+        "list\t{}\t{}\t{rendered}",
+        preview.point(CursorUnit::Character),
+        preview.line
+    )
+}
+
+fn color(c: &str) -> Option<u16> {
+    let v = c.parse::<u8>().ok()? as u16;
+    Some((v * 5 + 127) / 255)
+}
+
+fn style(sgr: &str) -> Option<String> {
+    let mut codes = sgr.split(';');
+    let mut attrs = vec![];
+    while let Some(code) = codes.next() {
+        match code {
+            "1" => attrs.push("bold".to_owned()),
+            "38" | "48" => {
+                if codes.next()? != "2" {
+                    return None;
+                }
+                // 256-colour cube also works on ZLE before 5.9.
+                let n = 16
+                    + 36 * color(codes.next()?)?
+                    + 6 * color(codes.next()?)?
+                    + color(codes.next()?)?;
+                attrs.push(format!("{}={n}", if code == "38" { "fg" } else { "bg" }));
+            }
+            _ => return None,
+        }
+    }
+    Some(attrs.join(","))
+}
+
+fn zle(lines: &[String], mut offset: usize) -> String {
+    let mut text = String::new();
+    let mut ranges = String::new();
+    for line in lines {
+        text.push('\t');
+        offset += 1; // leading newline in POSTDISPLAY
+        let mut attr = None;
+        let mut rest = line.as_str();
+        loop {
+            let (part, next) = rest
+                .split_once("\x1b[")
+                .map_or((rest, None), |(s, n)| (s, Some(n)));
+            let start = offset;
+            text.push_str(part);
+            offset += part.chars().count();
+            if let Some(ref a) = attr
+                && start < offset
+            {
+                let _ = write!(ranges, "P{start} {offset} {a};");
+            }
+            let Some((sgr, tail)) = next.and_then(|n| n.split_once('m')) else {
+                break;
+            };
+            attr = style(sgr);
+            rest = tail;
+        }
+    }
+    format!("{}{text}", ranges.trim_end_matches(';'))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn zle_styles_use_character_offsets_across_lines() {
+        let packet = super::zle(
+            &[
+                "标".into(),
+                "\x1b[38;2;255;255;255;48;2;0;0;255m› 项\x1b[0m".into(),
+            ],
+            0,
+        );
+        assert_eq!(packet, "P3 6 fg=231,bg=21\t标\t› 项");
+    }
+}

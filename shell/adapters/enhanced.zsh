@@ -1,26 +1,36 @@
-# Keep tab, completion plugins and the main editor map intact.
-typeset -gi _bb_seq=0 _bb_active=0 _bb_fd=-1 _bb_pt=-1
-typeset -g _bb_last='' _bb_post='' _bb_pending=''
+# Only the shell owns BUFFER. Keep the previous bindings as fallbacks.
+typeset -gi _bb_seq=0 _bb_active=0 _bb_fd=-1 _bb_pt=-1 _bb_watch=0 _bb_drawn=-1 _bb_point=0
+typeset -g _bb_edit=''
+typeset -g _bb_last='' _bb_dir='' _bb_post='' _bb_pending='' _bb_env='' _bb_names='' _bb_size=''
+typeset -ga _bb_marks
 _bb_close() {
-    [[ $POSTDISPLAY == "$_bb_post" ]] && POSTDISPLAY=''
+    [[ -n $_bb_post && $POSTDISPLAY == "$_bb_post" ]] && POSTDISPLAY=''
+    if (( $#_bb_marks )); then
+        region_highlight=( "${(@)region_highlight:|_bb_marks}" )
+        _bb_marks=()
+    fi
     _bb_post=''
     _bb_active=0
+    _bb_edit=''
+    _bb_drawn=-1
+    _bb_watch=0
 }
 _bb_manual() {
     emulate -L zsh
     local before=$BUFFER point=$CURSOR result pos
     (( ++_bb_seq ))
     _bb_close
-    result=$({ print -rn -- "$before"$'\0'; print -rl -- ${(k)aliases}; print -rn -- $'\0'; print -rl -- ${(k)functions}; } | "$BLUEBERRY_BIN" __editor "$1" "$point") || return 0
+    if (( _bb_fd >= 0 )); then
+        result=$(print -rn -- "$before" | "$BLUEBERRY_BIN" __editor "$1" "$point" live) || return 0
+    else
+        result=$({ print -rn -- "$before"$'\0'; print -rl -- ${(k)aliases}; print -rn -- $'\0'; print -rl -- ${(k)functions}; print -rn -- $'\0'; print -rl -- ${(k)builtins}; } | "$BLUEBERRY_BIN" __editor "$1" "$point") || return 0
+    fi
     pos=${result%%$'\t'*}
     if [[ $result == *$'\t'* && $pos == <-> && $before == "$BUFFER" && $point == $CURSOR ]]; then
         BUFFER=${result#*$'\t'}
         CURSOR=$pos
-        _bb_last=$BUFFER _bb_pt=$CURSOR
     fi
-    # Alternate-screen restore plus a pending SIGWINCH can leave ZLE's
-    # incremental display cache out of sync (only the inserted suffix was
-    # visible under tmux). Force the builtin to redraw the complete buffer.
+    _bb_last=$BUFFER _bb_pt=$CURSOR
     zle .redisplay
 }
 _bb_open_menu() { _bb_manual menu }
@@ -38,71 +48,157 @@ _bb_bind $'\e[@TRIGGER@~' _bb_open_menu
 _bb_bind $'\e[@HUB@~' _bb_open_hub
 unfunction _bb_bind
 
+# Autosuggestions can append POSTDISPLAY to BUFFER. Clear our own overlay
+# before any of its acceptance widgets run, preserving normal ghost completion.
+_bb_guard() {
+    if (( _bb_active )); then
+        (( ++_bb_seq ))
+        _bb_close
+    fi
+    zle "_bb_saved_$WIDGET" -w -- "$@"
+}
+_bb_suggest() {
+    # An asynchronous history search may finish after our menu was drawn.
+    # It can still update normal ghost text whenever the menu is closed.
+    if (( _bb_active )) && [[ $BUFFER == "$_bb_last" && $CURSOR == $_bb_pt ]]; then
+        return 0
+    fi
+    zle _bb_saved_suggest -w -- "$@"
+}
+_bb_sync() {
+    emulate -L zsh
+    (( _bb_fd >= 0 )) || return 0
+    local key v data='' widget
+    if (( ${+widgets[autosuggest-accept]} )); then
+        if [[ -n $widgets[autosuggest-suggest] && -z $widgets[_bb_saved_suggest] ]]; then
+            zle -A autosuggest-suggest _bb_saved_suggest
+            zle -N autosuggest-suggest _bb_suggest
+        fi
+        for widget in $ZSH_AUTOSUGGEST_ACCEPT_WIDGETS $ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS \
+            $ZSH_AUTOSUGGEST_EXECUTE_WIDGETS autosuggest-accept autosuggest-partial-accept autosuggest-execute; do
+            [[ -n ${widgets[$widget]} && -z ${widgets[_bb_saved_$widget]} ]] || continue
+            zle -A "$widget" "_bb_saved_$widget"
+            zle -N "$widget" _bb_guard
+            ZSH_AUTOSUGGEST_IGNORE_WIDGETS+=("$widget")
+        done
+    fi
+    for key in @SESSION_KEYS@; do
+        v=${(P)key}
+        [[ $v == *[[:cntrl:]]* ]] && v=''
+        data+=$'\t'"$v"
+    done
+    if [[ $data != "$_bb_env" && $#data -lt 30000 ]]; then
+        print -r -u $_bb_fd -- "env$data" && _bb_env=$data
+    fi
+    local -a a f b e
+    a=(${(k)aliases}) f=(${(k)functions}) b=(${(k)builtins}) e=(${(k)parameters[(R)*export*]})
+    data="${(j: :)a}"$'\t'"${(j: :)f}"$'\t'"${(j: :)b}"$'\t'"${(j: :)e}"
+    if [[ $data != "$_bb_names" && $#data -lt 30000 && $data != *$'\n'* && $data != *$'\r'* ]]; then
+        print -r -u $_bb_fd -- "shell"$'\t'"$data" && _bb_names=$data
+    fi
+    return 0
+}
 _bb_send() {
     (( _bb_fd >= 0 )) || return 0
     (( ++_bb_seq ))
-    print -rn -u $_bb_fd -- "$1"$'\t'"$_bb_seq"$'\t'"$CURSOR"$'\t'"$PWD"$'\t'"$BUFFER"$'\n' || _bb_close
+    _bb_dir=$PWD
+    if [[ $_bb_size != "$COLUMNS:$LINES" ]]; then
+        print -r -u $_bb_fd -- size$'\t'$COLUMNS$'\t'$LINES
+        _bb_size="$COLUMNS:$LINES"
+    fi
+    [[ $1 == auto ]] && _bb_watch=$_bb_seq || _bb_watch=0
+    print -r -u $_bb_fd -- "$1"$'\t'"$_bb_seq"$'\t'"$CURSOR"$'\t'"$PWD"$'\t'"$BUFFER" || _bb_close
 }
 _bb_redraw() {
-    # A single paste can issue a redraw hook per byte. Invalidate the
-    # previous request, then defer parsing and copying until the last key.
     if (( PENDING || KEYS_QUEUED_COUNT )); then
+        # A queued key can arrive while the fd widget is finishing its
+        # redraw. Keep the visible selection until the buffer really changes.
+        if (( _bb_active )) && [[ $_bb_last == "$BUFFER" && $_bb_pt == $CURSOR ]]; then
+            return 0
+        fi
         (( ++_bb_seq ))
         (( _bb_active )) && _bb_close
         _bb_pt=-1
         return 0
     fi
     emulate -L zsh
-    [[ $_bb_last == "$BUFFER" && $_bb_pt == $CURSOR ]] && return 0
+    if [[ $_bb_last == "$BUFFER" && $_bb_pt == $CURSOR && $_bb_size == "$COLUMNS:$LINES" && $KEYMAP != vicmd ]]; then
+        if (( _bb_active )) && [[ $POSTDISPLAY != "$_bb_post" ]]; then
+            POSTDISPLAY=$_bb_post
+            region_highlight=( "${(@)region_highlight:|_bb_marks}" "$_bb_marks[@]" )
+        fi
+        return 0
+    fi
     _bb_close
     _bb_last=$BUFFER _bb_pt=$CURSOR
     (( ++_bb_seq ))
-    [[ -n $BUFFER && -z $POSTDISPLAY && $KEYMAP != vicmd && $BUFFER != *[[:cntrl:]]* && $PWD != *[[:cntrl:]]* ]] || return 0
+    [[ -n $BUFFER && $KEYMAP != vicmd && $#BUFFER -lt 8192 && $BUFFER != *[[:cntrl:]]* && $PWD != *[[:cntrl:]]* ]] || return 0
     _bb_send auto
 }
 _bb_ready() {
     emulate -L zsh
     local packet chunk
-    local -a fields
-    # One bounded read per readiness event. A stream read may contain
-    # part of a UTF-8 character, several replies, or both.
-    if ! sysread -i "$1" -s 16384 chunk; then
+    local -a fields packets
+    if ! sysread -i "$1" -s 32768 chunk; then
         zle -F $1
         _bb_fd=-1
         _bb_close
         return 0
     fi
+    # Split once. Pattern removal from the end of a long, multibyte ZLE
+    # frame otherwise retries the match at each character.
     _bb_pending+=$chunk
-    [[ $_bb_pending == *$'\n'* ]] || return 0
-    packet=${_bb_pending%$'\n'*}
-    _bb_pending=${_bb_pending##*$'\n'}
-    # Requests and replies are ordered. Earlier frames cannot belong
-    # to the newest revision, even when the editor now has the same text.
-    packet=${packet##*$'\n'}
-    fields=("${(@ps:\t:)packet}")
-    [[ $fields[1] == $_bb_seq && $BUFFER == "$_bb_last" && $CURSOR == $_bb_pt ]] || return 0
-    _bb_close
-    if [[ $fields[2] == edit && $fields[3] == <-> ]]; then
-        BUFFER=$fields[4] CURSOR=$fields[3]
-        _bb_last=$BUFFER _bb_pt=$CURSOR
-    elif [[ $fields[2] == list && -z $POSTDISPLAY && $KEYMAP != vicmd ]]; then
-        _bb_active=1
-        _bb_post=$'\n'"${(F)fields[3,-1]}"
-        POSTDISPLAY=$_bb_post
+    packets=("${(@f)_bb_pending}")
+    if [[ $chunk[-1] == $'\n' ]]; then
+        _bb_pending=''
+    else
+        _bb_pending=$packets[-1]
+        packets[-1]=()
     fi
-    zle -R
+    for packet in "$packets[@]"; do
+        [[ -n $packet ]] || continue
+        fields=("${(@ps:\t:)packet}")
+        [[ $fields[1] == $_bb_seq && $_bb_dir == "$PWD" && $BUFFER == "$_bb_last" && $CURSOR == $_bb_pt && $KEYMAP != vicmd ]] || continue
+        if [[ $fields[2] == refresh ]]; then
+            (( _bb_watch == _bb_seq )) && _bb_send auto
+            continue
+        fi
+        local watch=$_bb_watch
+        _bb_close
+        _bb_watch=$watch
+        if [[ $fields[2] == edit && $fields[3] == <-> ]]; then
+            BUFFER=$fields[4] CURSOR=$fields[3]
+            _bb_last=$BUFFER _bb_pt=$CURSOR
+        elif [[ $fields[2] == list && $fields[3] == <-> ]]; then
+            _bb_drawn=$_bb_seq _bb_point=$fields[3] _bb_edit=$fields[4]
+            _bb_active=1
+            _bb_post=$'\n'"${(F)fields[6,-1]}"
+            POSTDISPLAY=$_bb_post
+            if [[ -z $PREDISPLAY && -n $fields[5] ]]; then
+                _bb_marks=("${(@s:;:)fields[5]}")
+                region_highlight+=("$_bb_marks[@]")
+            fi
+        fi
+        zle -R
+    done
 }
-# Install dispatchers before ZLE reads a key. Switching keymaps from the
-# asynchronous fd callback is too late for the already pending first key.
 _bb_dispatch() {
     emulate -L zsh
     local key=$KEYS original=${_bb_original[$KEYS]}
-    if (( _bb_active )); then
-        if [[ "$BUFFER" != "$_bb_last" || $CURSOR != $_bb_pt ]]; then
-            _bb_close
-            return 0
-        fi
+    if (( _bb_active )) && [[ $_bb_dir == "$PWD" && $BUFFER == "$_bb_last" && $CURSOR == $_bb_pt ]]; then
         case ${_bb_action[$key]} in
+            take)
+                # Apply an already displayed edit before the next keystroke.
+                # Do not wait for a socket round trip on quick Tab + typing.
+                if (( _bb_drawn == _bb_seq )); then
+                    _bb_send accepted
+                    BUFFER=$_bb_edit CURSOR=$_bb_point
+                    _bb_last=$BUFFER _bb_pt=$CURSOR
+                    _bb_close
+                else
+                    _bb_send take
+                fi
+                ;;
             skip) (( ++_bb_seq )); _bb_close; zle -R ;;
             *) _bb_send "${_bb_action[$key]}" ;;
         esac
@@ -128,18 +224,22 @@ if [[ @AUTO@ == 1 && $(bindkey '^M') == *' accept-line' && $(bindkey '^J') == *'
     zle -N _bb_dispatch
     _bb_key $'\r' take
     _bb_key $'\n' take
+    _bb_key $'\t' take
     _bb_key $'\e[B' next
     _bb_key $'\e[A' prev
     _bb_key $'\eOB' next
     _bb_key $'\eOA' prev
     [[ $(bindkey $'\e') == *' undefined-key' ]] && _bb_key $'\e' skip
-    autoload -Uz add-zle-hook-widget
+    autoload -Uz add-zle-hook-widget add-zsh-hook
+    add-zsh-hook precmd _bb_sync
     if (( ${+widgets[zle-line-pre-redraw]} )); then
         add-zle-hook-widget line-pre-redraw _bb_redraw
     else
         zle -N zle-line-pre-redraw _bb_redraw
     fi
     add-zle-hook-widget line-finish _bb_finish
+elif [[ @AUTO@ == 1 ]]; then
+    print -u2 -- 'Blueberry: automatic menu unavailable (Enter binding or ZLE socket). Use the configured manual menu key.'
 fi
 
 if [[ $BLUEBERRY_BIN == */blueberry-next ]] && ! command -v blueberry-next >/dev/null 2>&1; then

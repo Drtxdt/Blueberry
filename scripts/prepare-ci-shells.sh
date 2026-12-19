@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All three tools are Ubuntu packages. Unrelated preconfigured vendor feeds
+# Use Ubuntu packages for the editors and the PTY screen decoder. Unrelated preconfigured vendor feeds
 # can be inaccessible from individual runners. Keep Ubuntu signature checks
 # and scope the source selection to these invocations.
 set -euo pipefail
@@ -9,4 +9,4 @@ if [[ ! -s $sources ]]; then
 fi
 options=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=- -o Acquire::Retries=3)
 sudo apt-get "${options[@]}" update -qq
-sudo apt-get "${options[@]}" install -y fish zsh tmux
+sudo apt-get "${options[@]}" install -y fish zsh tmux python3-pyte

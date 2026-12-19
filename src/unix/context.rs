@@ -30,7 +30,10 @@ fn safe(s: &str) -> bool {
 
 pub(super) fn session_names(raw: &str) -> Vec<(String, String)> {
     let mut names = Vec::new();
-    for (kind, section) in ["alias", "function"].into_iter().zip(raw.split('\0')) {
+    for (kind, section) in ["alias", "function", "builtin"]
+        .into_iter()
+        .zip(raw.split('\0'))
+    {
         for name in section.lines().filter(|s| safe(s)).take(512) {
             names.push((kind.to_owned(), name.to_owned()))
         }
@@ -161,10 +164,36 @@ fn gather(kind: &str, cwd: &Path) -> Vec<String> {
 }
 
 impl Local {
+    pub fn shell(&self, raw: &str) -> Result<()> {
+        let sections: Vec<_> = raw.split('\t').collect();
+        ensure!(sections.len() == 4, "Invalid shell names");
+        let mut names = vec![];
+        for (group, section) in ["alias", "function", "builtin", "env"]
+            .into_iter()
+            .zip(sections)
+        {
+            for name in section
+                .split_ascii_whitespace()
+                .filter(|s| safe(s))
+                .take(1024)
+            {
+                if group != "env"
+                    || crate::environment::safe_name(name)
+                        && crate::paths::simple_environment_name(name)
+                {
+                    names.push((group.into(), name.into()));
+                }
+            }
+        }
+        *self.names.lock().unwrap() = names;
+        Ok(())
+    }
     pub fn update(&self, raw: &str) -> Result<()> {
         let mut data: Vec<(String, String)> = serde_json::from_str(raw)?;
-        data.truncate(1536);
-        data.retain(|(kind, v)| safe(v) && matches!(kind.as_str(), "function" | "alias" | "env"));
+        data.truncate(4096);
+        data.retain(|(kind, v)| {
+            safe(v) && matches!(kind.as_str(), "function" | "alias" | "builtin" | "env")
+        });
         *self.names.lock().unwrap() = data;
         Ok(())
     }
@@ -184,7 +213,7 @@ impl Local {
             names
                 .iter()
                 .filter(|(k, _)| k == "env")
-                .map(|(_, n)| (n.clone(), String::new()))
+                .map(|(_, n)| (n.clone(), base.get(n).cloned().unwrap_or_default()))
                 .collect(),
         )
     }
@@ -192,6 +221,8 @@ impl Local {
         if ctx.suppressed || ctx.prefix.contains('$') {
             return;
         }
+        // A shell alias, function or builtin shadows the corresponding
+        // executable. Keep a single, editable candidate in resolution order.
         let mut add = |name: &str, desc: &str, kind: CandidateKind, source: &str| {
             if !name.starts_with(&ctx.prefix) {
                 return;
@@ -211,13 +242,29 @@ impl Local {
             })
         };
         if ctx.command_position {
-            for (k, name) in self.names.lock().unwrap().iter() {
+            let names = self.names.lock().unwrap();
+            let mut seen = BTreeSet::new();
+            let winners: Vec<_> = names
+                .iter()
+                .filter(|(kind, name)| {
+                    kind != "env" && name.starts_with(&ctx.prefix) && seen.insert(name)
+                })
+                .collect();
+            for (k, name) in winners {
                 match k.as_str() {
+                    "builtin" => add(
+                        name,
+                        "Shell 内建命令",
+                        CandidateKind::Command,
+                        "shell.builtin",
+                    ),
                     "alias" => add(name, "会话别名", CandidateKind::Alias, "shell.alias"),
                     "function" => add(name, "会话函数", CandidateKind::Function, "shell.function"),
                     _ => {}
                 }
             }
+            rows.candidates
+                .retain(|c| c.source.starts_with("shell.") || !seen.contains(&c.label));
         } else if let Some((kind, desc)) = choice(ctx) {
             let cache = self.cache.lock().unwrap();
             let ttl = if kind == "packages" { 30 } else { 2 };
