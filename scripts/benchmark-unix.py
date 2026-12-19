@@ -260,10 +260,18 @@ class Terminal:
             # Separate candidate rows from the preview. Require the actual
             # marked row and both alternatives in the visible list.
             rows = text.split(b"\n")[0 if self.auto else 2:]
-            if self.auto and self.shell != "zsh" and b"1/3 " not in text:
-                # Earlier prefixes can also contain the target. The final
-                # prefix has exactly the three fixture alternatives.
-                return False
+            if self.auto and self.shell != "zsh":
+                # ssbf2 also matches grub-mkpasswd-pbkdf2 on Ubuntu runners.
+                # Preserve the real PATH and every query. Before the last
+                # digit, all 30 fixtures still match. Only accept a frame
+                # with all three exact alternatives for the final prefix.
+                count = re.search(rb"\b1/(\d+) .*?F7 ", text)
+                if count is None or not 3 <= int(count[1]) < 30:
+                    return False
+                if kind != "fuzzy" and int(count[1]) != 3:
+                    return False
+                if any(expected+suffix not in text for suffix in (b"a", b"b", b"c")):
+                    return False
             if first is None and any(marker in row and expected in row for row in rows):
                 first = self.received
             return (first is not None and expected+b"b" in text and b"1/" in text and

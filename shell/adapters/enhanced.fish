@@ -223,19 +223,25 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
     function __blueberry_resize --on-variable COLUMNS
         set -g __blueberry_resized 1
     end
-    if functions -q fish_mode_prompt
-        functions -c fish_mode_prompt __blueberry_mode
-    end
-    function fish_mode_prompt
-        if functions -q __blueberry_mode
-            __blueberry_mode
+    set -l update __blueberry_update
+    if not string match -q '4.*' -- "$version"
+        # Fish 3 cannot mix editor functions and scripts in a binding.
+        # Fish 4 can read the new buffer directly in the same binding.
+        set update repaint-mode
+        if functions -q fish_mode_prompt
+            functions -c fish_mode_prompt __blueberry_mode
         end
-        printf '\e[0m'
-        __blueberry_update
+        function fish_mode_prompt
+            if functions -q __blueberry_mode
+                __blueberry_mode
+            end
+            printf '\e[0m'
+            __blueberry_update
+        end
     end
     if not set -q __blueberry_conflict
-        __blueberry_map $mode '' self-insert $flush repaint-mode
-        __blueberry_map $mode ' ' self-insert expand-abbr repaint-mode
+        __blueberry_map $mode '' self-insert $flush $update
+        __blueberry_map $mode ' ' self-insert expand-abbr $update
         if string match -q '4.*' -- "$version"
             # Fish 4 lets the binding observe the completed native delete.
             # Running a second prompt here can consume a pending Ctrl+C.
@@ -243,9 +249,9 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
         else
             __blueberry_map $mode \x7f backward-delete-char $flush repaint
         end
-        __blueberry_map $mode \cu backward-kill-line $flush repaint-mode
-        __blueberry_map $mode \e\[D backward-char $flush repaint-mode
-        __blueberry_map $mode \e\[C forward-char $flush repaint-mode
+        __blueberry_map $mode \cu backward-kill-line $flush $update
+        __blueberry_map $mode \e\[D backward-char $flush $update
+        __blueberry_map $mode \e\[C forward-char $flush $update
         if string match -q '3.3.*' -- "$version"
             __blueberry_map $mode \eOD backward-char $flush repaint-mode
             __blueberry_map $mode \eOC forward-char $flush repaint-mode
@@ -253,7 +259,7 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
         if string match -q '3.*' -- "$version"
             __blueberry_map $mode \x1f __blueberry_undo
         else
-            __blueberry_map $mode \x1f undo repaint-mode
+            __blueberry_map $mode \x1f undo $update
         end
         __blueberry_map $mode \t '__blueberry_dispatch take complete'
         __blueberry_map $mode \e\[A '__blueberry_dispatch prev up-or-search'

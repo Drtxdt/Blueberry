@@ -24,6 +24,8 @@ class Session:
         cfg.write_text("schema_version = 2\n"+config+"\n[learning]\nenabled=false\n[unix]\nautomatic=" +
                        ("true" if auto else "false") + "\n", encoding="utf8")
         self.data = bytearray()
+        self.fish = shell == "fish"
+        self.query_tail = b""
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             self.fd = 0
@@ -68,6 +70,13 @@ class Session:
                 break
             if not chunk:
                 break
+            if self.fish:
+                # Fish 4 can wait for the terminal's DA1 response before
+                # accepting input. Queries may straddle PTY reads.
+                stream = self.query_tail + chunk
+                self.query_tail = stream[-3:]
+                for _ in range(stream.count(b"\x1b[0c")):
+                    os.write(self.fd, b"\x1b[?1;2c")
             self.data.extend(chunk)
         return plain(self.data)
 
