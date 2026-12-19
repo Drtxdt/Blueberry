@@ -39,6 +39,12 @@ def prepare(version, spec, dotnet, patch_tag):
         raise ValueError("Upstream archive digest mismatch: " + version)
     # Re-extract only known archive members; never reuse a previously patched tree.
     with zipfile.ZipFile(io.BytesIO(data)) as z:
+        # The two pinned releases use different casing. Read the root notice
+        # from the authenticated archive, never a leftover in the build tree.
+        notice = {"2.0.0": "LICENSE", "2.4.5": "License.txt"}[version]
+        license_bytes = z.read("PSReadLine-" + spec["commit"] + "/" + notice)
+        if not license_bytes.strip():
+            raise ValueError("Upstream license missing: " + version)
         for entry in z.infolist():
             relative = Path(entry.filename).relative_to("PSReadLine-" + spec["commit"])
             if not relative.parts or entry.is_dir():
@@ -98,10 +104,7 @@ def prepare(version, spec, dotnet, patch_tag):
                             target / "Microsoft.PowerShell.PSReadLine.Polyfiller.dll")
         pager = OUTPUT / "nuget" / "microsoft.powershell.pager" / "1.0.0" / "lib" / "netstandard2.0" / "Microsoft.PowerShell.Pager.dll"
         shutil.copyfile(pager, module / pager.name)
-    licenses = list(source.glob("LICENSE*")) + list(source.glob("PSReadLine/License.txt"))
-    if not licenses:
-        raise ValueError("Upstream license missing")
-    shutil.copyfile(licenses[0], module / "License.txt")
+    (module / "License.txt").write_bytes(license_bytes)
     if version == "2.4.5":
         shutil.copyfile(VENDOR / "PAGER-LICENSE.txt", module / "Pager-LICENSE.txt")
     else:
