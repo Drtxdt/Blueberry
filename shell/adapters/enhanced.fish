@@ -234,24 +234,24 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
         set flush expand-abbr
         __blueberry_refresh_bindings
     end
-    if test @BATCH@ = 1; and not functions --handlers-type signal 2>/dev/null | string match -q '*SIGURG*'
-        set -g __blueberry_batched 1
-        function __blueberry_resize --on-variable COLUMNS
-            set -g __blueberry_resized 1
+    # On Fish 3 an asynchronous signal handler can consume Ctrl+C while
+    # taking its snapshot. Keep those editors on native key/repaint events.
+    function __blueberry_resize --on-variable COLUMNS
+        set -g __blueberry_resized 1
+        if set -q __blueberry_batched
             __blueberry_changed
         end
+    end
+    if test @BATCH@ = 1; and string match -q '4.*' -- "$version"; and not functions --handlers-type signal 2>/dev/null | string match -q '*SIGURG*'
+        set -g __blueberry_batched 1
         function __blueberry_changed --on-signal URG
             set -q __blueberry_key_active; and return
             if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict; and test (status current-command) = fish
-                if set -q __blueberry_refresh_mode
-                    commandline -f expand-abbr repaint-mode
-                else
-                    __blueberry_update
-                end
+                __blueberry_update
             end
         end
     end
-    if not set -q __blueberry_batched; or set -q __blueberry_refresh_mode
+    if not set -q __blueberry_batched
         if functions -q fish_mode_prompt
             functions -c fish_mode_prompt __blueberry_mode
         end
@@ -271,15 +271,9 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
             __blueberry_map $mode \cu backward-kill-line $flush repaint-mode
             __blueberry_map $mode \e\[D backward-char $flush repaint-mode
             __blueberry_map $mode \e\[C forward-char $flush repaint-mode
-        else
-            # On Fish 3.3 a user-level Escape binding also masks longer
-            # preset sequences. Preserve user cursor bindings and make both
-            # variants of the native arrow reachable at the same priority.
             if string match -q '3.3.*' -- "$version"
-                __blueberry_map $mode \e\[D backward-char
-                __blueberry_map $mode \e\[C forward-char
-                __blueberry_map $mode \eOD backward-char
-                __blueberry_map $mode \eOC forward-char
+                __blueberry_map $mode \eOD backward-char $flush repaint-mode
+                __blueberry_map $mode \eOC forward-char $flush repaint-mode
             end
         end
         if string match -q '3.*' -- "$version"
