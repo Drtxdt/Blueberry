@@ -14,6 +14,7 @@ import re
 import select
 import signal
 import struct
+import subprocess
 import tempfile
 import termios
 import time
@@ -251,6 +252,35 @@ def exercise(editor, daily):
     return timings
 
 
+def git_ref_changes(exe):
+    """A rename must retire the old choice even when the input is identical."""
+    with tempfile.TemporaryDirectory(prefix="bb-zle-refs-") as td:
+        root = Path(td)
+        fixture(root)
+        subprocess.run(["git", "init", "-q", "."], cwd=root, check=True,
+                       env={"PATH": "/usr/bin:/bin", "HOME": str(root), "GIT_CONFIG_NOSYSTEM": "1"})
+        heads = root/".git/refs/heads"
+        branch = heads/"bbwatch-first"
+        branch.write_text("a"*40+"\n")
+        editor = Editor(str(exe), root, False)
+        try:
+            editor.send(until=READY, wait=12)
+            editor.select("git sw", "switch")
+            editor.new()
+            for leaf in ("bbwatch-first", "bbwatch-next", "bbwatch-topic/child", "bbwatch-last"):
+                destination = heads/leaf
+                if branch != destination:
+                    destination.parent.mkdir(exist_ok=True)
+                    branch.rename(destination)
+                    branch = destination
+                editor.select("git switch bbwatch-", leaf)
+                editor.send(TAB)
+                editor.check("git switch "+leaf, False)
+                editor.new()
+        finally:
+            editor.close()
+
+
 def frame_colors(exe):
     # Foreign ranges before and after the frame must survive even on 5.8,
     # where ZLE shifts every old menu range without an ownership tag.
@@ -353,6 +383,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     exe = args.exe.resolve()
     if not args.daily:
+        git_ref_changes(exe)
         frame_colors(exe)
         queued_insert(exe)
     with tempfile.TemporaryDirectory(prefix="bb-zle-") as td:

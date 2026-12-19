@@ -427,20 +427,40 @@ pub fn collect_once(request: &SourceRequest) -> [SourceUpdate; 2] {
     SessionSources::default().collect(request)
 }
 
+#[cfg(target_os = "linux")]
+mod git_refs;
+
+fn project_query(request: &SourceRequest) -> ProjectQuery {
+    ProjectQuery {
+        revision: request.revision,
+        command: request.context.command.clone(),
+        args: request.context.arguments.clone(),
+        prefix: request.context.prefix.clone(),
+        cwd: request.cwd.clone(),
+        environment: (*request.environment).clone(),
+        provider: request.provider.clone(),
+    }
+}
+
 /// Reuse directory scans and complete provider snapshots for a short burst of
-/// edits. Unlike the asynchronous host, Unix editors do not have file watchers.
-/// Directory scans recheck metadata and a fixed deadline bounds project staleness
-/// even during continuous typing. SDK projections still validate their content.
+/// edits. Directory scans recheck metadata. A fixed deadline bounds project
+/// staleness even during continuous typing. Linux can additionally watch Git
+/// refs on a local filesystem. SDK projections still validate their content.
 #[derive(Default)]
 pub(crate) struct SessionSources {
     paths: PathCache,
     projects: ProviderCache,
     epoch: Option<std::time::Instant>,
+    #[cfg(target_os = "linux")]
+    git_refs: git_refs::Cache,
 }
 
 impl SessionSources {
     pub(crate) fn collect(&mut self, request: &SourceRequest) -> [SourceUpdate; 2] {
         let cancel = AtomicBool::new(false);
+        // A one-shot query does not need a watch.
+        #[cfg(target_os = "linux")]
+        let reusable = self.epoch.is_some();
         if self
             .epoch
             .is_none_or(|t| t.elapsed() >= std::time::Duration::from_millis(250))
@@ -448,7 +468,20 @@ impl SessionSources {
             self.projects.invalidate_all();
             self.epoch = Some(std::time::Instant::now());
         }
-        let project = collect_lane(0, request, &cancel, &mut self.paths, &mut self.projects);
+        let projects = &mut self.projects;
+        #[cfg(target_os = "linux")]
+        let projects = if reusable
+            && request.project
+            && request.declaration.is_none()
+            && request.context.command == "git"
+        {
+            self.git_refs
+                .for_query(&project_query(request))
+                .unwrap_or(projects)
+        } else {
+            projects
+        };
+        let project = collect_lane(0, request, &cancel, &mut self.paths, projects);
         let path = loop {
             let update = collect_lane(1, request, &cancel, &mut self.paths, &mut self.projects);
             if !update.scan_pending {
@@ -476,15 +509,7 @@ fn collect_lane(
         },
     );
     if index == 0 && request.project {
-        let query = ProjectQuery {
-            revision: request.revision,
-            command: request.context.command.clone(),
-            args: request.context.arguments.clone(),
-            prefix: request.context.prefix.clone(),
-            cwd: request.cwd.clone(),
-            environment: (*request.environment).clone(),
-            provider: request.provider.clone(),
-        };
+        let query = project_query(request);
         let result = if let Some(def) = request.declaration.as_ref() {
             crate::sdk::collect(def, &query, cancel)
         } else if let Some(cached) = projects.get_project(&query) {

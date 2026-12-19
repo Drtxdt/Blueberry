@@ -2070,6 +2070,31 @@ fn git_watch_paths(ctx: &GitContext, result: &mut ProviderResult, watch_work_tre
     }
 }
 
+// The session can watch the local files backend. Other Git queries may
+// depend on the worktree, index or a separate repository.
+#[cfg(target_os = "linux")]
+pub(crate) fn refs_only_root(query: &ProjectQuery) -> Option<PathBuf> {
+    if !matches!(selected_provider(query), Some(ProviderKind::Git))
+        || ["GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE"]
+            .iter()
+            .any(|key| query.environment.contains_key(*key) || std::env::var_os(key).is_some())
+    {
+        return None;
+    }
+    let ctx = parse_git_context(query);
+    let needs = git_needs(&ctx, provider_scope(query, "git"));
+    if ctx.git_dir.is_some()
+        || ctx.work_tree.is_some()
+        || !needs.refs
+        || needs.worktrees
+        || needs.status_paths
+        || needs.remotes
+    {
+        return None;
+    }
+    git_project_root(&ctx)
+}
+
 fn git_project_root(ctx: &GitContext) -> Option<PathBuf> {
     if let Some(work_tree) = &ctx.work_tree
         && work_tree.is_dir()
