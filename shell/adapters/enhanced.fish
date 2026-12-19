@@ -224,9 +224,10 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
         set -g __blueberry_resized 1
     end
     set -l update __blueberry_update
-    if not string match -q '4.*' -- "$version"
-        # Fish 3 cannot mix editor functions and scripts in a binding.
-        # Fish 4 can read the new buffer directly in the same binding.
+    # Fish 4.0.2 loops on a catch-all binding that combines self-insert
+    # with a script. Keep input inside Fish and observe its mode repaint,
+    # as on Fish 3. Newer versions can run the update in the binding.
+    if string match -qr '^(3\.|4\.0\.)' -- "$version"
         set update repaint-mode
         if functions -q fish_mode_prompt
             functions -c fish_mode_prompt __blueberry_mode
@@ -242,7 +243,7 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
     if not set -q __blueberry_conflict
         __blueberry_map $mode '' self-insert $flush $update
         __blueberry_map $mode ' ' self-insert expand-abbr $update
-        if string match -q '4.*' -- "$version"
+        if test "$update" = __blueberry_update
             # Fish 4 lets the binding observe the completed native delete.
             # Running a second prompt here can consume a pending Ctrl+C.
             __blueberry_map $mode \x7f backward-delete-char __blueberry_update

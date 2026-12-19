@@ -215,7 +215,7 @@ class Installation:
         exe = f"$HOME/.local/opt/{self.name}-gnu/current/{self.name}"
         if shell in ("bash", "zsh"):
             test = ('! -v BASH_EXECUTION_STRING' if shell == "bash"
-                    else '-o shinstdin && -z ${ZSH_EXECUTION_STRING-}')
+                    else '-z ${ZSH_EXECUTION_STRING+x} && $0 == *zsh')
             code = f"""if [[ $- == *i* && {test} && -z ${{BLUEBERRY_BIN-}} && -t 0 && -t 1 && -x "{exe}" ]]; then
     exec "{exe}" run --shell {shell}
 fi"""
