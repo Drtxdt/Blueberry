@@ -16,6 +16,7 @@ pub(super) const KEYS: &[&str] = &[
     "MAMBA_ROOT_PREFIX",
     "PYTHONPATH",
     "PYTHONHOME",
+    "PYTHONSAFEPATH",
     "AMENT_PREFIX_PATH",
     "COLCON_PREFIX_PATH",
     "ROS_DISTRO",
@@ -63,6 +64,7 @@ struct State {
     index: Arc<CommandIndex>,
     generation: u64,
     pending: bool,
+    awaiting_prompt: bool,
     watching: Option<Subscription>,
 }
 
@@ -73,7 +75,7 @@ pub(super) struct Session {
 }
 
 impl Session {
-    pub fn new(report: PathBuf) -> Result<Self> {
+    pub fn new(report: PathBuf, awaiting_prompt: bool) -> Result<Self> {
         // Keep inherited variable names available for completion, but never
         // request or persist arbitrary values from the interactive shell.
         let vars = env::vars_os()
@@ -95,6 +97,7 @@ impl Session {
             index: Arc::default(),
             generation: 0,
             pending: true,
+            awaiting_prompt,
             watching: None,
         }));
         let worker = |name: &str, report: Option<PathBuf>| -> Result<mpsc::SyncSender<()>> {
@@ -118,7 +121,11 @@ impl Session {
                         }
                     }
                 })?;
-            tx.try_send(())?;
+            // pwsh prepends PSHOME on startup. Scanning the parent's PATH
+            // first would overwrite the real warm cache on every launch.
+            if !awaiting_prompt {
+                tx.try_send(())?;
+            }
             Ok(tx)
         };
         // A stalled mount can hold an old discovery inside stat even after
@@ -147,10 +154,11 @@ impl Session {
                 vars.insert(key.into(), value.into());
             }
         }
-        if vars == *s.runtime.vars {
+        let first_prompt = std::mem::take(&mut s.awaiting_prompt);
+        if !first_prompt && vars == *s.runtime.vars {
             return Ok(());
         }
-        if vars.get("PATH") != s.runtime.vars.get("PATH") {
+        if first_prompt || vars.get("PATH") != s.runtime.vars.get("PATH") {
             s.generation += 1;
             s.index = Arc::default();
             s.pending = true;
@@ -279,9 +287,34 @@ fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) 
 mod tests {
     use super::*;
     #[test]
+    fn deferred_discovery_starts_exactly_once_even_if_the_path_is_unchanged() {
+        let dir = tempfile::tempdir().unwrap();
+        let session = Session::new(dir.path().join("index.json"), true).unwrap();
+        let mut fields = vec![""; KEYS.len()];
+        fields[0] = dir.path().to_str().unwrap();
+        {
+            let mut s = session.state.write().unwrap();
+            assert!(s.awaiting_prompt);
+            let mut vars = BTreeMap::new();
+            vars.insert("PATH".to_owned(), fields[0].to_owned());
+            s.runtime = Arc::new(Runtime {
+                vars: Arc::new(vars),
+                sources: Mutex::default(),
+            });
+        }
+        assert!(session.update("invalid").is_err());
+        assert!(session.state.read().unwrap().awaiting_prompt);
+        session.update(&fields.join("\t")).unwrap();
+        session.update(&fields.join("\t")).unwrap();
+        let state = session.state.read().unwrap();
+        assert!(!state.awaiting_prompt);
+        assert_eq!(state.generation, 1);
+    }
+
+    #[test]
     fn stale_scan_and_environment_caches_cannot_cross_switches() {
         let dir = tempfile::tempdir().unwrap();
-        let session = Session::new(dir.path().join("index.json")).unwrap();
+        let session = Session::new(dir.path().join("index.json"), false).unwrap();
         let (before, _) = session.snapshot();
         let mut fields = vec![""; KEYS.len()];
         fields[0] = dir.path().to_str().unwrap();

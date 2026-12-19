@@ -70,7 +70,7 @@ impl Engine {
             settings,
             catalog: Arc::new(catalog),
             graph: ros_graph::Graph::new(config_file, report.with_file_name("ros2.json")),
-            session: session::Session::new(report)?,
+            session: session::Session::new(report, shell == Shell::Pwsh)?,
             local: Default::default(),
             learning,
             revisions: AtomicU64::new(1),

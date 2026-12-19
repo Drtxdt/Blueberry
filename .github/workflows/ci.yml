@@ -207,6 +207,7 @@ jobs:
           python3 -B scripts/prepare-linux-editor.py
           BLUEBERRY_LINUX_EDITOR=1 cargo build --locked --bin blueberry
           PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-pwsh-ide.py ./target/debug/blueberry
+          PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-ide-locales.py ./target/debug/blueberry bash zsh fish pwsh
   unix-endurance:
     if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
     needs: [quick]

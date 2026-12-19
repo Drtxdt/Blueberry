@@ -18,7 +18,7 @@ import tempfile
 import termios
 import time
 
-from unix_ide_fixture import cases, fixture
+from unix_ide_fixture import cases, fixture, settings
 
 F6, F9, F10 = b"\033[17~", b"\033[20~", b"\033[21~"
 TAB, DOWN, RIGHT, ESC = b"\t", b"\033[B", b"\033[C", b"\033"
@@ -75,12 +75,11 @@ source "$HOME/.zshrc"
 
 
 class Editor:
-    def __init__(self, exe, root, daily):
+    def __init__(self, exe, root, daily, **ui):
         self.root = root
         self.daily = daily
         (root / ".zshrc").write_text((DAILY if daily else CLEAN) + PROFILE)
-        cfg = root / "settings.toml"
-        cfg.write_text("schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n")
+        cfg = settings(root, **ui)
         self.pid, self.fd = pty.fork()
         if not self.pid:
             # A runner can launch the test with a blocked or ignored SIGINT.

@@ -10,7 +10,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.7"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.8"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -30,6 +30,18 @@ namespace Microsoft.PowerShell
                 _singleton.ConvertOffsetToPoint(_singleton._buffer.Length).Y + delta,
                 _singleton._initialY + delta, _singleton._initialX
             };
+        }
+
+        // CSI S moved the existing terminal contents without changing
+        // their wrapping. Match PSReadLine's own display-block scrolling.
+        // Refresh may run while ReadKey owns stdin; do not query the
+        // cursor, force rendering or take the console input lock here.
+        public static void RelocateEditorRow(int row)
+        {
+            if (_singleton._editorIntegration == null || !_singleton._editorIntegration.Active ||
+                Thread.CurrentThread.ManagedThreadId != _singleton._editorThreadId || row < 0)
+                throw new InvalidOperationException("Scrolling requires an active editor callback");
+            _singleton._initialY = row;
         }
 
         // The bridge restores the unpainted surface after a console resize.

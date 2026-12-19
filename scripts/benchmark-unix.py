@@ -97,6 +97,11 @@ class Terminal:
         self.auto = name == "zle" or name.endswith("-auto")
         self.shell = "zsh" if name == "zle" else name.removesuffix("-auto")
         self.device_query_tail = b""
+        if self.shell == "pwsh":
+            # PSReadLine asks for the actual cursor position. Track it even
+            # during startup, before accepting the first echoed character.
+            from unix_pwsh_screen import TerminalScreen
+            self.terminal = TerminalScreen(120, 30)
         self.root = root
         self.session = root/"runtime"
         self.session.mkdir(mode=0o700, exist_ok=True)
@@ -114,6 +119,8 @@ class Terminal:
                    LANG="C.UTF-8", LC_ALL="C.UTF-8", TERM="xterm-256color",
                    PS1="BB> ", PROMPT="BB> ", PATH=":".join(dict.fromkeys(paths)),
                    BLUEBERRY_NO_HISTORY="1", BLUEBERRY_LANG=language)
+        if self.shell == "pwsh":
+            env.update(POWERSHELL_UPDATECHECK="Off", POWERSHELL_TELEMETRY_OPTOUT="1")
         if psc:
             env["PSCOMPLETIONS_DATA_DIR"] = str(psc/"data")
             cmd = [shell_exe, "--noprofile", "--rcfile", str(psc/"PSCompletions.bash"), "-i"]
@@ -123,7 +130,8 @@ class Terminal:
         else:
             (root/"empty").touch()
             cmd = [shell_exe]+{"bash": ["--noprofile", "--rcfile", str(root/"empty"), "-i"],
-                               "zsh": ["-dfi"], "fish": ["--no-config", "-i"]}[self.shell]
+                               "zsh": ["-dfi"], "fish": ["--no-config", "-i"],
+                               "pwsh": ["-NoProfile"]}[self.shell]
         self.started = now()
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
@@ -133,7 +141,7 @@ class Terminal:
                 os.execve(cmd[0], cmd, env)
             finally:
                 os._exit(127)
-        self.prompt = b"> " if self.shell == "fish" else b"\x1b[?2004h"
+        self.prompt = b"> " if self.shell in ("fish", "pwsh") else b"\x1b[?2004h"
         try:
             self.read(self.prompt)
             self.write(b"Q")
@@ -159,6 +167,13 @@ class Terminal:
             stamp = now()
             if not part:
                 break
+            if self.shell == "pwsh":
+                self.terminal.feed(part)
+                stream = self.device_query_tail + part
+                self.device_query_tail = stream[-3:]
+                for _ in range(stream.count(b"\x1b[6n")):
+                    cursor = self.terminal.screen.cursor
+                    self.write(f"\x1b[{cursor.y+1};{cursor.x+1}R".encode())
             if self.shell == "fish":
                 # Fish 4 ends terminal capability discovery with DA1, including
                 # after the first prompt. A query may straddle two PTY reads.
@@ -175,7 +190,11 @@ class Terminal:
         raise RuntimeError(f"missing {expected!r} in {self.shell} {ansi.sub(b'',data).decode(errors='replace')[-360:]!r}")
 
     def cancel(self):
-        self.write(b"\x15")
+        if self.shell == "pwsh":
+            self.write(b"\x03")
+            self.read(self.prompt)
+        else:
+            self.write(b"\x15")
         # Line editors end bind -x / repaint asynchronously. Drain the actual
         # erase sequence outside the timing interval before the next trigger.
         self.read(b"\x00", .008, partial=True)
@@ -401,7 +420,7 @@ def run(opts, root, report):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", type=Path)
-    parser.add_argument("shell", choices=["bash","zsh","fish","zle","bash-auto","fish-auto"])
+    parser.add_argument("shell", choices=["bash","zsh","fish","zle","bash-auto","fish-auto","pwsh","pwsh-auto"])
     parser.add_argument("output", type=Path)
     for name, value in dict(batches=2, pairs=30, samples=300, idle_count=5, idle_seconds=30).items():
         parser.add_argument("--"+name.replace("_","-"), type=int, default=value)

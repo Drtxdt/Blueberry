@@ -19,8 +19,8 @@ import tempfile
 import termios
 import time
 
-import pyte
-from unix_ide_fixture import fixture
+from unix_pwsh_screen import TerminalScreen
+from unix_ide_fixture import fixture, settings
 
 PROFILE = r"""
 function global:prompt { 'bb> ' }
@@ -38,14 +38,13 @@ Set-PSReadLineKeyHandler -Chord F10 -ScriptBlock {
 
 
 class Session:
-    def __init__(self, exe, root):
+    def __init__(self, exe, root, **ui):
         self.root = root
         profile = root / ".config/powershell/Microsoft.PowerShell_profile.ps1"
         profile.parent.mkdir(parents=True)
         profile.write_text(PROFILE)
         fixture(root)
-        config = root / "settings.toml"
-        config.write_text("schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n")
+        config = settings(root, **ui)
         pwsh = shutil.which("pwsh")
         assert pwsh
         self.pid, self.fd = pty.fork()
@@ -56,37 +55,19 @@ class Session:
             os.chdir(root)
             env = dict(PATH=f"{Path(pwsh).parent}:{root}/base/bin:/usr/bin:/bin", LANG="C.UTF-8",
                        AMENT_PREFIX_PATH=str(root/"ros"),
+                       CONDA_PREFIX=str(root/"base"), CONDA_DEFAULT_ENV="base",
+                       CONDA_EXE=str(root/"base/bin/conda"),
                        TERM="xterm-256color", HOME=str(root), USER="tester", SHELL=pwsh,
                        XDG_CONFIG_HOME=str(root / ".config"), XDG_CACHE_HOME=str(root / ".cache"),
                        POWERSHELL_UPDATECHECK="Off", POWERSHELL_TELEMETRY_OPTOUT="1",
                        BLUEBERRY_LANG="zh-CN", BB_PEAR="not-a-completion-value")
             os.execve(exe, [exe, "--config", str(config), "run", "--shell", pwsh], env)
-        self.screen = pyte.Screen(122, 32)
-        self.stream = pyte.ByteStream(self.screen)
+        self.terminal = TerminalScreen(122, 32)
         self.tail = b""
-        self.primary = None
-        self.partial = b""
 
-    def render(self, part):
-        # pyte does not implement DECSET 1049. Preserve the original screen
-        # across foreground F6/F7 sessions, even with fragmented sequences.
-        data = self.partial + part
-        start = data.rfind(b"\033")
-        if start >= 0 and b"\033[?1049".startswith(data[start:]):
-            self.partial, data = data[start:], data[:start]
-        else:
-            self.partial = b""
-        for segment in re.split(rb"(\033\[\?1049[hl])", data):
-            if segment == b"\033[?1049h":
-                assert self.primary is None
-                self.primary = self.screen, self.stream
-                self.screen = pyte.Screen(122, 32)
-                self.stream = pyte.ByteStream(self.screen)
-            elif segment == b"\033[?1049l":
-                self.screen, self.stream = self.primary
-                self.primary = None
-            elif segment:
-                self.stream.feed(segment)
+    @property
+    def screen(self):
+        return self.terminal.screen
 
     def send(self, keys=b"", marker=None, *, timeout=None):
         if isinstance(keys, str):
@@ -103,7 +84,7 @@ class Session:
             if not part:
                 break
             data += part
-            self.render(part)
+            self.terminal.feed(part)
             for _ in range((self.tail + part).count(b"\x1b[6n")):
                 pos = self.screen.cursor
                 os.write(self.fd, f"\x1b[{pos.y+1};{pos.x+1}R".encode())
@@ -151,6 +132,10 @@ class Session:
             ("git sw", "switch", "git switch"),
             ("Get-Ch", "Get-ChildItem", "Get-ChildItem"),
             ("get-ch", "Get-ChildItem", "Get-ChildItem"),
+            ("python -m pip install --req", "--requirement", "python -m pip install --requirement"),
+            ("python -m pip show orchid", "orchid-sdk", "python -m pip show orchid-sdk"),
+            ("conda env update -n rob", "robot", "conda env update -n robot"),
+            ("conda list -n robot robot-o", "robot-orchid", "conda list -n robot robot-orchid"),
             ("ros2 run demo_nodes_cpp tal", "talker", "ros2 run demo_nodes_cpp talker"),
             ("ros2 interface show orchid_msgs/msg/Fl", "Flower", "ros2 interface show orchid_msgs/msg/Flower"),
             ("berryd", "berrydev", "berrydev"),
@@ -194,6 +179,17 @@ class Session:
             self.send(b"\x1b", b"\x1b[?1049l")
             self.check("git sw")
             self.cancel()
+        # Force the editor past the bottom of the window. A scroll during
+        # refresh must not call back into the console input reader.
+        start = self.screen.scroll_count
+        for _ in range(self.screen.lines + 2):
+            self.show("git sw", "switch")
+            row = self.screen.display[self.screen.cursor.y]
+            assert "bb> git sw" in row, row
+            self.send(b"\t")
+            self.check("git switch")
+            self.cancel()
+        assert self.screen.scroll_count > start
         # Submit only this known fixture and an explicit exit. A replay writes
         # another line, and a swallowed interrupt fails the prompt deadline.
         self.send(b"/bin/sh -c 'echo started >> started; echo BB\"\"RUN; exec sleep 30'\r",

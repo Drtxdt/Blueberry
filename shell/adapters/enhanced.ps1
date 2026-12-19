@@ -1,6 +1,6 @@
 # Session-scoped only. pwsh has already loaded PSReadLine before running -File.
 try {
-    if ([Microsoft.PowerShell.PSConsoleReadLine]::EditorIntegrationPatch -ne 'blueberry-editor-v1.7') {
+    if ([Microsoft.PowerShell.PSConsoleReadLine]::EditorIntegrationPatch -ne 'blueberry-editor-v1.8') {
         throw 'Another PSReadLine module was loaded first.'
     }
     $null = [Reflection.Assembly]::LoadFrom("$PSScriptRoot/UnixBridge.dll")

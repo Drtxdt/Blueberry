@@ -16,7 +16,7 @@ import tempfile
 import termios
 import time
 
-from unix_ide_fixture import cases, fixture
+from unix_ide_fixture import cases, fixture, settings
 
 F6, F7, F10 = b"\033[17~", b"\033[18~", b"\033[21~"
 DOWN, TAB, ESC = b"\033[B", b"\t", b"\033"
@@ -58,13 +58,12 @@ bind \e\[21~ _bb_read
 
 
 class Editor:
-    def __init__(self, exe, shell, root, vi=False):
+    def __init__(self, exe, shell, root, vi=False, **ui):
         self.root, self.shell = root, shell
         (root/".bashrc").write_text(("set -o vi\n" if vi else "")+BASH)
         (root/".config/fish").mkdir(parents=True)
         (root/".config/fish/config.fish").write_text(("fish_vi_key_bindings\n" if vi else "")+FISH)
-        cfg = root/"settings.toml"
-        cfg.write_text("schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n")
+        cfg = settings(root, **ui)
         program = shutil.which(shell)
         assert program
         self.pid, self.fd = pty.fork()

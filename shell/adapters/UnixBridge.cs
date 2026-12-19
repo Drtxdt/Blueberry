@@ -199,9 +199,11 @@ public sealed class UnixBridge : IDisposable
         if (shift > bounds[0] || below < 0) return;
         if (shift > 0)
         {
-            Console.Write($"\x1b[{shift}S");
+            // CSI S shifts the content, not the cursor. Move both by the
+            // same amount without asking ReadKey for a fresh cursor report.
+            Console.Write($"\x1b[{shift}S\x1b[{shift}A");
             for (int i = 0; i < 3; i++) bounds[i] -= shift;
-            Editor.RestoreEditorLayout(bounds[2], bounds[3]);
+            Editor.RelocateEditorRow(bounds[2]);
         }
         var down = below == 0 ? "" : $"\x1b[{below}B";
         var up = below == 0 ? "" : $"\x1b[{below}A";

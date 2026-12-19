@@ -129,3 +129,8 @@ input. Converting a normalized chord back to a console key can lose Shift
 on punctuation. The reader now recognizes a single printable character
 or Spacebar directly, leaving chord conversion to the editor thread.
 Uppercase ASCII still follows PSReadLine's inferred Shift rule.
+
+Patch v1.8 adds `RelocateEditorRow(row)` for a Linux terminal scroll that
+keeps the prompt and wrapping intact. A refresh callback can move the
+editor origin to the new row without asking for console input while
+`ReadKey` is active. Windows continues to use the resize and render path.
