@@ -193,6 +193,14 @@ fn value_index(q: &ProjectQuery, path: &str, stop: &AtomicBool) -> ProviderResul
 }
 
 pub(super) fn collect_ros2(q: &ProjectQuery, stop: &AtomicBool) -> ProviderResult {
+    matching(q, stop, |pkg| prefix_matches(pkg, &q.prefix))
+}
+
+pub(super) fn matching(
+    q: &ProjectQuery,
+    stop: &AtomicBool,
+    matches: impl Fn(&str) -> bool,
+) -> ProviderResult {
     let mut result = ProviderResult::default();
     let Some(path) = q
         .environment
@@ -247,6 +255,36 @@ pub(super) fn collect_ros2(q: &ProjectQuery, stop: &AtomicBool) -> ProviderResul
     {
         let index = prefix.join("share/ament_index/resource_index/packages");
         add_watch_path(&mut result, &index);
+        if let Some(pkg) = args.first() {
+            if !index.join(pkg).is_file() {
+                continue;
+            }
+            // Resolve a named package directly. The first marker shadows
+            // identical packages in every lower-priority workspace.
+            let dir = if run {
+                prefix.join("lib").join(pkg)
+            } else {
+                prefix.join("share").join(pkg).join("launch")
+            };
+            add_watch_path(&mut result, &dir);
+            add_values(
+                &mut result,
+                targets(&dir, run, false, stop),
+                if run {
+                    "ROS 2 可执行程序"
+                } else {
+                    "ROS 2 启动文件"
+                },
+                if run {
+                    "ros2.executable"
+                } else {
+                    "ros2.launch"
+                },
+                &q.prefix,
+            );
+            result.incomplete = cancelled(stop);
+            return result.finish();
+        }
         let Ok(entries) = fs::read_dir(&index) else {
             continue;
         };
@@ -258,8 +296,8 @@ pub(super) fn collect_ros2(q: &ProjectQuery, stop: &AtomicBool) -> ProviderResul
             let Ok(pkg) = entry.file_name().into_string() else {
                 continue;
             };
-            if !package(&pkg)
-                || args.first().is_some_and(|p| *p != pkg)
+            if !matches(&pkg)
+                || !package(&pkg)
                 || !entry.path().is_file()
                 || !seen.insert(pkg.clone())
             {
@@ -272,40 +310,18 @@ pub(super) fn collect_ros2(q: &ProjectQuery, stop: &AtomicBool) -> ProviderResul
             } else {
                 prefix.join("share").join(&pkg).join("launch")
             };
-            let names = targets(&dir, run, args.is_empty(), stop);
-            if args.is_empty() {
-                if !names.is_empty() {
-                    add_values(
-                        &mut result,
-                        [pkg],
-                        if run {
-                            "含可执行程序的 ROS 2 包"
-                        } else {
-                            "含启动文件的 ROS 2 包"
-                        },
-                        "ros2.package",
-                        &q.prefix,
-                    );
-                }
-            } else {
-                add_watch_path(&mut result, &dir);
+            if !targets(&dir, run, true, stop).is_empty() {
                 add_values(
                     &mut result,
-                    names,
+                    [pkg],
                     if run {
-                        "ROS 2 可执行程序"
+                        "含可执行程序的 ROS 2 包"
                     } else {
-                        "ROS 2 启动文件"
+                        "含启动文件的 ROS 2 包"
                     },
-                    if run {
-                        "ros2.executable"
-                    } else {
-                        "ros2.launch"
-                    },
+                    "ros2.package",
                     &q.prefix,
                 );
-                result.incomplete = cancelled(stop);
-                return result.finish();
             }
         }
     }

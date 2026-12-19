@@ -8,6 +8,15 @@ description = "运行 Python 程序"
 detail = "运行 Python 程序。"
 positional = "path"
 option_sets = ["LEARNABLE_python"]
+options = [
+  { name = "-B", description = "不写入 Python 字节码文件", detail = "不写入 Python 字节码文件。", value_kind = "none" },
+  { name = "-E", description = "忽略 PYTHON 开头的环境变量", detail = "忽略 PYTHON 开头的环境变量。", value_kind = "none" },
+  { name = "-O", description = "省略断言和依赖 __debug__ 的代码", detail = "省略断言和依赖 __debug__ 的代码。", value_kind = "none" },
+  { name = "-OO", description = "优化并移除文档字符串", detail = "优化并移除文档字符串。", value_kind = "none" },
+  { name = "-P", description = "不自动加入潜在不安全的搜索路径", detail = "不自动加入潜在不安全的搜索路径。", value_kind = "none" },
+  { name = "-q", description = "启动时不显示版本及版权信息", detail = "启动时不显示版本及版权信息。", value_kind = "none" },
+  { name = "-s", description = "不加载用户级 site-packages", detail = "不加载用户级 site-packages。", value_kind = "none" },
+]
 children = []
 examples = ["python -m venv .venv"]
 
@@ -462,6 +471,11 @@ options = [
 
 [[nodes]]
 path = "pip uninstall"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+options = [
+  { name = "--yes", names = ["-y"], description = "跳过卸载确认", detail = "直接移除选定的包，不再询问。", value_kind = "none" },
+  { name = "--requirement", names = ["-r"], description = "按清单卸载软件包", detail = "按清单卸载软件包。", value_kind = "path", value_name = "FILE", repeatable = true },
+]
 description = "移除已安装的 Python 包"
 detail = "从当前 Python 环境移除一个或多个包。"
 positional = "value"
@@ -470,6 +484,8 @@ examples = ["pip uninstall requests"]
 
 [[nodes]]
 path = "pip show"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+options = [{ name = "--files", names = ["-f"], description = "列出包安装的文件", detail = "列出包安装的文件。", value_kind = "none" }]
 description = "查看已安装包信息"
 detail = "显示当前环境中 Python 包的版本和安装位置。"
 positional = "value"
@@ -478,68 +494,347 @@ examples = ["pip show requests"]
 
 [[nodes]]
 path = "pip list"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
 description = "列出已安装的 Python 包"
+options = [
+  { name = "--outdated", names = ["-o"], description = "只显示有更新的包", detail = "只显示有更新的包。", value_kind = "none", conflicts = ["--uptodate"] },
+  { name = "--uptodate", names = ["-u"], description = "只显示已是最新的包", detail = "只显示已是最新的包。", value_kind = "none", conflicts = ["--outdated"] },
+  { name = "--format", description = "选择包列表输出格式", detail = "选择包列表输出格式。", value_kind = "text", value_name = "FORMAT", values = [{ name = "columns", description = "按列显示" }, { name = "freeze", description = "显示精确版本" }, { name = "json", description = "输出 JSON" }] },
+]
 detail = "列出当前 Python 环境已经安装的包。"
 positional = "none"
 examples = ["pip list"]
+
+[[option_sets]]
+id = "BLUEBERRY_CONDA_TARGET"
+options = [
+  { name = "--name", names = ["-n"], description = "选择已有的 Conda 环境", detail = "选择已有的 Conda 环境。", value_kind = "text", value_name = "VALUE", provider = "conda.environments", conflicts = ["--prefix"] },
+  { name = "--prefix", names = ["-p"], description = "按路径指定 Conda 环境", detail = "按路径指定 Conda 环境。", value_kind = "directory", value_name = "PATH", conflicts = ["--name"] },
+]
+
+[[option_sets]]
+id = "BLUEBERRY_CONDA_NEW"
+options = [
+  { name = "--name", names = ["-n"], description = "输入要创建的新环境名", detail = "输入要创建的新环境名。", value_kind = "text", value_name = "VALUE", conflicts = ["--prefix"] },
+  { name = "--prefix", names = ["-p"], description = "按路径指定 Conda 环境", detail = "按路径指定 Conda 环境。", value_kind = "directory", value_name = "PATH", conflicts = ["--name"] },
+]
+
+[[option_sets]]
+id = "BLUEBERRY_CONDA_CHANGE"
+options = [
+  { name = "--dry-run", names = ["-d"], description = "仅预览计划，不修改环境", detail = "仅预览计划，不修改环境。", value_kind = "none" },
+  { name = "--yes", names = ["-y"], description = "自动确认，跳过操作提示", detail = "自动确认，跳过操作提示。", value_kind = "none" },
+  { name = "--offline", description = "只用本地缓存，不连接网络", detail = "只用本地缓存，不连接网络。", value_kind = "none" },
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+]
+
+[[option_sets]]
+id = "BLUEBERRY_CONDA_CHANNEL"
+options = [
+  { name = "--channel", names = ["-c"], description = "指定软件包渠道，可重复", detail = "指定软件包渠道，可重复。", value_kind = "text", value_name = "VALUE", repeatable = true },
+  { name = "--override-channels", description = "忽略配置中的默认渠道", detail = "忽略配置中的默认渠道。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "python -m venv"
+description = "创建 Python 虚拟环境"
+detail = "创建 Python 虚拟环境。"
+positional = "directory"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+examples = ["python -m venv .venv"]
+options = [
+  { name = "--system-site-packages", description = "允许使用系统安装的包", detail = "允许使用系统安装的包。", value_kind = "none" },
+  { name = "--symlinks", description = "优先使用符号链接", detail = "优先使用符号链接。", value_kind = "none", conflicts = ["--copies"] },
+  { name = "--copies", description = "复制解释器文件", detail = "复制解释器文件。", value_kind = "none", conflicts = ["--symlinks"] },
+  { name = "--clear", description = "创建前清空目标目录，已有文件会被删除", detail = "创建前清空目标目录，已有文件会被删除。", value_kind = "none" },
+  { name = "--upgrade", description = "按当前解释器升级已有环境", detail = "按当前解释器升级已有环境。", value_kind = "none" },
+  { name = "--without-pip", description = "跳过 pip 安装", detail = "跳过 pip 安装。", value_kind = "none" },
+  { name = "--prompt", description = "设置激活后的提示符", detail = "设置激活后的提示符。", value_kind = "text", value_name = "VALUE" },
+  { name = "--upgrade-deps", description = "更新虚拟环境的核心依赖", detail = "更新虚拟环境的核心依赖。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "conda"
 description = "管理 Conda 环境和软件包"
 detail = "创建、切换和管理 Conda 环境及其软件包。"
 positional = "none"
-children = ["activate", "run", "list", "install", "remove", "env"]
+children = ["activate","deactivate","create","run","list","install","update","remove","env","info","clean","config","search"]
 option_sets = ["BLUEBERRY_COMMON_HELP"]
-keywords = ["环境", "Python", "进入环境"]
+keywords = ["环境","Python","进入环境"]
 examples = ["conda activate dev"]
 
 [[nodes]]
 path = "conda activate"
 description = "进入 Conda 环境"
-detail = "在当前 PowerShell 会话中激活指定环境。"
+detail = "进入 Conda 环境。"
 positional = "value"
 provider = "conda.environments"
-keywords = ["进入环境", "切换环境"]
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+keywords = ["进入环境","切换环境","激活环境"]
 examples = ["conda activate dev"]
+options = [
+  { name = "--stack", description = "把目标环境叠加到当前环境", detail = "把目标环境叠加到当前环境。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda deactivate"
+description = "退出当前 Conda 环境"
+detail = "退出当前 Conda 环境。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+keywords = ["退出环境","关闭环境"]
+examples = ["conda deactivate"]
+
+[[nodes]]
+path = "conda create"
+description = "创建 Conda 环境"
+detail = "创建 Conda 环境。"
+positional = "value"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_NEW","BLUEBERRY_CONDA_CHANGE","BLUEBERRY_CONDA_CHANNEL"]
+examples = ["conda create -n dev python=3.12"]
+options = [
+  { name = "--file", names = ["-f"], description = "读取环境定义文件", detail = "读取环境定义文件。", value_kind = "path", value_name = "FILE" },
+  { name = "--clone", description = "复制已有环境", detail = "复制已有环境。", value_kind = "text", value_name = "VALUE", provider = "conda.environments" },
+  { name = "--no-default-packages", description = "跳过默认软件包", detail = "跳过默认软件包。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "conda run"
 description = "在指定环境中运行命令"
-detail = "不切换当前会话，直接在选定环境里执行命令。"
+detail = "在指定环境中运行命令。"
 positional = "value"
-options = [{ name = "--name", names = ["-n"], description = "选择环境名称", detail = "选择要运行命令的 Conda 环境。", value_kind = "text", provider = "conda.environments", value_name = "ENV" }, { name = "--prefix", names = ["-p"], description = "选择环境路径", detail = "按完整路径选择 Conda 环境。", value_kind = "directory", value_name = "PATH" }]
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
 examples = ["conda run -n dev python --version"]
+options = [
+  { name = "--cwd", description = "设置命令的工作目录", detail = "设置命令的工作目录。", value_kind = "directory", value_name = "PATH" },
+  { name = "--no-capture-output", names = ["-s","--live-stream"], description = "直接显示程序输出", detail = "直接显示程序输出。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "conda list"
 description = "列出环境中的软件包"
-detail = "显示当前或指定 Conda 环境安装的软件包。"
+detail = "列出环境中的软件包。"
 positional = "value"
 provider = "conda.packages"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
 examples = ["conda list -n dev"]
+options = [
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+  { name = "--explicit", description = "输出可复现安装的包地址", detail = "输出可复现安装的包地址。", value_kind = "none" },
+  { name = "--export", names = ["-e"], description = "输出可复用的软件包清单", detail = "输出可复用的软件包清单。", value_kind = "none" },
+  { name = "--revisions", names = ["-r"], description = "查看环境变更记录", detail = "查看环境变更记录。", value_kind = "none" },
+  { name = "--show-channel-urls", description = "显示来源渠道地址", detail = "显示来源渠道地址。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "conda install"
 description = "向环境安装软件包"
-detail = "将软件包安装到当前或指定 Conda 环境。"
+detail = "向环境安装软件包。"
 positional = "value"
-examples = ["conda install numpy"]
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET","BLUEBERRY_CONDA_CHANGE","BLUEBERRY_CONDA_CHANNEL"]
+examples = ["conda install -n dev numpy"]
+options = [
+  { name = "--file", names = ["-f"], description = "读取环境定义文件", detail = "读取环境定义文件。", value_kind = "path", value_name = "FILE" },
+  { name = "--revision", description = "还原到指定修订版本", detail = "还原到指定修订版本。", value_kind = "text", value_name = "VALUE" },
+  { name = "--freeze-installed", description = "避免更新已有依赖", detail = "避免更新已有依赖。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda update"
+description = "更新指定环境的软件包"
+detail = "更新指定环境的软件包。"
+positional = "value"
+provider = "conda.packages"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET","BLUEBERRY_CONDA_CHANGE","BLUEBERRY_CONDA_CHANNEL"]
+examples = ["conda update -n dev numpy"]
+options = [
+  { name = "--all", names = ["-a"], description = "处理全部软件包", detail = "处理全部软件包。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "conda remove"
 description = "从环境移除软件包"
-detail = "从当前或指定 Conda 环境移除已安装包。"
+detail = "从环境移除软件包。"
 positional = "value"
 provider = "conda.packages"
-examples = ["conda remove numpy"]
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET","BLUEBERRY_CONDA_CHANGE","BLUEBERRY_CONDA_CHANNEL"]
+examples = ["conda remove -n dev numpy --dry-run"]
+options = [
+  { name = "--all", description = "删除整个目标环境及其中的包", detail = "删除整个目标环境及其中的包。", value_kind = "none" },
+  { name = "--keep-env", description = "删除软件包后保留环境目录", detail = "删除软件包后保留环境目录。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "conda env"
 description = "管理 Conda 环境"
-detail = "创建、导出、更新和删除 Conda 环境。"
-positional = "path"
-provider = "powershell.paths"
+detail = "管理 Conda 环境。"
+positional = "none"
+children = ["list","create","export","update","remove","config"]
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+keywords = ["环境管理","导出环境"]
 examples = ["conda env create -f environment.yml"]
+
+[[nodes]]
+path = "conda env list"
+description = "列出本机 Conda 环境"
+detail = "列出本机 Conda 环境。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+examples = ["conda env list"]
+options = [
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda env create"
+description = "从文件创建环境"
+detail = "从文件创建环境。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_NEW"]
+examples = ["conda env create -f environment.yml"]
+options = [
+  { name = "--file", names = ["-f"], description = "读取环境定义文件", detail = "读取环境定义文件。", value_kind = "path", value_name = "FILE" },
+  { name = "--dry-run", names = ["-d"], description = "仅预览计划，不修改环境", detail = "仅预览计划，不修改环境。", value_kind = "none" },
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda env export"
+description = "导出环境定义"
+detail = "导出环境定义。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
+examples = ["conda env export -n dev --from-history"]
+options = [
+  { name = "--file", names = ["-f"], description = "把环境定义写入文件", detail = "把环境定义写入文件。", value_kind = "path", value_name = "FILE" },
+  { name = "--from-history", description = "只导出用户显式安装的依赖", detail = "只导出用户显式安装的依赖。", value_kind = "none" },
+  { name = "--no-builds", description = "省略包构建号", detail = "省略包构建号。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda env update"
+description = "按文件更新环境"
+detail = "按文件更新环境。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
+examples = ["conda env update -n dev -f environment.yml"]
+options = [
+  { name = "--file", names = ["-f"], description = "读取环境定义文件", detail = "读取环境定义文件。", value_kind = "path", value_name = "FILE" },
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+  { name = "--prune", description = "删除定义文件已不再需要的依赖", detail = "删除定义文件已不再需要的依赖。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda env remove"
+description = "删除整个环境及其中的软件包"
+detail = "删除整个环境及其中的软件包。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
+examples = ["conda env remove -n dev --dry-run"]
+options = [
+  { name = "--dry-run", names = ["-d"], description = "仅预览计划，不修改环境", detail = "仅预览计划，不修改环境。", value_kind = "none" },
+  { name = "--yes", names = ["-y"], description = "自动确认，跳过操作提示", detail = "自动确认，跳过操作提示。", value_kind = "none" },
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda env config"
+description = "管理环境级配置"
+detail = "管理环境级配置。"
+positional = "none"
+children = ["vars"]
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+examples = ["conda env config vars list"]
+
+[[nodes]]
+path = "conda env config vars"
+description = "管理环境变量"
+detail = "管理环境变量。"
+positional = "none"
+children = ["list","set","unset"]
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+examples = ["conda env config vars list"]
+
+[[nodes]]
+path = "conda env config vars list"
+description = "列出环境变量"
+detail = "列出环境变量。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
+examples = ["conda env config vars list --help"]
+
+[[nodes]]
+path = "conda env config vars set"
+description = "设置环境变量"
+detail = "设置环境变量。"
+positional = "value"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
+examples = ["conda env config vars set --help"]
+
+[[nodes]]
+path = "conda env config vars unset"
+description = "移除环境变量"
+detail = "移除环境变量。"
+positional = "value"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_TARGET"]
+examples = ["conda env config vars unset --help"]
+
+[[nodes]]
+path = "conda info"
+description = "查看 Conda 运行信息"
+detail = "查看 Conda 运行信息。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+examples = ["conda info --envs"]
+options = [
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+  { name = "--envs", names = ["-e"], description = "显示已知环境及其路径", detail = "显示已知环境及其路径。", value_kind = "none" },
+  { name = "--base", description = "显示基础环境目录", detail = "显示基础环境目录。", value_kind = "none" },
+  { name = "--all", names = ["-a"], description = "显示所有运行信息", detail = "显示所有运行信息。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda config"
+description = "管理 Conda 配置"
+detail = "管理 Conda 配置。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+examples = ["conda config --show"]
+options = [
+  { name = "--show", description = "显示当前配置项", detail = "显示当前配置项。", value_kind = "none" },
+  { name = "--show-sources", description = "列出配置文件及来源", detail = "列出配置文件及来源。", value_kind = "none" },
+  { name = "--describe", description = "解释配置项用途", detail = "解释配置项用途。", value_kind = "none" },
+  { name = "--validate", description = "校验配置文件", detail = "校验配置文件。", value_kind = "none" },
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda clean"
+description = "清理 Conda 缓存"
+detail = "清理 Conda 缓存。"
+positional = "none"
+option_sets = ["BLUEBERRY_COMMON_HELP"]
+examples = ["conda clean --all --dry-run"]
+options = [
+  { name = "--dry-run", names = ["-d"], description = "仅预览计划，不修改环境", detail = "仅预览计划，不修改环境。", value_kind = "none" },
+  { name = "--yes", names = ["-y"], description = "自动确认，跳过操作提示", detail = "自动确认，跳过操作提示。", value_kind = "none" },
+  { name = "--all", names = ["-a"], description = "清理索引、下载包和未使用的软件包", detail = "清理索引、下载包和未使用的软件包。", value_kind = "none" },
+  { name = "--packages", names = ["-p"], description = "删除未使用的软件包缓存", detail = "删除未使用的软件包缓存。", value_kind = "none" },
+  { name = "--tarballs", names = ["-t"], description = "删除已下载的包归档", detail = "删除已下载的包归档。", value_kind = "none" },
+  { name = "--index-cache", names = ["-i"], description = "清理索引缓存", detail = "清理索引缓存。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "conda search"
+description = "在渠道中搜索软件包"
+detail = "在渠道中搜索软件包。"
+positional = "value"
+option_sets = ["BLUEBERRY_COMMON_HELP","BLUEBERRY_CONDA_CHANNEL"]
+examples = ["conda search numpy"]
+options = [
+  { name = "--json", description = "用 JSON 输出结果", detail = "用 JSON 输出结果。", value_kind = "none" },
+  { name = "--info", names = ["-i"], description = "显示软件包详情", detail = "显示软件包详情。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "poetry"

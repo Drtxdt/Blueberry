@@ -4,6 +4,92 @@ fn model(line: &str, cursor: usize) -> CommandModel {
 }
 
 #[test]
+fn optional_filters_and_whole_environment_actions_do_not_prompt_for_a_package() {
+    for line in [
+        "conda list --name robot",
+        "conda activate",
+        "conda update -n robot -a",
+        "conda remove --all --name robot",
+        "python -m pip uninstall -r requirements.txt",
+    ] {
+        let m = model(line, line.len());
+        assert!(
+            m.fields.iter().all(|f| !f.missing),
+            "{line}: {:?}",
+            m.fields
+        );
+    }
+    for line in [
+        "conda remove --name robot",
+        "python -m pip show",
+        "pip uninstall -r",
+    ] {
+        assert!(
+            model(line, line.len()).fields.iter().any(|f| f.missing),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn delegated_modules_and_target_environments_keep_the_real_command_line() {
+    use blueberry_cli::Shell;
+    for shell in [
+        Shell::Powershell,
+        Shell::Pwsh,
+        Shell::Bash,
+        Shell::Zsh,
+        Shell::Fish,
+    ] {
+        for (line, expected, source, old, new) in [
+            (
+                "python3 -u -m pip uninstall orchid --yes",
+                "pip uninstall",
+                "python.dependencies",
+                "orchid",
+                "cactus",
+            ),
+            (
+                "conda list --name robot orchid",
+                "conda list",
+                "conda.environments",
+                "robot",
+                "demo",
+            ),
+            (
+                "conda remove -n robot orchid --dry-run",
+                "conda remove",
+                "conda.packages",
+                "orchid",
+                "cactus",
+            ),
+            (
+                "python -m pip show orchid",
+                "pip show",
+                "python.dependencies",
+                "orchid",
+                "cactus",
+            ),
+        ] {
+            let original = format!("echo '中文' | {line} | echo done");
+            let cursor = original.find(old).unwrap() + 1;
+            let m = CommandModel::parse_for(&original, cursor, Catalog::builtin(), shell).unwrap();
+            assert_eq!(m.context, expected, "{line}");
+            let field = m
+                .fields
+                .iter()
+                .position(|f| f.provider == source && f.value == old)
+                .unwrap_or_else(|| panic!("{line}: {:?}", m.fields));
+            let edited = m
+                .preview(field, new, blueberry::command::literal_mode(shell))
+                .unwrap();
+            assert_eq!(edited, original.replacen(old, new, 1), "{shell:?}");
+            assert_eq!(m.fields[field].value, old);
+        }
+    }
+}
+
+#[test]
 fn eight_hundred_preserving_edits() {
     use blueberry_cli::Shell;
     for shell in [Shell::Pwsh, Shell::Bash, Shell::Zsh, Shell::Fish] {

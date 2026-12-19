@@ -787,12 +787,45 @@ impl Catalog {
             self.canonical_command(name)
         }
     }
+    /// Only delegate an actual interpreter module invocation. A script's
+    /// own -m, code after -c and arguments after -- belong to that program.
+    pub(crate) fn python_module<'a>(
+        &self,
+        root: &str,
+        args: &'a [String],
+    ) -> Option<(&'a [String], &'a str)> {
+        if root != "python" || self.nodes.get(root)?.source != "builtin" {
+            return None;
+        }
+        let index = args.iter().position(|s| {
+            !matches!(
+                s.as_str(),
+                "-B" | "-E" | "-I" | "-O" | "-OO" | "-P" | "-S" | "-i" | "-s" | "-u" | "-q"
+            )
+        })?;
+        let [flag, module, rest @ ..] = &args[index..] else {
+            return None;
+        };
+        if flag != "-m" {
+            return None;
+        }
+        let target = match module.as_str() {
+            "venv" => "python -m venv",
+            "pip" | "pytest" | "ruff" => module.as_str(),
+            _ => return None,
+        };
+        self.nodes.contains_key(target).then_some((rest, target))
+    }
+
     pub(crate) fn complete_root(
         &self,
         root: String,
         preceding_args: &[String],
         prefix: &str,
     ) -> Option<SpecResult> {
+        if let Some((args, module)) = self.python_module(&root, preceding_args) {
+            return self.complete_root(module.to_owned(), args, prefix);
+        }
         let parsed = self.parse(&root, preceding_args)?;
         // Localized definitions own their options. Keep the rest of the offline
         // catalog available without reviving a user-hidden or consumed option.

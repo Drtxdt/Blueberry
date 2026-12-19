@@ -195,6 +195,9 @@ fn positional(context: &str, create: bool) -> Option<(&'static str, &'static str
         "git switch" if create => ("起点", "git.refs"),
         "git switch" | "git checkout" => ("目标分支", "git.branches"),
         "git show" | "git log" | "git diff" | "git rebase" => ("分支或引用", "git.refs"),
+        "conda activate" => ("目标环境", "conda.environments"),
+        "conda remove" | "conda update" | "conda list" => ("环境中的包", "conda.packages"),
+        "pip uninstall" | "pip show" => ("Python 软件包", "python.dependencies"),
         "npm run" | "npm run-script" => ("项目脚本", "npm.scripts"),
         "pnpm run" => ("项目脚本", "pnpm.scripts"),
         "yarn run" => ("项目脚本", "yarn.scripts"),
@@ -241,6 +244,9 @@ fn option_label<'a>(context: &str, key: &'a str, provider: &str) -> &'a str {
         ("docker run", "--detach" | "-d", _) => "后台运行",
         ("docker run", "--rm", _) => "退出后自动删除",
         ("docker compose", "-f" | "--file", _) => "Compose 配置文件",
+        (_, _, "conda.environments") => "目标环境",
+        (_, _, "python.modules") => "Python 模块",
+        ("conda create" | "conda env create", "-n" | "--name", _) => "新环境名称",
         (_, _, "cargo.packages") => "工作区包",
         (_, _, "cargo.features") => "特性名称",
         (_, _, "cargo.tests") => "测试目标",
@@ -352,6 +358,9 @@ impl CommandModel {
             arguments: words[1..].iter().map(|t| decode(&t.raw)).collect(),
             fields: vec![],
         };
+        let module = catalog
+            .python_module(&model.command, &model.arguments)
+            .map(|(rest, target)| (words.len() - rest.len(), target.to_owned()));
         let (mut i, mut positions, mut end_options, mut uncertain, mut create) =
             (1, 0, false, false, false);
         while i < words.len() {
@@ -434,6 +443,12 @@ impl CommandModel {
                         model.fields.push(f)
                     }
                     i += 1 + usize::from(separate);
+                    if let Some((start, target)) = &module
+                        && i == *start
+                    {
+                        node = catalog.nodes.get(target)?;
+                        uncertain = false;
+                    }
                     continue;
                 }
                 let mut f = binding("未知选项", raw, token.start, i - 1);
@@ -503,9 +518,25 @@ impl CommandModel {
         model.builtin = node.source == "builtin";
         model.description = node.description.clone();
         model.examples = node.examples.clone();
+        // A value can have completions without being mandatory. Only use
+        // parsed option names here, never a flag-shaped input value.
+        let has_option = |names: &[&str]| {
+            model
+                .fields
+                .iter()
+                .any(|f| names.contains(&f.option.as_str()))
+        };
+        let needs_position = match node.path.as_str() {
+            "git diff" | "git log" | "git rebase" | "conda list" | "conda activate" => false,
+            "conda update" => !has_option(&["--all", "-a"]),
+            "conda remove" => !has_option(&["--all"]),
+            "pip uninstall" => !has_option(&["--requirement", "-r"]),
+            _ => true,
+        };
         if positions == 0
             && !uncertain
             && !create
+            && needs_position
             && i == words.len()
             && let Some((label, source)) = positional(&node.path, false).or_else(|| {
                 node.provider
@@ -513,7 +544,6 @@ impl CommandModel {
                     .filter(|s| s.starts_with("local."))
                     .map(|s| ("位置参数", s))
             })
-            && !matches!(node.path.as_str(), "git diff" | "git log" | "git rebase")
         {
             let mut field = binding(
                 label,

@@ -1,4 +1,61 @@
 ANSI 渲染的 JSON 诊断信息	ANSI-rendered JSON diagnostics
+只显示有更新的包	Show outdated packages only
+只显示已是最新的包	Show up-to-date packages only
+选择包列表输出格式	Choose the package list format
+按列显示	Show columns
+显示精确版本	Show exact versions
+输出 JSON	Output JSON
+跳过卸载确认	Uninstall without confirmation
+按清单卸载软件包	Uninstall packages from a requirements file
+列出包安装的文件	List installed package files
+按路径指定 Conda 环境	Target a Conda environment by path
+选择已有的 Conda 环境	Choose an existing Conda environment
+仅预览计划，不修改环境	Preview changes without modifying the environment
+自动确认，跳过操作提示	Skip confirmation prompts
+用 JSON 输出结果	Write JSON output
+读取环境定义文件	Read an environment definition file
+处理全部软件包	Include all packages
+输入要创建的新环境名	Name the new environment
+只用本地缓存，不连接网络	Use only the local package cache
+指定软件包渠道，可重复	Add a package channel (repeatable)
+忽略配置中的默认渠道	Ignore configured channels
+允许使用系统安装的包	Include system site packages
+优先使用符号链接	Prefer symbolic links
+复制解释器文件	Copy interpreter files
+创建前清空目标目录，已有文件会被删除	Delete existing contents before creating the environment
+按当前解释器升级已有环境	Upgrade an existing environment with this interpreter
+跳过 pip 安装	Skip installing pip
+设置激活后的提示符	Set the activation prompt
+更新虚拟环境的核心依赖	Update core dependencies in the environment
+把目标环境叠加到当前环境	Stack the selected environment on the current one
+复制已有环境	Clone an existing environment
+跳过默认软件包	Skip configured default packages
+设置命令的工作目录	Set the working directory for the command
+直接显示程序输出	Stream output as the command runs
+输出可复现安装的包地址	Print explicit package URLs
+输出可复用的软件包清单	Export the package list
+查看环境变更记录	List environment revisions
+显示来源渠道地址	Show package channel URLs
+还原到指定修订版本	Restore an earlier revision
+避免更新已有依赖	Keep installed dependencies unchanged
+删除整个目标环境及其中的包	Delete the entire environment and its packages
+删除软件包后保留环境目录	Keep the environment directory
+把环境定义写入文件	Write the environment definition to a file
+只导出用户显式安装的依赖	Export explicitly requested dependencies only
+省略包构建号	Omit package build strings
+删除定义文件已不再需要的依赖	Remove dependencies no longer needed by the definition
+显示已知环境及其路径	Show environments and their locations
+显示基础环境目录	Print the base environment directory
+显示所有运行信息	Show full Conda information
+显示当前配置项	Show current configuration
+列出配置文件及来源	List configuration sources
+解释配置项用途	Describe configuration keys
+校验配置文件	Validate configuration files
+清理索引、下载包和未使用的软件包	Remove cached indexes, archives and unused packages
+删除未使用的软件包缓存	Remove unused cached packages
+删除已下载的包归档	Delete downloaded package archives
+清理索引缓存	Clear cached indexes
+显示软件包详情	Show detailed package information
 采用系统默认设置	Use system defaults
 保留最近的消息	Keep the most recent messages
 保留全部消息	Keep all messages
@@ -111,6 +168,13 @@ TypeScript 文件	TypeScript files
 不简化历史	Keep full history
 不继承环境	Start with an empty environment
 不自动同步环境	Skip automatic synchronization
+不写入 Python 字节码文件	Do not write Python bytecode files
+忽略 PYTHON 开头的环境变量	Ignore PYTHON environment variables
+省略断言和依赖 __debug__ 的代码	Remove assertions and code that depends on __debug__
+优化并移除文档字符串	Optimize and discard docstrings
+启动时不显示版本及版权信息	Suppress the version and copyright banner
+不加载用户级 site-packages	Skip the user site-packages directory
+不自动加入潜在不安全的搜索路径	Do not prepend a potentially unsafe path
 不自动导入 site 模块	Skip automatic site import
 不获取子模块	Skip submodule fetch
 不覆盖已有文件	Keep existing files

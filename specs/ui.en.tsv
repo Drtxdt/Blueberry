@@ -1,4 +1,10 @@
 Blueberry 工作台/历史	Blueberry / History
+目标环境	Target environment
+环境中的包	Package in environment
+Python 软件包	Python package
+Python 模块	Python module
+新环境名称	New environment name
+所选 Conda 环境已安装包	Package installed in the selected Conda environment
 已安装的 ROS 2 包	Installed ROS 2 package
 ROS 2 接口类型	ROS 2 interface type
 Blueberry 工作台/参数表单	Blueberry / Arguments

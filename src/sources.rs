@@ -489,6 +489,8 @@ fn collect_lane(
             crate::sdk::collect(def, &query, cancel)
         } else if let Some(cached) = projects.get_project(&query) {
             cached
+        } else if let Some(filtered) = projects.matching(&query, cancel) {
+            filtered
         } else {
             let result = providers::collect_snapshot(&query, cancel);
             if !cancel.load(Ordering::Relaxed) {
@@ -800,6 +802,50 @@ mod tests {
         assert_eq!(result.kind, SourceKind::Paths);
         assert_eq!(result.revision, 2);
         assert_eq!(result.generation, sources.generation());
+    }
+
+    #[test]
+    fn filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent() {
+        let root = tempfile::tempdir().unwrap();
+        for name in ["orchid", "orange", "tangerine"] {
+            fs::write(
+                root.path().join(format!("{name}.py")),
+                "raise AssertionError",
+            )
+            .unwrap();
+        }
+        let mut q = ProjectQuery::new(
+            1,
+            "python",
+            ["-m"],
+            "ochd",
+            root.path().to_owned(),
+            BTreeMap::new(),
+        );
+        q.provider = Some("python.modules".into());
+        let mut cache = ProviderCache::new();
+        let stop = AtomicBool::new(false);
+        for (prefix, expected) in [
+            ("ochd", "orchid"),
+            ("tang", "tangerine"),
+            ("orag", "orange"),
+        ] {
+            q.prefix = prefix.into();
+            let result = cache.matching(&q, &stop).unwrap();
+            assert!(
+                result.candidates.iter().any(|r| r.value == expected),
+                "{prefix}"
+            );
+            assert!(cache.get(&q).is_some());
+            assert!(cache.get_project(&q).is_none());
+        }
+        q.prefix.clear();
+        assert!(cache.matching(&q, &stop).is_none());
+        assert_eq!(providers::collect_snapshot(&q, &stop).candidates.len(), 3);
+        q.prefix = "or".into();
+        stop.store(true, Ordering::Relaxed);
+        assert!(cache.matching(&q, &stop).unwrap().incomplete);
+        assert!(cache.get(&q).is_none());
     }
 
     #[test]

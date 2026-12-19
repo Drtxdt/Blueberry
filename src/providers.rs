@@ -456,6 +456,36 @@ impl ProviderCache {
         self.entries.is_empty() && self.project_entries.is_empty()
     }
 
+    /// Prefix-filtered enumeration must never masquerade as a complete
+    /// snapshot. Include fuzzy matches even when the caller currently
+    /// requests strict matching, as both modes share this cache.
+    pub(crate) fn matching(
+        &mut self,
+        query: &ProjectQuery,
+        stop: &AtomicBool,
+    ) -> Option<ProviderResult> {
+        let provider = query.provider.as_deref()?;
+        if query.prefix.is_empty()
+            || !matches!(provider, "python.modules" | "ros2.run" | "ros2.launch")
+        {
+            return None;
+        }
+        if let Some(result) = self.get(query) {
+            return Some(result);
+        }
+        let matches = |name: &str| crate::ranking::match_class(name, &query.prefix, true).is_some();
+        let whole = normalize_query(query);
+        let result = if provider == "python.modules" {
+            python::modules(&whole, stop, matches)
+        } else {
+            ros2::matching(&whole, stop, matches)
+        };
+        if !cancelled(stop) && !result.incomplete {
+            self.insert(query, result.clone());
+        }
+        Some(result)
+    }
+
     /// Return a complete cached result, if present.
     pub fn get(&self, query: &ProjectQuery) -> Option<ProviderResult> {
         self.entries.get(&snapshot_key(query)).cloned()

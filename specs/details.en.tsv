@@ -1,4 +1,5 @@
 支持重复指定多个匹配模式。	Repeat this option to match several patterns.
+直接移除选定的包，不再询问。	Remove the selected packages without asking for confirmation.
 文件每行包含一个匹配模式。	Each line in the file is a pattern.
 使用当前工作区的包、节点和启动文件。	Use packages, nodes and launch files from the current workspace.
 先选包，再选 launch 目录中的启动文件。	Select a package and then a file in its launch directory.

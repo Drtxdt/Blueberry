@@ -153,7 +153,9 @@ fn top_three_and_single_token_edits_by_family_and_shell() {
         "\n",
         include_str!("fixtures/unix-quality.txt"),
         "\n",
-        include_str!("fixtures/context-quality.txt")
+        include_str!("fixtures/context-quality.txt"),
+        "\n",
+        include_str!("fixtures/modules-quality.txt")
     );
     let dir = tempfile::tempdir().unwrap();
     let mut count = 0;
@@ -204,7 +206,49 @@ fn top_three_and_single_token_edits_by_family_and_shell() {
             "{sh:?} {scores:?}"
         );
     }
-    assert!(count >= 480);
+    assert!(count >= 660);
+}
+
+#[test]
+fn interpreter_dispatch_respects_arguments_and_option_groups() {
+    let catalog = Catalog::builtin();
+    let options = |command: &str, args: &str| {
+        let args = args
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        catalog.complete_unfiltered(command, &args, "--").unwrap()
+    };
+    for args in [
+        "script.py -m pip",
+        "-c pass -m pytest",
+        "-- -m pip",
+        "-m unknown -m pip",
+    ] {
+        assert_eq!(options("python", args).context, "python", "{args}");
+    }
+    assert_eq!(
+        options("python3", "-I -m pip install").context,
+        "pip install"
+    );
+    let conda = options("conda", "install -n dev --channel community --offline");
+    assert!(conda.candidates.iter().any(|c| c.name == "--channel"));
+    for blocked in ["--name", "--prefix", "--offline"] {
+        assert!(
+            !conda.candidates.iter().any(|c| c.name == blocked),
+            "{blocked}"
+        );
+    }
+    let fresh = options("conda", "create -n");
+    assert!(fresh.provider.is_none());
+    let existing = options("conda", "env export -n");
+    assert_eq!(existing.provider.as_deref(), Some("conda.environments"));
+    assert!(
+        !options("python", "-m venv --copies")
+            .candidates
+            .iter()
+            .any(|c| c.name == "--symlinks")
+    );
 }
 
 #[test]

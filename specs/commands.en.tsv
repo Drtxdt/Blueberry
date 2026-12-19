@@ -1,4 +1,23 @@
 Get-ChildItem	List directory entries
+python -m venv	Create a Python virtual environment
+conda deactivate	Deactivate the current environment
+conda create	Create a Conda environment
+conda update	Update packages in an environment
+conda env	Manage Conda environment definitions
+conda env list	List local Conda environments
+conda env create	Create an environment from a file
+conda env export	Export the environment definition
+conda env update	Update an environment from a file
+conda env remove	Delete an environment and all its packages
+conda env config	Manage environment-specific configuration
+conda env config vars	Manage environment variables
+conda env config vars list	List environment variables
+conda env config vars set	Set environment variables
+conda env config vars unset	Unset environment variables
+conda info	Inspect Conda configuration and paths
+conda config	Manage Conda configuration
+conda clean	Clean Conda caches
+conda search	Search package channels
 ros2 topic	Inspect and publish topics
 ros2 topic list	List topics
 ros2 topic echo	Display messages from a topic
