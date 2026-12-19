@@ -45,10 +45,10 @@ python3 -B scripts/verify-unix-benchmarks.py "$bundle" \
 
 | PowerShell | PSReadLine | 启动增量 P50 | 首项 P95 | 完整 P95 | 导航 P95 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 5.1 | 2.0.0 | 44.358 | 4.198 | 4.265 | 0.868 |
-| 5.1 | 2.4.5 | 16.087 | 3.839 | 3.921 | 0.683 |
-| 7.6 | 2.4.5 | 41.742 | 4.235 | 4.305 | 5.767 |
+| 5.1.26100.9818 | 2.0.0 | 44.358 | 4.198 | 4.265 | 0.868 |
+| 5.1.26100.9818 | 2.4.5 | 16.087 | 3.839 | 3.921 | 0.683 |
+| 7.7.0 | 2.4.5 | 41.742 | 4.235 | 4.305 | 5.767 |
 
 - 用 [run-editor-matrix.ps1](../../scripts/run-editor-matrix.ps1) 和 `-Samples 30 -StartupPairs 10 -ContinueOnGateFailure` 采集，固定 Executable 和 Probe 为同一个经摘要核验的文件。复算读取每份热编辑报告的 `scenarios`，对 `cache_hit` 和 `cache_miss` 中的 `first_candidate_menu`、`complete_candidate_menu` 和 `navigation` 分别取 P95。
-- PowerShell 7.6、PSReadLine 2.4.5 按 [repeat-rust-test.ps1](../../scripts/repeat-rust-test.ps1) 复跑原生程序运行中 Ctrl+C、菜单缩放及断开、空行历史恢复、外部帮助超时四项，各 60 次全部通过。仅覆盖这些终端场景。
+- PowerShell 7.7.0、PSReadLine 2.4.5 按 [repeat-rust-test.ps1](../../scripts/repeat-rust-test.ps1) 复跑原生程序运行中 Ctrl+C、菜单缩放及断开、空行历史恢复、外部帮助超时四项，各 60 次全部通过。仅覆盖这些终端场景。
 - [正式验收](../qualification-1.0.md)仍要求规定的原包、720 对启动、21,600 次热查询及导航、60 个独立空闲窗口及人工记录。

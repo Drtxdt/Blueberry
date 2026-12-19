@@ -130,7 +130,8 @@ def fixture(root):
 
 
 class Terminal:
-    def __init__(self, exe, name, root, cache, enhanced=True, *, psc=None, language="zh-CN"):
+    def __init__(self, exe, name, root, cache, enhanced=True, *, psc=None, language="zh-CN",
+                 zsh_compinit=False):
         self.auto = name == "zle" or name.endswith("-auto")
         self.shell = "zsh" if name == "zle" else name.removesuffix("-auto")
         self.device_query_tail = b""
@@ -164,6 +165,13 @@ class Terminal:
         elif enhanced:
             cmd = [exe, "--config", str(cfg), "run", "--integration", "enhanced",
                    "--no-profile", "--shell", shell_exe]
+            if zsh_compinit:
+                if self.shell != "zsh":
+                    raise ValueError("compinit requires Zsh")
+                # Only comparative runs opt in. Initialize native completion
+                # in the fixture profile before the enhanced adapter loads.
+                (root/".zshrc").write_text("autoload -Uz compinit && compinit -D || exit 1\n")
+                cmd.remove("--no-profile")
         else:
             (root/"empty").touch()
             cmd = [shell_exe]+{"bash": ["--noprofile", "--rcfile", str(root/"empty"), "-i"],

@@ -143,6 +143,8 @@ jobs:
           python3 -B docs/validation/audit-unix.py
           python3 -B docs/validation/audit-typing.py
           python3 -B docs/validation/audit-typing.py docs/validation/p7-known-zsh-followup.json
+          python3 -B docs/validation/audit-typing.py docs/validation/p7-native-fresh.json
+          python3 -B docs/validation/audit-typing.py docs/validation/p7-native-configured.json
   ros-graph:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     needs: [quick]

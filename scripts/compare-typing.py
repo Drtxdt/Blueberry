@@ -64,7 +64,7 @@ def labels(screen, mode):
 
 
 def trial(t, mode, task):
-    typed, goal = task["typed"], task["goal"]
+    typed = task["typed"]
     manual = mode in TRIGGER
     screen = TerminalScreen(120, 30)
     screen.feed(b"BB> ")
@@ -98,7 +98,7 @@ def trial(t, mode, task):
                 return False
             rows = labels(screen.screen, mode)
             for n, (value, selected) in enumerate(rows):
-                if value == goal and (selected or not expect_selected):
+                if value in task["accept"] and (selected or not expect_selected):
                     found = (t.received, n + 1, selected)
                     return True
             return False
@@ -122,7 +122,8 @@ def trial(t, mode, task):
             record["accept_ns"] = t.write(ACCEPT[mode]) - trigger
             sent = True
             record["status"] = "incorrect"
-    if manual and screen.primary is not None:
+    had_menu = screen.primary is not None
+    if manual and had_menu:
         if not sent:
             t.write(b"\x03")
         t.read(bench["END"])
@@ -131,23 +132,46 @@ def trial(t, mode, task):
     if b"\x1d" not in raw:
         raise RuntimeError("Missing ZLE buffer witness")
     actual = raw.split(b"\x1d")[-1].split(b"\x1e")[0].decode()
-    if sent and actual.rstrip(" ") in [
+    acceptable = actual.rstrip(" ") in [
         typed.split()[0] + " " + w for w in task["accept"]
-    ]:
+    ]
+    if sent and acceptable:
         record.update(
             buffer=actual, correct=True, status="ok", fill_ns=finish - trigger
         )
+    elif mode.startswith("psc") and not had_menu and not hit and acceptable and actual.rstrip(" ") != typed:
+        # Native completion may insert a unique match without opening a menu.
+        # Credit the real edit, never invent its rank or a menu clock.
+        record.update(buffer=actual, correct=True, status="direct")
     if not record["correct"] and re.fullmatch(r"(?:git|grep) [-a-z= ]{1,40}", actual):
         record["buffer"] = actual
     t.read(b"\0", 0.04, partial=True)
     return record
 
 
+def initialize_fresh(other, root):
+    # Run the unmodified bridge's offline first-use initialization. Retain
+    # its defaults except for the requested language in the measured shell.
+    env = dict(HOME=str(root), PATH="/usr/bin:/bin", LANG="C.UTF-8",
+               PSCOMPLETIONS_DATA_DIR=str(other / "data"))
+    subprocess.run(
+        [shutil.which("zsh"), "-dfc", 'source "$HOME/psc/PSCompletions.zsh" && _psc_init'],
+        cwd=root, env=env, timeout=20, check=True,
+    )
+    require_fresh(other)
+
+
+def require_fresh(other):
+    installed = {p.name for p in (other / "data/completions").iterdir() if p.is_dir()}
+    if installed != {"psc"}:
+        raise ValueError("Unexpected packages in a fresh offline installation")
+
+
 def session(args, mode, lang, tasks):
     with tempfile.TemporaryDirectory(prefix="bb-typing-") as home:
         root = Path(home)
         bench["fixture"](root)
-        setup = ""
+        setup = "autoload -Uz compinit && compinit -D && " if args.setup != "legacy" else ""
         if mode == "rfig":
             env = {
                 "HOME": home,
@@ -159,19 +183,24 @@ def session(args, mode, lang, tasks):
                 [args.rfig / "rfig", "init"], check=True, timeout=30, cwd=root, env=env
             )
             shutil.copyfile(args.rfig / "rfig.zsh", root / "rfig.zsh")
-            setup = 'source "$HOME/rfig.zsh" && '
+            setup += 'source "$HOME/rfig.zsh" && '
         if mode.startswith("psc"):
             other = root / "psc"
-            shutil.copytree(
-                args.psc, other, ignore=shutil.ignore_patterns("temp", "home")
-            )
+            ignore = ["temp", "home"]
+            if args.setup == "fresh":
+                ignore.append("data")
+            shutil.copytree(args.psc, other, ignore=shutil.ignore_patterns(*ignore))
+            if args.setup == "fresh":
+                initialize_fresh(other, root)
             path = other / "data/settings.json"
             opts = json.loads(path.read_text())
             opts["config"]["language"] = lang
             path.write_text(json.dumps(opts, ensure_ascii=False))
-            setup = 'export PSCOMPLETIONS_DATA_DIR="$HOME/psc/data"; source "$HOME/psc/PSCompletions.zsh" && '
+            setup += 'export PSCOMPLETIONS_DATA_DIR="$HOME/psc/data"; source "$HOME/psc/PSCompletions.zsh" && '
             if mode == "psc-f6":
                 setup += 'bindkey "^[[17~" _psc_complete && '
+        if mode in ("auto", "manual"):
+            setup = ""
         term = bench["Terminal"](
             args.exe,
             "zle" if mode == "auto" else "zsh",
@@ -179,6 +208,7 @@ def session(args, mode, lang, tasks):
             root / "cache",
             enhanced=mode in ("auto", "manual"),
             language=lang,
+            zsh_compinit=args.setup != "legacy",
         )
         try:
             term.cancel()
@@ -191,6 +221,8 @@ def session(args, mode, lang, tasks):
                 rows.append(row)
                 if row["status"] != "ok":
                     print(mode, row["typed"], row["status"], row["rank"], flush=True)
+            if args.setup == "fresh" and mode.startswith("psc"):
+                require_fresh(other)
             print(mode, lang, len(rows), sum(r["correct"] for r in rows), flush=True)
             return rows
         finally:
@@ -215,17 +247,20 @@ def run(args):
             raise ValueError("Expected pinned PSCompletions 8.0.6")
     if digest(args.psc / "PSCompletions.zsh") != paired["BRIDGES"]["zsh"]:
         raise ValueError("Wrong PSCompletions adapter")
-    catalog = json.loads((args.psc / "data/temp/completions.json").read_bytes())
-    aliases = json.loads((args.psc / "data/settings.json").read_bytes())["alias"]
     packages = {}
-    for cmd, pkg in [("grep", "grep@GNU"), ("git", "git")]:
-        packages[pkg] = (
-            (args.psc / "data/completions" / pkg / ".update").read_text().strip()
-        )
-        if cmd not in aliases[pkg] or catalog["update"][pkg] != packages[pkg]:
-            raise ValueError("Incomplete command mapping")
+    if args.setup != "fresh":
+        catalog = json.loads((args.psc / "data/temp/completions.json").read_bytes())
+        aliases = json.loads((args.psc / "data/settings.json").read_bytes())["alias"]
+        for cmd, pkg in [("grep", "grep@GNU"), ("git", "git")]:
+            packages[pkg] = (
+                (args.psc / "data/completions" / pkg / ".update").read_text().strip()
+            )
+            if cmd not in aliases[pkg] or catalog["update"][pkg] != packages[pkg]:
+                raise ValueError("Incomplete command mapping")
     results = {
-        "schema": 1,
+        "schema": 2,
+        "setup": args.setup,
+        "compinit": args.setup != "legacy",
         "task_hash": TASK_HASH,
         "blueberry": digest(args.exe),
         "editor": digest(Path(shutil.which("zsh"))),
@@ -252,6 +287,8 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--setup", choices=("legacy", "fresh", "configured"), default="configured",
+                        help="Fresh offline or configured packages with compinit. Legacy reproduces the earlier minimal profile.")
     for name in ("exe", "psc", "rfig", "tasks", "output"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()

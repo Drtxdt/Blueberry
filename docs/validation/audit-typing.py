@@ -32,13 +32,13 @@ def percentiles(rows):
     return result
 
 
-def group(rows, mode, tasks):
+def group(rows, mode, tasks, schema):
     require(
         [r["typed"] for r in rows] == [t["typed"] for t in tasks],
         "Changed tasks or order",
     )
     timed = []
-    correct = top3 = 0
+    correct = top3 = direct_count = 0
     for row, task in zip(rows, tasks):
         rank = row["rank"]
         require(rank is None or type(rank) is int and rank > 0, "Invalid rank")
@@ -48,13 +48,17 @@ def group(rows, mode, tasks):
             not text or re.fullmatch(r"(?:git|grep) [-a-z= ]{1,40}", text),
             "Unexpected buffer",
         )
+        direct = row["status"] == "direct"
+        if direct:
+            require(schema == 2 and mode.startswith("psc") and rank is None
+                    and text.rstrip(" ") != task["typed"], "Invalid direct insertion")
         ok = bool(
-            rank
+            (rank or direct)
             and text.rstrip(" ")
             in [task["typed"].split()[0] + " " + s for s in task["accept"]]
         )
         require(
-            row["correct"] is ok and (row["status"] == "ok") == ok,
+            row["correct"] is ok and (row["status"] in ("ok", "direct")) == ok,
             "Incorrect buffer result",
         )
         delay = row["after_input_ns"]
@@ -76,7 +80,11 @@ def group(rows, mode, tasks):
         if accepted is not None:
             require(nanos(accepted) >= visible, "Accepted before target appeared")
         if ok:
-            require(nanos(fill) >= nanos(accepted), "Buffer check precedes insertion")
+            if direct:
+                require(fill is None, "A direct insertion has no observed menu timing")
+                direct_count += 1
+            else:
+                require(nanos(fill) >= nanos(accepted), "Buffer check precedes insertion")
             correct += 1
         else:
             require(fill is None, "Incorrect buffer cannot count as a success")
@@ -86,6 +94,7 @@ def group(rows, mode, tasks):
         "all": len(rows),
         "top3": top3,
         "correct": correct,
+        "direct": direct_count,
         "timed": len(timed),
         **{
             metric: {"missing": sum(v is None for v in values), **percentiles(values)}
@@ -100,7 +109,7 @@ def audit(raw):
     task_bytes = TASKS.read_bytes().replace(b"\r\n", b"\n")
     tasks = json.loads(task_bytes)["tasks"]
     require(
-        raw["schema"] == 1 and raw["shell"] == "zsh" and raw["status"] == "collected",
+        raw["schema"] in (1, 2) and raw["shell"] == "zsh" and raw["status"] == "collected",
         "Incomplete comparison",
     )
     require(
@@ -110,7 +119,13 @@ def audit(raw):
         len(tasks) == 20 and sum(t["timed"] for t in tasks) == 19, "Wrong sample count"
     )
     require(raw["peers"] == ["PSCompletions 8.0.6", "rfig 0.3.1"], "Unexpected peer")
-    require(set(raw["packages"]) == {"grep@GNU", "git"}, "Missing peer package")
+    setup = "legacy"
+    if raw["schema"] == 2:
+        setup = raw["setup"]
+        require(setup in ("legacy", "fresh", "configured")
+                and raw["compinit"] is (setup != "legacy"), "Unexpected native completion settings")
+    packages = set() if setup == "fresh" else {"grep@GNU", "git"}
+    require(set(raw["packages"]) == packages, "Unexpected peer packages")
     for digest in [raw["blueberry"], raw["editor"], *raw["packages"].values()]:
         require(re.fullmatch("[0-9a-f]{64}", digest), "Wrong digest")
     expected = [
@@ -124,7 +139,7 @@ def audit(raw):
         "Missing or out-of-order trial",
     )
     return {
-        f"{lang}/{n}/{mode}": group(run["rows"], mode, tasks)
+        f"{lang}/{n}/{mode}": group(run["rows"], mode, tasks, raw["schema"])
         for (lang, n, mode), run in zip(expected, raw["runs"])
     }
 
@@ -143,6 +158,8 @@ if __name__ == "__main__":
             g["correct"],
             "/",
             g["all"],
+            "direct",
+            g["direct"],
             "timed",
             g["timed"],
             "P50 ms",

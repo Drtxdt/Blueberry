@@ -53,8 +53,35 @@ python3 -B docs/validation/audit-typing.py docs/validation/p7-known-zsh-followup
 
 ```bash
 python3 -B scripts/compare-typing.py "$exe" "$psc_dir" "$rfig_dir" \
-  tests/fixtures/zsh-shared-timing.json "$new_report"
+  tests/fixtures/zsh-shared-timing.json "$new_report" --setup legacy
 python3 -B docs/validation/audit-typing.py "$new_report"
+```
+
+## 补充对照，启用 Zsh 原生补全
+
+用相同的 `4a9ad56f` 程序和公开任务，在所有入口启用 `compinit -D`，Blueberry 在临时 `.zshrc` 中先完成初始化。空目录安装组 [fresh](p7-native-fresh.json) 让原版适配器在断网条件下自行生成默认数据，核查前后仅有内置 psc 包，Git 和 grep 可用 Zsh 的原生补全。另一组 [configured](p7-native-configured.json) 已安装 Git 和 GNU grep 包并配置正确的命令映射。两组均在计时前完成工具初始化，设置本轮语言。PSCompletions 的 Tab 为默认键，F6 为同键比较临时增加的绑定。每次试验用只读探针回查。若有不显示菜单就完成的正确插入，计入回填，不计排名，也不推定可见时间。
+
+每行有中英文各两轮，前三命中和正确回填分别以 80 次为分母。表内时间列给出四个 19 题组的 P95 最小值至最大值，单位为毫秒。每种语言在各自的两轮中交换工具顺序。各组的分位数可以从原始行复算。两组的前三和回填均持平。两轮中 Blueberry 的自动和 F6 入口在相应可见及回填计时上均较短。F6 入口有超过 8 ms 的记录。这里的同题计时与[完整的性能门槛](p7-performance.md)使用不同的场景和统计单位。
+
+| 安装 | 入口 | 前三 | 回填 | 输入到可见 | 触发到可见 | 触发到回填 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| fresh | auto | 80 | 80 | 3.626–6.076 | 3.626–6.076 | 11.087–20.164 |
+| fresh | rfig | 80 | 80 | 85.751–98.374 | 85.751–98.374 | 153.254–168.861 |
+| fresh | manual | 80 | 80 | 8.878–11.069 | 8.120–8.704 | 15.524–19.053 |
+| fresh | psc-tab | 80 | 80 | 51.836–61.153 | 51.588–60.444 | 72.202–86.470 |
+| fresh | psc-f6 | 80 | 80 | 46.992–64.644 | 46.268–63.974 | 64.321–85.315 |
+| configured | auto | 80 | 80 | 3.967–4.123 | 3.967–4.123 | 9.930–16.620 |
+| configured | rfig | 80 | 80 | 82.047–98.629 | 82.047–98.629 | 157.485–179.971 |
+| configured | manual | 80 | 80 | 8.735–9.249 | 8.004–8.523 | 14.484–17.973 |
+| configured | psc-tab | 80 | 80 | 82.052–87.544 | 81.366–87.185 | 101.774–108.422 |
+| configured | psc-f6 | 80 | 80 | 82.145–87.771 | 81.540–87.163 | 102.194–106.708 |
+
+```bash
+for profile in fresh configured; do
+  python3 -B docs/validation/audit-typing.py "docs/validation/p7-native-$profile.json"
+  python3 -B scripts/compare-typing.py "$exe" "$psc_dir" "$rfig_dir" \
+    tests/fixtures/zsh-shared-timing.json "$out/$profile.json" --setup "$profile"
+done
 ```
 
 ## 方法修订
