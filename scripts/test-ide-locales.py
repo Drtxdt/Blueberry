@@ -34,6 +34,20 @@ def editor_session(exe, shell, root, **ui):
 
 def check(exe, shell, root, language, descriptions):
     with editor_session(exe, shell, root, language=language, descriptions=descriptions) as editor:
+        # A user completer with no Blueberry candidates still owns Tab.
+        # Fish can already show the completion in gray. Inspect its real
+        # buffer to distinguish that native suggestion from an insertion.
+        data = editor.send("bbnative blue-n")
+        assert b"F7 " not in data
+        editor.check("bbnative blue-n")
+        editor.send(b"\t")
+        editor.check("bbnative blue-native-option")
+        if shell == "pwsh":
+            editor.cancel()
+        elif shell == "zsh":
+            editor.new()
+        else:
+            editor.send(b"\025")
         for typed, value, zh, en in [
             ("conda env exp", "export", "导出环境定义", "Export the environment"),
             ("python -m pip install --req", "--requirement", "从文件读取依赖", "Read requirements"),
@@ -61,6 +75,47 @@ def check(exe, shell, root, language, descriptions):
                 editor.new()
             else:
                 editor.send(b"\025")
+        check_form(editor, shell, language)
+
+
+def check_form(editor, shell, language):
+    terminal = editor.terminal if shell == "pwsh" else TerminalScreen(126, 38)
+
+    def key(keys, expected, step=None):
+        # Only advance a form when the alternative screen owns the input.
+        if keys == b"\r":
+            assert terminal.primary is not None
+        if shell == "pwsh":
+            editor.send(keys, expected.encode(), timeout=5)
+            editor.send()
+        else:
+            terminal.feed(editor.send(keys, expected.encode(), wait=5))
+            terminal.feed(editor.send(wait=.08))
+        if expected.startswith("\033"):
+            return
+        rows = terminal.screen.display
+        assert any("›" in row and expected in row for row in rows), (shell, expected, rows[:7])
+        if step:
+            assert any(step in row for row in rows), (shell, step, rows[:7])
+
+    open_hub, close_hub = "\033[?1049h", "\033[?1049l"
+    key(b"\033[18~", open_hub)
+    key(b"yxjd", "Run a ROS 2 node" if language == "en-US" else "运行 ROS 2 节点")
+    key(b"\t", "demo_nodes_cpp", "1/2")
+    key(b"\r", "talker", "2/2")
+    key(b"\033[Z", "demo_nodes_cpp", "1/2")
+    key(b"\r", "talker", "2/2")
+    key(b"\r", close_hub)
+    assert terminal.primary is None
+    editor.check("ros2 run demo_nodes_cpp talker")
+    # A new form never erases the original buffer if the user cancels.
+    key(b"\033[18~", open_hub)
+    key(b"yxqdwj", "Launch a ROS 2 application" if language == "en-US" else "启动 ROS 2 应用")
+    key(b"\t", "composition", "1/2")
+    key(b"\r", "composition_demo.launch.py", "2/2")
+    key(b"\033", close_hub)
+    assert terminal.primary is None
+    editor.check("ros2 run demo_nodes_cpp talker")
 
 
 if __name__ == "__main__":

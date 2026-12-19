@@ -63,6 +63,8 @@ bindkey $'\e[21~' _bb_test_read
 bindkey $'\e[20~' _bb_test_change
 """
 CLEAN = r"""
+typeset -ga bb_native_values=(blue-native-option)
+compctl -k bb_native_values bbnative
 export CONDA_DEFAULT_ENV=base CONDA_PREFIX="$BB_CASE/base" CONDA_EXE="$BB_CASE/base/bin/conda"
 export PATH="$CONDA_PREFIX/bin:/usr/bin:/bin" AMENT_PREFIX_PATH="$BB_CASE/ros"
 conda() { :; }

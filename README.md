@@ -91,13 +91,18 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 
 | 入口 | 补全 | 工作台 | 编辑习惯 |
 | --- | --- | --- | --- |
-| PowerShell 5.1 / 7 | 逐键菜单，Ctrl+F 筛选 | Ctrl+Alt+P | 普通编辑行保留 PSReadLine 的 Enter 和鼠标选字 |
-| WSL / Linux Bash、Fish | F6 | F7 | 保留原生 Tab，菜单支持滚轮、单击和双击 |
+| Windows PowerShell 5.1 / 7 | 逐键菜单，Ctrl+F 筛选 | Ctrl+Alt+P | 普通编辑行保留 PSReadLine 的 Enter 和鼠标选字 |
+| WSL / Linux Bash、Fish | 默认逐键显示，F6 展开 | F7 | 菜单关闭后保留原生 Tab，Enter 仍提交命令 |
 | WSL / Linux Zsh | ZLE 逐键提示，F6 完整菜单 | F7 | 检测到按键或显示冲突时让出相关绑定 |
+| Linux pwsh 7.6 预览 | 含私有编辑器的构建默认逐键显示，F6 展开 | F7 | 保留原生 Enter 和已有按键绑定 |
+
+在加载过 ROS 2 工作区的会话里按 F7，输入 `yxjd` 找到“运行 ROS 2 节点”。按 Tab 打开表单，依次选择包和程序。Enter 确认当前字段，Shift+Tab 返回，Esc 取消。完成后命令留在编辑行。实时发现默认关闭，详见[本地索引与可选发现](docs/validation/p4-ros2.md)。
 
 [独立安装、配置和退出](docs/blueberry-next.md) · [英语说明](README.en.md) · [补全包 SDK](docs/spec-sdk.md) · [测试记录与复现](docs/validation/next.md)
 
 ### 同题实测
+
+[Next 新一轮回填对照](docs/validation/p5-ecosystem.md)覆盖 Python 模块、Conda 及 GNU 工具。报告列出两边的包映射、已知题、修复前后的遗漏和未达标项。
 
 两边都用真实编辑器验证回填。每道题在中文和英文下各测两次，交换工具顺序。PowerShell 测试用 `18f1fab`，Unix 测试使用[各轮归档的构建](docs/validation/bash-paired.md)。对照均为 PSCompletions 8.0.6。表中数字表示通过次数。
 
@@ -167,7 +172,7 @@ blueberry specs list
 blueberry migrate --check
 ```
 
-Next 提供 155 个离线向导，内置中英文规格覆盖 237 个根命令、1,618 个上下文。上一版 Dev 提供 80 个向导，覆盖 100 个根命令、787 个上下文。Beta 3 覆盖 73 个根命令、756 个上下文。[离线扩展索引](specs/fig/coverage.json)另含 708 个根命令、49,465 个上下文，两者有重叠。只导入可静态读取的声明，运行时不执行 Fig 的 JavaScript 生成器。可用[个人 TOML 规格](docs/specifications.md)补充命令和说明。
+Next 提供 160 个离线向导，内置中英文规格覆盖 238 个根命令、1,717 个上下文。上一版 Dev 提供 80 个向导，覆盖 100 个根命令、787 个上下文。Beta 3 覆盖 73 个根命令、756 个上下文。[离线扩展索引](specs/fig/coverage.json)另含 708 个根命令、49,465 个上下文，两者有重叠。只导入可静态读取的声明，运行时不执行 Fig 的 JavaScript 生成器。可用[个人 TOML 规格](docs/specifications.md)补充命令和说明。
 
 官方 Windows Terminal 可用 `blueberry terminal-profile --install --shell pwsh.exe` 注册专用入口。可选增强组件独立下载，提供原位菜单覆层和历史属性恢复。安装、升级及回滚见[安装指南](docs/installation.md)。
 

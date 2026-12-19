@@ -52,9 +52,13 @@ For one session without installing a launcher, run `./target/release/blueberry r
 
 ## Use the menu
 
-| Action | PowerShell | Bash, Zsh and Fish |
+The [Next workflow report](docs/validation/p5-ecosystem.md) covers Python modules, Conda and GNU tools. It includes package aliases, the known inputs, missed completions and open performance issues.
+
+In a shell with a ROS 2 workspace already sourced, open the workbench and type `yxjd` to find **Run a ROS 2 node**. Press Tab to open the form, then pick a package and an executable. Enter confirms the current field. Shift+Tab goes back. Esc cancels. The completed command stays in the input buffer. [Live discovery](docs/validation/p4-ros2.md) is off by default.
+
+| Action | PowerShell on Windows | Bash, Zsh, Fish and Linux pwsh |
 | --- | --- | --- |
-| Browse suggestions | Type or press Ctrl+Space | F6 opens the full menu. Zsh can also show asynchronous suggestions |
+| Browse suggestions | Type or press Ctrl+Space | Type for suggestions, press F6 for the full menu |
 | Edit, explain or fix a command | Ctrl+Alt+P | F7 |
 | Filter candidates | Ctrl+F in the menu | Type in the F6 search field |
 | Select, insert or cancel | ↑ / ↓, Tab, Esc | ↑ / ↓, Tab, Esc. Click to select, double-click to insert |
@@ -62,7 +66,7 @@ For one session without installing a launcher, run `./target/release/blueberry r
 | Mark compatible choices | Ctrl+T | Ctrl+T |
 | Continue or go back | Tab inserts the current item. Shift+Tab leaves the filter | → previews the next level. Shift+Tab returns |
 
-On the regular PowerShell line, Enter keeps its PSReadLine behavior and can run the command. Inside an explicit workbench or form, follow the displayed action. The native console keeps mouse text selection. In the PowerShell filter, move through the search text with ← or → and clear it with Ctrl+U. Bash and Fish preserve normal typing and Tab. Zsh yields to conflicting key bindings. If the terminal intercepts F6 or F7, choose distinct keys from F5 through F12 in the `[unix]` table.
+On the regular PowerShell line, Enter keeps its PSReadLine behavior and can run the command. Inside an explicit workbench or form, follow the displayed action. The native console keeps mouse text selection. In the PowerShell filter, move through the search text with ← or → and clear it with Ctrl+U. On Linux, Bash and Fish keep native Tab when the menu is closed. Zsh yields to conflicting key bindings. The Linux pwsh 7.6 preview needs a build with the private editor. Enter can still submit a command in Bash, Fish and pwsh. If the terminal intercepts F6 or F7, choose distinct keys from F5 through F12 in the `[unix]` table.
 
 Try `git sw` in a repository, `npm run ` inside a Node project, or `cargo test --release -p` in the workbench to find a missing argument. Search for `新建并切换分支` or its pinyin initials `xjbqhfz` even with an English UI. To get local repair suggestions, search for `xf` and paste a redacted error. The menu shows the proposed replacement before insertion. Expressions with uncertain boundaries stay read-only.
 
@@ -84,7 +88,7 @@ record = false
 
 - `auto` follows the locale. Missing translations fall back to the original text. Paths, arbitrary values, local help and user-defined descriptions may be in another language.
 - Native history ranking is opt-in. Set `history.private = true` or `BLUEBERRY_NO_HISTORY=1` to turn off Blueberry history use. Your shell manages its own history. Environment suggestions complete names, including `$env:HTTP_PROXY` in PowerShell and `${HOME}` on Unix. Names themselves can be sensitive.
-- The built-in catalog covers 237 roots, 1,618 command contexts and 155 guided tasks across shells. Some guides are specific to PowerShell. The separate [Fig import](specs/fig/coverage.json) overlaps with the catalog. Counts must not be added together.
+- The built-in catalog covers 238 roots, 1,717 command contexts and 160 guided tasks across shells. Some guides are specific to PowerShell. The separate [Fig import](specs/fig/coverage.json) overlaps with the catalog. Counts must not be added together.
 - Use the same Next binary for `specs search git`, `specs info git` and `specs add git`. The offline set includes Git, Cargo, uv and dev-tools. Install local declarations or explicitly supply an HTTPS source and hash. `specs rollback git` requires a prior version. Repository workflows are managed by `packs`. [Specification SDK](docs/spec-sdk.md)
 
 ## Results and trade-offs

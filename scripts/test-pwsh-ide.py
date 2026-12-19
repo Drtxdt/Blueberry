@@ -26,6 +26,9 @@ PROFILE = r"""
 function global:prompt { 'bb> ' }
 Set-PSReadLineOption -HistorySaveStyle SaveNothing -PredictionSource None
 Set-Alias -Name berrydev -Value Get-Item -Scope Global
+Register-ArgumentCompleter -Native -CommandName bbnative -ScriptBlock {
+    [System.Management.Automation.CompletionResult]::new('blue-native-option')
+}
 Set-PSReadLineKeyHandler -Chord Ctrl+z -Function Undo
 Set-PSReadLineKeyHandler -Chord F10 -ScriptBlock {
     $line = $null

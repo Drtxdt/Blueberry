@@ -29,6 +29,7 @@ PS1='bb> '
 unset HISTFILE
 conda() { :; }
 alias grep='grep --color=auto'
+complete -W 'blue-native-option' bbnative
 # Simulate a late reply from a timed-out request. It must not apply to
 # the first Tab, even if the synthetic edit has a valid shape.
 if [[ -p ${BLUEBERRY_EDITOR_SOCKET%/*}/overlay.out ]]; then
@@ -49,6 +50,7 @@ function fish_prompt
 end
 function conda
 end
+complete -c bbnative -f -a blue-native-option
 function _bb_read
     printf '%s\0%s' (commandline -C) (commandline -b | string collect) > "$HOME/line"
     printf '\033]9009;read\007' >/dev/tty

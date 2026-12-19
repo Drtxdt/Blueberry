@@ -183,6 +183,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           zsh -df scripts/test-zle-frames.zsh
+          python3 -B docs/validation/audit-workflows.py
           python3 -B scripts/test-zsh-ide.py ./target/debug/blueberry
           python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry bash
           python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry fish
