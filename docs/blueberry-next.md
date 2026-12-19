@@ -35,7 +35,7 @@ $next = "$env:LOCALAPPDATA\Blueberry-Next"
 
 ## WSL 与 Linux x86_64
 
-在发行版内部使用 Linux 构建。Bash、Zsh 或 Fish 需已可用。
+在发行版内部使用 Linux 构建。选择已安装的 Bash、Zsh、Fish 或 PowerShell 7.6。仅使用前三种 Shell 时，可直接运行下面的 Rust 构建。
 
 ```bash
 cargo build --release --locked --bin blueberry
@@ -43,6 +43,17 @@ bash scripts/prepare-next.sh
 ~/.local/opt/blueberry-next/launch-zsh
 # 也可选择 launch-bash 或 launch-fish
 ```
+
+如需 Linux pwsh 逐键菜单，先准备 .NET SDK 8、Python 3 和 Git，在项目根目录改用以下完整构建。首次构建需要下载固定版本的 PSReadLine 和 NuGet 依赖。选择一个尚不存在的安装目录，保留原有 Next。
+
+```bash
+python3 -B scripts/prepare-linux-editor.py
+BLUEBERRY_LINUX_EDITOR=1 cargo build --release --locked --bin blueberry
+bash scripts/prepare-next.sh target/release/blueberry "$HOME/.local/opt/blueberry-pwsh-preview"
+~/.local/opt/blueberry-pwsh-preview/launch-pwsh
+```
+
+Linux pwsh 入口为本次子进程展开私有 PSReadLine 2.4.5。退出后清理临时目录，用户模块与配置文件保持原样。键入 `git sw`、`Get-Ch`、`Get-Date | Get-Ch` 或 `$env:PA`，可见菜单后用 Tab 填入，Esc 关闭。光标按 UTF-16 与编辑器同步。F6、F7 保留已有的用户绑定。已被占用时可在独立配置的 `[unix]` 更换快捷键。仅原生 Tab 可用时，先用 `doctor --shell pwsh --json` 检查 `shell_capabilities.automatic_supported`，再用 `--no-profile` 排查模块和键位冲突。若构建时未准备 Linux 编辑器，仍可使用 `run --shell pwsh --integration native`。
 
 试用单次会话可直接执行 `./target/release/blueberry run --shell bash`。在 Linux 里，Bash、Zsh 和 Fish 默认启用增强会话。要保留原生补全，可加 `--integration native`。诊断配置冲突可以加 `--no-profile`。默认会话读取已有的 Shell 配置。安装脚本不附带 Fish。如果系统里没有 Fish，且候选目录单独装有 `private/bin/fish`，`launch-fish` 会使用这个副本并自动加上 `--no-profile`。也可以显式传入该参数。父进程与当前编辑器通过会话专用的套接字和命名管道通信。目录权限为 0700。手动打开菜单会暂时切入备用屏幕，退出菜单后恢复原输入行。
 

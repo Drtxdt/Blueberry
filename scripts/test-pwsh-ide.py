@@ -1,0 +1,232 @@
+"""Run the shipped Linux pwsh integration in an isolated interactive PTY.
+
+Requires pwsh 7.6, pyte and a Linux build with BLUEBERRY_LINUX_EDITOR=1.
+F10 inspects PSReadLine's own UTF-16 cursor and buffer, never submits them.
+"""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import shutil
+import signal
+import struct
+import tempfile
+import termios
+import time
+
+import pyte
+
+PROFILE = r"""
+function global:prompt { 'bb> ' }
+Set-PSReadLineOption -HistorySaveStyle SaveNothing -PredictionSource None
+Set-Alias -Name berrydev -Value Get-Item -Scope Global
+Set-PSReadLineKeyHandler -Chord Ctrl+z -Function Undo
+Set-PSReadLineKeyHandler -Chord F10 -ScriptBlock {
+    $line = $null
+    $point = 0
+    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$point)
+    [IO.File]::WriteAllText("$HOME/line", "$point|$line")
+    [Console]::Write("\x1b]9009;read\x07")
+}
+""".replace(r"\x1b", chr(27)).replace(r"\x07", chr(7))
+
+
+class Session:
+    def __init__(self, exe, root):
+        self.root = root
+        profile = root / ".config/powershell/Microsoft.PowerShell_profile.ps1"
+        profile.parent.mkdir(parents=True)
+        profile.write_text(PROFILE)
+        (root / "项目 文件").mkdir()
+        config = root / "settings.toml"
+        config.write_text("schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n")
+        pwsh = shutil.which("pwsh")
+        assert pwsh
+        self.pid, self.fd = pty.fork()
+        if not self.pid:
+            signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})
+            signal.signal(signal.SIGINT, signal.SIG_DFL)
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 32, 122, 0, 0))
+            os.chdir(root)
+            env = dict(PATH=f"{Path(pwsh).parent}:/usr/bin:/bin", LANG="C.UTF-8",
+                       TERM="xterm-256color", HOME=str(root), USER="tester", SHELL=pwsh,
+                       XDG_CONFIG_HOME=str(root / ".config"), XDG_CACHE_HOME=str(root / ".cache"),
+                       POWERSHELL_UPDATECHECK="Off", POWERSHELL_TELEMETRY_OPTOUT="1",
+                       BLUEBERRY_LANG="zh-CN", BB_PEAR="not-a-completion-value")
+            os.execve(exe, [exe, "--config", str(config), "run", "--shell", pwsh], env)
+        self.screen = pyte.Screen(122, 32)
+        self.stream = pyte.ByteStream(self.screen)
+        self.tail = b""
+        self.primary = None
+        self.partial = b""
+
+    def render(self, part):
+        # pyte does not implement DECSET 1049. Preserve the original screen
+        # across foreground F6/F7 sessions, even with fragmented sequences.
+        data = self.partial + part
+        start = data.rfind(b"\033")
+        if start >= 0 and b"\033[?1049".startswith(data[start:]):
+            self.partial, data = data[start:], data[:start]
+        else:
+            self.partial = b""
+        for segment in re.split(rb"(\033\[\?1049[hl])", data):
+            if segment == b"\033[?1049h":
+                assert self.primary is None
+                self.primary = self.screen, self.stream
+                self.screen = pyte.Screen(122, 32)
+                self.stream = pyte.ByteStream(self.screen)
+            elif segment == b"\033[?1049l":
+                self.screen, self.stream = self.primary
+                self.primary = None
+            elif segment:
+                self.stream.feed(segment)
+
+    def send(self, keys=b"", marker=None, *, timeout=None):
+        if isinstance(keys, str):
+            keys = keys.encode()
+        if keys:
+            os.write(self.fd, keys)
+        data = b""
+        end = time.monotonic() + (timeout if timeout else 6 if marker else .07)
+        while (remain := end - time.monotonic()) > 0 and select.select([self.fd], [], [], remain)[0]:
+            try:
+                part = os.read(self.fd, 65536)
+            except OSError:
+                break
+            if not part:
+                break
+            data += part
+            self.render(part)
+            for _ in range((self.tail + part).count(b"\x1b[6n")):
+                pos = self.screen.cursor
+                os.write(self.fd, f"\x1b[{pos.y+1};{pos.x+1}R".encode())
+            self.tail = (self.tail + part)[-3:]
+            if marker and marker in data:
+                break
+        assert b"not-a-completion-value" not in data
+        if marker and marker not in data:
+            raise AssertionError((marker, [s.strip()[:78] for s in self.screen.display if s.strip()][-6:]))
+        return data
+
+    def show(self, text, target):
+        self.send(text, b"F7 ")
+        self.send()
+        lines = [row for row in self.screen.display if "›" in row]
+        assert len(lines) == 1 and target in lines[0], (text, target, lines)
+
+    def check(self, expected, point=None):
+        self.send(b"\033[21~", b"\033]9009;read\007")
+        pos, value = (self.root / "line").read_text().split("|", 1)
+        assert value.rstrip(" ") == expected.rstrip(" "), (value, expected)
+        if point is None:
+            point = len(value.encode("utf-16-le")) // 2
+        assert int(pos) == point, (pos, point)
+        self.send()
+
+    def cancel(self):
+        self.send(b"\003", b"bb> ")
+        self.send()
+
+    def close(self):
+        if self.pid:
+            try:
+                os.killpg(self.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            os.waitpid(self.pid, 0)
+        os.close(self.fd)
+
+    def run(self):
+        data = self.send(marker=b"bb> ", timeout=12)
+        assert b"PowerShell 7.6." in data and b"WARNING" not in data
+        self.send()
+        for text, label, expected in [
+            ("git sw", "switch", "git switch"),
+            ("Get-Ch", "Get-ChildItem", "Get-ChildItem"),
+            ("get-ch", "Get-ChildItem", "Get-ChildItem"),
+            ("berryd", "berrydev", "berrydev"),
+            ("$env:BB_P", "$env:BB_PEAR", "$env:BB_PEAR"),
+            ("Get-Date | Get-Ch", "Get-ChildItem", "Get-Date | Get-ChildItem"),
+            ("cd ./项", "项目 文件", 'cd "./项目 文件/"'),
+            ("'蓝莓🍇' | git sw", "switch", "'蓝莓🍇' | git switch"),
+        ]:
+            self.show(text, label)
+            self.send(b"\t")
+            self.check(expected, len(expected) - 1 if text.startswith("cd ") else None)
+            self.cancel()
+        self.show("git sw", "switch")
+        self.send(b"\x1b[B\t")
+        self.check("git show")
+        self.cancel()
+        # Keep enough rows for PSReadLine to reflow its prompt and make
+        # sure the compact menu still shows the actual selection.
+        for width in (44, 122):
+            self.screen.resize(lines=32, columns=width)
+            fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 32, width, 0, 0))
+            self.show("git sw", "switch")
+            self.send(b"\t")
+            self.check("git switch")
+            self.cancel()
+        self.show("git sw", "switch")
+        self.send(b"\x1b[D")
+        self.check("git sw", 5)
+        self.send(b"\x1b[C", b"F7 ")
+        self.send(b"\t")
+        self.send(b"\x1a")
+        self.check("git sw")
+        self.cancel()
+        self.show("git sw", "switch")
+        self.send(b"\x1b", timeout=.35)
+        self.check("git sw")
+        self.cancel()
+        for key in [b"\x1b[17~", b"\x1b[18~"]:
+            self.show("git sw", "switch")
+            self.send(key, b"\x1b[?1049h")
+            self.send(b"\x1b", b"\x1b[?1049l")
+            self.check("git sw")
+            self.cancel()
+        # Submit only this known fixture and an explicit exit. A replay writes
+        # another line, and a swallowed interrupt fails the prompt deadline.
+        self.send(b"/bin/sh -c 'echo started >> started; echo BB\"\"RUN; exec sleep 30'\r",
+                  b"BBRUN")
+        self.cancel()
+        self.show("git sw", "switch")
+        self.cancel()
+        self.send(b"exit 23\r", timeout=1)
+        pid, status = os.waitpid(self.pid, os.WNOHANG)
+        assert pid, "pwsh has not exited"
+        self.pid = None
+        assert os.waitstatus_to_exitcode(status) == 23, status
+        assert (self.root / "started").read_text().splitlines() == ["started"]
+        assert not list(self.root.rglob("PSReadLine.psd1"))
+
+    def abrupt_exit(self):
+        self.send(marker=b"bb> ", timeout=12)
+        self.show("git sw", "switch")
+        self.cancel()
+        self.send(b"[IO.File]::AppendAllText('once','1'); [Environment]::Exit(47)\r", timeout=2)
+        pid, status = os.waitpid(self.pid, os.WNOHANG)
+        assert pid, "aborted session should not restart"
+        self.pid = None
+        assert os.waitstatus_to_exitcode(status) == 47, status
+        assert (self.root / "once").read_text() == "1"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", type=Path)
+    args = parser.parse_args()
+    for scenario in [Session.run, Session.abrupt_exit]:
+        with tempfile.TemporaryDirectory() as home:
+            editor = Session(str(args.exe.resolve()), Path(home))
+            try:
+                scenario(editor)
+            finally:
+                editor.close()
+    print(json.dumps(dict(sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),
+                          shell="pwsh", status="passed")))

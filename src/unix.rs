@@ -34,6 +34,8 @@ mod context;
 mod inline;
 mod overlay;
 mod panel;
+#[cfg(blueberry_linux_editor)]
+pub(crate) mod pwsh;
 mod session;
 pub use client::interact;
 
@@ -66,8 +68,13 @@ impl Engine {
         })
     }
     fn query(&self, s: &Snapshot, cwd: &Path) -> Completion {
-        let context = blueberry_parser::posix::context(&s.line, s.cursor);
         let (runtime, index) = self.session.snapshot();
+        let posix = !s.shell.powershell();
+        let context = if posix {
+            blueberry_parser::posix::context(&s.line, s.cursor)
+        } else {
+            index.input_context(&s.line, s.cursor)
+        };
         let usage = self.learning.as_ref().map(Learning::snapshot);
         let (mut base, mut request) = completion::plan_window(
             &index,
@@ -81,7 +88,7 @@ impl Engine {
             self.settings.completion.fuzzy,
             self.settings.dynamic_for(&context.command),
             &self.settings.descriptions,
-            true,
+            posix,
             completion::MenuWindow {
                 usage: usage.as_deref(),
                 limit: Some(self.settings.completion.max_results),
@@ -171,6 +178,21 @@ impl Engine {
             end: c.replace_end,
         });
         let mut insert = row.insert_text.clone();
+        // Keep a directory usable with Enter while allowing further typing
+        // inside a quoted path. The Unix editor can restore an interior caret.
+        if s.shell.powershell()
+            && row.kind == crate::model::CandidateKind::Directory
+            && let Some(quote) = insert.chars().next().filter(|c| matches!(c, '\'' | '"'))
+            && (insert.ends_with('/')
+                || insert.strip_suffix(quote).is_some_and(|p| p.ends_with('/')))
+        {
+            if insert.ends_with('/') {
+                insert.push(quote);
+            }
+            let mut edit = s.accept(s, range, &insert)?;
+            edit.cursor -= quote.len_utf8();
+            return Ok(edit);
+        }
         if self.settings.completion.append_space
             && row.append_space
             && range.end == s.line.len()
@@ -363,6 +385,7 @@ pub fn start(
     };
     let (trigger, hub) = (key(&unix.trigger)?, key(&unix.hub)?);
     ensure!(trigger != hub, "Duplicate menu keys");
+    let shortcuts = (unix.trigger.clone(), unix.hub.clone());
     command.env("BLUEBERRY_EDITOR_SOCKET", &socket);
     let auto = unix.automatic
         && settings.completion.auto_trigger
@@ -419,9 +442,14 @@ pub fn start(
         Shell::Bash => include_str!("../shell/adapters/enhanced.bash"),
         Shell::Zsh => include_str!("../shell/adapters/enhanced.zsh"),
         Shell::Fish => include_str!("../shell/adapters/enhanced.fish"),
+        Shell::Pwsh if cfg!(blueberry_linux_editor) => {
+            include_str!("../shell/adapters/enhanced.ps1")
+        }
         _ => anyhow::bail!("No enhanced adapter for this shell"),
     };
     Ok(source
+        .replace("@EXPAND@", &shortcuts.0)
+        .replace("@WORKBENCH@", &shortcuts.1)
         .replace("@TRIGGER@", &trigger.to_string())
         .replace("@HUB@", &hub.to_string())
         .replace("@SESSION_KEYS@", &session::KEYS.join(" "))

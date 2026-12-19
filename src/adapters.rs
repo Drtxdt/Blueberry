@@ -99,10 +99,46 @@ pub enum Integration {
 }
 
 pub fn default_integration(shell: Shell) -> Integration {
-    if cfg!(unix) && matches!(shell, Shell::Bash | Shell::Fish | Shell::Zsh) {
+    if cfg!(unix) && matches!(shell, Shell::Bash | Shell::Fish | Shell::Zsh)
+        || cfg!(blueberry_linux_editor) && shell == Shell::Pwsh
+    {
         Integration::Enhanced
     } else {
+        if cfg!(target_os = "linux") && shell == Shell::Pwsh {
+            eprintln!(
+                "Blueberry: this build lacks the Linux pwsh editor. Using native Tab. Install the full Linux Next package for automatic menus."
+            );
+        }
         Integration::Native
+    }
+}
+
+// pwsh and its native programs share the foreground process group with
+// the wrapper. A caught signal resets to SIG_DFL on exec. SIG_IGN would
+// survive exec and leave a native process such as sleep uninterruptible.
+#[cfg(unix)]
+struct InteractiveInterrupt(nix::sys::signal::SigAction);
+
+#[cfg(unix)]
+impl InteractiveInterrupt {
+    fn install() -> Result<Self> {
+        use nix::sys::signal::{SaFlags, SigAction, SigHandler, SigSet, Signal, sigaction};
+        extern "C" fn keep_session(_: i32) {}
+        let handler = SigAction::new(
+            SigHandler::Handler(keep_session),
+            SaFlags::SA_RESTART,
+            SigSet::empty(),
+        );
+        // SAFETY: the handler has static lifetime and performs no operations.
+        Ok(Self(unsafe { sigaction(Signal::SIGINT, &handler)? }))
+    }
+}
+
+#[cfg(unix)]
+impl Drop for InteractiveInterrupt {
+    fn drop(&mut self) {
+        // SAFETY: restore the disposition returned by the matching sigaction.
+        let _ = unsafe { nix::sys::signal::sigaction(nix::sys::signal::Signal::SIGINT, &self.0) };
     }
 }
 
@@ -182,6 +218,10 @@ pub fn run(
         Shell::Powershell | Shell::Pwsh => {
             let file = temp.path().join("init.ps1");
             fs::write(&file, source)?;
+            #[cfg(blueberry_linux_editor)]
+            if integration == Integration::Enhanced {
+                crate::unix::pwsh::prepare(&mut command, temp.path(), exe)?;
+            }
             if no_profile {
                 command.arg("-NoProfile");
             }
@@ -217,10 +257,16 @@ pub fn run(
     }
     // A wrapped interactive shell handles Ctrl+C. Keep the owning process
     // and its session-private socket alive across interrupts.
+    #[cfg(unix)]
+    let _interrupt = InteractiveInterrupt::install()?;
     let mut child = command
         .spawn()
         .with_context(|| format!("无法启动 {}", exe.display()))?;
     let status = child.wait()?;
+    #[cfg(unix)]
+    if let Some(signal) = std::os::unix::process::ExitStatusExt::signal(&status) {
+        return Ok(128 + signal as u32);
+    }
     Ok(status.code().unwrap_or(1) as u32)
 }
 
@@ -229,7 +275,10 @@ pub fn capabilities(shell: Shell) -> serde_json::Value {
         Shell::Bash => ("readline", cfg!(unix), cfg!(blueberry_readline), "editor"),
         Shell::Fish => ("commandline", cfg!(unix), cfg!(unix), "characters"),
         Shell::Zsh => ("zle", cfg!(unix), cfg!(unix), "characters"),
-        Shell::Pwsh | Shell::Powershell => ("PSReadLine", cfg!(windows), cfg!(windows), "utf16"),
+        Shell::Pwsh | Shell::Powershell => {
+            let enabled = cfg!(windows) || cfg!(blueberry_linux_editor) && shell == Shell::Pwsh;
+            ("PSReadLine", enabled, enabled, "utf16")
+        }
         _ => ("native", false, false, "native"),
     };
     serde_json::json!({"name":format!("{shell:?}").to_lowercase(),"editor":editor,

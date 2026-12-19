@@ -173,6 +173,25 @@ jobs:
           python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry fish
           python3 -B scripts/test-unix-sessions.py ./target/debug/blueberry
           python3 -B scripts/test-unix-tmux.py ./target/debug/blueberry
+      - uses: actions/setup-dotnet@v4
+        if: runner.os == 'Linux'
+        with:
+          dotnet-version: '8.0.425'
+      - name: Build the private Linux pwsh editor and verify the native buffer
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pw="$RUNNER_TEMP/pwsh-7.6.6"
+          mkdir -p "$pw"
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            -o "$pw.tar.gz" https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/powershell-7.6.6-linux-x64.tar.gz
+          echo "ddbc4a2d113bbd46d283cfedcbcd117a70caefd7673f41f2b4e0000badf103bc  $pw.tar.gz" | sha256sum -c
+          tar -xzf "$pw.tar.gz" -C "$pw"
+          chmod +x "$pw/pwsh"
+          python3 -B scripts/prepare-linux-editor.py
+          BLUEBERRY_LINUX_EDITOR=1 cargo build --locked --bin blueberry
+          PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-pwsh-ide.py ./target/debug/blueberry
   unix-endurance:
     if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
     needs: [quick]

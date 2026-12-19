@@ -22,14 +22,18 @@ record = false
 native = false
 TOML
 "$dest/blueberry-next" config check
-for shell in bash zsh fish; do
+shells=(bash zsh fish)
+if "$dest/blueberry-next" doctor --shell pwsh --json | grep -Eq '"automatic_supported"[[:space:]]*:[[:space:]]*true'; then
+    shells+=(pwsh)
+fi
+for shell in "${shells[@]}"; do
     cat >"$dest/launch-$shell" <<'LAUNCH'
 #!/bin/sh
 set -eu
 root=$(CDPATH='' cd -P -- "$(dirname -- "$0")" && pwd)
 shell=${0##*/launch-}
 case "$shell" in
-    bash|zsh|fish) ;;
+    bash|zsh|fish|pwsh) ;;
     *) exit 2 ;;
 esac
 if [ "$shell" = fish ] && ! command -v fish >/dev/null 2>&1 && [ -x "$root/private/bin/fish" ]; then

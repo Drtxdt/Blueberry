@@ -748,8 +748,7 @@ fn embed_direct_bridge() {
     );
 }
 
-#[cfg(windows)]
-fn embed_private_editor() {
+fn embed_private_editor(linux: bool) {
     use sha2::{Digest, Sha256};
     let mut digest = Sha256::new();
     for path in [
@@ -764,23 +763,37 @@ fn embed_private_editor() {
         digest.update([0]);
         digest.update(fs::read(path).expect("private editor build input"));
     }
-    let manifest_path = PathBuf::from("target/private-editor/manifest.json");
+    let root =
+        PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("target/private-editor");
+    let manifest_path = root.join(if linux { "linux.json" } else { "manifest.json" });
     println!("cargo:rerun-if-changed={}", manifest_path.display());
     let manifest: serde_json::Value = serde_json::from_slice(&fs::read(&manifest_path).expect(
-        "Prepare private PSReadLine first: python scripts/prepare-editor.py (requires .NET SDK 8)",
+        "Prepare private PSReadLine with scripts/prepare-editor.py (Linux: scripts/prepare-linux-editor.py)",
     ))
     .expect("private editor build manifest");
     assert_eq!(
         manifest["source_sha256"].as_str(),
         Some(format!("{:x}", digest.finalize()).as_str()),
-        "Private editor sources changed; rerun python scripts/prepare-editor.py"
+        "Private editor sources changed; rerun the private editor build"
     );
     let mut generated = String::from("pub const EDITOR_FILES: &[(&str, &str, &[u8], &str)] = &[\n");
     for module in manifest["modules"].as_array().expect("editor modules") {
         let version = module["version"].as_str().expect("editor version");
-        let root = PathBuf::from(module["root"].as_str().expect("editor root"));
+        if linux {
+            assert_eq!(version, "2.4.5");
+        }
+        let root = root
+            .join("modules")
+            .join(version)
+            .join("PSReadLine")
+            .join(version);
         for file in module["files"].as_array().expect("editor files") {
             let relative = file["path"].as_str().expect("editor file name");
+            assert!(
+                std::path::Path::new(relative)
+                    .components()
+                    .all(|part| matches!(part, std::path::Component::Normal(_)))
+            );
             let path = root.join(relative);
             let hash = format!(
                 "{:x}",
@@ -801,6 +814,35 @@ fn embed_private_editor() {
         }
     }
     generated.push_str("];\n");
+    if linux {
+        let check = |path: &std::path::Path, expected: &serde_json::Value| {
+            println!("cargo:rerun-if-changed={}", path.display());
+            let hash = format!(
+                "{:x}",
+                Sha256::digest(fs::read(path).expect("Linux editor input"))
+            );
+            assert_eq!(
+                expected.as_str(),
+                Some(hash.as_str()),
+                "Rebuild the Linux editor"
+            );
+        };
+        for path in [
+            "scripts/prepare-linux-editor.py",
+            "shell/adapters/UnixBridge.cs",
+            "shell/adapters/UnixBridge.csproj",
+        ] {
+            check(std::path::Path::new(path), &manifest["inputs"][path]);
+        }
+        let dll = root.join("linux/bin/UnixBridge/release/UnixBridge.dll");
+        check(&dll, &manifest["bridge"]);
+        writeln!(
+            generated,
+            "pub const BRIDGE: &[u8] = include_bytes!({dll:?});"
+        )
+        .unwrap();
+        println!("cargo:rustc-cfg=blueberry_linux_editor");
+    }
     let output = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR"));
     fs::write(output.join("private_editor.rs"), generated).expect("embed private editor");
 }
@@ -940,8 +982,15 @@ fn main() {
     embed_legacy_json();
     #[cfg(windows)]
     embed_direct_bridge();
-    #[cfg(windows)]
-    embed_private_editor();
+    println!("cargo:rustc-check-cfg=cfg(blueberry_linux_editor)");
+    println!("cargo:rerun-if-env-changed=BLUEBERRY_LINUX_EDITOR");
+    if cfg!(windows) {
+        embed_private_editor(false);
+    } else if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux")
+        && env::var("BLUEBERRY_LINUX_EDITOR").as_deref() == Ok("1")
+    {
+        embed_private_editor(true);
+    }
     println!("cargo:rerun-if-changed=.git/HEAD");
     // HEAD contains a symbolic ref on normal checkouts, so committing on the
     // same branch does not change it. Resolve Git's paths for worktrees too.

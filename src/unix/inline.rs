@@ -30,7 +30,11 @@ fn render(
     s: &Snapshot,
     (width, height): (u16, u16),
 ) -> Vec<String> {
-    let ctx = blueberry_parser::posix::context(&s.line, s.cursor);
+    let ctx = if s.shell.powershell() {
+        CommandIndex::default().input_context(&s.line, s.cursor)
+    } else {
+        blueberry_parser::posix::context(&s.line, s.cursor)
+    };
     let mut frame = crate::menu::render_with_state(
         &rows.candidates,
         selected,

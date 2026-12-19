@@ -223,8 +223,15 @@ impl Local {
         }
         // A shell alias, function or builtin shadows the corresponding
         // executable. Keep a single, editable candidate in resolution order.
+        let matches = |name: &str| {
+            name.starts_with(&ctx.prefix)
+                || s.shell.powershell()
+                    && name
+                        .get(..ctx.prefix.len())
+                        .is_some_and(|p| p.eq_ignore_ascii_case(&ctx.prefix))
+        };
         let mut add = |name: &str, desc: &str, kind: CandidateKind, source: &str| {
-            if !name.starts_with(&ctx.prefix) {
+            if !matches(name) {
                 return;
             }
             rows.candidates.push(Candidate {
@@ -246,9 +253,7 @@ impl Local {
             let mut seen = BTreeSet::new();
             let winners: Vec<_> = names
                 .iter()
-                .filter(|(kind, name)| {
-                    kind != "env" && name.starts_with(&ctx.prefix) && seen.insert(name)
-                })
+                .filter(|(kind, name)| kind != "env" && matches(name) && seen.insert(name))
                 .collect();
             for (k, name) in winners {
                 match k.as_str() {
