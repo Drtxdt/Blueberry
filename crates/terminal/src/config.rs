@@ -372,9 +372,12 @@ impl Default for UiConfig {
             selected_foreground: "#ffffff".to_owned(),
             selected_background: "#264f78".to_owned(),
             border_color: "#6688aa".to_owned(),
-            description_color: "#8f9baa".to_owned(),
-            match_color: "#ffcc66".to_owned(),
-            theme: "dark".into(),
+            // On Unix the same executable may be started under a white or a
+            // dark terminal. Use its normal foreground without querying the
+            // tty (an OSC reply could otherwise land in the editable line).
+            description_color: if cfg!(unix) { "default" } else { "#8f9baa" }.into(),
+            match_color: if cfg!(unix) { "default" } else { "#ffcc66" }.into(),
+            theme: if cfg!(unix) { "terminal" } else { "dark" }.into(),
             status_bar: true,
         }
     }
@@ -584,6 +587,12 @@ pub fn project_packs_path() -> PathBuf {
 impl Config {
     pub fn apply_theme(&mut self, explicit: Option<&toml::Table>) {
         let palette = match self.ui.theme.as_str() {
+            "terminal" => [
+                "default", "default", "#ffffff", "#264f78", "#6688aa", "default", "default",
+            ],
+            "dark" => [
+                "default", "default", "#ffffff", "#264f78", "#6688aa", "#8f9baa", "#ffcc66",
+            ],
             "light" => [
                 "#202020", "#ffffff", "#ffffff", "#005fb8", "#657585", "#505050", "#9c3600",
             ],
@@ -720,8 +729,11 @@ fn validate_ui(ui: &UiConfig) -> Result<()> {
         );
     }
 
-    if !matches!(ui.theme.as_str(), "dark" | "light" | "high_contrast") {
-        bail!("ui.theme must be dark, light, or high_contrast");
+    if !matches!(
+        ui.theme.as_str(),
+        "dark" | "light" | "high_contrast" | "terminal"
+    ) {
+        bail!("ui.theme must be dark, light, high_contrast, or terminal");
     }
 
     match ui.border.as_str() {
@@ -801,6 +813,26 @@ mod tests {
         let parsed: Config = toml::from_str(example()).expect("example should parse");
         assert_eq!(parsed.ui.max_rows, config.ui.max_rows);
         assert_eq!(parsed.completion.max_results, config.completion.max_results);
+    }
+
+    #[test]
+    fn terminal_palette_respects_legacy_themes_and_color_overrides() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("theme.toml");
+        for (theme, muted, accent) in [
+            ("terminal", "default", "default"),
+            ("dark", "#8f9baa", "#ffcc66"),
+            ("light", "#505050", "#9c3600"),
+            ("high_contrast", "#ffffff", "#00ffff"),
+        ] {
+            let contents = format!("[ui]\ntheme = '{theme}'\n");
+            fs::write(&path, &contents).unwrap();
+            let ui = load(Some(&path)).unwrap().ui;
+            assert_eq!(ui.description_color, muted);
+            assert_eq!(ui.match_color, accent);
+            fs::write(&path, contents + "description_color = '#123456'\n").unwrap();
+            assert_eq!(load(Some(&path)).unwrap().ui.description_color, "#123456");
+        }
     }
 
     #[test]

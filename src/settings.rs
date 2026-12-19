@@ -37,6 +37,7 @@ const THEMES: &[(&str, &str)] = &[
     ("dark", "深色"),
     ("light", "浅色"),
     ("high_contrast", "高对比度"),
+    ("terminal", "跟随终端文字颜色"),
 ];
 const ICONS: &[(&str, &str)] = &[
     ("unicode", "兼容图标"),

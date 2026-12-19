@@ -1195,7 +1195,9 @@ fn style_prefix(role: FragmentRole, selected: bool, ui: &UiConfig) -> String {
             );
         }
         FragmentRole::Match => {
-            let emphasize = selected && matches!(ui.theme.as_str(), "light" | "high_contrast");
+            let emphasize = selected
+                && (matches!(ui.theme.as_str(), "light" | "high_contrast")
+                    || (ui.theme == "terminal" && ui.match_color == "default"));
             let color = if emphasize {
                 &ui.selected_foreground
             } else {
@@ -1631,8 +1633,21 @@ mod tests {
     }
 
     #[test]
+    fn terminal_palette_preserves_native_text_and_emphasizes_matches() {
+        let mut cfg = Config::default();
+        cfg.ui.theme = "terminal".into();
+        cfg.apply_theme(None);
+        assert_eq!(style_prefix(FragmentRole::Description, false, &cfg.ui), "");
+        assert_eq!(style_prefix(FragmentRole::Match, false, &cfg.ui), "\x1b[1m");
+        let selected = style_prefix(FragmentRole::Match, true, &cfg.ui);
+        assert_eq!(selected, "\x1b[38;2;255;255;255;48;2;38;79;120;1m");
+    }
+
+    #[test]
     fn selected_page_follows_selection_and_matches_are_styled() {
         let mut config = Config::default();
+        config.ui.theme = "dark".into();
+        config.apply_theme(None);
         config.ui.border = "none".to_owned();
         config.ui.max_rows = 2;
         let candidates = (0..5)

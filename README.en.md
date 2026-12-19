@@ -50,7 +50,11 @@ bash scripts/prepare-next.sh
 
 For one session without installing a launcher, run `./target/release/blueberry run --shell zsh --integration enhanced`. Replace `zsh` with `bash` or `fish` as needed. Pass `--no-profile` to isolate plugin and key conflicts. Use `--integration native` for the shell's usual integration. A session owns its Rust worker and closes it on exit.
 
+See the [Linux x86_64 package guide](docs/linux-package.md) for installation and rollback. In a shell with the relevant tools available, try `py`, `cond`, `ros`, `cd ./` and `grep --ig`. Verify that suggestions follow a change of directory or Conda environment.
+
 ## Use the menu
+
+Next inherits the terminal’s text colors on Unix by default and shows matching characters in bold. Windows defaults to the dark palette. Set `theme` under `[ui]` to `"terminal"`, `"dark"`, `"light"` or `"high_contrast"`. Explicit color overrides still take precedence.
 
 The [Next workflow report](docs/validation/p5-ecosystem.md) covers Python modules, Conda and GNU tools. It includes package aliases, the known inputs, missed completions and open performance issues.
 
@@ -93,6 +97,8 @@ record = false
 
 ## Results and trade-offs
 
+The [latest Zsh comparison](docs/validation/p7-comparison.md) covers 20 known Git and GNU grep inputs. All modes of Blueberry, PSCompletions and rfig reached perfect top-three and insertion scores. On the 19 timed tasks, Blueberry had lower P95 times to visibility and correct insertion in both rounds, comparing automatic menus with rfig and manual menus with PSCompletions. These inputs informed development. The results apply only to the tested builds and setup. [Performance limits and remaining failures](docs/validation/p7-performance.md)
+
 In the [archived PowerShell study](docs/validation/powershell/README.md), Next (`18f1fab`) and PSCompletions 8.0.6 each attempted 79 inputs twice per language per shell. The [Unix study](docs/validation/bash-paired.md) used 39 shared inputs per shell. These tests count the selected text in an actual editor buffer. Only initially visible choices were considered.
 
 | Archived test | Blueberry Next | PSCompletions 8.0.6 |
@@ -109,6 +115,10 @@ Successful insertions on PowerShell averaged 1.08 keystrokes with automatic sugg
 All four top-three differences in the shared Unix set came from `npm ins`. PSCompletions led on the new inputs. After targeted fixes, Next reached 144 / 144 on those now-familiar cases. The two tools also differ in extension design. Next uses declarative packages and built-in providers. PSCompletions supports scriptable packages. These samples cannot establish a general ranking. [Builds, timings and limitations](docs/validation/next.md)
 
 Run `python3 -B docs/validation/audit-unix.py` on Linux to verify the archived Unix observations. On Windows, run `python -B docs/validation/powershell/audit.py` and `python -B docs/validation/powershell/paired_timing.py`. Desktop IME placement, focus and host shortcuts still need human verification in Windows Terminal and VS Code. macOS remains a preview.
+
+## Community
+
+[LINUX DO](https://linux.do/)
 
 ## License
 

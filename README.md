@@ -96,11 +96,17 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 | WSL / Linux Zsh | ZLE 逐键提示，F6 完整菜单 | F7 | 检测到按键或显示冲突时让出相关绑定 |
 | Linux pwsh 7.6 预览 | 含私有编辑器的构建默认逐键显示，F6 展开 | F7 | 保留原生 Enter 和已有按键绑定 |
 
-在加载过 ROS 2 工作区的会话里按 F7，输入 `yxjd` 找到“运行 ROS 2 节点”。按 Tab 打开表单，依次选择包和程序。Enter 确认当前字段，Shift+Tab 返回，Esc 取消。完成后命令留在编辑行。实时发现默认关闭，详见[本地索引与可选发现](docs/validation/p4-ros2.md)。
+**从 WSL 或 Linux 开始。** 按[安装与回退指南](docs/linux-package.md)使用 Linux x86_64 包，或在源码目录执行 `cargo build --release --locked`。用 `./target/release/blueberry run --shell zsh --integration enhanced` 试用一次。把 `zsh` 换成 `bash` 或 `fish` 也可以。试着输入 `py`、`cond`、`ros`、`cd ./` 和 `grep --ig`。先在当前 Shell 激活相应环境，菜单会跟着变化。
+
+Unix 上未指定主题时，Next 会跟随终端的文字颜色，用粗体标出匹配部分。Windows 默认深色。可在 Next 的 `[ui]` 下设置 `theme = "terminal"`、`"dark"`、`"light"` 或 `"high_contrast"`。已有配色覆盖仍生效。
+
+在加载过 ROS 2 工作区的会话里按 F7，输入 `yxjd` 找到“运行 ROS 2 节点”。按 Tab 打开表单，依次选择包和程序。Enter 确认当前字段，Shift+Tab 返回，Esc 取消。完成后命令留在编辑行。实时发现默认关闭，详见[本地索引与可选发现](docs/validation/p7-ros.md)。
 
 [独立安装、配置和退出](docs/blueberry-next.md) · [英语说明](README.en.md) · [补全包 SDK](docs/spec-sdk.md) · [测试记录与复现](docs/validation/next.md)
 
 ### 同题实测
+
+[最新一轮 Zsh 对照](docs/validation/p7-comparison.md)测了 Git 和 GNU grep 的 20 个公开输入。Blueberry、PSCompletions 和 rfig 在各自入口都命中了前三并正确回填。19 题参与计时，Blueberry 的自动菜单与 rfig 比、手动菜单与 PSCompletions 比，两轮的触发至可见和触发至正确回填 P95 都更低。题目参与过调优，结果限于对应构建与环境。另见[性能门槛及未通过项](docs/validation/p7-performance.md)。
 
 [Next 新一轮回填对照](docs/validation/p5-ecosystem.md)覆盖 Python 模块、Conda 及 GNU 工具。报告列出两边的包映射、已知题、修复前后的遗漏和未达标项。
 
@@ -206,6 +212,10 @@ python -B -m unittest discover -s tests -p 'test_*.py'
 更多细节见 [1.0 验收说明](docs/qualification-1.0.md)、[实机检查表](docs/installation.md#本机验收)和[发布流程](docs/releasing.md)。
 
 </details>
+
+## 社区友链
+
+[LINUX DO](https://linux.do/)
 
 ## 许可
 

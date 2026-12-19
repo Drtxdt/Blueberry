@@ -5,7 +5,8 @@ schema_version = 2
 language = "auto" # auto | zh-CN | en-US
 max_rows = 8
 width = 0 # 0: adapt to the terminal width
-theme = "dark" # dark, light, high_contrast
+# Omit to inherit terminal text colors on Unix or use the dark theme on Windows.
+# theme = "dark" # dark, light, high_contrast, terminal
 status_bar = true
 descriptions = true
 border = "rounded" # "rounded", "square", or "none"
