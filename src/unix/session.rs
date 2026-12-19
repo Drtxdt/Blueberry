@@ -58,6 +58,7 @@ struct State {
 pub(super) struct Session {
     state: Arc<RwLock<State>>,
     rescan: mpsc::SyncSender<()>,
+    native: mpsc::SyncSender<()>,
 }
 
 impl Session {
@@ -85,24 +86,40 @@ impl Session {
             pending: true,
             watching: None,
         }));
-        let (rescan, rx) = mpsc::sync_channel(1);
-        let scan = state.clone();
-        std::thread::Builder::new()
-            .name("blueberry-path".into())
-            .spawn(move || {
-                while rx.recv().is_ok() {
-                    let (generation, path) = {
-                        let live = scan.read().unwrap();
-                        (
-                            live.generation,
-                            live.runtime.vars.get("PATH").cloned().unwrap_or_default(),
-                        )
-                    };
-                    scan_path(&scan, generation, &path, &report);
-                }
-            })?;
-        rescan.try_send(())?;
-        Ok(Self { state, rescan })
+        let worker = |name: &str, report: Option<PathBuf>| -> Result<mpsc::SyncSender<()>> {
+            let (tx, rx) = mpsc::sync_channel(1);
+            let scan = state.clone();
+            std::thread::Builder::new()
+                .name(name.into())
+                .spawn(move || {
+                    while rx.recv().is_ok() {
+                        let (generation, path) = {
+                            let live = scan.read().unwrap();
+                            (
+                                live.generation,
+                                live.runtime.vars.get("PATH").cloned().unwrap_or_default(),
+                            )
+                        };
+                        if let Some(report) = &report {
+                            scan_path(&scan, generation, &path, report);
+                        } else {
+                            native_seed(&scan, generation, &path);
+                        }
+                    }
+                })?;
+            tx.try_send(())?;
+            Ok(tx)
+        };
+        // A stalled mount can hold an old discovery inside stat even after
+        // cancellation. A second, bounded lane supplies native names during
+        // startup and switches without touching mounted drive directories.
+        let native = worker("blueberry-native", None)?;
+        let rescan = worker("blueberry-path", Some(report))?;
+        Ok(Self {
+            state,
+            rescan,
+            native,
+        })
     }
     pub fn update(&self, payload: &str) -> Result<()> {
         let values: Vec<_> = payload.split('\t').collect();
@@ -127,6 +144,7 @@ impl Session {
             s.index = Arc::default();
             s.pending = true;
             s.watching = None;
+            let _ = self.native.try_send(());
             let _ = self.rescan.try_send(());
         }
         // In-flight queries finish with their own generation of provider caches.
@@ -149,7 +167,7 @@ impl Session {
 fn publish(state: &RwLock<State>, generation: u64, index: Arc<CommandIndex>, done: bool) -> bool {
     let watch = {
         let mut s = state.write().unwrap();
-        if generation != s.generation {
+        if generation != s.generation || !s.pending {
             return false;
         }
         s.index = index;
@@ -165,6 +183,34 @@ fn publish(state: &RwLock<State>, generation: u64, index: Arc<CommandIndex>, don
     true
 }
 
+fn mounted(path: &str) -> bool {
+    env::split_paths(path).any(|p| p.starts_with("/mnt"))
+}
+
+fn native_seed(state: &RwLock<State>, generation: u64, path: &str) {
+    if !mounted(path) {
+        return;
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    let Ok(native) = env::join_paths(
+        env::split_paths(path)
+            .filter(|p| p.is_absolute() && !p.starts_with("/mnt") && seen.insert(p.clone())),
+    ) else {
+        return;
+    };
+    let mut scan = crate::engine::Discovery::new(&native, "".as_ref());
+    while !scan.step() {
+        let s = state.read().unwrap();
+        if !s.pending || !s.index.is_empty() || s.generation != generation {
+            return;
+        }
+    }
+    let index = scan.snapshot();
+    if !index.is_empty() {
+        publish(state, generation, Arc::new(index), false);
+    }
+}
+
 fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) {
     let started = Instant::now();
     let mut d = crate::engine::Discovery::new(path.as_ref(), "".as_ref());
@@ -174,6 +220,7 @@ fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) 
         .then(|| d.unix_seed(&cache))
         .flatten()
         .map(Arc::new);
+    let fast_lane = mounted(path);
     if let Some(seed) = &seed
         && !publish(state, generation, seed.clone(), false)
     {
@@ -187,7 +234,7 @@ fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) 
         if state.read().unwrap().generation != generation {
             return;
         }
-        if seed.is_none() && last.elapsed() >= interval {
+        if !fast_lane && seed.is_none() && last.elapsed() >= interval {
             if !publish(state, generation, Arc::new(d.snapshot()), false) {
                 return;
             }

@@ -65,6 +65,29 @@ _bb_suggest() {
     fi
     zle _bb_saved_suggest -w -- "$@"
 }
+# zsh-syntax-highlighting can synchronously traverse every inherited Windows
+# directory to classify each partial word. Short-circuit only its simple
+# command classification in this WSL editor. Never change PATH, hash or
+# command resolution. Preserve shell-defined names and completed fallbacks.
+_bb_fast_type() {
+    if [[ -n $BUFFER && -n $1 && $1 != *[^a-zA-Z0-9_+-]* ]] &&
+        (( ! (${2-1} && ${+aliases[(e)$1]}) && ! ${+functions[(e)$1]} &&
+           ! ${+builtins[(e)$1]} && ! ${reswords[(Ie)$1]} )); then
+        local dir
+        for dir in "$path[@]"; do
+            [[ $dir == /* && $dir != /mnt/* ]] || continue
+            if [[ -x $dir/$1 && -f $dir/$1 ]]; then
+                REPLY=command
+                return 0
+            fi
+        done
+        if [[ $BUFFER == "$1" ]]; then
+            REPLY=none
+            return 0
+        fi
+    fi
+    _bb_previous_type "$@"
+}
 _bb_sync() {
     emulate -L zsh
     (( _bb_fd >= 0 )) || return 0
@@ -218,6 +241,11 @@ _bb_key() {
 if [[ @AUTO@ == 1 && $(bindkey '^M') == *' accept-line' && $(bindkey '^J') == *' accept-line' ]] &&
    zmodload zsh/net/socket zsh/system zsh/zleparameter && zsocket "$BLUEBERRY_EDITOR_SOCKET"; then
     _bb_fd=$REPLY
+    if [[ -n $WSL_DISTRO_NAME && :$PATH == *:/mnt/* ]] &&
+       (( ${+functions[_zsh_highlight_main__type]} && ! ${+functions[_bb_previous_type]} )); then
+        functions -c _zsh_highlight_main__type _bb_previous_type &&
+            functions -c _bb_fast_type _zsh_highlight_main__type
+    fi
     typeset -gA _bb_original _bb_action
     zle -N _bb_ready
     zle -F -w $_bb_fd _bb_ready

@@ -45,7 +45,9 @@ _bb_test_change() {
         fi
     elif [[ $CONDA_DEFAULT_ENV == base ]]; then
         export CONDA_DEFAULT_ENV=other CONDA_PREFIX="$BB_CASE/other"
-        export PATH="$CONDA_PREFIX/bin:/usr/bin:/bin"
+        # The runner itself can have /usr/bin/python. Keep the python3-only
+        # fixture independent of the distribution and installed aliases.
+        export PATH="$CONDA_PREFIX/bin"
         unset AMENT_PREFIX_PATH
     else
         export CONDA_DEFAULT_ENV=base CONDA_PREFIX="$BB_CASE/base"
@@ -137,7 +139,8 @@ class Editor:
         pos, visible, value = (self.root/"line").read_text().split("\0", 2)
         # Never log unrelated terminal contents in a user's profile.
         if value.rstrip(" ") != expected.rstrip(" ") or int(pos) != (len(value) if point is None else point):
-            raise AssertionError(f"edit mismatch for {expected!r}, actual length {len(value)}, cursor {pos}")
+            detail = "" if self.daily else f" (isolated value {value!r})"
+            raise AssertionError(f"edit mismatch for {expected!r}, actual length {len(value)}, cursor {pos}" + detail)
         if menu is not None:
             assert int(visible) == menu, f"unexpected menu visibility for {expected!r}"
 
