@@ -28,6 +28,7 @@ def percentiles(rows):
     result = {}
     for p in (50, 95):
         value = ordered[math.ceil(p * len(rows) / 100) - 1]
+        result[f"p{p}_ns"] = value if math.isfinite(value) else None
         result[f"p{p}_ms"] = round(value / 1e6, 3) if math.isfinite(value) else None
     return result
 
@@ -109,7 +110,8 @@ def audit(raw):
     task_bytes = TASKS.read_bytes().replace(b"\r\n", b"\n")
     tasks = json.loads(task_bytes)["tasks"]
     require(
-        raw["schema"] in (1, 2) and raw["shell"] == "zsh" and raw["status"] == "collected",
+        type(raw["schema"]) is int and raw["schema"] in (1, 2)
+        and raw["shell"] == "zsh" and raw["status"] == "collected",
         "Incomplete comparison",
     )
     require(
@@ -135,7 +137,8 @@ def audit(raw):
         for mode in (MODES if n == 1 else reversed(MODES))
     ]
     require(
-        [(s["language"], s["round"], s["mode"]) for s in raw["runs"]] == expected,
+        all(type(s["round"]) is int for s in raw["runs"])
+        and [(s["language"], s["round"], s["mode"]) for s in raw["runs"]] == expected,
         "Missing or out-of-order trial",
     )
     return {
