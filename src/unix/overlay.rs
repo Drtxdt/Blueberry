@@ -190,6 +190,7 @@ impl Link {
         let mut response = String::new();
         let mut revision = 0_u64;
         let mut navigating = false;
+        let mut navigation_token = String::new();
         loop {
             // Prefer a newer edit, cancellation or pre-exec barrier even if
             // an older provider finished in the same poll interval.
@@ -221,7 +222,7 @@ impl Link {
                 {
                     view.draw(&mut tty, frame)?;
                     if navigating {
-                        self.writer.write_all(b"handled\0")?;
+                        write!(self.writer, "{navigation_token}handled\0")?;
                         navigating = false;
                     }
                 }
@@ -233,6 +234,17 @@ impl Link {
             ensure!(packet.pop() == Some(0), "invalid editor packet");
             let Ok(line) = std::str::from_utf8(&packet) else {
                 continue;
+            };
+            let (token, line) = if let Some(packet) = line.strip_prefix("readline\t") {
+                let Some((id, payload)) = packet.split_once('\t') else {
+                    continue;
+                };
+                if id.parse::<u64>().is_err() {
+                    continue;
+                }
+                (&packet[..=id.len()], payload)
+            } else {
+                ("", line)
             };
             let (action, data) = line.split_once('\t').unwrap_or((line, ""));
             if matches!(action, "auto" | "clear" | "seen")
@@ -307,6 +319,8 @@ impl Link {
                     let visible = view.rows > 0 && view.snapshot == data && view.foreground(&tty);
                     if visible && matches!(action, "next" | "prev") {
                         writeln!(send, "{action}\t{revision}\t{data}")?;
+                        navigation_token.clear();
+                        navigation_token.push_str(token);
                         navigating = true;
                         continue;
                     }
@@ -319,7 +333,7 @@ impl Link {
                         "native".into()
                     };
                     view.draw(&mut tty, "")?;
-                    write!(self.writer, "{answer}\0")?;
+                    write!(self.writer, "{token}{answer}\0")?;
                 }
                 _ => {}
             }

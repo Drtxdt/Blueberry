@@ -129,7 +129,11 @@ end
 function __blueberry_cancel --on-event fish_cancel
     set -e __blueberry_previous
     set -e __blueberry_skip
-    __blueberry_clear
+    # A signal can interrupt read -z before it drains a reply, leaving a
+    # control packet for the next edit. Cancellation needs no acknowledgement.
+    if test @AUTO@ = 1; and test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
+        printf 'clear\0' >"$__blueberry_in"
+    end
     set -g __blueberry_point -1
 end
 
@@ -159,6 +163,12 @@ function __blueberry_action
                 commandline -C "$fields[2]"
                 set -g __blueberry_skip "$fields[3]"
                 set -g __blueberry_point "$fields[2]"
+                if set -q __blueberry_resized
+                    # The previous overlay can wrap onto another physical row
+                    # during a resize. Recompute Fish's prompt and soft wraps.
+                    set -e __blueberry_resized
+                    commandline -f repaint
+                end
             end
             return
         end
@@ -226,7 +236,11 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
     end
     if test @BATCH@ = 1; and not functions --handlers-type signal 2>/dev/null | string match -q '*SIGURG*'
         set -g __blueberry_batched 1
-        function __blueberry_changed --on-signal URG --on-variable COLUMNS
+        function __blueberry_resize --on-variable COLUMNS
+            set -g __blueberry_resized 1
+            __blueberry_changed
+        end
+        function __blueberry_changed --on-signal URG
             set -q __blueberry_key_active; and return
             if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict; and test (status current-command) = fish
                 if set -q __blueberry_refresh_mode

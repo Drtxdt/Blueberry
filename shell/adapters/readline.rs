@@ -6,8 +6,9 @@ use std::{
     env,
     ffi::{CStr, CString, c_char, c_int, c_void},
     fs::{File, OpenOptions},
-    io::{BufRead, BufReader, Write},
+    io::{BufRead, BufReader, ErrorKind, Write},
     os::{fd::AsRawFd, unix::fs::OpenOptionsExt},
+    time::{Duration, Instant},
 };
 
 type Command = unsafe extern "C" fn(c_int, c_int) -> c_int;
@@ -78,6 +79,8 @@ struct Bridge {
     deprep: Option<Hook>,
     bindings: Vec<Binding>,
     active: bool,
+    sequence: u64,
+    partial: Vec<u8>,
     last: String,
     size: (c_int, c_int),
 }
@@ -135,6 +138,8 @@ impl Bridge {
             deprep: unsafe { rl_deprep_term_function },
             bindings: vec![],
             active: false,
+            sequence: 0,
+            partial: Vec::new(),
             last: String::new(),
             size: (0, 0),
         })
@@ -145,24 +150,42 @@ impl Bridge {
     }
 
     fn ask(&mut self, op: &str) -> Option<String> {
-        self.send(op)?;
+        self.sequence = self.sequence.wrapping_add(1);
+        let token = format!("{}\t", self.sequence);
+        self.send(&format!("readline\t{token}{op}"))?;
+        let deadline = Instant::now() + Duration::from_millis(50);
         let mut ready = PollFd {
             fd: self.output.get_ref().as_raw_fd(),
             events: 1,
             revents: 0,
         };
-        // SAFETY: a single live pollfd. The server answers control requests
-        // directly without waiting for a completion provider.
-        if self.output.buffer().is_empty() && unsafe { poll(&mut ready, 1, 50) } <= 0 {
-            self.active = false;
-            return None;
+        loop {
+            let remaining = deadline.checked_duration_since(Instant::now())?;
+            if self.output.buffer().is_empty() {
+                // SAFETY: a single live pollfd. Signals such as SIGCHLD can
+                // interrupt poll even when the answer is already in flight.
+                let n = unsafe { poll(&mut ready, 1, remaining.as_millis() as c_int + 1) };
+                if n < 0 && std::io::Error::last_os_error().kind() == ErrorKind::Interrupted {
+                    continue;
+                }
+                if n <= 0 {
+                    self.send("clear");
+                    return None;
+                }
+            }
+            match self.output.read_until(0, &mut self.partial) {
+                Err(e) if e.kind() == ErrorKind::WouldBlock && self.partial.len() < 131072 => {
+                    continue;
+                }
+                Ok(n) if n > 0 && self.partial.pop() == Some(0) => {}
+                _ => return None,
+            }
+            // Never apply a delayed edit to another key or a later prompt.
+            let answer = String::from_utf8(std::mem::take(&mut self.partial)).ok()?;
+            if let Some(reply) = answer.strip_prefix(&token) {
+                return Some(reply.to_owned());
+            }
         }
-        let mut answer = Vec::new();
-        self.output.read_until(0, &mut answer).ok()?;
-        if answer.pop()? != 0 {
-            return None;
-        }
-        String::from_utf8(answer).ok()
     }
 
     unsafe fn bind(&mut self, map: Keymap, key: &'static CStr, name: &'static CStr, new: Command) {

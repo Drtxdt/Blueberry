@@ -29,6 +29,11 @@ PS1='bb> '
 unset HISTFILE
 conda() { :; }
 alias grep='grep --color=auto'
+# Simulate a late reply from a timed-out request. It must not apply to
+# the first Tab, even if the synthetic edit has a valid shape.
+if [[ -p ${BLUEBERRY_EDITOR_SOCKET%/*}/overlay.out ]]; then
+    printf '0\tedit\t5\tstale\0' >"${BLUEBERRY_EDITOR_SOCKET%/*}/overlay.out"
+fi
 _bb_read() {
     printf '%s\0%s' "$READLINE_POINT" "$READLINE_LINE" > "$HOME/line"
     printf '\033]9009;read\007' >/dev/tty
