@@ -98,7 +98,7 @@ def private(path):
 
 
 def relative(name):
-    require(re.fullmatch(r"versions/[0-9a-f]{64}", name), "Unexpected version path")
+    require(re.fullmatch(r"versions/[0-9a-f]{64}(?:-\d+)?", name), "Unexpected version path")
     return name
 
 
@@ -171,7 +171,17 @@ class Installation:
             if not os.path.lexists(config):
                 atomic(config, DEFAULTS)
             regular(config)
-        key = "versions/" + digest.lower()
+        base = "versions/" + digest.lower()
+        key = base
+        n = 0
+        # A previous uninstall may have left unrelated files here. Do not
+        # move them or treat them as a broken installation.
+        while os.path.lexists(self.root / key):
+            private(self.root / key)
+            if os.path.lexists(self.root / key / "previous"):
+                break
+            n += 1
+            key = f"{base}-{n}"
         directory = self.root / key
         if os.path.lexists(directory):
             _, _, existing = self.inspect(key)
@@ -202,6 +212,10 @@ class Installation:
         self.switch(old)
 
     def profile(self, shell):
+        record = self.root / ("profile-" + shell)
+        if os.path.lexists(record):
+            regular(record)
+            return Path(os.fsdecode(record.read_bytes()))
         home = Path.home()
         config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
         return {"bash": home / ".bashrc",
@@ -265,10 +279,18 @@ end"""
         if enable:
             self.inspect(self.active())
             require(shutil.which(shell), f"Missing shell {shell}")
+        record = self.root / ("profile-" + shell)
+        path = self.profile(shell)
+        if not enable and not os.path.lexists(record):
+            return
         plan = self.profile_change(shell, enable)
+        if enable:
+            atomic(record, os.fsencode(path.absolute()))
         if plan:
             plan()
-        print(self.profile(shell))
+        if not enable:
+            record.unlink()
+        print(path)
 
     def uninstall(self):
         # Do all validation before the first mutation. Leave user data,
@@ -276,16 +298,19 @@ end"""
         active = self.active()
         if active:
             self.inspect(active)
-        actions = [self.profile_change(shell, False) for shell in SHELLS
-                   if os.path.lexists(self.profile(shell))]
+        actions = {self.root / ("profile-" + shell): self.profile_change(shell, False)
+                   for shell in SHELLS if os.path.lexists(self.root / ("profile-" + shell))}
         owned = []
         for directory in self.versions.iterdir():
-            if re.fullmatch("[0-9a-f]{64}", directory.name):
-                self.inspect("versions/" + directory.name)
-                owned.append(directory)
-        for change in actions:
+            if re.fullmatch(r"[0-9a-f]{64}(?:-\d+)?", directory.name):
+                private(directory)
+                if os.path.lexists(directory / "previous"):
+                    self.inspect("versions/" + directory.name)
+                    owned.append(directory)
+        for record, change in actions.items():
             if change:
                 change()
+            record.unlink()
         if active:
             self.current.unlink()
         for directory in owned:

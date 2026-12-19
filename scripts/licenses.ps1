@@ -233,8 +233,13 @@ foreach ($package in $packages) {
 }
 
 $windowsTarget = $TargetTriple -match '-windows-'
-$editors = if ($windowsTarget) { '2.0.0 / 2.4.5' } else { '2.4.5' }
-foreach ($dependency in @("PSReadLine $editors (session-private patches)", 'Microsoft.PowerShell.Pager 1.0.0')) {
+if ($windowsTarget) {
+    $sections.Add('[PSReadLine 2.0.0 (session-private patches)]')
+    $sections.Add('source: https://github.com/PowerShell/PSReadLine; pinned commits: vendor/psreadline/upstream.json')
+    $sections.Add((Get-SafeText -Path (Join-Path $repoRoot 'vendor/psreadline/LICENSE-2.0.0.txt')))
+    $sections.Add('')
+}
+foreach ($dependency in @('PSReadLine 2.4.5 (session-private patches)', 'Microsoft.PowerShell.Pager 1.0.0')) {
     $sections.Add("[$dependency]")
     if ($dependency.StartsWith('PSReadLine')) {
         $sections.Add('source: https://github.com/PowerShell/PSReadLine; pinned commits: vendor/psreadline/upstream.json')

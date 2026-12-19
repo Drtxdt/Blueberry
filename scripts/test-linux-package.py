@@ -60,7 +60,9 @@ def interactive(root, env, command, shell):
     counter.unlink(missing_ok=True)
     session = Installed(command, dict(env, SHELL=shutil.which(shell)), root)
     try:
-        session.send(marker=ZSH["READY"] if shell == "zsh" else b"bb> ", timeout=20)
+        # Wait for the visible profile prompt on every distro. The ZLE
+        # line-init marker belongs to the dedicated widget tests.
+        session.send(marker=b"bb> ", timeout=20)
         session.send(timeout=.2)
         assert counter.read_text().strip() == "once", (shell, counter.read_text())
         session.send("git sw", b"F7 ", timeout=10)
@@ -201,7 +203,12 @@ def exercise(folder, root, shells):
     assert all(path.read_bytes() == data + b"\n# later" for _, path, data in profiles)
     assert config.read_bytes() == saved and workbench.read_bytes() == b"user owned"
     assert untouched.read_bytes() == b"existing" and other.read_text() == "unmanaged"
-    print("upgrade, crash, rollback, uninstall, unchanged data passed")
+    manage(*install)
+    assert entry.is_file() and config.read_bytes() == saved
+    assert other.read_text() == "unmanaged"
+    manage("uninstall")
+    assert not entry.exists() and other.read_text() == "unmanaged"
+    print("upgrade, crash, rollback, uninstall, reinstall, unchanged data passed")
 
 
 if __name__ == "__main__":

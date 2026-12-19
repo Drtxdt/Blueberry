@@ -101,7 +101,7 @@ jobs:
   pr-gate:
     name: PR acceptance
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph]
+    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph, linux-package, linux-install]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful functional, package and applicable review checks
@@ -199,16 +199,88 @@ jobs:
         run: |
           set -euo pipefail
           pw="$RUNNER_TEMP/pwsh-7.6.6"
-          mkdir -p "$pw"
-          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
-            -o "$pw.tar.gz" https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/powershell-7.6.6-linux-x64.tar.gz
-          echo "ddbc4a2d113bbd46d283cfedcbcd117a70caefd7673f41f2b4e0000badf103bc  $pw.tar.gz" | sha256sum -c
-          tar -xzf "$pw.tar.gz" -C "$pw"
-          chmod +x "$pw/pwsh"
+          bash scripts/fetch-test-pwsh.sh "$pw"
           python3 -B scripts/prepare-linux-editor.py
           BLUEBERRY_LINUX_EDITOR=1 cargo build --locked --bin blueberry
           PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-pwsh-ide.py ./target/debug/blueberry
           PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-ide-locales.py ./target/debug/blueberry bash zsh fish pwsh
+  linux-package:
+    name: GNU x86_64 package
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [quick]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: jammy-gnu
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.425'
+      - name: Build once with the pinned editor and export target-specific notices
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-test-pwsh.sh "$RUNNER_TEMP/pwsh"
+          export PATH="$RUNNER_TEMP/pwsh:$PATH"
+          python3 -B scripts/prepare-linux-editor.py
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          BLUEBERRY_LINUX_EDITOR=1 cargo build --locked --release --bin blueberry
+          pwsh -NoProfile -File scripts/licenses.ps1 -TargetTriple x86_64-unknown-linux-gnu -OutputPath target/linux-notices.txt
+          python3 -B scripts/package-linux.py target/release/blueberry target/linux-notices.txt dist/gnu
+          python3 -B scripts/package-linux.py target/release/blueberry target/linux-notices.txt target/repack
+          cmp dist/gnu/SHA256SUMS target/repack/SHA256SUMS
+          (cd dist/gnu && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blueberry-linux-x86_64-gnu
+          path: dist/gnu/
+          if-no-files-found: error
+  linux-install:
+    name: GNU install / ${{ matrix.system }}
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [linux-package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: ubuntu-22.04
+            base: ubuntu@sha256:9040fa528ca1bf83869d9572c53fa2047335e980ac5606774b369d3363d97591
+          - system: ubuntu-24.04
+            base: ubuntu@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a
+          - system: ubuntu-26.04
+            base: ubuntu@sha256:59ece4bf6b7ecc5850550e13c2703fd252715fa4b0108bddb402651f68274c4c
+          - system: debian-12
+            base: debian@sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b
+          - system: debian-13
+            base: debian@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+          - system: arch-20261214
+            base: archlinux@sha256:02487d5634a88ef78f93874fa4008dfd60c20cd785cb7dccb0757b130cf49662
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blueberry-linux-x86_64-gnu
+          path: dist/gnu
+      - name: Install the same offline artifact as an unprivileged user
+        env:
+          BASE: ${{ matrix.base }}
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-test-pwsh.sh "$RUNNER_TEMP/pwsh"
+          docker build --build-arg BASE="$BASE" -t blueberry-test - < scripts/linux-shells.Dockerfile
+          docker run --rm --network none --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges \
+            -e HOME=/tmp -v "$RUNNER_TEMP/pwsh:/opt/pwsh:ro" -v "$PWD/scripts:/test:ro" \
+            -v "$PWD/dist/gnu:/bundle:ro" blueberry-test bash /test/check-linux-install.sh /bundle | tee result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-install-${{ matrix.system }}
+          path: result.txt
+          if-no-files-found: warn
   unix-endurance:
     if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
     needs: [quick]
@@ -907,6 +979,22 @@ jobs:
           $originalEditor = Join-Path $env:RUNNER_TEMP 'package-editor-2.4.5/PSReadLine/2.4.5/PSReadLine.psd1'
           ./scripts/test-public-upgrade.ps1 -OriginalEditorManifest $originalEditor -PreviousComponent $component -PreviousInstaller $previousInstaller -PreviousPackage $previous -PackagePath $core *> ./target/public-upgrade.log
           if (!$?) { Get-Content ./target/public-upgrade.log; throw 'Public baseline upgrade failed' }
+      - name: Verify public Beta 3 upgrades and original dependency notices
+        shell: pwsh
+        run: |
+          $baseline = Join-Path $env:RUNNER_TEMP 'blueberry-public-beta3'
+          New-Item -ItemType Directory $baseline -Force | Out-Null
+          $base = 'https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/'
+          $component = 'blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip'
+          foreach ($name in @('install.ps1', 'blueberry-v1.0.0-beta.3-windows-x64.zip', $component)) {
+            Invoke-WebRequest ($base + $name) -OutFile (Join-Path $baseline $name) -MaximumRetryCount 3
+          }
+          $fig = Join-Path $baseline 'fig.tgz'
+          Invoke-WebRequest 'https://registry.npmjs.org/@withfig/autocomplete/-/autocomplete-2.675.0.tgz' -OutFile $fig -MaximumRetryCount 3
+          python -B scripts/audit-distribution.py $fig (Join-Path $baseline $component)
+          if ($LASTEXITCODE) { throw 'Original license verification failed' }
+          $core = (Get-ChildItem ./dist/ci/*.zip).FullName
+          ./scripts/test-beta3-upgrade.ps1 -BaselineDirectory $baseline -PackagePath $core -Executable ./target/release/blueberry.exe
       - name: Preserve optional Terminal component
         uses: actions/upload-artifact@v4
         with:
