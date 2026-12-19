@@ -5,7 +5,8 @@ import time
 
 # -I excludes the current directory, PYTHONPATH and user site packages.
 # The parent retained only canonical paths from the active system distro.
-sys.path[:0] = os.environ["PYTHONPATH"].split(os.pathsep)
+if __name__ == "__main__":
+    sys.path[:0] = os.environ["PYTHONPATH"].split(os.pathsep)
 import rclpy
 
 
@@ -28,6 +29,26 @@ def names(node, kind):
     return {name for name, _ in entries if not any(p.startswith("_") for p in name.split("/"))}
 
 
+# Peer nodes can advertise their management services before their application
+# endpoints. Show those names, but do not use them as an early-ready signal.
+MANAGEMENT = ("/describe_parameters", "/get_parameter_types", "/get_parameters",
+              "/list_parameters", "/set_parameters", "/set_parameters_atomically",
+              "/get_type_description", "/get_logger_levels", "/set_logger_levels")
+
+
+def settled(kind, current, age, stable):
+    if age >= 1.15:
+        return True
+    if stable < .20:
+        return False
+    if kind == "service":
+        return age >= .75 and any(not name.endswith(MANAGEMENT) for name in current)
+    if kind == "node":
+        # A quiet listener is a valid result but may be the first peer to arrive.
+        return age >= 1.0 and bool(current)
+    return age >= .40 and bool(current - {"/rosout", "/parameter_events"})
+
+
 def observe(node, kind):
     # Every new participant must discover its peers. A single fixed-time
     # sample can be empty while DDS is still exchanging endpoint data.
@@ -39,8 +60,7 @@ def observe(node, kind):
         if current != previous:
             previous = current
             changed = now
-        useful = current - {"/rosout", "/parameter_events"}
-        if now - start >= 1.15 or (useful and now - start >= .32 and now - changed >= .16):
+        if settled(kind, current, now - start, now - changed):
             for name in sorted(current)[:4096]:
                 if "\n" not in name and "\r" not in name:
                     print(name)
@@ -48,14 +68,15 @@ def observe(node, kind):
         rclpy.spin_once(node, timeout_sec=.04)
 
 
-rclpy.init(args=[])
-try:
-    observer = rclpy.create_node("blueberry_discovery_" + str(os.getpid()),
-                                 start_parameter_services=False, enable_rosout=False,
-                                 use_global_arguments=False)
+if __name__ == "__main__":
+    rclpy.init(args=[])
     try:
-        observe(observer, sys.argv[1])
+        observer = rclpy.create_node("blueberry_discovery_" + str(os.getpid()),
+                                     start_parameter_services=False, enable_rosout=False,
+                                     use_global_arguments=False)
+        try:
+            observe(observer, sys.argv[1])
+        finally:
+            observer.destroy_node()
     finally:
-        observer.destroy_node()
-finally:
-    rclpy.try_shutdown()
+        rclpy.try_shutdown()
