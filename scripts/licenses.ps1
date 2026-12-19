@@ -198,7 +198,7 @@ $sections.Add('the crate root. No license text is synthesized from an SPDX expre
 $sections.Add('')
 
 foreach ($package in $packages) {
-    $manifestPath = [IO.Path]::GetFullPath(([string]$package.manifest_path).Replace('/', '\'))
+    $manifestPath = [IO.Path]::GetFullPath(([string]$package.manifest_path).Replace([char]'/', [IO.Path]::DirectorySeparatorChar))
     $crateRoot = Split-Path -Parent $manifestPath
     $licenseFiles = @(Get-LicenseFiles -Package $package -CrateRoot $crateRoot)
     $header = "[$($package.name) $($package.version)]"
@@ -232,7 +232,9 @@ foreach ($package in $packages) {
     $sections.Add('')
 }
 
-foreach ($dependency in @('PSReadLine 2.0.0 / 2.4.5 (session-private patches)', 'Microsoft.PowerShell.Pager 1.0.0')) {
+$windowsTarget = $TargetTriple -match '-windows-'
+$editors = if ($windowsTarget) { '2.0.0 / 2.4.5' } else { '2.4.5' }
+foreach ($dependency in @("PSReadLine $editors (session-private patches)", 'Microsoft.PowerShell.Pager 1.0.0')) {
     $sections.Add("[$dependency]")
     if ($dependency.StartsWith('PSReadLine')) {
         $sections.Add('source: https://github.com/PowerShell/PSReadLine; pinned commits: vendor/psreadline/upstream.json')
@@ -244,17 +246,19 @@ foreach ($dependency in @('PSReadLine 2.0.0 / 2.4.5 (session-private patches)', 
     $sections.Add('')
 }
 
-$conpty = Get-Content -LiteralPath (Join-Path $repoRoot 'vendor/conpty/upstream.json') -Raw | ConvertFrom-Json
-$sections.Add("[$($conpty.package) $($conpty.version)]")
-$sections.Add("source: $($conpty.url); SHA-256: $($conpty.sha256)")
-$sections.Add((Get-SafeText -Path (Join-Path $repoRoot 'vendor/conpty/LICENSE.txt')))
-$sections.Add('')
+if ($windowsTarget) {
+    $conpty = Get-Content -LiteralPath (Join-Path $repoRoot 'vendor/conpty/upstream.json') -Raw | ConvertFrom-Json
+    $sections.Add("[$($conpty.package) $($conpty.version)]")
+    $sections.Add("source: $($conpty.url); SHA-256: $($conpty.sha256)")
+    $sections.Add((Get-SafeText -Path (Join-Path $repoRoot 'vendor/conpty/LICENSE.txt')))
+    $sections.Add('')
 
-$sections.Add('[System.Runtime.InteropServices.RuntimeInformation 4.3.0]')
-$sections.Add('source: NuGet System.Runtime.InteropServices.RuntimeInformation 4.3.0; upstream PSReadLine 2.0.0 runtime dependency')
-$sections.Add((Get-SafeText -Path (Join-Path $repoRoot 'vendor/psreadline/RUNTIME-LICENSE.txt')))
-$sections.Add((Get-SafeText -Path (Join-Path $repoRoot 'vendor/psreadline/RUNTIME-NOTICES.txt')))
-$sections.Add('')
+    $sections.Add('[System.Runtime.InteropServices.RuntimeInformation 4.3.0]')
+    $sections.Add('source: NuGet System.Runtime.InteropServices.RuntimeInformation 4.3.0; upstream PSReadLine 2.0.0 runtime dependency')
+    $sections.Add((Get-SafeText -Path (Join-Path $repoRoot 'vendor/psreadline/RUNTIME-LICENSE.txt')))
+    $sections.Add((Get-SafeText -Path (Join-Path $repoRoot 'vendor/psreadline/RUNTIME-NOTICES.txt')))
+    $sections.Add('')
+}
 
 $sections.Add('Fig autocomplete declarative metadata')
 $sections.Add('https://github.com/withfig/autocomplete')
