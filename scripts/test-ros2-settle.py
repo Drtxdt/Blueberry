@@ -20,14 +20,14 @@ with patch.dict(sys.modules, rclpy=SimpleNamespace(spin_once=advance)):
     probe = runpy.run_path(str(Path(__file__).resolve().parents[1]/"src/unix/ros_graph.py"))
 
 
-def simulate(kind, events):
+def simulate(kind, events, startup=None):
     clock.now = 0.0
     observe = probe["observe"]
     output = StringIO()
     with patch.dict(observe.__globals__, time=clock, names=lambda n, k: {
         name for at, name in events if clock.now >= at
     }), redirect_stdout(output):
-        observe(None, kind)
+        observe(None, kind, started=-startup if startup is not None else None)
     return set(output.getvalue().splitlines())
 
 
@@ -35,10 +35,56 @@ management = "/listener/list_parameters"
 actual = "/plant/start"
 assert simulate("service", [(.01, management), (.85, actual)]) == {management, actual}
 assert clock.now >= 1.05
+assert simulate("node", [(.1, "/plant")], startup=.95) == {"/plant"}
+assert .65 <= clock.now < .75
+assert simulate("service", [(.01, management)], startup=1.25) == {management}
+assert clock.now >= 1.15
 assert simulate("service", [(.01, management)]) == {management}
 assert clock.now >= 1.15
 assert simulate("node", [(.1, "/listener"), (.81, "/plant")]) == {"/listener", "/plant"}
 assert simulate("topic", [(.01, "/rosout"), (.9, "/camera")]) == {"/rosout", "/camera"}
 assert simulate("action", []) == set()
 assert clock.now >= 1.15
-print("ROS 2 delayed, management-only and empty graph observations passed")
+# One participant never receives an application endpoint. Its peer sees
+# both the application and the observer. Hide both observers' own entries.
+first = SimpleNamespace(get_fully_qualified_name=lambda: "/first")
+peer = SimpleNamespace(get_fully_qualified_name=lambda: "/second")
+
+
+def split_graph(kind, early=False, unsupported=False):
+    observed = []
+    clock.now = 0
+    output = StringIO()
+    observe = probe["observe"]
+
+    def secondary(stack):
+        observed.append("started")
+        stack.callback(observed.append, "closed")
+        if unsupported:
+            raise RuntimeError("only one context")
+        return peer
+
+    def sample(node, resource):
+        assert resource == kind
+        rows = {"/second" if node is first else "/first"} if kind == "node" else set()
+        if kind == "service":
+            rows.add(("/second" if node is first else "/first") + "/get_parameters")
+        if early or (node is peer and clock.now >= .80):
+            rows.add("/plant")
+        return rows
+
+    with patch.dict(observe.__globals__, time=clock, names=sample,
+                    second_observer=secondary), redirect_stdout(output):
+        observe(first, kind)
+    return observed, set(output.getvalue().splitlines())
+
+
+for kind in ("topic", "service", "action"):
+    assert split_graph(kind) == (["started", "closed"], {"/plant"})
+    assert 1.0 <= clock.now < 1.21
+assert split_graph("topic", early=True) == ([], {"/plant"})
+assert split_graph("topic", unsupported=True) == (["started", "closed"], set())
+assert 1.15 <= clock.now < 1.21
+with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/second", "/real"}):
+    assert probe["snapshot"]([first, peer], "node") == {"/real"}
+print("ROS 2 delayed, missing, management-only, split and empty graph observations passed")

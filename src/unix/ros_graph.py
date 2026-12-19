@@ -1,7 +1,12 @@
 """Single bounded graph observation, embedded by ros_graph.rs on Linux."""
+from contextlib import ExitStack
 import os
 import sys
 import time
+
+# Reserve time for teardown under the parent process's two-second cap.
+# Start the clock before importing the middleware and creating a participant.
+STARTED = time.monotonic()
 
 # -I excludes the current directory, PYTHONPATH and user site packages.
 # The parent retained only canonical paths from the active system distro.
@@ -36,46 +41,97 @@ MANAGEMENT = ("/describe_parameters", "/get_parameter_types", "/get_parameters",
               "/get_type_description", "/get_logger_levels", "/set_logger_levels")
 
 
+def has_application(kind, current):
+    if kind == "service":
+        return any(not name.endswith(MANAGEMENT) for name in current)
+    if kind == "topic":
+        return bool(current - {"/rosout", "/parameter_events"})
+    return bool(current)
+
+
 def settled(kind, current, age, stable):
     if age >= 1.15:
         return True
-    if stable < .20:
-        return False
-    if kind == "service":
-        return age >= .75 and any(not name.endswith(MANAGEMENT) for name in current)
-    if kind == "node":
-        # A quiet listener is a valid result but may be the first peer to arrive.
-        return age >= 1.0 and bool(current)
-    return age >= .40 and bool(current - {"/rosout", "/parameter_events"})
+    minimum = {"node": 1., "service": .75}.get(kind, .40)
+    return age >= minimum and stable >= .20 and has_application(kind, current)
 
 
-def observe(node, kind):
-    # Every new participant must discover its peers. A single fixed-time
-    # sample can be empty while DDS is still exchanging endpoint data.
+def discovery_node(context=None):
+    suffix = "" if context is None else "_peer"
+    return rclpy.create_node("blueberry_discovery_" + str(os.getpid()) + suffix,
+                             context=context, start_parameter_services=False,
+                             enable_rosout=False, use_global_arguments=False)
+
+
+def second_observer(stack):
+    # A separate DDS participant can receive a peer announcement that the
+    # first participant missed. Keep both views until the same deadline.
+    from rclpy.context import Context
+    context = Context()
+    context.init(args=[])
+    stack.callback(context.try_shutdown)
+    peer = discovery_node(context)
+    stack.callback(peer.destroy_node)
+    return peer
+
+
+def snapshot(nodes, kind):
+    current = set()
+    for node in nodes:
+        current.update(names(node, kind))
+    # Each observer may see the other one's node and management services.
+    if len(nodes) > 1 and kind in ("node", "service"):
+        own = {n.get_fully_qualified_name() for n in nodes}
+        if kind == "node":
+            current -= own
+        else:
+            current = {name for name in current if name.rpartition("/")[0] not in own}
+    return current
+
+
+def observe(node, kind, *, started=None):
+    # No additional process, subscription or extension of the original
+    # observation budget. The parent also bounds imports and shutdown.
     start = changed = time.monotonic()
     previous = set()
-    while True:
-        current = names(node, kind)
-        now = time.monotonic()
-        if current != previous:
-            previous = current
-            changed = now
-        if settled(kind, current, now - start, now - changed):
-            for name in sorted(current)[:4096]:
-                if "\n" not in name and "\r" not in name:
-                    print(name)
-            return
-        rclpy.spin_once(node, timeout_sec=.04)
+    nodes = [node]
+    attempted = False
+    with ExitStack() as stack:
+        while True:
+            current = snapshot(nodes, kind)
+            now = time.monotonic()
+            if current != previous:
+                previous = current
+                changed = now
+            # If import/initialization was slow, return an already stable
+            # application result before teardown hits the parent deadline.
+            # Never report an empty or management-only graph early.
+            stable = now - changed
+            closing = (started is not None and now - started >= 1.60
+                       and now - start >= .40 and stable >= .20 and has_application(kind, current))
+            if closing or settled(kind, current, now - start, stable):
+                for name in sorted(current)[:4096]:
+                    if "\n" not in name and "\r" not in name:
+                        print(name)
+                return
+            if (not attempted and .50 <= now - start < .85
+                    and not has_application(kind, current)):
+                attempted = True
+                try:
+                    nodes.append(second_observer(stack))
+                except (ImportError, AttributeError, RuntimeError, OSError):
+                    # Some middleware permits only one context. Keep sampling
+                    # the original observer if a second one is unavailable.
+                    pass
+            rclpy.spin_once(node, timeout_sec=.04)
 
 
 if __name__ == "__main__":
     rclpy.init(args=[])
     try:
-        observer = rclpy.create_node("blueberry_discovery_" + str(os.getpid()),
-                                     start_parameter_services=False, enable_rosout=False,
-                                     use_global_arguments=False)
+        observer = discovery_node()
         try:
-            observe(observer, sys.argv[1])
+            observe(observer, sys.argv[1], started=STARTED)
         finally:
             observer.destroy_node()
     finally:
