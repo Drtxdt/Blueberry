@@ -1,0 +1,325 @@
+"""Exercise real Unix line editors through a PTY. No user startup files."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import shutil
+import signal
+import struct
+import tempfile
+import termios
+import time
+
+
+def plain(data):
+    return re.sub(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\].*?(?:\x07|\x1b\\)|[=>])", "", data.decode(errors="replace"))
+
+
+class Session:
+    def __init__(self, exe, shell, root, auto=False, profile=False, width=100, config=""):
+        cfg = root / "settings.toml"
+        cfg.write_text("schema_version = 2\n"+config+"\n[learning]\nenabled=false\n[unix]\nautomatic=" +
+                       ("true" if auto else "false") + "\n", encoding="utf8")
+        self.data = bytearray()
+        self.fish = shell == "fish"
+        self.query_tail = b""
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            self.fd = 0
+            self.resize(width)
+            os.chdir(root)
+            env = dict(PATH=os.environ["PATH"], HOME=str(root), TERM="xterm-256color",
+                       LANG="C.UTF-8", LC_ALL="C.UTF-8", USER="tester", BLUEBERRY_NO_HISTORY="1",
+                       XDG_CACHE_HOME=str(root/"cache"), XDG_CONFIG_HOME=str(root/"config"),
+                       PS1="bb> ", PROMPT="bb> ", HISTFILE="/dev/null", SHELL=shutil.which(shell))
+            argv = [exe, "--config", str(cfg), "run", "--integration", "enhanced", "--shell", shell]
+            if not profile:
+                argv.append("--no-profile")
+            try:
+                os.execve(exe, argv, env)
+            except OSError as e:
+                os.write(2, str(e).encode())
+                os._exit(1)
+        # Wait for the editor instead of assuming a fixed startup duration.
+        if shell == "fish":
+            self.poll(.5)
+        else:
+            self.expect("\x1b[?2004h", 8, raw=True)
+        self.send("printf 'BB%s\\n' READY\r")
+        self.expect("BBREADY", 8)
+        self.poll(.2)
+
+    def resize(self, width):
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 28, width, 0, 0))
+
+    def send(self, text):
+        self.data.clear()
+        os.write(self.fd, text.encode())
+
+    def poll(self, timeout):
+        until = time.monotonic() + timeout
+        while (remaining := until-time.monotonic()) > 0:
+            if not select.select([self.fd], [], [], remaining)[0]:
+                break
+            try:
+                chunk = os.read(self.fd, 65536)
+            except OSError:
+                break
+            if not chunk:
+                break
+            if self.fish:
+                # Fish 4 can wait for the terminal's DA1 response before
+                # accepting input. Queries may straddle PTY reads.
+                stream = self.query_tail + chunk
+                self.query_tail = stream[-3:]
+                for _ in range(stream.count(b"\x1b[0c")):
+                    os.write(self.fd, b"\x1b[?1;2c")
+            self.data.extend(chunk)
+        return plain(self.data)
+
+    def expect(self, fragment, wait=4, raw=False):
+        until = time.monotonic() + wait
+        while time.monotonic() < until:
+            text = self.poll(.035)
+            if fragment in (self.data.decode(errors="replace") if raw else text):
+                return text
+        raise AssertionError(f"missing {fragment!r}, got {plain(self.data).replace(chr(9472),str())[-1050:]!r}")
+
+    def cancel(self):
+        self.send("\x03")
+        self.poll(.2)
+
+    def close(self):
+        try:
+            self.cancel()
+            self.send("exit\r")
+            self.poll(.18)
+        finally:
+            os.close(self.fd)
+            for _ in range(25):
+                if os.waitpid(self.pid, os.WNOHANG)[0]:
+                    return
+                time.sleep(.025)
+            os.kill(self.pid, signal.SIGTERM)
+            os.waitpid(self.pid, 0)
+
+
+def check(exe, shell):
+    with tempfile.TemporaryDirectory(prefix="blueberry-pty-") as name:
+        root = Path(name)
+        (root/"native-tab-file").touch()
+        (root/"select-A").touch()
+        (root/"select-B").touch()
+        (root/"package.json").write_text('{"scripts":{"build-web":"false","build-docs":"false"}}')
+        s = Session(exe, shell, root)
+        try:
+            s.send("echo native-tab-f\t")
+            text = s.poll(.35)
+            assert "Blueberry" not in text and "ile" in text, repr(text[-240:])
+            s.cancel()
+            if shell == "fish":
+                s.send("function git; printf 'ARGV=<%s>\\n' $argv; end\r")
+            else:
+                s.send("git() { printf 'ARGV=<%s>\\n' \"$@\"; }\r")
+            s.poll(.18)
+            if shell=="fish":
+                s.send("function bbtestfunction; end; set -gx BB_TEST_NAME NEVEREXPOSE\r")
+            else:
+                s.send("bbtestfunction() { :; }; export BB_TEST_NAME=NEVEREXPOSE\r")
+            s.poll(.2)
+            for query,target in [("bbtestfun","bbtestfunction"),("echo $BB_TEST","BB_TEST_NAME"),("ls --hum","--human-readable")]:
+                s.send(query)
+                s.poll(.15)
+                s.send("\x1b[17~")
+                s.expect(target)
+                assert "NEVEREXPOSE" not in plain(s.data)
+                s.send("\x1b")
+                s.expect("\x1b[?1049l",raw=True)
+                s.cancel()
+            s.send("echo '中文🫐' | git sw")
+            s.poll(.1)
+            s.send("\x1b[17~")
+            s.expect("switch")
+            s.send("\t")
+            s.expect("\x1b[?1049l",raw=True)
+            assert "ARGV=<switch>" not in plain(s.data)
+            s.send("\r")
+            s.expect("ARGV=<switch>")
+            s.poll(.2)
+            s.send("git sw")
+            s.poll(.12)
+            s.send("\x1b[17~")
+            s.expect("switch")
+            s.send("\x1b[C")
+            s.expect("--quiet")
+            s.send("\x1b[Z")
+            s.expect("switch")
+            s.send("^sx*ch\x1b[D\x1b[D\x1b[D\x7fw")
+            s.expect("git switch")
+            s.send("\t")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("echo ./select-")
+            s.poll(.15)
+            s.send("\x1b[17~")
+            s.expect("select-B")
+            s.send("\x14\x1b[<0;5;5M\x1b[<0;5;5m\x14")
+            s.expect("已选 2")
+            s.send("\r")
+            s.expect("\x1b[?1049l",raw=True)
+            s.send("\r")
+            s.expect("./select-A ./select-B")
+            s.poll(.15)
+            s.send("cargo test --release -p")
+            s.poll(.2)
+            s.send("\x1b[18~")
+            s.expect("编辑当前命令")
+            s.send("\x1b[B\r")
+            s.expect("缺少工作区包")
+            s.send("\x1b")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("docker run -p 8080:80 --name web nginx")
+            s.poll(.15)
+            s.send("\x1b[18~")
+            s.expect("编辑当前命令")
+            s.send("\r")
+            s.expect("主机端口")
+            s.send("\r")
+            s.expect("填写参数")
+            s.send("3000")
+            s.expect("3000:80")
+            s.send("\r")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("npm run bu")
+            s.poll(.2)
+            s.send("\x1b[17~")
+            s.expect("build-web")
+            s.resize(55)
+            s.poll(.18)
+            s.send("\x03")
+            s.expect("\x1b[?1049l",raw=True)
+            s.cancel()
+            s.send("printf 'OK%s\\n' 123\r")
+            s.expect("OK123")
+            print("PASS",shell,"native Tab / menu / inspect / edit / resize / interrupt",flush=True)
+        finally:
+            s.close()
+
+
+def languages(exe):
+    with tempfile.TemporaryDirectory(prefix="blueberry-language-") as name:
+        s=Session(exe,"bash",Path(name),width=104, config="[ui]\nlanguage='en-US'\n[tools.git]\nlanguage='zh-CN'")
+        try:
+            for cmd,text in [("cargo tes","Run tests"),("cargo test --","Usage: --"),("git sw","F1 详情")]:
+                s.send(cmd)
+                s.poll(.12)
+                s.send("\x1b[17~")
+                s.expect(text)
+                if cmd.startswith("cargo"):
+                    frame = plain(s.data)
+                    assert "格式：" not in frame
+                    assert frame.count("F1 Details") == 1
+                s.send("\x1b")
+                s.expect("\x1b[?1049l",raw=True)
+                s.cancel()
+            s.send("docker run -p 8080:80 --name web nginx")
+            s.poll(.15)
+            s.send("\x1b[18~")
+            s.expect("Edit command")
+            assert "创建 Git" not in plain(s.data)
+            assert plain(s.data).count("Esc Cancel") == 1
+            s.send("\r")
+            s.expect("Host port")
+            assert "Enter Edit" in plain(s.data) and "Enter Confirm" not in plain(s.data)
+            assert "Container port" in plain(s.data) and "后台运行" not in plain(s.data)
+            s.send("\r")
+            s.expect("Argument: Host port")
+            s.send("3000")
+            s.expect("3000:80")
+            s.send("\x1b")
+            s.expect("\x1b[?1049l", raw=True)
+            s.cancel()
+            print("PASS English workbench, field preview and Git Chinese override",flush=True)
+        finally:
+            s.close()
+
+def automatic(exe, shell="zsh"):
+    with tempfile.TemporaryDirectory(prefix="blueberry-zle-") as name:
+        s = Session(exe,shell,Path(name),auto=True)
+        try:
+            if shell != "zsh":
+                if shell == "fish":
+                    s.send("function git; printf 'UNEXPECTED=<%s>\\n' $argv; end\r")
+                else:
+                    s.send("git() { printf 'UNEXPECTED=<%s>\\n' \"$@\"; }\r")
+                s.poll(.3)
+                s.send("git sw")
+                s.expect("F7 ")
+                s.send("\x1b[B")
+                s.expect("2/2")
+                s.send("\t")
+                result = s.poll(.3)
+                assert "how" in result and "UNEXPECTED=" not in result, repr(result[-250:])
+                s.cancel()
+                s.send("git log --one")
+                s.expect("oneline")
+                s.send("\x03")
+                s.poll(.2)
+                s.send("printf 'AFTER%s\\n' CANCEL\r")
+                s.expect("AFTERCANCEL")
+                print("PASS", shell, "automatic / accept without execution / cancel", flush=True)
+                return
+            s.send("git() { printf 'UNEXPECTED=<%s>\\n' \"$@\"; }\r")
+            s.poll(.25)
+            for _ in range(3):
+                s.send("git sw")
+                s.expect("switch")
+                s.send("\r")
+                result = s.poll(.3)
+                assert "itch" in result and "UNEXPECTED=" not in result, repr(result[-250:])
+                s.cancel()
+                s.send("git log --one")
+                s.expect("oneline")
+                s.send("\r")
+                result = s.poll(.3)
+                assert "line" in result and "UNEXPECTED=" not in result, repr(result[-250:])
+                s.cancel()
+            s.send("git sw")
+            s.expect("switch")
+            s.send("\x1b[B")
+            s.expect("›")
+            s.send("\r")
+            result=s.poll(.35)
+            assert "how" in result and "UNEXPECTED=" not in result,repr(result)
+            s.cancel()
+            print("PASS zsh automatic / accept without execution / cancel",flush=True)
+        finally:
+            s.close()
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("exe",type=Path)
+    parser.add_argument("shells",nargs="*",default=["bash","zsh","fish"])
+    parser.add_argument("--repeat", type=int, default=1)
+    opts=parser.parse_args()
+    if opts.repeat < 1:
+        parser.error("Expected a positive repetition count")
+    failed=[]
+    for sh in opts.shells:
+        try:
+            for i in range(opts.repeat):
+                check(str(opts.exe.resolve()),sh)
+                if sh=="bash": languages(str(opts.exe.resolve()))
+                automatic(str(opts.exe.resolve()), sh)
+                print(f"{sh} session {i+1}/{opts.repeat}", flush=True)
+        except Exception as error:
+            failed.append(sh)
+            print("FAIL",sh, str(error), flush=True)
+    if failed:
+        raise SystemExit(",".join(failed))

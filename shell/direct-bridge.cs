@@ -33,9 +33,14 @@ namespace Blueberry.Direct {
         delegate void Register(string[] keys, Action<ConsoleKeyInfo?, object> handler, string brief, string description);
         delegate void ReplaceText(int start, int length, string text, Action<ConsoleKeyInfo?, object> instigator, object argument);
         static Type api;
+        static System.Threading.Tasks.Task<KeyValuePair<Type,string>> preparedIdentity;
         static string shellVersionText;
         static int startupPreparation, startupPreparationReported, startupPreparationCount;
         static int editorPreparation, editorPreparationReported, editorPrepared, editorFailed;
+        static int desktopInputPrepared;
+        static long desktopInputTicks;
+        static int desktopColorPrepared;
+        static long desktopColorTicks, desktopKeyTableTicks;
         static long editorStarted, editorFinished;
         static long startupPreparationStarted, startupPreparationFinished;
         static Version moduleVersion;
@@ -70,6 +75,7 @@ namespace Blueberry.Direct {
         static readonly Queue<ConsoleKeyInfo> navigationKeys = new Queue<ConsoleKeyInfo>();
         static string queriedLine;
         static int queriedCursor;
+        static bool modifiedShortcuts;
         static string hubChord, refreshChord, triggerChord, searchChord, resourcesChord;
         static bool searching;
         public static bool EditorHooks { get; private set; }
@@ -260,11 +266,115 @@ namespace Blueberry.Direct {
         // Keep version conversion, one-shot environment reads and module
         // search path restoration inside the already compiled bridge. Windows
         // PowerShell would otherwise bind each method call on its first prompt.
-        public static void StartDirect(Type readLine, object shellVersion, Version editorVersion) {
+        public static bool NeedsOptionalSetup { get; private set; }
+
+        public static string StartDirect(Type readLine, IDictionary versionTable, Version editorVersion) {
+            long entered = diagnostic ? Stopwatch.GetTimestamp() : 0;
             Environment.SetEnvironmentVariable("BLUEBERRY_INLINE_HISTORY", null);
             Initialize(readLine, Environment.GetEnvironmentVariable("BLUEBERRY_PIPE_NAME"),
-                Environment.GetEnvironmentVariable("BLUEBERRY_TOKEN"), shellVersion.ToString(), editorVersion.ToString());
+                Environment.GetEnvironmentVariable("BLUEBERRY_TOKEN"), versionTable["PSVersion"].ToString(), editorVersion.ToString());
+            if (diagnostic) {
+                long ready = Stopwatch.GetTimestamp();
+                StartupPoint("direct_bridge_enter", entered);
+                StartupPoint("direct_bridge_ready", ready);
+            }
             PublishEnvironment();
+            NeedsOptionalSetup = !EditorHooks || Environment.GetEnvironmentVariable("BLUEBERRY_RECORD") != null
+                || Environment.GetEnvironmentVariable("BLUEBERRY_OBSERVE") != null;
+            // Avoid paying for a separate PowerShell method binding to inspect
+            // a process path. The script installs aliases only for named channels.
+            string entry = Environment.GetEnvironmentVariable("BLUEBERRY_DEV_ENTRY");
+            if(!String.IsNullOrEmpty(entry)) {
+                string name=Path.GetFileNameWithoutExtension(entry);
+                if(String.Equals(name,"blueberry-dev",StringComparison.OrdinalIgnoreCase)
+                    || String.Equals(name,"blueberry-next",StringComparison.OrdinalIgnoreCase)) return name;
+                Environment.SetEnvironmentVariable("BLUEBERRY_DEV_ENTRY",null);
+            }
+            return null;
+        }
+
+        static string AssemblyIdentity(Type readLine) {
+            using (var hash=SHA256.Create())
+            using (var dll=File.OpenRead(readLine.Assembly.Location)) {
+                return BitConverter.ToString(hash.ComputeHash(dll)).Replace("-", "").ToLowerInvariant();
+            }
+        }
+
+        // Desktop CLR can run type initializers during PrepareMethod. Only the
+        // two pinned helper types below have runspace-independent defaults.
+        // Never construct options, read the console or access the editor here.
+        static void PrepareColorDefaults(Assembly editor) {
+            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
+            long started=Stopwatch.GetTimestamp();
+            int prepared=0;
+            try {
+                var options=editor.GetType("Microsoft.PowerShell.PSConsoleReadLineOptions",true);
+                var colors=editor.GetType("Microsoft.PowerShell.VTColorUtils",true);
+                foreach(var ctor in options.GetConstructors()) {
+                    RuntimeHelpers.PrepareMethod(ctor.MethodHandle);
+                    prepared++;
+                }
+                foreach(var method in colors.GetMethods(flags)) {
+                    if(method.Name!="AsEscapeSequence") continue;
+                    RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                    prepared++;
+                }
+                foreach(var method in options.GetMethods(flags)) {
+                    if(method.Name!="ResetColors" && !(method.Name.StartsWith("set_",StringComparison.Ordinal)
+                        && method.Name.EndsWith("Color",StringComparison.Ordinal))) continue;
+                    RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                    prepared++;
+                }
+            } catch {
+                // Optional compilation must never invalidate the verified DLL.
+            }
+            desktopColorPrepared=prepared;
+            desktopColorTicks=Stopwatch.GetTimestamp()-started;
+        }
+
+        // In both pinned editors Keys contains only the default PSKeyInfo
+        // constants built from characters and ConsoleKey values. It neither
+        // resolves keyboard layouts nor installs bindings. The editor still
+        // builds its dispatch tables and reads user options on the shell thread.
+        static void PrepareKeyTable(Assembly editor) {
+            long started=Stopwatch.GetTimestamp();
+            try {
+                var keys=editor.GetType("Microsoft.PowerShell.Keys",true);
+                RuntimeHelpers.RunClassConstructor(keys.TypeHandle);
+                desktopKeyTableTicks=Stopwatch.GetTimestamp()-started;
+            } catch {
+                // No dependency on this optional helper in the editor API.
+            }
+        }
+
+        // ConsoleHost may import this temporary module before the user's
+        // profile. Compile only bridge methods and verified, runspace-free
+        // defaults. The actual editor and bindings are selected after profiles.
+        public static void PrepareDesktopModule(Type readLine) {
+            if(Environment.Version.Major!=4 || editorPreparation!=0 || PrejitDisabled()) return;
+            PrepareStartup();
+            PrepareIdentity(readLine);
+        }
+
+        static void PrepareIdentity(Type readLine) {
+            // Bind the result to this exact type and consume it only once.
+            // Keep all singleton and console initialization on the shell thread.
+            if (Environment.Version.Major==4 && preparedIdentity==null) {
+                preparedIdentity=System.Threading.Tasks.Task.Run(() => {
+                    string hash=AssemblyIdentity(readLine);
+                    if(String.Equals(hash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)
+                        && !PrejitDisabled()) {
+                        PrepareColorDefaults(readLine.Assembly);
+                        PrepareKeyTable(readLine.Assembly);
+                    }
+                    return new KeyValuePair<Type,string>(readLine,hash);
+                });
+            }
+        }
+
+        public static void PrepareDirectEditor(Type readLine) {
+            PrepareIdentity(readLine);
+            PrepareEditor(readLine);
         }
 
         public static void Initialize(Type readLine, string pipeName, string sessionToken, string shellVersion, string loadedModuleVersion) {
@@ -273,8 +383,11 @@ namespace Blueberry.Direct {
             api = readLine; token = sessionToken; moduleVersion=Version.Parse(loadedModuleVersion);
             var hooks = api.GetProperty("EditorIntegrationVersion", BindingFlags.Public | BindingFlags.Static);
             EditorHooks = hooks != null && (int)hooks.GetValue(null, null) == 1;
-            try { using(var hash=SHA256.Create()) editorHash=BitConverter.ToString(hash.ComputeHash(File.ReadAllBytes(api.Assembly.Location))).Replace("-", "").ToLowerInvariant(); }
-            catch { EditorHooks=false; editorFallbackReason="cannot verify loaded editor assembly"; }
+            try {
+                var work=Interlocked.Exchange(ref preparedIdentity, null);
+                editorHash=work!=null && work.Result.Key==api ? work.Result.Value : AssemblyIdentity(api);
+            }
+            catch { editorHash=null; EditorHooks=false; editorFallbackReason="cannot verify loaded editor assembly"; }
             if(EditorHooks && !String.Equals(editorHash,Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_DLL_SHA256"),StringComparison.OrdinalIgnoreCase)) {
                 EditorHooks=false; editorFallbackReason="private editor identity mismatch";
             } else if(!EditorHooks && editorFallbackReason==null) editorFallbackReason="loaded PSReadLine has no editor integration v1";
@@ -303,9 +416,13 @@ namespace Blueberry.Direct {
                     // An ordinary character may itself be a Blueberry shortcut.
                     // Only opt in when every shortcut requires a modifier.
                     var batch = api.GetMethod("EnableQueuedTextRendering");
-                    if (batch != null && Array.TrueForAll(new[] {hubChord, refreshChord, triggerChord, searchChord, resourcesChord},
-                            chord => chord.IndexOf('+') >= 0))
+                    modifiedShortcuts = Array.TrueForAll(new[] {hubChord, refreshChord, triggerChord, searchChord, resourcesChord},
+                        chord => chord.IndexOf('+') >= 0);
+                    if (batch != null && modifiedShortcuts) {
                         batch.Invoke(null, new object[] {editorRegistration});
+                        var queued = api.GetMethod("SetQueuedTextBefore");
+                        if (queued != null) queued.Invoke(null, new object[] {editorRegistration, (Action)BeforeQueuedText});
+                    }
                     enabled = true;
                 } else {
                     InitializeLegacy(initialization, out snapshotTicks, out registrationTicks);
@@ -343,6 +460,10 @@ namespace Blueberry.Direct {
             long handshakeDeadline=Stopwatch.GetTimestamp()+Stopwatch.Frequency*5;
             while(connected && !negotiated && Stopwatch.GetTimestamp()<handshakeDeadline) arrived.WaitOne(10);
             if(!negotiated) Disable("direct protocol capabilities were not acknowledged");
+            if(EditorHooks && desktopColorTicks!=0)
+                TraceStage("direct_desktop_color_jit",desktopColorTicks,desktopColorPrepared);
+            if(EditorHooks && desktopKeyTableTicks!=0)
+                TraceStage("direct_desktop_key_table",desktopKeyTableTicks,1);
             ReportStartupPreparation();
             ReportEditorPreparation();
             TraceStage("direct_binding_snapshot",snapshotTicks,originals.Count);
@@ -402,6 +523,7 @@ namespace Blueberry.Direct {
                         if(method!=null) method.Invoke(null,new object[]{key,null});
                         return;
                     }
+                    if(StartFilter(key)) continue;
                     if(key.Key==ConsoleKey.Tab || key.Key==ConsoleKey.Enter) { AcceptAfterNavigation(); break; }
                     if(key.Key==ConsoleKey.UpArrow || key.Key==ConsoleKey.DownArrow || key.Key==ConsoleKey.F1) { Navigate(key); continue; }
                     // Completion mode is selection-only. Text editing remains
@@ -424,19 +546,22 @@ namespace Blueberry.Direct {
             Environment.SetEnvironmentVariable("BLUEBERRY_AUTOMATIC_MENU",AutomaticMenu ? "true" : "false");
             Environment.SetEnvironmentVariable("BLUEBERRY_AUTOMATIC_MENU_DISABLED_REASON",DisabledReason);
         }
+        static bool PrejitDisabled() {
+            return Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1";
+        }
         public static void PrepareStartup() {
-            if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
+            if(PrejitDisabled()) return;
             if(Interlocked.Exchange(ref startupPreparation,1)!=0) return;
             // Bridge-only preparation can overlap module/options initialization.
             // It has no reference to the editor type and cannot initialize that
             // type on this worker. PrepareEditor follows module selection.
             new Thread(delegate() {
                 startupPreparationStarted=Stopwatch.GetTimestamp(); int prepared=0;
-                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint"}) {
+                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint","PlainInputOnly","BeforeQueuedText","StartFilter","ResetNavigation","PrepareEditor","ReportEditorPreparation"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
-                foreach(string name in new string[]{"Encode","Parse"}) {
-                    try { RuntimeHelpers.PrepareMethod(typeof(Json).GetMethod(name).MethodHandle); prepared++; } catch { }
+                foreach(string name in new string[]{"Frame","AppendText","AppendValue","Parse"}) {
+                    try { RuntimeHelpers.PrepareMethod(typeof(Json).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
                 var parser=typeof(Json).GetNestedType("Parser",BindingFlags.NonPublic);
                 foreach(MethodInfo method in parser.GetMethods(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.DeclaredOnly)) {
@@ -454,8 +579,22 @@ namespace Blueberry.Direct {
             StartupPoint("direct_bridge_jit_finished",finished);
             TraceStage("direct_bridge_jit",finished-startupPreparationStarted,startupPreparationCount);
         }
+        // Only the two pinned Desktop editors need this additional preparation.
+        // Resolve each unique helper on its declaring type. A future missing
+        // method must remain nonfatal and show up as a failed preparation.
+        static void PrepareInput(Type type, ref int prepared, ref int failed, params string[] names) {
+            const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
+            foreach(string name in names) {
+                try {
+                    var method=type==null ? null : type.GetMethod(name,flags);
+                    if(method==null || method.ContainsGenericParameters || method.IsAbstract) { failed++; continue; }
+                    RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                    prepared++;
+                } catch { failed++; }
+            }
+        }
         public static void PrepareEditor(Type readLine) {
-            if(Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1" && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_DISABLE_PREJIT")=="1") return;
+            if(PrejitDisabled()) return;
             const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance|BindingFlags.DeclaredOnly;
             if(readLine.GetProperty("EditorIntegrationVersion",flags)==null) return;
             if(Interlocked.Exchange(ref editorPreparation,1)!=0) return;
@@ -463,25 +602,35 @@ namespace Blueberry.Direct {
             // constructor, even for instance methods. PSConsoleReadLine opens
             // the current runspace in its constructor. Initialize it here on
             // the shell thread before the compiler can race the first cmdlet.
-            if(Environment.Version.Major==4)
+            bool desktop=Environment.Version.Major==4;
+            if(desktop)
                 RuntimeHelpers.RunClassConstructor(readLine.TypeHandle);
             new Thread(delegate() {
                 editorStarted=Stopwatch.GetTimestamp();
                 int prepared=0, failed=0;
                 try {
                     var methods=readLine.GetMethods(flags);
-                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorHasQueuedKey","EditorPlainText","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
+                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorHasQueuedKey","EditorPlainText","EditorCanDeferText","ReadKeyThreadProc","ReadOneOrMoreKeys","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
                         foreach(MethodInfo method in methods) {
                             if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
                             try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
                         }
                     }
-                    var platform=readLine.Assembly.GetType("Microsoft.PowerShell.PlatformWindows");
-                    if(platform!=null) {
-                        foreach(MethodInfo method in platform.GetMethods(flags)) {
-                            if(method.Name!="Init" || method.ContainsGenericParameters || method.IsAbstract) continue;
-                            try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
-                        }
+                    if(desktop) {
+                        // PlatformWindows is in the global namespace in both
+                        // versions. CoreCLR showed a higher startup cost when
+                        // preparing these helpers, so keep its original list.
+                        long started=Stopwatch.GetTimestamp();
+                        int previous=prepared;
+                        PrepareInput(readLine,ref prepared,ref failed,
+                            "EditorCanReadBurst","EditorPrintable","ReadAvailableKeys","SaveEditItem");
+                        PrepareInput(readLine.Assembly.GetType("PlatformWindows"),ref prepared,ref failed,
+                            "Init","SetOurInputMode");
+                        PrepareInput(readLine.Assembly.GetType("Microsoft.PowerShell.PSKeyInfo"),ref prepared,ref failed,
+                            "KeyInfoAsString","FromConsoleKeyInfo");
+                        PrepareInput(typeof(Bridge),ref prepared,ref failed,"PumpCommands");
+                        desktopInputPrepared=prepared-previous;
+                        desktopInputTicks=Stopwatch.GetTimestamp()-started;
                     }
                 } catch { failed++; }
                 editorPrepared=prepared; editorFailed=failed;
@@ -493,14 +642,35 @@ namespace Blueberry.Direct {
             long finished=Volatile.Read(ref editorFinished);
             if(!diagnostic || !negotiated || finished==0 || Interlocked.Exchange(ref editorPreparationReported,1)!=0) return;
             TraceStage("direct_background_jit",finished-editorStarted,editorPrepared);
+            if(Environment.Version.Major==4) TraceStage("direct_desktop_input_jit",desktopInputTicks,desktopInputPrepared);
             StartupPoint("direct_background_jit_started",editorStarted);
             StartupPoint("direct_background_jit_finished",finished);
             if(editorFailed>0) TraceStage("direct_background_jit_failed",0,editorFailed);
+        }
+        static bool StartFilter(ConsoleKeyInfo k) {
+            if (displayed == null || k.Modifiers != ConsoleModifiers.Control ||
+                (k.Key != ConsoleKey.F && k.Key != ConsoleKey.T) ||
+                String.IsNullOrEmpty(Json.String(displayed,"candidate_id"))) return false;
+            interaction="filter";
+            SendKey(k);
+            return true;
+        }
+        static bool PlainInputOnly() {
+            return !nativeHistory && interaction=="completion" && displayed==null &&
+                !navigationPending && nativeOverlay==null && ownedRows.Count==0;
+        }
+        static void BeforeQueuedText() {
+            ConfirmNativeEdit();
+            // A retained rectangle is for reflow, not a reason to query ConPTY
+            // for the same dimensions on every unpainted key of a paste.
+            if (!PlainInputOnly()) Clear();
         }
         static bool EditorKey(ConsoleKeyInfo? key, object nativeHandler, bool builtin) {
             if (!editing || !AutomaticMenu || !key.HasValue) return false;
             ConfirmNativeEdit();
             var k = key.Value;
+            if (modifiedShortcuts && builtin && nativeHandler==null && k.Modifiers==0 &&
+                !Char.IsControl(k.KeyChar) && PlainInputOnly()) return false;
             var action = nativeHandler as Delegate;
             string name = action == null ? null : action.Method.Name;
             string nativeLine=null; int nativeCursor;
@@ -541,6 +711,8 @@ namespace Blueberry.Direct {
                 RememberNativeEdit(k,name,nativeLine,builtin);
                 return false;
             }
+            if ((nativeHandler==null || (builtin && (name=="ForwardChar" || name=="SwapCharacters" || name=="TransposeCharacters")))
+                && StartFilter(k)) return true;
             if (!builtin) { ResetNavigation(); displayed=null; return false; }
             if (displayed != null && String.IsNullOrEmpty(Json.String(displayed,"candidate_id"))) {
                 if(k.Key==ConsoleKey.Escape) { Query("cancel"); return true; }
@@ -922,6 +1094,12 @@ namespace Blueberry.Direct {
                 if (start < 0 || length < 0 || start > line.Length - length || SplitsPair(line, start) || SplitsPair(line, start + length)) return false;
                 Clear(); expectedUiEditRevision=-1;
                 replace(start, length, text, null, null);
+                // A missing field used to replace the entire line. Keep its end-caret behavior
+                // while giving PSReadLine only the insertion as the undoable edit.
+                if (length==0 && Json.Long(frame,"finish_line")==1) {
+                    var move=api.GetMethod("SetCursorPosition",new Type[]{typeof(int)});
+                    if(move!=null) move.Invoke(null,new object[]{line.Length+text.Length});
+                }
                 searching=false;
                 TracePoint("editor_edit_applied",revision,Json.Long(frame,"frame_id"),Stopwatch.GetTimestamp());
                 if (Json.String(frame, "ack") == "applied")
@@ -995,7 +1173,7 @@ namespace Blueberry.Direct {
             string kind=Json.String(message,"event");
             if((kind=="trace" || kind=="trace_point") && !DiagnosticContract.Valid(message)) return;
             message["token"] = token;
-            byte[] bytes = Encoding.UTF8.GetBytes(Json.Encode(message) + "\n");
+            byte[] bytes = Json.Frame(message);
             if (bytes.Length > 1048576) { connected = false; return; }
             try { lock (writeLock) { pipe.Write(bytes, 0, bytes.Length); pipe.Flush(); } }
             catch { connected = false; }
@@ -1286,24 +1464,75 @@ namespace Blueberry.Direct {
     public static class Json {
         public static long Long(Dictionary<string, object> value, string key) { object item; return value.TryGetValue(key, out item) && item is long ? (long)item : -1; }
         public static string String(Dictionary<string, object> value, string key) { object item; return value.TryGetValue(key, out item) ? item as string : null; }
+        // Encode a frame once. Do not allocate a string/list for every nested
+        // dictionary, item and character in a session command snapshot.
         public static string Encode(object value) {
-            if (value == null) return "null";
-            var text = value as string;
-            if (text != null) {
-                var output = new StringBuilder("\"");
-                foreach (char c in text) {
-                    if (c == '"' || c == '\\') { output.Append('\\'); output.Append(c); }
-                    else if (c < 32 || Char.IsSurrogate(c)) output.Append("\\u" + ((int)c).ToString("x4"));
-                    else output.Append(c);
-                }
-                return output.Append('"').ToString();
+            var output = new StringBuilder(256);
+            AppendValue(output, value);
+            return output.ToString();
+        }
+        internal static byte[] Frame(Dictionary<string, object> message) {
+            var output = new StringBuilder(512);
+            AppendValue(output, message);
+            return Encoding.UTF8.GetBytes(output.Append('\n').ToString());
+        }
+        static void AppendText(StringBuilder output, string text) {
+            const string hex = "0123456789abcdef";
+            output.Append('"');
+            int start=0;
+            for(int i=0;i<text.Length;i++) {
+                char c=text[i];
+                if(c >= ' ' && c!='"' && c!='\\' && !Char.IsSurrogate(c)) continue;
+                if(start<i) output.Append(text,start,i-start);
+                if(c=='"' || c=='\\') output.Append('\\').Append(c);
+                else output.Append("\\u").Append(hex[c>>12]).Append(hex[(c>>8)&15])
+                    .Append(hex[(c>>4)&15]).Append(hex[c&15]);
+                start=i+1;
             }
-            if (value is bool) return (bool)value ? "true" : "false";
-            var map = value as IDictionary;
-            if (map != null) { var items = new List<string>(); foreach (DictionaryEntry entry in map) items.Add(Encode(entry.Key)+":"+Encode(entry.Value)); return "{"+System.String.Join(",",items.ToArray())+"}"; }
-            var sequence = value as IEnumerable;
-            if (sequence != null) { var items = new List<string>(); foreach (object item in sequence) items.Add(Encode(item)); return "["+System.String.Join(",",items.ToArray())+"]"; }
-            return Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture);
+            if(start<text.Length) output.Append(text,start,text.Length-start);
+            output.Append('"');
+        }
+        static void AppendValue(StringBuilder output, object value) {
+            if(value==null) { output.Append("null"); return; }
+            var text=value as string;
+            if(text!=null) { AppendText(output,text); return; }
+            if(value is bool) { output.Append((bool)value ? "true" : "false"); return; }
+            bool comma=false;
+            var fields=value as Dictionary<string,object>;
+            if(fields!=null) {
+                output.Append('{');
+                foreach(var pair in fields) {
+                    if(comma) output.Append(',');
+                    AppendText(output,pair.Key);
+                    output.Append(':');
+                    AppendValue(output,pair.Value);
+                    comma=true;
+                }
+                output.Append('}'); return;
+            }
+            var map=value as IDictionary;
+            if(map!=null) {
+                output.Append('{');
+                foreach(DictionaryEntry entry in map) {
+                    if(comma) output.Append(',');
+                    AppendValue(output,entry.Key);
+                    output.Append(':');
+                    AppendValue(output,entry.Value);
+                    comma=true;
+                }
+                output.Append('}'); return;
+            }
+            var sequence=value as IEnumerable;
+            if(sequence!=null) {
+                output.Append('[');
+                foreach(object item in sequence) {
+                    if(comma) output.Append(',');
+                    AppendValue(output,item);
+                    comma=true;
+                }
+                output.Append(']'); return;
+            }
+            output.Append(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture));
         }
         public static object Parse(string text) { var parser = new Parser(text); object value = parser.Value(0); parser.Space(); if (parser.At != text.Length) throw new InvalidDataException("trailing JSON"); return value; }
         class Parser {

@@ -1,0 +1,332 @@
+"""Exercise the production Bash adapter and the real, isolated ROS graph.
+
+Run under a sourced system ROS environment in a network-isolated container
+or with ROS_LOCALHOST_ONLY=1 and an unused domain. No user files are edited.
+"""
+import argparse
+import contextlib
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import signal
+import struct
+import subprocess
+import sys
+import tempfile
+import termios
+import time
+
+ANSI = re.compile(rb"\x1b(?:\[[0-?]*[ -/]*[@-~]|\].*?(?:\x07|\x1b\\)|[=>78])")
+PROMPT = b"bb> "
+INIT = r"""
+PS1='bb> '
+unset HISTFILE
+printf %s "$BLUEBERRY_EDITOR_SOCKET" > "$HOME/editor"
+_bb_read() {
+    printf '%s\0%s' "$READLINE_POINT" "$READLINE_LINE" > "$HOME/line"
+    printf '\033]9009;read\007' >/dev/tty
+}
+bind -x '"\e[21~":_bb_read'
+"""
+NODE = """
+import rclpy
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+rclpy.init()
+n = rclpy.create_node("bb_orchid_node")
+publisher = n.create_publisher(String,"/bb_orchid_topic",10)
+service = n.create_service(Trigger,"/bb_orchid_service",lambda q,r:r)
+try:
+    from example_interfaces.action import Fibonacci
+except ModuleNotFoundError as exc:
+    if exc.name != 'example_interfaces':
+        raise
+    action = None  # Minimal ros-core images have no action definitions.
+else:
+    from rclpy.action import ActionServer
+    action = ActionServer(n, Fibonacci, '/bb_orchid_action', lambda goal: Fibonacci.Result())
+print('action' if action is not None else 'started',flush=True)
+try:
+    rclpy.spin(n)
+except (KeyboardInterrupt,rclpy.executors.ExternalShutdownException):
+    pass
+finally:
+    if action is not None:
+        action.destroy()
+    n.destroy_node()
+    rclpy.try_shutdown()
+"""
+
+
+def native_visible():
+    cli = Path("/opt/ros")/os.environ["ROS_DISTRO"]/"bin/ros2"
+    actual = subprocess.check_output(
+        [cli, "topic", "list", "--no-daemon", "--spin-time", "0.60"], timeout=4)
+    return b"/bb_orchid_topic" in actual.splitlines()
+
+
+@contextlib.contextmanager
+def observer():
+    # Readiness is a real second ROS participant discovering the publisher.
+    # A process that merely created its node need not be visible to DDS yet.
+    import rclpy
+    rclpy.init()
+    n = rclpy.create_node("bb_listener")
+    try:
+        start = time.monotonic()
+        checks = []
+        while time.monotonic() < start+10:
+            rclpy.spin_once(n, timeout_sec=.1)
+            # WSL Fast DDS can require several seconds to connect new peers.
+            # Report this prerequisite separately. No Blueberry query is retried.
+            fresh = native_visible()
+            steady = n.count_publishers("/bb_orchid_topic")
+            checks.append(dict(cli=fresh, listener=steady))
+            if fresh and steady:
+                break
+        else:
+            raise AssertionError(("Publisher not visible to native ROS", checks))
+        ready = dict(resource="native_precondition", elapsed_ms=round((time.monotonic()-start)*1000),
+                     attempts=checks, loopback_peer=os.environ.get("ROS_STATIC_PEERS") == "127.0.0.1")
+        try:
+            yield ready
+        except Exception:
+            # Diagnose discovery by a fresh vs established DDS participant.
+            # Never retry a menu or mask the original failure.
+            print(json.dumps(ready), file=sys.stderr)
+            try:
+                print(json.dumps(dict(listener=n.count_publishers("/bb_orchid_topic"),
+                                      cli=native_visible())), file=sys.stderr)
+            except Exception as diagnostic:
+                print("Secondary ROS probe failed", type(diagnostic).__name__, file=sys.stderr)
+            raise
+    finally:
+        n.destroy_node()
+        rclpy.try_shutdown()
+
+
+@contextlib.contextmanager
+def graph(root):
+    with subprocess.Popen([sys.executable, "-B", "-c", NODE], cwd=root,
+                          stdout=subprocess.PIPE, text=True) as proc:
+        try:
+            assert select.select([proc.stdout], [], [], 10)[0]
+            status = proc.stdout.readline().strip()
+            assert status in ("started", "action"), status
+            yield status == "action"
+        finally:
+            proc.send_signal(signal.SIGINT)
+            try:
+                proc.wait(4)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+
+class Shell:
+    def __init__(self, exe, root):
+        self.root = root
+        self.events = []
+        (root/".bashrc").write_text(INIT)
+        # Do not let user Python files shadow system graph modules.
+        project = root/"project"
+        project.mkdir()
+        (project/"rclpy.py").write_text("raise RuntimeError('workspace module imported')\n")
+        self.config = root/"settings.toml"
+        self.configure(None)
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            os.chdir(project)
+            signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})
+            signal.signal(signal.SIGINT, signal.SIG_DFL)
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 36, 130, 0, 0))
+            env = dict(os.environ, SHELL="/bin/bash", TERM="xterm-256color",
+                       HISTFILE="/dev/null", PS1="bb> ", BLUEBERRY_NO_HISTORY="1")
+            os.execve(exe, [exe, "--config", str(self.config), "run",
+                            "--integration", "enhanced", "--shell", "bash"], env)
+
+    def configure(self, enabled, manual=False):
+        tmp = self.root/"next.toml"
+        cfg = "schema_version=2\n[learning]\nenabled=false\n[history]\nprivate=true\n"
+        if enabled is not None:
+            cfg += "[tools.ros2]\nlive_discovery="+str(enabled).lower()+"\n"
+            if manual:
+                cfg += 'resources="manual"\n'
+        tmp.write_text(cfg)
+        tmp.replace(self.config)
+
+    def receive(self, needle=None, timeout=4):
+        end = time.monotonic()+timeout
+        data = b""
+        while time.monotonic() < end:
+            if not select.select([self.fd], [], [], max(0, end-time.monotonic()))[0]:
+                break
+            data += os.read(self.fd, 65536)
+            if needle and (needle in data or needle in ANSI.sub(b"", data)):
+                break
+        if needle and needle not in data and needle not in ANSI.sub(b"", data):
+            raise AssertionError((needle, ANSI.sub(b"", data)[-500:],
+                                  self.report.read_text() if hasattr(self, "report")
+                                  and self.report.exists() else None))
+        return data
+
+    def start(self):
+        self.receive(PROMPT)
+        self.socket = Path((self.root/"editor").read_text())
+        self.report = self.socket.with_name("ros2.json")
+
+    def clear(self):
+        os.write(self.fd, b"\x03")
+        self.receive(PROMPT)
+        self.receive(timeout=.06)
+
+    def domain(self, domain):
+        os.write(self.fd, f"export ROS_DOMAIN_ID={domain}\r".encode())
+        self.receive(PROMPT)
+        self.receive(timeout=.08)
+
+    def query(self, line, expected, live=False):
+        self.receive(timeout=.06)
+        os.write(self.fd, line.encode())
+        label = expected.split()[-1].encode()
+        self.receive(label)
+        if live:
+            self.event("ready")
+        os.write(self.fd, b"\t\x1b[21~")
+        self.receive(b"\x1b]9009;read\x07")
+        point, text = (self.root/"line").read_bytes().split(b"\0")
+        assert text.rstrip() == expected.encode() and int(point) == len(text), (point, text)
+        self.clear()
+
+    def event(self, expected):
+        end = time.monotonic()+4
+        while time.monotonic() < end:
+            try:
+                obj = json.loads(self.report.read_bytes())
+                if obj["status"] == expected:
+                    self.events.append(obj)
+                    self.report.unlink()
+                    return
+            except (FileNotFoundError, ValueError):
+                pass
+            time.sleep(.025)
+        raise AssertionError((expected, self.report.read_bytes() if self.report.exists() else None))
+
+    def missing(self, disabled=False):
+        os.write(self.fd, b"ros2 topic echo /bb_or")
+        if disabled:
+            data = self.receive(timeout=.9)
+            assert not self.report.exists(), "disabled discovery started a query"
+        else:
+            self.event("ready")
+            data = self.receive(timeout=.2)
+        assert b"/bb_orchid_topic" not in ANSI.sub(b"", data), "stale topic"
+        self.clear()
+
+    def revoke_open_menu(self):
+        self.configure(True, manual=True)
+        os.write(self.fd, b"ros2 topic echo /bb_or")
+        data = self.receive(timeout=.4)
+        assert b"bb_orchid_topic" not in ANSI.sub(b"", data)
+        assert not self.report.exists()
+        os.write(self.fd, b"\x1b[17~")
+        self.receive(b"/bb_orchid_topic")
+        self.event("ready")
+        self.configure(False)
+        self.receive("实时发现已关闭".encode())
+        os.write(self.fd, b"\x1b")
+        self.receive(b"\x1b[?1049l")
+        self.receive(timeout=.12)
+        os.write(self.fd, b"\x1b[21~")
+        self.receive(b"\x1b]9009;read\x07")
+        assert (self.root/"line").read_bytes().split(b"\0")[1] == b"ros2 topic echo /bb_or"
+        self.clear()
+
+    def close(self):
+        os.close(self.fd)
+        end = time.monotonic()+3
+        while not os.waitpid(self.pid, os.WNOHANG)[0]:
+            if time.monotonic() >= end:
+                os.kill(self.pid, signal.SIGKILL)
+                os.waitpid(self.pid, 0)
+                raise AssertionError("shell did not stop")
+            time.sleep(.02)
+
+
+def exercise(exe, root):
+    shell = Shell(exe, root)
+    try:
+        shell.start()
+        shell.missing(disabled=True)
+        shell.query("ros2 topic ec", "ros2 topic echo")
+        shell.query("ros2 topic echo --on", "ros2 topic echo --once")
+        shell.query("ros2 topic echo --qos-reliability rel", "ros2 topic echo --qos-reliability reliable")
+        shell.query("ros2 pkg create --build-type ament_p", "ros2 pkg create --build-type ament_python")
+        shell.query("ros2 interface show std_msgs/msg/Str", "ros2 interface show std_msgs/msg/String")
+        shell.query("ros2 pkg prefix std_ms", "ros2 pkg prefix std_msgs")
+        assert not shell.report.exists()
+        shell.configure(True)
+        with graph(root) as has_action, observer() as ready:
+            shell.events.append(ready)
+            shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
+            shell.query("ros2 topic echo /bb_orchid_topic std_msgs/msg/Str",
+                        "ros2 topic echo /bb_orchid_topic std_msgs/msg/String")
+            shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
+            shell.query("ros2 service type /bb_orchid_s", "ros2 service type /bb_orchid_service", True)
+            if has_action:
+                shell.query("ros2 action info /bb_or", "ros2 action info /bb_orchid_action", True)
+            shell.domain(72)
+            shell.missing()
+            shell.domain(71)
+            shell.query("ros2 topic echo /bb_or", "ros2 topic echo /bb_orchid_topic", True)
+            os.write(shell.fd, b"ros2 node info /bb_or")
+            time.sleep(.12)
+            shell.configure(False)
+            shell.event("discarded")
+            assert b"/bb_orchid_node" not in ANSI.sub(b"", shell.receive(timeout=.5))
+            shell.clear()
+            shell.missing(disabled=True)
+            shell.revoke_open_menu()
+            shell.query("ros2 interface show std_srvs/srv/Trig",
+                        "ros2 interface show std_srvs/srv/Trigger")
+        shell.configure(True)
+        time.sleep(2.1)
+        shell.missing()
+        os.write(shell.fd, b"export ROS_SECURITY_STRATEGY=Enforce\r")
+        shell.receive(PROMPT)
+        shell.receive(timeout=.08)
+        os.write(shell.fd, b"ros2 topic echo /bb_or")
+        shell.event("not-sourced")
+        shell.clear()
+        shell.query("ros2 topic ec", "ros2 topic echo")
+        return shell.events
+    finally:
+        shell.close()
+
+
+if __name__ == "__main__":
+    arg = argparse.ArgumentParser(description=__doc__)
+    arg.add_argument("exe", type=Path)
+    exe = arg.parse_args().exe.resolve(strict=True)
+    assert os.environ["ROS_DISTRO"] in ("humble","jazzy","lyrical")
+    with tempfile.TemporaryDirectory(prefix="bb-ros-") as base:
+        os.environ.update(HOME=base, ROS_HOME=base, ROS_DOMAIN_ID="71",
+                          XDG_CONFIG_HOME=base+"/.config",
+                          XDG_CACHE_HOME=base+"/cache", LANG="C.UTF-8", LC_ALL="C.UTF-8")
+        if os.environ["ROS_DISTRO"] == "humble":
+            os.environ["ROS_LOCALHOST_ONLY"] = "1"
+        else:
+            os.environ.pop("ROS_LOCALHOST_ONLY", None)
+            os.environ["ROS_AUTOMATIC_DISCOVERY_RANGE"] = "LOCALHOST"
+            # The isolated test container has only lo. Supply a loopback
+            # unicast peer to all participants, including the native CLI,
+            # so discovery need not depend on a multicast-capable interface.
+            os.environ.setdefault("ROS_STATIC_PEERS", "127.0.0.1")
+        events = exercise(str(exe), Path(base))
+    print(json.dumps(dict(sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
+                          distro=os.environ["ROS_DISTRO"], events=events)))

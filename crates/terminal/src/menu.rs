@@ -14,17 +14,48 @@ use crate::model::{Candidate, CandidateKind};
 
 /// A fully rendered menu. `width` is the maximum display width of every line
 /// after ANSI sequences are removed.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct HitMap {
+    pub first_row: usize,
+    pub start: usize,
+    pub count: usize,
+    pub split: Option<usize>,
+    pub width: usize,
+}
+impl HitMap {
+    pub fn candidate(self, x: usize, y: usize) -> Option<usize> {
+        let row = y.checked_sub(self.first_row)?;
+        (x < self.width && row < self.count && self.split.is_none_or(|split| x < split))
+            .then_some(self.start + row)
+    }
+}
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MenuFrame {
+    /// The shared renderer already showed position and controls.
+    pub has_status: bool,
+    pub hits: HitMap,
     pub lines: Vec<String>,
     pub width: u16,
 }
 
+/// The host renders a preview for the focused value only. Accepting an
+/// item remains the form's job, never the terminal renderer's.
+pub struct FormView {
+    pub preview: String,
+    pub label: String,
+    pub position: usize,
+    pub count: usize,
+}
+
 #[derive(Clone, Copy, Default)]
 pub struct MenuState<'a> {
+    pub command: &'a str,
+    pub form: Option<&'a FormView>,
+    pub workbench: bool,
     pub incomplete: bool,
     pub details: bool,
     pub detail_page: usize,
+    pub context_help: Option<&'a str>,
     pub argument_hint: Option<&'a str>,
     pub searching: bool,
     pub diagnostic: Option<&'a str>,
@@ -39,25 +70,59 @@ pub fn render_with_state(
     state: MenuState,
     available_rows: usize,
 ) -> MenuFrame {
+    let english = config.english(if state.command.is_empty() && !state.workbench {
+        query
+    } else {
+        state.command
+    });
+    let mut translated;
+    let candidates = if english {
+        translated = candidates.to_vec();
+        for row in &mut translated {
+            crate::locale::localize(row);
+        }
+        &translated[..]
+    } else {
+        candidates
+    };
+    let hint = state.argument_hint.map(|v| crate::locale::text(english, v));
+    let error = state.diagnostic.map(|v| crate::locale::text(english, v));
+    let state = MenuState {
+        argument_hint: hint.as_deref(),
+        diagnostic: error.as_deref(),
+        ..state
+    };
     if candidates.is_empty() {
         let text = state
             .diagnostic
-            .or_else(|| state.incomplete.then_some("正在加载…"))
+            .or_else(|| {
+                state.incomplete.then_some(if english {
+                    "Loading…"
+                } else {
+                    "正在加载…"
+                })
+            })
             .or(state.argument_hint.filter(|hint| !hint.is_empty()));
         let Some(text) = text.filter(|_| available_rows > 0 && available_width > 0) else {
-            return MenuFrame {
-                lines: Vec::new(),
-                width: 0,
-            };
+            return MenuFrame::default();
         };
         let width = available_width.min(if config.ui.width == 0 {
             100
         } else {
             config.ui.width as u16
         });
-        let mut text = truncate_to_width(&sanitize_text(text), usize::from(width));
+        let mut text = truncate_to_width(
+            &sanitize_text(&if english {
+                std::borrow::Cow::Borrowed(text)
+            } else {
+                localized_hint(text)
+            }),
+            usize::from(width),
+        );
         text.push_str(&" ".repeat(usize::from(width).saturating_sub(display_width(&text))));
         return MenuFrame {
+            has_status: false,
+            hits: HitMap::default(),
             lines: vec![paint_span(
                 &text,
                 FragmentRole::Description,
@@ -67,16 +132,25 @@ pub fn render_with_state(
             width,
         };
     }
+    if let Some(form) = state.form {
+        return render_form(
+            candidates,
+            selected,
+            query,
+            available_width,
+            config,
+            state,
+            form,
+            available_rows,
+        );
+    }
     let footer_rows = usize::from(config.ui.status_bar)
         + usize::from(state.searching)
         + usize::from(state.argument_hint.is_some_and(|s| !s.is_empty()))
         + if state.details { 4 } else { 0 };
     let border_rows = if config.ui.border == "none" { 0 } else { 2 };
     if available_rows == 0 {
-        return MenuFrame {
-            lines: Vec::new(),
-            width: 0,
-        };
+        return MenuFrame::default();
     }
     let border = if available_rows < border_rows + 1 {
         "none"
@@ -90,12 +164,16 @@ pub fn render_with_state(
     );
     let mut frame = render_with_layout(
         candidates,
-        selected,
+        Some(selected),
         query,
         available_width,
         config,
-        max_rows,
-        border,
+        Layout {
+            max_rows,
+            border,
+            panel: state.workbench,
+            ..Default::default()
+        },
     );
     frame.lines.truncate(available_rows);
     let candidate = candidates.get(selected);
@@ -116,10 +194,17 @@ pub fn render_with_state(
                 false,
                 &config.ui,
             ));
+            true
+        } else {
+            false
         }
     };
     if let Some(hint) = state.argument_hint.filter(|s| !s.is_empty()) {
-        push(hint);
+        if english {
+            push(hint);
+        } else {
+            push(&localized_hint(hint));
+        }
     }
     if state.searching {
         push(&format!(
@@ -135,11 +220,7 @@ pub fn render_with_state(
         return frame;
     };
     if config.ui.status_bar {
-        let source = if candidate.source.is_empty() {
-            "内置"
-        } else {
-            &candidate.source
-        };
+        let source = crate::locale::text(english, display_source(&candidate.source));
         if let Some(diagnostic) = state.diagnostic {
             push(diagnostic);
         } else if candidate.match_reason.starts_with("拼写纠正") {
@@ -151,40 +232,143 @@ pub fn render_with_state(
                 source
             ));
         } else {
-            push(&format!(
-                "{}/{}{} · F1 详情 · {}",
+            frame.has_status = push(&format!(
+                "{}/{}{} · F1 {} · {}{}",
                 selected + 1,
                 candidates.len(),
                 if state.incomplete {
-                    " · 正在加载"
+                    if english {
+                        " · Loading"
+                    } else {
+                        " · 正在加载"
+                    }
                 } else {
                     ""
                 },
+                if english { "Details" } else { "详情" },
                 source,
+                match candidate.kind {
+                    CandidateKind::Directory =>
+                        if english {
+                            " · Browse folder"
+                        } else {
+                            " · 继续选择路径"
+                        },
+                    CandidateKind::Subcommand =>
+                        if english {
+                            " · Subcommands"
+                        } else {
+                            " · 进入子命令"
+                        },
+                    CandidateKind::Option if candidate.insert_text.ends_with('=') =>
+                        if english {
+                            " · Choose value"
+                        } else {
+                            " · 填写选项值"
+                        },
+                    _ => "",
+                }
             ));
         }
     }
     if state.details {
         push(&format!("{}：{}", candidate.label, candidate.description));
-        for line in detail_lines(candidate, frame.width as usize)
+        for line in expanded_lines_for(candidate, frame.width as usize, state.context_help, english)
             .iter()
             .skip(state.detail_page * 3)
             .take(3)
         {
             push(line);
         }
-        if candidate.detail.is_empty() {
-            push("暂无更多说明；接受候选只插入文本。");
+        if candidate.detail.is_empty() && state.context_help.is_none() {
+            push(&crate::locale::text(
+                english,
+                "暂无更多说明；接受候选只插入文本。",
+            ));
         }
     }
     frame
 }
 
+// Keep provider identifiers and option placeholders stable for JSON consumers.
+fn display_source(source: &str) -> &str {
+    match source {
+        "" => "内置",
+        "builtin" => "内置规格",
+        "user" => "用户配置",
+        "help" => "命令帮助",
+        "blueberry:offline" => "离线扩展",
+        "git.branch" | "git.branches" => "Git 分支",
+        "git.refs" => "Git 引用",
+        "cargo.features" => "Cargo 特性",
+        "cargo.packages" => "工作区包",
+        "npm.scripts" | "pnpm.scripts" | "yarn.scripts" | "bun.scripts" => "项目脚本",
+        _ => source,
+    }
+}
+
+fn localized_hint(text: &str) -> std::borrow::Cow<'_, str> {
+    use std::borrow::Cow;
+    if text.ends_with('>')
+        && let Some((prefix, name)) = text.rsplit_once('<')
+    {
+        let name = match name {
+            "VALUE>" => "值",
+            "DIR>" | "DIRECTORY>" => "目录",
+            "PATH>" => "路径",
+            "FILE>" => "文件",
+            "MODULE>" => "模块",
+            "NAME>" => "名称",
+            "BRANCH>" => "分支",
+            "PACKAGE>" => "包名",
+            "PATTERN>" => "匹配模式",
+            _ => return Cow::Borrowed(text),
+        };
+        return Cow::Owned(format!("{prefix}<{name}>"));
+    }
+    Cow::Borrowed(text)
+}
+
 pub fn detail_lines(candidate: &Candidate, width: usize) -> Vec<String> {
-    let full = format!(
-        "{}\n来源：{}\n说明来源：{}\n{}",
-        candidate.detail, candidate.source, candidate.description_source, candidate.match_reason
-    );
+    expanded_lines(candidate, width, None)
+}
+pub fn expanded_lines(candidate: &Candidate, width: usize, help: Option<&str>) -> Vec<String> {
+    expanded_lines_for(candidate, width, help, false)
+}
+pub fn expanded_lines_for(
+    candidate: &Candidate,
+    width: usize,
+    help: Option<&str>,
+    english: bool,
+) -> Vec<String> {
+    let mut parts = Vec::new();
+    if let Some(text) = help {
+        parts.push(text.to_owned());
+    }
+    if !candidate.detail.is_empty() {
+        parts.push(candidate.detail.trim().to_owned());
+    }
+    if !candidate.source.is_empty() {
+        let source = display_source(&candidate.source);
+        parts.push(if english {
+            format!("Source: {}", crate::locale::term(source))
+        } else {
+            format!("来源：{source}")
+        });
+    }
+    if !candidate.description_source.is_empty() && candidate.description_source != candidate.source
+    {
+        let source = display_source(&candidate.description_source);
+        parts.push(if english {
+            format!("Description: {}", crate::locale::term(source))
+        } else {
+            format!("说明来源：{source}")
+        });
+    }
+    if !candidate.match_reason.is_empty() {
+        parts.push(candidate.match_reason.clone());
+    }
+    let full = parts.join("\n");
     let mut rows = Vec::new();
     wrap_into(&mut rows, &full, width, usize::MAX);
     rows
@@ -229,54 +413,235 @@ pub fn render(
 ) -> MenuFrame {
     render_with_layout(
         candidates,
-        selected,
+        Some(selected),
         query,
         available_width,
         config,
-        config.ui.max_rows,
-        &config.ui.border,
+        Layout {
+            max_rows: config.ui.max_rows,
+            border: &config.ui.border,
+            ..Default::default()
+        },
     )
+}
+
+#[derive(Default)]
+struct Layout<'a> {
+    max_rows: usize,
+    border: &'a str,
+    form: Option<&'a FormView>,
+    english: bool,
+    title: Option<&'a str>,
+    panel: bool,
+}
+
+/// Full-screen lists use the same marker, border, widths, colors and
+/// documentation pane as the editor. They are not completion result sets.
+pub fn panel(
+    items: &[Candidate],
+    selected: Option<usize>,
+    query: &str,
+    width: u16,
+    rows: usize,
+    config: &Config,
+) -> MenuFrame {
+    let border = if rows < 3 { "none" } else { &config.ui.border };
+    let max_rows = rows.saturating_sub(if border == "none" { 0 } else { 2 });
+    render_with_layout(
+        items,
+        selected,
+        query,
+        width,
+        config,
+        Layout {
+            max_rows,
+            border,
+            panel: true,
+            ..Default::default()
+        },
+    )
+}
+
+/// The selection style is also used by settings actions outside the list.
+pub fn action(text: &str, width: usize, selected: bool, ui: &UiConfig) -> String {
+    let text = truncate_to_width(&sanitize_text(text), width);
+    paint_span(&text, FragmentRole::Base, selected, ui)
+}
+
+fn caption(text: &str, width: usize, ui: &UiConfig) -> String {
+    let mut line = truncate_to_width(&sanitize_text(text), width);
+    line.push_str(&" ".repeat(width.saturating_sub(display_width(&line))));
+    paint_span(&line, FragmentRole::Description, false, ui)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn render_form(
+    candidates: &[Candidate],
+    selected: usize,
+    query: &str,
+    width: u16,
+    config: &Config,
+    state: MenuState<'_>,
+    form: &FormView,
+    rows: usize,
+) -> MenuFrame {
+    if width == 0 || rows == 0 {
+        return MenuFrame::default();
+    }
+    let selected = selected.min(candidates.len() - 1);
+    let row = &candidates[selected];
+    let width = menu_width(width, &config.ui);
+    let english = config.english(state.command);
+    let full_title = state.argument_hint.unwrap_or_default();
+    let compact;
+    let title = if full_title.is_empty() || display_width(full_title) + 4 > usize::from(width) {
+        compact = format!(
+            "{}/{} · {}",
+            form.position,
+            form.count,
+            crate::locale::text(english, &form.label)
+        );
+        &compact
+    } else {
+        full_title
+    };
+    let bordered = config.ui.border != "none" && rows >= 4 && width >= 8;
+    let heading = if bordered { 2 } else { usize::from(rows >= 2) };
+    let narrow = !config.ui.descriptions || width < 70 || config.ui.max_rows < 3 || rows < 6;
+    let extra = usize::from(state.diagnostic.is_some()) + usize::from(state.details || narrow);
+    let mut frame = render_with_layout(
+        candidates,
+        Some(selected),
+        query,
+        width,
+        config,
+        Layout {
+            max_rows: config
+                .ui
+                .max_rows
+                .min(rows.saturating_sub(heading + 1 + extra).max(1)),
+            border: if bordered { &config.ui.border } else { "none" },
+            title: Some(title),
+            form: Some(form),
+            english,
+            panel: true,
+        },
+    );
+    let cells = frame.width as usize;
+    if !bordered && rows >= 2 {
+        frame.hits.first_row += 1;
+        frame.lines.insert(0, caption(title, cells, &config.ui));
+    }
+    let mut push = |text: &str| {
+        if frame.lines.len() < rows {
+            frame.lines.push(caption(text, cells, &config.ui));
+            true
+        } else {
+            false
+        }
+    };
+    if let Some(error) = state.diagnostic {
+        push(error);
+    }
+    let mut status = if state.incomplete {
+        "正在加载 · ".to_owned()
+    } else if candidates.len() > 1 {
+        format!("{}/{} · ↑↓ 选择 · ", selected + 1, candidates.len())
+    } else {
+        String::new()
+    };
+    status.push_str(if form.position == form.count {
+        "Enter 确认"
+    } else {
+        "Enter 下一项"
+    });
+    if form.position > 1 {
+        status.push_str(" · Shift+Tab 上一项");
+    }
+    if candidates.len() > 1 {
+        status.push_str(" · Tab 补全");
+    }
+    status.push_str(" · F1 详情 · Esc 取消");
+    if english {
+        status = crate::locale::text(true, &status).into_owned();
+    }
+    if display_width(&status) > cells {
+        let count = if candidates.len() > 1 {
+            format!("{}/{} ↑↓ ", selected + 1, candidates.len())
+        } else if state.incomplete {
+            if english { "Loading " } else { "加载中 " }.into()
+        } else {
+            String::new()
+        };
+        let back = if form.position > 1 && cells >= 37 {
+            " · ⇧Tab 返回"
+        } else {
+            ""
+        };
+        let action = if form.position == form.count {
+            "确认"
+        } else {
+            "继续"
+        };
+        status = format!("{count}Enter {action}{back} · Esc");
+    }
+    frame.has_status = push(&crate::locale::text(english, &status));
+    if state.details {
+        push(&format!(
+            "{} · {}",
+            crate::locale::text(english, &row.source),
+            form.preview
+        ));
+    } else if narrow {
+        push(&format!(
+            "{}  {}",
+            if english { "Preview" } else { "预览" },
+            form.preview
+        ));
+    }
+    frame
+}
+
+fn menu_width(available: u16, ui: &UiConfig) -> u16 {
+    let desired = if ui.width == 0 { 100 } else { ui.width };
+    available.min(desired.min(usize::from(u16::MAX)) as u16)
 }
 
 fn render_with_layout(
     candidates: &[Candidate],
-    selected: usize,
+    selected: Option<usize>,
     query: &str,
     available_width: u16,
     config: &Config,
-    max_rows: usize,
-    border: &str,
+    layout: Layout<'_>,
 ) -> MenuFrame {
-    let candidate_count = candidates.len().min(config.completion.max_results);
-    if candidate_count == 0 || available_width == 0 {
-        return MenuFrame {
-            lines: Vec::new(),
-            width: 0,
-        };
-    }
-
-    let desired_width = if config.ui.width == 0 {
-        100
+    let Layout {
+        max_rows,
+        border,
+        form,
+        english,
+        title,
+        panel,
+    } = layout;
+    let candidate_count = if panel {
+        candidates.len()
     } else {
-        config.ui.width
+        candidates.len().min(config.completion.max_results)
     };
-    let frame_width = (available_width as usize)
-        .min(desired_width)
-        .min(u16::MAX as usize);
-    if frame_width == 0 {
-        return MenuFrame {
-            lines: Vec::new(),
-            width: 0,
-        };
+    if candidate_count == 0 || available_width == 0 {
+        return MenuFrame::default();
     }
 
-    let selected = selected.min(candidate_count - 1);
+    let frame_width = usize::from(menu_width(available_width, &config.ui));
+    if frame_width == 0 {
+        return MenuFrame::default();
+    }
+
+    let focused = selected.is_some();
+    let selected = selected.unwrap_or_default().min(candidate_count - 1);
     let page_rows = max_rows.min(candidate_count);
     if page_rows == 0 {
-        return MenuFrame {
-            lines: Vec::new(),
-            width: 0,
-        };
+        return MenuFrame::default();
     }
 
     let page_start = selected
@@ -296,10 +661,16 @@ fn render_with_layout(
 
     let mut lines = Vec::with_capacity(page_rows + usize::from(bordered) * 2);
     if let Some(border) = border.filter(|_| bordered) {
+        let caption = title
+            .map(|s| truncate_to_width(&format!(" {} ", sanitize_text(s)), content_width))
+            .unwrap_or_default();
         let top = format!(
-            "{}{}{}",
+            "{}{}{}{}",
             border.top_left,
-            border.horizontal.repeat(content_width),
+            caption,
+            border
+                .horizontal
+                .repeat(content_width.saturating_sub(display_width(&caption))),
             border.top_right
         );
         lines.push(paint_fragment(
@@ -314,10 +685,19 @@ fn render_with_layout(
     // Reserve a stable right column when it can hold useful documentation.
     // Both columns are measured in terminal cells, before painting ANSI.
     let active = &candidates[selected];
-    let split = content_width >= 96
-        && page_rows >= 3
-        && config.ui.descriptions
-        && (!active.description.is_empty() || !active.detail.is_empty());
+    let split = config.ui.descriptions
+        && ((form.is_some() && content_width >= 68 && max_rows >= 3)
+            || (form.is_none()
+                && content_width >= if panel { 76 } else { 96 }
+                && max_rows >= 3
+                && (!active.description.is_empty() || !active.detail.is_empty())));
+    let height = if split && panel {
+        page_rows.max(max_rows.min(if form.is_some() { 5 } else { 8 }))
+    } else if split {
+        page_rows.max(3)
+    } else {
+        page_rows
+    };
     let left = if split {
         content_width * 47 / 100
     } else {
@@ -329,23 +709,70 @@ fn render_with_layout(
     let list_ui = if split {
         compact = config.ui.clone();
         compact.descriptions = false;
-        notes.push(truncate_to_width(&sanitize_text(&active.label), right));
-        for (index, text) in [&active.description, &active.detail, &active.match_reason]
-            .into_iter()
-            .enumerate()
-        {
-            if notes.len() >= page_rows {
-                break;
+        if let Some(form) = form {
+            let value = if !active.insert_text.is_empty() {
+                active.insert_text.as_str()
+            } else if matches!(active.label.as_str(), "跳过此项" | "Skip this field") {
+                &active.label
+            } else if english {
+                "Waiting for input"
+            } else {
+                "待输入"
+            };
+            wrap_into(
+                &mut notes,
+                &format!("{}{value}", if english { "Current: " } else { "当前值：" }),
+                right,
+                height.saturating_sub(2).max(1),
+            );
+            let info = if active.description.is_empty() {
+                if english {
+                    crate::locale::term(&active.source)
+                } else {
+                    &active.source
+                }
+            } else {
+                &active.description
+            };
+            if notes.len() + 2 < height {
+                notes.push(truncate_to_width(&sanitize_text(info), right));
             }
-            if text.is_empty()
-                || (index == 1
-                    && active.detail.trim_end_matches('。')
-                        == active.description.trim_end_matches('。'))
+            wrap_into(
+                &mut notes,
+                &format!(
+                    "{}  {}",
+                    if english { "Preview" } else { "预览" },
+                    form.preview
+                ),
+                right,
+                height,
+            );
+        } else {
+            notes.push(truncate_to_width(&sanitize_text(&active.label), right));
+            for (index, text) in [&active.description, &active.detail, &active.match_reason]
+                .into_iter()
+                .enumerate()
             {
-                continue;
+                if notes.len() >= height {
+                    break;
+                }
+                let text = if index == 1 {
+                    text.strip_prefix(active.description.trim_end_matches('。'))
+                        .map(|rest| rest.trim_start_matches('。').trim_start())
+                        .unwrap_or(text)
+                } else {
+                    text
+                };
+                if text.is_empty() {
+                    continue;
+                }
+                wrap_into(&mut notes, text, right, height);
             }
-            wrap_into(&mut notes, text, right, page_rows);
         }
+        &compact
+    } else if form.is_some() {
+        compact = config.ui.clone();
+        compact.descriptions = false;
         &compact
     } else {
         &config.ui
@@ -356,12 +783,19 @@ fn render_with_layout(
         .max()
         .unwrap_or(0)
         .min(content_width.saturating_sub(8) / 2);
-    for (index, candidate) in candidates[page_start..page_start + page_rows]
-        .iter()
-        .enumerate()
-    {
-        let is_selected = page_start + index == selected;
-        let mut row = render_candidate(candidate, is_selected, &query, left, list_ui, label_column);
+    for index in 0..height {
+        let mut row = if index < page_rows {
+            render_candidate(
+                &candidates[page_start + index],
+                focused && page_start + index == selected,
+                &query,
+                left,
+                list_ui,
+                label_column,
+            )
+        } else {
+            " ".repeat(left)
+        };
         if split {
             row.push_str(&paint_span(" │ ", FragmentRole::Border, false, &config.ui));
             let text = notes.get(index).map(String::as_str).unwrap_or("");
@@ -417,6 +851,14 @@ fn render_with_layout(
     }
 
     MenuFrame {
+        has_status: false,
+        hits: HitMap {
+            first_row: usize::from(bordered),
+            start: page_start,
+            count: page_rows,
+            width: frame_width,
+            split: split.then_some(left + usize::from(bordered) + 1),
+        },
         lines,
         width: frame_width as u16,
     }
@@ -735,7 +1177,13 @@ fn style_prefix(role: FragmentRole, selected: bool, ui: &UiConfig) -> String {
             );
         }
         FragmentRole::Description => {
-            push_color_code(&mut codes, 38, &ui.description_color);
+            // The muted text colour belongs to the unselected background.
+            let color = if selected {
+                &ui.selected_foreground
+            } else {
+                &ui.description_color
+            };
+            push_color_code(&mut codes, 38, color);
             push_color_code(
                 &mut codes,
                 48,
@@ -747,7 +1195,13 @@ fn style_prefix(role: FragmentRole, selected: bool, ui: &UiConfig) -> String {
             );
         }
         FragmentRole::Match => {
-            push_color_code(&mut codes, 38, &ui.match_color);
+            let emphasize = selected && matches!(ui.theme.as_str(), "light" | "high_contrast");
+            let color = if emphasize {
+                &ui.selected_foreground
+            } else {
+                &ui.match_color
+            };
+            push_color_code(&mut codes, 38, color);
             push_color_code(
                 &mut codes,
                 48,
@@ -757,7 +1211,7 @@ fn style_prefix(role: FragmentRole, selected: bool, ui: &UiConfig) -> String {
                     &ui.background
                 },
             );
-            if ui.match_color == "default" {
+            if emphasize || ui.match_color == "default" {
                 codes.push("1".to_owned());
             }
         }
@@ -883,6 +1337,31 @@ fn find_matches(text: &str, query: &str) -> Vec<(usize, usize)> {
     if query.is_empty() {
         return Vec::new();
     }
+    if !query.contains("**") && (query.starts_with('^') || query.contains('*')) {
+        let parts = if let Some(q) = query.strip_prefix('*') {
+            q.chars()
+                .filter(|c| *c != '*')
+                .map(|c| c.to_string())
+                .collect::<Vec<_>>()
+        } else {
+            query
+                .trim_start_matches('^')
+                .split('*')
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .collect()
+        };
+        let mut spans = Vec::new();
+        let mut offset = 0;
+        for part in parts {
+            let Some(&(a, b)) = find_matches(&text[offset..], &part).first() else {
+                return vec![];
+            };
+            spans.push((offset + a, offset + b));
+            offset += b;
+        }
+        return spans;
+    }
     let folded_query = query.to_lowercase();
     if folded_query.is_empty() {
         return Vec::new();
@@ -944,6 +1423,86 @@ mod tests {
             }
         }
         output
+    }
+
+    #[test]
+    fn form_dropdown_keeps_the_selected_row_visible_and_sanitizes_the_preview() {
+        let mut config = Config::default();
+        config.completion.max_results = 4;
+        config.ui.max_rows = 6;
+        let rows: Vec<_> = (0..21)
+            .map(|i| candidate(&format!("分支-{i:02}"), ""))
+            .collect();
+        let view = FormView {
+            preview: "git switch 分支-20\x1b]0;injected\x07".into(),
+            position: 2,
+            count: 3,
+            label: "目标分支".into(),
+        };
+        let state = MenuState {
+            form: Some(&view),
+            argument_hint: Some("填写参数：目标分支 · 参数 2/3 · 必填"),
+            ..Default::default()
+        };
+        for border in ["rounded", "square", "none"] {
+            config.ui.border = border.into();
+            for width in [0, 1, 3, 7, 8, 24, 37, 58, 69, 70, 96, 120] {
+                for height in 0..13 {
+                    let frame = render_with_state(&rows, 20, "", width, &config, state, height);
+                    assert!(frame.lines.len() <= height && frame.width <= width);
+                    let lines: Vec<_> = frame.lines.iter().map(|s| strip_ansi(s)).collect();
+                    assert!(
+                        lines
+                            .iter()
+                            .all(|line| display_width(line) <= usize::from(frame.width)
+                                && !line.contains('\x07'))
+                    );
+                    if height >= 5 && width >= 24 {
+                        assert!(
+                            lines
+                                .iter()
+                                .any(|l| l.contains("2/3") && l.contains("目标分支")),
+                            "{lines:?}"
+                        );
+                        assert!(
+                            lines
+                                .iter()
+                                .any(|l| l.contains('›') && l.contains("分支-20")),
+                            "{lines:?}"
+                        );
+                        assert!(lines.iter().any(|l| l.contains("21/21")), "{lines:?}");
+                    }
+                    if height >= 7 && width >= 70 {
+                        assert!(
+                            lines.iter().any(|l| l.contains("当前值：分支-20")),
+                            "{lines:?}"
+                        );
+                        assert!(
+                            lines.iter().any(|l| l.contains("git switch 分支-20")),
+                            "{lines:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn localized_sources_and_hints_do_not_change_command_text() {
+        let mut item = candidate("-Path", "路径");
+        item.source = "builtin".into();
+        item.description_source = "user".into();
+        let details = detail_lines(&item, 90);
+        assert_eq!(details, ["来源：内置规格", "说明来源：用户配置"]);
+        assert_eq!(item.source, "builtin");
+        assert_eq!(
+            localized_hint("Get-Content -Path <PATH>"),
+            "Get-Content -Path <路径>"
+        );
+        assert_eq!(
+            localized_hint("Value <PATH> argument"),
+            "Value <PATH> argument"
+        );
     }
 
     #[test]
@@ -1051,6 +1610,24 @@ mod tests {
         assert!(!plain.contains('\x1b'));
         assert!(plain.contains("okBAD"));
         assert!(plain.contains("next"));
+    }
+
+    #[test]
+    fn selected_descriptions_and_light_matches_use_selection_colors() {
+        for theme in ["dark", "light", "high_contrast"] {
+            let mut cfg = Config::default();
+            cfg.ui.theme = theme.into();
+            cfg.apply_theme(None);
+            let selected = style_prefix(FragmentRole::Base, true, &cfg.ui);
+            assert_eq!(
+                style_prefix(FragmentRole::Description, true, &cfg.ui),
+                selected
+            );
+            if theme != "dark" {
+                let prefix = style_prefix(FragmentRole::Match, true, &cfg.ui);
+                assert_eq!(prefix, format!("{};1m", selected.trim_end_matches('m')));
+            }
+        }
     }
 
     #[test]

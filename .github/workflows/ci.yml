@@ -50,6 +50,9 @@ on:
         type: string
         default: ''
   workflow_call:
+# UI assertions use Chinese literals. Locale switching has independent tests.
+env:
+  BLUEBERRY_LANG: zh-CN
 permissions:
   contents: read
 concurrency:
@@ -98,7 +101,7 @@ jobs:
   pr-gate:
     name: PR acceptance
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance]
+    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph, linux-package, linux-install]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful functional, package and applicable review checks
@@ -109,7 +112,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           for job, check in json.loads(os.environ["RESULTS"]).items():
-              expected = "skipped" if job in {"review-profile-ab", "terminal-endurance"} and os.environ["REVIEW_MATRIX"] == "false" else "success"
+              expected = "skipped" if job in {"review-profile-ab", "terminal-endurance", "unix-endurance"} and os.environ["REVIEW_MATRIX"] == "false" else "success"
               if check["result"] != expected:
                   raise SystemExit(f"{job}: {check['result']}, expected {expected}")
           PY
@@ -129,8 +132,34 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --lib --locked -- -D warnings
-      - run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test engine --test providers --quiet
+      # Isolate wall-clock file/SDK budgets from unrelated CPU-heavy fixtures, as in core.
+      - run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test unix_quality --test command_edit --test quick_fix --test spec_sdk --test engine --test providers --quiet -- --test-threads=1
       - run: python3 scripts/check-release-docs.py
+      - run: python3 -B scripts/test-unix-benchmarks.py
+      - name: Recompute archived editor comparisons offline
+        run: |
+          python3 -B docs/validation/powershell/audit.py
+          python3 -B docs/validation/powershell/paired_timing.py
+          python3 -B docs/validation/audit-unix.py
+          python3 -B docs/validation/audit-typing.py
+          python3 -B docs/validation/audit-typing.py docs/validation/p7-known-zsh-followup.json
+          python3 -B docs/validation/audit-typing.py docs/validation/p7-native-fresh.json
+          python3 -B docs/validation/audit-typing.py docs/validation/p7-native-configured.json
+  ros-graph:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [quick]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: jammy-ros
+      - run: cargo build --locked --release --bin blueberry
+      - run: python3 -B scripts/test-ros2-settle.py
+      - name: Check ROS 2 Humble, Jazzy and Lyrical in isolated graphs
+        run: bash scripts/test-ros2-matrix.sh target/release/blueberry
   preview-shells:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     needs: [quick]
@@ -147,8 +176,7 @@ jobs:
         shell: bash
         run: |
           if [[ $RUNNER_OS == Linux ]]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y fish zsh
+            bash scripts/prepare-ci-shells.sh
           else
             brew install fish
           fi
@@ -156,6 +184,143 @@ jobs:
       - name: Exercise installed shells without changing user profiles
         shell: bash
         run: bash scripts/test-preview-shells.sh ./target/debug/blueberry
+      - name: Exercise real Bash, Zsh and Fish sessions and tmux
+        if: runner.os == 'Linux'
+        run: |
+          zsh -df scripts/test-zle-frames.zsh
+          python3 -B docs/validation/audit-workflows.py
+          python3 -B scripts/test-zsh-ide.py ./target/debug/blueberry
+          python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry bash
+          python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry fish
+          python3 -B scripts/test-unix-sessions.py ./target/debug/blueberry
+          python3 -B scripts/test-unix-tmux.py ./target/debug/blueberry
+      - uses: actions/setup-dotnet@v4
+        if: runner.os == 'Linux'
+        with:
+          dotnet-version: '8.0.425'
+      - name: Build the private Linux pwsh editor and verify the native buffer
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pw="$RUNNER_TEMP/pwsh-7.6.6"
+          bash scripts/fetch-test-pwsh.sh "$pw"
+          python3 -B scripts/prepare-linux-editor.py
+          BLUEBERRY_LINUX_EDITOR=1 cargo build --locked --bin blueberry
+          PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-pwsh-ide.py ./target/debug/blueberry
+          PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-ide-locales.py ./target/debug/blueberry bash zsh fish pwsh
+  linux-package:
+    name: GNU x86_64 package
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [quick]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: jammy-gnu
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.425'
+      - name: Build once with the pinned editor and export target-specific notices
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-test-pwsh.sh "$RUNNER_TEMP/pwsh"
+          export PATH="$RUNNER_TEMP/pwsh:$PATH"
+          python3 -B scripts/prepare-linux-editor.py
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          BLUEBERRY_LINUX_EDITOR=1 cargo build --locked --release --bin blueberry
+          pwsh -NoProfile -File scripts/licenses.ps1 -TargetTriple x86_64-unknown-linux-gnu -OutputPath target/linux-notices.txt
+          python3 -B scripts/package-linux.py target/release/blueberry target/linux-notices.txt dist/gnu
+          python3 -B scripts/package-linux.py target/release/blueberry target/linux-notices.txt target/repack
+          cmp dist/gnu/SHA256SUMS target/repack/SHA256SUMS
+          (cd dist/gnu && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blueberry-linux-x86_64-gnu
+          path: dist/gnu/
+          if-no-files-found: error
+  linux-install:
+    name: GNU install / ${{ matrix.system }}
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [linux-package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: ubuntu-22.04
+            base: ubuntu@sha256:9040fa528ca1bf83869d9572c53fa2047335e980ac5606774b369d3363d97591
+          - system: ubuntu-24.04
+            base: ubuntu@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a
+          - system: ubuntu-26.04
+            base: ubuntu@sha256:59ece4bf6b7ecc5850550e13c2703fd252715fa4b0108bddb402651f68274c4c
+          - system: debian-12
+            base: debian@sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b
+          - system: debian-13
+            base: debian@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+          - system: arch-20261214
+            base: archlinux@sha256:02487d5634a88ef78f93874fa4008dfd60c20cd785cb7dccb0757b130cf49662
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blueberry-linux-x86_64-gnu
+          path: dist/gnu
+      - name: Install the same offline artifact as an unprivileged user
+        env:
+          BASE: ${{ matrix.base }}
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-test-pwsh.sh "$RUNNER_TEMP/pwsh"
+          docker build --build-arg BASE="$BASE" -t blueberry-test - < scripts/linux-shells.Dockerfile
+          docker run --rm --network none --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges \
+            -e HOME=/tmp -v "$RUNNER_TEMP/pwsh:/opt/pwsh:ro" -v "$PWD/scripts:/test:ro" \
+            -v "$PWD/dist/gnu:/bundle:ro" blueberry-test bash /test/check-linux-install.sh /bundle | tee result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-install-${{ matrix.system }}
+          path: result.txt
+          if-no-files-found: warn
+  unix-endurance:
+    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
+    needs: [quick]
+    name: Linux PTY and tmux x60 / ${{ matrix.shell }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [bash, zsh, fish]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: bash scripts/prepare-ci-shells.sh
+      - run: cargo build --locked --release --bin blueberry
+      - name: Exercise native editor and enhanced menu in independent sessions
+        run: |
+          python3 -B scripts/test-unix-sessions.py ./target/release/blueberry "${{ matrix.shell }}" --repeat 60
+          python3 -B scripts/test-unix-tmux.py ./target/release/blueberry "${{ matrix.shell }}" --repeat 60
+      - name: Measure paired startup, complete menu, navigation and idle CPU
+        run: python3 -B scripts/benchmark-unix.py ./target/release/blueberry "${{ matrix.shell }}" "metrics-${{ matrix.shell }}.json"
+      - name: Measure automatic completion independently of the manual menu
+        if: always() && !cancelled()
+        run: |
+          mode="${{ matrix.shell }}-auto"
+          if [[ "$mode" = zsh-auto ]]; then mode=zle; fi
+          python3 -B scripts/benchmark-unix.py ./target/release/blueberry "$mode" "metrics-$mode.json"
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: linux-editor-${{ matrix.shell }}-${{ github.sha }}
+          path: metrics-*.json
+          if-no-files-found: error
+          retention-days: 30
   terminal-endurance:
     if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'push'
     needs: [quick]
@@ -257,7 +422,7 @@ jobs:
           cargo clippy --lib --features allocation-diagnostics --locked -- -D warnings
           cargo test --lib --features allocation-diagnostics --locked allocation_diagnostics::tests
       - name: Core tests (no interactive shell)
-        run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test direct_diagnostics --test cli --test commands_store --test engine --test packs_cli --test providers --test specs --test knowledge --test terminal_rectangles -- --test-threads=1
+        run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test unix_quality --test command_edit --test quick_fix --test spec_sdk --test direct_diagnostics --test cli --test commands_store --test engine --test packs_cli --test providers --test specs --test knowledge --test terminal_rectangles -- --test-threads=1
       - name: Comparison probe identity and transport regressions
         run: cargo test --locked --example comparison_probe
       - name: Resource sampler initialization regression
@@ -819,6 +984,23 @@ jobs:
           $originalEditor = Join-Path $env:RUNNER_TEMP 'package-editor-2.4.5/PSReadLine/2.4.5/PSReadLine.psd1'
           ./scripts/test-public-upgrade.ps1 -OriginalEditorManifest $originalEditor -PreviousComponent $component -PreviousInstaller $previousInstaller -PreviousPackage $previous -PackagePath $core *> ./target/public-upgrade.log
           if (!$?) { Get-Content ./target/public-upgrade.log; throw 'Public baseline upgrade failed' }
+      - name: Verify public Beta 3 upgrades and original dependency notices
+        shell: pwsh
+        run: |
+          $baseline = Join-Path $env:RUNNER_TEMP 'blueberry-public-beta3'
+          New-Item -ItemType Directory $baseline -Force | Out-Null
+          $base = 'https://github.com/Drtxdt/Blueberry/releases/download/v1.0.0-beta.3/'
+          $component = 'blueberry-terminal-component-v1.24.12741.0-native4-b1a2d3f-windows-x64.zip'
+          $archive = 'blueberry-v1.0.0-beta.3-windows-x64.zip'
+          foreach ($name in @('install.ps1', $archive, "$archive.sha256", $component)) {
+            Invoke-WebRequest ($base + $name) -OutFile (Join-Path $baseline $name) -MaximumRetryCount 3
+          }
+          $fig = Join-Path $baseline 'fig.tgz'
+          Invoke-WebRequest 'https://registry.npmjs.org/@withfig/autocomplete/-/autocomplete-2.675.0.tgz' -OutFile $fig -MaximumRetryCount 3
+          python -B scripts/audit-distribution.py $fig (Join-Path $baseline $component)
+          if ($LASTEXITCODE) { throw 'Original license verification failed' }
+          $core = (Get-ChildItem ./dist/ci/*.zip).FullName
+          ./scripts/test-beta3-upgrade.ps1 -BaselineDirectory $baseline -PackagePath $core -Executable ./target/release/blueberry.exe
       - name: Preserve optional Terminal component
         uses: actions/upload-artifact@v4
         with:

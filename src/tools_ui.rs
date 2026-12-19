@@ -1,21 +1,17 @@
 use crate::{
     config::{self},
     knowledge,
+    model::{Candidate, CandidateKind},
     spec_catalog::Catalog,
-    terminal_ui::{ScreenGuard, fit},
+    terminal_ui::{ListScreen, ScreenGuard},
 };
 use anyhow::Result;
-use crossterm::{
-    cursor::MoveTo,
-    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind},
-    execute,
-    terminal::{Clear, ClearType},
-};
+use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
 use serde::Serialize;
 use std::{
     collections::BTreeSet,
     env,
-    io::{self, IsTerminal, Write},
+    io::{self, IsTerminal},
     path::{Path, PathBuf},
     sync::atomic::AtomicBool,
     time::Duration,
@@ -300,6 +296,28 @@ pub fn run(config_path: Option<&Path>, json: bool) -> Result<u32> {
                         )
                     }
                 }
+                KeyCode::F(6) if key.modifiers.is_empty() && cfg!(target_os = "linux") => {
+                    if let Some(index) = visible.get(selected).copied()
+                        && tools[index].command == "ros2"
+                    {
+                        let active =
+                            settings.tools.get("ros2").and_then(|t| t.live_discovery) == Some(true);
+                        match set_override(config_path, "ros2", "live_discovery", !active) {
+                            Ok(updated) => {
+                                settings = updated;
+                                notice = if active {
+                                    "已关闭 ROS 2 实时发现，本地工作区仍可用"
+                                } else if settings.ros_discovery() {
+                                    "已开启实时发现，会向当前 ROS 域发送发现请求"
+                                } else {
+                                    "已保存选择，动态候选或资源开关已关闭"
+                                }
+                                .into();
+                            }
+                            Err(error) => notice = format!("保存失败：{error:#}"),
+                        }
+                    }
+                }
                 KeyCode::Char(ch)
                     if !key
                         .modifiers
@@ -398,113 +416,95 @@ fn draw(
     notice: &str,
     settings: &config::Config,
 ) -> Result<()> {
-    let (cols, rows) = crossterm::terminal::size().unwrap_or((100, 30));
-    let mut out = io::stdout();
-    write!(out, "\x1b[?2026h")?;
-    execute!(out, MoveTo(0, 0), Clear(ClearType::All))?;
-    write!(
-        out,
-        "{}",
-        fit("Blueberry 工具管理", cols.saturating_sub(1) as usize)
-    )?;
-    execute!(out, MoveTo(0, 1))?;
-    write!(
-        out,
-        "搜索：{}",
-        fit(
-            if query.is_empty() {
-                "输入工具、路径或状态"
-            } else {
-                query
-            },
-            cols.saturating_sub(7) as usize
-        )
-    )?;
-    execute!(out, MoveTo(0, 2))?;
-    write!(out, "{}", "─".repeat(cols.saturating_sub(1) as usize))?;
-    let width = if cols >= 100 {
-        cols as usize / 2
-    } else {
-        cols as usize
-    };
-    let count = rows.saturating_sub(7) as usize;
-    let start = selected.saturating_sub(count.saturating_sub(1));
-    for (row, index) in visible.iter().skip(start).take(count).enumerate() {
-        let tool = &tools[*index];
-        let line = format!(
-            "{} {:<15} {:<6} 规则 {:>3} · {}",
-            if start + row == selected { "▶" } else { " " },
-            tool.command,
-            if tool.installed {
-                "已安装"
-            } else {
-                "未发现"
-            },
-            tool.contexts,
-            tool.help
-        );
-        execute!(out, MoveTo(0, 3 + row as u16))?;
-        write!(out, "{}", fit(&line, width.saturating_sub(1)))?
+    ListScreen {
+        title: "Blueberry 工具管理",
+        prompt: "输入工具、路径或状态",
+        notice,
+        help: "↑↓ 选择 · F2 学习 · F3 版本 · F4 帮助 · F5 动态 · Ctrl+Del 清缓存 · Esc 返回",
     }
-    if let Some(index) = visible.get(selected).filter(|_| cols >= 100) {
-        let tool = &tools[*index];
-        let override_ = settings
-            .tools
-            .get(&tool.command)
-            .cloned()
-            .unwrap_or_default();
-        let mut details = vec![
-            format!("详情 · {}", tool.command),
-            format!("版本：{}", tool.version.as_deref().unwrap_or("按 F3 读取")),
-            format!(
-                "动态能力：{} · 资源：{}",
-                if tool.dynamic { "有" } else { "无" },
-                tool.resources
-            ),
-            format!(
-                "入口：{}",
-                tool.paths
-                    .first()
-                    .map(|p| p.display().to_string())
-                    .unwrap_or_else(|| "未发现".into())
-            ),
-            format!(
-                "帮助：{} · 动态：{} · 适配器：{}",
-                flag(override_.help),
-                flag(override_.dynamic),
-                tool.help_adapter
-            ),
-            format!("数据源：{}", tool.providers.join(", ")),
-        ];
-        if let Some(error) = &tool.error {
-            details.push(format!("最近错误：{error}"));
-        }
-        for (offset, detail) in details.iter().enumerate() {
-            let row = 3 + offset as u16;
-            if row >= rows.saturating_sub(2) {
-                break;
+    .draw(settings, query, visible.len(), selected, |i| {
+        let tool = &tools[visible[i]];
+        let state = if tool.installed {
+            "已安装"
+        } else {
+            "未发现"
+        };
+        let mut row = Candidate {
+            label: tool.command.clone(),
+            kind: CandidateKind::Command,
+            description: format!("{state} · {} 条规则 · {}", tool.contexts, tool.help),
+            ..Default::default()
+        };
+        if i == selected {
+            let options = settings
+                .tools
+                .get(&tool.command)
+                .cloned()
+                .unwrap_or_default();
+            let mut lines = vec![
+                format!("版本：{}", tool.version.as_deref().unwrap_or("按 F3 读取")),
+                format!(
+                    "动态能力：{} · 资源：{}",
+                    if tool.dynamic { "有" } else { "无" },
+                    match tool.resources.as_str() {
+                        "local" => "本地",
+                        "manual" => "手动加载",
+                        "none" => "无",
+                        other => other,
+                    }
+                ),
+                format!(
+                    "帮助：{} · 动态：{} · 适配器：{}",
+                    flag(options.help),
+                    flag(options.dynamic),
+                    match tool.help_adapter.as_str() {
+                        "sectioned" => "分节帮助",
+                        "windows-slash" => "Windows 斜杠选项",
+                        "powershell" => "PowerShell",
+                        "sevenzip" => "7-Zip",
+                        other => other,
+                    }
+                ),
+                format!(
+                    "入口：{}",
+                    tool.paths
+                        .first()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_else(|| "未发现".into())
+                ),
+                format!(
+                    "数据源：{}",
+                    if tool.providers.is_empty() {
+                        "无".into()
+                    } else {
+                        tool.providers.join("、")
+                    }
+                ),
+            ];
+            if tool.command == "ros2" && cfg!(target_os = "linux") {
+                lines.insert(
+                    0,
+                    "会在当前 ROS 域创建临时节点，可能产生网络流量。不会启动守护进程。".into(),
+                );
+                lines.insert(
+                    0,
+                    format!(
+                        "F6 实时发现 {} · 关闭时仅读本地工作区",
+                        if settings.ros_discovery() {
+                            "已开启"
+                        } else {
+                            "已关闭"
+                        }
+                    ),
+                );
             }
-            execute!(out, MoveTo(cols / 2, row))?;
-            write!(
-                out,
-                "{}",
-                fit(detail, (cols - cols / 2).saturating_sub(1) as usize)
-            )?;
+            if let Some(error) = &tool.error {
+                lines.insert(0, format!("最近错误：{error}"));
+            }
+            row.detail = lines.join("\n");
         }
-    }
-    execute!(out, MoveTo(0, rows.saturating_sub(2)))?;
-    write!(out, "{}", fit(notice, cols as usize))?;
-    execute!(out, MoveTo(0, rows.saturating_sub(1)))?;
-    write!(
-        out,
-        "{}",
-        fit(
-            "↑↓ 选择 · F2 学习 · F3 版本 · F4 帮助 · F5 动态 · Ctrl+Del 清缓存 · Esc 返回",
-            cols.saturating_sub(1) as usize
-        )
-    )?;
-    write!(out, "\x1b[?2026l")?;
-    out.flush()?;
+        row
+    })?;
     Ok(())
 }
 fn flag(value: Option<bool>) -> &'static str {

@@ -1,0 +1,1877 @@
+先列出目录，再列出文件	List directories before files
+按目录顺序列出	Use directory order
+按文件大小排序	Sort by file size
+按时间排序	Sort by time
+按版本号排序	Sort by version number
+按扩展名排序	Sort by file extension
+选择显示或排序使用的时间	Choose the timestamp for listing or sorting
+上次访问时间	Last access time
+上次状态变更时间	Last status change
+文件创建时间	Creation time
+选择长格式的时间样式	Choose timestamps for long listings
+完整日期、时间和时区	Full date, time and timezone
+日期和时分	Date and time to the minute
+简短日期或时间	Short date or time
+按区域设置显示时间	Use locale-specific timestamps
+列出目录本身	List directories as entries
+忽略匹配的文件名	Ignore matching file names
+显示文件索引节点号	Show the inode number
+显示符号链接指向的文件	Follow symbolic links when listing
+选择二进制文件处理方式	Choose how to handle binary files
+报告二进制文件匹配	Report a matching binary file
+按文本处理	Treat files as text
+跳过二进制文件	Skip binary files
+选择目录处理方式	Choose how to handle directories
+尝试读取目录	Try reading directories
+跳过目录	Skip directories
+递归搜索	Search recursively
+选择设备文件处理方式	Choose how to handle device files
+读取设备文件	Read device files
+跳过设备文件	Skip device files
+跳过匹配的文件名	Skip matching file names
+从文件读取排除模式	Read exclusion patterns from a file
+显示匹配行之后的行数	Show lines after a match
+显示匹配行之前的行数	Show lines before a match
+限制每个文件的匹配行数	Limit matching lines per file
+只输出匹配的部分	Print only matched text
+统计各文件的匹配行数	Count matching lines in each file
+每行输出后刷新缓冲区	Flush output after each line
+要求整行匹配	Match entire lines
+在结果前显示文件名	Prefix results with file names
+省略结果中的文件名	Omit file names from results
+列出没有匹配项的文件	List files with no matches
+文件名后输出空字符	Terminate file names with NUL
+仅返回匹配状态	Return only the match status
+使用 Perl 兼容正则表达式	Use Perl-compatible regular expressions
+ANSI 渲染的 JSON 诊断信息	ANSI-rendered JSON diagnostics
+只显示有更新的包	Show outdated packages only
+只显示已是最新的包	Show up-to-date packages only
+选择包列表输出格式	Choose the package list format
+按列显示	Show columns
+显示精确版本	Show exact versions
+输出 JSON	Output JSON
+跳过卸载确认	Uninstall without confirmation
+按清单卸载软件包	Uninstall packages from a requirements file
+列出包安装的文件	List installed package files
+按路径指定 Conda 环境	Target a Conda environment by path
+选择已有的 Conda 环境	Choose an existing Conda environment
+仅预览计划，不修改环境	Preview changes without modifying the environment
+自动确认，跳过操作提示	Skip confirmation prompts
+用 JSON 输出结果	Write JSON output
+读取环境定义文件	Read an environment definition file
+处理全部软件包	Include all packages
+输入要创建的新环境名	Name the new environment
+只用本地缓存，不连接网络	Use only the local package cache
+指定软件包渠道，可重复	Add a package channel (repeatable)
+忽略配置中的默认渠道	Ignore configured channels
+允许使用系统安装的包	Include system site packages
+优先使用符号链接	Prefer symbolic links
+复制解释器文件	Copy interpreter files
+创建前清空目标目录，已有文件会被删除	Delete existing contents before creating the environment
+按当前解释器升级已有环境	Upgrade an existing environment with this interpreter
+跳过 pip 安装	Skip installing pip
+设置激活后的提示符	Set the activation prompt
+更新虚拟环境的核心依赖	Update core dependencies in the environment
+把目标环境叠加到当前环境	Stack the selected environment on the current one
+复制已有环境	Clone an existing environment
+跳过默认软件包	Skip configured default packages
+设置命令的工作目录	Set the working directory for the command
+直接显示程序输出	Stream output as the command runs
+输出可复现安装的包地址	Print explicit package URLs
+输出可复用的软件包清单	Export the package list
+查看环境变更记录	List environment revisions
+显示来源渠道地址	Show package channel URLs
+还原到指定修订版本	Restore an earlier revision
+避免更新已有依赖	Keep installed dependencies unchanged
+删除整个目标环境及其中的包	Delete the entire environment and its packages
+删除软件包后保留环境目录	Keep the environment directory
+把环境定义写入文件	Write the environment definition to a file
+只导出用户显式安装的依赖	Export explicitly requested dependencies only
+省略包构建号	Omit package build strings
+删除定义文件已不再需要的依赖	Remove dependencies no longer needed by the definition
+显示已知环境及其路径	Show environments and their locations
+显示基础环境目录	Print the base environment directory
+显示所有运行信息	Show full Conda information
+显示当前配置项	Show current configuration
+列出配置文件及来源	List configuration sources
+解释配置项用途	Describe configuration keys
+校验配置文件	Validate configuration files
+清理索引、下载包和未使用的软件包	Remove cached indexes, archives and unused packages
+删除未使用的软件包缓存	Remove unused cached packages
+删除已下载的包归档	Delete downloaded package archives
+清理索引缓存	Clear cached indexes
+显示软件包详情	Show detailed package information
+采用系统默认设置	Use system defaults
+保留最近的消息	Keep the most recent messages
+保留全部消息	Keep all messages
+可靠传输	Reliable delivery
+尽力传输	Best effort delivery
+为新订阅者保留样本	Retain samples for late subscribers
+不保存已发布的样本	Discard previously published samples
+传感器数据	Sensor data
+服务默认设置	Default service settings
+节点参数	Node parameters
+参数事件	Parameter events
+动作状态默认设置	Default action status settings
+使用 ament 和 CMake 构建	Build with ament and CMake
+创建 Python 包	Create a Python package
+使用标准 CMake 构建	Build with CMake
+使用 ament 和 Cargo 构建	Build with ament and Cargo
+无需常驻服务直接发现	Discover without the daemon
+指定发现等待秒数	Set discovery time in seconds
+使用仿真时间	Use simulated time
+选择服务质量预设	Choose a QoS profile
+设置历史队列深度	Set history depth
+指定历史保留策略	Set the history policy
+指定可靠性策略	Set the reliability policy
+指定持久性策略	Set the durability policy
+可执行程序前缀	Prefix the executable with a command
+查看可设置的启动参数	Show available launch arguments
+查看启动描述	Print the launch description
+禁用交互输入	Disable interactive input
+启用调试日志	Enable debug logging
+为启动的程序添加前缀	Prefix launched executables
+显示全部子进程输出	Show all subprocess output
+显示消息类型	Show message types
+统计话题数量	Count topics
+包含隐藏话题	Include hidden topics
+只显示某个字段	Select a message field
+只读取一条消息	Read a single message
+以逗号分隔字段	Separate fields with commas
+不截断字段	Show full field contents
+输出原始二进制消息	Output raw binary messages
+隐藏数组	Hide arrays
+隐藏字符串	Hide strings
+限制字段显示长度	Limit the displayed field length
+设置采样窗口	Set the sample window
+使用系统时钟	Use the system clock
+只发布一次	Publish once
+设置每秒发布次数	Set messages per second
+限制发布次数	Limit the number of messages
+设置发布后等待时间	Keep the publisher alive after sending
+指定发布节点名称	Set the publisher node name
+包括隐藏节点	Include hidden nodes
+统计节点数量	Count nodes
+包含隐藏名称	Include hidden names
+显示接口类型	Show interface types
+包含隐藏服务	Include hidden services
+统计服务数量	Count services
+设置每秒请求次数	Set requests per second
+显示动作反馈	Show action feedback
+包含隐藏节点	Include hidden nodes
+指定构建类型	Choose a build type
+设置依赖包	Specify dependencies
+设置许可证	Set the license
+设置输出目录	Select the destination directory
+生成示例节点	Generate an example node
+描述新包的用途	Describe the new package
+录制所有话题	Record all topics
+指定录制输出目录	Set the recording directory
+指定存储插件	Choose a storage plugin
+匹配要录制的话题	Match topics to record
+排除匹配的话题	Exclude matching topics
+启动后保持暂停	Start paused
+包含尚未发布的话题	Include unpublished topics
+设置单个文件字节上限	Limit bytes per file
+设置单个文件时长上限	Limit the duration of each file
+设置压缩格式	Select the compression format
+设置回放倍速	Set playback speed
+循环回放	Loop playback
+延迟开始回放	Delay playback
+只回放指定话题	Play only selected topics
+发布时钟信号	Publish clock messages
+从指定偏移开始回放	Start at an offset
+显示全部报告	Show all reports
+只显示未通过的检查	Show failed checks only
+将警告计入失败	Treat warnings as failures
+JSON 文件	JSON files
+JSON 编译器消息	JSON compiler messages
+JavaScript 文件	JavaScript files
+Markdown 文件	Markdown files
+Python 文件	Python files
+Rust 源文件	Rust source files
+TOML 文件	TOML files
+TypeScript 文件	TypeScript files
+上下分割	Split top and bottom
+下载或更新模块	Download or update modules
+下载源代码	Download source code
+下载软件包	Download packages
+不保存依赖	Do not save dependency
+不切换窗口	Keep current window
+不创建二进制链接	Skip binary links
+不可访问时继续重试	Keep retrying inaccessible files
+不启用默认 features	Skip default features
+不展开符号链接	Keep symbolic links unresolved
+不应用暂存	Do not apply the stash
+不延迟获取缺失对象	Disable lazy fetching of missing objects
+不提示授权	Skip authorization prompts
+不显示已忽略文件	Hide ignored files
+不显示引用名	Hide ref names
+不显示提交说明	Hide commit notes
+不显示输出	No output
+不更新相关分支引用	Keep related branch refs unchanged
+不简化历史	Keep full history
+不继承环境	Start with an empty environment
+不自动同步环境	Skip automatic synchronization
+不写入 Python 字节码文件	Do not write Python bytecode files
+忽略 PYTHON 开头的环境变量	Ignore PYTHON environment variables
+省略断言和依赖 __debug__ 的代码	Remove assertions and code that depends on __debug__
+优化并移除文档字符串	Optimize and discard docstrings
+启动时不显示版本及版权信息	Suppress the version and copyright banner
+不加载用户级 site-packages	Skip the user site-packages directory
+不自动加入潜在不安全的搜索路径	Do not prepend a potentially unsafe path
+不自动导入 site 模块	Skip automatic site import
+不获取子模块	Skip submodule fetch
+不覆盖已有文件	Keep existing files
+不读取本地检查缓存	Skip the local lint cache
+不读取格式缓存	Skip the formatting cache
+不跨越文件系统	Stay on one filesystem
+不输出响应正文	Suppress response body
+不输出末尾换行	Omit trailing newline
+与合并基准比较	Compare with merge base
+丢弃空提交	Drop empty commits
+中止事务	Abort transaction
+临时主机名称	Transient hostname
+临时修改设备设置	Change device settings temporarily
+为匹配的引用添加装饰	Decorate matching refs
+为容器化项目创建文件	Generate files for a containerized project
+为当前项目选择包管理器及版本	Set package manager and version for this project
+为提交消息添加尾部字段	Add a commit message trailer
+为标签创建 reflog	Create a tag reflog
+为每行输出添加前缀	Prefix each output line
+为获取的分支设置上游	Set upstream for fetched branch
+为递归 Git 命令设置路径前缀	Set path prefix for recursive Git commands
+二进制读取	Read in binary mode
+交互式选择区块	Select hunks interactively
+交互模式	Interactive mode
+交互编辑连接	Edit connection interactively
+交换两个软件包	Swap two packages
+人类可读的编译器消息	Human-readable compiler messages
+仅下载二进制包	Download binary packages only
+仅使用缓存	Use cache only
+仅使用缓存的软件包	Use cached packages only
+仅在镜像缺失时拉取	Pull missing images only
+仅失败单元	Failed units only
+仅按需获取子模块	Fetch submodules on demand
+仅显示右侧可达的提交	Show commits reachable from the right only
+仅显示左侧可达的提交	Show commits reachable from the left only
+仅显示已定义符号	Show defined symbols only
+仅显示带装饰的提交	Show decorated commits only
+仅显示更改的名称	Show changed names only
+仅显示最后一行差异统计	Show final statistics line only
+仅显示未定义符号	Show undefined symbols only
+仅显示未跟踪文件	Show untracked files only
+仅显示本地挂载	Show local mounts only
+仅显示选中的提交和有意义的合并	Show selected commits and relevant merges only
+仅显示错误	Show errors only
+仅暂存已暂存更改	Stash staged changes only
+仅暂存未跟踪文件	Stash untracked files only
+仅最近启动的进程	Only the newest process
+仅检查一个工作树	Examine one worktree only
+仅跟随第一个父级	Follow only the first parent
+仅返回文件	Return files only
+仅返回状态	Return status only
+仅返回目录	Return directories only
+仅返回项目名称	Return names only
+从上往下显示	Display from top to bottom
+从不使用列	Never use columns
+从不拉取镜像	Never pull images
+从压缩包中删除文件	Delete files from archive
+从备份还原注册表项	Restore registry key from backup
+从多个远程仓库获取	Fetch from multiple remotes
+从大到小排列	Sort descending
+从容器创建镜像	Create an image from a container
+从已有会话创建分支	Fork a session
+从开头读取指定行数	Read first lines of file
+从指定路径开始输出	Start output at path
+从文件导入注册表数据	Import registry data from file
+从文件末尾读取指定行数	Read last lines of file
+从文件读取摘要并核对	Verify checksums from a file
+从文件读取编辑规则	Read editing rules from a file
+从文件读取请求正文	Read request body from file
+从文件读取路径规格	Read pathspecs from a file
+从最近会话创建分支	Fork the latest session
+从标准输入读取修订	Read revisions from stdin
+从清单构建软件包	Build package from manifest
+从清单移除镜像	Remove image from manifest
+从环境变量读取配置值	Read configuration value from environment
+从离线归档恢复包管理器	Restore a package manager from an offline archive
+从装饰中排除匹配引用	Exclude matching decorations
+从软件包运行命令	Run a command from a package
+从软件源搜索包	Search package sources
+从输入流读取内容	Read from input stream
+从远程分支猜测本地分支	Infer local branch from remote
+从邮箱应用补丁	Apply patches from a mailbox
+以分离模式运行	Run detached
+以多列显示标签	Display tags in columns
+以普通窗口启动	Start with a normal window
+以最大化窗口启动	Start maximized
+以最小化窗口启动	Start minimized
+以树形列出	List as a tree
+以登录 Shell 启动	Start as a login shell
+以空字符分隔	Use NUL separators
+以空字符分隔路径	Separate paths with NUL bytes
+以表格列出版本	List versions in a table
+以隐藏窗口启动	Start with a hidden window
+任意现有项目	Any existing item
+优先使用最新软件包元数据	Prefer fresh package metadata
+优先使用缓存的软件包	Prefer cached packages
+优先显示路径	Show path first
+传入变量	Pass a variable
+传递 Base64 编码的参数	Pass Base64-encoded arguments
+作者与提交标题	Author and subject
+作者与提交者	Author and committer
+使用 AI 编程助手开发与审查代码	Write and review code with an AI assistant
+使用 Docker 上下文	Select Docker context
+使用 GitHub Copilot	Use GitHub Copilot
+使用 GitHub Enterprise 主机	Use a GitHub Enterprise host
+使用 JSON 输出	Output JSON
+使用 NUL 分隔路径规格	Separate pathspecs with NUL bytes
+使用 Rust 2015 版语法	Use Rust 2015 syntax
+使用 Rust 2018 版语法	Use Rust 2018 syntax
+使用 Rust 2021 版语法	Use Rust 2021 syntax
+使用 Rust 2024 版语法	Use Rust 2024 syntax
+使用 TLS	Use TLS
+使用 TLS CA 证书	Set TLS CA certificate
+使用 TLS 客户端密钥	Set TLS client key
+使用 TLS 客户端证书	Set TLS client certificate
+使用 Unix 风格的格式	Use Unix-style formatting
+使用 histogram 差异算法	Use histogram diff algorithm
+使用 jq 筛选 JSON	Filter JSON with jq
+使用 mailmap 文件处理名称	Use mailmap to normalize names
+使用 patience 差异算法	Use patience diff algorithm
+使用 pip 兼容接口管理依赖	Manage dependencies through the pip interface
+使用 porcelain 格式版本 1	Use porcelain format version 1
+使用 porcelain 格式版本 2	Use porcelain format version 2
+使用IPv4	Use IPv4
+使用IPv6	Use IPv6
+使用JSON输出	Use JSON output
+使用gzip压缩	Use gzip compression
+使用xz压缩	Use xz compression
+使用三方差异样式	Use diff3 style
+使用不稳定的 Cargo 选项	Use unstable Cargo options
+使用位置堆栈	Use a location stack
+使用全局配置	Use global configuration
+使用其他 npm 前缀	Override npm prefix
+使用其他 npm 缓存	Override npm cache
+使用其他用户配置文件	Choose another user configuration file
+使用内置测试运行器	Use the built-in test runner
+使用单线程单元状态	Use a single-threaded apartment
+使用参考文件所属组	Use group of a reference file
+使用发布配置执行基准测试	Benchmark with the release profile
+使用发布配置检查代码	Check with release profile
+使用可解析输出	Use machine-readable output
+使用可选锁	Allow optional locks
+使用合并样式	Use merge style
+使用基本正则表达式	Use basic regular expressions
+使用备用引用进行装饰	Include alternate refs
+使用外部构建缓存	Import build cache
+使用多线程单元状态	Use a multithreaded apartment
+使用字符集的补集	Use complement of character set
+使用客户端配置目录	Set client configuration directory
+使用带共同内容的三方样式	Use zdiff3 style
+使用当前事务	Use the current transaction
+使用扩展正则	Use extended regular expressions
+使用扩展正则表达式	Use extended regular expressions
+使用指定 Cargo.toml 文件	Use a specific Cargo.toml file
+使用提供程序模式筛选项目	Filter items using a provider pattern
+使用搜索表达式筛选	Filter with search syntax
+使用数字后缀	Use numeric suffixes
+使用文件控制差异文件顺序	Read diff order from file
+使用本地开源模型提供方	Use a local open-source model provider
+使用机器可读输出	Use machine-readable output
+使用标准日期格式	Use standard date format
+使用模板设置输出格式	Format output with a template
+使用源映射还原调用栈	Use source maps for stack traces
+使用状态报告差异	Report differences through exit status
+使用相似度阈值检测复制	Detect copies by similarity
+使用相似度阈值检测重命名	Detect renames by similarity
+使用相对路径	Use relative paths
+使用相对路径记录工作树	Record relative worktree paths
+使用稳定机器可读格式	Use stable machine-readable format
+使用空字符分隔	Separate with NUL bytes
+使用缩写对象名称	Use abbreviated object names
+使用缩进启发式	Use indentation heuristic
+使用自定义源前缀	Set custom source prefix
+使用自定义目标前缀	Set custom destination prefix
+使用详细输出	Use verbose output
+使用软件包仓库	Set package registry
+使用锁定和离线模式	Use locked and offline modes
+使用锁文件且不更新	Use the lockfile without updating it
+使用锚定差异匹配	Use anchored diff matching
+使用隔离模式	Run in isolated mode
+使用默认差异前缀	Use default diff prefixes
+使路径规格匹配不区分大小写	Match pathspecs ignoring case
+依次移除空的父目录	Remove empty parent directories in order
+保存依赖	Save dependency
+保存可选依赖	Save optional dependency
+保存对等依赖	Save peer dependency
+保存开发依赖	Save as development dependency
+保存策略	Save policy rules
+保存精确版本	Save exact version
+保存路由表	Save routing table
+保护根目录	Protect the root directory
+保留压缩文件	Keep compressed files
+保留原始说明	Keep original message
+保留合并执行变基	Preserve merges during rebase
+保留属性	Preserve attributes
+保留已暂存更改	Keep staged changes
+保留当前焦点	Keep current focus
+保留指定属性	Preserve selected attributes
+保留指定运行时	Keep selected runtime
+保留每行的全部匹配	Keep all matches per line
+保留源文件	Keep original file
+保留空提交	Keep empty commits
+保留路径中的特殊字符	Preserve special path characters
+保留输入文件	Keep input files
+保留退出状态	Preserve exit status
+保留颜色	Keep colors
+修复配置问题	Fix configuration issues
+修改应用配置	Change application settings
+修改更新通道	Change update channel
+修改服务配置	Change service configuration
+修改连接属性	Edit connection settings
+停止容器组	Stop pod
+停止服务	Stop service
+停用连接	Deactivate connection
+允许在 Git 仓库外运行	Allow running outside Git repositories
+允许在有暂存更改时修复	Allow fixes with staged changes
+允许在有未提交更改的工作树中修复	Allow fixes with uncommitted changes
+允许文本转换过滤器	Allow text conversion filters
+允许更新稀疏锥外的路径	Allow updates outside the sparse checkout cone
+允许空文件作为重命名源	Allow empty files as rename sources
+全局安装	Install globally
+关闭自动输出	Suppress automatic output
+兼容旧校验记录	Match legacy checksum records
+写入 HTML 耗时报告	Write HTML timing report
+写入 JSON 耗时报告	Write JSON timing report
+写入 XML 输出	Write XML output
+写入文本输出	Write text output
+写入源文件	Write to source files
+准备用于电子邮件提交的补丁	Prepare patches for email
+减少工作树输出	Reduce worktree output
+减少输出	Reduce output
+分列显示缓存	Show cache in separate columns
+分析用户会话	Analyze user session
+分析系统启动	Analyze system startup
+分离其他客户端	Detach other clients
+切换到目录后运行 pnpm	Change directories before running pnpm
+切换应用版本	Switch application version
+切换身份验证账户	Switch authenticated account
+列出、压缩或解压 ZIP 文件	List, create or extract ZIP archives
+列出使用帮助	Show usage
+列出依赖关系	List dependencies
+列出依赖此服务的服务	List dependent services
+列出包含提交的标签	List tags containing a commit
+列出单元搜索路径	List unit search paths
+列出历史事务	List past transactions
+列出压缩信息	List compression information
+列出压缩包中的文件	List archive contents
+列出可用任务	List available tasks
+列出可用时区	List available time zones
+列出命令别名	List command aliases
+列出命令组	List command groups
+列出命名空间	List namespaces
+列出命名空间进程	List processes in namespace
+列出安装文件	List installed files
+列出容器组	List pods
+列出已安装应用	List installed applications
+列出已安装的 SDK	List installed SDKs
+列出已安装的应用	List installed apps
+列出已安装的软件	List installed software
+列出已安装的软件包	List installed packages
+列出已安装的运行时	List installed runtimes
+列出已登录用户	List logged-in users
+列出已知包名	List known package names
+列出帮助	List help topics
+列出应用和运行时	List applications and runtimes
+列出座位	List seats
+列出归档内容	List archive contents
+列出当前用户权限	List current user permissions
+列出快照	List snapshots
+列出成员	List archive members
+列出所有属性	List all properties
+列出所有差异	List all differences
+列出所有组	List all groups
+列出接口连接	List interface connections
+列出支持的格式与编解码器	List supported formats and codecs
+列出文件头	List file headers
+列出无线网络	List wireless networks
+列出未满足的依赖	List unmet dependencies
+列出本机进程	List local processes
+列出登录会话	List login sessions
+列出系统调用集合	List system call sets
+列出索引目标	List index targets
+列出网络设备	List network devices
+列出节表	List section headers
+列出路由	List routes
+列出软件	List software
+列出软件包	List packages
+列出软件包文件	List package files
+列出软件包组	List package groups
+列出软件源	List repositories
+列出运行所需的服务	List required services
+列出隐藏文件	List hidden files
+列出项目引用或包	List project references or packages
+创建 Python 虚拟环境	Create a Python virtual environment
+创建 Python 项目	Create a Python project
+创建 ZIP 归档	Create ZIP archive
+创建、检查和解压归档文件	Create, inspect and extract archives
+创建加密文件	Create an encrypted file
+创建后保持分离	Create detached
+创建命名空间	Create namespace
+创建容器组	Create pod
+创建工作区软件包	Create workspace package
+创建工作树但不检出文件	Create worktree without checking out files
+创建归档	Create archive
+创建快照	Create snapshot
+创建无历史的新分支	Create an orphan branch
+创建硬链接	Create hard link
+创建符号链接	Create symbolic link
+创建签名标签	Create a signed tag
+创建虚拟环境	Create a virtual environment
+创建连接	Create connection
+创建镜像清单	Create image manifest
+初始化 Taskfile	Initialize Taskfile
+初始化工作目录	Initialize working directory
+初始化项目	Initialize project
+删除前确认	Confirm before deleting
+删除工作流运行	Delete workflow run
+删除服务注册项	Delete service registration
+删除注册表项或值	Delete registry key or value
+删除策略	Delete policy rule
+删除给定字符	Delete specified characters
+删除网络接口	Delete network interface
+删除虚拟设备	Delete virtual device
+删除资源	Delete resource
+删除路由	Delete route
+删除软件源	Remove a repository
+删除连接配置	Delete connection profile
+删除邻居记录	Delete neighbor entry
+删除首尾空白	Strip leading and trailing whitespace
+刷新已安装应用	Refresh installed applications
+刷新无线列表	Rescan wireless networks
+刷新软件包列表	Refresh package lists
+刷新间隔	Refresh interval
+前台运行	Run in foreground
+加密已有文件	Encrypt an existing file
+加载已保存的注册表配置单元	Load saved registry hive
+包含作者与提交日期	Include author and commit dates
+包含依赖类型	Include dependency type
+包含匹配项目	Include matching items
+包含响应头	Include response headers
+包含工作区根目录	Include workspace root
+包含已忽略文件	Include ignored files
+包含未跟踪文件	Include untracked files
+包含隐藏位置	Include hidden locations
+包含隐藏和系统项目	Include hidden and system items
+包括停用版本	Include inactive versions
+包括隐藏项	Include hidden items
+包括非活跃单元	Include inactive units
+匹配完整命令行	Match full command line
+匹配完整路径	Match full paths
+匹配完整进程名	Match whole process name
+匹配文件名	Match filenames
+区分英文大小写	Match case
+升级已安装的软件包	Upgrade installed packages
+升级并调整依赖	Upgrade and adjust dependencies
+升级软件	Upgrade software
+升级软件包组	Upgrade a package group
+卸载已加载的注册表配置单元	Unload registry hive
+卸载应用	Uninstall an application
+卸载指定软件包	Uninstall selected packages
+卸载软件	Uninstall software
+压缩重复字符	Squeeze repeated characters
+原始提交信息	Raw commit information
+发布软件包	Publish a package
+发现并运行 Python 测试	Discover and run Python tests
+发送JSON	Send JSON
+取开头几项	Take first items
+取末尾几项	Take last items
+取消固定 Issue	Unpin issue
+取消工作流运行	Cancel workflow run
+取消归档代码仓库	Unarchive repository
+取消暂存中的更改	Unstage changes
+取消资源的替换标记	Remove the replacement marker
+只下载软件包	Download packages only
+只使用IPv4	IPv4 only
+只使用IPv6	IPv6 only
+只列可升级软件包	List only upgradable packages
+只匹配包名	Match package names only
+只报告错误	Report errors only
+只显示修复差异	Show only proposed changes
+只显示内核消息	Show kernel messages only
+只显示应用	Show applications only
+只显示总计	Show total only
+只显示更改项	Show changes only
+只显示监听项	Show listeners only
+只显示运行时	Show runtimes only
+只更新改动	Update changed files only
+只校验数据	Verify data only
+只检查不写入	Check without writing
+只检查格式，不改写文件	Check formatting without writing files
+只检查语法	Check syntax only
+只模拟操作	Simulate only
+只解析存在的路径	Resolve existing paths only
+只读显示	Open read-only
+只读模式	Read-only mode
+只输出唯一项	Return unique items only
+只返回变量值	Return variable values only
+只返回是否找到匹配	Return only whether a match exists
+只预览将要执行的操作	Preview planned actions
+可移植格式	Portable format
+可靠复制目录和文件	Copy directories and files reliably
+合并已获取的更改	Merge fetched changes
+合并连续空行	Collapse repeated blank lines
+合并重复的结果	Combine duplicate results
+同时包含工作区根项目	Include the root project
+同步仓库版本	Sync installed versions with repositories
+同步项目依赖	Sync project dependencies
+向容器组发送信号	Signal pod
+向软件源发布软件包	Publish package to source
+启动 HTTP 服务	Start an HTTP server
+启动后保持 Shell 打开	Keep the shell open after startup
+启动容器组	Start pod
+启动应用	Start application
+启动时预加载模块	Preload a module at startup
+启动服务	Start service
+启用二级优化	Enable level 2 optimization
+启用包特性	Enable package features
+启用包管理器入口	Enable package manager shims
+启用常见警告	Enable common warnings
+启用应用	Enable application
+启用所有 features	Enable all features
+启用所有包特性	Enable all package features
+启用网络	Enable networking
+启用网络搜索	Enable web search
+启用详细输出	Enable verbose output
+启用调试模式	Enable debugging
+启用软换行	Enable soft wrapping
+启用额外警告	Enable extra warnings
+回滚到指定事务	Roll back to a transaction
+固定 Issue	Pin issue
+固定版本或取消固定	Pin or unpin versions
+在不访问网络的情况下运行	Run without network access
+在前台运行脚本	Run scripts in the foreground
+在子模块中创建分支	Create branch in submodules
+在差异标头中显示完整对象名称	Show full object names in diff headers
+在当前屏幕内运行	Run inline in the current screen
+在所有工作区执行	Run in all workspaces
+在指定位置新建文件或目录	Create a file or directory at a path
+在指定命名空间运行	Run in a namespace
+在显示结果前跳过提交	Skip commits before showing results
+在浏览器中打开结果	Open results in browser
+在终端中显示简短引用名	Show short ref names in a terminal
+在适当时使用列	Use columns when appropriate
+在适当时使用颜色	Use color when appropriate
+在项目环境中运行命令	Run a command in the project environment
+增加可写目录	Add a writable directory
+处理多个路径	Process multiple paths
+处理整个 workspace	Process entire workspace
+处理链接本身	Operate on the link itself
+备份注册表项及其子项	Back up registry key and subkeys
+备份目标文件	Back up destination files
+复制前请求确认	Confirm before copying
+复制参考文件时间	Copy timestamps from a reference file
+复制子目录及文件	Copy subdirectories and files
+复制文件或整个目录	Copy files or entire directories
+复制注册表项	Copy registry key
+复制连接配置	Clone connection profile
+始终使用列	Always use columns
+始终使用颜色	Always use color
+始终拉取镜像	Always pull images
+始终移除中间容器	Always remove intermediate containers
+安装 Chocolatey 软件包	Install Chocolatey packages
+安装 PowerShell 模块	Install PowerShell module
+安装应用	Install an application
+安装所有可选依赖	Install all optional dependencies
+安装指定包	Install selected packages
+安装指定版本的包管理器	Install a package manager version
+安装构建产物	Install build artifacts
+安装构建依赖	Install build dependencies
+安装软件	Install software
+安装软件包	Install a package
+安装软件包组	Install a package group
+安静模式	Quiet mode
+完整回溯	Full traceback
+定义应用权限	Override application permissions
+审查代码更改	Review code changes
+审查尚未提交的更改	Review uncommitted changes
+审查指定提交	Review a commit
+对提示自动回答 yes	Answer yes automatically
+对整个工作区操作	Apply to the entire workspace
+对本地提交执行变基	Rebase local commits
+对结果排序	Sort results
+对路径规格使用 glob 通配	Use glob pathspecs
+导入 PowerShell 模块	Import PowerShell module
+导入卷内容	Import volume contents
+导入连接配置	Import connection profile
+导出卷内容	Export volume contents
+导出已安装的软件列表	Export installed package list
+导出当前安装的应用清单	Export installed app manifest
+导出服务定义	Export service definition
+导出构建缓存	Export build cache
+导出资源定义	Export resource definitions
+导出连接配置	Export connection profile
+将 JSON 文本转换为 PowerShell 对象	Convert JSON text to PowerShell objects
+将 pickaxe 字符串视为正则表达式	Interpret pickaxe string as regex
+将信号转发给进程	Forward signals to the process
+将分支添加到跟踪列表	Add branch to tracking list
+将分页 JSON 包装在数组中	Wrap JSON pages in an array
+将包管理器打包供离线使用	Pack a package manager for offline use
+将所有文件视为文本	Treat all files as text
+将整个文件作为一个字符串读取	Read entire file as a string
+将文件依赖安装为链接	Link file dependencies
+将文本加密为可用于变量的内容	Encrypt text for use in variables
+将最后一条消息写入文件	Write the last message to a file
+将构建元数据写入文件	Write build metadata to a file
+将模式当作普通文本	Treat pattern as plain text
+将模式视为固定字符串	Treat patterns as fixed strings
+将注册表项导出为文件	Export registry key to file
+将环境转换为机器文件	Convert environment to a machine file
+将现有资源导入状态	Import an existing resource into state
+将相对路径解析成完整路径	Resolve relative paths to full paths
+将警告视为错误	Treat warnings as errors
+将软件包标记为私有	Mark package private
+将输出写入文件	Write output to file
+将错误作为终止错误	Treat errors as terminating
+将错误存入变量	Store errors in a variable
+尝试恢复索引状态	Try to restore index state
+屏蔽指定更新	Block selected updates
+展开指定属性的值	Expand property value
+展开路径中的通配符	Expand wildcards in path
+左右分割	Split left and right
+已修改路径	Modified paths
+已删除路径	Deleted paths
+已复制路径	Copied paths
+已更改的文件类型	File type changes
+已重命名路径	Renamed paths
+年、月、日	Year, month and day
+并排显示	Show side by side
+并行构建	Build in parallel
+应用前重建索引	Rebuild index before applying
+应用可自动修复的修改	Apply automatic fixes
+应用执行计划	Apply the execution plan
+应用最小升级	Apply minimal upgrades
+应用资源定义	Apply resource definitions
+强制执行 npm 操作	Force the npm operation
+强制更新前要求已获取历史	Require fetched history before forcing updates
+强制更新已有标签	Force-update an existing tag
+强制解析依赖	Force dependency resolution
+当前用户范围	Current user scope
+忽略中断信号	Ignore interrupt signals
+忽略匹配的更改行	Ignore matching changed lines
+忽略大小写	Ignore case
+忽略大小写匹配名称	Match names ignoring case
+忽略对等依赖冲突	Ignore peer dependency conflicts
+忽略所有子模块更改	Ignore all submodule changes
+忽略所有空白更改	Ignore all whitespace changes
+忽略有未提交更改的子模块工作树	Ignore dirty submodule worktrees
+忽略未跟踪的子模块文件	Ignore untracked files in submodules
+忽略模式中的大小写	Ignore case in patterns
+忽略空白数量更改	Ignore changes in whitespace amount
+忽略空白数量的更改	Ignore changes in whitespace amount
+忽略空行更改	Ignore blank line changes
+忽略缺失对象	Ignore missing objects
+忽略缺失的脚本	Ignore missing scripts
+忽略行尾空白	Ignore trailing whitespace
+忽略非空目录	Ignore nonempty directories
+忽略非编码字符	Ignore non-encoding characters
+恢复上个版本	Revert to previous version
+恢复会话	Resume session
+恢复全部匹配片段	Restore all matching hunks
+恢复容器组	Resume pod
+恢复路由表	Restore routing table
+打开交互式表达式控制台	Open the interactive expression console
+执行 Makefile 构建目标	Build a Makefile target
+执行 Ninja 构建目标	Build a Ninja target
+执行 Taskfile 任务	Run a Taskfile task
+执行一段 JavaScript 代码	Run JavaScript code
+执行一段 Python 代码	Run Python code
+执行健康检查	Run health check
+执行全局操作	Apply globally
+执行前确认	Confirm before running
+执行前请求确认	Ask for confirmation before running
+执行反向查询	Perform a reverse lookup
+执行后进入交互模式	Enter interactive mode afterward
+扫描全部数据	Scan all data
+批量编译 Python 源文件	Compile Python sources in bulk
+把 PowerShell 对象转换为 JSON	Convert PowerShell objects to JSON
+把文件添加到压缩包	Add files to archive
+把结果写到标准输出	Write to stdout
+投入更多计算来查找更小的差异	Spend extra time finding a smaller diff
+折叠空白并删除首尾空白	Collapse whitespace and trim both ends
+报告共同祖先但不获取	Report common ancestors without fetching
+拒绝不兼容的运行时	Reject incompatible runtimes
+拒绝格式错误	Reject malformed input
+拒绝确认	Answer no to prompts
+持续显示消息	Follow messages
+持续显示追加的内容	Follow appended content
+持续监听文件改动	Watch for file changes
+持续读取追加内容	Follow appended data
+持续跟踪日志	Follow journal entries
+指定 Rust 语言版本	Set Rust edition
+指定 kubeconfig	Set kubeconfig path
+指定 pnpm 工作目录	Set pnpm working directory
+指定主机名称	Specify hostname
+指定位置栈的名称	Name the location stack
+指定保存目录	Set download directory
+指定刷新周期	Set refresh interval
+指定发布目录	Set publish directory
+指定合并分隔符	Set merge delimiters
+指定套接字路径	Set socket path
+指定存储根目录	Set storage root
+指定工作区	Select workspace
+指定工作目录	Specify working directory
+指定工作线程数	Set worker thread count
+指定归档文件	Specify archive file
+指定待搜索的文件	Select files to search
+指定所有工作区	Select all workspaces
+指定换行宽度	Set wrap width
+指定搜索的文字或正则表达式	Specify search text or regular expression
+指定文件或通配符	Specify a file or wildcard
+指定新会话名	Name the new session
+指定新位置	Set new location
+指定新项目名称	Set new item name
+指定日志等级	Set log level
+指定日期和时间	Specify date and time
+指定最短长度	Set minimum length
+指定末尾字节数	Set number of trailing bytes
+指定末尾行数	Set number of trailing lines
+指定构建目录	Set build directory
+指定查找范围	Set search scope
+指定样式	Choose style
+指定源路径或通配符	Set source path or wildcard
+指定目标会话或窗格	Select target session or pane
+指定目标目录	Set destination directory
+指定统计的属性	Choose property to measure
+指定编译产物类型	Set crate type
+指定编译目标	Set compilation target
+指定编辑表达式	Set editing expression
+指定脚本文件	Specify script file
+指定要序列化的对象	Select object to serialize
+指定要新建的项目类型	Choose item type
+指定要校验的文件	Specify file to verify
+指定要检查的规则或前缀	Select rules or prefixes
+指定要移动的项目	Select items to move
+指定要解析的 JSON 字符串	Provide JSON string to parse
+指定解压目录	Set extraction directory
+指定记录类型	Set record type
+指定读取文件的字符编码	Choose file encoding
+指定超时信号	Specify timeout signal
+指定输入格式	Specify input format
+指定输出列	Choose output columns
+指定输出文件	Set output file
+指定输出格式	Specify output format
+指定输出目录	Set output directory
+指定运行的项目	Choose project to run
+指定进程号	Specify process ID
+指定错误处理方式	Set error handling policy
+指定项目目录	Set project directory
+按 ASCII 读取	Read as ASCII
+按 CommonJS 模块解析	Parse as CommonJS
+按 ES 模块解析	Parse as an ES module
+按 JSON 事件输出	Emit JSON events
+按 Ruff 风格格式化文件	Format files with Ruff
+按 Rust 代码风格格式化源文件	Format Rust source files
+按 UTF-16 小端读取	Read as little-endian UTF-16
+按 UTF-32 读取	Read as UTF-32
+按 UTF-8 读取	Read as UTF-8
+按优先级筛选	Filter by priority
+按作者筛选	Filter by author
+按修改天数筛选	Filter by days since modification
+按关键词检索	Search by keyword
+按别名查询	Query by alias
+按原有目录结构解压	Extract with original directory structure
+按原样指定文件路径	Specify a literal file path
+按原样指定源路径	Specify a literal source path
+按原样检查路径	Test a literal path
+按原样读取文件路径	Read literal file paths
+按变量名筛选	Filter by variable name
+按名称或作用域查看变量	Inspect variables by name or scope
+按名称搜索应用	Search apps by name
+按名称筛选测试	Filter tests by name
+按启动周期筛选	Filter by boot
+按启动耗时排序	Sort by startup duration
+按地址排序	Sort by address
+按大小分割	Split by size
+按大小筛选	Filter by size
+按字面匹配	Match literally
+按字面解释路径规格	Treat pathspecs literally
+按属性排序并去重	Sort and deduplicate by property
+按指定属性排序	Sort by property
+按提交者限制提交	Filter commits by committer
+按文件名推测语言	Infer language from filename
+按文件显示目录统计	Compute directory statistics by file
+按文件系统过滤	Filter by filesystem
+按易读格式显示	Use human-readable output
+按显示名称查询	Query by display name
+按服务名称查询	Query by service name
+按格式显示软件包	Format package records
+按模块名称运行	Run a module by name
+按清单恢复应用	Restore apps from a manifest
+按用户筛选	Filter by user
+按目标命令反查别名	Find aliases for a command
+按行数分割	Split by line count
+按规则统计问题	Count issues by rule
+按软件列表安装软件	Install packages from a list
+按软件名称搜索	Search by package name
+按软件标识匹配	Match by package ID
+按软件标识搜索	Search by package ID
+按进程名或通配符筛选	Filter by process name or wildcard
+按进程编号查询	Query by process ID
+按项目属性筛选	Filter by item attributes
+排除 workspace 包	Exclude a workspace package
+排除包含提交的标签	Exclude tags containing a commit
+排除匹配文件	Exclude matching files
+排除匹配模式的引用	Exclude refs matching pattern
+排除匹配的提交消息	Exclude matching commit messages
+排除匹配路径	Exclude matching paths
+排除匹配项目	Exclude matching items
+排除工作区包	Exclude workspace package
+排除指定属性	Exclude selected properties
+排除模式	Exclude pattern
+排除第一父级历史	Limit exclusions to first-parent history
+控制分页	Control paging
+控制网络开关	Toggle networking
+推送清单	Push manifest
+提交数据	Submit data
+搜索 GitHub	Search GitHub
+搜索 Issue	Search issues
+搜索 Pull Request	Search pull requests
+搜索主题	Search topics
+搜索代码	Search code
+搜索代码仓库	Search repositories
+搜索包名与描述	Search package names and descriptions
+搜索包名和摘要	Search names and summaries
+搜索商店	Search store
+搜索提交	Search commits
+搜索用户	Search users
+搜索软件包	Search packages
+搜索远程软件包	Search remote packages
+撤销指定事务	Undo a transaction
+撤销资源部署	Remove deployed resources
+文件或其他叶节点	File or leaf item
+文本读取	Read in text mode
+断开接口	Disconnect interface
+断开网络	Disable networking
+断开设备	Disconnect device
+新增路径	Added paths
+新建普通文件	Create regular file
+新建目录	Create directory
+无输入时跳过	Skip empty input
+时、分、秒	Hours, minutes and seconds
+易读主机名称	Pretty hostname
+显示 .NET 环境信息	Show .NET environment information
+显示 Cargo 帮助	Show Cargo help
+显示 Cargo 版本	Show Cargo version
+显示 Docker 帮助	Show Docker help
+显示 Docker 版本	Show Docker version
+显示 GitHub CLI 版本	Show GitHub CLI version
+显示 HTTP 活动	Show HTTP activity
+显示 ISO 日期	Show ISO dates
+显示 PowerShell 帮助	Show PowerShell help
+显示 PowerShell 版本	Show PowerShell version
+显示 Python 版本	Show Python version
+显示 RFC 日期	Show RFC dates
+显示 Ruff 版本信息	Show Ruff version
+显示 Rust 编译器版本	Show Rust compiler version
+显示 SDK 版本	Show SDK version
+显示 npm 帮助	Show npm help
+显示 npm 版本	Show npm version
+显示 pickaxe 匹配的所有更改集	Show entire changesets matching pickaxe
+显示 uv 版本	Show uv version
+显示 winget 版本	Show winget version
+显示Git状态	Show Git status
+显示TCP套接字	Show TCP sockets
+显示UDP套接字	Show UDP sockets
+显示不可见字符	Show invisible characters
+显示不带完整前缀的引用名	Show ref names without full prefixes
+显示严格 ISO 日期	Show strict ISO dates
+显示主机信息	Show host information
+显示主机地址	Show host addresses
+显示二分查找历史	Show bisect history
+显示传统的已忽略文件和目录	Show ignored files and directories in the traditional format
+显示体系结构	Show architecture
+显示使用说明	Show usage instructions
+显示保存的位置栈	Show saved location stack
+显示信息输出	Show informational messages
+显示全部会话信息	Show all session information
+显示全部信息	Show all information
+显示全部规则	Show all rules
+显示全部调试输出	Show all debug output
+显示关联进程	Show associated processes
+显示关键启动路径	Show critical startup path
+显示内核版本	Show kernel version
+显示创建过程	Show creation steps
+显示删除过程	Show deleted files
+显示包记录	Show package records
+显示包详情	Show package details
+显示匹配 glob 的引用	Show refs matching glob
+显示匹配忽略模式的文件和目录	Show files and directories matching ignore patterns
+显示匹配模式的分支	Show branches matching pattern
+显示匹配模式的标签	Show tags matching pattern
+显示匹配行前后的内容	Show lines around each match
+显示协调世界时	Show UTC
+显示单词级差异	Show word-level diff
+显示压缩信息	Show compression information
+显示原始差异格式	Show raw diff format
+显示原始提交时间戳	Show raw commit timestamps
+显示原始时间戳	Show raw timestamps
+显示可执行文件版本	Show executable version
+显示各阶段时间	Show time per stage
+显示合并后的组合差异	Show combined merge diff
+显示合并提交	Show merge commits
+显示合计	Show total
+显示名称	Show names
+显示启动时间	Show startup time
+显示命令帮助	Show command help
+显示处理的文件	Show processed files
+显示处理过程	Show processing steps
+显示复制过程	Show copied files
+显示子级提交	Show child commits
+显示安装前缀	Show installation prefix
+显示完整命令	Show full command
+显示完整域名	Show fully qualified domain name
+显示完整对象名称	Show full object names
+显示完整提交 ID	Show full commit IDs
+显示导出声明	Show export declarations
+显示将要安装的内容	Preview installation
+显示嵌入的已签名合并标签	Show embedded signed merge tags
+显示工具元数据	Show tool metadata
+显示工具版本	Show tool version
+显示差异区块之间的上下文	Show context between hunks
+显示差异统计	Show diff statistics
+显示带原始标头的补丁	Show patch with raw headers
+显示带完整前缀的引用名	Show fully qualified ref names
+显示带差异统计的补丁	Show patch with diff statistics
+显示开机时间	Show boot time
+显示引用日志条目	Show reflog entries
+显示引用装饰	Show ref decorations
+显示待执行命令	Show command before execution
+显示所有会话的窗格	Show panes across all sessions
+显示所有匹配	Show all matches
+显示所有子模块更改	Show all submodule changes
+显示所有工作目录的会话	Show sessions from all directories
+显示所有引用	Show all refs
+显示所有未跟踪文件	Show every untracked file
+显示所有父级的路径	Show paths from all parents
+显示所有版本	Show all versions
+显示手册路径	Show manual page path
+显示接口地址	Show interface addresses
+显示提示和警告	Show notices and warnings
+显示操作系统	Show operating system
+显示操作过程	Show operations
+显示数值差异统计	Show numeric diff statistics
+显示数字端口	Show numeric ports
+显示文件修改时间	Show file modification time
+显示文件系统类型	Show filesystem types
+显示日期之前的提交	Show commits before date
+显示日期之后的提交	Show commits after date
+显示日期并按指定格式输出	Show a formatted date
+显示暂存输出	Show stash output
+显示更改的名称和状态	Show changed names and status
+显示服务状态	Show service status
+显示未来不兼容报告	Show future incompatibility report
+显示未跟踪文件	Show untracked files
+显示本地日期	Show local dates
+显示来自引用的说明	Show notes from ref
+显示标准说明	Show standard notes
+显示模块版本	Show module version
+显示每个提交的完整差异	Show full diff for each commit
+显示每条提交消息的大小	Show size of each commit message
+显示涉及已合并文件的提交	Show commits affecting merged paths
+显示源码上下文	Include source context
+显示父级提交	Show parent commits
+显示版本	Show version
+显示版本信息	Show version information
+显示目录级差异统计	Show per-directory diff statistics
+显示相对于当前时间的日期	Show dates relative to now
+显示相对于当前目录的路径	Show paths relative to current directory
+显示相对日期	Show relative dates
+显示短日期	Show short dates
+显示移动过程	Show moved files
+显示简化历史中的所有提交	Show all commits in simplified history
+显示简短名称	Show short name
+显示精简的更改摘要	Show concise change summary
+显示精简诊断	Show concise diagnostics
+显示索引节点用量	Show inode usage
+显示紧凑的差异摘要	Show compact diff summary
+显示线性历史之间的分隔	Separate linear history segments
+显示缓存统计	Show cache statistics
+显示编译器帮助	Show compiler help
+显示缩写的提交 ID	Show short commit IDs
+显示行号	Show line numbers
+显示补丁文本	Show patch text
+显示被排除的边界提交	Show excluded boundary commits
+显示解释器帮助	Show interpreter help
+显示警告和错误	Show warnings and errors
+显示诊断信息	Show diagnostics
+显示详细信息	Show details
+显示详细属性	Show detailed attributes
+显示详细工作树信息	Show detailed worktree information
+显示详细执行信息	Show verbose execution details
+显示详细输出	Show verbose output
+显示详细远程信息	Show detailed remote information
+显示详细配置	Show detailed configuration
+显示请求详情	Show request details
+显示资助信息	Show funding information
+显示软件源信息	Show repository information
+显示进程名	Show process names
+显示远程跟踪引用	Show remote-tracking refs
+显示通知和状态	Show notifications and status
+显示邻居记录	Show neighbor entries
+显示配方内容	Show formula contents
+显示配置叠加结果	Show merged configuration
+显示错误并继续	Show errors and continue
+显示附加到提交的说明	Show notes attached to commits
+显示需要调整的差异	Show formatting changes
+显示默认架构	Show default architecture
+暂停容器组	Pause pod
+更努力地搜索复制	Search harder for copies
+更换加密文件的密码	Change an encrypted file's password
+更换执行目录	Change execution directory
+更新 Scoop 或指定应用	Update Scoop or selected apps
+更新压缩包中的文件	Update files in archive
+更新已安装的软件	Update installed software
+更新相关分支引用	Update related branch refs
+更新系统主机名	Update system hostname
+更新软件包锁定文件	Update the package lockfile
+更新项目使用的包管理器版本	Update the project package manager version
+替换前确认	Prompt before replacement
+替换归档成员	Replace archive members
+替换或添加地址	Replace or add address
+替换资源	Replace resource
+替换路由	Replace route
+最大搜索深度	Maximum search depth
+最大行宽	Maximum line width
+最小搜索深度	Minimum search depth
+未合并路径	Unmerged paths
+未知路径	Unknown paths
+构建测试程序	Build a test executable
+查找、安装与更新 Windows 软件	Find, install and update Windows software
+查找命令别名和实际指向	Look up aliases and targets
+查找地址记录	Look up address entry
+查找文件提供者	Find providers of a file
+查找最大值	Find maximum
+查找最小值	Find minimum
+查找添加或删除字符串的更改	Find changes adding or removing a string
+查找空文件和目录	Find empty files and directories
+查找路径所属包	Find package owning a path
+查看 PowerShell 模块	Inspect PowerShell modules
+查看事务	Inspect transaction
+查看事务历史	Show transaction history
+查看事务详情	Show transaction details
+查看任务	Show tasks
+查看会话属性	Show session properties
+查看候选版本与优先级	Show candidate versions and priorities
+查看功能开关	Show feature flags
+查看加密文件内容	View encrypted file contents
+查看包状态	Show package status
+查看包组信息	Show package group details
+查看变更历史	Show change history
+查看可用参数	List available options
+查看和修改构建参数	Inspect and modify build options
+查看和更新网络配置	Inspect and update network settings
+查看子命令帮助	Show subcommand help
+查看容器组日志	Show pod logs
+查看容器组资源	Show pod resource use
+查看容器组进程	Show pod processes
+查看对时服务状态	Show time sync service status
+查看已加载的模块	Show loaded modules
+查看应用信息	Show application information
+查看应用版本、来源与安装状态	Show app version, source and installation status
+查看座位属性	Show seat properties
+查看座位状态	Show seat status
+查看归档内容	Show archive contents
+查看当前 PowerShell 会话的历史命令	Show current PowerShell session history
+查看当前目录或位置栈	Show current directory or location stack
+查看总体状态	Show overall status
+查看或修改 Scoop 设置	View or edit Scoop settings
+查看或清理下载缓存	Inspect or clear download cache
+查看指定编号的历史记录	Show a history entry by ID
+查看指定规则的说明和示例	Show rule explanation and examples
+查看指定驱动器的当前位置	Show current location on a drive
+查看搜索选项	Show search options
+查看支持的方法	Show supported methods
+查看文件系统	Inspect filesystem
+查看无线开关	Show radio status
+查看日志设置	Show logging settings
+查看时长格式	Show duration formats
+查看时间同步属性	Show time sync properties
+查看更新公告	Show update advisories
+查看服务信息	Show service information
+查看服务日志	Show service logs
+查看服务配置	Show service configuration
+查看本地时钟	Show local clock
+查看构建选项	Show build options
+查看模块信息	Show module information
+查看清单	Inspect manifest
+查看版本	Show installed version
+查看版本和反向依赖	Show versions and reverse dependencies
+查看状态或已保存的执行计划	Show state or a saved plan
+查看用户属性	Show user properties
+查看用户状态	Show user status
+查看登录会话状态	Show login session status
+查看目标信息	Inspect targets
+查看窗口选项	Show window options
+查看策略规则	Show policy rules
+查看系统主机名	Show system hostname
+查看缺失的依赖	Show missing dependencies
+查看网络接口	Show network interfaces
+查看网络管理状态	Show network management status
+查看网络连接与监听端口	Show network connections and listening ports
+查看网络隧道	Show network tunnels
+查看虚拟路由域	Show virtual routing domains
+查看设备详情	Show device details
+查看该命令的可用参数	Show options for this command
+查看软件包信息	Show package information
+查看软件包修改记录	Show package changelog
+查看软件包详情	Show package information
+查看输出值	Show output values
+查看运行实例	Show running instances
+查看远程应用信息	Show remote application information
+查看远程软件列表	List remote packages
+查看连接	Show connections
+查看连接列表	List connections
+查看连通状态	Check connectivity
+查看邻居表	Inspect neighbor table
+查看配置	Show configuration
+查看配置依赖的提供程序	List required providers
+查询 Windows 服务状态	Query Windows service status
+查询依赖	Query dependencies
+查询反向依赖	Query reverse dependencies
+查询和修改 Windows 注册表	Query or edit Windows registry
+查询已安装的软件包	Query installed packages
+查询服务状态	Query service status
+查询服务状态和进程 ID	Query service status and process ID
+查询注册表项和值	Query registry keys and values
+查询源中包	Query repository packages
+查询目标路由	Look up route to destination
+查询路径所在挂载点	Find the mount point for a path
+查询进程所属命名空间	Find a process's namespace
+标记安装原因	Mark installation reason
+标记对称差异两侧的提交	Mark both sides of a symmetric difference
+标记等价提交	Mark equivalent commits
+标记需要替换的资源	Mark a resource for replacement
+校验压缩文件	Verify compressed files
+根据实际资源刷新状态	Refresh state from actual resources
+格式化 Rust 代码	Format Rust code
+格式化所有工作区包	Format all workspace packages
+格式化提交消息	Format commit messages
+格式化暂存输出	Format stash output
+检查二进制目标代码	Check binary targets
+检查代码规范并报告问题	Lint code and report issues
+检查依赖关系	Check dependencies
+检查压缩包完整性	Test archive integrity
+检查压缩数据	Test compressed data
+检查可用更新	Check available updates
+检查和修复本地安装	Check and repair a local installation
+检查基准测试目标代码	Check benchmark targets
+检查容器组	Inspect pod
+检查已安装数据库	Check installed package database
+检查并应用更新	Check for and apply updates
+检查并格式化 JSON 文本	Validate and format JSON
+检查库目标代码	Check library target
+检查应用权限	Inspect application permissions
+检查开机启用状态	Check whether enabled at boot
+检查所有目标代码	Check all targets
+检查时钟属性	Inspect clock properties
+检查未完成安装	Check for incomplete installations
+检查本地镜像是否存在	Check whether a local image exists
+检查格式但不更改文件	Check formatting without modifying files
+检查格式并保留原文件	Check formatting and keep originals
+检查目录或文件是否存在	Check whether a directory or file exists
+检查示例目标代码	Check example targets
+检查语法	Check syntax
+检查路径或通配符	Test path or wildcard
+检查路径格式是否有效	Check path syntax
+检查配置语法及内部一致性	Validate syntax and internal consistency
+检查集成测试目标代码	Check integration test targets
+检测复制	Detect copies
+检测重命名	Detect renames
+模拟操作	Simulate changes
+每个文件只取第一个匹配	Take first match per file
+每批读取的行数	Set lines per batch
+每条提交一行	One line per commit
+每条提交显示为一行	Show one line per commit
+每条暂存显示为一行	Show one line per stash
+每次失败显示一行	One line per failure
+比较两个注册表项	Compare two registry keys
+比较仓库外的两个路径	Compare two paths outside a repository
+比较软件包版本	Compare package versions
+沿逻辑路径切换	Use logical paths
+注册新服务	Register new service
+测试单元条件	Test unit conditions
+测试压缩与解压性能	Benchmark compression and decompression
+测试压缩包	Test archive
+测量短代码片段的执行时间	Time a code snippet
+添加 HTTP 请求头	Add HTTP header
+添加为开发依赖	Add as a development dependency
+添加别名	Add alias
+添加到依赖组	Add to dependency group
+添加命名构建上下文	Add a named build context
+添加地址	Add address
+添加字符串参数	Add a string parameter
+添加库搜索路径	Add a library search path
+添加或修改注册表项和值	Add or modify registry keys and values
+添加策略	Add policy rule
+添加类型化参数	Add a typed parameter
+添加网络接口	Add network interface
+添加路由	Add route
+添加软件源	Add a repository
+添加远程仓库后获取	Fetch after adding a remote
+添加连接	Add connection
+添加邻居记录	Add neighbor entry
+添加镜像	Add an image
+添加项目依赖	Add project dependencies
+添加项目引用或包	Add a project reference or package
+清理匹配的路由	Flush matching routes
+清理应用的旧版本	Remove old app versions
+清理无用依赖	Remove unused dependencies
+清理策略	Flush policy rules
+清理缓存	Clear cache
+清理过时引用	Prune stale refs
+清理过时标签	Prune stale tags
+清理邻居表	Flush neighbor table
+清理闲置容器组	Prune unused pods
+清空归档缓存	Clear cached archives
+清除匹配地址	Flush matching addresses
+清除已保存的登录信息	Clear saved sign-in information
+激活会话	Activate session
+激活设备	Activate device
+激活连接	Activate connection
+生成 384 位摘要	Compute a 384-bit digest
+生成 512 位摘要	Compute a 512-bit digest
+生成 Shell 补全脚本	Generate shell completions
+生成依赖关系图	Generate dependency graph
+生成元数据缓存	Build metadata cache
+生成共享库	Build a shared library
+生成启动时间图	Plot startup timing
+生成或更新依赖锁文件	Create or update the dependency lockfile
+生成源码包	Create a source archive
+生成资源依赖关系图	Graph resource dependencies
+生成资源配置	Generate resource configuration
+用于引用提交	Format for citing commits
+用颜色显示更改单词	Highlight changed words
+登录账户	Sign in
+登录远程服务	Sign in to a remote service
+监听状态变化	Monitor state changes
+监控设备变化	Monitor device changes
+监视源文件并重新构建服务	Watch source files and rebuild services
+监视连接状态	Watch connection status
+目录或其他容器	Directory or other container
+直接使用文件名，不展开通配符	Use literal filename without wildcard expansion
+直接跟踪起始点	Track the starting point directly
+相对于指定分支审查	Review against a branch
+相对指定目录	Use paths relative to a directory
+省略依赖类型	Omit dependency type
+省略已删除文件的内容	Omit deleted file contents
+省略开发依赖	Omit development dependencies
+省略当前和上级目录	Omit current and parent directories
+省略推荐包	Omit recommended packages
+省略源和目标前缀	Omit source and destination prefixes
+省略空的格式化行	Omit empty formatted lines
+省略等价提交	Omit equivalent commits
+禁止创建新文件	Do not create files
+禁止外部差异辅助程序	Disable external diff helpers
+禁用交互式提示	Disable interactive prompts
+禁用分页	Disable pager
+禁用包管理器入口	Disable package manager shims
+禁用应用	Disable application
+禁用彩色输出	Disable color output
+禁用更新通知	Disable update notifications
+禁用标准输出缓冲	Disable stdout buffering
+禁用用户配置	Disable user configuration
+禁用移动行颜色	Disable moved-line colors
+禁用缩进启发式	Disable indentation heuristic
+禁用网络访问	Disable network access
+禁用路径规格的 glob 通配	Disable pathspec globbing
+禁用进度报告	Disable progress reporting
+禁用重命名检测	Disable rename detection
+禁用颜色	Disable color
+禁用默认特性	Disable default features
+移动前请求确认	Confirm before moving
+移动文件或目录	Move files or directories
+移除 PowerShell 模块	Remove PowerShell module
+移除中间容器	Remove intermediate containers
+移除别名	Remove alias
+移除命名空间	Remove namespace
+移除地址	Remove address
+移除容器组	Remove pod
+移除快照	Remove snapshot
+移除指定变量	Unset a variable
+移除指定后缀	Remove a suffix
+移除自动安装的闲置依赖	Remove unused automatic dependencies
+移除软件包	Remove packages
+移除软件包依赖	Remove package dependencies
+移除软件包和配置	Remove packages and configuration
+移除软件包组	Remove a package group
+移除过期归档	Remove obsolete archives
+移除连接	Remove connection
+移除配置项	Remove setting
+移除镜像清单	Remove image manifest
+移除附加依赖	Remove extra dependencies
+移除项目依赖	Remove project dependency
+突出显示变化	Highlight changes
+突出显示空白错误	Highlight whitespace errors
+等待超时	Set wait timeout
+筛选会话	Filter sessions
+筛选单元状态	Filter by unit state
+筛选单元类型	Filter by unit type
+筛选文件系统类型	Filter by filesystem type
+筛选服务	Filter by service
+筛选要运行的测试	Filter tests to run
+简明显示	Show a brief summary
+简短的编译器消息	Short compiler messages
+简短输出	Brief output
+管理 AWS 服务与资源	Manage AWS services and resources
+管理 Ansible Vault 加密数据	Manage encrypted Ansible Vault data
+管理 Chocolatey 软件包	Manage Chocolatey packages
+管理 Conda 环境	Manage Conda environments
+管理 GitHub CLI 扩展	Manage GitHub CLI extensions
+管理 Issue 开发分支	Manage issue development branches
+管理 Issue 标签	Manage issue labels
+管理 Jupyter 内核	Manage Jupyter kernels
+管理 Kubernetes 集群资源	Manage Kubernetes cluster resources
+管理 MCP 服务器	Manage MCP servers
+管理 Microsoft Azure 资源	Manage Microsoft Azure resources
+管理 Node.js 包管理器版本	Manage Node.js package manager versions
+管理 OpenTofu 基础设施	Manage OpenTofu infrastructure
+管理 Python 解释器	Manage Python interpreters
+管理 Scoop 软件包	Manage Scoop packages
+管理 Windows Subsystem for Linux	Manage Windows Subsystem for Linux
+管理 Windows 服务	Manage Windows services
+管理代码仓库变量	Manage repository variables
+管理代码仓库规则集	Manage repository rulesets
+管理依赖清单	Manage dependency manifest
+管理包管理器缓存	Manage package manager cache
+管理可选功能	Manage optional features
+管理命令行快捷入口	Manage command shims
+管理地址标签	Manage address labels
+管理外部依赖	Manage external dependencies
+管理多播地址	Manage multicast addresses
+管理子项目	Manage subprojects
+管理存储桶与对象	Manage buckets and objects
+管理工作区	Manage workspaces
+管理应用清单仓库	Manage app manifest buckets
+管理当前解释器的依赖包	Manage packages for this interpreter
+管理接口地址	Manage interface addresses
+管理无线网络	Manage wireless networks
+管理构件证明	Manage artifact attestations
+管理检查点	Manage checkpoints
+管理状态中的资源	Manage resources in state
+管理独立 Python 工具	Manage isolated Python tools
+管理稀疏检出文件	Manage sparse checkout
+管理组织	Manage organizations
+管理网络命名空间	Manage network namespaces
+管理网络接口	Manage network interfaces
+管理网络设备	Manage network devices
+管理网络配置	Manage network settings
+管理路由策略	Manage routing policy
+管理路由表	Manage routing tables
+管理软件包组	Manage package groups
+管理软件源	Manage package sources
+管理远程连接	Manage remote connections
+管理邻居表参数	Manage neighbor table parameters
+管理配置文件	Manage configuration files
+管理镜像清单	Manage image manifests
+精确匹配软件包	Match package exactly
+精简回溯	Short traceback
+精简输出	Use brief output
+系统范围	System scope
+紧凑日期	Compact date
+紧凑显示	Compact view
+紧凑的 JSON 诊断信息	Compact JSON diagnostics
+累积目录统计	Accumulate directory statistics
+终止运行实例	Stop a running instance
+结束本机进程	Stop local processes
+绘制提交图	Draw commit graph
+给非空行编号	Number nonempty lines
+统一配置文件格式	Format configuration files
+统计单词	Count words
+统计单词数	Count words
+统计字符	Count characters
+统计字符数	Count characters
+统计字节	Count bytes
+统计已登录用户	Count logged-in users
+统计换行符	Count newlines
+统计日志空间	Show journal disk usage
+统计行数	Count lines
+统计行数、字数或数值分布	Measure lines, words or numeric values
+统计进程数	Count processes
+继承起始点的跟踪配置	Inherit tracking configuration
+继续已有会话	Resume a session
+继续最近一次会话	Resume the latest session
+继续构建独立包	Keep building independent packages
+继续检查独立包	Keep checking independent packages
+继续检查独立包代码	Keep linting independent packages
+继续运行独立包	Continue running independent packages
+缓存响应	Cache response
+编译 Java 源文件	Compile Java source files
+编译项目	Compile the project
+编辑加密文件	Edit an encrypted file
+编辑配方	Edit formula
+美化输出	Pretty-print output
+自动应用 Clippy 建议	Apply Clippy suggestions automatically
+自动换算大小	Scale sizes for readability
+自动换算容量	Scale sizes automatically
+自定义输出列	Customize output columns
+自定义输出格式	Customize output format
+若已存在则连接	Attach if session exists
+获取到 prefetch 命名空间	Fetch into the prefetch namespace
+要求 Cargo.lock 保持不变	Keep Cargo.lock unchanged
+要求所有消息模式都匹配	Require every message pattern to match
+要求至少包含指定数量的父级	Require a minimum parent count
+要求路径存在	Require path to exist
+覆盖 Cargo 配置值	Override a Cargo setting
+覆盖前确认	Confirm before overwriting
+覆盖前询问	Prompt before overwriting
+覆盖现有软件包文件	Overwrite existing package files
+覆盖配置项	Override a setting
+解包到当前目录	Extract in current directory
+解压 ZIP 归档	Extract ZIP archive
+解压到同一目录，忽略原有目录结构	Extract into one directory without paths
+解压到标准输出	Decompress to stdout
+解压缩	Decompress
+解密已有文件	Decrypt an existing file
+解析依赖表达式	Resolve dependency expressions
+解析指定时间	Parse given time
+解析日历时间表达式	Parse calendar expression
+解析时间字符串	Parse a date string
+解析时间间隔	Parse time interval
+解析符号链接	Resolve symbolic links
+解析规范路径	Resolve canonical path
+解释已安装的软件包	Explain an installed package
+解锁 Issue 讨论	Unlock issue conversation
+解锁 Pull Request 讨论	Unlock pull request conversation
+解锁会话	Unlock session
+解除指定的状态锁	Release a state lock
+计算平均值	Calculate average
+计算总和	Calculate sum
+计算文件哈希值	Compute file hashes
+计算文件的校验摘要	Compute a file checksum
+计算领先和落后计数	Count commits ahead and behind
+设定时区	Set time zone
+设定系统时间	Set system time
+设置 SBOM 证明模式	Set SBOM attestation mode
+设置代码生成选项	Set code generation option
+设置共享内存大小	Set shared memory size
+设置分支跟踪关系	Set branch tracking
+设置列分隔符	Set column delimiter
+设置初始内容	Set initial contents
+设置初始工作目录	Set initial working directory
+设置刷新间隔	Set refresh interval
+设置复制目标	Set copy destination
+设置套接字名称	Set socket name
+设置字段分隔符	Set field separator
+设置对象名称缩写长度	Set abbreviated object name length
+设置尝试次数	Set retry count
+设置嵌套层数，避免遗漏深层数据	Set depth to include nested data
+设置工作目录	Set working directory
+设置工作目录且不展开通配符	Set directory without expanding wildcards
+设置年份	Set year
+设置并行任务数	Set parallel job count
+设置建议行宽	Set preferred line length
+设置截止时间	Set end time
+设置执行策略	Set execution policy
+设置接口属性	Set interface attributes
+设置日号	Set day of month
+设置暂存消息	Set stash message
+设置月份	Set month
+设置机箱类型	Set chassis type
+设置条件编译项	Set conditional compilation flag
+设置来源证明模式	Set provenance attestation mode
+设置构建内存上限	Limit build memory
+设置构建时变量	Set a build argument
+设置标准输入或内联代码的模块类型	Set module type for stdin or inline code
+设置标签列表格式	Set tag list format
+设置格式化结果的输出方式	Choose where to send formatted code
+设置目标路径	Set destination path
+设置窗口名	Set window name
+设置等待超时	Set wait timeout
+设置网络对时	Configure network time sync
+设置设备位置	Set device location
+设置设备属性	Set device properties
+设置诊断输出格式	Choose diagnostic output format
+设置起始时间	Set start time
+设置软件包作用域	Set package scope
+设置输出文件	Set output file
+设置输出格式	Set output format
+设置过期时间	Set expiration time
+设置锁定原因	Set reason for locking
+评估服务隔离设置	Assess service isolation
+诊断 Scoop 环境问题	Diagnose Scoop environment issues
+请求所有分页	Fetch all pages
+读取 XML 输入	Read XML input
+读取响应头	Read response headers
+读取或修改 Chocolatey 设置	Read or edit Chocolatey settings
+读取或修改服务说明	Read or change service description
+读取指定配置文件或目录	Read a configuration file or directory
+读取文本输入	Read text input
+读取本地文件	Read a local file
+读取空字符分隔项	Read NUL-separated items
+读取资源	Read resource
+调整构建定义	Modify build definitions
+调用 S3 存储桶与对象接口	Call S3 bucket and object APIs
+跟踪状态变化	Track status changes
+跟踪选中的分支	Track selected branches
+跟随符号链接	Follow symbolic links
+路径消失时停止	Stop when path disappears
+跳过交互配置	Skip interactive startup files
+跳过依赖包	Skip dependencies
+跳过依赖还原	Skip dependency restore
+跳过加载 PowerShell 配置文件	Skip PowerShell profiles
+跳过可选依赖	Skip optional dependencies
+跳过安全审计	Skip security audit
+跳过已有文件	Skip existing files
+跳过开头几项	Skip first items
+跳过指定名称	Skip selected names
+跳过指定规则	Ignore selected rules
+跳过推荐包	Skip recommended packages
+跳过构建	Skip the build
+跳过用户配置	Skip user configuration
+跳过登录配置	Skip login profiles
+跳过资助信息	Hide funding information
+跳过软件包脚本	Skip package scripts
+跳过软件包锁定文件	Ignore the package lockfile
+跳过远程 HEAD 查询	Skip remote HEAD query
+跳过配置	Skip configuration
+跳过领先和落后计数	Skip ahead and behind counts
+载入连接配置	Load connection profile
+输出 JSON 字段	Output selected JSON fields
+输出 JSON 诊断	Output JSON diagnostics
+输出JSON	Print JSON
+输出二进制更改	Output binary changes
+输出到标准输出	Write to stdout
+输出单行紧凑格式	Write compact single-line output
+输出可用包记录	Print available package records
+输出合计	Print total
+输出有效用户编号	Print effective user ID
+输出服务状态	Print service status
+输出未选列	Output unselected columns
+输出符号表	Print symbol table
+输出统计	Print statistics
+输出缓存目录	Print cache directory
+输出身份验证令牌	Print authentication token
+运行 Base64 编码的命令	Run a Base64-encoded command
+运行 CMake 工作流预设	Run a CMake workflow preset
+运行 CMake 测试	Run CMake tests
+运行 Clippy 代码检查	Lint code with Clippy
+运行 PowerShell 命令和脚本	Run PowerShell commands and scripts
+运行 PowerShell 脚本文件	Run a PowerShell script file
+运行 pytest 测试	Run pytest
+运行交互式变基	Run an interactive rebase
+运行安全审计	Run security audit
+运行库目标	Run the library target
+运行应用	Run an application
+运行指定的 PowerShell 命令	Run a PowerShell command
+运行授权代理	Run authorization agent
+运行提交钩子	Run commit hooks
+运行标准库单元测试	Run standard library unit tests
+运行配置测试	Test configuration
+运行钩子	Run hooks
+运行项目测试	Run project tests
+返回只读项目	Return read-only items
+返回复制后的对象	Return copied objects
+返回相对于当前位置的路径	Return path relative to current location
+返回移动后的对象	Return moved objects
+返回系统项目	Return system items
+返回选定位置	Return the selected location
+返回隐藏项目	Return hidden items
+还原快照	Restore snapshot
+还原符号名	Demangle symbols
+还原符号名称	Demangle symbol names
+还原策略	Restore policy rules
+进入开发环境	Enter development environment
+进入运行实例	Enter a running instance
+进程结束时退出	Exit when the process ends
+连接 Docker 守护进程	Connect to the Docker daemon
+连接和管理 Redis	Connect to Redis and manage data
+连接接口	Connect interface
+连接超时秒数	Connection timeout in seconds
+追加等待时长	Allow extra wait time
+追加而不截断	Append without truncating
+退出登录	Sign out
+逆序排列	Reverse sort order
+选择 2015	Rust 2015
+选择 2018	Rust 2018
+选择 2021	Rust 2021
+选择 2024	Rust 2024
+选择 Cargo 配置	Select Cargo profile
+选择 Debug	Debug build
+选择 HTTP 方法	Select HTTP method
+选择 Kubernetes 上下文	Select Kubernetes context
+选择 PowerShell 版本	Choose PowerShell version
+选择 Python 解释器	Select Python interpreter
+选择 Release	Release build
+选择 Rust 版本	Choose Rust version
+选择 Rust 语言版本	Select Rust edition
+选择 bin	Executable
+选择 cdylib	Dynamic system library
+选择 danger-full-access	Allow unrestricted access
+选择 dylib	Dynamic Rust library
+选择 lib	Library
+选择 never	Never ask
+选择 on-request	Ask on request
+选择 proc-macro	Procedural macro
+选择 read-only	Read-only access
+选择 rlib	Rust library
+选择 staticlib	Static system library
+选择 untrusted	Ask for untrusted commands
+选择 upload-pack 程序	Select upload-pack program
+选择 workspace 包	Select workspace package
+选择 workspace-write	Allow workspace writes
+选择上下文行指示符	Set context-line indicator
+选择代码仓库	Select repository
+选择使用的模型	Choose model
+选择依赖安装策略	Choose dependency installation strategy
+选择偏移量进制	Select offset base
+选择删除行指示符	Set removed-line indicator
+选择包	Select package
+选择单词边界表达式	Set word boundary expression
+选择发布配置	Select publish configuration
+选择合并差异展示方式	Choose merge diff format
+选择命令执行的沙箱策略	Select sandbox policy for commands
+选择子模块差异格式	Choose submodule diff format
+选择子模块更改处理方式	Choose how to handle submodule changes
+选择字段范围	Select field ranges
+选择字符范围	Select character ranges
+选择字节范围	Select byte ranges
+选择对象的属性或部分记录	Select properties or a subset of records
+选择工作区成员	Select workspace member
+选择工作目录	Choose working directory
+选择差异算法	Choose diff algorithm
+选择当前版本	Choose current version
+选择彩色输出	Choose color output mode
+选择执行命令前的确认策略	Choose when to ask for approval
+选择排序字段	Choose sort field
+选择排序顺序	Select sort order
+选择新增行指示符	Set added-line indicator
+选择日志详细级别	Set log level
+选择日期和时间的显示格式	Select date and time format
+选择日期格式	Choose date format
+选择显示方式	Choose display mode
+选择更改路径状态	Filter changed paths by status
+选择构建产物输出目录	Set artifact output directory
+选择构建输出目录	Set build output directory
+选择构建配置	Choose build configuration
+选择标签排序字段	Choose tag sort field
+选择标签签名密钥	Select tag signing key
+选择标签说明清理方式	Choose tag message cleanup mode
+选择格式化器消息格式	Select formatter message format
+选择格式化器输出模式	Choose formatter output mode
+选择测试预设	Select test preset
+选择源版本	Choose incoming version
+选择用户会话	Select user session
+选择目标框架	Select target framework
+选择移动行的空白处理方式	Set whitespace handling for moved lines
+选择移动行颜色	Choose moved-line colors
+选择窗口样式	Select window style
+选择系统实例	Select system instance
+选择编译器消息格式	Choose compiler message format
+选择编译目标	Choose compilation target
+选择脚本 Shell	Choose script shell
+选择要保留的属性	Choose properties to keep
+选择要启用的 Cargo features	Choose Cargo features
+选择计算摘要的算法	Choose hash algorithm
+选择路径	Select path
+选择路径且不展开通配符	Use a literal path without expanding wildcards
+选择软件包版本	Choose package version
+选择输入格式	Choose input format
+选择输出字段	Choose output fields
+选择输出格式	Choose output format
+选择进度输出	Set progress output mode
+选择配置位置	Select configuration location
+选择配置文件	Choose configuration file
+选择配置档案	Select configuration profile
+选择错误处理方式	Choose error handling policy
+选择默认连接	Select default connection
+逐个文件串行处理	Process files sequentially
+逐个显示文件	Show individual files
+递归修改归属	Change ownership recursively
+递归修改权限	Change permissions recursively
+递归列出子目录	List subdirectories recursively
+递归删除目录内容	Remove directory contents recursively
+递归复制	Copy recursively
+递归并保留属性	Copy recursively and preserve attributes
+递归搜索子项目	Search child items recursively
+递归查看依赖	Show dependencies recursively
+递归获取所有子模块	Fetch all submodules recursively
+递归设置所属组	Change group recursively
+递归重置子模块	Reset submodules recursively
+通过重写合并来简化历史	Simplify history by rewriting merges
+遇到对等依赖冲突时失败	Fail on peer dependency conflicts
+遇到空提交时暂停	Stop at empty commits
+避免可选锁	Avoid optional locks
+部分更新资源	Update resource partially
+配对损坏	Broken pairings
+配置服务失败后的恢复操作	Configure service recovery actions
+配置构建目录	Configure build directory
+采用参考文件归属	Use ownership of a reference file
+采用参考文件权限	Use permissions of a reference file
+重做指定事务	Redo a transaction
+重启容器组	Restart pod
+重启服务	Restart service
+重命名压缩包中的文件	Rename files in archive
+重命名连接	Rename connection
+重建应用入口并切换版本	Reset app shims and switch version
+重新安装包	Reinstall a package
+重新安装软件包	Reinstall packages
+重新应用设置	Reapply settings
+重置全部匹配片段	Reset all matching hunks
+重读所有连接文件	Reload all connection files
+销毁配置管理的资源	Destroy resources managed by this configuration
+锁定 Issue 讨论	Lock issue conversation
+锁定 Pull Request 讨论	Lock pull request conversation
+锁定会话	Lock session
+阅读使用说明	Read usage instructions
+附加图片	Attach an image
+附加文件扩展名	Append file extension
+降级指定包	Downgrade selected packages
+限制为已安装的包	Show installed packages only
+限制刷新次数	Limit refresh count
+限制并行进程数	Limit parallel processes
+限制手册章节	Limit manual sections
+限制提交数量	Limit commit count
+限制日志条数	Limit journal entries
+限制显示的命令数量	Limit command count
+限制每次参数数目	Limit arguments per invocation
+限制比较字节数	Limit bytes compared
+限制父级数量	Limit parent count
+限制目录层级	Limit directory depth
+限制脚本读写和执行	Restrict script access to files and commands
+限制进程用户	Filter processes by user
+限制递归深度	Limit recursion depth
+限定变量作用域	Limit variable scope
+限定已安装软件包	Limit to installed packages
+限定文件类型	Filter by file type
+限定检查对象的类型	Limit item type
+隐藏 Cargo 输出	Suppress Cargo output
+隐藏合并差异	Hide merge diffs
+隐藏合并提交	Hide merge commits
+隐藏启动徽标	Hide startup logo
+隐藏回溯	Hide tracebacks
+隐藏引用装饰	Hide ref decorations
+隐藏所有输出	Suppress all output
+隐藏拉取输出	Suppress pull output
+隐藏暂存输出	Suppress stash output
+隐藏未跟踪文件	Hide untracked files
+隐藏标题	Hide header
+隐藏标题说明	Hide headings and legends
+隐藏补丁输出	Suppress patch output
+隐藏输出	Suppress output
+隐藏远程 URL	Hide remote URLs
+隐藏错误并继续	Suppress errors and continue
+静态主机名称	Static hostname
+静态链接	Link statically
+非交互运行编程任务	Run a coding task non-interactively
+预先下载指定版本的包管理器	Download a package manager version in advance
+预览复制操作	Preview copy operation
+预览操作，保留现有文件	Preview without modifying files
+预览移动操作	Preview move operation
+预览资源变更计划	Preview planned resource changes
+验证 TLS 守护进程	Verify the TLS daemon
+验证单元文件	Verify unit files
+默认提交格式	Default commit format
+默认算法，适合核对发布包	Default algorithm for checking release packages

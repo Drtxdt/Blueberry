@@ -226,6 +226,37 @@ impl Discovery {
         }
     }
 
+    /// Seed only names and executable paths. A directory timestamp does not
+    /// capture chmod or a retargeted symlink, so the scan always continues.
+    #[cfg(unix)]
+    pub(crate) fn unix_seed(&self, path: &Path) -> Option<CommandIndex> {
+        if !fs::symlink_metadata(path).is_ok_and(|m| m.is_file() && m.len() <= 16 * 1024 * 1024) {
+            return None;
+        }
+        let cache: CacheFile = serde_json::from_slice(&fs::read(path).ok()?).ok()?;
+        if cache.version != CACHE_VERSION || !cache.complete || cache.context != self.index.context
+        {
+            return None;
+        }
+        let mut seed = CommandIndex {
+            complete: false,
+            ..CommandIndex::default()
+        };
+        let roots: HashSet<_> = self.directories.iter().map(PathBuf::as_path).collect();
+        for cmd in cache.commands {
+            let file = cmd.executable_path?;
+            if !file.is_absolute()
+                || file.file_name()? != OsStr::new(&cmd.name)
+                || !roots.contains(file.parent()?)
+                || cmd.name.chars().any(char::is_control)
+            {
+                return None;
+            }
+            seed.insert_executable(cmd.name, file);
+        }
+        Some(seed)
+    }
+
     pub(crate) fn reuse_directories(&mut self, path: &Path) {
         // Never trust a directory record as a complete PATH snapshot.
         let path = path.with_extension("directories.json");
@@ -582,6 +613,14 @@ impl CommandIndex {
         );
     }
 
+    #[cfg(unix)]
+    pub(crate) fn same_executables(&self, other: &Self) -> bool {
+        self.entries
+            .iter()
+            .map(|c| &c.executable_path)
+            .eq(other.entries.iter().map(|c| &c.executable_path))
+    }
+
     pub(crate) fn has_directory_cache(&self) -> bool {
         !self.directory_cache.is_empty()
     }
@@ -661,10 +700,10 @@ impl CommandIndex {
         ));
 
         let write_result = (|| -> io::Result<()> {
-            let mut file = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&temporary)?;
+            let mut options = OpenOptions::new();
+            #[cfg(unix)]
+            std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+            let mut file = options.write(true).create_new(true).open(&temporary)?;
             file.write_all(bytes)?;
             file.flush()?;
             file.sync_all()?;
@@ -977,13 +1016,16 @@ impl CommandIndex {
                 if !seen.insert(candidate.key.clone()) {
                     continue;
                 }
-                let description = override_value(overrides, &candidate.key)
-                    .unwrap_or_else(|| candidate.description.to_owned());
+                let (description, source) = match override_value(overrides, &candidate.key) {
+                    Some(text) => (text, "user"),
+                    None => (candidate.description, ""),
+                };
                 let insert_text = format_insert(&candidate.name, &token_context, false);
                 candidates.push(Candidate {
                     label: candidate.name,
                     insert_text,
                     description,
+                    description_source: source.into(),
                     kind: candidate.kind,
                     id: candidate.key,
                     source: candidate.source,
@@ -1095,6 +1137,25 @@ impl CommandIndex {
                 continue;
             };
             if let Some(&index) = self.by_name.get(key) {
+                // Keep a real PATH executable addressable by its filename
+                // when a session alias takes its bare name. No filesystem
+                // probes or speculative executable names on the typing path.
+                if command.kind == CandidateKind::Alias
+                    && let Some(native) = self.base_entries.get(index)
+                    && let Some(file) = native.executable_path.as_deref()
+                    && let Some((name, filename)) = file
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .map(|s| (s, command_key(s)))
+                    && without_program_extension(&filename) == Some(key.as_str())
+                    && !self.by_name.contains_key(&filename)
+                    && !self.session_commands.contains_key(&filename)
+                {
+                    let mut explicit = native.clone();
+                    explicit.name = name.to_owned();
+                    self.by_name.insert(filename, self.entries.len());
+                    self.entries.push(explicit);
+                }
                 self.entries[index] = command;
             } else {
                 let index = self.entries.len();
@@ -1135,10 +1196,12 @@ impl CommandIndex {
         let mut candidates = Vec::with_capacity(indices.len());
         for index in indices {
             let command = &self.entries[index];
+            let (description, description_source) = self.command_description(command, overrides);
             candidates.push(Candidate {
                 label: command.name.clone(),
                 insert_text: format_insert(&command.name, context, false),
-                description: self.command_description(command, overrides),
+                description,
+                description_source: description_source.into(),
                 kind: command.kind,
                 id: format!("command:{}", command.name),
                 detail: if command.kind == CandidateKind::Alias {
@@ -1175,12 +1238,12 @@ impl CommandIndex {
         &self,
         command: &IndexedCommand,
         overrides: &BTreeMap<String, String>,
-    ) -> String {
+    ) -> (String, &'static str) {
         // Let a configured description for the actual candidate win first.
         // This is important for aliases and locally-installed tools: the
         // visible name is the key a user can recognize and customize.
         if let Some(description) = override_value(overrides, &command.name) {
-            return description;
+            return (description, "user");
         }
 
         let (resolved, alias_targets) = self.resolve_command_with_alias_targets(&command.name);
@@ -1192,26 +1255,26 @@ impl CommandIndex {
         // `Set-Location` differently.
         for target in &alias_targets {
             if let Some(description) = override_value(overrides, target) {
-                return description;
+                return (description, "user");
             }
         }
         if let Some(description) = override_value(overrides, &resolved) {
-            return description;
+            return (description, "user");
         }
 
         if let Some(canonical) = specs::canonical_command(&resolved) {
             if let Some(description) = override_value(overrides, canonical) {
-                return description;
+                return (description, "user");
             }
             if let Some(description) = specs::describe_command(canonical) {
-                return description.to_owned();
+                return (description.to_owned(), "builtin");
             }
         }
 
         if command.kind == CandidateKind::Command
             && let Some(desc) = blueberry_catalog::root_description(&resolved)
         {
-            return desc.to_owned();
+            return (desc.to_owned(), "");
         }
 
         // Keep unknown descriptions factual. In particular, do not display a
@@ -1219,13 +1282,13 @@ impl CommandIndex {
         // human-authored command description. Alias targets are limited to
         // their first decoded token so arguments and bodies never leak into
         // the menu.
-        match command.kind {
+        let label = match command.kind {
             CandidateKind::Alias => "命令别名",
             CandidateKind::Function => "会话函数",
             CandidateKind::Cmdlet => "PowerShell 命令",
             _ => "本地程序",
-        }
-        .to_owned()
+        };
+        (label.to_owned(), "")
     }
 
     pub fn executable(&self, command: &str) -> Option<PathBuf> {
@@ -1415,10 +1478,9 @@ impl CommandIndex {
 
             // Resolve a session alias before asking specs to canonicalize the
             // name. An alias is allowed to shadow a known external command.
-            let lookup_key = command_lookup_key(&key);
             if let Some(index) = self
                 .by_name
-                .get(&lookup_key)
+                .get(&key)
                 .and_then(|position| self.entries.get(*position))
                 && index.kind == CandidateKind::Alias
             {
@@ -1430,11 +1492,11 @@ impl CommandIndex {
                 continue;
             }
 
-            if let Some(canonical) = specs::canonical_command(&current) {
-                return (canonical.to_owned(), alias_targets);
-            }
-            if let Some(stem) = without_program_extension(&key)
-                && let Some(canonical) = specs::canonical_command(stem)
+            // An explicit executable may bypass an alias (curl.exe vs curl
+            // on Windows PowerShell). Keep the name through subsequent
+            // context resolution. The catalog normalizes it at lookup time.
+            if without_program_extension(&key).is_none()
+                && let Some(canonical) = specs::canonical_command(&current)
             {
                 return (canonical.to_owned(), alias_targets);
             }
@@ -1630,6 +1692,9 @@ fn inspect_executable(entry: &fs::DirEntry, extensions: &[String]) -> EntryInspe
     #[cfg(unix)]
     if extensions.is_empty() {
         use std::os::unix::fs::PermissionsExt;
+        if name.chars().any(char::is_control) {
+            return EntryInspection::Ignore;
+        }
         let path = entry.path();
         if !fs::metadata(&path)
             .is_ok_and(|meta| meta.is_file() && meta.permissions().mode() & 0o111 != 0)
@@ -1712,13 +1777,6 @@ fn command_key(name: &str) -> String {
     name.trim().to_ascii_lowercase()
 }
 
-fn command_lookup_key(name: &str) -> String {
-    let key = command_key(name);
-    without_program_extension(&key)
-        .map(ToOwned::to_owned)
-        .unwrap_or(key)
-}
-
 fn without_program_extension(name: &str) -> Option<&str> {
     [".com", ".exe", ".bat", ".cmd"]
         .iter()
@@ -1777,14 +1835,14 @@ fn clamp_cursor(line: &str, cursor: usize) -> usize {
 }
 
 #[derive(Clone, Debug)]
-struct Token {
-    start: usize,
-    end: usize,
-    raw: String,
-    separator: bool,
+pub(crate) struct Token {
+    pub(crate) start: usize,
+    pub(crate) end: usize,
+    pub(crate) raw: String,
+    pub(crate) separator: bool,
 }
 
-fn lex_line(line: &str) -> Vec<Token> {
+pub(crate) fn lex_line(line: &str) -> Vec<Token> {
     let bytes = line.as_bytes();
     let mut tokens = Vec::new();
     let mut cursor = 0;
@@ -1961,7 +2019,7 @@ impl TokenContext {
     }
 }
 
-fn analyze_quotes(raw: &str) -> (Option<u8>, bool) {
+pub(crate) fn analyze_quotes(raw: &str) -> (Option<u8>, bool) {
     let bytes = raw.as_bytes();
     let mut quote = 0u8;
     let mut first_quote = None;
@@ -2010,7 +2068,7 @@ pub fn space_after(text: &str) -> bool {
     quote.is_none() || closed
 }
 
-fn decode_power_shell(raw: &str) -> String {
+pub(crate) fn decode_power_shell(raw: &str) -> String {
     let bytes = raw.as_bytes();
     let mut result = String::new();
     let mut quote = 0u8;
@@ -2091,7 +2149,12 @@ pub fn format_value_with_mode(
         raw: raw.into(),
         separator: false,
     };
-    if mode == crate::invocation::ArgumentMode::NativeLegacy {
+    if matches!(
+        mode,
+        crate::invocation::ArgumentMode::NativeLegacy
+            | crate::invocation::ArgumentMode::Posix
+            | crate::invocation::ArgumentMode::Fish
+    ) {
         crate::invocation::literal(value, mode)
     } else {
         format_insert(value, &TokenContext::from(line, &token, cursor), true)

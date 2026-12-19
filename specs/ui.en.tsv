@@ -1,0 +1,431 @@
+Blueberry 工作台/历史	Blueberry / History
+目标环境	Target environment
+环境中的包	Package in environment
+Python 软件包	Python package
+Python 模块	Python module
+新环境名称	New environment name
+所选 Conda 环境已安装包	Package installed in the selected Conda environment
+已安装的 ROS 2 包	Installed ROS 2 package
+ROS 2 接口类型	ROS 2 interface type
+Blueberry 工作台/参数表单	Blueberry / Arguments
+Blueberry 工作台/当前命令	Blueberry / Current command
+Blueberry 工作台/操作	Blueberry / Actions
+Blueberry 工作台/模板	Blueberry / Templates
+Blueberry 工作台/项目	Blueberry / Project
+CMake 构建目录	CMake build directory
+Cargo 特性	Cargo features
+Git 分支	Git branches
+Git 引用	Git refs
+HTTP 请求使用的代理地址	Proxy for HTTP requests
+HTTPS 请求使用的代理地址	Proxy for HTTPS requests
+PowerShell 会话	PowerShell session
+PowerShell 系统模块	PowerShell module
+VS Code 轻量模式	VS Code light mode
+tmux 会话	tmux session
+上一项	Previous
+上层	Previous level
+上箭头浏览历史	Up arrow for history
+下一项	Next
+下层	Next level
+主机端口	Host port
+主题	Theme
+仅修改	Modified
+会话函数	Session function
+会话别名	Session alias
+Shell 内建命令	Shell builtin
+本机 Conda 环境	Local Conda environment
+当前解释器的可运行模块	Runnable module in this Python environment
+含可执行程序的 ROS 2 包	ROS 2 package with executables
+含启动文件的 ROS 2 包	ROS 2 package with launch files
+ROS 2 可执行程序	ROS 2 executable
+ROS 2 启动文件	ROS 2 launch file
+请先加载工作区的 setup 文件	Source a workspace setup file first
+使用原生历史	Use shell history
+使用本地规则，不自动读取命令输出。	Local rules only. Command output is never collected automatically.
+保存	Save
+修复上条失败命令	Fix last failed command
+修复命令	Fix command
+修改	Edit
+候选已变更	Candidates changed
+候选数量	Result limit
+值	Value
+全部	All
+关闭	Off
+兼容图标	Unicode
+内置	Built-in
+内置规格	Built-in specs
+分支	Branch
+分支名	Branch name
+分析启动耗时	Analyze system boot (systemd-analyze blame)
+分页显示行号	Page through text (less -N)
+切换 Git 分支	Switch Git branches
+切换工作分支	Switch branches
+列出可升级软件	Manage Debian packages (apt list --upgradable)
+列出定时器	Manage systemd units (systemctl list-timers)
+列出对象键名	Process JSON (jq keys)
+列出已定义符号	Show object symbols (nm --defined-only)
+列出归档内容	Work with tar archives (tar -tf)
+列出构建预设	Command-line interface of the cross-platform buildsystem generator CMake (cmake --list-presets)
+列出监听端口	Inspect socket state (ss -ltn)
+列出目录中的项目	List directory entries
+列出窗格	Manage terminal sessions (tmux list-panes)
+列出终端会话	Manage terminal sessions (tmux list-sessions)
+列出软件包依赖	Inspect package index (apt-cache depends)
+列出隐藏文件	List directory entries (ls -lah)
+列表边界	List edges
+判断文件类型	Identify file type
+刷新命令	Refresh commands
+加载中	Loading
+动态候选	Dynamic suggestions
+包名	Package name
+匹配模式	Pattern
+历史与隐私	History and privacy
+历史建议	History suggestions
+历史读取数量	History limit
+原生补全	Native completion
+参数类型不兼容	Incompatible argument types
+取消	Cancel
+只读，保留原表达式	Read-only expression
+可选	Optional
+名称	Name
+命令	Command
+命令别名	Command alias
+命令帮助	CLI help
+命令编辑器	Command editor
+图标风格	Icon style
+圆角	Rounded
+在编辑当前命令中填写该项	Use Edit command to fill in this argument
+填写选项值	Choose value
+填回	Insert
+外观	Appearance
+多选	Mark
+子命令	Subcommands
+学习	Learning
+实时追踪日志文件	Read last lines (tail -f)
+容器名称	Container name
+容器端口	Container port
+寻找空文件	Search files
+工作区包	Workspace package
+工作台	Workbench
+工具帮助后台学习	Learn help in background
+差异	Changes
+帮助	Help
+常用命令数量	Frequent commands
+延时（毫秒）	Delay (ms)
+开启	On
+当前会话的环境变量	Session environment variable
+当前用户的主目录	Home directory
+待输入	Waiting for input
+必填	Required
+快捷键	Shortcuts
+忽略	Ignore
+打开命令工作台	Open workbench
+抓取资源快照	Monitor process usage (top -b -n 1)
+拼写纠正，按 Tab 确认	Spelling correction, Tab to apply
+按 Tab 只填回建议。请先移除报错中的密钥。	Remove secrets from the error. Tab inserts a suggestion.
+按内容忽略大小写搜索	Search text by pattern (grep -in)
+按名称查进程	Find processes (pgrep -a)
+按数字排序	Sort text lines (sort -n)
+排序并去重	Sort text lines (sort -u)
+接受	Accept
+接受后添加空格	Add trailing space
+提取逗号分隔首列	Select text columns (cut -d, -f1)
+插入	Insert
+搜索	Search
+搜索软件包	Manage Debian packages (apt search)
+效果预览（示例数据）	Preview (sample data)
+数据源	Providers
+文件	File
+文件路径	File path
+新建并切换分支	Create and switch branch
+新建终端会话	Manage terminal sessions (tmux new-session -s)
+无边框	None
+显示两层目录树	Show directory tree (tree -L 2)
+显示图标	Show icons
+显示工作区状态	Show working tree status
+显示工作树状态	Show working tree status
+显示状态栏	Status bar
+显示终端快捷键	Manage terminal sessions (tmux list-keys)
+显示补全	Open suggestions
+显示说明	Descriptions
+显示路由表	Inspect network configuration (ip route show)
+普通菜单显示常用命令	Include frequent commands
+暂无更多说明；接受候选只插入文本。	No extra details. Accepting only inserts text.
+最短输入	Minimum characters
+服务名	Service name
+未填写	Missing
+本地项目历史	Local project journal
+本机 systemd 单元	Local systemd unit
+本机已安装的包	Installed package
+本机进程名	Local process
+本次启动日志	Inspect system logs (journalctl -b)
+构建项目	Build project
+查找可执行文件的目录列表	Executable search path
+查找命令位置	Locate executables (which -a)
+查看世界时间	Display date and time (date -u)
+查看主机名称	Show hostname (hostname -s)
+查看全部进程	Show processes (ps -ef)
+查看内存占用	Show memory usage (free -h)
+查看内核版本	Show kernel information (uname -r)
+查看块设备	List block devices (lsblk -f)
+查看失败服务	Manage systemd units (systemctl --failed)
+查看已安装软件包	Manage Debian packages (apt list --installed)
+查看提交历史	Show commit history
+查看改动	Show changes
+查看文件属性	Show file metadata
+查看文件开头	Read first lines (head -n 20)
+查看文件末尾	Read last lines (tail -n 50)
+查看服务配置	Manage systemd units (systemctl cat)
+查看物理路径	Print working directory (pwd -P)
+查看用户与组	Show user identity
+查看登录用户	List logged in users
+查看磁盘剩余空间	Show filesystem capacity (df -h)
+查看系统负载	Show uptime
+查看网卡地址	Inspect network configuration (ip -brief address)
+查看详情	Show details
+查看软件包信息	Manage Debian packages (apt show)
+查看软件安装文件	Manage local packages (dpkg -L)
+查看软链接目标	Read symbolic link target (readlink -f)
+查看进程	List processes
+查询候选版本	Inspect package index (apt-cache policy)
+查询域名解析	Query DNS records
+查询文件所属包	Manage local packages (dpkg -S)
+查询日志占用	Inspect system logs (journalctl --disk-usage)
+查询目录挂载点	Inspect mount points (findmnt --target)
+校验压缩文件	Compress files (gzip -t)
+检查	Check
+检查主机连通性	Test host reachability (ping -c 3)
+检查服务状态	Manage systemd units (systemctl status)
+检查未完成安装	Manage local packages (dpkg --audit)
+检查本地项目资源	Check local project resources
+检查源码语法	Compile C sources (gcc -Wall -fsyntax-only)
+模块	Module
+模糊匹配	Fuzzy matching
+正在加载	Loading
+正在加载…	Loading…
+正在加载候选	Loading suggestions
+此参数不支持多选	Multiple values are unavailable
+此参数只接受一个值	This field takes one value
+每次最多选择 64 项	Select at most 64 items
+没有匹配的候选	No matches
+没有匹配的设置	No settings match
+没有匹配项	No matches
+浅色	Light
+浏览压缩包文件列表	Extract ZIP archives (unzip -l)
+深色	Dark
+环境变量	Environment variables
+用户配置	User config
+用途搜索	Search by purpose
+界面语言	Language
+目录	Directory
+目标分支	Target branch
+直角	Square
+确认	Confirm
+确认工具是否支持重复指定，或保留一项	Keep one occurrence unless the tool supports repetition
+离线扩展	Offline catalog
+简体中文	简体中文
+粘贴错误信息	Paste the error message
+统计字节数	Count lines and bytes (wc -c)
+统计文本行数	Count lines and bytes (wc -l)
+统计目录大小	Estimate disk usage (du -sh)
+统计重复行	Filter adjacent duplicate lines (uniq -c)
+继续	Continue
+继续选择路径	Browse folder
+编辑当前命令	Edit command
+美化结构化数据	Process JSON (jq .)
+自动显示补全	Automatic suggestions
+自动读取本机资源	Read local resources
+获取文件和目录	List files and directories
+菜单宽度	Menu width
+菜单行数	Visible rows
+行内预测	Inline prediction
+补全	Complete
+解析绝对路径	Resolve absolute paths
+解释当前命令	Explain command
+触发策略	Triggers
+计算文件校验和	Compute SHA256 digest
+记住上一条命令	Remember the last command
+记录选择习惯	Remember selections
+设置	Settings
+详情	Details
+语义诊断	Diagnostics
+请保留其中一项	Keep one of these options
+请核对工具版本和选项拼写	Check the installed CLI version and spelling
+请选择候选	Select a suggestion
+读取响应头	Transfer URL data (curl --head)
+读取文件内容	Read file contents
+读取服务日志	Inspect system logs (journalctl -u)
+读取远程资源	Load remote resources
+资源	Resources
+资源缓存秒数	Resource cache lifetime (s)
+起始分支	Base branch
+跟随系统	System
+路径	Path
+跳过此项	Skip
+输入	Type
+输出带编号文本	Concatenate files (cat -n)
+边框	Border
+运行测试	Run tests
+运行项目脚本	Run a project script
+返回	Back
+返回设置	Back to settings
+进入子命令	Subcommands
+远程资源按需读取	Remote resources on demand
+连接终端会话	Manage terminal sessions (tmux attach-session -t)
+退出	Close
+选择	Select
+选择已有分支	Choose an existing branch
+选择目标分支	Choose a target branch
+选项	Options
+递归列出子目录	Search files
+递归列出文件	Search files
+部分历史	Partial history
+重载配置	Reload configuration
+镜像	Image
+阅读命令手册	Read manual pages
+隐私模式	Private mode
+隔离 PSReadLine 历史	Isolate PSReadLine history
+项目脚本	Project scripts
+预览	Preview
+预设	Presets
+高对比度	High contrast
+修复	Quick fix
+本地修复建议	Local fix
+输入出错的命令	Type the failed command
+参数解释	Arguments
+命令解释	Command details
+填写参数	Fill arguments
+跳过	Skip
+候选	Suggestions
+文件名	File name
+目标目录	Target directory
+用户名	User name
+参数表单	Argument form
+Pod 名称	Pod name
+Python 版本	Python version
+Shell 名称	Shell
+主机别名	Host alias
+主机名	Host name
+会话名	Session name
+依赖组	Dependency group
+分支或引用	Branch or revision
+包名或关键词	Package or keyword
+包（留空使用默认成员）	Package (blank for default members)
+单元名称	Unit name
+可执行目标	Binary target
+名称表达式	Name pattern
+命令名称	Command name
+域名	Domain
+基准分支	Base branch
+工作目录	Working directory
+已有分支或起点	Existing branch or starting point
+手册名称	Manual page
+搜索文字	Search text
+搜索模式	Search pattern
+搜索目录	Search directory
+文件名模式	File name pattern
+新分支	New branch
+新分支名称	New branch name
+服务名称	Service name
+比较引用	Revision to compare
+测试名称表达式	Test name expression
+测试文件	Test file
+测试目标	Test target
+测试路径	Test path
+特性	Features
+环境名称	Environment name
+环境目录	Environment directory
+示例名称	Example name
+程序名	Program
+网址	URL
+起始目录	Starting directory
+起点	Starting point
+软件包名	Package name
+进程名称	Process name
+项目文件	Project file
+仓库目录	Repository directory
+服务	Service
+后台运行	Run in background
+退出后自动删除	Remove on exit
+Compose 配置文件	Compose file
+特性名称	Feature name
+补全选项	Complete option
+未知选项	Unknown option
+位置参数	Positional argument
+传递给程序	Program argument
+发布容器端口	Publish a container port
+端口映射	Port mapping
+仅指定容器端口，主机端口由 Docker 分配	Docker assigns the host port
+待填写	Required
+只读，保留原文	Read-only. The original text will be preserved.
+参数	Argument
+暂不支持	Unavailable
+没有匹配项，请修改筛选	No matches. Change the filter.
+没有匹配项，使用输入值	No matches. Use the typed value.
+手动输入	Manual entry
+直接确认使用默认值	Confirm to use the default
+留空继续	Leave blank to continue
+等待输入	Waiting for input
+可选值	Choices
+项目候选	Project suggestions
+错误	Error
+警告	Warning
+提示	Note
+注意	Caution
+重新运行引导	Run setup again
+重新选择常用初始设置	Change common startup preferences
+管理工具	Manage tools
+查看工具入口、规则和学习状态	View command sources, rules and learning status
+审查项目命令包	Review project packs
+预览当前仓库的声明式操作与变更	Inspect project actions and changes
+项目命令包来源、校验与批准差异；F1 查看	Press F1 to review the source, checksum and approval changes
+打开设置	Open settings
+调整外观、补全和快捷键	Change appearance, completions and shortcuts
+运行诊断	Run diagnostics
+检查配置、适配器和安装状态	Check configuration, shell integration and installation
+从当前命令继续；确认只填回，不执行	Continue editing the current command. Confirm to insert.
+继续填写 Git 目标分支	Choose a Git branch
+继续填写 Git 引用	Choose a Git revision
+继续填写 Cargo 运行目标	Choose a Cargo binary
+继续填写 Cargo 示例	Choose a Cargo example
+继续填写 npm 脚本	Choose an npm script
+继续填写 pnpm 脚本	Choose a pnpm script
+继续填写 yarn 脚本	Choose a Yarn script
+继续填写 bun 脚本	Choose a Bun script
+继续填写 Git 分支	Enter a Git branch name
+继续填写 Cargo 包	Choose a Cargo package
+继续填写 Cargo 特性	Choose Cargo features
+继续填写 Cargo 测试目标	Choose a Cargo test target
+继续填写 Compose 服务	Choose a Compose service
+继续填写 Compose 日志服务	Choose a service to follow
+候选已更新，请确认高亮项后再按 Enter	Suggestions changed. Check the highlighted row and press Enter again.
+该字段包含表达式或参数含义不确定，已保留原文	This argument is an expression or is ambiguous. The original text was kept.
+表达式只能查看	Expressions are read-only
+请输入有效的参数值	Enter a valid argument
+请选择列表中的值	Select a value from the list
+不能将选项作为参数值	An option cannot be used as an argument value
+端口范围为 1–65535	Enter a port from 1 to 65535
+当前命令	Current command
+本地分支	Local branches
+本地引用	Local references
+本地工作树	Worktrees
+本地分支与引用	Branches and references
+Cargo 工作区包	Workspace packages
+Cargo 可执行目标	Cargo binaries
+Cargo 示例	Cargo examples
+Cargo 测试	Cargo tests
+Compose 服务	Compose services
+Python 依赖组	Python dependency groups
+Python 脚本	Python scripts
+Python 测试	Python tests
+PowerShell 历史	PowerShell history
+↑↓ 选择	↑↓ Select
+Esc 关闭	Esc Close
+Esc 忽略	Esc Dismiss
+Shift+Tab 上一项	Shift+Tab Previous
+Enter 下一项	Enter Next
+Enter 确认	Enter Confirm
+Git 工作树	Git worktrees
+.NET 项目	.NET projects
+Conda 环境	Conda environments
+用户	User

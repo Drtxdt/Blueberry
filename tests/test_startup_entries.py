@@ -1,8 +1,10 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 spec = importlib.util.spec_from_file_location("entries", Path(__file__).resolve().parents[1] / "scripts/measure-startup-entries.py")
 entries = importlib.util.module_from_spec(spec)
@@ -30,3 +32,63 @@ class StartupAttribution(unittest.TestCase):
             entries.attribute(report, trace)
         with self.assertRaisesRegex(ValueError, "does not match"):
             entries.attribute(report, trace)
+
+
+class DiagnosticWarmup(unittest.TestCase):
+    changed = ('blueberry: fresh isolated cache was not built: {"cache":"inventory_changed",'
+               '"complete":true,"count":2546,"error":null,"source":"system module export metadata"}\n')
+
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.output = Path(temp.name) / "000-profile.json"
+        self.traces = Path(temp.name) / "000-profile-trace"
+        self.traces.mkdir()
+
+    def probe(self, messages, warm=True):
+        def invoke(cmd, *, stdout, **kwargs):
+            message = next(messages)
+            if message:
+                stdout.write(message)
+                raise subprocess.CalledProcessError(1, cmd)
+            self.output.write_text("{}", encoding="utf-8")
+
+        with patch.object(entries.subprocess, "run", side_effect=invoke):
+            return entries.run_diagnostic(["probe"], self.output, self.traces, warm)
+
+    def test_only_untimed_inventory_churn_can_restart_once(self):
+        self.assertTrue(self.probe(iter([self.changed, ""])))
+        self.assertEqual(self.output.with_suffix(".log").read_text(encoding="utf-8"), self.changed)
+        self.assertTrue(self.output.with_suffix(".retry.log").is_file())
+        self.assertTrue(self.output.is_file())
+
+    def test_repeated_churn_remains_a_failure(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.probe(iter([self.changed, self.changed]))
+        self.assertEqual(self.output.with_suffix(".retry.log").read_text(encoding="utf-8"), self.changed)
+
+    def test_cold_failures_are_final(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.probe(iter([self.changed]), warm=False)
+
+    def test_output_report_prevents_a_retry(self):
+        self.output.touch()
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.probe(iter([self.changed]))
+
+    def test_success_does_not_repeat(self):
+        self.assertFalse(self.probe(iter([""])))
+        self.assertFalse(self.output.with_suffix(".retry.log").exists())
+
+    def test_trace_data_prevents_a_retry(self):
+        (self.traces / "sample.jsonl").touch()
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.probe(iter([self.changed]))
+
+    def test_unrelated_errors_and_partial_inventories_are_final(self):
+        for text in ["inventory_changed", self.changed + "another failure",
+                     self.changed.replace("true", "false"), self.changed.replace("null", '"io"')]:
+            with self.subTest(message=text):
+                log = self.output.with_suffix(".log")
+                log.write_text(text, encoding="utf-8")
+                self.assertFalse(entries.inventory_changed_before_timing(log))

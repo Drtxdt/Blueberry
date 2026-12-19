@@ -86,11 +86,13 @@ struct Session {
     selection: crate::selection::SelectionState,
     cwd: PathBuf,
     ui: Option<Workbench>,
+    filter: Option<(crate::menu_filter::Filter, Arc<Completion>)>,
     high_surrogate: Option<u16>,
     values_requested: u64,
     history_pending: bool,
     history_partial: bool,
     details: bool,
+    detail_page: usize,
 }
 use crate::workbench::Workbench;
 
@@ -115,11 +117,13 @@ impl Session {
             selection: Default::default(),
             cwd: PathBuf::new(),
             ui: None,
+            filter: None,
             high_surrogate: None,
             values_requested: 0,
             history_pending: false,
             history_partial: false,
             details: false,
+            detail_page: 0,
         }
     }
     fn query(&mut self, value: &Value) -> Result<()> {
@@ -131,6 +135,9 @@ impl Session {
             .context("missing confirmed cursor")?;
         let cursor =
             protocol::utf16_to_byte(line, cursor16 as usize).context("invalid UTF-16 cursor")?;
+        self.detail_page = 0;
+        self.filter = None;
+        self.high_surrogate = None;
         self.manual = value["manual"] == true;
         self.searching = value["searching"] == true;
         self.revision = revision;
@@ -170,12 +177,11 @@ impl Session {
         self.revision = revision;
         self.geometry(value);
         Some(match self.last_completion.clone() {
-            Some(completion) => self.render((*completion).clone(), settings, token),
+            Some(completion) => self.paint_snapshot(completion, settings, token),
             None => self.clear_frame(token),
         })
     }
     fn render(&mut self, mut completion: Completion, settings: &Config, token: &str) -> Value {
-        self.frame += 1;
         if self.ui.is_none() {
             self.selected = self.selection.refresh(
                 self.last_completion.as_deref(),
@@ -195,21 +201,55 @@ impl Session {
         // Visible-frame validation and later layout reuse the same immutable
         // snapshot. Keep candidate strings once, after selection has resolved
         // any incomplete refresh; accepted frames never observe later mutation.
-        let completion = Arc::new(completion);
+        self.paint_snapshot(Arc::new(completion), settings, token)
+    }
+    // Navigation changes only the focus. Reuse the immutable list even when
+    // the user pages rapidly through a large set of project values.
+    fn paint_snapshot(
+        &mut self,
+        completion: Arc<Completion>,
+        settings: &Config,
+        token: &str,
+    ) -> Value {
+        self.frame += 1;
         let candidate = completion.candidates.get(self.selected);
         let id = candidate
             .map(|c| c.identity().to_owned())
             .unwrap_or_default();
         let tail_rows = tail_rows(&self.line[self.cursor..], self.width);
+        let form = self
+            .ui
+            .as_ref()
+            .and_then(|ui| ui.form_view(&completion.candidates, self.selected));
+        let help = if self.details && self.ui.is_none() {
+            crate::inspect::extra(
+                &self.line,
+                self.cursor,
+                candidate,
+                settings.english(&self.line),
+                blueberry_cli::Shell::Pwsh,
+            )
+        } else {
+            None
+        };
         let menu = crate::menu::render_with_state(
             &completion.candidates,
             self.selected,
-            &self.line[..self.cursor],
+            self.ui
+                .as_ref()
+                .and_then(Workbench::query)
+                .or_else(|| self.filter.as_ref().map(|(f, _)| f.text.as_str()))
+                .unwrap_or(&self.line[..self.cursor]),
             self.width.saturating_sub(1),
             settings,
             crate::menu::MenuState {
+                command: &self.line,
+                form: form.as_ref(),
+                workbench: self.ui.is_some(),
                 incomplete: completion.pending,
                 details: self.details,
+                detail_page: self.detail_page,
+                context_help: help.as_deref(),
                 searching: self.searching,
                 diagnostic: self
                     .ui
@@ -224,7 +264,6 @@ impl Session {
                         .then_some("没有匹配的候选")
                     }),
                 argument_hint: Some(&completion.argument_hint),
-                ..Default::default()
             },
             self.available_rows
                 .unwrap_or_else(|| self.rows.saturating_sub(tail_rows + 2))
@@ -264,7 +303,7 @@ impl Session {
             "candidate_id":id, "expected_line":self.line, "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),
             "lines":menu.lines, "width":menu.width, "tail_rows":tail_rows, "incomplete":completion.incomplete,
             "columns":self.width,"available_rows":self.available_rows,
-            "interaction":if self.ui.as_ref().is_some_and(|ui|ui.form.is_some()) {"form"} else if self.ui.is_some() {"hub"} else {"completion"}})
+            "interaction":if self.filter.is_some() {"filter"} else if self.ui.as_ref().is_some_and(|ui|ui.form.is_some()) {"form"} else if self.ui.is_some() {"hub"} else {"completion"}})
     }
     fn presented(&mut self, value: &Value) {
         if value["revision"].as_u64() != Some(self.revision) {
@@ -281,6 +320,9 @@ impl Session {
         }
     }
     fn accept(&self, value: &Value, token: &str) -> Option<Value> {
+        if self.ui.is_some() {
+            return None;
+        }
         let requested_frame = value["frame_id"].as_u64()?;
         let (frame, identity, candidate, completion) = self
             .visible
@@ -319,10 +361,25 @@ impl Session {
             "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor)})
     }
     fn edit_command(&mut self, text: String, token: &str) -> Value {
+        let patch = self.ui.take().and_then(|ui| ui.patch);
+        self.edit_patch(patch, text, token)
+    }
+    fn edit_patch(
+        &mut self,
+        patch: Option<crate::command::TextEdit>,
+        text: String,
+        token: &str,
+    ) -> Value {
         self.accepting = true;
-        self.ui = None;
+        let finish_line = patch
+            .as_ref()
+            .is_some_and(|e| e.range.start == e.range.end && e.range.end < self.line.len());
+        let (start, end, text) = match patch {
+            Some(edit) => (edit.range.start, edit.range.end, edit.text),
+            _ => (0, self.line.len(), text),
+        };
         json!({"kind":"edit","token":token,"revision":self.revision,"expected_line":self.line,
-            "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),"start":0,"length":self.line.encode_utf16().count(),"text":text})
+            "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),"start":self.line[..start].encode_utf16().count(),"length":self.line[start..end].encode_utf16().count(),"text":text,"finish_line":u8::from(finish_line)})
     }
     fn refresh_hub(&mut self, settings: &Config, token: &str, history: &[String]) -> Value {
         let ui = self.ui.as_mut().expect("active workbench");
@@ -344,7 +401,12 @@ impl Session {
         let Some(ui) = &self.ui else {
             return;
         };
-        let Some(field) = ui.form.as_ref().and_then(|form| form.current()).cloned() else {
+        let Some(field) = ui
+            .form
+            .as_ref()
+            .and_then(|form| form.current())
+            .filter(|f| f.needs_values())
+        else {
             return;
         };
         let generation = ui.generation;
@@ -353,10 +415,22 @@ impl Session {
             return;
         }
         self.values_requested = generation;
+        let field = field.clone();
         let context = ui.form.as_ref().unwrap().provider_context();
+        let definition = ui
+            .catalog
+            .as_ref()
+            .and_then(|c| c.sources.get(&field.source))
+            .cloned();
         thread::spawn(move || {
             let started = Instant::now();
-            let values = crate::hub::parameter_suggestions(&field, &context, &cwd, &environment);
+            let values = crate::hub::parameter_suggestions_in(
+                &field,
+                &context,
+                &cwd,
+                &environment,
+                definition.as_ref(),
+            );
             let _ = tx.send(HostEvent::FormValues(
                 generation,
                 field.name,
@@ -366,6 +440,40 @@ impl Session {
                 environment,
             ));
         });
+    }
+    fn scroll_help(&mut self, key: &str, candidate: Option<&Candidate>, settings: &Config) -> bool {
+        if !self.details || !matches!(key, "PageDown" | "PageUp") {
+            self.detail_page = 0;
+            return false;
+        }
+        let extra = if self.ui.is_none() {
+            crate::inspect::extra(
+                &self.line,
+                self.cursor,
+                candidate,
+                settings.english(&self.line),
+                blueberry_cli::Shell::Pwsh,
+            )
+        } else {
+            None
+        };
+        let max = candidate.map_or(0, |c| {
+            crate::menu::expanded_lines_for(
+                c,
+                (self.width as usize).clamp(1, 100),
+                extra.as_deref(),
+                settings.english(&self.line),
+            )
+            .len()
+            .saturating_sub(1)
+                / 3
+        });
+        self.detail_page = if key == "PageUp" {
+            self.detail_page.saturating_sub(1)
+        } else {
+            (self.detail_page + 1).min(max)
+        };
+        true
     }
     fn ui_key(
         &mut self,
@@ -394,14 +502,133 @@ impl Session {
         self.revision = next;
         self.selected_id = None;
         let key = value["key"].as_str().unwrap_or("");
+        if self.scroll_help(key, seen.as_ref().map(|v| &v.2), settings)
+            && let Some(rows) = self.last_completion.clone()
+        {
+            return Ok(self.paint_snapshot(rows, settings, token));
+        }
         if key == "F1" {
             self.details = !self.details;
+            if let Some(rows) = self.last_completion.clone() {
+                return Ok(self.paint_snapshot(rows, settings, token));
+            }
             return Ok(self.refresh_hub(settings, token, history));
         }
-        if key == "Escape" {
+        if key == "Escape" || (key == "C" && value["modifiers"].as_u64() == Some(4)) {
             self.ui = None;
+            self.filter = None;
             self.visible.clear();
             return Ok(self.clear_frame(token));
+        }
+        let modifiers = value["modifiers"].as_u64().unwrap_or_default();
+        let input = if modifiers & 6 == 0 {
+            let unit = value["character_unit"].as_u64().unwrap_or_default() as u16;
+            let high = self.high_surrogate.take();
+            if (0xd800..=0xdbff).contains(&unit) {
+                self.high_surrogate = Some(unit);
+                None
+            } else {
+                char::decode_utf16(high.into_iter().chain([unit]))
+                    .flatten()
+                    .find(|c| !c.is_control())
+            }
+        } else {
+            None
+        };
+        if self.ui.is_none() && self.filter.is_none() && modifiers == 4 && matches!(key, "F" | "T")
+        {
+            if let Some((_, identity, _, all)) = &seen {
+                self.selected = all
+                    .candidates
+                    .iter()
+                    .position(|c| c.identity() == identity)
+                    .unwrap_or_default();
+                self.filter = Some((Default::default(), all.clone()));
+            } else {
+                return Ok(self.clear_frame(token));
+            }
+        }
+        if let Some((filter, all)) = &mut self.filter {
+            let mut error = None;
+            let focused = seen.as_ref().map(|v| &v.2);
+            match key {
+                "Tab" if modifiers & 1 != 0 => {
+                    let (_, rows) = self.filter.take().unwrap();
+                    self.selected = 0;
+                    return Ok(self.paint_snapshot(rows, settings, token));
+                }
+                "Tab" | "Enter" => {
+                    match filter.edit(all, &self.line, focused, settings.completion.append_space) {
+                        Ok(edit) => {
+                            self.filter = None;
+                            return Ok(self.edit_patch(Some(edit), String::new(), token));
+                        }
+                        Err(e) => error = Some(e.to_string()),
+                    }
+                }
+                "T" if modifiers == 4 => {
+                    if let Some(row) = focused {
+                        error = filter.toggle(row, &self.line).err().map(|e| e.to_string());
+                    }
+                }
+                "UpArrow" | "DownArrow" | "PageUp" | "PageDown" => {
+                    let n = self
+                        .last_completion
+                        .as_ref()
+                        .map_or(0, |c| c.candidates.len());
+                    let step = if key.starts_with("Page") {
+                        settings.ui.max_rows
+                    } else {
+                        1
+                    };
+                    let forward = matches!(key, "DownArrow" | "PageDown");
+                    if n > 0 {
+                        self.selected = if forward {
+                            (self.selected + step).min(n - 1)
+                        } else {
+                            self.selected.saturating_sub(step)
+                        };
+                    }
+                    self.detail_page = 0;
+                }
+                _ => {
+                    let typed;
+                    let op = match key {
+                        "Home" => "home",
+                        "End" => "end",
+                        "LeftArrow" => "left",
+                        "RightArrow" => "right",
+                        "Backspace" => "delete",
+                        "Delete" => "delete_right",
+                        "U" if modifiers == 4 => "clear",
+                        _ => {
+                            typed = input.map(|c| format!("type:{c}")).unwrap_or_default();
+                            &typed
+                        }
+                    };
+                    if filter.input(op) && !matches!(op, "home" | "end" | "left" | "right") {
+                        self.selected = 0;
+                        self.detail_page = 0;
+                    }
+                }
+            }
+            let mut result = filter.apply(all, &self.line);
+            result.argument_hint = filter.caption();
+            if let Some(preview) = filter.preview(
+                all,
+                &self.line,
+                result.candidates.get(self.selected),
+                settings.completion.append_space,
+            ) {
+                result.argument_hint.push_str("  ›  ");
+                result.argument_hint.push_str(&preview);
+            } else if result.candidates.is_empty() {
+                result.argument_hint.push_str("  ·  没有匹配的候选");
+            }
+            result.error = error;
+            result.pending = false;
+            result.incomplete = false;
+            return Ok(self.paint_snapshot(Arc::new(result), settings, token));
         }
         let ui = self.ui.as_mut().context("no active workbench")?;
         ui.error = None;
@@ -411,28 +638,57 @@ impl Session {
                     ui.generation = self.revision;
                 }
             }
+            "Tab" if ui.fixing() => {
+                if let Some((_, _, row, _)) = seen
+                    && let Some(command) = ui.confirm_fix(&row)
+                {
+                    return Ok(self.edit_command(command, token));
+                }
+            }
+            "Tab" if ui.form.is_some() => {
+                if let Some(rows) = self.last_completion.as_ref() {
+                    ui.complete_field(&rows.candidates, self.selected);
+                }
+            }
             "Enter" => {
                 if ui.form.is_some() {
-                    if let Ok(Some(command)) = ui.advance(&self.cwd) {
+                    let shown = seen.as_ref().map(|(_, _, candidate, _)| candidate);
+                    if let Ok(Some(command)) = ui.advance(&self.cwd, shown) {
                         return Ok(self.edit_command(command, token));
                     }
-                    ui.generation = self.revision;
+                    if ui.error.is_none() {
+                        ui.generation = self.revision;
+                    }
                 } else if let Some((_, _, candidate, _)) = seen {
                     match ui.activate(&candidate, shell.0, shell.1, &self.cwd) {
                         Ok(Some(command)) => return Ok(self.edit_command(command, token)),
                         Ok(None) => ui.generation = self.revision,
                         Err(_) => {}
                     }
+                } else if self
+                    .last_completion
+                    .as_ref()
+                    .is_some_and(|list| !list.candidates.is_empty())
+                {
+                    ui.error = Some("候选已更新，请确认高亮项后再按 Enter".into());
                 }
             }
             "Backspace" => {
                 self.high_surrogate = None;
-                ui.input.pop();
+                ui.query_mut().unwrap().pop();
                 self.selected = 0;
             }
             "UpArrow" | "DownArrow" | "PageUp" | "PageDown" => {
-                if ui.form.is_some() && matches!(key, "UpArrow" | "DownArrow") {
-                    ui.cycle(key == "DownArrow");
+                if ui.form.is_some() {
+                    if let Some(rows) = self.last_completion.clone() {
+                        self.selected = ui.move_form(
+                            &rows.candidates,
+                            self.selected,
+                            matches!(key, "DownArrow" | "PageDown"),
+                            matches!(key, "PageUp" | "PageDown").then_some(settings.ui.max_rows),
+                        );
+                        return Ok(self.paint_snapshot(rows, settings, token));
+                    }
                 } else if let Some((_, identity, _, completion)) = seen {
                     let count = completion.candidates.len();
                     if count > 0 {
@@ -450,26 +706,8 @@ impl Session {
                     }
                 }
             }
-            _ if value["modifiers"].as_u64().unwrap_or(0) & 6 == 0 => {
-                let unit = value["character_unit"].as_u64().unwrap_or(0) as u16;
-                if (0xd800..=0xdbff).contains(&unit) {
-                    self.high_surrogate = Some(unit);
-                } else if (0xdc00..=0xdfff).contains(&unit) {
-                    if let Some(high) = self.high_surrogate.take() {
-                        ui.input.push(
-                            char::from_u32(
-                                0x10000 + (u32::from(high) - 0xd800) * 0x400 + u32::from(unit)
-                                    - 0xdc00,
-                            )
-                            .unwrap(),
-                        );
-                    }
-                } else if let Some(ch) =
-                    char::from_u32(u32::from(unit)).filter(|ch| !ch.is_control())
-                {
-                    self.high_surrogate = None;
-                    ui.input.push(ch);
-                }
+            _ if input.is_some() => {
+                ui.type_text().push(input.unwrap());
                 self.selected = 0;
             }
             _ => {}
@@ -504,7 +742,13 @@ impl Session {
         let count = completion.candidates.len();
         self.revision = next;
         self.geometry(value);
-        self.selected = if value["key"] == "F1" {
+        self.selected = if self.scroll_help(
+            value["key"].as_str().unwrap_or(""),
+            completion.candidates.get(current),
+            settings,
+        ) {
+            current
+        } else if value["key"] == "F1" {
             self.details = !self.details;
             current
         } else if value["key"] == "PageDown" || value["key"] == "PageUp" {
@@ -534,8 +778,7 @@ impl Session {
         }
         // Navigation refers to a displayed snapshot, which may precede the
         // most recent asynchronous result.
-        self.last_completion = Some(completion.clone());
-        Ok(self.render((*completion).clone(), settings, token))
+        Ok(self.paint_snapshot(completion, settings, token))
     }
 }
 
@@ -561,6 +804,7 @@ pub fn ensure_bootstrap(directory: &Path) -> Result<PathBuf> {
     let mut digest = Sha256::new();
     digest.update(assembly);
     digest.update(include_bytes!("../shell/direct.ps1"));
+    digest.update(include_bytes!("../shell/direct-optional.ps1"));
     let hash = format!("{:x}", digest.finalize());
     let directory = directory.join(format!("direct-{}", &hash[..16]));
     std::fs::create_dir_all(&directory)?;
@@ -570,6 +814,10 @@ pub fn ensure_bootstrap(directory: &Path) -> Result<PathBuf> {
     crate::editor::install_asset(
         &script,
         format!("\u{feff}{}", include_str!("../shell/direct.ps1")).as_bytes(),
+    )?;
+    crate::editor::install_asset(
+        &directory.join("direct-optional.ps1"),
+        format!("\u{feff}{}", include_str!("../shell/direct-optional.ps1")).as_bytes(),
     )?;
     Ok(script)
 }
@@ -587,15 +835,13 @@ pub fn attach(options: RunOptions, pid: u32) -> Result<u32> {
 fn report_editor_exit(status: std::process::ExitStatus, trace: &Trace) -> u32 {
     let code = status.code().unwrap_or(1) as u32;
     trace.event("direct_editor_exit", None, None, Some(code as usize));
-    // A native CLR crash is different from a pipe failure or a user's exit 1.
-    // Never replay the last command or respawn over an existing shell.
-    if code == 0xe0434352 {
-        eprintln!(
-            "Blueberry：PowerShell 因未处理的 .NET 异常退出（0xE0434352）。请检查 PowerShell 更新，或用 blueberry run --no-profile 启动新会话。未重放命令。"
-        );
-    }
     trace.flush();
     code
+}
+
+fn system_discovery_failure(error: anyhow::Error) -> Value {
+    // A failure to start the worker has no later completion event.
+    json!({"source":"system module export metadata","count":0,"complete":true,"error":error.to_string()})
 }
 
 fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
@@ -611,6 +857,29 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     if trace.enabled() {
         trace.point("direct_start", None, None, crate::latency_layers::qpc()?);
     }
+    // Construct the owner-only pipe while resolving the verified editor.
+    // Join before spawning the child: no connection or authentication race.
+    let endpoint = thread::Builder::new()
+        .name("blueberry-endpoint".into())
+        .spawn(crate::pipe::PipeServer::new_direct)?;
+    // On Windows PowerShell, resolving redirected Documents and filtering
+    // inherited Core modules costs more than reading the bootstrap. Do it
+    // once, in parallel, and use the same ordering for discovery and launch.
+    let editor_started = Instant::now();
+    let shell = options.shell.clone();
+    let version = options.psreadline_version;
+    let preparation = attached
+        .is_none()
+        .then(|| {
+            thread::Builder::new()
+                .name("blueberry-editor".into())
+                .spawn(move || -> Result<_> {
+                    let modules = crate::pty::module_search_paths(&shell);
+                    let editor = crate::editor::select_with_modules(&shell, version, &modules)?;
+                    Ok((modules, editor))
+                })
+        })
+        .transpose()?;
     let configuration_started = Instant::now();
     let settings = config::load(options.config_path.as_deref())?;
     trace.event(
@@ -636,11 +905,15 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
         Some(resources_started.elapsed()),
         None,
     );
-    let editor_started = Instant::now();
-    let editor = if attached.is_none() {
-        crate::editor::select(&options.shell, options.psreadline_version)?
+    if attached.is_none() && !options.no_profile {
+        crate::setup::show_first_hint(&settings);
+    }
+    let (mut modules, editor) = if let Some(preparation) = preparation {
+        preparation
+            .join()
+            .map_err(|_| anyhow::anyhow!("editor preparation exited"))??
     } else {
-        None
+        (Vec::new(), None)
     };
     trace.event(
         "direct_editor_prepare",
@@ -656,8 +929,17 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
             crate::latency_layers::qpc()?,
         );
     }
-    let mut pipe = crate::pipe::PipeServer::new_direct()?;
+
     let mut command = Command::new(&options.shell);
+    command.env_remove("BLUEBERRY_DEV_ENTRY");
+    if config::development_root().is_some() {
+        command.env("BLUEBERRY_DEV_ENTRY", std::env::current_exe()?);
+    }
+    if settings.quick_fix.observe && !settings.history.is_private() {
+        command.env("BLUEBERRY_OBSERVE", "1");
+    } else {
+        command.env_remove("BLUEBERRY_OBSERVE");
+    }
     if settings.history.record && !settings.history.is_private() {
         command.env("BLUEBERRY_RECORD", "1");
     } else {
@@ -668,19 +950,19 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     command.env_remove("BLUEBERRY_INLINE_HISTORY");
     if settings.history.is_private() || settings.history.ignore_psreadline {
         command.env("BLUEBERRY_NO_HISTORY", "1");
-    } else if settings.history.inline {
+    } else if settings.history.inline && settings.trigger.history {
         command.env("BLUEBERRY_INLINE_HISTORY", "1");
     }
-    let inherited_modules = crate::pty::module_search_paths(&options.shell);
-    command.env("PSModulePath", std::env::join_paths(&inherited_modules)?);
     if let Some(editor) = &editor {
-        let mut paths = vec![editor.module_root.clone()];
-        paths.extend(inherited_modules);
+        modules.insert(0, editor.module_root.clone());
         command
-            .env("PSModulePath", std::env::join_paths(paths)?)
             .env("BLUEBERRY_EDITOR_MODULE_ROOT", &editor.module_root)
             .env("BLUEBERRY_EDITOR_DLL_SHA256", &editor.dll_sha256);
     }
+    command.env("PSModulePath", std::env::join_paths(modules)?);
+    let mut pipe = endpoint
+        .join()
+        .map_err(|_| anyhow::anyhow!("pipe setup worker exited"))??;
     if attached.is_none() && trace.enabled() {
         trace.point(
             "direct_spawn_begin",
@@ -777,6 +1059,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     let descriptions = Arc::new(settings.descriptions.clone());
     let mut environment = Arc::new(std::env::vars().collect::<BTreeMap<_, _>>());
     let mut session = Session::new();
+    let mut last_run: Option<crate::fix::LastRun> = None;
     let mut ready = false;
     let mut automatic = false;
     let journal = (settings.history.record && !settings.history.is_private() && attached.is_none())
@@ -962,7 +1245,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             }) {
                                 Ok(discovery) => system_discovery = Some(discovery),
                                 Err(error) => {
-                                    adapter_status["system_commands"] = json!({"source":"system module export metadata","count":0,"error":error.to_string()});
+                                    adapter_status["system_commands"] =
+                                        system_discovery_failure(error);
                                     status_writer.update(adapter_status.clone());
                                 }
                             }
@@ -991,6 +1275,19 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             }
                         }
                         Some("accepted") if ready => {
+                            last_run = match (
+                                value["line"].as_str(),
+                                value["cwd"].as_str(),
+                                value["success"].as_bool(),
+                            ) {
+                                (Some(line), Some(cwd), Some(success))
+                                    if settings.quick_fix.observe
+                                        && !settings.history.is_private() =>
+                                {
+                                    crate::fix::LastRun::capture(line, Path::new(cwd), success)
+                                }
+                                _ => None,
+                            };
                             if let (Some(journal), Some(line), Some(cwd)) =
                                 (&journal, value["line"].as_str(), value["cwd"].as_str())
                             {
@@ -1018,10 +1315,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 if let Some(learning) = &learning {
                                     learning.refresh();
                                 }
-                                if !history_requested
-                                    && !settings.history.is_private()
-                                    && !settings.history.ignore_psreadline
-                                {
+                                if !history_requested && settings.history.use_native() {
                                     history_requested = true;
                                     if let Some(path) = value["history_path"]
                                         .as_str()
@@ -1154,8 +1448,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             ) {
                                 Ok(discovery) => system_discovery = Some(discovery),
                                 Err(error) => {
-                                    adapter_status["system_commands"]["error"] =
-                                        json!(error.to_string());
+                                    adapter_status["system_commands"] =
+                                        system_discovery_failure(error);
                                     status_writer.update(adapter_status.clone());
                                 }
                             }
@@ -1212,11 +1506,15 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 session.cwd = cwd.clone();
                                 crate::packs::set_cwd(cwd.clone());
                             }
+                            let trigger = crate::trigger::policy(
+                                &settings,
+                                &session.line,
+                                session.cursor,
+                                value["manual"] == true,
+                            );
                             if value["event"] == "cancel"
                                 || (value["event"] == "query"
-                                    && ((!settings.completion.auto_trigger
-                                        && value["manual"] != true)
-                                        || session.line.trim().is_empty()))
+                                    && (!trigger.show || session.line.trim().is_empty()))
                             {
                                 session.ui = None;
                                 active_query = None;
@@ -1239,16 +1537,22 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                     w.cancel = true;
                                     w.query = None;
                                 });
-                                session.ui = Some(Workbench {
-                                    input: String::new(),
-                                    active: true,
-                                    form: None,
-                                    project: false,
-                                    templates: Default::default(),
-                                    error: None,
-                                    generation: session.revision,
-                                    ..Default::default()
-                                });
+                                let mut workbench = Workbench::default();
+                                workbench.open();
+                                workbench.catalog =
+                                    worker.0.0.lock().unwrap().catalog_snapshot.clone();
+                                workbench.ranking = crate::hub::intent::Context::new(
+                                    &session.cwd,
+                                    learning.as_ref().map(Learning::snapshot),
+                                );
+                                if settings.quick_fix.observe && !settings.history.is_private() {
+                                    workbench.last_failed = last_run
+                                        .as_ref()
+                                        .and_then(|r| r.failed_at(&session.cwd))
+                                        .map(str::to_owned);
+                                }
+                                workbench.generation = session.revision;
+                                session.ui = Some(workbench);
                                 pipe.write_json(&session.refresh_hub(&settings, &token, &history))?;
                                 continue;
                             }
@@ -1273,14 +1577,22 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 fuzzy: settings.completion.fuzzy,
                                 usage: learning.as_ref().map(Learning::snapshot),
                                 environment: environment.clone(),
-                                environment_history: environment_history.clone(),
+                                environment_history: if crate::trigger::history(&settings, tool) {
+                                    environment_history.clone()
+                                } else {
+                                    Arc::default()
+                                },
                                 dynamic: settings.dynamic_for(tool),
                                 searching: session.searching,
                                 help_enabled: settings.help_for(tool),
+                                delay: trigger.delay,
                                 queued_at: arrived,
                             };
                             active_query = Some(query.clone());
-                            Arc::make_mut(&mut environment).remove("BLUEBERRY_REMOTE_REQUESTED");
+                            if environment.contains_key("BLUEBERRY_REMOTE_REQUESTED") {
+                                Arc::make_mut(&mut environment)
+                                    .remove("BLUEBERRY_REMOTE_REQUESTED");
+                            }
                             worker.update(|w| w.query = Some(query));
                         }
                         Some("accept") if ready => {
@@ -1309,6 +1621,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                         Some("ui_key") if ready => {
                             trace.event("direct_ui_key", value["revision"].as_u64(), None, None);
                             trace.flush();
+                            // An explicit palette/filter owns its visible snapshot until the next native edit.
+                            active_query = None;
                             let frame = match session.ui_key(
                                 &value,
                                 &settings,
@@ -1378,6 +1692,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                 if let HostEvent::Completion(revision, _, _) = &event
                     && ready
                     && session.ui.is_none()
+                    && session.filter.is_none()
                     && !session.accepting
                     && active_query.as_ref().is_some_and(|query| {
                         query.revision == *revision
@@ -1451,9 +1766,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                 worker.update(|w| w.system_commands = Some(commands));
                             }
                             Err(error) => {
-                                adapter_status["system_commands"]["complete"] = json!(true);
-                                adapter_status["system_commands"]["error"] =
-                                    json!(error.to_string());
+                                adapter_status["system_commands"] = system_discovery_failure(error);
                             }
                         }
                         adapter_status["system_commands"]["cache"] =
@@ -1461,6 +1774,13 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                         status_writer.update(adapter_status.clone());
                     }
                 } else if let HostEvent::HistoryLoaded(_, values, names, partial, elapsed) = event {
+                    if let Some(learning) = &learning
+                        && settings.history.use_native()
+                    {
+                        learning.set_history(crate::native_history::counts(
+                            values.iter().map(String::as_str),
+                        ));
+                    }
                     environment_history = names.into();
                     trace.event("history_load", None, Some(elapsed), Some(values.len()));
                     let mut merged = history.clone();
@@ -1492,6 +1812,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                         && let Some(form) = ui.form.as_mut()
                         && form.current().is_some_and(|field| field.name == name)
                     {
+                        ui.loading_values = false;
                         match values {
                             Ok(values) => form.set_values(&name, values),
                             Err(error) => ui.error = Some(error),
@@ -1504,25 +1825,51 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
             }
         }
     })();
-    if let Err(error) = &served {
+    let code = match served {
+        Ok(code) => code,
+        Err(error) => {
+            adapter_status["automatic_menu"] = json!(false);
+            adapter_status["disabled_reason"] =
+                json!(format!("direct service disabled: {error:#}"));
+            status_writer.update(adapter_status.clone());
+            pipe.disable();
+            drop(worker);
+            trace.event("direct_service_disabled", None, None, None);
+            trace.flush();
+            match child.as_mut() {
+                Some(editor) => report_editor_exit(editor.wait()?, &trace),
+                None => 0,
+            }
+        }
+    };
+    // The pipe can close before the process handle signals. Prefer the
+    // observed shell exit over a secondary disconnect. Never replay input.
+    if code == 0xe0434352 {
+        let reason = if settings.ui.language.english() {
+            "PowerShell exited with 0xE0434352 (possible unhandled .NET exception). Check for PowerShell updates or start a new session with blueberry run --no-profile. No commands were replayed."
+        } else {
+            "PowerShell 以 0xE0434352 退出，可能遇到了未处理的 .NET 异常。请检查 PowerShell 更新，或用 blueberry run --no-profile 启动新会话。未重放命令。"
+        };
+        eprintln!("Blueberry: {reason}");
         adapter_status["automatic_menu"] = json!(false);
-        adapter_status["disabled_reason"] = json!(format!("direct service disabled: {error:#}"));
-        status_writer.update(adapter_status);
-        pipe.disable();
-        drop(worker);
-        trace.event("direct_service_disabled", None, None, None);
-        trace.flush();
-        return Ok(match child.as_mut() {
-            Some(editor) => report_editor_exit(editor.wait()?, &trace),
-            None => 0,
-        });
+        adapter_status["editor_exit_code"] = json!(code);
+        adapter_status["disabled_reason"] = json!(reason);
+        status_writer.finish(adapter_status);
     }
-    served
+    Ok(code)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn metadata_launch_errors_are_terminal() {
+        let status = system_discovery_failure(anyhow::anyhow!("worker unavailable"));
+        assert_eq!(status["complete"], true);
+        assert_eq!(status["count"], 0);
+        assert_eq!(status["error"], "worker unavailable");
+    }
+
     #[test]
     fn automatic_selection_follows_late_best_candidate() {
         let mut session = Session::new();

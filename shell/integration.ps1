@@ -45,6 +45,7 @@ $blueberryStateDefaults = [ordered]@{
     BLUEBERRY_PIPE_BUFFER         = $null
     BLUEBERRY_PIPE_SEQUENCE       = [int64]0
     BLUEBERRY_PIPE_ENABLED        = $false
+    BLUEBERRY_PIPE_SEND_DISABLED  = $false
     BLUEBERRY_EDIT_PATH           = $null
     BLUEBERRY_REQUEST_PATH        = $null
     BLUEBERRY_KEY_PREFIX          = 'F12'
@@ -294,6 +295,7 @@ function Initialize-BlueberryPipe {
         # setters are unsupported on this implementation.
         $script:BLUEBERRY_PIPE_BUFFER = [byte[]]::new(1048576)
         $script:BLUEBERRY_PIPE_ENABLED = $true
+        $script:BLUEBERRY_PIPE_SEND_DISABLED = $false
         if ($env:BLUEBERRY_DIRECT_PIPE -eq '1') {
             [IO.File]::WriteAllText($env:BLUEBERRY_DIRECT_STATUS_PATH, 'connected')
         }
@@ -347,7 +349,8 @@ function Send-BlueberryPipeEvent {
         [System.Collections.IDictionary]$Payload
     )
 
-    if (-not $script:BLUEBERRY_PIPE_ENABLED -or $null -eq $script:BLUEBERRY_PIPE_STREAM) {
+    if (-not $script:BLUEBERRY_PIPE_ENABLED -or $script:BLUEBERRY_PIPE_SEND_DISABLED -or
+        $null -eq $script:BLUEBERRY_PIPE_STREAM) {
         return $false
     }
     # Serializing either the envelope or its OSC barrier must not emit a
@@ -383,16 +386,26 @@ function Send-BlueberryPipeEvent {
         try {
             $writeTask = $stream.WriteAsync($bytes, 0, $bytes.Length, $cts.Token)
             if (-not $writeTask.Wait(50)) {
-                Write-BlueberryPipeDiagnostic 'write_timeout'
                 $cts.Cancel()
-                try {
-                    $writeTask.Wait(50) | Out-Null
-                } catch {
+                try { [void]$writeTask.Wait(50) } catch { }
+                # A write can reach the server before cancellation wins the
+                # race with its completion callback. Publish the usual barrier
+                # exactly once in that case. Never write the event a second time.
+                if ($writeTask.Status -ne [Threading.Tasks.TaskStatus]::RanToCompletion) {
+                    Write-BlueberryPipeDiagnostic 'write_timeout'
+                    if ($writeTask.IsCanceled -and $stream.IsConnected -and $env:BLUEBERRY_DIRECT_PIPE -ne '1') {
+                        # The host may have already queued an edit before its
+                        # apply chord. Keep the duplex receive side alive.
+                        # Subsequent events use OSC for this nested session.
+                        $script:BLUEBERRY_PIPE_SEND_DISABLED = $true
+                    } else {
+                        Disable-BlueberryPipe
+                    }
+                    return $false
                 }
-                Disable-BlueberryPipe
-                return $false
+                Write-BlueberryPipeDiagnostic 'write_completed_during_cancel'
             }
-            $writeTask.GetAwaiter().GetResult()
+            [void]$writeTask.GetAwaiter().GetResult()
         } finally {
             $cts.Dispose()
         }
@@ -454,14 +467,14 @@ function Read-BlueberryPipeJson {
             try {
                 $readTask = $stream.ReadAsync($bytes, $offset, $remaining, $cts.Token)
                 if (-not $readTask.Wait(50)) {
-                    Write-BlueberryPipeDiagnostic 'read_timeout'
                     $cts.Cancel()
-                    try {
-                        $readTask.Wait(50) | Out-Null
-                    } catch {
+                    try { [void]$readTask.Wait(50) } catch { }
+                    if ($readTask.Status -ne [Threading.Tasks.TaskStatus]::RanToCompletion) {
+                        Write-BlueberryPipeDiagnostic 'read_timeout'
+                        Disable-BlueberryPipe
+                        return $null
                     }
-                    Disable-BlueberryPipe
-                    return $null
+                    Write-BlueberryPipeDiagnostic 'read_completed_during_cancel'
                 }
                 $read = $readTask.GetAwaiter().GetResult()
             } finally {
@@ -572,6 +585,11 @@ function Send-BlueberryEvent {
         # The experimental direct service fails closed. A disconnected pipe
         # must not send its private protocol frames to the visible terminal.
         return
+    }
+    if ($script:BLUEBERRY_PIPE_SEND_DISABLED -or
+        (-not $script:BLUEBERRY_PIPE_ENABLED -and $script:BLUEBERRY_PIPE_NAME)) {
+        $payload['transport'] = 'osc'
+        $payload['request_transport'] = if ($script:BLUEBERRY_PIPE_ENABLED) { 'pipe' } else { 'file' }
     }
     [void](Send-BlueberryOscPayload -Payload $payload)
 }
@@ -3387,7 +3405,7 @@ function Send-BlueberryCapabilities {
         # Report the transport that actually accepted this event. A failed
         # named-pipe connection is reflected as OSC here, so host A/B probes
         # cannot mistake a silent fallback for a pipe run.
-        transport    = if ($script:BLUEBERRY_PIPE_ENABLED) { 'pipe' } else { 'osc' }
+        transport    = if ($script:BLUEBERRY_PIPE_ENABLED -and -not $script:BLUEBERRY_PIPE_SEND_DISABLED) { 'pipe' } else { 'osc' }
         shell_version = [string]$PSVersionTable.PSVersion
         psreadline_version = if ($null -ne (Get-Module PSReadLine)) { [string](Get-Command Get-PSReadLineOption -CommandType Cmdlet -ErrorAction Stop).Module.Version } else { $null }
         capabilities = $capabilityMap

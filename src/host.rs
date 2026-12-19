@@ -73,7 +73,7 @@ fn render_overlay(
     if state.prompt && !state.dismissed && state.reflow == Reflow::Ready {
         let status = state.completion.error.as_deref().or_else(|| {
             ((state.manual_completion
-                || (state.config.completion.auto_trigger
+                || (crate::trigger::policy(&state.config, &state.line, state.cursor, false).show
                     && !state.line.trim().is_empty()
                     && state.workbench.query().is_none()
                     && state.interaction_mode == InteractionMode::Completion))
@@ -88,6 +88,20 @@ fn render_overlay(
                 .get(state.completion.replace_start..state.cursor)
                 .unwrap_or("")
         });
+        let form = state
+            .workbench
+            .form_view(&state.completion.candidates, state.selected);
+        let context_help = if state.details && !state.workbench.active {
+            crate::inspect::extra(
+                &state.line,
+                state.cursor,
+                state.completion.candidates.get(state.selected),
+                state.config.english(&state.line),
+                blueberry_cli::Shell::Pwsh,
+            )
+        } else {
+            None
+        };
         draw_overlay(
             &mut state.overlay,
             state.parser.screen(),
@@ -98,16 +112,21 @@ fn render_overlay(
             query,
             &state.config,
             crate::menu::MenuState {
+                command: &state.line,
+                form: form.as_ref(),
+                workbench: state.workbench.active,
                 incomplete: state.completion.pending,
                 details: state.details,
                 detail_page: state.detail_page,
+                context_help: context_help.as_deref(),
                 argument_hint: Some(state.completion.argument_hint.as_str()),
                 searching: state.searching && state.workbench.query().is_none(),
-                diagnostic: state.notification.as_deref().or(status).or_else(|| {
-                    (state.completion.candidates.is_empty()
-                        && state.workbench.query().is_some_and(|q| !q.is_empty()))
-                    .then_some("无匹配命令")
-                }),
+                diagnostic: state
+                    .workbench
+                    .error
+                    .as_deref()
+                    .or(state.notification.as_deref())
+                    .or(status),
             },
         )?;
         state.presented_candidate = state
@@ -276,6 +295,7 @@ struct Query {
     dynamic: bool,
     searching: bool,
     help_enabled: bool,
+    delay: std::time::Duration,
     queued_at: Instant,
 }
 mod worker;
@@ -651,13 +671,29 @@ struct State {
     pending_history_paste: Option<(String, u64)>,
 }
 
+// The nested adapter can lose its event writer while an edit is already
+// waiting in the opposite direction. Track the two directions independently.
+fn record_event_fallback(status: &mut Value, event: &Value) -> bool {
+    if !status.is_object()
+        || event["transport"] != "osc"
+        || !matches!(event["request_transport"].as_str(), Some("pipe" | "file"))
+        || (status["transport"] == "osc"
+            && status["request_transport"] == event["request_transport"])
+    {
+        return false;
+    }
+    status["transport"] = json!("osc");
+    status["request_transport"] = event["request_transport"].clone();
+    true
+}
+
 impl State {
     fn request_form_values(&mut self) {
         self.form_values_request = self.form_values_request.wrapping_add(1);
         let Some(field) = self.workbench.form.as_ref().and_then(|form| form.current()) else {
             return;
         };
-        if !matches!(field.kind.as_str(), "file" | "directory") && field.source.is_empty() {
+        if !field.needs_values() {
             return;
         }
         let field = field.clone();
@@ -667,9 +703,21 @@ impl State {
         let request = self.form_values_request;
         let name = field.name.clone();
         let tx = self.event_tx.clone();
+        let definition = self
+            .workbench
+            .catalog
+            .as_ref()
+            .and_then(|c| c.sources.get(&field.source))
+            .cloned();
         thread::spawn(move || {
             let started = Instant::now();
-            let values = crate::hub::parameter_suggestions(&field, &context, &cwd, &environment);
+            let values = crate::hub::parameter_suggestions_in(
+                &field,
+                &context,
+                &cwd,
+                &environment,
+                definition.as_ref(),
+            );
             let _ = tx.send(HostEvent::FormValues(
                 request,
                 name,
@@ -679,13 +727,6 @@ impl State {
                 environment,
             ));
         });
-    }
-    fn cycle_form_value(&mut self, forward: bool) -> bool {
-        if !self.workbench.cycle(forward) {
-            return false;
-        }
-        self.refresh_hub();
-        true
     }
     fn refresh_hub(&mut self) {
         if !self.workbench.active {
@@ -741,7 +782,8 @@ impl State {
                 }
                 self.descriptions = Arc::new(std::mem::take(&mut config.descriptions));
                 self.config = config;
-                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                if !self.config.history.use_native() {
+                    self.learning.set_history(BTreeMap::new());
                     self.hub_history.clear();
                     self.environment_history = Arc::default();
                     self.hub_history_path = None;
@@ -816,6 +858,11 @@ impl State {
         }
     }
     fn message(&mut self, value: Value, _writer: &mut impl Write, worker: &Worker) -> Result<()> {
+        if value["event"] != "capabilities"
+            && record_event_fallback(&mut self.adapter_status, &value)
+        {
+            self.status_writer.update(self.adapter_status.clone());
+        }
         self.trace.event(
             "nested_message",
             Some(self.revision),
@@ -1111,10 +1158,10 @@ impl State {
                     }
                     return Ok(());
                 }
+                let trigger = crate::trigger::policy(&self.config, line, cursor, self.explicit);
                 if self.interaction_mode == InteractionMode::Completion
                     && !self.dismissed
-                    && (self.explicit
-                        || (self.config.completion.auto_trigger && !line.trim().is_empty()))
+                    && trigger.show
                 {
                     let tool_name = self
                         .context
@@ -1141,13 +1188,24 @@ impl State {
                             .enabled
                             .then(|| self.learning.snapshot()),
                         environment: self.shell_environment.clone(),
-                        environment_history: self.environment_history.clone(),
+                        environment_history: if crate::trigger::history(&self.config, tool_name) {
+                            self.environment_history.clone()
+                        } else {
+                            Arc::default()
+                        },
                         dynamic: self.config.dynamic_for(tool_name),
                         searching: self.searching,
                         help_enabled: self.config.help_for(tool_name),
+                        delay: trigger.delay,
                         queued_at: Instant::now(),
                     };
-                    Arc::make_mut(&mut self.shell_environment).remove("BLUEBERRY_REMOTE_REQUESTED");
+                    if self
+                        .shell_environment
+                        .contains_key("BLUEBERRY_REMOTE_REQUESTED")
+                    {
+                        Arc::make_mut(&mut self.shell_environment)
+                            .remove("BLUEBERRY_REMOTE_REQUESTED");
+                    }
                     self.schedule_metadata();
                     worker.update(|w| w.query = Some(query));
                 }
@@ -1185,7 +1243,7 @@ impl State {
                 if request_number(&value["request_id"]) == self.native_request {
                     self.native_request = None;
                 }
-                if self.config.history.is_private() || self.config.history.ignore_psreadline {
+                if !self.config.history.use_native() {
                     self.hub_history.clear();
                     self.environment_history = Arc::default();
                     self.history_pending = false;
@@ -1561,13 +1619,17 @@ impl State {
     }
 
     fn fill_workbench(&mut self, command: String, writer: &mut impl Write) -> Result<()> {
+        let (start, end, command) = match self.workbench.patch.take() {
+            Some(edit) => (edit.range.start, edit.range.end, edit.text),
+            _ => (0, self.line.len(), command),
+        };
         self.workbench.form = None;
         self.workbench.project = false;
         self.workbench.close();
         self.searching = false;
         self.completion = Completion {
-            replace_start: 0,
-            replace_end: self.line.len(),
+            replace_start: start,
+            replace_end: end,
             candidates: vec![Candidate {
                 label: command.clone(),
                 insert_text: command,
@@ -1666,7 +1728,8 @@ impl State {
             use crossterm::event::{KeyCode, KeyModifiers};
             match event {
                 Event::Paste(text) => {
-                    if let Some(query) = self.workbench.query_mut() {
+                    if self.workbench.active {
+                        let query = self.workbench.type_text();
                         query.push_str(&text.replace(['\r', '\n'], " "));
                     }
                     self.refresh_hub();
@@ -1677,6 +1740,8 @@ impl State {
                     if input::configured(&Event::Key(key), &self.config.keys)
                         .is_some_and(|i| matches!(i, Input::Hub))
                         || key.code == KeyCode::Esc
+                        || (key.code == KeyCode::Char('c')
+                            && key.modifiers == KeyModifiers::CONTROL)
                     {
                         self.workbench.close();
                         self.workbench.form = None;
@@ -1688,7 +1753,7 @@ impl State {
                         return Ok(());
                     }
                     match key.code {
-                        KeyCode::BackTab if self.workbench.form.is_some() => {
+                        KeyCode::BackTab => {
                             if self.workbench.back() {
                                 self.request_form_values();
                                 self.refresh_hub();
@@ -1700,7 +1765,7 @@ impl State {
                                 .modifiers
                                 .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
                         {
-                            self.workbench.query_mut().unwrap().push(ch);
+                            self.workbench.type_text().push(ch);
                             self.refresh_hub();
                             return Ok(());
                         }
@@ -1709,11 +1774,34 @@ impl State {
                             self.refresh_hub();
                             return Ok(());
                         }
+                        KeyCode::Up | KeyCode::Down | KeyCode::PageUp | KeyCode::PageDown
+                            if self.workbench.form.is_some() =>
+                        {
+                            self.selected = self.workbench.move_form(
+                                &self.completion.candidates,
+                                self.selected,
+                                matches!(key.code, KeyCode::Down | KeyCode::PageDown),
+                                matches!(key.code, KeyCode::PageUp | KeyCode::PageDown)
+                                    .then_some(self.config.ui.max_rows),
+                            );
+                            return Ok(());
+                        }
+                        KeyCode::Tab if self.workbench.fixing() => {
+                            if let Some(shown) = self.presented_candidate.as_ref()
+                                && let Some(command) = self.workbench.confirm_fix(&shown.candidate)
+                            {
+                                return self.fill_workbench(command, writer);
+                            }
+                            return Ok(());
+                        }
+                        KeyCode::Tab if self.workbench.form.is_some() => {
+                            self.workbench
+                                .complete_field(&self.completion.candidates, self.selected);
+                            self.refresh_hub();
+                            return Ok(());
+                        }
                         KeyCode::Up | KeyCode::Down => {
                             let forward = key.code == KeyCode::Down;
-                            if self.cycle_form_value(forward) {
-                                return Ok(());
-                            }
                             self.selected = self.workbench.navigate(
                                 self.selected,
                                 self.completion.candidates.len(),
@@ -1746,15 +1834,15 @@ impl State {
                         }
                         KeyCode::Enter => {
                             if self.workbench.form.is_some() {
-                                let command = match self.workbench.advance(&self.cwd) {
+                                let shown = self
+                                    .presented_candidate
+                                    .as_ref()
+                                    .map(|shown| &shown.candidate);
+                                let command = match self.workbench.advance(&self.cwd, shown) {
                                     Ok(command) => command,
-                                    Err(error) => {
-                                        self.notification = Some(format!("{error:#}"));
-                                        return Ok(());
-                                    }
+                                    Err(_) => return Ok(()),
                                 };
                                 let Some(command) = command else {
-                                    *self.workbench.query_mut().unwrap() = String::new();
                                     self.request_form_values();
                                     self.refresh_hub();
                                     return Ok(());
@@ -2062,7 +2150,7 @@ impl State {
                     .candidates
                     .get(self.selected)
                     .map(|c| {
-                        crate::menu::detail_lines(
+                        crate::menu::expanded_lines(
                             c,
                             (self.parser.screen().size().1 as usize).min(
                                 if self.config.ui.width == 0 {
@@ -2071,6 +2159,18 @@ impl State {
                                     self.config.ui.width
                                 },
                             ),
+                            if self.workbench.active {
+                                None
+                            } else {
+                                crate::inspect::extra(
+                                    &self.line,
+                                    self.cursor,
+                                    Some(c),
+                                    self.config.english(&self.line),
+                                    blueberry_cli::Shell::Pwsh,
+                                )
+                            }
+                            .as_deref(),
                         )
                         .len()
                         .saturating_sub(1)
@@ -2272,12 +2372,18 @@ impl State {
                     work.query = None;
                 });
                 self.workbench.open();
+                self.workbench.catalog = worker.0.0.lock().unwrap().catalog_snapshot.clone();
+                self.workbench.ranking = crate::hub::intent::Context::new(
+                    &self.cwd,
+                    self.config
+                        .learning
+                        .enabled
+                        .then(|| self.learning.snapshot()),
+                );
                 self.workbench.form = None;
                 // A private session must neither request history nor leave a
                 // completed workbench waiting for a reply that will be discarded.
-                self.history_pending = self.history_ready
-                    && !self.config.history.is_private()
-                    && !self.config.history.ignore_psreadline;
+                self.history_pending = self.history_ready && self.config.history.use_native();
                 self.history_queued = self.history_pending;
                 self.details = false;
                 self.selected = 0;
@@ -3020,6 +3126,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
                 HostEvent::HistoryLoaded(request, history, names, partial, elapsed) => {
                     trace.event("history_load", None, Some(elapsed), Some(history.len()));
                     if request == state.history_request {
+                        if state.config.history.use_native() && state.config.learning.enabled {
+                            state.learning.set_history(crate::native_history::counts(
+                                history.iter().map(String::as_str),
+                            ));
+                        }
                         state.hub_history = history;
                         state.environment_history = names.into();
                         state.history_pending = false;
@@ -3045,9 +3156,10 @@ pub fn run(options: RunOptions) -> Result<u32> {
                         && let Some(form) = state.workbench.form.as_mut()
                         && form.current().is_some_and(|field| field.name == name)
                     {
+                        state.workbench.loading_values = false;
                         match values {
                             Ok(values) => form.set_values(&name, values),
-                            Err(error) => state.notification = Some(error),
+                            Err(error) => state.workbench.error = Some(error),
                         }
                         state.refresh_hub();
                         ui_dirty = true;
@@ -3221,7 +3333,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
             // mistake a partially repainted selector for a completed frame.
             let value = json!({"event":"hub_presented", "revision":shown.revision,
                 "label":shown.candidate.label, "id":shown.candidate.id,
-                "query":state.workbench.query(),
+                "query":if state.workbench.fixing(){None}else{state.workbench.query()},
                 "field":state.workbench.form.as_ref().map(|form| form.position()),
                 "incomplete":state.completion.incomplete});
             frame.extend_from_slice(format!("\x1b]7776;{token};{value}\x07").as_bytes());
@@ -3334,6 +3446,25 @@ mod snapshot_tests {
             selection_after_refresh(&full, 2, true, &Completion::default()),
             0
         );
+    }
+    #[test]
+    fn nested_event_fallback_preserves_the_reported_edit_route() {
+        let mut status = json!({"transport":"pipe", "ready":true});
+        let half = json!({"event":"buffer","transport":"osc","request_transport":"pipe"});
+        assert!(!record_event_fallback(&mut Value::Null, &half));
+        assert!(!record_event_fallback(
+            &mut status,
+            &json!({"event":"buffer"})
+        ));
+        assert!(record_event_fallback(&mut status, &half));
+        assert_eq!(
+            status,
+            json!({"transport":"osc","request_transport":"pipe","ready":true})
+        );
+        assert!(!record_event_fallback(&mut status, &half));
+        let full = json!({"event":"buffer","transport":"osc","request_transport":"file"});
+        assert!(record_event_fallback(&mut status, &full));
+        assert_eq!(status["request_transport"], "file");
     }
     #[test]
     fn default_host_and_explicit_compatibility_transport() {

@@ -1,0 +1,100 @@
+git.repo|git|not a git repository~不是一个 git 仓库|当前目录不属于 Git 工作区|检查仓库根目录或 -C 指向的位置|Get-Location|只读|0
+git.upstream|git push|has no upstream branch~没有上游分支|当前分支未关联上游|查看跟踪关系，核对远端和分支后再选择是否设置上游|git branch -vv|后续推送会更新远端|1
+git.reject|git push|non-fast-forward~fetch first|推送未能快进远端|先检查本地与远程跟踪分支的差异，避免强制推送|git log --oneline --graph --all -20|同步会访问远端|1
+git.refspec|git push|src refspec|推送来源无法匹配本地引用|确认分支名和是否已有提交|git branch --show-current|重新推送影响远端|1
+git.conflict|git merge|automatic merge failed~merge conflict in|合并留下冲突|逐个检查未合并文件，解决后再暂存|git diff --name-only --diff-filter=U|解决冲突会改动文件|0
+git.dirty|git switch,git checkout|would be overwritten by checkout~would be overwritten by switch|切换可能覆盖未保存改动|核对文件后再决定提交或保存改动|git status --short|覆盖会丢失改动|0
+git.badref|git switch|invalid reference|找不到切换目标|核对大小写以及本地和远程跟踪分支|git branch --all|只读|0
+git.duplicate|git switch,git branch|already exists|目标分支名已被占用|先查看现有分支，不要直接强制重建|git branch --list|强制重建会移动分支指针|0
+git.identity|git commit|author identity unknown~please tell me who you are|提交身份未配置|检查仓库的作者配置后设置正确身份|git config --get user.name|配置可能包含个人信息|0
+git.empty|git commit|nothing to commit~no changes added to commit|没有可提交的暂存内容|核对未跟踪文件和暂存差异|git status --short|只读|0
+git.diverged|git pull|need to specify how to reconcile divergent branches~not possible to fast-forward|本地和上游历史分叉|检查提交图，按团队约定选择合并或变基|git log --oneline --graph --all -20|变基会重写历史|1
+git.unmerged|git pull,git commit|unmerged files|工作区仍有冲突文件|查看未合并路径，处理完再继续|git diff --name-only --diff-filter=U|解决冲突会改动文件|0
+npm.script|npm run,npm run-script|missing script:|当前包未定义该脚本|列出当前包的可用脚本，核对名称和目录|npm run|执行脚本前检查内容|0
+npm.manifest|npm|could not read package.json~enoent: no such file or directory, open 'package.json|找不到项目清单|检查目录和清单名称|Get-ChildItem -Name package.json|只读|0
+npm.peer|npm install,npm ci|eresolve unable to resolve dependency tree~eresolve could not resolve|依赖版本约束冲突|核对同级依赖要求，避免强制安装|npm ls --depth=0|安装可能运行项目脚本|1
+npm.registry|npm install,npm ci|e404~404 not found|注册表没有返回依赖|核对包名、版本和注册表，不要粘贴凭据|npm config get registry|重新安装将访问注册表|1
+npm.lock|npm ci|can only install packages when~can only be installed with an existing package-lock|清单和锁文件不匹配或缺失|检查锁文件差异，确认包管理器|git diff -- package.json package-lock.json|更新锁文件会修改项目|0
+pnpm.script|pnpm run|err_pnpm_no_script~missing script:|当前工作区包没有此脚本|核对所在包及脚本列表|pnpm run|执行脚本前检查内容|0
+pnpm.lock|pnpm install|err_pnpm_outdated_lockfile|冻结安装检测到锁文件过期|比较清单和锁文件，确认是否需要重新生成|git diff -- package.json pnpm-lock.yaml|更新锁文件会修改项目|1
+pnpm.root|pnpm add|err_pnpm_adding_to_root|操作落在工作区根包|先确认目标子包，不要盲目添加根包选项|pnpm list -r --depth -1|添加依赖会修改清单|0
+pnpm.manifest|pnpm|err_pnpm_no_importer_manifest_found|当前路径没有包清单|确认工作区根目录或进入目标包|Get-Location|只读|0
+cargo.manifest|cargo|could not find `cargo.toml`~could not find cargo.toml|没有找到 Cargo 清单|进入包目录或指定 --manifest-path|Get-Location|只读|0
+cargo.feature|cargo build,cargo test,cargo check,cargo run|does not contain this feature~does not have that feature~does not have these features|选中的包没有该特性|核对清单中的 features 和选中包|cargo metadata --no-deps --format-version 1 --offline|元数据可能含本机路径|0
+cargo.package|cargo test,cargo build,cargo check,cargo run|package id specification|工作区中未匹配到包|核对 -p 使用的是清单包名|cargo metadata --no-deps --format-version 1 --offline|元数据可能含本机路径|0
+cargo.test|cargo test|no test target named|没有对应集成测试目标|检查 tests 目录，单元测试可按名称筛选|Get-ChildItem -Name tests|只读|0
+cargo.bin|cargo run,cargo build|no bin target named|找不到二进制目标|确认 --bin 指定的是目标名|cargo metadata --no-deps --format-version 1 --offline|元数据可能含本机路径|0
+cargo.multi|cargo run|could not determine which binary to run|存在多个启动目标|查看目标后显式指定 --bin|cargo metadata --no-deps --format-version 1 --offline|启动程序会执行项目代码|0
+cargo.lock|cargo build,cargo test,cargo check|needs to be updated but --locked~cannot update the lock file|锁文件与本次解析不符|核对清单修改和锁文件差异|git diff -- Cargo.toml Cargo.lock|更新锁文件可能访问注册表|1
+cargo.tool|cargo|no such command:|工具链未提供此子命令|列出当前可用的 Cargo 子命令|cargo --list|只读|0
+docker.daemon|docker|cannot connect to the docker daemon~is the docker daemon running|Docker 引擎连接失败|检查服务状态和当前上下文|docker context show|连接上下文可能指向远端|0
+docker.name|docker run|is already in use by container|容器名称可能冲突|核对已存在容器并选择新名称，不自动删除|docker ps -a|可能连接远程引擎|1
+docker.port|docker run,docker compose up|port is already allocated~address already in use|主机端口已被占用|查看占用并在编辑器中调整主机端口|Get-NetTCPConnection -State Listen|不要直接结束占用进程|0
+docker.image|docker run,docker pull|pull access denied~manifest unknown|镜像、标签或访问权限异常|核对镜像全名和仓库权限|docker image ls|可能连接远程引擎|1
+docker.container|docker exec,docker logs,docker start|no such container|容器名或 ID 不存在|核对当前上下文以及停止的容器|docker ps -a|可能连接远程引擎|1
+compose.service|docker compose|no such service:|服务名与配置不匹配|核对 -f 配置并查看服务名|docker compose config --services|配置可能引用其他文件|0
+compose.file|docker compose|no configuration file provided|没有找到 Compose 文件|检查目录，必要时在子命令前加 -f|Get-ChildItem -Name *compose*.y*ml|只读|0
+python.import|python|modulenotfounderror: no module named|解释器无法找到模块|检查当前解释器与安装环境，模块名不一定是包名|python -I -m pip --version|检查隔离环境中的 pip|0
+python.file|python|can't open file|脚本路径找不到或不可读|检查当前目录和带空格的文件路径|Get-Location|只读|0
+python.syntax|python|syntaxerror: invalid syntax|解释器无法解析脚本|核对 Python 版本和报错附近的语法|python --version|只读|0
+pip.version|pip install|no matching distribution found~could not find a version that satisfies|没有兼容的发行包|核对平台、Python 版本和版本约束|python --version|重试安装会访问包索引|1
+pip.managed|pip install|externally-managed-environment|系统环境由发行版管理|先确认虚拟环境，避免覆盖系统依赖|Get-Command python -All|全局安装可能损坏系统环境|0
+pip.requirements|pip install|could not open requirements file|依赖文件不可读|检查 -r 后的路径和文件权限|Get-Location|只读|0
+uv.env|uv pip|no virtual environment found|没有找到可用的虚拟环境|确认项目位置及虚拟环境是否存在|Test-Path .venv|创建环境会写入文件|0
+uv.resolve|uv sync,uv add,uv lock|no solution found when resolving|依赖约束无法同时满足|核对 Python 版本条件和依赖区间|Get-Content -LiteralPath pyproject.toml|清单可能包含内部地址|0
+ps.path|Get-Content,Get-ChildItem,Set-Location|cannot find path~找不到路径|目标路径不存在|核对工作目录，含方括号时使用 -LiteralPath|Get-Location|只读|0
+ps.parameter|Get-Content,Get-ChildItem,Get-Process,Select-String|a parameter cannot be found that matches parameter name~找不到与参数名称|当前版本不支持该参数|查询当前会话的命令语法|Get-Command -Syntax Get-Content|只读|0
+ps.module|Import-Module|no valid module file was found~未在任何模块目录中找到|PowerShell 模块不可用|核对已安装模块及版本|Get-Module -ListAvailable|输出可能含本机路径|0
+ps.process|Get-Process|cannot find a process~找不到名为|未匹配到进程|检查进程名或核对进程 ID|Get-Process|只读|0
+ps.access|Get-Content,Get-ChildItem|access to the path~access is denied~拒绝访问|当前身份无法读取路径|核对所有者和访问范围，不自动提权||权限变更会影响其他用户|0
+ps.regex|Select-String|not a valid regular expression~invalid pattern~不是有效的正则表达式|正则表达式语法不正确|若希望按字面搜索，检查 -SimpleMatch|Get-Command -Syntax Select-String|只读|0
+apt.missing|apt install,apt-get install|unable to locate package|软件索引找不到该包|核对包名与发行版，检查本机缓存的来源策略|apt-cache policy|刷新软件索引需要联网|0
+apt.candidate|apt install,apt-get install|has no installation candidate|当前软件源没有可安装版本|确认架构和仓库提供的版本|dpkg --print-architecture|不要自动添加第三方源|0
+apt.lock|apt,apt-get|could not get lock|另一个包管理进程可能正在运行|等待其他更新完成后再试|pgrep -a apt|不要直接删除锁文件|0
+apt.access|apt,apt-get|unable to acquire the dpkg frontend lock|未能获取包管理前端锁|检查当前身份以及是否有其他更新进程|id|安装会修改系统文件|0
+apt.broken|apt,apt-get|unmet dependencies|依赖版本不兼容|先检查依赖，再核对来源版本|apt-get check|修复依赖可能改变安装清单|0
+apt.dns|apt update,apt-get update|temporary failure resolving|软件源域名解析暂时失败|检查网络和名称解析设置后再重试|ip route show|再次更新将访问网络|0
+apt.release|apt update,apt-get update|does not have a release file|仓库缺少发行索引|核对发行版代号与仓库支持范围||不应关闭软件源验证|0
+apt.interrupted|apt,apt-get|dpkg was interrupted|上次安装中断|检查未配置完成的软件包，再决定如何处理|dpkg --audit|配置软件包会执行安装脚本|0
+dpkg.arch|dpkg|does not match system|包架构与当前系统不同|核对下载的软件包架构|dpkg --print-architecture|不要强制忽略架构|0
+dpkg.conflict|dpkg|trying to overwrite|安装文件与已有软件冲突|用 dpkg -S 查找文件归属再处理||强制覆盖会影响已安装软件|0
+snap.missing|snap install|not found|商店未匹配到这个应用|核对应用名称或渠道||搜索远程商店需要联网|0
+system.unit|systemctl|could not be found~unit not found|服务单元不存在|核对完整单元名以及系统或用户范围|systemctl list-unit-files|只读|0
+system.boot|systemctl|system has not been booted with systemd|系统没有以 systemd 启动|检查当前是否位于容器或未启用服务管理的 WSL|ps -p 1|修改启动方式需要重启|0
+system.masked|systemctl start,systemctl restart|is masked|服务已被明确屏蔽|先查明管理员屏蔽原因|systemctl list-unit-files|解除屏蔽会改变服务可用性|0
+system.failure|systemctl start,systemctl restart|control process exited with error code|服务启动进程失败|查看失败单元和该服务日志|systemctl --failed|重启会影响已有连接|0
+system.auth|systemctl|interactive authentication required|当前会话无法交互授权|核对操作权限与用户服务范围|id|不要自动提升权限|0
+journal.none|journalctl|no journal files were found|没有可读取的日志文件|检查日志保留方式和当前用户的读取权限|id|只读|0
+make.target|make|no rule to make target|缺少构建目标或依赖文件|核对当前目录与 Makefile 的目标拼写|ls -a|运行构建会执行项目命令|0
+make.file|make|no makefile found|当前目录缺少构建文件|检查目录，确认是否需要先生成构建文件|pwd|构建前确认项目信任|0
+make.tab|make|missing separator|构建文件的分隔符无效|核对配方开头的制表符与冒号位置||编辑构建文件前保留原件|0
+make.permission|make|permission denied|构建命令或输出目录权限不足|检查目标文件和目录的权限|ls -la|请勿递归放宽所有权限|0
+ninja.file|ninja|loading 'build.ninja'|找不到构建图|在生成构建图的目录运行或检查 -C 参数|pwd|重新生成可能改写构建文件|0
+ninja.target|ninja|unknown target|构建目标不存在|核对项目生成的目标列表|ninja -t targets|仅在可信项目读取构建图|0
+cmake.source|cmake|does not appear to contain cmakelists.txt|源码目录没有项目入口|将 -S 指向包含 CMakeLists.txt 的目录|ls -a|只读|0
+cmake.cache|cmake|could not load cache|指定目录还没有有效的构建缓存|先核对配置目录和可用预设|cmake --list-presets|配置会运行项目脚本|0
+cmake.preset|cmake|could not read presets~no such preset|预设不存在或无法读取|检查预设文件格式、名称及所需版本|cmake --version|不要运行不可信预设|0
+cmake.generator|cmake|does not match the generator used previously|构建目录已绑定另一生成器|选择独立构建目录并核对生成器||清理原目录可能丢失产物|0
+gcc.missing|gcc,g++,clang,clang++|no such file or directory|找不到源文件或头文件|检查工作目录、包含目录及文件大小写|pwd|只读|0
+gcc.input|gcc,g++,clang,clang++|no input files|编译器没有收到输入文件|补上源文件路径或检查通配符是否匹配|ls|只读|0
+gcc.link|gcc,g++,clang,clang++,ld|undefined reference to|链接阶段遇到未定义符号|核对参与链接的目标文件和库顺序||重新构建会写入输出目录|0
+gcc.multiple|gcc,g++,clang,clang++,ld|multiple definition of|同一符号被重复定义|检查是否重复链接对象文件或在头文件定义全局变量||仅提供排查建议|0
+gcc.flag|gcc,g++|unrecognized command-line option|当前编译器不支持参数|核对参数拼写和当前编译器版本|gcc --version|只读|0
+ld.library|ld,gcc,g++,clang,clang++|cannot find -l|链接器找不到依赖库|检查库名和 -L 搜索目录，不要把运行时库当成开发包||修改搜索路径会影响链接结果|0
+pkg.missing|pkg-config|was not found in the pkg-config search path|未找到开发包元数据|检查可用模块和 PKG_CONFIG_PATH|pkg-config --list-all|只读|0
+ls.missing|ls|no such file or directory~没有那个文件或目录|列出的路径不存在|核对当前目录与路径大小写|pwd|只读|0
+cd.missing|cd|no such file or directory~没有那个文件或目录|目标目录不存在|核对起点和目标路径，引号包住包含空格的目录|pwd|只读|0
+cd.file|cd|not a directory|路径指向普通文件|改用父目录或确认文件类型|ls -l|只读|0
+cp.directory|cp|omitting directory|复制目录需要递归选项|确认目标与覆盖策略后再选择递归模式||复制可能覆盖目标文件|0
+cp.same|cp|are the same file|源与目标解析为同一个文件|检查链接与相对路径|pwd|只读|0
+mv.missing|mv,cp|cannot stat|源文件不可访问|确认源文件存在，检查通配符和路径|ls -la|只读|0
+mkdir.exists|mkdir|file exists~文件已存在|目标名称已存在|确认现有对象是否为目录，再决定是否使用 -p|ls -la|同名文件不能被目录替代|0
+mkdir.parent|mkdir|no such file or directory|缺少上级目录|检查路径拼写，确认后使用 -p 创建父目录||会创建多层目录|0
+access.path|ls,cp,mv,mkdir,cat,touch,find,grep,rm|permission denied~权限不够|当前用户缺少访问权限|核对目录和文件的所有者、权限及挂载状态|id|不要自动提权或修改权限|0
+fs.full|cp,mv,touch,mkdir,tar|no space left on device|文件系统空间或索引节点不足|检查容量和索引节点使用情况|df -h|不要自动删除文件|0
+fs.readonly|cp,mv,touch,mkdir,rm|read-only file system|目标挂载为只读|检查挂载选项并选择可写目录|findmnt|重新挂载影响其他进程|0
+tar.format|tar|does not look like a tar archive|文件不是可识别的归档|检查文件类型和下载完整性||不要解压来源不明的文件|0
+gzip.format|gzip,gunzip|not in gzip format|压缩格式与命令不匹配|先检查文件类型与扩展名||保留原文件|0
+tmux.none|tmux|no server running~no sessions|没有活动会话|确认服务器套接字与会话是否存在|tmux list-sessions|只读|0
+tmux.duplicate|tmux new-session|duplicate session|会话名称已经使用|先查看已有会话，选择连接或使用新名称|tmux list-sessions|连接到已有会话会共享终端|0
+tmux.target|tmux|can't find session|目标会话不存在|核对会话名以及 -t 的目标|tmux list-sessions|只读|0

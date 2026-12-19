@@ -26,7 +26,10 @@ pub(super) struct Work {
     pub(super) catalog_snapshot: Option<Arc<crate::spec_catalog::Catalog>>,
 }
 
-pub(super) struct Worker(pub(super) Arc<(Mutex<Work>, Condvar)>);
+pub(super) struct Worker(
+    pub(super) Arc<(Mutex<Work>, Condvar)>,
+    std::sync::mpsc::Receiver<()>,
+);
 
 impl Worker {
     pub(super) fn new(
@@ -38,7 +41,11 @@ impl Worker {
     ) -> Self {
         let shared = Arc::new((Mutex::new(Work::default()), Condvar::new()));
         let thread_shared = shared.clone();
+        let (closing, closed) = std::sync::mpsc::channel::<()>();
         thread::spawn(move || {
+            // Drop the sender last, after the source-status and cache writers.
+            // This also signals completion on an early return or unwind.
+            let _closing = closing;
             let help_shared = thread_shared.clone();
             let learner = crate::knowledge::Learner::new(
                 cache
@@ -124,6 +131,18 @@ impl Worker {
                             && discovery.is_none()))
                 {
                     work = condition.wait(work).unwrap();
+                }
+                // A newer revision replaces the delayed query and wakes the worker.
+                // Never sleep the input/editor thread, even for a long debounce.
+                while !work.stop
+                    && let Some(q) = work.query.as_ref()
+                    && !q.delay.is_zero()
+                {
+                    let remaining = q.delay.saturating_sub(q.queued_at.elapsed());
+                    if remaining.is_zero() {
+                        break;
+                    }
+                    work = condition.wait_timeout(work, remaining).unwrap().0;
                 }
                 if work.stop {
                     break;
@@ -651,24 +670,6 @@ impl Worker {
                             .collect::<Vec<_>>();
                         sources.set_provider_watches(root, &watch_paths, &recursive_watch_paths);
                     }
-                    // Report the most recently returned provider snapshots.
-                    // Unchanged hot queries do not cause another disk write.
-                    let provider_state = json!({
-                        "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
-                        "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
-                        "lanes": parts.iter().enumerate().map(|(slot, part)| {
-                            part.as_ref().map(|p| json!({
-                                "kind": if slot == 0 { "project" } else { "paths" },
-                                "complete": !p.incomplete,
-                                "candidates": p.candidates.len(),
-                                "diagnostics": p.diagnostics,
-                            }))
-                        }).collect::<Vec<_>>()
-                    });
-                    if parts.iter().all(Option::is_some) && provider_state != last_source_status {
-                        source_status.update(provider_state.clone());
-                        last_source_status = provider_state;
-                    }
                     let merging = Instant::now();
                     let mut result = crate::completion::merge(
                         base,
@@ -723,6 +724,27 @@ impl Worker {
                     {
                         break;
                     }
+                    // Status telemetry belongs after first paint has been queued.
+                    if parts.iter().all(Option::is_some) {
+                        // Report the most recently returned provider snapshots.
+                        // Unchanged hot queries do not cause another disk write.
+                        let provider_state = json!({
+                            "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
+                            "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
+                            "lanes": parts.iter().enumerate().map(|(slot, part)| {
+                                part.as_ref().map(|p| json!({
+                                    "kind": if slot == 0 { "project" } else { "paths" },
+                                    "complete": !p.incomplete,
+                                    "candidates": p.candidates.len(),
+                                    "diagnostics": p.diagnostics,
+                                }))
+                            }).collect::<Vec<_>>()
+                        });
+                        if provider_state != last_source_status {
+                            source_status.update(provider_state.clone());
+                            last_source_status = provider_state;
+                        }
+                    }
                 }
                 // A partial index is never published as a complete cache.
                 if finished {
@@ -735,7 +757,7 @@ impl Worker {
                 }
             }
         });
-        Self(shared)
+        Self(shared, closed)
     }
     pub(super) fn update(&self, change: impl FnOnce(&mut Work)) {
         let (lock, condition) = &*self.0;
@@ -747,6 +769,11 @@ impl Worker {
 impl Drop for Worker {
     fn drop(&mut self) {
         self.update(|w| w.stop = true);
+        // Give the worker's file owners a chance to drain and close before
+        // returning control to the shell. A blocked provider or full event
+        // queue must never prevent exit. CacheWriter bounds its own drain
+        // at 250 ms. A disconnected channel returns immediately in normal use.
+        let _ = self.1.recv_timeout(std::time::Duration::from_millis(350));
     }
 }
 
@@ -769,6 +796,7 @@ mod environment_tests {
             dynamic: false,
             searching: false,
             help_enabled: false,
+            delay: std::time::Duration::ZERO,
             queued_at: Instant::now(),
         }
     }

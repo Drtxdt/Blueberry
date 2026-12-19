@@ -322,6 +322,14 @@ const FIELDS: &[Field] = &[
     ),
     field!(
         "history",
+        "native",
+        "历史与隐私",
+        "使用原生历史",
+        "允许读取本机 Shell 历史用于候选排序。隐私模式优先。",
+        Kind::Toggle
+    ),
+    field!(
+        "history",
         "ignore_psreadline",
         "历史与隐私",
         "隔离 PSReadLine 历史",
@@ -335,6 +343,106 @@ const FIELDS: &[Field] = &[
         "行内预测",
         "仅在支持该功能的 PSReadLine 中显示灰字历史。隔离或隐私模式优先。",
         Kind::Toggle
+    ),
+    field!(
+        "diagnostics",
+        "project",
+        "工作台",
+        "检查本地项目资源",
+        "解释命令时检查包、特性、脚本和服务名称。",
+        Kind::Toggle
+    ),
+    field!(
+        "quick_fix",
+        "observe",
+        "工作台",
+        "记住上一条命令",
+        "仅当前会话内存，记录命令、目录和成功状态。重启独立入口生效，隐私模式禁用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "command",
+        "触发策略",
+        "命令",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "subcommand",
+        "触发策略",
+        "子命令",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "option",
+        "触发策略",
+        "选项",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "path",
+        "触发策略",
+        "路径",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "environment",
+        "触发策略",
+        "环境变量",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "history",
+        "触发策略",
+        "历史建议",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "vscode_light",
+        "触发策略",
+        "VS Code 轻量模式",
+        "仅影响自动建议，手动触发始终可用。",
+        Kind::Toggle
+    ),
+    field!(
+        "trigger",
+        "delay_ms",
+        "触发策略",
+        "延时（毫秒）",
+        "连续输入时等待最后一次编辑。",
+        Kind::Number(0, 2000)
+    ),
+    field!(
+        "trigger",
+        "min_chars",
+        "触发策略",
+        "最短输入",
+        "按字符数计算，触发字符可提前显示。",
+        Kind::Number(0, 128)
+    ),
+    field!(
+        "ui",
+        "language",
+        "外观",
+        "界面语言",
+        "跟随系统或设置简体中文和英语。单个工具可通过 tools.<name>.language 覆盖。",
+        Kind::Choice(&[
+            ("auto", "跟随系统"),
+            ("zh-CN", "简体中文"),
+            ("en-US", "English")
+        ])
     ),
 ];
 const ACTIONS: &[&str] = &[
@@ -366,6 +474,7 @@ enum Mode {
     Form,
     Search(String),
     Diff,
+    Choice(usize),
     Number(String, bool),
     Key,
     Preview,
@@ -382,7 +491,6 @@ struct Editor {
     notice: String,
     selected: usize,
     last_field: usize,
-    scroll: usize,
     mode: Mode,
     hits: Vec<(u16, u16, u16, usize)>,
     bom: bool,
@@ -404,7 +512,6 @@ impl Editor {
             notice: String::new(),
             selected: 0,
             last_field: 0,
-            scroll: 0,
             mode: Mode::Form,
             hits: Vec::new(),
             bom: false,
@@ -526,6 +633,7 @@ impl Editor {
         self.refresh()
     }
     fn apply_preset(&mut self, preset: u8) -> Result<()> {
+        self.set_named("trigger", "vscode_light", value(preset == 4))?;
         match preset {
             1 => {
                 let defaults = Config::default();
@@ -544,11 +652,12 @@ impl Editor {
                 self.set_named("ui", "descriptions", value(false))?;
                 self.set_named("ui", "status_bar", value(false))?;
             }
+            4 => self.set_named("completion", "auto_trigger", value(true))?,
             _ => self.set_named("completion", "auto_trigger", value(false))?,
         }
         self.notice = format!(
             "已应用{}预设；Ctrl+D 查看差异，Ctrl+S 保存。",
-            ["", "默认", "精简", "手动触发"][preset as usize]
+            ["", "默认", "精简", "手动触发", "VS Code 轻量"][preset as usize]
         );
         Ok(())
     }
@@ -611,6 +720,25 @@ impl Editor {
             Some(next)
         }
     }
+    fn open_selected(&mut self) -> Result<Option<Next>> {
+        if self.load_error.is_none()
+            && let Some(Field {
+                kind: Kind::Choice(choices),
+                ..
+            }) = FIELDS.get(self.selected)
+        {
+            let current = self.current(self.selected);
+            self.mode = Mode::Choice(
+                choices
+                    .iter()
+                    .position(|(key, _)| Some(*key) == current.as_str())
+                    .unwrap_or(0),
+            );
+            return Ok(None);
+        }
+        self.activate(1)
+    }
+
     fn activate(&mut self, delta: i64) -> Result<Option<Next>> {
         if self.selected >= FIELDS.len() {
             match self.selected - FIELDS.len() {
@@ -702,6 +830,26 @@ impl Editor {
                         }
                     }
                     _ => {}
+                }
+                return Ok(None);
+            }
+            if let Mode::Choice(index) = &mut self.mode {
+                if let Kind::Choice(choices) = FIELDS[self.selected].kind {
+                    match key.code {
+                        KeyCode::Esc => self.mode = Mode::Form,
+                        KeyCode::Up | KeyCode::BackTab | KeyCode::Left => {
+                            *index = (*index + choices.len() - 1) % choices.len()
+                        }
+                        KeyCode::Down | KeyCode::Tab | KeyCode::Right => {
+                            *index = (*index + 1) % choices.len()
+                        }
+                        KeyCode::Enter | KeyCode::Char(' ') => {
+                            let chosen = choices[*index].0;
+                            self.mode = Mode::Form;
+                            self.set(value(chosen))?;
+                        }
+                        _ => {}
+                    }
                 }
                 return Ok(None);
             }
@@ -807,6 +955,10 @@ impl Editor {
                         self.apply_preset(2)?;
                         return Ok(None);
                     }
+                    KeyCode::Char('4') => {
+                        self.apply_preset(4)?;
+                        return Ok(None);
+                    }
                     KeyCode::Char('3') => {
                         self.apply_preset(3)?;
                         return Ok(None);
@@ -830,13 +982,33 @@ impl Editor {
                     (self.selected + FIELDS.len() + ACTIONS.len() - 1)
                         % (FIELDS.len() + ACTIONS.len()),
                 ),
+                KeyCode::Enter => return self.open_selected(),
                 KeyCode::Left => return self.activate(-1),
-                KeyCode::Right | KeyCode::Enter | KeyCode::Char(' ') => return self.activate(1),
+                KeyCode::Right | KeyCode::Char(' ') => return self.activate(1),
                 KeyCode::Home => self.select(0),
                 KeyCode::End => self.select(FIELDS.len()),
                 _ => {}
             }
         } else if let Event::Mouse(mouse) = event {
+            if let Mode::Choice(index) = &mut self.mode
+                && let Kind::Choice(choices) = FIELDS[self.selected].kind
+            {
+                match mouse.kind {
+                    MouseEventKind::ScrollDown => *index = (*index + 1).min(choices.len() - 1),
+                    MouseEventKind::ScrollUp => *index = index.saturating_sub(1),
+                    MouseEventKind::Down(MouseButton::Left) => {
+                        if let Some((_, _, _, row)) = self.hits.iter().find(|(y, x, w, _)| {
+                            *y == mouse.row && (*x..x.saturating_add(*w)).contains(&mouse.column)
+                        }) && let Some((key, _)) = choices.get(*row)
+                        {
+                            self.mode = Mode::Form;
+                            self.set(value(*key))?;
+                        }
+                    }
+                    _ => {}
+                }
+                return Ok(None);
+            }
             if !matches!(self.mode, Mode::Form) {
                 if let Mode::Confirm(next, _) = self.mode
                     && matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
@@ -867,7 +1039,7 @@ impl Editor {
                     }) {
                         let index = *index;
                         self.select(index);
-                        return self.activate(1);
+                        return self.open_selected();
                     }
                 }
                 _ => {}
@@ -876,12 +1048,32 @@ impl Editor {
         Ok(None)
     }
 
+    fn line(
+        &self,
+        out: &mut impl Write,
+        x: u16,
+        y: u16,
+        width: u16,
+        text: &str,
+        selected: bool,
+    ) -> Result<()> {
+        execute!(out, MoveTo(x, y))?;
+        let line = crate::menu::action(
+            &crate::locale::text(self.settings.english(""), text),
+            usize::from(width.saturating_sub(1)),
+            selected,
+            &self.settings.ui,
+        );
+        write!(out, "{line}\x1b[0m")?;
+        Ok(())
+    }
+
     fn draw(&mut self, out: &mut impl Write) -> Result<()> {
         let (cols, rows) = terminal::size()?;
         execute!(out, MoveTo(0, 0), Clear(ClearType::All))?;
         self.hits.clear();
         if cols < 45 || rows < 16 {
-            line(
+            self.line(
                 out,
                 0,
                 0,
@@ -890,7 +1082,7 @@ impl Editor {
                 false,
             )?;
             if matches!(self.mode, Mode::Confirm(..)) {
-                line(
+                self.line(
                     out,
                     0,
                     2,
@@ -899,7 +1091,7 @@ impl Editor {
                     false,
                 )?;
                 if let Mode::Confirm(_, choice) = self.mode {
-                    line(
+                    self.line(
                         out,
                         0,
                         3,
@@ -912,7 +1104,7 @@ impl Editor {
             out.flush()?;
             return Ok(());
         }
-        line(
+        self.line(
             out,
             0,
             0,
@@ -923,9 +1115,9 @@ impl Editor {
             ),
             true,
         )?;
-        line(out, 0, 1, cols, &self.path.display().to_string(), false)?;
+        self.line(out, 0, 1, cols, &self.path.display().to_string(), false)?;
         let error = self.load_error.as_ref().or(self.validation.as_ref());
-        line(
+        self.line(
             out,
             0,
             2,
@@ -937,27 +1129,79 @@ impl Editor {
             },
             false,
         )?;
-        if let Mode::Confirm(_, choice) = self.mode {
-            line(out, 2, 5, cols - 4, "有未保存的修改，请选择：", false)?;
-            for (i, label) in ["保存并继续", "放弃修改并继续", "继续编辑"]
+        if let Mode::Choice(index) = self.mode
+            && let Kind::Choice(choices) = FIELDS[self.selected].kind
+        {
+            let f = &FIELDS[self.selected];
+            self.line(
+                out,
+                0,
+                4,
+                cols,
+                &format!("{} · 当前值：{}", f.label, self.display(self.selected)),
+                false,
+            )?;
+            let items = choices
                 .iter()
-                .enumerate()
-            {
-                line(out, 2, 7 + i as u16, cols - 4, label, i == choice)?;
-                self.hits.push((7 + i as u16, 2, cols - 4, i));
+                .map(|(key, label)| Candidate {
+                    label: (*label).to_string(),
+                    description: f.help.into(),
+                    detail: format!("{}.{} = \"{key}\"", f.section, f.key),
+                    ..Default::default()
+                })
+                .collect::<Vec<_>>();
+            let frame = crate::menu::panel(
+                &items,
+                Some(index),
+                "",
+                cols - 1,
+                usize::from(rows - 8),
+                &self.settings,
+            );
+            let edge = u16::from(self.settings.ui.border != "none");
+            for i in 0..items.len() {
+                self.hits.push((5 + edge + i as u16, 0, frame.width, i));
             }
+            crate::terminal_ui::write_frame(out, 5, &frame)?;
+            self.line(
+                out,
+                0,
+                rows - 1,
+                cols,
+                "↑↓ 选择 · Enter 确认 · Esc 取消",
+                false,
+            )?;
+        } else if let Mode::Confirm(_, choice) = self.mode {
+            self.line(out, 2, 4, cols - 4, "有未保存的修改，请选择", false)?;
+            let items = ["保存并退出", "放弃修改", "继续编辑"].map(|label| Candidate {
+                label: label.into(),
+                ..Default::default()
+            });
+            let frame = crate::menu::panel(
+                &items,
+                Some(choice),
+                "",
+                cols - 1,
+                usize::from(rows - 8),
+                &self.settings,
+            );
+            let edge = u16::from(self.settings.ui.border != "none");
+            for i in 0..items.len() {
+                self.hits.push((5 + edge + i as u16, 0, frame.width, i));
+            }
+            crate::terminal_ui::write_frame(out, 5, &frame)?;
         } else if matches!(self.mode, Mode::Preview) {
             self.preview(out, 0, 4, cols, rows - 6)?;
-            line(out, 0, rows - 1, cols, "Esc / Enter 返回设置", false)?;
+            self.line(out, 0, rows - 1, cols, "Esc / Enter 返回设置", false)?;
         } else if matches!(self.mode, Mode::Diff) {
-            line(out, 0, 4, cols, "未保存修改（当前值 → 默认值）", true)?;
+            self.line(out, 0, 4, cols, "未保存修改（当前值 → 默认值）", true)?;
             let defaults = toml::Value::try_from(Config::default()).unwrap();
             let mut row = 6;
             for (index, field) in FIELDS.iter().enumerate() {
                 let current = self.current(index);
                 let default = &defaults[field.section][field.key];
                 if current != *default && row < rows - 2 {
-                    line(
+                    self.line(
                         out,
                         2,
                         row,
@@ -968,52 +1212,59 @@ impl Editor {
                     row += 1;
                 }
             }
-            line(out, 0, rows - 1, cols, "Esc / Enter 返回设置", false)?;
+            self.line(out, 0, rows - 1, cols, "Esc / Enter 返回设置", false)?;
         } else {
             let width = if cols >= 100 { cols / 2 } else { cols };
-            let visible = usize::from(rows - 11);
-            if self.selected < FIELDS.len() {
-                if self.selected < self.scroll {
-                    self.scroll = self.selected;
-                }
-                if self.selected >= self.scroll + visible {
-                    self.scroll = self.selected + 1 - visible;
-                }
-            }
+            let height = usize::from(rows - 12);
             if let Some(error) = &self.load_error {
-                for (offset, text) in error.lines().take(visible).enumerate() {
-                    line(out, 0, 4 + offset as u16, width - 1, text, false)?;
+                for (offset, text) in error.lines().take(height).enumerate() {
+                    self.line(out, 0, 4 + offset as u16, width - 1, text, false)?;
                 }
             } else {
-                let visible_fields = (self.scroll..FIELDS.len())
-                    .filter(|index| self.field_visible(*index))
-                    .take(visible)
+                let mut config = self.settings.clone();
+                config.ui.width = usize::from(width - 1);
+                config.ui.descriptions = false;
+                config.ui.icons = false;
+                let edge = usize::from(config.ui.border != "none");
+                let fields = (0..FIELDS.len())
+                    .filter(|i| self.field_visible(*i))
                     .collect::<Vec<_>>();
-                for (offset, index) in visible_fields.into_iter().enumerate() {
+                let focus = fields.iter().position(|i| *i == self.selected);
+                let count = height.saturating_sub(2 * edge).min(fields.len());
+                let start = focus
+                    .unwrap_or(0)
+                    .saturating_sub(count / 2)
+                    .min(fields.len() - count);
+                let mut items = Vec::new();
+                for (offset, &index) in fields[start..start + count].iter().enumerate() {
                     let f = &FIELDS[index];
                     let key = format!("{}.{}", f.section, f.key);
-                    let invalid = self.validation.as_ref().is_some_and(|e| e.contains(&key));
-                    let conflict = f.section == "keys" && self.key_conflicts.contains_key(f.key);
-                    let label = format!(
-                        "{} · {}：{}{}",
-                        f.group,
-                        f.label,
-                        self.display(index),
-                        if invalid || conflict {
-                            "  [需修改]"
-                        } else {
-                            ""
-                        }
-                    );
-                    line(
-                        out,
-                        0,
-                        4 + offset as u16,
-                        width - 1,
-                        &label,
-                        self.selected == index,
-                    )?;
-                    self.hits.push((4 + offset as u16, 0, width - 1, index));
+                    let warn = self.validation.as_ref().is_some_and(|e| e.contains(&key))
+                        || (f.section == "keys" && self.key_conflicts.contains_key(f.key));
+                    let indicator = if warn { "[需修改] " } else { "" };
+                    items.push(Candidate {
+                        label: format!(
+                            "{indicator}{} · {}：{}",
+                            crate::locale::text(config.english(""), f.group),
+                            crate::locale::text(config.english(""), f.label),
+                            crate::locale::text(config.english(""), &self.display(index))
+                        ),
+                        ..Default::default()
+                    });
+                    self.hits
+                        .push(((4 + edge + offset) as u16, 0, width - 1, index));
+                }
+                let frame = crate::menu::panel(
+                    &items,
+                    focus.map(|i| i - start),
+                    &self.filter,
+                    width - 1,
+                    height,
+                    &config,
+                );
+                crate::terminal_ui::write_frame(out, 4, &frame)?;
+                if items.is_empty() {
+                    self.line(out, 0, 4, width - 1, "没有匹配的设置", false)?;
                 }
             }
             if cols >= 100 {
@@ -1037,7 +1288,7 @@ impl Editor {
             let search = match &self.mode {
                 Mode::Search(text) => format!("搜索：{text}_"),
                 _ => format!(
-                    "筛选：{}{} · / 搜索 · Ctrl+M 仅修改 · Ctrl+1/2/3 预设 · Ctrl+D 差异",
+                    "筛选：{}{} · / 搜索 · Ctrl+M 仅修改 · Ctrl+1/2/3/4 预设 · Ctrl+D 差异",
                     if self.filter.is_empty() {
                         "全部"
                     } else {
@@ -1050,8 +1301,8 @@ impl Editor {
                     }
                 ),
             };
-            line(out, 0, rows - 8, cols, &search, false)?;
-            line(out, 0, rows - 7, cols, &help, false)?;
+            self.line(out, 0, rows - 8, cols, &search, false)?;
+            self.line(out, 0, rows - 7, cols, &help, false)?;
             for (i, label) in ACTIONS.iter().enumerate() {
                 // Three short rows stay usable in a narrow terminal.
                 let (row, col, span) = if i < 2 {
@@ -1061,7 +1312,7 @@ impl Editor {
                 } else {
                     (rows - 3, (i - 4) as u16 * (cols / 3), cols / 3)
                 };
-                line(
+                self.line(
                     out,
                     col,
                     row,
@@ -1071,7 +1322,7 @@ impl Editor {
                 )?;
                 self.hits.push((row, col, span, FIELDS.len() + i));
             }
-            line(
+            self.line(
                 out,
                 0,
                 rows - 1,
@@ -1084,7 +1335,7 @@ impl Editor {
         Ok(())
     }
     fn preview(&self, out: &mut impl Write, x: u16, y: u16, width: u16, height: u16) -> Result<()> {
-        line(out, x, y, width, "效果预览（示例数据）", false)?;
+        self.line(out, x, y, width, "效果预览（示例数据）", false)?;
         let candidates = [
             ("Get-ChildItem", "列出目录中的项目", CandidateKind::Cmdlet),
             ("Get-Content", "读取文件内容", CandidateKind::Cmdlet),
@@ -1125,7 +1376,7 @@ impl Editor {
             .get("ui")
             .is_some_and(|ui| COLORS.iter().any(|key| ui.get(key).is_some()))
         {
-            line(
+            self.line(
                 out,
                 x,
                 y + height.saturating_sub(1),
@@ -1165,36 +1416,6 @@ fn chord(key: KeyEvent) -> Result<String> {
     };
     parts.push(name);
     Ok(parts.join("+"))
-}
-
-fn line(
-    out: &mut impl Write,
-    x: u16,
-    y: u16,
-    width: u16,
-    text: &str,
-    selected: bool,
-) -> Result<()> {
-    use unicode_segmentation::UnicodeSegmentation;
-    use unicode_width::UnicodeWidthStr;
-    execute!(out, MoveTo(x, y))?;
-    if selected {
-        write!(out, "\x1b[7m")?;
-    }
-    let mut used = 0;
-    for segment in text.graphemes(true) {
-        if segment.chars().any(char::is_control) {
-            continue;
-        }
-        let n = segment.width();
-        if used + n > width.saturating_sub(1) as usize {
-            break;
-        }
-        write!(out, "{segment}")?;
-        used += n;
-    }
-    write!(out, "\x1b[0m")?;
-    Ok(())
 }
 
 struct Screen {
@@ -1322,5 +1543,33 @@ pub fn run(path: Option<&Path>) -> Result<u32> {
             }
             Next::Reload => editor = Editor::open(path.clone()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_choice_highlights_current_value_and_defers_changes_until_confirmed() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.toml");
+        let original = "[ui]\ntheme = \"light\"\n";
+        fs::write(&path, original)?;
+        let mut editor = Editor::open(path.clone());
+        let key = |code| Event::Key(KeyEvent::new(code, KeyModifiers::NONE));
+        editor.handle(key(KeyCode::Enter))?;
+        assert!(matches!(editor.mode, Mode::Choice(1)));
+        editor.handle(key(KeyCode::Down))?;
+        assert!(matches!(editor.mode, Mode::Choice(2)));
+        assert_eq!(editor.current(0).as_str(), Some("light"));
+        editor.handle(key(KeyCode::Esc))?;
+        assert_eq!(editor.current(0).as_str(), Some("light"));
+        editor.handle(key(KeyCode::Enter))?;
+        editor.handle(key(KeyCode::Up))?;
+        editor.handle(key(KeyCode::Enter))?;
+        assert_eq!(editor.current(0).as_str(), Some("dark"));
+        assert_eq!(fs::read_to_string(path)?, original);
+        Ok(())
     }
 }

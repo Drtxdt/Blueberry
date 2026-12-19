@@ -688,7 +688,15 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 .iter()
                 .rev()
                 .find(|e| e["event"] == "editor_menu_written");
-            let classification = if disabled.is_some() {
+            let exit = events
+                .iter()
+                .rev()
+                .find(|e| e["event"] == "direct_editor_exit")
+                .and_then(|e| e["count"].as_u64())
+                .or_else(|| adapter.as_ref()?.get("editor_exit_code")?.as_u64());
+            let classification = if exit.is_some() {
+                "editor_exited"
+            } else if disabled.is_some() {
                 "service_disabled"
             } else if hello.is_none() {
                 "handshake_not_observed"
@@ -704,6 +712,7 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 directory.join("readline-timeout.json"),
                 serde_json::to_vec_pretty(&serde_json::json!({
                     "classification": classification,
+                    "editor_exit_code": exit,
                     "expected_begin_count": count,
                     "observed_begin_count": events.iter().filter(|e| e["event"] == "direct_readline_begin").count(),
                     "timeout_seconds": TIMEOUT.as_secs(),
@@ -715,6 +724,12 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                     "native_capture_error": native_capture,
                 }))?,
             )?;
+            if let Some(code) = exit {
+                anyhow::bail!(
+                    "PowerShell exited with 0x{code:08X} before ReadLine {count}; evidence: {}",
+                    directory.display()
+                );
+            }
             anyhow::bail!(
                 "expected ReadLine trace not observed within 20 seconds ({classification}); evidence: {}",
                 directory.display()
@@ -855,6 +870,117 @@ fn direct_history_respects_disabled_policy_and_custom_up_binding() -> Result<()>
                 format!("history policy/custom binding: {}", dir.keep().display())
             });
         }
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
+    if trace_disabled() {
+        return Ok(());
+    }
+    let dir = tempfile::tempdir()?;
+    let mut shell = start(dir.path())?;
+    // Options are still constructed on the shell thread with the actual host.
+    // Check the filename only, without reading or writing any history.
+    shell.send_text(concat!(
+        "$o=Get-PSReadLineOption; if ($o.CommandColor -and $o.HistorySaveStyle -eq 'SaveNothing' ",
+        "-and [IO.Path]::GetFileName($o.HistorySavePath) -ceq ($Host.Name + '_history.txt')) ",
+        "{ [Console]::WriteLine('OPTIONS-'+'OK') }\r"
+    ))?;
+    wait_output_line(&mut shell, "OPTIONS-OK")?;
+    wait_editor_begin(&mut shell, dir.path(), 2)?;
+    shell.send(b"git sw")?;
+    shell.wait_text("switch", TIMEOUT)?;
+    shell.finish(TIMEOUT)?;
+    let status = std::fs::read_dir(dir.path())?
+        .filter_map(Result::ok)
+        .find_map(|entry| std::fs::read(entry.path().join("adapter.json")).ok())
+        .context("missing editor identity")?;
+    let status: serde_json::Value = serde_json::from_slice(&status)?;
+    ensure!(status["editor_mode"] == "editor_hooks_v1");
+    let version = status["shell_version"]
+        .as_str()
+        .context("missing shell version")?;
+    let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+    let events: Vec<serde_json::Value> = trace
+        .lines()
+        .map(serde_json::from_str)
+        .collect::<Result<_, _>>()?;
+    // The script publishes its timestamps after negotiation. Compare QPC
+    // values across the actual shell and supervisor, not trace file order.
+    let mut previous = 0;
+    for stage in [
+        "direct_module_loaded",
+        "direct_bridge_enter",
+        "direct_hello",
+        "direct_bridge_ready",
+    ] {
+        let tick = events
+            .iter()
+            .find(|e| e["event"] == stage)
+            .and_then(|e| e["qpc"].as_u64())
+            .with_context(|| format!("missing {stage} timestamp"))?;
+        ensure!(tick >= previous, "out-of-order timestamp for {stage}");
+        previous = tick;
+    }
+    if std::env::var("BLUEBERRY_TEST_DISABLE_PREJIT").as_deref() == Ok("1") {
+        ensure!(
+            !events.iter().any(|e| matches!(
+                e["event"].as_str(),
+                Some(
+                    "direct_bridge_jit"
+                        | "direct_background_jit"
+                        | "direct_desktop_input_jit"
+                        | "direct_desktop_color_jit"
+                        | "direct_desktop_key_table"
+                )
+            )),
+            "disabled precompilation still ran"
+        );
+        return Ok(());
+    }
+    ensure!(events.iter().any(|e| e["event"] == "direct_background_jit"));
+    let helpers: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_input_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    let key_tables: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_key_table")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    let colors: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_color_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    if version.starts_with("5.1.") {
+        // Four editing methods, two global PlatformWindows methods, two
+        // PSKeyInfo methods, and the bridge's command pump, exactly once.
+        ensure!(
+            helpers == [Some(9)],
+            "missing first-key helpers: {helpers:?}"
+        );
+        ensure!(
+            key_tables == [Some(1)],
+            "expected one default key table: {key_tables:?}"
+        );
+        let expected = match status["psreadline_version"].as_str() {
+            Some("2.0.0") => 20,
+            Some("2.4.5") => 24,
+            other => anyhow::bail!("unexpected Desktop editor {other:?}"),
+        };
+        ensure!(
+            colors == [Some(expected)],
+            "incomplete color preparation: {colors:?}"
+        );
+    } else {
+        ensure!(
+            helpers.is_empty() && colors.is_empty() && key_tables.is_empty(),
+            "extra preparation on PowerShell {version}"
+        );
     }
     Ok(())
 }
@@ -1039,6 +1165,33 @@ fn direct_runtime_custom_binding_is_preserved() -> Result<()> {
     harness.wait_text("CUSTOMabcCUSTOMdef", TIMEOUT)?;
     harness.send(b"\x01\x7f")?;
     harness.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_trigger_suppression_preserves_manual_menu() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[trigger]\nmin_chars=5\ndelay_ms=200\n[tools.git.trigger]\nsubcommand=false\n[keys]\ntrigger='q'\n",
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git sw")?;
+    h.wait_text("git sw", TIMEOUT)?;
+    let deadline = std::time::Instant::now() + Duration::from_millis(500);
+    while std::time::Instant::now() < deadline {
+        let _ = h.pump(Duration::from_millis(40));
+        ensure!(
+            !h.viewport_contents().contains("switch"),
+            "hidden automatic request was rendered"
+        );
+    }
+    h.send(b"q")?;
+    h.wait_text("switch", TIMEOUT)?;
+    h.send(b"\t")?;
+    h.wait_text("git switch", TIMEOUT)?;
+    h.send(b"\x01\x7f")?;
+    h.finish(TIMEOUT)
 }
 
 #[test]
@@ -1517,6 +1670,21 @@ fn direct_tracks_imported_and_removed_module_exports() -> Result<()> {
 }
 
 #[test]
+fn direct_burst_reader_respects_original_modifiers_and_text_boundaries() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    std::fs::write(
+        dir.path().join("burst.ps1"),
+        include_str!("editor-burst.ps1"),
+    )?;
+    h.send(b"& .\\burst.ps1\r")?;
+    wait_output_line(&mut h, "BURST-BOUNDARIES-OK")?;
+    h.finish(TIMEOUT)?;
+    Ok(())
+}
+
+#[test]
 fn direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys() -> Result<()> {
     editor_equivalence(false)
 }
@@ -1540,6 +1708,15 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "abcdefghij\x1b[D\x1b[D7",
             "abcde\x18\x01fghij",
             "typing\x1a\x19done",
+            "cargo build --features bloom,berry,next\x1a\x19",
+            "cargo build --features 中文路径\x1b[D\x1b[Dnew-",
+            "git switch topic\x18\x01branch-suffix",
+            "cargo build --features long-prefix\x1b[D\x1b[D!tail",
+            "git status --short\x01\x7fgit switch branch-a",
+            "echo text\x18\x01more\x1a\x19",
+            "git switch 主题分支😀-topic",
+            "Write-Output 'A!B+{中}😀?z'",
+            "echo A!B+{C}?z\x1b[D_",
         ]
     };
     let mut results = Vec::new();
@@ -1663,6 +1840,16 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         "queued text must stop at navigation, a chord or undo/redo: {:?}",
         &results[1][6..]
     );
+    ensure!(
+        results[1][12].ends_with("cargo build --features long-pref!tailix")
+            && results[1][13].ends_with("git switch branch-a")
+            && results[1][14].ends_with("echo textCHORDmore")
+            && results[1][15].ends_with("git switch 主题分支😀-topic")
+            && results[1][16].ends_with("Write-Output 'A!B+{中}😀?z'")
+            && results[1][17].ends_with("echo A!B+{C}?_z"),
+        "a burst crossing an editing key must retain its suffix: {:?}",
+        &results[1][12..]
+    );
     Ok(())
 }
 
@@ -1710,6 +1897,61 @@ fn external_interrupt_helper() {
         std::env::var("BLUEBERRY_INTERRUPT_ROUND").unwrap()
     );
     std::thread::sleep(Duration::from_secs(60));
+}
+
+#[test]
+fn direct_preserves_clr_exit_even_when_the_pipe_closes_first() -> Result<()> {
+    // Simulate only the exception code in the private child. Do not intentionally
+    // cause a native crash or create a dump. Real Ctrl+C has a separate test.
+    let code = 0xe0434352u32;
+    let dir = check_direct_exit_code(code)?;
+    let bytes = std::fs::read_dir(dir.path())?
+        .filter_map(Result::ok)
+        .find_map(|entry| std::fs::read(entry.path().join("adapter.json")).ok())
+        .context("missing final editor status")?;
+    let status: serde_json::Value = serde_json::from_slice(&bytes)?;
+    ensure!(status["automatic_menu"] == false && status["editor_exit_code"] == code);
+    ensure!(
+        status["disabled_reason"]
+            .as_str()
+            .is_some_and(|s| s.contains("0xE0434352"))
+    );
+    if !trace_disabled() {
+        let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+        let exits: Vec<serde_json::Value> = trace
+            .lines()
+            .filter_map(|s| serde_json::from_str(s).ok())
+            .filter(|event: &serde_json::Value| event["event"] == "direct_editor_exit")
+            .collect();
+        ensure!(exits.len() == 1 && exits[0]["count"] == code);
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_preserves_wide_exit_codes_from_native_windows_processes() -> Result<()> {
+    check_direct_exit_code(513)?;
+    Ok(())
+}
+
+fn check_direct_exit_code(code: u32) -> Result<tempfile::TempDir> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.send_text(&format!("[Environment]::Exit({})\r", code as i32))?;
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    loop {
+        let status = h.process_status();
+        if status["state"] == "exited" {
+            ensure!(status["exit_code"] == code, "unexpected exit: {status}");
+            break;
+        }
+        ensure!(
+            std::time::Instant::now() < deadline,
+            "supervisor did not exit"
+        );
+        let _ = h.pump(Duration::from_millis(25));
+    }
+    Ok(dir)
 }
 
 #[test]
@@ -2448,6 +2690,155 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
 }
 
 #[test]
+fn direct_quick_fix_tab_only_inserts_reviewed_text() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git push")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("修复命令", TIMEOUT)?;
+    workflow_text(&mut h, "xf")?;
+    wait_workflow_screen(&mut h, "repair action", |s| {
+        s.contains("搜索：xf") && s.lines().any(|r| r.contains('›') && r.contains("修复命令"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("粘贴一行错误信息", TIMEOUT)?;
+    workflow_text(&mut h, "has no upstream branch")?;
+    h.wait_text("git branch -vv", TIMEOUT)?;
+    h.send(b"\t")?;
+    wait_workflow_screen(&mut h, "only inserted", |s| {
+        !s.contains("修复")
+            && s.lines()
+                .any(|r| r.contains("PS ") && r.contains("git branch -vv"))
+    })?;
+    h.send(b"\x03")?;
+    wait_workflow_screen(&mut h, "cancelled", |s| s.matches("PS ").count() >= 2)?;
+    h.finish(TIMEOUT)?;
+    if let Ok(trace) = std::fs::read_to_string(dir.path().join("trace.jsonl")) {
+        assert!(!trace.contains("upstream branch"));
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_inspect_keeps_the_line_read_only() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git log --one --graph")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("解释当前命令", TIMEOUT)?;
+    h.send(b"\x1b[B")?;
+    wait_workflow_screen(&mut h, "inspection action", |s| {
+        s.lines()
+            .any(|r| r.contains('›') && r.contains("解释当前命令"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("当前规格未识别 --one", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.wait_text("当前规格未识别 --one", TIMEOUT)?;
+    h.send(b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_")?;
+    wait_workflow_screen(&mut h, "inspection closed", |s| {
+        s.contains("git log --one --graph")
+            && !s.contains("当前规格未识别")
+            && !s.contains("命令解释")
+    })?;
+    h.send(b"\x03")?;
+    wait_workflow_screen(&mut h, "line cancelled", |s| s.matches("PS ").count() >= 2)?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_semantic_editor_changes_only_the_published_port() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"docker run -p 8080:80 --name 'demo' nginx:latest")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    wait_workflow_screen(&mut h, "edit action", |s| {
+        s.lines()
+            .any(|r| r.contains('›') && r.contains("编辑当前命令"))
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "list of fields", |s| {
+        s.contains("容器端口") && s.lines().any(|r| r.contains('›') && r.contains("主机端口"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("填写参数：主机端口", TIMEOUT)?;
+    h.send(b"3000")?;
+    h.wait_text("当前值：3000", TIMEOUT)?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "only selected port changed", |s| {
+        !s.contains("填写参数")
+            && s.replace('\n', "")
+                .contains("docker run -p 3000:80 --name 'demo' nginx:latest")
+    })?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_dropdown_tracks_the_visible_project_script_and_only_edits_the_line() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("package.json"),
+        r#"{"scripts":{"alpha-build":"echo unused","beta-check":"echo unused","gamma-test":"echo unused"}}"#,
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("工作台", TIMEOUT)?;
+    workflow_text(&mut h, "yxxmjb")?;
+    let focused = |screen: &str, name: &str| {
+        screen
+            .lines()
+            .any(|line| line.contains('›') && line.contains(name))
+    };
+    wait_workflow_screen(&mut h, "npm template", |screen| {
+        screen.contains("搜索：yxxmjb") && focused(screen, "运行 npm 项目脚本")
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "one script per row", |screen| {
+        screen.contains("填写参数：项目脚本")
+            && screen.contains("参数 1/1")
+            && screen.contains("1/3")
+            && focused(screen, "alpha-build")
+            && screen
+                .lines()
+                .any(|line| line.contains("beta-check") && !line.contains("alpha-build"))
+            && screen.contains("gamma-test")
+    })?;
+    h.send(b"\x1b[B")?;
+    wait_workflow_screen(&mut h, "highlight and preview after Down", |screen| {
+        focused(screen, "beta-check")
+            && screen.contains("2/3")
+            && screen.contains("当前值：beta-check")
+            && screen.contains("npm run beta-check")
+    })?;
+    workflow_text(&mut h, "gamm")?;
+    wait_workflow_screen(&mut h, "filter without losing the input", |screen| {
+        screen.contains("当前值：gamm")
+            && screen.contains("gamma-test")
+            && !screen.contains("alpha-build")
+    })?;
+    h.send(b"\t")?;
+    wait_workflow_screen(&mut h, "Tab fills only this field", |screen| {
+        screen.contains("填写参数")
+            && focused(screen, "gamma-test")
+            && screen.contains("当前值：gamma-test")
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "Enter only returns text", |screen| {
+        !screen.contains("填写参数")
+            && screen
+                .lines()
+                .any(|line| line.contains("PS ") && line.contains("npm run gamma-test"))
+    })?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_guided_form_cancel_preserves_right_text_and_confirm_does_not_execute() -> Result<()> {
     let dir = direct_fixture()?;
     let mut harness = start(dir.path())?;
@@ -2877,7 +3268,7 @@ fn exercise_builtin_workflow_cases_untraced(
         };
         let mut previous = h.completed_frame().map_or(0, |(sequence, _)| sequence);
         h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
-        // Search text is not echoed in the hub. A matching row can therefore
+        // A matching row during incremental search can still
         // belong to an earlier search revision. With tracing disabled, select
         // through observable native navigation instead of guessing readiness
         // from that unchanged row or adding a fixed delay.
@@ -2998,6 +3389,31 @@ fn direct_path_changes_are_visible_without_manual_refresh() -> Result<()> {
 }
 
 #[test]
+fn direct_quick_fix_memory_is_independent_of_history() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[quick_fix]\nobserve=true\n[history]\nrecord=false\nignore_psreadline=true\n[learning]\nenabled=false\n",
+    )?;
+    std::fs::write(dir.path().join("isolated-journal"), "")?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"cmd.exe /d /c exit 7\r")?;
+    wait_workflow_screen(&mut h, "failed command returned", |s| {
+        s.matches("PS ").count() >= 2
+    })?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("修复上条失败命令", TIMEOUT)?;
+    h.send(b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_")?;
+    wait_workflow_screen(&mut h, "fix closed", |s| !s.contains("修复上条失败命令"))?;
+    h.send(b"if ($null -eq $env:BLUEBERRY_OBSERVE) {Write-Output 'OBSERVE_CLEARED'}\r")?;
+    h.wait_line("OBSERVE_CLEARED", TIMEOUT)?;
+    h.finish(TIMEOUT)?;
+    ensure!(!dir.path().join("config.history.json").exists());
+    Ok(())
+}
+
+#[test]
 fn direct_confirmed_history_records_status_and_filters_secrets() -> Result<()> {
     let dir = direct_fixture()?;
     std::fs::write(
@@ -3055,6 +3471,23 @@ fn direct_unmatched_status_dismisses_until_next_edit() -> Result<()> {
     );
     h.send(b"z")?;
     h.wait_text("没有匹配", TIMEOUT)?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_filter_only_patches_the_seen_candidate() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git s")?;
+    h.wait_text("switch", TIMEOUT)?;
+    h.send(b"\x06")?;
+    h.wait_text("筛选", TIMEOUT)?;
+    h.send(b"^sw*ch")?;
+    h.wait_text("^sw*ch", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.wait_text("git switch", TIMEOUT)?;
     h.send(b"\x03")?;
     h.finish(TIMEOUT)
 }

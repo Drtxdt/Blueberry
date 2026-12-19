@@ -25,7 +25,7 @@ def source_digest():
     return digest.hexdigest()
 
 
-def prepare(version, spec, dotnet):
+def prepare(version, spec, dotnet, patch_tag):
     source = OUTPUT / "src" / version
     archive = ROOT / "target" / "psreadline-upstream" / (version + ".zip")
     archive.parent.mkdir(parents=True, exist_ok=True)
@@ -39,6 +39,12 @@ def prepare(version, spec, dotnet):
         raise ValueError("Upstream archive digest mismatch: " + version)
     # Re-extract only known archive members; never reuse a previously patched tree.
     with zipfile.ZipFile(io.BytesIO(data)) as z:
+        # The two pinned releases use different casing. Read the root notice
+        # from the authenticated archive, never a leftover in the build tree.
+        notice = {"2.0.0": "LICENSE", "2.4.5": "License.txt"}[version]
+        license_bytes = z.read("PSReadLine-" + spec["commit"] + "/" + notice)
+        if not license_bytes.strip():
+            raise ValueError("Upstream license missing: " + version)
         for entry in z.infolist():
             relative = Path(entry.filename).relative_to("PSReadLine-" + spec["commit"])
             if not relative.parts or entry.is_dir():
@@ -65,7 +71,7 @@ def prepare(version, spec, dotnet):
     subprocess.run([dotnet, "build", str(project), "-c", "Release", "-f", framework,
                     "--source", "https://api.nuget.org/v3/index.json",
                     "-p:TargetFrameworks=" + framework, "-p:RestoreIgnoreFailedSources=false",
-                    "-p:InformationalVersion=" + version + "+blueberry.editor.v1.3"],
+                    "-p:InformationalVersion=" + version + "+" + patch_tag.replace("-", ".")],
                    cwd=ROOT, env=env, check=True)
     built = source / "PSReadLine" / "bin" / "Release" / framework
     module = OUTPUT / "modules" / version / "PSReadLine" / version
@@ -98,10 +104,7 @@ def prepare(version, spec, dotnet):
                             target / "Microsoft.PowerShell.PSReadLine.Polyfiller.dll")
         pager = OUTPUT / "nuget" / "microsoft.powershell.pager" / "1.0.0" / "lib" / "netstandard2.0" / "Microsoft.PowerShell.Pager.dll"
         shutil.copyfile(pager, module / pager.name)
-    licenses = list(source.glob("LICENSE*")) + list(source.glob("PSReadLine/License.txt"))
-    if not licenses:
-        raise ValueError("Upstream license missing")
-    shutil.copyfile(licenses[0], module / "License.txt")
+    (module / "License.txt").write_bytes(license_bytes)
     if version == "2.4.5":
         shutil.copyfile(VENDOR / "PAGER-LICENSE.txt", module / "Pager-LICENSE.txt")
     else:
@@ -118,7 +121,7 @@ def main():
     parser.add_argument("--dotnet", default="dotnet")
     args = parser.parse_args()
     lock = json.loads((VENDOR / "upstream.json").read_text())
-    modules = [prepare(version, spec, args.dotnet) for version, spec in lock["versions"].items()]
+    modules = [prepare(version, spec, args.dotnet, lock["patch"]) for version, spec in lock["versions"].items()]
     (OUTPUT / "manifest.json").write_text(json.dumps({"patch": lock["patch"], "source_sha256": source_digest(), "modules": modules}, indent=2), encoding="utf-8")
     print("Private editor modules ready: " + str(OUTPUT / "manifest.json"))
 

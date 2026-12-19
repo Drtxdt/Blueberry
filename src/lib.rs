@@ -3,6 +3,7 @@ pub mod allocation_diagnostics;
 pub mod beta_metrics;
 mod bounded_process;
 pub mod cache_writer;
+pub mod command;
 pub mod completion;
 pub use blueberry_terminal::config;
 pub mod config_store;
@@ -12,14 +13,18 @@ pub mod conpty;
 pub mod editor;
 pub mod engine;
 mod environment;
+pub mod fix;
 pub mod host;
 pub mod hub;
+pub mod inspect;
 pub use blueberry_parser::invocation;
 pub use blueberry_terminal::input;
 pub mod maintenance;
 pub use blueberry_terminal::menu;
+pub mod menu_filter;
 pub mod metrics;
 pub mod migration;
+mod native_history;
 pub use blueberry_core::model;
 #[cfg(windows)]
 mod native_observer;
@@ -38,10 +43,13 @@ pub mod pty;
 pub use blueberry_ranking::ranking;
 pub mod reload;
 use blueberry_session::selection;
+pub mod sdk;
+pub mod session_edit;
 pub mod settings;
 pub mod setup;
 pub mod sources;
 pub mod spec_catalog;
+pub mod spec_packages;
 pub mod specs;
 pub mod status;
 #[cfg(windows)]
@@ -69,3 +77,9 @@ pub mod latency_layers;
 
 pub mod process_metrics;
 pub mod startup;
+
+mod trigger;
+
+#[cfg(unix)]
+pub mod unix;
+pub use blueberry_terminal::locale;

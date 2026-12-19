@@ -6,6 +6,13 @@ module. `patches/` adjusts the upstream input loop and redraw threshold; `Editor
 implements the common version 1 contract. Without a registration the original
 editor loop and key handlers remain in control.
 
+With Windows PowerShell 5.1 and the private 2.4.5 editor, the terminal layout
+lookup reuses one in-memory process snapshot for the parent chain. It preserves
+the original visible-window, Explorer and console checks, the 20-hop limit and
+the thread-zero fallback. The lookup disposes of the snapshot before returning.
+It does not log or cache the process list. PowerShell 7 keeps the upstream
+per-parent lookup. The 2.0.0 editor does not perform this lookup.
+
 On Windows, install .NET SDK 8.0.425, Python 3 and Git, then run:
 
 ```powershell
@@ -106,3 +113,24 @@ normally. The optimization leaves the upstream policy in place for a
 selection, surrogate, modified key, custom binding, Vi command mode or
 screen reader mode. A printable Blueberry shortcut disables the extra
 coalescing for the registration.
+
+Patch v1.6 uses the existing bounded, nonblocking console read after a
+blocking read wakes up on printable text. A single paste can otherwise
+trigger an extra parse, paint and completion for just its first character.
+The reader stops collecting at the first non-text or modified key, when no
+more input is available, or at the existing 2 ms budget check. It never waits
+for a future character. Only the outer editor loop can opt in, with the queued
+text callback enabled. Vi mode, an active selection, nested key reads and
+the 2.4.5 screen reader path retain the upstream read policy. Key bindings,
+editing, undo and dispatch remain on the editor thread.
+
+Patch v1.7 checks the original modifier flags before grouping printable
+input. Converting a normalized chord back to a console key can lose Shift
+on punctuation. The reader now recognizes a single printable character
+or Spacebar directly, leaving chord conversion to the editor thread.
+Uppercase ASCII still follows PSReadLine's inferred Shift rule.
+
+Patch v1.8 adds `RelocateEditorRow(row)` for a Linux terminal scroll that
+keeps the prompt and wrapping intact. A refresh callback can move the
+editor origin to the new row without asking for console input while
+`ReadKey` is active. Windows continues to use the resize and render path.

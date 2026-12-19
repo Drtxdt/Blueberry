@@ -1045,6 +1045,18 @@ detail = "将输出写入文件。"
 value_kind = "path"
 
 [[option_sets]]
+id = "GIT_RAW_DIFF_OPTIONS"
+options = [
+  { name = "--name-only", description = "仅显示变化的路径", detail = "仅显示变化的路径。", value_kind = "none" },
+  { name = "--name-status", description = "显示路径和变化类型", detail = "显示路径和变化类型。", value_kind = "none" },
+  { name = "--stat", description = "汇总每个文件的改动", detail = "汇总每个文件的改动。", value_kind = "none" },
+  { name = "--numstat", description = "按文件统计增删行数", detail = "按文件统计增删行数。", value_kind = "none" },
+  { name = "--patch", description = "生成补丁", detail = "生成补丁。", value_kind = "none" },
+  { name = "--raw", description = "使用原始格式列出差异", detail = "使用原始格式列出差异。", value_kind = "none" },
+  { name = "--quiet", description = "静默比较，用退出状态表示差异", detail = "静默比较，用退出状态表示差异。", value_kind = "none" },
+]
+
+[[option_sets]]
 id = "GIT_DIFF_OPTIONS"
 [[option_sets.options]]
 name = "--cached"
@@ -5768,7 +5780,7 @@ name = "git"
 description = "管理代码版本并协作开发"
 detail = "管理代码版本并协作开发。"
 positional = "none"
-children = ["git add", "git am", "git archive", "git bisect", "git branch", "git checkout", "git cherry-pick", "git clean", "git clone", "git commit", "git config", "git diff", "git fetch", "git format-patch", "git grep", "git init", "git log", "git merge", "git mv", "git pull", "git push", "git rebase", "git reflog", "git remote", "git reset", "git restore", "git revert", "git rm", "git show", "git sparse-checkout", "git stash", "git status", "git switch", "git tag", "git worktree"]
+children = ["git add", "git am", "git archive", "git bisect", "git branch", "git checkout", "git cherry-pick", "git clean", "git clone", "git commit", "git config", "git diff", "git diff-files", "git diff-index", "git diff-tree", "git fetch", "git format-patch", "git grep", "git init", "git log", "git merge", "git mv", "git pull", "git push", "git rebase", "git reflog", "git remote", "git reset", "git restore", "git rev-parse", "git revert", "git rm", "git show", "git sparse-checkout", "git stash", "git status", "git switch", "git tag", "git worktree"]
 option_sets = ["GIT_GLOBAL_OPTIONS"]
 examples = ["git status", "git log --oneline -10"]
 
@@ -5898,6 +5910,52 @@ children = []
 option_sets = ["GIT_DIFF_OPTIONS"]
 examples = ["git diff --stat", "git diff -- src/main.rs"]
 provider = "git"
+
+[[nodes]]
+path = "git diff-files"
+name = "diff-files"
+description = "比较工作树和索引"
+detail = "列出已跟踪文件中还没有暂存的更改。"
+positional = "path"
+children = []
+option_sets = ["GIT_RAW_DIFF_OPTIONS"]
+options = [
+  { name = "-q", description = "不显示已删除的文件", detail = "不显示已删除的文件。", value_kind = "none" },
+]
+examples = ["git diff-files --name-only", "git diff-files --stat -- src/"]
+provider = "git"
+
+[[nodes]]
+path = "git diff-index"
+name = "diff-index"
+description = "比较指定树与工作树或索引"
+detail = "默认比较指定树和工作树。加 --cached 只检查索引。"
+positional = "value"
+children = []
+option_sets = ["GIT_RAW_DIFF_OPTIONS"]
+options = [
+  { name = "--cached", description = "只比较指定树和索引", detail = "只比较指定树和索引。", value_kind = "none" },
+  { name = "--merge-base", description = "从共同祖先开始比较", detail = "从共同祖先开始比较。", value_kind = "none" },
+]
+examples = ["git diff-index HEAD -- src/", "git diff-index --cached --name-only HEAD"]
+provider = "git.refs"
+
+[[nodes]]
+path = "git diff-tree"
+name = "diff-tree"
+description = "比较两个树对象"
+detail = "给出一次提交可与其父提交比较。用 -r 递归列出变化。"
+positional = "value"
+children = []
+option_sets = ["GIT_RAW_DIFF_OPTIONS"]
+options = [
+  { name = "-r", description = "递归进入子目录", detail = "递归进入子目录。", value_kind = "none" },
+  { name = "--root", description = "允许根提交与空树比较", detail = "允许根提交与空树比较。", value_kind = "none" },
+  { name = "--no-commit-id", description = "隐藏提交标识", detail = "隐藏提交标识。", value_kind = "none" },
+  { name = "--stdin", description = "从标准输入读取提交", detail = "从标准输入读取提交。", value_kind = "none" },
+]
+examples = ["git diff-tree -r HEAD~1 HEAD", "git diff-tree --root --no-commit-id --name-only -r HEAD"]
+provider = "git.refs"
 
 [[nodes]]
 path = "git fetch"
@@ -6171,6 +6229,25 @@ children = []
 option_sets = ["GIT_RESTORE_OPTIONS"]
 examples = ["git restore --staged src/main.rs", "git restore --source=HEAD -- src/main.rs"]
 provider = "git"
+
+[[nodes]]
+path = "git rev-parse"
+name = "rev-parse"
+description = "解析提交引用或仓库路径"
+detail = "将分支、标签或提交解析为对象标识，也可查询工作树与 Git 目录。"
+positional = "value"
+provider = "git.refs"
+options = [
+  { name = "--show-toplevel", description = "显示工作树根目录", detail = "输出当前工作树顶层目录的绝对路径。", value_kind = "none" },
+  { name = "--show-prefix", description = "显示相对根目录的前缀", detail = "显示当前子目录相对于工作树顶层的路径前缀。", value_kind = "none" },
+  { name = "--git-dir", description = "显示 Git 目录", detail = "显示存储仓库元数据的目录。", value_kind = "none" },
+  { name = "--is-inside-work-tree", description = "检查是否位于工作树中", detail = "位于工作树内时输出 true。", value_kind = "none" },
+  { name = "--short", description = "缩写对象标识", detail = "输出可区分当前仓库对象的短标识。", value_kind = "none" },
+  { name = "--verify", description = "验证单个对象引用", detail = "只在参数可解析为一个对象时成功。", value_kind = "none" },
+  { name = "--abbrev-ref", description = "显示简短引用名称", detail = "将引用解析为无歧义的简短名称。", value_kind = "none" },
+  { name = "--symbolic-full-name", description = "显示完整引用名", detail = "使用 refs 开头的完整名称显示引用。", value_kind = "none" },
+]
+examples = ["git rev-parse --show-toplevel", "git rev-parse --short HEAD"]
 
 [[nodes]]
 path = "git revert"

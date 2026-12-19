@@ -1,0 +1,223 @@
+use super::*;
+use crossterm::{
+    event::{self, Event, KeyCode, KeyModifiers, MouseButton, MouseEventKind},
+    terminal,
+};
+use std::{fs::File, io::Read};
+
+struct Display(File);
+impl Display {
+    fn enter() -> Result<Self> {
+        let file = File::options().write(true).open("/dev/tty")?;
+        terminal::enable_raw_mode()?;
+        let mut guard = Self(file);
+        guard
+            .0
+            .write_all(b"\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[?1000h\x1b[?1006h")?;
+        Ok(guard)
+    }
+}
+impl Drop for Display {
+    fn drop(&mut self) {
+        let _ = self
+            .0
+            .write_all(b"\x1b[0m\x1b[?1006l\x1b[?1000l\x1b[?2004l\x1b[?25h\x1b[?1049l");
+        let _ = terminal::disable_raw_mode();
+    }
+}
+
+fn next_event() -> Result<Option<String>> {
+    loop {
+        let name = match event::read()? {
+            Event::Resize(_, _) => "redraw",
+            Event::Paste(s) if !s.chars().any(char::is_control) && s.len() <= 8192 => {
+                return Ok(Some(format!("type:{s}")));
+            }
+            Event::Key(k) if !k.is_release() => match k.code {
+                KeyCode::Char(c) if k.modifiers.contains(KeyModifiers::CONTROL) => match c {
+                    'c' | 'g' | 'd' => return Ok(None),
+                    'n' => "next",
+                    'p' => "prev",
+                    'f' => "filter",
+                    't' => "mark",
+                    'u' => "clear",
+                    _ => continue,
+                },
+                KeyCode::Char(c) if !c.is_control() => return Ok(Some(format!("type:{c}"))),
+                KeyCode::Up => "prev",
+                KeyCode::Down => "next",
+                KeyCode::Tab => "tab",
+                KeyCode::BackTab => "back",
+                KeyCode::Enter => "enter",
+                KeyCode::Esc => return Ok(None),
+                KeyCode::Backspace => "delete",
+                KeyCode::Delete => "delete_right",
+                KeyCode::Left => "left",
+                KeyCode::Right => "right",
+                KeyCode::Home => "home",
+                KeyCode::End => "end",
+                KeyCode::PageUp => "page_up",
+                KeyCode::PageDown => "page_down",
+                KeyCode::F(1) => "details",
+                _ => continue,
+            },
+            Event::Mouse(m) => {
+                let action = match m.kind {
+                    MouseEventKind::Down(MouseButton::Left) => "click",
+                    MouseEventKind::ScrollUp => "wheel_up",
+                    MouseEventKind::ScrollDown => "wheel_down",
+                    _ => continue,
+                };
+                return Ok(Some(format!("{action}:{}:{}", m.column, m.row)));
+            }
+            _ => continue,
+        };
+        return Ok(Some(name.into()));
+    }
+}
+
+// Forking a large pwsh process for every F6/F7 can pause the editor for
+// tens of milliseconds. The relay sleeps on a private pipe between requests.
+// Keep a fresh foreground client for each menu so crossterm cannot deliver
+// type-ahead (or a pending Escape) from a previous invocation.
+#[cfg(blueberry_linux_editor)]
+fn relay() -> Result<u32> {
+    use std::{io::IsTerminal, process::Stdio};
+    let mut input = std::io::stdin().lock();
+    ensure!(!input.is_terminal(), "Expected a private editor pipe");
+    let program = env::current_exe()?;
+    loop {
+        let mut request = String::new();
+        if !read_line(&mut input, &mut request)? {
+            return Ok(0);
+        }
+        let (kind, point, cwd, line) = relay_request(&request).context("Invalid editor request")?;
+        let mut client = Command::new(&program)
+            .current_dir(cwd)
+            .args(["__editor", kind, &point.to_string(), "live"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()?;
+        let sent = client.stdin.take().unwrap().write_all(line.as_bytes());
+        let reply = client.wait_with_output()?;
+        let mut output = std::io::stdout().lock();
+        if sent.is_ok() && reply.status.success() && !reply.stdout.is_empty() {
+            output.write_all(&reply.stdout)?;
+        } else {
+            output.write_all(b"\n")?;
+        }
+        output.flush()?;
+    }
+}
+
+#[cfg(any(blueberry_linux_editor, test))]
+fn relay_request(input: &str) -> Option<(&str, usize, &Path, &str)> {
+    let mut fields = input.splitn(4, '\t');
+    let kind = fields.next()?;
+    let point = fields.next()?.parse::<usize>().ok()?;
+    let cwd = fields.next()?;
+    let line = fields.next()?;
+    (matches!(kind, "menu" | "hub")
+        && cwd.starts_with('/')
+        && line.len() <= 32768
+        && point <= line.chars().count()
+        && !cwd.chars().chain(line.chars()).any(char::is_control))
+    .then_some((kind, point, Path::new(cwd), line))
+}
+
+#[test]
+fn foreground_relay_limits_each_request_to_a_complete_line() {
+    assert_eq!(
+        relay_request("menu\t2\t/tmp/中文\t🍇中 x"),
+        Some(("menu", 2, Path::new("/tmp/中文"), "🍇中 x"))
+    );
+    assert!(relay_request("hub\t0\t/\t").is_some());
+    for bad in [
+        "exit\t0\t/\t",
+        "menu\t1\t/\t",
+        "menu\t0\t.\t",
+        "menu\t0\t/\tcmd\tline",
+        "menu\t1\t/\t🍇\r",
+        "menu\t0\t/\0\t",
+    ] {
+        assert!(relay_request(bad).is_none());
+    }
+}
+
+/// The shell passes only the operation and cursor as arguments. Buffer bytes
+/// travel through stdin. Never print executable shell syntax or terminal
+/// escapes on the return channel.
+pub fn interact() -> Result<u32> {
+    let mut args = env::args().skip(2);
+    let kind = args.next().context("Missing operation")?;
+    #[cfg(blueberry_linux_editor)]
+    if kind == "relay" {
+        return relay();
+    }
+    ensure!(kind == "menu" || kind == "hub", "Invalid operation");
+    let point = args.next().context("Missing cursor")?.parse::<usize>()?;
+    let mut line = String::new();
+    std::io::stdin().take(131072).read_to_string(&mut line)?;
+    let (line, names) = line.split_once('\0').unwrap_or((&line, ""));
+    let cwd = env::current_dir()?;
+    let cwd = cwd.to_str().context("Non UTF-8 cwd")?;
+    if line.len() > 32768 || cwd.chars().chain(line.chars()).any(char::is_control) {
+        return Ok(0);
+    }
+    let mut socket =
+        UnixStream::connect(env::var_os("BLUEBERRY_EDITOR_SOCKET").context("No active session")?)?;
+    socket.set_read_timeout(Some(Duration::from_secs(5)))?;
+    let mut input = BufReader::new(socket.try_clone()?);
+    // An automatic editor has already supplied its state on a persistent
+    // connection. Do not overwrite it with a subshell's incomplete view.
+    if args.next().as_deref() != Some("live") {
+        let mut names = context::session_names(names);
+        while serde_json::to_string(&names)?.len() > 98304 {
+            names.truncate(names.len() / 2)
+        }
+        writeln!(socket, "env\t{}", session::packet())?;
+        writeln!(socket, "names\t{}", serde_json::to_string(&names)?)?;
+    }
+    writeln!(socket, "{kind}\t0\t{point}\t{cwd}\t{line}")?;
+    let mut display = Display::enter()?;
+    let mut action = String::from("redraw");
+    let mut buffer = String::new();
+    loop {
+        let (cols, rows) = terminal::size().unwrap_or((80, 24));
+        writeln!(socket, "{cols}\t{rows}\t{action}")?;
+        ensure!(read_line(&mut input, &mut buffer)?, "Session ended");
+        let (mode, payload) = buffer.split_once('\t').context("Invalid reply")?;
+        match mode {
+            "close" => break,
+            "edit" => {
+                let (offset, text) = payload.split_once('\t').context("Invalid edit")?;
+                let offset = offset.parse::<usize>()?;
+                ensure!(
+                    offset <= text.chars().count() && !text.chars().any(char::is_control),
+                    "Unsafe edit"
+                );
+                drop(display);
+                println!("{offset}\t{text}");
+                return Ok(0);
+            }
+            "watch" if payload.is_empty() => {}
+            "paint" | "loading" | "watch" => {
+                let frame = serde_json::from_str::<String>(payload)?;
+                display.0.write_all(frame.as_bytes())?;
+                display.0.flush()?;
+            }
+            _ => anyhow::bail!("Unknown reply"),
+        }
+        if mode == "loading" && !event::poll(Duration::from_millis(80))? {
+            action = "refresh".into();
+            continue;
+        }
+        if mode == "watch" && !event::poll(Duration::from_millis(250))? {
+            action = "watch".into();
+            continue;
+        }
+        let Some(next) = next_event()? else { break };
+        action = next;
+    }
+    Ok(0)
+}

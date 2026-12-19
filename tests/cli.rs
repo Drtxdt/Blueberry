@@ -1,6 +1,59 @@
 use std::{fs, process::Command};
 use tempfile::tempdir;
 
+#[cfg(windows)]
+#[test]
+fn development_launcher_is_isolated_and_rejects_an_existing_directory() {
+    let temporary = tempdir().unwrap();
+    let candidate = temporary.path().join("并行测试 Blueberry");
+    let managed = temporary.path().join("managed");
+    let install = || {
+        Command::new("powershell.exe")
+            .args(["-NoProfile", "-NonInteractive", "-File"])
+            .arg(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/scripts/prepare-development.ps1"
+            ))
+            .args(["-Source", env!("CARGO_BIN_EXE_blueberry"), "-Destination"])
+            .arg(&candidate)
+            .env("APPDATA", &managed)
+            .env("LOCALAPPDATA", &managed)
+            .output()
+            .unwrap()
+    };
+    let result = install();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let launcher = fs::read_to_string(candidate.join("Blueberry-Dev.cmd")).unwrap();
+    assert!(launcher.contains(r#""%~dp0blueberry-dev.exe" run --host-mode direct %*"#));
+    let config = candidate.join("config/config.toml");
+    let mut settings = fs::read_to_string(&config).unwrap();
+    assert!(settings.contains("observe = false") && settings.contains("record = false"));
+    settings.push_str("\n# User setting\n");
+    fs::write(&config, &settings).unwrap();
+    assert!(!install().status.success());
+    assert_eq!(fs::read_to_string(&config).unwrap(), settings);
+    let output = Command::new(candidate.join("blueberry-dev.exe"))
+        .args(["doctor", "--json"])
+        .env("APPDATA", &managed)
+        .env("LOCALAPPDATA", &managed)
+        .output()
+        .unwrap();
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["valid"], true);
+    for (key, expected) in [("config", config), ("cache", candidate.join("cache"))] {
+        let actual = std::path::Path::new(report[key].as_str().unwrap());
+        assert_eq!(
+            actual.canonicalize().unwrap(),
+            expected.canonicalize().unwrap()
+        );
+    }
+    assert!(!managed.join("Blueberry").exists());
+}
+
 #[test]
 fn json_completion_preserves_fields_and_uses_custom_chinese_descriptions() {
     let temporary = tempdir().unwrap();

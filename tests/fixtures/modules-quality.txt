@@ -1,0 +1,63 @@
+[Python modules]
+python -m pip ins|install
+python3 -m pip unin|uninstall
+python -m pip sho|show
+python -m pip che|check
+python -m pip list --he|--help
+python -m pip install --req|--requirement
+python3 -m pip install --no-d|--no-deps
+python -m pip install --upg|--upgrade
+python -m pip install --dry|--dry-run
+python -u -m pip install --edi|--editable
+python3 -m pytest --col|--collect-only
+python -m pytest --max|--maxfail
+python -m pytest --dur|--durations
+python3 -m ruff che|check
+python -m ruff check --sel|--select
+python -m ruff format --line|--line-length
+python -m venv --sys|--system-site-packages
+python3 -m venv --wit|--without-pip
+python -m venv --cop|--copies
+python -m venv --upg|--upgrade
+[Conda]
+conda act|activate
+conda deac|deactivate
+conda cre|create
+conda env cr|create
+conda env li|list
+conda env exp|export
+conda env up|update
+conda env config va|vars
+conda env config vars uns|unset
+conda env export --from|--from-history
+conda env create --fi|--file
+conda env update --pru|--prune
+conda env remove --dry|--dry-run
+conda list --rev|--revisions
+conda run --no-ca|--no-capture-output
+conda install --cha|--channel
+conda update --off|--offline
+conda remove --nam|--name
+conda clean --tar|--tarballs
+conda config --show-s|--show-sources
+[ROS 2]
+ros2 ru|run
+ros2 lau|launch
+ros2 topic ec|echo
+ros2 topic echo --on|--once
+ros2 topic echo --qos-reliability rel|reliable
+ros2 topic echo --qos-history keep_l|keep_last
+ros2 topic echo --qos-profile sensor|sensor_data
+ros2 node inf|info
+ros2 service ty|type
+ros2 service ca|call
+ros2 action send|send_goal
+ros2 param des|describe
+ros2 param du|dump
+ros2 pkg pre|prefix
+ros2 pkg create --build-type ament_p|ament_python
+ros2 interface sh|show
+ros2 component unl|unload
+ros2 lifecycle no|nodes
+ros2 daemon stat|status
+ros2 security generate_p|generate_policy

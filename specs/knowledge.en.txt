@@ -1,0 +1,50 @@
+git switch|Switch branches or create one with -c|Check the working tree first. Uncommitted changes can follow you to another branch.
+git checkout|Switch revisions or restore files|Path mode can overwrite local changes. Check the paths after --.
+git add|Stage the current contents of files|Stage later changes separately. Review the staged diff before committing.
+git status|Compare the working tree, index and last commit|In short format the first column shows staged changes and the second shows working tree changes.
+git diff|Compare file contents or commits|By default this shows unstaged changes. Use --cached to see staged changes.
+git log|Read commit history|Use -- to separate revisions from paths with the same name.
+git show|Inspect a commit or another Git object|With no revision specified the default is HEAD.
+git commit|Record staged changes in a new commit|Check the index first. Repository hooks may run.
+git branch|List or manage branches|Creating a branch leaves the current branch active. The -D option forces deletion.
+git fetch|Update remote references|This contacts a remote repository and normally leaves the current branch unchanged.
+git pull|Fetch and integrate remote changes|Fast-forward-only mode stops when histories have diverged.
+git push|Send local references to a remote|Check the destination, branch and permissions before pushing.
+git merge|Merge changes into the current branch|Check for uncommitted changes on the receiving branch first.
+git rebase|Replay commits on a new base|Commit IDs may change. Avoid rewriting shared history.
+git restore|Restore files or update the index|Omitting --staged can overwrite changes in the working tree.
+git stash|Save changes for later|Untracked files are excluded by default.
+cargo build|Compile a Rust package|A first build can download dependencies and execute build scripts.
+cargo test|Build and run Rust tests|Arguments after -- go to the test program. Compilation may run build scripts.
+cargo run|Build and run a Rust program|Check that you trust the project. Arguments after -- go to the program.
+cargo check|Check a Rust package without linking|Build scripts may run. A full build is still needed to catch linker errors.
+cargo clean|Remove generated build files|Check the target directory. The next build will need to recompile.
+cargo update|Update dependency versions in Cargo.lock|This may contact a registry. Review the lockfile changes.
+cargo add|Add a dependency to Cargo.toml|Check the package, version and enabled features.
+cargo install|Install a Rust program|Installation can run dependency code and write to the installation directory.
+cargo fmt|Format Rust sources|Omitting check mode rewrites source files.
+cargo clippy|Check Rust code for common errors|Treating warnings as errors can fail the check.
+npm run|Run a script defined in package.json|Scripts can run project code. Arguments after -- go to the script.
+npm install|Install JavaScript dependencies|This can run lifecycle scripts and update the lockfile.
+npm ci|Install dependencies from the lockfile|Check the lockfile first. This removes the existing node_modules directory.
+npm test|Run the project test script|Inspect the script to see which test runner and options it uses.
+npm publish|Publish a package to a registry|Verify the package contents and target registry. Even a dry run can trigger scripts.
+pnpm run|Run a package script|Check the current package and workspace filters.
+pnpm install|Install project dependencies|Frozen mode stops when the lockfile is out of date.
+pnpm add|Add a dependency to a project|Check the workspace scope. This may modify a manifest and lockfile.
+docker run|Start a command in a new container|Omitting the bind address can expose ports to other hosts. The --rm flag removes the container on exit.
+docker ps|List containers|Use -a to include stopped containers.
+docker build|Build an image from a Dockerfile|Review the Dockerfile and exclude secrets from the build context.
+docker exec|Run a command in a running container|Commands can change files inside the container. Some images lack a shell.
+docker logs|Read container logs|Remove sensitive information before sharing logs.
+docker compose up|Create and start Compose services|Omitting service names can start the entire project or recreate containers.
+docker compose down|Stop and remove Compose containers and networks|Back up data before using -v to remove volumes.
+docker compose logs|View service logs|Use -f after logs to follow output. Put the Compose file option before logs.
+docker compose exec|Run a command in a Compose service|Give the service name first, then the command to run inside the container.
+Get-Content|Read a file from PowerShell|Use -LiteralPath for paths containing square brackets.
+Get-ChildItem|List items in a directory|Narrow the search before scanning large directory trees recursively.
+Select-String|Find text in files or pipeline input|The default pattern is a regular expression. Use -SimpleMatch for literal text.
+Get-Process|List running processes|Processes may share a name. Verify the process ID before taking action.
+Get-Command|Look up PowerShell commands|An alias or function can take precedence over an external program.
+Get-Help|Read help about a command|Local help may be incomplete if the full help files are missing.
+Get-FileHash|Compute a file digest|Compare the result with a checksum from a trusted source.

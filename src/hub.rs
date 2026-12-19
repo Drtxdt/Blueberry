@@ -1,13 +1,12 @@
+pub(crate) mod intent;
+mod presentation;
 use crate::{
     config,
     model::{Candidate, CandidateKind},
 };
 use anyhow::{Context, Result, bail};
-use crossterm::{
-    cursor::MoveTo,
-    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind},
-    execute,
-};
+use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers, MouseEventKind};
+pub(crate) use presentation::GuideView;
 use serde::{Deserialize, Serialize};
 #[cfg(any(windows, test))]
 use std::time::Duration;
@@ -27,7 +26,6 @@ enum HubKind {
     #[default]
     Favorite,
     Template,
-    Builtin,
     Action,
     History,
     Project,
@@ -258,13 +256,13 @@ impl CommandTemplate {
                                 .flag
                                 .chars()
                                 .all(|c| c.is_ascii_alphanumeric() || c == '-'),
-                        "Invalid parameter option"
+                        "模板参数的选项格式无效"
                     );
                     output.push(Word::Syntax(parameter.flag.clone()));
                 }
                 output.push(Word::Literal(value.clone()));
             } else if token.contains('{') || token.contains('}') {
-                anyhow::bail!("模板占位符必须占据完整 token")
+                anyhow::bail!("模板占位符必须独占一个参数")
             } else {
                 output.push(Word::Syntax(token.clone()))
             }
@@ -278,7 +276,8 @@ pub struct TemplateForm {
     fields: Vec<TemplateParameter>,
     index: usize,
     values: BTreeMap<String, String>,
-    argument_mode: crate::invocation::ArgumentMode,
+    pub(crate) argument_mode: crate::invocation::ArgumentMode,
+    pub(crate) edit_context: Option<crate::model::InputContext>,
 }
 impl TemplateForm {
     pub fn new(template: CommandTemplate) -> Result<Self> {
@@ -330,6 +329,7 @@ impl TemplateForm {
             index: 0,
             values: BTreeMap::new(),
             argument_mode: Default::default(),
+            edit_context: None,
         })
     }
     pub fn with_shell(
@@ -376,6 +376,9 @@ impl TemplateForm {
     }
     /// Build provider input from the form, never the unrelated editor buffer.
     pub fn provider_context(&self) -> crate::model::InputContext {
+        if let Some(context) = &self.edit_context {
+            return context.clone();
+        }
         if !self.template.tokens.is_empty() {
             let mut words = Vec::new();
             for token in &self.template.tokens {
@@ -426,10 +429,34 @@ impl TemplateForm {
         }
     }
     pub fn preview(&self) -> String {
+        self.preview_values(&self.values, false)
+    }
+
+    // Only the highlighted row is previewed. The uncommitted field is never
+    // written into the form, even on a late provider refresh.
+    pub(crate) fn preview_value(&self, text: &str) -> String {
+        let Some(field) = self.current() else {
+            return self.preview();
+        };
+        let mut values = self.values.clone();
+        let value = if text.is_empty() {
+            &field.default
+        } else {
+            text
+        };
+        if value.is_empty() && field.required {
+            values.remove(&field.name);
+        } else {
+            values.insert(field.name.clone(), value.to_owned());
+        }
+        self.preview_values(&values, true)
+    }
+
+    fn preview_values(&self, values: &BTreeMap<String, String>, interactive: bool) -> String {
         if self.template.tokens.is_empty() {
             return fill_placeholders_with_mode(
                 &self.template.preview(),
-                &self.values,
+                values,
                 self.argument_mode,
             );
         }
@@ -439,17 +466,25 @@ impl TemplateForm {
                 let Some(field) = self.fields.iter().find(|field| field.name == name) else {
                     continue;
                 };
-                if self.values.get(name).is_some_and(|v| v.is_empty()) {
+                if values.get(name).is_some_and(|v| v.is_empty())
+                    || (interactive && !field.required && !values.contains_key(name))
+                {
                     continue;
                 }
                 if !field.flag.is_empty() {
                     words.push(field.flag.clone());
                 }
                 words.push(
-                    self.values
+                    values
                         .get(name)
                         .map(|value| crate::invocation::literal(value, self.argument_mode))
-                        .unwrap_or_else(|| token.clone()),
+                        .unwrap_or_else(|| {
+                            if interactive {
+                                format!("‹{}›", field.label_or_name())
+                            } else {
+                                token.clone()
+                            }
+                        }),
                 );
             } else {
                 words.push(token.clone());
@@ -502,68 +537,198 @@ impl TemplateForm {
     }
 }
 
-/// The same form frame is used by both terminal hosts. Validation remains in
-/// TemplateForm::submit; display never mutates the user's original buffer.
+/// Field items are individual rows. A free-form edit, default or skip is
+/// kept distinct from suggestions, so filtering cannot silently change it.
 pub fn form_completion(
     form: &TemplateForm,
     entered: &str,
     original_len: usize,
 ) -> crate::model::Completion {
+    form_completion_for(form, entered, original_len, false)
+}
+
+pub(crate) fn form_completion_for(
+    form: &TemplateForm,
+    entered: &str,
+    original_len: usize,
+    english: bool,
+) -> crate::model::Completion {
     let Some(field) = form.current() else {
         return Default::default();
     };
-    let name = if field.label.is_empty() {
-        &field.name
-    } else {
-        &field.label
-    };
+    let name = field.label_or_name();
     let (position, count) = form.position();
-    crate::model::Completion {
-        pending: false,
-        error: None,
-        replace_start: 0,
-        replace_end: original_len,
-        candidates: vec![Candidate {
-            label: format!("填写参数：{name}"),
-            insert_text: form.preview(),
-            description: if !field.values.is_empty() {
-                format!(
-                    "↑↓ 选值：{}",
-                    field
-                        .values
-                        .iter()
-                        .take(5)
-                        .cloned()
-                        .collect::<Vec<_>>()
-                        .join("、")
-                )
-            } else if entered.is_empty() {
-                if field.default.is_empty() {
-                    if field.required {
-                        "输入参数值后按 Enter".into()
-                    } else {
-                        "可跳过；按 Enter 继续".into()
-                    }
+    let mut candidates = Vec::new();
+    let exact = !entered.is_empty() && field.values.iter().any(|v| v == entered);
+    let query = entered.to_lowercase();
+    let mut seen = HashSet::new();
+    let mut later = Vec::new();
+    for value in &field.values {
+        if value.is_empty()
+            || (entered.is_empty() && value == &field.default)
+            || !seen.insert(value)
+        {
+            continue;
+        }
+        let preferred = if entered.is_empty() {
+            true
+        } else if exact {
+            value == entered
+        } else {
+            let lower = value.to_lowercase();
+            if !lower.contains(&query) {
+                continue;
+            }
+            lower.starts_with(&query)
+        };
+        let row = Candidate {
+            label: value.clone(),
+            insert_text: value.clone(),
+            id: form.value_id(value),
+            kind: match field.kind.as_str() {
+                "directory" => CandidateKind::Directory,
+                "file" => CandidateKind::File,
+                _ => CandidateKind::Value,
+            },
+            source: field.source_name().into(),
+            ..Default::default()
+        };
+        if preferred {
+            candidates.push(row);
+        } else {
+            later.push(row);
+        }
+    }
+    candidates.extend(later);
+    // For enums the first filtered choice is valid. Text fields always
+    // preserve the literal edit, even if it is a prefix of a longer value.
+    let editable = candidates.is_empty()
+        || if entered.is_empty() {
+            !field.required || !field.default.is_empty()
+        } else {
+            !exact && field.kind != "enum"
+        };
+    if editable {
+        let (label, description) = if !entered.is_empty() {
+            let hint = if candidates.is_empty() && !field.values.is_empty() {
+                if field.kind == "enum" {
+                    "没有匹配项，请修改筛选"
                 } else {
-                    format!("默认值：{} · Enter 使用默认值", field.default)
+                    "没有匹配项，使用输入值"
                 }
             } else {
-                format!("当前值：{entered}")
+                "手动输入"
+            };
+            (entered.to_owned(), hint)
+        } else if !field.default.is_empty() {
+            (
+                if english {
+                    format!("Default: {}", field.default)
+                } else {
+                    format!("默认值：{}", field.default)
+                },
+                "直接确认使用默认值",
+            )
+        } else if !field.required {
+            (
+                if english {
+                    "Skip this field"
+                } else {
+                    "跳过此项"
+                }
+                .into(),
+                "留空继续",
+            )
+        } else {
+            (
+                if english {
+                    format!("Enter {name}")
+                } else {
+                    format!("输入{name}")
+                },
+                "等待输入",
+            )
+        };
+        candidates.insert(
+            0,
+            Candidate {
+                label,
+                description: description.into(),
+                insert_text: if entered.is_empty() {
+                    field.default.clone()
+                } else {
+                    entered.to_owned()
+                },
+                id: format!("hub-input:{}:{}", form.index, field.name),
+                source: "手动输入".into(),
+                ..Default::default()
             },
-            kind: CandidateKind::Value,
-            id: format!("hub-form:{name}"),
-            source: "Blueberry 工作台/参数表单".into(),
-            append_space: false,
-            ..Default::default()
-        }],
-        incomplete: false,
-        argument_hint: format!(
-            "参数 {position}/{count} · {name} · Enter 下一项 · Shift+Tab 上一项 · Esc 取消"
-        ),
+        );
+    }
+    let status = if field.required { "必填" } else { "可选" };
+    let label = name.strip_suffix("（可选）").unwrap_or(name);
+    let mut heading = if english {
+        format!(
+            "Argument: {label} · {position}/{count} · {}",
+            crate::locale::term(status)
+        )
+    } else {
+        format!("填写参数：{label} · 参数 {position}/{count} · {status}")
+    };
+    if !field.flag.is_empty() {
+        heading.push_str(&format!(" · {}", field.flag));
+    }
+    crate::model::Completion {
+        replace_end: original_len,
+        candidates,
+        argument_hint: heading,
+        ..Default::default()
     }
 }
+
+impl TemplateForm {
+    pub(crate) fn value_id(&self, value: &str) -> String {
+        format!("hub-value:{}:{}:{value}", self.template.id, self.index)
+    }
+}
+
 impl TemplateParameter {
-    fn label_or_name(&self) -> &str {
+    pub(crate) fn needs_values(&self) -> bool {
+        matches!(self.kind.as_str(), "file" | "directory") || !self.source.is_empty()
+    }
+
+    fn source_name(&self) -> &'static str {
+        match self.source.as_str() {
+            "git.branches" => "Git 分支",
+            "git.refs" => "Git 引用",
+            "git.worktrees" => "Git 工作树",
+            "cargo.packages" => "工作区包",
+            "cargo.features" => "Cargo 特性",
+            "cargo.tests" => "测试目标",
+            "cargo.bins" => "可执行目标",
+            "cargo.examples" => "Cargo 示例",
+            "docker.compose.service" => "Compose 服务",
+            "dotnet.projects" => ".NET 项目",
+            "conda.environments" => "Conda 环境",
+            "ros2.run" | "ros2.launch" if self.name == "package" => "已安装的 ROS 2 包",
+            "ros2.run" => "ROS 2 可执行程序",
+            "ros2.launch" => "ROS 2 启动文件",
+            "ros2.interface" => "ROS 2 接口类型",
+            "ssh.hosts" => "主机别名",
+            "python.groups" => "Python 依赖组",
+            "python.scripts" => "Python 脚本",
+            "python.tests" => "Python 测试",
+            "npm.scripts" | "pnpm.scripts" | "yarn.scripts" | "bun.scripts" => "项目脚本",
+            _ => match self.kind.as_str() {
+                "file" => "文件",
+                "directory" => "目录",
+                "enum" => "可选值",
+                _ => "项目候选",
+            },
+        }
+    }
+
+    pub(crate) fn label_or_name(&self) -> &str {
         if self.label.is_empty() {
             &self.name
         } else {
@@ -577,7 +742,27 @@ pub fn parameter_suggestions(
     cwd: &Path,
     environment: &BTreeMap<String, String>,
 ) -> Result<Vec<String>, String> {
+    parameter_suggestions_in(field, context, cwd, environment, None)
+}
+pub(crate) fn parameter_suggestions_in(
+    field: &TemplateParameter,
+    context: &crate::model::InputContext,
+    cwd: &Path,
+    environment: &BTreeMap<String, String>,
+    definition: Option<&crate::sdk::Definition>,
+) -> Result<Vec<String>, String> {
     let cancelled = AtomicBool::new(false);
+    if let Some(def) = definition {
+        let query = crate::providers::ProjectQuery {
+            cwd: cwd.into(),
+            ..Default::default()
+        };
+        let r = crate::sdk::collect(def, &query, &cancelled);
+        if r.incomplete {
+            return Err(r.diagnostics.join("、"));
+        }
+        return Ok(r.candidates.into_iter().map(|c| c.value).collect());
+    }
     if matches!(field.kind.as_str(), "file" | "directory") {
         let mut cache = crate::paths::PathCache::default();
         let context = crate::model::InputContext::default();
@@ -743,6 +928,70 @@ pub fn guided_template(line: &str, cursor: usize) -> Option<CommandTemplate> {
     }
     let words = before.split_whitespace().collect::<Vec<_>>();
     let (id, name, parameter, label, kind, source) = match words.as_slice() {
+        ["git", "switch"] => (
+            "git-switch",
+            "继续填写 Git 目标分支",
+            "branch",
+            "目标分支",
+            "dynamic",
+            "git.branches",
+        ),
+        ["git", "show"] => (
+            "git-show",
+            "继续填写 Git 引用",
+            "revision",
+            "分支或引用",
+            "dynamic",
+            "git.refs",
+        ),
+        ["cargo", "run", "--bin"] => (
+            "cargo-bin",
+            "继续填写 Cargo 运行目标",
+            "bin",
+            "可执行目标",
+            "dynamic",
+            "cargo.bins",
+        ),
+        ["cargo", "run", "--example"] => (
+            "cargo-example",
+            "继续填写 Cargo 示例",
+            "example",
+            "示例名称",
+            "dynamic",
+            "cargo.examples",
+        ),
+        ["npm", "run"] => (
+            "npm-run",
+            "继续填写 npm 脚本",
+            "script",
+            "项目脚本",
+            "dynamic",
+            "npm.scripts",
+        ),
+        ["pnpm", "run"] => (
+            "pnpm-run",
+            "继续填写 pnpm 脚本",
+            "script",
+            "项目脚本",
+            "dynamic",
+            "pnpm.scripts",
+        ),
+        ["yarn", "run"] => (
+            "yarn-run",
+            "继续填写 yarn 脚本",
+            "script",
+            "项目脚本",
+            "dynamic",
+            "yarn.scripts",
+        ),
+        ["bun", "run"] => (
+            "bun-run",
+            "继续填写 bun 脚本",
+            "script",
+            "项目脚本",
+            "dynamic",
+            "bun.scripts",
+        ),
         ["git", "switch", "-c"] => (
             "git-branch",
             "继续填写 Git 分支",
@@ -751,7 +1000,11 @@ pub fn guided_template(line: &str, cursor: usize) -> Option<CommandTemplate> {
             "text",
             "",
         ),
-        ["cargo", "test", "-p"] => (
+        [
+            "cargo",
+            "test" | "build" | "check" | "run",
+            "-p" | "--package",
+        ] => (
             "cargo-package",
             "继续填写 Cargo 包",
             "PACKAGE",
@@ -759,11 +1012,11 @@ pub fn guided_template(line: &str, cursor: usize) -> Option<CommandTemplate> {
             "dynamic",
             "cargo.packages",
         ),
-        ["cargo", "test", "--features"] => (
+        ["cargo", "test" | "build" | "check" | "run", "--features"] => (
             "cargo-features",
-            "继续填写 Cargo features",
+            "继续填写 Cargo 特性",
             "FEATURES",
-            "Feature",
+            "特性名称",
             "dynamic",
             "cargo.features",
         ),
@@ -1283,6 +1536,128 @@ fn workflow_templates() -> Vec<CommandTemplate> {
             )],
         ),
     ]);
+    templates.extend([
+        template(
+            "ps-search",
+            "搜索文件内容",
+            &["Select-String", "-SimpleMatch", "{path}", "{pattern}"],
+            "在指定文件中按普通文本查找匹配行",
+            vec![
+                field("path", "文件路径", "file", "", "-LiteralPath", true),
+                field("pattern", "搜索文字", "text", "", "-Pattern", true),
+            ],
+        ),
+        template(
+            "rg-search",
+            "搜索项目文本",
+            &["rg", "-n", "-F", "--", "{pattern}", "{path}"],
+            "用 ripgrep 搜索普通文本，目录留空时搜索当前项目",
+            vec![
+                field("pattern", "搜索文字", "text", "", "", true),
+                field("path", "搜索目录", "directory", "", "", false),
+            ],
+        ),
+        template(
+            "ros2-run",
+            "运行 ROS 2 节点",
+            &["ros2", "run", "{package}", "{executable}"],
+            "先选择本机 ROS 2 包，再选择其中的可执行程序",
+            vec![
+                field(
+                    "package",
+                    "含可执行程序的 ROS 2 包",
+                    "dynamic",
+                    "ros2.run",
+                    "",
+                    true,
+                ),
+                field(
+                    "executable",
+                    "ROS 2 可执行程序",
+                    "dynamic",
+                    "ros2.run",
+                    "",
+                    true,
+                ),
+            ],
+        ),
+        template(
+            "ros2-launch",
+            "启动 ROS 2 应用",
+            &["ros2", "launch", "{package}", "{launch}"],
+            "从已加载的工作区选择包及其启动文件",
+            vec![
+                field(
+                    "package",
+                    "含启动文件的 ROS 2 包",
+                    "dynamic",
+                    "ros2.launch",
+                    "",
+                    true,
+                ),
+                field(
+                    "launch",
+                    "ROS 2 启动文件",
+                    "dynamic",
+                    "ros2.launch",
+                    "",
+                    true,
+                ),
+            ],
+        ),
+        template(
+            "conda-run",
+            "在 Conda 环境运行",
+            &["conda", "run", "{env}", "{command}"],
+            "选择本地环境后输入程序名",
+            vec![
+                field(
+                    "env",
+                    "环境名称",
+                    "dynamic",
+                    "conda.environments",
+                    "-n",
+                    true,
+                ),
+                field("command", "程序名", "text", "", "", true),
+            ],
+        ),
+        template(
+            "compose-exec",
+            "进入 Compose 服务",
+            &["docker", "compose", "exec", "{service}", "{command}"],
+            "选择项目服务，指定要运行的 Shell",
+            vec![
+                field(
+                    "service",
+                    "服务名称",
+                    "dynamic",
+                    "docker.compose.service",
+                    "",
+                    true,
+                ),
+                TemplateParameter {
+                    default: "sh".into(),
+                    values: vec!["sh".into(), "bash".into()],
+                    ..field("command", "Shell 名称", "text", "", "", false)
+                },
+            ],
+        ),
+        template(
+            "kube-exec",
+            "进入 Kubernetes 容器",
+            &["kubectl", "exec", "-it", "{pod}", "--", "{command}"],
+            "手动填写 Pod 名称和要运行的 Shell",
+            vec![
+                field("pod", "Pod 名称", "text", "", "", true),
+                TemplateParameter {
+                    default: "sh".into(),
+                    values: vec!["sh".into(), "bash".into()],
+                    ..field("command", "Shell 名称", "text", "", "", false)
+                },
+            ],
+        ),
+    ]);
     templates.extend(blueberry_guide::PRESETS.iter().map(|p| {
         let params = p
             .field
@@ -1320,8 +1695,9 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
         blueberry_cli::Shell::Bash | blueberry_cli::Shell::Zsh => {
             crate::invocation::ArgumentMode::Posix
         }
+        blueberry_cli::Shell::Fish => crate::invocation::ArgumentMode::Fish,
         shell if shell.powershell() => crate::invocation::ArgumentMode::PowerShell,
-        _ => bail!("向导预览支持 PowerShell、Bash 和 Zsh"),
+        _ => bail!("向导预览支持 PowerShell、Bash、Zsh 和 Fish"),
     };
     if !options.json
         && options.shell.powershell()
@@ -1331,41 +1707,48 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
     {
         return run(config_path, options.query.as_deref());
     }
-    let query = options.query.as_deref().unwrap_or("").trim().to_lowercase();
+    let original = options.query.as_deref().unwrap_or("").trim();
+    let query = original.to_lowercase();
     let values = blueberry_guide::assignments(&options.values).map_err(anyhow::Error::msg)?;
     let mut items = workflow_templates();
+    let settings = config::load(config_path)?;
+    let view = GuideView::new(options.shell, settings.english(""));
+    items.retain_mut(|t| view.adapt_shell(t));
     let exact = items
         .iter()
         .find(|t| {
             t.id == query
                 || t.id.strip_prefix("builtin:") == Some(&query)
                 || t.name.to_lowercase() == query
+                || presentation::translation(&t.id)
+                    .is_some_and(|(title, _)| title.eq_ignore_ascii_case(&query))
                 || t.tags.iter().any(|tag| tag.to_lowercase() == query)
         })
         .map(|t| t.id.clone());
-    items.retain(|t| {
-        if let Some(id) = &exact {
-            &t.id == id
-        } else {
-            let text = format!(
-                "{} {} {} {} {}",
-                t.id,
-                t.name,
-                t.preview(),
-                t.tags.join(" "),
-                t.description
-            )
-            .to_lowercase();
-            query.split_whitespace().all(|word| text.contains(word))
+    if let Some(id) = exact {
+        items.retain(|t| t.id == id)
+    } else if !query.is_empty() {
+        let search = intent::Search::new(original);
+        let project = intent::Context::new(&env::current_dir()?, None);
+        let mut ranked = templates_as_commands(items)
+            .into_iter()
+            .filter_map(|mut item| Some((search.rank(&mut item, &project)?, item.template?)))
+            .collect::<Vec<_>>();
+        ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
+        if ranked.first().is_some_and(|r| r.0 >= 200.) {
+            ranked.truncate(1)
         }
-    });
+        items = ranked.into_iter().map(|(_, t)| t).collect();
+    }
     anyhow::ensure!(
         (values.is_empty() && !options.choices) || items.len() == 1,
         "请先指定唯一的向导名称，匹配了 {} 个模板",
         items.len()
     );
     let mut result = Vec::new();
-    for item in items {
+    for mut item in items {
+        let language = settings.english(item.tokens.first().map_or("", String::as_str));
+        GuideView::new(options.shell, language).translate(&mut item);
         for key in values.keys() {
             anyhow::ensure!(
                 item.parameters.iter().any(|p| &p.name == key),
@@ -1384,7 +1767,6 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
             .collect::<Vec<_>>();
         let mut suggestions = BTreeMap::new();
         if options.choices {
-            let settings = config::load(config_path)?;
             let cwd = env::current_dir()?;
             let environment = env::vars().collect();
             let mut form = TemplateForm::new(item.clone())?;
@@ -1433,36 +1815,13 @@ pub fn guide(config_path: Option<&Path>, options: blueberry_cli::Guide) -> Resul
     Ok(0)
 }
 
-fn builtins() -> Vec<SavedCommand> {
-    let mut workflows = templates_as_commands(workflow_templates());
-    workflows.extend(
-        [
-            ("运行 dotnet 测试", "dotnet test <PROJECT>"),
-            ("运行 Go 测试", "go test ./..."),
-            ("进入 Conda 环境", "conda activate <ENV>"),
-            ("在 Conda 环境运行", "conda run -n <ENV> <COMMAND>"),
-            (
-                "进入 Compose 服务",
-                "docker compose exec <SERVICE> <COMMAND>",
-            ),
-            ("查看 Kubernetes 日志", "kubectl logs <POD>"),
-            (
-                "进入 Kubernetes 容器",
-                "kubectl exec -it <POD> -- <COMMAND>",
-            ),
-            ("连接 SSH 主机", "ssh <HOST>"),
-        ]
-        .into_iter()
-        .map(|(n, c)| SavedCommand {
-            name: n.into(),
-            command: c.into(),
-            description: "内置命令模板".into(),
-            tags: Vec::new(),
-            kind: HubKind::Builtin,
-            template: None,
-        }),
-    );
-    workflows
+fn builtins(view: GuideView) -> Vec<SavedCommand> {
+    let mut templates = workflow_templates();
+    templates.retain_mut(|t| view.adapt_shell(t));
+    for t in &mut templates {
+        view.translate(t);
+    }
+    templates_as_commands(templates)
 }
 
 fn actions() -> Vec<SavedCommand> {
@@ -1488,7 +1847,23 @@ fn actions() -> Vec<SavedCommand> {
     .into_iter()
     .map(|(n, c, d)| SavedCommand {
         name: n.into(),
-        command: c.into(),
+        command: if config::development_root().is_some() {
+            let next = std::env::current_exe().ok().is_some_and(|p| {
+                p.file_stem()
+                    .is_some_and(|s| s.eq_ignore_ascii_case("blueberry-next"))
+            });
+            c.replacen(
+                "blueberry ",
+                if next {
+                    "blueberry-next "
+                } else {
+                    "blueberry-dev "
+                },
+                1,
+            )
+        } else {
+            c.into()
+        },
         description: d.into(),
         tags: vec!["Blueberry 操作".into()],
         kind: HubKind::Action,
@@ -1632,9 +2007,10 @@ pub fn run(config_path: Option<&Path>, query: Option<&str>) -> Result<u32> {
     items.extend(project_templates_as_commands(
         crate::packs::approved_templates(&std::env::current_dir()?)?,
     ));
-    items.extend(builtins());
-    items.extend(actions());
-    if !settings.history.is_private() && !settings.history.ignore_psreadline {
+    let view = GuideView::new(blueberry_cli::Shell::Pwsh, settings.english(""));
+    items.extend(builtins(view));
+    items.extend(view.actions());
+    if settings.history.use_native() {
         items.extend(history(settings.workbench.history_limit));
     }
     let mut query = query.unwrap_or("").trim().to_owned();
@@ -1656,7 +2032,26 @@ pub fn run(config_path: Option<&Path>, query: Option<&str>) -> Result<u32> {
             .map(|(index, _)| index)
             .collect::<Vec<_>>();
         selected = selected.min(visible.len().saturating_sub(1));
-        draw_hub(&items, &visible, selected, &query, preview)?;
+        let notice = visible
+            .get(selected)
+            .filter(|_| preview)
+            .map(|&i| format!("预览：{}", items[i].command));
+        crate::terminal_ui::ListScreen {
+            title: "Blueberry 命令工作台",
+            prompt: "输入名称、命令、中文用途或拼音首字母",
+            notice: notice.as_deref().unwrap_or(""),
+            help: "↑↓ 选择 · Enter 填写或复制 · Tab/F1 预览 · Esc 返回",
+        }
+        .draw(&settings, &query, visible.len(), selected, |i| {
+            let item = &items[visible[i]];
+            Candidate {
+                label: item.name.clone(),
+                description: item.command.clone(),
+                detail: item.description.clone(),
+                kind: CandidateKind::Command,
+                ..Default::default()
+            }
+        })?;
         match event::read()? {
             Event::Key(key) if key.kind != KeyEventKind::Release => match key.code {
                 KeyCode::Esc => break None,
@@ -1697,7 +2092,7 @@ pub fn run(config_path: Option<&Path>, query: Option<&str>) -> Result<u32> {
                         if items[*index].kind == HubKind::Project {
                             crate::packs::verify_approval(&std::env::current_dir()?)?;
                         }
-                        if let Some(command) = fill_interactive(&items[*index])? {
+                        if let Some(command) = fill_interactive(&items[*index], &settings)? {
                             if items[*index].kind == HubKind::Project {
                                 crate::packs::verify_approval(&std::env::current_dir()?)?;
                             }
@@ -1739,181 +2134,101 @@ fn hub_match(item: &SavedCommand, query: &str) -> bool {
     .to_lowercase();
     query.split_whitespace().all(|word| text.contains(word))
 }
-fn draw_hub(
-    items: &[SavedCommand],
-    visible: &[usize],
-    selected: usize,
-    query: &str,
-    preview: bool,
-) -> Result<()> {
-    let (cols, rows) = crossterm::terminal::size().unwrap_or((100, 30));
-    let mut out = io::stdout();
-    write!(out, "\x1b[?2026h")?;
-    execute!(
-        out,
-        MoveTo(0, 0),
-        crossterm::terminal::Clear(crossterm::terminal::ClearType::All)
-    )?;
-    writeln!(out, "Blueberry 命令工作台")?;
-    writeln!(
-        out,
-        "搜索：{}",
-        if query.is_empty() {
-            "输入名称、命令、说明或标签".to_owned()
-        } else {
-            crate::terminal_ui::fit(query, cols.saturating_sub(4) as usize)
-        }
-    )?;
-    writeln!(out, "{}", "─".repeat(cols.saturating_sub(1) as usize))?;
-    let count = rows.saturating_sub(7) as usize;
-    let start = selected.saturating_sub(count.saturating_sub(1));
-    for (row, index) in visible.iter().skip(start).take(count).enumerate() {
-        let item = &items[*index];
-        writeln!(
-            out,
-            "{}",
-            crate::terminal_ui::fit(
-                &format!(
-                    "{} {:<24}  {}",
-                    if start + row == selected { "▶" } else { " " },
-                    item.name,
-                    item.command
-                ),
-                cols as usize
-            )
-        )?
-    }
-    if preview && let Some(index) = visible.get(selected) {
-        let item = &items[*index];
-        execute!(out, MoveTo(0, rows.saturating_sub(4)))?;
-        write!(
-            out,
-            "预览：{}\n{}",
-            crate::terminal_ui::fit(&item.command.replace('\n', " ↵ "), cols as usize),
-            crate::terminal_ui::fit(&item.description, cols as usize)
-        )?
-    }
-
-    execute!(out, MoveTo(0, rows.saturating_sub(1)))?;
-    write!(
-        out,
-        "{}",
-        crate::terminal_ui::fit(
-            "工作台：Enter 填写/复制，不执行 · Tab/F1 预览 · Esc 返回",
-            cols as usize
-        )
-    )?;
-    write!(out, "\x1b[?2026l")?;
-    out.flush()?;
-    Ok(())
-}
-fn fill_interactive(item: &SavedCommand) -> Result<Option<String>> {
+fn fill_interactive(item: &SavedCommand, settings: &config::Config) -> Result<Option<String>> {
     let template = item.template.clone().unwrap_or_else(|| CommandTemplate {
         command: item.command.clone(),
         ..Default::default()
     });
-    let mut form = TemplateForm::new(template)?;
+    let form = TemplateForm::new(template)?;
     if form.is_empty() {
         return Ok(Some(form.finish()?));
     }
+    let mut ui = crate::workbench::Workbench::default();
+    ui.open();
+    ui.form = Some(form);
+    let cwd = std::env::current_dir()?;
+    let environment = std::env::vars().collect();
+    let mut details = false;
+    let mut refresh = true;
     loop {
-        let mut error = String::new();
-        if let Some(field) = form.current().cloned()
-            && (matches!(field.kind.as_str(), "file" | "directory") || !field.source.is_empty())
-        {
-            let values = parameter_suggestions(
-                &field,
-                &form.provider_context(),
-                &std::env::current_dir()?,
-                &std::env::vars().collect(),
-            );
-            match values {
-                Ok(values) => form.set_values(&field.name, values),
-                Err(message) => error = message,
-            };
+        if refresh {
+            refresh = false;
+            ui.loading_values = false;
+            let form = ui.form.as_mut().unwrap();
+            if let Some(field) = form.current().filter(|f| f.needs_values()).cloned() {
+                match parameter_suggestions(&field, &form.provider_context(), &cwd, &environment) {
+                    Ok(values) => form.set_values(&field.name, values),
+                    Err(error) => ui.error = Some(error),
+                }
+            }
         }
-        let field = form.current().cloned().context("参数表单已经结束")?;
-        let name = field.label_or_name().to_owned();
-        let (position, count) = form.position();
-        let mut value = form.current_value().to_owned();
-        loop {
-            let (cols, rows) = crossterm::terminal::size().unwrap_or((100, 30));
-            let mut out = io::stdout();
-            write!(out, "\x1b[?2026h")?;
-            execute!(
-                out,
-                MoveTo(0, 0),
-                crossterm::terminal::Clear(crossterm::terminal::ClearType::All)
-            )?;
-            writeln!(out, "填写模板参数  {position}/{count}")?;
-            writeln!(
-                out,
-                "\n{}：{}",
-                crate::terminal_ui::fit(&name, cols as usize),
-                crate::terminal_ui::fit(&value, cols as usize)
-            )?;
-            if !field.default.is_empty() {
-                writeln!(
-                    out,
-                    "默认：{}",
-                    crate::terminal_ui::fit(&field.default, cols as usize)
-                )?;
-            }
-            if !field.values.is_empty() {
-                writeln!(
-                    out,
-                    "↑↓ 选值：{}",
-                    crate::terminal_ui::fit(&field.values.join("、"), cols as usize)
-                )?;
-            }
-            if !error.is_empty() {
-                writeln!(out, "{error}")?;
-            }
-            writeln!(
-                out,
-                "\n预览：{}",
-                crate::terminal_ui::fit(&form.preview(), cols as usize)
-            )?;
-            execute!(out, MoveTo(0, rows.saturating_sub(1)))?;
-            write!(out, "输入参数 · Enter 下一项 · Shift+Tab 上一项 · Esc 取消")?;
-            write!(out, "\x1b[?2026l")?;
-            out.flush()?;
-            match event::read()? {
-                Event::Key(key) if key.kind != KeyEventKind::Release => match key.code {
-                    KeyCode::Esc => return Ok(None),
-                    KeyCode::BackTab if form.back() => break,
-                    KeyCode::Enter => match form.submit(&value) {
-                        Ok(finished) if finished => return Ok(Some(form.finish()?)),
-                        Ok(_) => break,
-                        Err(problem) => error = format!("{problem:#}"),
-                    },
-                    KeyCode::Char(ch)
-                        if !key
-                            .modifiers
-                            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
-                    {
-                        value.push(ch)
-                    }
-                    KeyCode::Backspace => {
-                        value.pop();
-                    }
-                    KeyCode::Up | KeyCode::Down if !field.values.is_empty() => {
-                        let found = field.values.iter().position(|item| item == &value);
-                        let next = match (key.code, found) {
-                            (KeyCode::Down, Some(index)) => (index + 1) % field.values.len(),
-                            (KeyCode::Up, Some(0)) => field.values.len() - 1,
-                            (KeyCode::Up, Some(index)) => index - 1,
-                            (KeyCode::Down, None) => 0,
-                            _ => field.values.len() - 1,
-                        };
-                        value = field.values[next].clone();
-                    }
-                    _ => {}
+        let mut result = ui.completion(settings, "", 0, &[], false, false);
+        let selected = ui.refreshed_selection(None, 0, &mut result);
+        let items = &result.candidates;
+        let view = ui.form_view(items, selected);
+        let (cols, rows) = crossterm::terminal::size().unwrap_or((100, 30));
+        let frame = crate::menu::render_with_state(
+            items,
+            selected,
+            &ui.input,
+            cols.saturating_sub(1),
+            settings,
+            crate::menu::MenuState {
+                form: view.as_ref(),
+                argument_hint: Some(&result.argument_hint),
+                details,
+                diagnostic: ui.error.as_deref(),
+                ..Default::default()
+            },
+            rows.saturating_sub(4) as usize,
+        );
+        crate::terminal_ui::draw_screen(
+            "Blueberry · 填写模板参数",
+            &item.name,
+            &frame,
+            "",
+            "确认后只复制或打印命令",
+            cols,
+            rows,
+        )?;
+        match event::read()? {
+            Event::Key(key) if key.kind != KeyEventKind::Release => match key.code {
+                KeyCode::Esc => return Ok(None),
+                KeyCode::Char('c') if key.modifiers == KeyModifiers::CONTROL => return Ok(None),
+                KeyCode::BackTab => refresh = ui.back(),
+                KeyCode::Enter => match ui.advance(&cwd, items.get(selected)) {
+                    Ok(Some(command)) => return Ok(Some(command)),
+                    Ok(None) => refresh = true,
+                    Err(_) => {}
                 },
-                Event::Paste(text) => value.push_str(&text.replace(['\r', '\n'], " ")),
-                Event::Mouse(_) => continue,
+                KeyCode::Tab => ui.complete_field(items, selected),
+                KeyCode::F(1) => details = !details,
+                KeyCode::Char(ch)
+                    if !key
+                        .modifiers
+                        .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
+                {
+                    ui.query_mut().unwrap().push(ch)
+                }
+                KeyCode::Backspace => {
+                    ui.query_mut().unwrap().pop();
+                }
+                KeyCode::Up | KeyCode::Down | KeyCode::PageUp | KeyCode::PageDown => {
+                    ui.move_form(
+                        items,
+                        selected,
+                        matches!(key.code, KeyCode::Down | KeyCode::PageDown),
+                        matches!(key.code, KeyCode::PageUp | KeyCode::PageDown)
+                            .then_some(settings.ui.max_rows),
+                    );
+                }
                 _ => {}
-            }
+            },
+            Event::Paste(text) => ui
+                .query_mut()
+                .unwrap()
+                .push_str(&text.replace(['\r', '\n'], " ")),
+            _ => {}
         }
     }
 }
@@ -1966,53 +2281,77 @@ pub fn search_with_history_guided(
     history_path: Option<&Path>,
     guided: Option<CommandTemplate>,
 ) -> (Vec<Candidate>, BTreeMap<String, CommandTemplate>) {
+    search_in(
+        settings,
+        query,
+        session,
+        history_path,
+        guided,
+        &intent::Context::default(),
+        GuideView::new(blueberry_cli::Shell::Pwsh, settings.english("")),
+    )
+}
+pub(crate) fn search_in(
+    settings: &config::Config,
+    query: &str,
+    session: &[String],
+    history_path: Option<&Path>,
+    guided: Option<CommandTemplate>,
+    project: &intent::Context,
+    view: GuideView,
+) -> (Vec<Candidate>, BTreeMap<String, CommandTemplate>) {
     let saved = cached_commands();
     let mut items = saved.favorites;
-    if let Some(guided) = guided {
+    if let Some(mut guided) = guided
+        && view.adapt_shell(&mut guided)
+    {
+        view.translate(&mut guided);
         items.insert(0, guided_as_command(guided));
     }
     items.extend(templates_as_commands(saved.templates));
     items.extend(project_templates_as_commands(
         crate::packs::cached_templates(),
     ));
-    items.extend(builtins());
-    items.extend(actions());
+    items.extend(builtins(view));
+    items.extend(view.actions());
     items.extend(
         (if settings.history.is_private() {
             vec![]
         } else {
-            merged_history(settings.workbench.history_limit, session, history_path)
+            merged_history(
+                settings.workbench.history_limit,
+                session,
+                history_path.filter(|_| settings.history.use_native()),
+            )
         })
         .into_iter()
         .map(|command| SavedCommand {
             name: command.lines().next().unwrap_or("").to_owned(),
             command,
-            description: "PowerShell 历史".into(),
+            description: if view.english {
+                "Shell history"
+            } else {
+                "Shell 历史"
+            }
+            .into(),
             tags: Vec::new(),
             kind: HubKind::History,
             template: None,
         }),
     );
-    let words = query
-        .to_lowercase()
-        .split_whitespace()
-        .map(str::to_owned)
-        .collect::<Vec<_>>();
-    let mut templates = BTreeMap::new();
-    let candidates = items
+    let search = intent::Search::new(query);
+    let mut scored = items
         .into_iter()
         .enumerate()
-        .filter(|(_, item)| {
-            let text = format!(
-                "{} {} {} {}",
-                item.name,
-                item.description,
-                item.command,
-                item.tags.join(" ")
-            )
-            .to_lowercase();
-            words.iter().all(|word| text.contains(word))
-        })
+        .filter_map(|(index, mut item)| Some((search.rank(&mut item, project)?, index, item)))
+        .collect::<Vec<_>>();
+    if !query.is_empty() {
+        scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+    }
+    let mut templates = BTreeMap::new();
+    let candidates = scored
+        .into_iter()
+        .map(|(_, index, item)| (index, item))
         .take(settings.completion.max_results)
         .map(|(index, item)| {
             let id = if let Some(template) = &item.template {
@@ -2032,6 +2371,12 @@ pub fn search_with_history_guided(
             } else {
                 format!("hub:{index}:{}", item.command)
             };
+            let generated = matches!(item.kind, HubKind::Action | HubKind::Guided)
+                || item.kind == HubKind::Template
+                    && item
+                        .template
+                        .as_ref()
+                        .is_some_and(|t| presentation::translation(&t.id).is_some());
             if let Some(template) = item.template {
                 templates.insert(id.clone(), template);
             }
@@ -2045,7 +2390,8 @@ pub fn search_with_history_guided(
                 label: item.name,
                 insert_text: item.command.clone(),
                 description: if review.is_some() {
-                    "项目命令包来源、校验与批准差异；F1 查看".into()
+                    crate::locale::text(view.english, "项目命令包来源、校验与批准差异；F1 查看")
+                        .into_owned()
                 } else {
                     item.description.clone()
                 },
@@ -2065,12 +2411,17 @@ pub fn search_with_history_guided(
                     "Blueberry 工作台".into()
                 },
                 detail: review.unwrap_or_else(|| {
-                    format!(
-                        "{}\n\n命令\n  {}\n\n来源\n  {}",
-                        item.description,
-                        item.command,
-                        item.tags.join("、")
-                    )
+                    let mut detail = format!(
+                        "{}  {}",
+                        if view.english { "Command" } else { "命令" },
+                        item.command
+                    );
+                    if !item.tags.is_empty() && view.english && !generated {
+                        detail.push_str(&format!("\nKeywords  {}", item.tags.join(", ")));
+                    } else if !item.tags.is_empty() && !view.english {
+                        detail.push_str(&format!("\n关键词  {}", item.tags.join("、")));
+                    }
+                    detail
                 }),
                 append_space: false,
                 ..Default::default()
@@ -2109,7 +2460,9 @@ pub fn suggestions(settings: &config::Config, line: &str, session: &[String]) ->
     if !settings.workbench.suggestions || line.trim().is_empty() {
         return Vec::new();
     }
-    let session = if settings.history.is_private() {
+    let session = if settings.history.is_private()
+        || !crate::trigger::history(settings, line.split_whitespace().next().unwrap_or_default())
+    {
         &[][..]
     } else {
         session
@@ -2345,7 +2698,7 @@ mod template_tests {
     #[test]
     fn builtin_workflows_render_optional_flags_and_rewind_context() {
         let templates = super::workflow_templates();
-        assert_eq!(templates.len(), 56);
+        assert_eq!(templates.len(), 160);
         assert!(templates.iter().all(|t| !t.tags.is_empty()));
         let template = templates
             .iter()
@@ -2393,6 +2746,49 @@ mod template_tests {
     }
 
     use super::*;
+
+    #[test]
+    fn ros_launch_guide_requeries_after_a_package_change() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let prefix = dir.path();
+        let index = prefix.join("share/ament_index/resource_index/packages");
+        std::fs::create_dir_all(&index)?;
+        for name in ["alpha", "bravo"] {
+            std::fs::write(index.join(name), "")?;
+            let launch = prefix.join("share").join(name).join("launch");
+            std::fs::create_dir_all(&launch)?;
+            std::fs::write(
+                launch.join(format!("{name}.launch.py")),
+                "raise Exception()",
+            )?;
+        }
+        let env = BTreeMap::from([("AMENT_PREFIX_PATH".into(), prefix.display().to_string())]);
+        let template = workflow_templates()
+            .into_iter()
+            .find(|t| t.id == "builtin:ros2-launch")
+            .unwrap();
+        let mut form = TemplateForm::new(template)?;
+        let choices = |form: &TemplateForm| {
+            parameter_suggestions(
+                form.current().unwrap(),
+                &form.provider_context(),
+                prefix,
+                &env,
+            )
+            .unwrap()
+        };
+        assert_eq!(choices(&form), ["alpha", "bravo"]);
+        assert!(!form.submit("alpha")?);
+        assert_eq!(choices(&form), ["alpha.launch.py"]);
+        form.set_values("launch", choices(&form));
+        assert!(form.back());
+        assert!(!form.submit("bravo")?);
+        assert!(form.current().unwrap().values.is_empty());
+        assert_eq!(choices(&form), ["bravo.launch.py"]);
+        assert!(form.submit("bravo.launch.py")?);
+        assert_eq!(form.finish()?, "ros2 launch bravo bravo.launch.py");
+        Ok(())
+    }
 
     #[test]
     fn structured_context_supplies_packages_features_and_back_navigation() -> Result<()> {

@@ -30,6 +30,7 @@ pub struct SourceRequest {
     pub directories_only: bool,
     pub project: bool,
     pub provider: Option<String>,
+    pub declaration: Option<crate::sdk::Definition>,
     pub fuzzy: bool,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +96,40 @@ pub struct Sources {
     generation: u64,
 }
 
+// Ignore generated subtrees relative to each active watch. A workspace may
+// itself be under "target", or explicitly watch a path within a dependency.
+fn invalidation_mask(paths: &[PathBuf], domains: &HashMap<PathBuf, u8>) -> u8 {
+    if paths.is_empty() {
+        return 0b11;
+    }
+    let mut mask = 0;
+    for changed in paths {
+        let mut known = false;
+        for (root, domain) in domains {
+            if let Ok(relative) = changed.strip_prefix(root) {
+                known = true;
+                if relative.components().any(|part| {
+                    matches!(
+                        part.as_os_str().to_str(),
+                        Some("target" | "node_modules" | ".blueberry")
+                    )
+                }) {
+                    continue;
+                }
+            } else if root.starts_with(changed) {
+                known = true;
+            } else {
+                continue;
+            }
+            mask |= *domain;
+        }
+        if !known {
+            return 0b11;
+        }
+    }
+    mask
+}
+
 impl Sources {
     pub fn new(callback: impl Fn(SourceUpdate) + Send + Sync + 'static) -> Self {
         let callback: Callback = Arc::new(callback);
@@ -113,39 +148,17 @@ impl Sources {
         let watched = watch_domains.clone();
         let notify = callback.clone();
         let watcher = notify::recommended_watcher(move |result: notify::Result<notify::Event>| {
-            let mut domain_mask = 0u8;
-            if let Ok(event) = result {
-                if event.kind.is_access() {
-                    return;
-                }
-                if !event.paths.is_empty()
-                    && event.paths.iter().all(|path| {
-                        path.components().any(|part| {
-                            matches!(
-                                part.as_os_str().to_str(),
-                                Some("target" | "node_modules" | ".blueberry")
-                            )
-                        })
-                    })
-                {
-                    return;
-                }
-                if let Ok(domains) = watched.lock() {
-                    for changed in &event.paths {
-                        for (root, domain) in domains.iter() {
-                            if changed.starts_with(root) || root.starts_with(changed) {
-                                domain_mask |= *domain;
-                            }
-                        }
-                    }
-                }
+            let mask = match result {
+                Ok(event) if event.kind.is_access() => return,
+                Ok(event) => watched
+                    .lock()
+                    .map_or(0b11, |domains| invalidation_mask(&event.paths, &domains)),
+                Err(_) => 0b11,
+            };
+            if mask == 0 {
+                return;
             }
-            // Unknown watcher errors and events outside the current map must
-            // conservatively invalidate both lanes.
-            invalidated.fetch_or(
-                if domain_mask == 0 { 0b11 } else { domain_mask },
-                Ordering::Relaxed,
-            );
+            invalidated.fetch_or(mask, Ordering::Relaxed);
             notify(SourceUpdate::empty(0, SourceKind::Invalidated));
         })
         .ok();
@@ -282,7 +295,7 @@ impl Sources {
         }
         for path in recursive_paths {
             desired.insert(path.clone(), true);
-            domains.insert(path.clone(), 0b01);
+            domains.entry(path.clone()).or_insert(0b01);
         }
 
         let stale = self
@@ -411,17 +424,72 @@ fn run_lane(index: usize, lane: Mailbox, epoch: Arc<AtomicU64>, callback: Callba
 
 /// Synchronous diagnostics use exactly the same sources as the live host.
 pub fn collect_once(request: &SourceRequest) -> [SourceUpdate; 2] {
-    let cancel = AtomicBool::new(false);
-    let mut paths = PathCache::default();
-    let mut projects = ProviderCache::new();
-    let project = collect_lane(0, request, &cancel, &mut paths, &mut projects);
-    let path = loop {
-        let update = collect_lane(1, request, &cancel, &mut paths, &mut projects);
-        if !update.scan_pending {
-            break update;
+    SessionSources::default().collect(request)
+}
+
+#[cfg(target_os = "linux")]
+mod git_refs;
+
+fn project_query(request: &SourceRequest) -> ProjectQuery {
+    ProjectQuery {
+        revision: request.revision,
+        command: request.context.command.clone(),
+        args: request.context.arguments.clone(),
+        prefix: request.context.prefix.clone(),
+        cwd: request.cwd.clone(),
+        environment: (*request.environment).clone(),
+        provider: request.provider.clone(),
+    }
+}
+
+/// Reuse directory scans and complete provider snapshots for a short burst of
+/// edits. Directory scans recheck metadata. A fixed deadline bounds project
+/// staleness even during continuous typing. Linux can additionally watch Git
+/// refs on a local filesystem. SDK projections still validate their content.
+#[derive(Default)]
+pub(crate) struct SessionSources {
+    paths: PathCache,
+    projects: ProviderCache,
+    epoch: Option<std::time::Instant>,
+    #[cfg(target_os = "linux")]
+    git_refs: git_refs::Cache,
+}
+
+impl SessionSources {
+    pub(crate) fn collect(&mut self, request: &SourceRequest) -> [SourceUpdate; 2] {
+        let cancel = AtomicBool::new(false);
+        // A one-shot query does not need a watch.
+        #[cfg(target_os = "linux")]
+        let reusable = self.epoch.is_some();
+        if self
+            .epoch
+            .is_none_or(|t| t.elapsed() >= std::time::Duration::from_millis(250))
+        {
+            self.projects.invalidate_all();
+            self.epoch = Some(std::time::Instant::now());
         }
-    };
-    [project, path]
+        let projects = &mut self.projects;
+        #[cfg(target_os = "linux")]
+        let projects = if reusable
+            && request.project
+            && request.declaration.is_none()
+            && request.context.command == "git"
+        {
+            self.git_refs
+                .for_query(&project_query(request))
+                .unwrap_or(projects)
+        } else {
+            projects
+        };
+        let project = collect_lane(0, request, &cancel, &mut self.paths, projects);
+        let path = loop {
+            let update = collect_lane(1, request, &cancel, &mut self.paths, &mut self.projects);
+            if !update.scan_pending {
+                break update;
+            }
+        };
+        [project, path]
+    }
 }
 
 fn collect_lane(
@@ -441,17 +509,13 @@ fn collect_lane(
         },
     );
     if index == 0 && request.project {
-        let query = ProjectQuery {
-            revision: request.revision,
-            command: request.context.command.clone(),
-            args: request.context.arguments.clone(),
-            prefix: request.context.prefix.clone(),
-            cwd: request.cwd.clone(),
-            environment: (*request.environment).clone(),
-            provider: request.provider.clone(),
-        };
-        let result = if let Some(cached) = projects.get_project(&query) {
+        let query = project_query(request);
+        let result = if let Some(def) = request.declaration.as_ref() {
+            crate::sdk::collect(def, &query, cancel)
+        } else if let Some(cached) = projects.get_project(&query) {
             cached
+        } else if let Some(filtered) = projects.matching(&query, cancel) {
+            filtered
         } else {
             let result = providers::collect_snapshot(&query, cancel);
             if !cancel.load(Ordering::Relaxed) {
@@ -566,12 +630,21 @@ mod tests {
         for index in 0..1_200 {
             std::fs::write(root.path().join(format!("file{index:04}")), "").unwrap();
         }
-        let (send, recv) = std::sync::mpsc::channel();
+        let (send, recv) = mpsc::channel();
+        // Stop the worker after the first page. Without this handshake a
+        // fast worker can warm the entire snapshot before revision 50 is
+        // submitted, in which case there is no partial update to observe.
+        let (resume, paused) = mpsc::channel();
+        let paused = Mutex::new(paused);
         let mut sources = Sources::new(move |update| {
+            let first_page = update.revision == 1 && update.kind == SourceKind::Paths;
             let _ = send.send(update);
+            if first_page {
+                let _ = paused.lock().unwrap().recv_timeout(Duration::from_secs(5));
+            }
         });
         let mut request = SourceRequest {
-            revision: 0,
+            revision: 1,
             line: String::new(),
             cursor: 0,
             context: InputContext::default(),
@@ -581,20 +654,32 @@ mod tests {
             paths: true,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };
-        for revision in 1..=50 {
+        sources.submit(request.clone(), false);
+        loop {
+            let update = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+            if update.kind == SourceKind::Paths {
+                assert_eq!(update.revision, 1);
+                assert!(update.scan_pending);
+                break;
+            }
+        }
+        for revision in 2..=50 {
             request.revision = revision;
             sources.submit(request.clone(), false);
         }
+        resume.send(()).unwrap();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         let mut complete = false;
         let mut partial = false;
         while let Ok(update) =
             recv.recv_timeout(deadline.saturating_duration_since(std::time::Instant::now()))
         {
-            if update.revision == 50 && update.kind == SourceKind::Paths {
+            if update.kind == SourceKind::Paths {
+                assert_eq!(update.revision, 50, "superseded scan published a page");
                 if update.scan_pending {
                     partial |= !update.candidates.is_empty() && update.candidates.len() < 1_200;
                 } else {
@@ -629,9 +714,32 @@ mod tests {
     }
 
     #[test]
+    fn generated_paths_are_relative_to_each_watched_root() {
+        let root = PathBuf::from("target/worktree");
+        let explicit = root.join("node_modules/example");
+        let domains = HashMap::from([(root.clone(), 0b01), (explicit.clone(), 0b10)]);
+        let mask = |path| invalidation_mask(&[path], &domains);
+        assert_eq!(mask(root.join("src/lib.rs")), 0b01);
+        assert_eq!(mask(root.join("target/debug/app")), 0);
+        assert_eq!(mask(root.join(".blueberry/state.json")), 0);
+        assert_eq!(mask(root.join("node_modules/other/package.json")), 0);
+        assert_eq!(mask(explicit.join("package.json")), 0b10);
+        assert_eq!(mask(root.clone()), 0b11);
+        assert_eq!(mask(PathBuf::from("elsewhere")), 0b11);
+        assert_eq!(invalidation_mask(&[], &domains), 0b11);
+        assert_eq!(
+            invalidation_mask(
+                &[root.join("target/tmp"), root.join("Cargo.toml")],
+                &domains
+            ),
+            0b01
+        );
+    }
+
+    #[test]
     fn recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots() {
         let base = tempfile::tempdir().unwrap();
-        let first = base.path().join("first");
+        let first = base.path().join("target/first");
         let second = base.path().join("second");
         let first_nested = first.join("nested");
         fs::create_dir_all(&first_nested).unwrap();
@@ -653,6 +761,7 @@ mod tests {
             paths: false,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };
@@ -698,6 +807,7 @@ mod tests {
             paths: false,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };
@@ -720,6 +830,50 @@ mod tests {
     }
 
     #[test]
+    fn filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent() {
+        let root = tempfile::tempdir().unwrap();
+        for name in ["orchid", "orange", "tangerine"] {
+            fs::write(
+                root.path().join(format!("{name}.py")),
+                "raise AssertionError",
+            )
+            .unwrap();
+        }
+        let mut q = ProjectQuery::new(
+            1,
+            "python",
+            ["-m"],
+            "ochd",
+            root.path().to_owned(),
+            BTreeMap::new(),
+        );
+        q.provider = Some("python.modules".into());
+        let mut cache = ProviderCache::new();
+        let stop = AtomicBool::new(false);
+        for (prefix, expected) in [
+            ("ochd", "orchid"),
+            ("tang", "tangerine"),
+            ("orag", "orange"),
+        ] {
+            q.prefix = prefix.into();
+            let result = cache.matching(&q, &stop).unwrap();
+            assert!(
+                result.candidates.iter().any(|r| r.value == expected),
+                "{prefix}"
+            );
+            assert!(cache.get(&q).is_some());
+            assert!(cache.get_project(&q).is_none());
+        }
+        q.prefix.clear();
+        assert!(cache.matching(&q, &stop).is_none());
+        assert_eq!(providers::collect_snapshot(&q, &stop).candidates.len(), 3);
+        q.prefix = "or".into();
+        stop.store(true, Ordering::Relaxed);
+        assert!(cache.matching(&q, &stop).unwrap().incomplete);
+        assert!(cache.get(&q).is_none());
+    }
+
+    #[test]
     fn edit_revisions_keep_the_same_watch_registrations() {
         let base = tempfile::tempdir().unwrap();
         let project = base.path().join("project");
@@ -736,6 +890,7 @@ mod tests {
             paths: false,
             directories_only: false,
             project: false,
+            declaration: None,
             provider: None,
             fuzzy: false,
         };

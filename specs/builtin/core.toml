@@ -971,7 +971,18 @@ value_name = ""
 name = "-m"
 description = "按模块名称运行"
 detail = "按模块名称运行。"
+provider = "python.modules"
 value_kind = "text"
+values = [
+    { name = "venv", description = "创建 Python 虚拟环境" },
+    { name = "pip", description = "管理当前解释器的依赖包" },
+    { name = "pytest", description = "运行 pytest 测试" },
+    { name = "unittest", description = "运行标准库单元测试" },
+    { name = "json.tool", description = "检查并格式化 JSON 文本" },
+    { name = "timeit", description = "测量短代码片段的执行时间" },
+    { name = "compileall", description = "批量编译 Python 源文件" },
+    { name = "zipfile", description = "列出、压缩或解压 ZIP 文件" },
+]
 value_name = "<MODULE>"
 
 [[option_sets.options]]

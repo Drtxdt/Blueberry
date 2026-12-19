@@ -137,7 +137,7 @@ fn wait(harness: &mut Harness, description: &str, predicate: impl Fn(&str) -> bo
         );
     }
 }
-fn adapter(directory: &Path) -> Result<Value> {
+fn adapter(directory: &Path, mut service: impl FnMut(Duration)) -> Result<Value> {
     // StatusWriter publishes asynchronously. The visible menu timestamps have
     // already been captured; wait for its atomic rename outside timed stages.
     let deadline = Instant::now() + Duration::from_secs(5);
@@ -158,9 +158,26 @@ fn adapter(directory: &Path) -> Result<Value> {
             "actual product did not publish adapter status in {}",
             directory.display()
         );
-        std::thread::sleep(Duration::from_millis(10));
+        // Continue answering cursor queries while the status writer catches
+        // up. A late ConPTY reply can otherwise become literal editor input.
+        service(Duration::from_millis(10));
     }
 }
+fn live_adapter(harness: &mut Harness, directory: &Path) -> Result<Value> {
+    adapter(directory, |timeout| {
+        let _ = harness.pump(timeout);
+    })
+}
+
+fn metadata_ready(metadata: &Value) -> Result<bool> {
+    // Older hosts may report a launch error without setting 'complete'.
+    ensure!(
+        metadata["error"].is_null(),
+        "system metadata failed: {metadata}"
+    );
+    Ok(metadata["complete"] == true)
+}
+
 struct Sample {
     first_prompt: f64,
     first_input: f64,
@@ -345,7 +362,7 @@ fn measure(
         if let Some(points) = &mut observations {
             points.complete_static = harness.last_output_qpc();
         }
-        let mut status = adapter(&directory.join("data"))?;
+        let mut status = live_adapter(&mut harness, &directory.join("data"))?;
         ensure!(
             status["transport"] == "pipe",
             "actual product transport degraded"
@@ -391,16 +408,15 @@ fn measure(
             // Do not silently call an unavailable or still-pending cache warm.
             let deadline = Instant::now() + TIMEOUT;
             loop {
-                status = adapter(&directory.join("data"))?;
-                if status["system_commands"]["complete"] == true {
-                    ensure!(
-                        status["system_commands"]["error"].is_null(),
-                        "system metadata failed: {}",
-                        status["system_commands"]
-                    );
+                status = live_adapter(&mut harness, &directory.join("data"))?;
+                let metadata = &status["system_commands"];
+                if metadata_ready(metadata)? {
                     break;
                 }
-                ensure!(Instant::now() < deadline, "system metadata did not finish");
+                ensure!(
+                    Instant::now() < deadline,
+                    "system metadata did not finish: {metadata}"
+                );
                 let _ = harness.pump(Duration::from_millis(5));
             }
         }
@@ -840,6 +856,20 @@ pub fn run_with_options(
 mod tests {
     use super::*;
     #[test]
+    fn metadata_errors_never_wait_for_a_completion_event() {
+        assert!(!metadata_ready(&json!({"complete":false,"error":null})).unwrap());
+        assert!(metadata_ready(&json!({"complete":true,"error":null})).unwrap());
+        for status in [
+            json!({"error":"launch failed"}),
+            json!({"complete":false,"error":"launch failed"}),
+            json!({"complete":true,"error":"launch failed"}),
+        ] {
+            let error = metadata_ready(&status).unwrap_err();
+            assert!(error.to_string().contains("launch failed"));
+        }
+    }
+
+    #[test]
     fn reads_status_published_after_the_first_menu() -> Result<()> {
         let dir = tempfile::tempdir()?;
         let session = dir.path().join("session");
@@ -849,7 +879,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(40));
             std::fs::rename(session.join("adapter.tmp"), session.join("adapter.json"))
         });
-        let status = adapter(dir.path())?;
+        let status = adapter(dir.path(), std::thread::sleep)?;
         writer.join().unwrap()?;
         assert_eq!(status["automatic_menu"], true);
         Ok(())

@@ -69,36 +69,35 @@ impl OptionDef {
         self.names.first().map(String::as_str).unwrap_or("")
     }
 
-    fn matches_name(&self, token: &str, insensitive: bool) -> bool {
+    pub(crate) fn matches_name(&self, token: &str, insensitive: bool) -> bool {
         self.names
             .iter()
             .any(|name| token_eq(name, token, insensitive))
     }
 
-    fn matches_inline<'a>(&self, token: &'a str, insensitive: bool) -> Option<&'a str> {
+    pub(crate) fn matches_inline<'a>(&self, token: &'a str, insensitive: bool) -> Option<&'a str> {
+        if self.value == ValueKind::None {
+            return None;
+        }
         for name in &self.names {
-            if self.value == ValueKind::None {
+            let Some(head) = token.get(..name.len()) else {
+                continue;
+            };
+            if !token_eq(head, name, insensitive) {
                 continue;
             }
-            if name.starts_with("--") {
-                // A long option always uses `=` for the option/value
-                // boundary. `value_delimiter` describes separators inside
-                // the value (for example `--features=a,b`); it must never
-                // make `--features,a` look like an attached option value.
-                let marker = format!("{name}=");
-                if token.len() >= marker.len()
-                    && token
-                        .get(..marker.len())
-                        .is_some_and(|head| token_eq(head, &marker, insensitive))
-                {
-                    return token.get(marker.len()..);
-                }
-            } else if token.len() > name.len()
-                && token
-                    .get(..name.len())
-                    .is_some_and(|head| token_eq(head, name, insensitive))
-            {
-                return token.get(name.len()..);
+            let suffix = &token[name.len()..];
+            // A comma can separate values, never the option and its first value.
+            // PowerShell's -PathType is a separate parameter from -Path.
+            let value = if name.starts_with("--") {
+                suffix.strip_prefix('=')
+            } else if insensitive {
+                suffix.strip_prefix(':')
+            } else {
+                (!suffix.is_empty()).then_some(suffix)
+            };
+            if value.is_some() {
+                return value;
             }
         }
         None
@@ -211,6 +210,7 @@ impl Error for CatalogLoadError {
 
 #[derive(Debug, Clone)]
 pub struct Catalog {
+    pub(crate) sources: BTreeMap<String, crate::sdk::Definition>,
     pub(crate) nodes: BTreeMap<String, Node>,
     aliases: BTreeMap<String, String>,
     subcommand_aliases: BTreeMap<String, String>,
@@ -220,6 +220,10 @@ pub struct Catalog {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct CatalogFile {
+    #[serde(default)]
+    providers: Vec<crate::sdk::Definition>,
+    #[serde(default)]
+    tests: Vec<crate::sdk::Case>,
     schema_version: u32,
     #[serde(default)]
     name: String,
@@ -595,6 +599,7 @@ impl Catalog {
             nodes,
             aliases,
             subcommand_aliases: BTreeMap::new(),
+            sources: BTreeMap::new(),
             diagnostics: Vec::new(),
         }
     }
@@ -755,9 +760,8 @@ impl Catalog {
         prefix: &str,
     ) -> Option<SpecResult> {
         let mut result = self.complete_unfiltered(command, preceding_args, prefix)?;
-        let insensitive = result.context.starts_with("pwsh")
-            || result.context.starts_with("Set-Location")
-            || result.context.starts_with("Get-ChildItem");
+        let insensitive =
+            root_is_insensitive(result.context.split_whitespace().next().unwrap_or_default());
         result
             .candidates
             .retain(|candidate| starts_with(&candidate.name, prefix, insensitive));
@@ -773,13 +777,69 @@ impl Catalog {
         let Some(root) = self.canonical_command(command) else {
             return imported(&normalize_command(command), preceding_args, prefix);
         };
+        self.complete_root(root, preceding_args, prefix)
+    }
+    /// A POSIX executable wins over a Windows-only alias, e.g. ls and cd.
+    pub(crate) fn shell_root(&self, name: &str, unix: bool) -> Option<String> {
+        if unix && self.nodes.contains_key(name) {
+            Some(name.into())
+        } else {
+            self.canonical_command(name)
+        }
+    }
+    /// Only delegate an actual interpreter module invocation. A script's
+    /// own -m, code after -c and arguments after -- belong to that program.
+    pub(crate) fn python_module<'a>(
+        &self,
+        root: &str,
+        args: &'a [String],
+    ) -> Option<(&'a [String], &'a str)> {
+        if root != "python" || self.nodes.get(root)?.source != "builtin" {
+            return None;
+        }
+        let index = args.iter().position(|s| {
+            !matches!(
+                s.as_str(),
+                "-B" | "-E" | "-I" | "-O" | "-OO" | "-P" | "-S" | "-i" | "-s" | "-u" | "-q"
+            )
+        })?;
+        let [flag, module, rest @ ..] = &args[index..] else {
+            return None;
+        };
+        if flag != "-m" {
+            return None;
+        }
+        let target = match module.as_str() {
+            "venv" => "python -m venv",
+            "pip" | "pytest" | "ruff" => module.as_str(),
+            _ => return None,
+        };
+        self.nodes.contains_key(target).then_some((rest, target))
+    }
+
+    pub(crate) fn complete_root(
+        &self,
+        root: String,
+        preceding_args: &[String],
+        prefix: &str,
+    ) -> Option<SpecResult> {
+        if let Some((args, module)) = self.python_module(&root, preceding_args) {
+            return self.complete_root(module.to_owned(), args, prefix);
+        }
         let parsed = self.parse(&root, preceding_args)?;
-        // Only enrich stock cloud contexts. Learned and user-authored lists can
-        // intentionally hide commands, and must remain authoritative.
-        let cloud =
-            matches!(root.as_str(), "aws" | "az" | "gcloud") && parsed.node.source == "builtin";
+        // Localized definitions own their options. Keep the rest of the offline
+        // catalog available without reviving a user-hidden or consumed option.
+        let extend_builtin = parsed.node.source == "builtin"
+            && (self
+                .nodes
+                .get(&root)
+                .is_some_and(|n| n.keywords.iter().any(|k| k == "unix"))
+                || matches!(
+                    root.as_str(),
+                    "aws" | "az" | "gcloud" | "code" | "node" | "npx" | "pytest" | "rg" | "ruff"
+                ));
         let context = parsed.path.join(" ");
-        let insensitive = root == "pwsh" || root == "Set-Location" || root == "Get-ChildItem";
+        let insensitive = root_is_insensitive(&root);
         let mut result = SpecResult {
             candidates: Vec::new(),
             context,
@@ -866,11 +926,20 @@ impl Catalog {
                     append_space: option.append_space,
                 });
             }
-        } else if !parsed.options_ended && parsed.allow_subcommands && !prefix.starts_with('-') {
+        }
+        if !parsed.options_ended && parsed.allow_subcommands {
             for child_path in &parsed.node.children {
                 let Some(child) = self.nodes.get(child_path) else {
                     continue;
                 };
+                // Some modes (cmake --install) are spelled like options.
+                // Offer them for a dash prefix without duplicating --build.
+                if options_requested
+                    && (!child.name.starts_with('-')
+                        || find_option(&parsed.node.options, &child.name, insensitive).is_some())
+                {
+                    continue;
+                }
                 result.candidates.push(SpecCandidate {
                     name: child.name.clone(),
                     description: child.description.clone(),
@@ -894,7 +963,7 @@ impl Catalog {
         }
         result.path_values = parsed.node.positional.is_path();
         result.directories_only = parsed.node.positional.is_directory();
-        if cloud
+        if extend_builtin
             && !parsed.options_ended
             && let Some(extra) = imported(&root, preceding_args, prefix)
         {
@@ -902,17 +971,20 @@ impl Catalog {
                 return Some(extra);
             }
             if extra.context == result.context {
-                let existing = result
+                let mut existing = result
                     .candidates
                     .iter()
-                    .map(|c| c.name.clone())
+                    .map(|c| c.name.as_str())
                     .collect::<BTreeSet<_>>();
-                result.candidates.extend(
-                    extra
-                        .candidates
-                        .into_iter()
-                        .filter(|c| !existing.contains(&c.name)),
-                );
+                for option in &parsed.node.options {
+                    existing.extend(option.names.iter().map(String::as_str));
+                }
+                let additions = extra
+                    .candidates
+                    .into_iter()
+                    .filter(|c| !existing.contains(c.name.as_str()))
+                    .collect::<Vec<_>>();
+                result.candidates.extend(additions);
             }
         }
         Some(result)
@@ -924,6 +996,7 @@ impl Catalog {
         let mut pending: Option<&OptionDef> = None;
         let mut options_ended = false;
         let mut allow_subcommands = !node.children.is_empty();
+        let insensitive = root_is_insensitive(root);
         let mut seen_options: BTreeSet<String> = BTreeSet::new();
         let mut index = 0;
         while index < args.len() {
@@ -947,16 +1020,34 @@ impl Catalog {
                 index += 1;
                 continue;
             }
+            if allow_subcommands {
+                let alias_path = self
+                    .subcommand_aliases
+                    .get(&format!("{} {token}", node.path));
+                if let Some(child_path) = alias_path.or_else(|| {
+                    node.children.iter().find(|child_path| {
+                        self.nodes
+                            .get(*child_path)
+                            .is_some_and(|child| token_eq(&child.name, token, insensitive))
+                    })
+                }) && let Some(child) = self.nodes.get(child_path)
+                {
+                    path.push(child.name.clone());
+                    node = child;
+                    allow_subcommands = !node.children.is_empty();
+                    index += 1;
+                    continue;
+                }
+            }
             if !options_ended && token.starts_with('-') && token != "-" {
-                if let Some(option) = find_option(&node.options, token, root_is_insensitive(root)) {
+                if let Some(option) = find_option(&node.options, token, insensitive) {
                     seen_options.insert(option.name().to_owned());
-                    let attached = option
-                        .matches_inline(token, root_is_insensitive(root))
-                        .is_some();
+                    let attached = option.matches_inline(token, insensitive).is_some();
                     if option.value != ValueKind::None && !option.optional_value && !attached {
                         pending = Some(option);
                     }
-                } else if let Some((options, has_value)) = find_short_cluster(&node.options, token)
+                } else if !insensitive
+                    && let Some((options, has_value)) = find_short_cluster(&node.options, token)
                 {
                     for option in options {
                         seen_options.insert(option.name().to_owned());
@@ -972,23 +1063,6 @@ impl Catalog {
                 continue;
             }
             if allow_subcommands {
-                let alias_path = self
-                    .subcommand_aliases
-                    .get(&format!("{} {token}", node.path));
-                if let Some(child_path) = alias_path.or_else(|| {
-                    node.children.iter().find(|child_path| {
-                        self.nodes.get(*child_path).is_some_and(|child| {
-                            token_eq(&child.name, token, root_is_insensitive(root))
-                        })
-                    })
-                }) && let Some(child) = self.nodes.get(child_path)
-                {
-                    path.push(child.name.clone());
-                    node = child;
-                    allow_subcommands = !node.children.is_empty();
-                    index += 1;
-                    continue;
-                }
                 allow_subcommands = false;
             }
             index += 1;
@@ -1028,6 +1102,15 @@ impl Catalog {
     }
 
     fn apply_file_inner(&mut self, file: &CatalogFile, path: &Path) -> Result<(), String> {
+        for source in &file.providers {
+            if self
+                .sources
+                .insert(source.name.clone(), source.clone())
+                .is_some()
+            {
+                return Err(format!("数据源 {} 已在其他文件定义", source.name));
+            }
+        }
         let mut resolved_sets = BTreeMap::new();
         for set in &file.option_sets {
             let mut options = Vec::new();
@@ -1114,7 +1197,7 @@ impl Catalog {
                 node.examples = examples.clone();
             }
             if let Some(provider) = &raw_node.provider {
-                ensure_provider(provider)?;
+                ensure_provider(provider, file)?;
                 node.provider = Some(provider.clone());
             }
             if let Some(delimiter) = &raw_node.value_delimiter {
@@ -1190,7 +1273,7 @@ fn read_user_files(path: &Path) -> Result<UserFiles, CatalogLoadError> {
     let parsed = paths
         .into_iter()
         .map(|path| {
-            let file = fs::read_to_string(&path)
+            let file = crate::spec_packages::verified(&path)
                 .map_err(|error| format!("无法读取文件: {error}"))
                 .and_then(|text| {
                     toml::from_str::<CatalogFile>(&text)
@@ -1209,6 +1292,19 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
             file.schema_version, SCHEMA_VERSION
         ));
     }
+    if file.providers.len() > 64 || file.tests.len() > 100 {
+        return Err("单文件最多支持 64 个数据源和 100 条用例".into());
+    }
+    let mut ids = BTreeSet::new();
+    for def in &file.providers {
+        def.validate().map_err(|e| e.to_string())?;
+        if !ids.insert(&def.name) {
+            return Err(format!("重复数据源 {}", def.name));
+        }
+    }
+    for case in &file.tests {
+        case.validate().map_err(|e| e.to_string())?;
+    }
     let mut set_ids = BTreeSet::new();
     for set in &file.option_sets {
         if set.id.trim().is_empty() || !set_ids.insert(&set.id) {
@@ -1216,7 +1312,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
         }
         let mut option_names = BTreeSet::new();
         for option in &set.options {
-            validate_raw_option(option)?;
+            validate_raw_option(option, file)?;
             if !option_names.insert(&option.name) {
                 return Err(format!(
                     "option set {} 中存在重复选项 {}",
@@ -1249,7 +1345,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
             ));
         }
         if let Some(provider) = &node.provider {
-            ensure_provider(provider)?;
+            ensure_provider(provider, file)?;
         }
         if let Some(delimiter) = &node.value_delimiter {
             parse_delimiter(delimiter)?;
@@ -1261,7 +1357,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
             ));
         }
         for option in &node.options {
-            validate_raw_option(option)?;
+            validate_raw_option(option, file)?;
         }
         for set in node.option_sets.as_deref().unwrap_or(&[]) {
             if !set_ids.contains(set) {
@@ -1277,7 +1373,7 @@ fn validate_file(file: &CatalogFile) -> Result<(), String> {
     Ok(())
 }
 
-fn validate_raw_option(option: &RawOptionSpec) -> Result<(), String> {
+fn validate_raw_option(option: &RawOptionSpec, file: &CatalogFile) -> Result<(), String> {
     if !option.name.starts_with('-') || option.name == "undefined" {
         return Err(format!("无效选项：{}", option.name));
     }
@@ -1323,7 +1419,7 @@ fn validate_raw_option(option: &RawOptionSpec) -> Result<(), String> {
         }
     }
     if let Some(provider) = &option.provider {
-        ensure_provider(provider)?;
+        ensure_provider(provider, file)?;
     }
     if let Some(delimiter) = &option.value_delimiter {
         parse_delimiter(delimiter)?;
@@ -1441,8 +1537,9 @@ fn add_values(
 ) {
     let context = path.join(" ");
     for value in &option.values {
-        let name = if inline_prefix.is_some() {
-            inline_value_spelling(option.name(), &value.name, option.value_delimiter, prefix)
+        let name = if let Some(suffix) = inline_prefix {
+            // Preserve the typed spelling, including aliases, case and separator.
+            format!("{}{}", &prefix[..prefix.len() - suffix.len()], value.name)
         } else {
             value.name.clone()
         };
@@ -1456,28 +1553,6 @@ fn add_values(
             provider: option.provider.clone(),
             append_space: false,
         });
-    }
-    // The unfiltered API intentionally keeps every valid value. `complete`
-    // applies the old prefix filter after the parser has identified context;
-    // this keeps --name=value and short attached values lossless.
-    let _ = prefix;
-}
-
-fn inline_value_spelling(
-    option: &str,
-    value: &str,
-    delimiter: Option<char>,
-    prefix: &str,
-) -> String {
-    if option.starts_with("--") {
-        let assignment = if prefix.starts_with(&format!("{option}=")) {
-            '='
-        } else {
-            delimiter.unwrap_or('=')
-        };
-        format!("{option}{assignment}{value}")
-    } else {
-        format!("{option}{value}")
     }
 }
 
@@ -1556,8 +1631,10 @@ fn parse_delimiter(value: &str) -> Result<Option<char>, String> {
     Ok(Some(character))
 }
 
-fn ensure_provider(provider: &str) -> Result<(), String> {
-    if crate::tool_registry::provider_known(provider) {
+fn ensure_provider(provider: &str, file: &CatalogFile) -> Result<(), String> {
+    if file.providers.iter().any(|d| d.name == provider)
+        || crate::tool_registry::provider_known(provider)
+    {
         Ok(())
     } else {
         Err(format!("未知 provider {provider}；只能使用固定只读数据源"))
@@ -1621,8 +1698,10 @@ fn starts_with(candidate: &str, prefix: &str, insensitive: bool) -> bool {
         .is_some_and(|head| token_eq(head, prefix, insensitive))
 }
 
-fn root_is_insensitive(root: &str) -> bool {
-    matches!(root, "pwsh" | "Set-Location" | "Get-ChildItem")
+pub(crate) fn root_is_insensitive(root: &str) -> bool {
+    root == "pwsh"
+        || (root.contains('-')
+            && crate::tool_registry::definition(root).is_some_and(|tool| tool.help == "powershell"))
 }
 
 struct Parsed<'a> {
@@ -1668,6 +1747,7 @@ pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<Spec
                 Kind::Value => CandidateKind::Value,
             };
             let description = match (root, item.label.as_str()) {
+                ("node", "--interactive" | "-i") => "进入 Node.js 交互式会话".into(),
                 ("node", "--inspect=") => "设置 Node.js 调试器地址和端口".into(),
                 ("npx", "--package") => "临时提供指定的 npm 包".into(),
                 ("curl", "--header" | "-H") => "添加请求头".into(),
@@ -1699,4 +1779,70 @@ pub(crate) fn imported(root: &str, args: &[String], prefix: &str) -> Option<Spec
         value_delimiter: None,
         argument_hint: extra.hint,
     })
+}
+
+/// Validate or exercise a single authoring file without installing it.
+pub fn sdk_check(path: &Path, run: bool) -> anyhow::Result<usize> {
+    let text = crate::sdk::read_spec(path)?;
+    let file: CatalogFile = toml::from_str(&text)?;
+    let mut catalog = Catalog::builtin().clone();
+    catalog
+        .apply_file(&file, path)
+        .map_err(anyhow::Error::msg)?;
+    if run {
+        anyhow::ensure!(!file.tests.is_empty(), "请添加至少一个 [[tests]] 用例");
+        for (i, case) in file.tests.iter().enumerate() {
+            crate::sdk::exercise(&catalog, case)
+                .map_err(|e| anyhow::anyhow!("用例 {} 失败：{e}", i + 1))?;
+        }
+    }
+    Ok(file.tests.len())
+}
+
+#[cfg(test)]
+mod translation_tests {
+    use super::*;
+
+    #[test]
+    fn built_in_details_read_in_english_without_rewriting_values() {
+        let mut missing = Vec::new();
+        let mut check = |key: String, description: &str, detail: &str| {
+            let mut row = crate::model::Candidate {
+                id: key,
+                description: description.into(),
+                detail: detail.into(),
+                source: "builtin".into(),
+                ..Default::default()
+            };
+            crate::locale::localize(&mut row);
+            if row
+                .description
+                .chars()
+                .chain(row.detail.chars())
+                .any(|c| ('\u{3400}'..='\u{9fff}').contains(&c))
+            {
+                missing.push(format!("{}: {} / {}", row.id, row.description, row.detail));
+            }
+        };
+        for node in Catalog::builtin().nodes.values() {
+            check(node.path.clone(), &node.description, &node.detail);
+            for option in &node.options {
+                let key = format!("{} {}", node.path, option.name());
+                check(key.clone(), &option.description, &option.detail);
+                for value in &option.values {
+                    check(
+                        format!("{key} {}", value.name),
+                        &value.description,
+                        &value.detail,
+                    );
+                }
+            }
+        }
+        assert!(
+            missing.is_empty(),
+            "{} untranslated rows: {:?}",
+            missing.len(),
+            &missing[..missing.len().min(15)]
+        );
+    }
 }

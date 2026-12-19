@@ -1,0 +1,327 @@
+"""Observe the native Bash and Fish buffers in isolated PTYs. No test
+completion is submitted. F10 is a read-only test hook in the fixture."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import pty
+import re
+import select
+import shutil
+import signal
+import struct
+import tempfile
+import termios
+import time
+
+from unix_ide_fixture import cases, fixture, settings
+
+F6, F7, F10 = b"\033[17~", b"\033[18~", b"\033[21~"
+DOWN, TAB, ESC = b"\033[B", b"\t", b"\033"
+END = b"\033[?1049l"
+READ = b"\033]9009;read\007"
+ANSI = re.compile(rb"\x1b(?:\[[0-?]*[ -/]*[@-~]|\].*?(?:\x07|\x1b\\)|[=>])")
+
+BASH = r"""
+PS1='bb> '
+unset HISTFILE
+conda() { :; }
+alias grep='grep --color=auto'
+complete -W 'blue-native-option' bbnative
+# Simulate a late reply from a timed-out request. It must not apply to
+# the first Tab, even if the synthetic edit has a valid shape.
+if [[ -p ${BLUEBERRY_EDITOR_SOCKET%/*}/overlay.out ]]; then
+    printf '0\tedit\t5\tstale\0' >"${BLUEBERRY_EDITOR_SOCKET%/*}/overlay.out"
+fi
+_bb_read() {
+    printf '%s\0%s' "$READLINE_POINT" "$READLINE_LINE" > "$HOME/line"
+    printf '\033]9009;read\007' >/dev/tty
+}
+bind -x '"\e[21~":_bb_read'
+"""
+
+FISH = r"""
+set -g fish_greeting
+set -g fish_history ''
+function fish_prompt
+    printf 'bb> '
+end
+function conda
+end
+complete -c bbnative -f -a blue-native-option
+function _bb_read
+    printf '%s\0%s' (commandline -C) (commandline -b | string collect) > "$HOME/line"
+    printf '\033]9009;read\007' >/dev/tty
+end
+bind \e\[21~ _bb_read
+"""
+
+
+class Editor:
+    def __init__(self, exe, shell, root, vi=False, *, fish_setup="", **ui):
+        self.root, self.shell = root, shell
+        (root/".bashrc").write_text(("set -o vi\n" if vi else "")+BASH)
+        (root/".config/fish").mkdir(parents=True)
+        if shell == "fish":
+            # On first launch Fish 3.x and 4.x can leave an orphaned man
+            # indexer writing to this temporary HOME after the shell exits.
+            # Supply empty data/cache directories. The native test completer
+            # below is still installed through Fish's own complete command.
+            for base in (root/".local/share", root/"cache"):
+                (base/"fish/generated_completions").mkdir(parents=True, exist_ok=True)
+        (root/".config/fish/config.fish").write_text(
+            ("fish_vi_key_bindings\n" if vi else "")+FISH+fish_setup)
+        cfg = settings(root, **ui)
+        program = shutil.which(shell)
+        assert program
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT})
+            signal.signal(signal.SIGINT, signal.SIG_DFL)
+            os.chdir(root)
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 38, 126, 0, 0))
+            env = dict(HOME=str(root), PATH=f"{root}/base/bin:{Path(program).parent}:/usr/bin:/bin",
+                       SHELL=program, TERM="xterm-256color", LANG="C.UTF-8", LC_ALL="C.UTF-8",
+                       HISTFILE="/dev/null", PS1="bb> ", USER="tester", BLUEBERRY_NO_HISTORY="1",
+                       XDG_CONFIG_HOME=str(root/".config"), XDG_CACHE_HOME=str(root/"cache"),
+                       CONDA_DEFAULT_ENV="base", CONDA_PREFIX=str(root/"base"),
+                       CONDA_EXE=str(root/"base/bin/conda"), AMENT_PREFIX_PATH=str(root/"ros"),
+                       BLUEBERRY_LANG="zh-CN")
+            os.execve(exe, [exe, "--config", str(cfg), "run", "--shell", program], env)
+        self.tail = b""
+
+    def send(self, keys=b"", *markers, wait=None):
+        if keys:
+            os.write(self.fd, keys.encode() if isinstance(keys, str) else keys)
+        deadline = time.monotonic()+(wait if wait is not None else 5 if markers else .045)
+        data = b""
+        while (left := deadline-time.monotonic()) > 0:
+            if not select.select([self.fd], [], [], left)[0]:
+                break
+            part = os.read(self.fd, 65536)
+            if not part:
+                break
+            stream = self.tail+part
+            self.tail = stream[-3:]
+            for _ in range(stream.count(b"\033[0c")):
+                os.write(self.fd, b"\033[?1;2c")
+            data += part
+            text = ANSI.sub(b"", data)
+            if markers and all(m in data or m in text for m in markers):
+                return data
+        if markers:
+            raise AssertionError(f"{self.shell}: missing {markers!r}, got {ANSI.sub(b'',data)[-390:]!r}")
+        return data
+
+    def check(self, expected, point=None):
+        self.send(F10, READ)
+        # Wait for the read-only widget to relinquish terminal control before
+        # sending a signal key. Its marker is emitted inside the widget.
+        self.send(wait=.035)
+        pos, value = (self.root/"line").read_text().split("\0", 1)
+        assert value.rstrip(" ") == expected.rstrip(" "), (self.shell, expected, value)
+        assert int(pos) == (len(value) if point is None else point), (pos, expected)
+
+    def select(self, prefix, target):
+        start = time.monotonic()
+        self.send(prefix, "›".encode(), target.encode(), b"F7 ")
+        elapsed = (time.monotonic()-start)*1000
+        self.send(wait=.04)
+        return round(elapsed, 3)
+
+    def close(self):
+        try:
+            self.send(b"\003", wait=.2)
+            self.send(b"\004", wait=.25)
+        except OSError:
+            pass
+        os.close(self.fd)
+        for _ in range(40):
+            if os.waitpid(self.pid, os.WNOHANG)[0]:
+                return
+            time.sleep(.05)
+        os.kill(self.pid, signal.SIGKILL)
+        os.waitpid(self.pid, 0)
+        raise AssertionError("editor did not exit")
+
+def exercise(e):
+    e.send(b"", b"bb> ", wait=12)
+    e.send(wait=.12)
+    timings = {}
+    for prefix, expected in cases():
+        print("checking", e.shell, prefix, flush=True)
+        target = expected.split()[-1].strip("'").rstrip("/").split("/")[-1]
+        timings[prefix] = e.select(prefix, target)
+        e.send(TAB)
+        e.check(expected)
+        e.send(b"\025")
+        e.select(prefix, target)
+        e.send(F6, target.encode())
+        e.send(TAB, END)
+        e.send(wait=.1)
+        e.check(expected)
+        e.send(b"\025")
+        e.select(prefix, target)
+        e.send(ESC, wait=.7)
+        e.check(prefix)
+        e.send(b"\025")
+
+    # Deleting the typo must invalidate the stale prefix and update the
+    # live menu, even when the editor does not repaint its full prompt.
+    e.send("git swz", wait=.1)
+    e.send(b"\x7f", b"switch", b"F7 ")
+    e.send(TAB)
+    e.check("git switch")
+    e.send(b"\025")
+    e.select("git sw", "switch")
+    e.send(DOWN+TAB)
+    e.check("git show")
+    e.send(b"\x1f")
+    e.check("git sw")
+    e.send(b"\025")
+    e.select("git sw", "switch")
+    e.send(DOWN, b"2/", "›".encode())
+    e.send(TAB)
+    e.check("git show")
+    e.send(b"\025")
+    e.select("grep --ig", "--ignore-case")
+    e.send(TAB+b"abc")
+    e.send(wait=.04)
+    e.check("grep --ignore-case abc")
+    e.send(b"\025")
+    e.select("git sw", "switch")
+    e.send(b"\003", wait=.24)
+    e.check("")
+    e.select("echo '中文🫐' | git sw", "switch")
+    e.send(TAB)
+    e.check("echo '中文🫐' | git switch")
+    e.send(b"\025")
+    e.send("grep --ig abc")
+    e.send(b"\033[D"*4, b"ignore-case", b"F7 ")
+    e.send(TAB)
+    e.check("grep --ignore-case abc", len("grep --ignore-case"))
+    # Fish 3.3 without the distribution's bindings has no Ctrl+E.
+    # Cancel the entire edit, including the verified suffix.
+    e.send(b"\003", wait=.23)
+    e.check("")
+    e.select("git sw", "switch")
+    e.send(F7, "编辑当前命令".encode())
+    e.send(ESC, END)
+    e.send(wait=.1)
+    e.check("git sw")
+    e.send(b"\025")
+    # This fixture command starts the shell's nested, masked reader. Its
+    # simulated input must never appear as candidates or literal echo.
+    e.send("read -s answer\r", wait=.38)
+    try:
+        hidden = e.send("git sw", wait=.24)
+        assert b"git sw" not in hidden and b"switch" not in hidden and b"F7 " not in hidden
+    finally:
+        e.send(b"\003", wait=.32)
+    e.select("git sw", "switch")
+    e.send(b"\003", wait=.22)
+    e.check("")
+    return timings
+
+
+def fish_commands(exe):
+    with tempfile.TemporaryDirectory(prefix="bb-fish-commands-") as td:
+        root = Path(td)
+        fixture(root)
+        editor = Editor(str(exe), "fish", root)
+        try:
+            editor.send(b"", b"bb> ", wait=12)
+            editor.send(wait=.12)
+            # A foreground program must receive Ctrl+C. Re-arm on the
+            # next prompt, without treating its input as an editor event.
+            editor.send("""/bin/sh -c 'echo BB""RUN; exec sleep 30'\r""", b"BBRUN")
+            editor.send(wait=.12)
+            editor.send(b"\x03", b"bb> ", wait=5)
+            editor.send(wait=.15)
+            editor.select("git sw", "switch")
+            editor.send(b"\x03", wait=.25)
+            editor.check("")
+            # Fish 3.6/3.7 may only call expand-abbr on every printable
+            # character if abbr is empty. Add one *after* the first prompt.
+            result = editor.send(
+                "if builtin -q abbr; or functions -q abbr; abbr --add bbcustom 'git switch'; "
+                "else; printf 'BB%s\\n' NOABBR; end; printf 'BB%s\\n' ABBRDONE\r", b"BBABBRDONE")
+            editor.send(wait=.25)
+            editor.send("bbcustom", wait=.14)
+            editor.check("bbcustom")
+            editor.send(" ", wait=.2)
+            # A standalone Fish 3.3 binary without the distribution's
+            # functions has no abbr command. It still inserts a space.
+            editor.check("bbcustom " if b"BBNOABBR" in result else "git switch")
+            value = (root/"line").read_text().split("\0", 1)[1]
+            assert value.endswith(" "), value
+            editor.send(b"\x03", wait=.24)
+            editor.check("")
+        finally:
+            editor.close()
+
+
+def fish_bindings(exe):
+    # Changing bindings at the prompt must survive the preexec barrier.
+    # Existing mode observers must never see a Blueberry-only bind mode.
+    observe = r"""
+function _user_mode --on-variable fish_bind_mode
+    if test "$fish_bind_mode" = __blueberry_batch
+        printf 'changed' > "$HOME/mode-conflict"
+    end
+end
+"""
+    for setup in ("", observe):
+        with tempfile.TemporaryDirectory(prefix="bb-fish-bind-") as td:
+            root = Path(td)
+            fixture(root)
+            editor = Editor(str(exe), "fish", root, fish_setup=setup)
+            try:
+                editor.send(b"", b"bb> ", wait=12)
+                editor.send(wait=.12)
+                # Do not wait for each character to repaint. The hook may
+                # coalesce a burst, but cannot skip the last character.
+                for chunk in ("git ", "s", "w"):
+                    editor.send(chunk, wait=.015)
+                editor.check("git sw")
+                editor.send(b"\x03", wait=.24)
+                editor.check("")
+                editor.select("echo '中🫐' | git sw", "switch")
+                editor.send(TAB)
+                editor.check("echo '中🫐' | git switch")
+                editor.send(b"\x03", wait=.24)
+                editor.check("")
+                assert not (root/"mode-conflict").exists(), "custom observer saw a private mode"
+                # Install a real user binding after launch, cross another
+                # preexec boundary and inspect the buffer without executing it.
+                editor.send("bind ' ' 'commandline -i -- _'\r", b"bb> ")
+                editor.send(wait=.22)
+                editor.send("true\r", b"bb> ")
+                editor.send(wait=.22)
+                editor.send("a b", wait=.16)
+                editor.check("a_b")
+            finally:
+                editor.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", type=Path)
+    parser.add_argument("shell", choices=["bash", "fish"])
+    args = parser.parse_args()
+    exe = args.exe.resolve()
+    with tempfile.TemporaryDirectory(prefix="bb-ide-") as td:
+        root = Path(td)
+        fixture(root)
+        editor = Editor(str(exe), args.shell, root)
+        try:
+            times = exercise(editor)
+            print(json.dumps(dict(sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
+                                  shell=args.shell, visible_ms=times), ensure_ascii=False))
+        finally:
+            editor.close()
+    if args.shell == "fish":
+        fish_bindings(exe)
+        fish_commands(exe)

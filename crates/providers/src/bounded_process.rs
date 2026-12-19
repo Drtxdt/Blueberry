@@ -20,14 +20,27 @@ pub fn capture(
     cwd: &Path,
     cancelled: &AtomicBool,
 ) -> Result<Output, String> {
+    let mut command = Command::new(target);
+    command.args(args).current_dir(cwd);
+    capture_inner(command, cancelled, false)
+}
+
+/// Preserve the caller's explicit working directory and environment policy.
+/// The same deadline, byte budget and cancellation apply to all adapters.
+pub fn capture_command(command: Command, cancelled: &AtomicBool) -> Result<Output, String> {
+    capture_inner(command, cancelled, true)
+}
+
+fn capture_inner(
+    mut command: Command,
+    cancelled: &AtomicBool,
+    check_status: bool,
+) -> Result<Output, String> {
     if cancelled.load(Ordering::Relaxed) {
         return Err("查询已取消".into());
     }
     let deadline = Instant::now() + Duration::from_secs(2);
-    let mut command = Command::new(target);
     command
-        .args(args)
-        .current_dir(cwd)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -135,7 +148,12 @@ pub fn capture(
                 }
                 Err(_) => std::thread::sleep(Duration::from_millis(5)),
             }
-            if child.try_wait().map_err(|e| e.to_string())?.is_some() && closed == 2 {
+            if closed == 2
+                && let Some(status) = child.try_wait().map_err(|e| e.to_string())?
+            {
+                if check_status && !status.success() {
+                    return Err("查询退出异常".into());
+                }
                 return Ok(output);
             }
         }
@@ -151,6 +169,32 @@ pub fn capture(
         let _ = reader.join();
     }
     result
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+    #[test]
+    fn live_query_stops_on_cancel_timeout_and_unsuccessful_exit() {
+        let sleep = || {
+            let mut child = Command::new("/bin/sleep");
+            child.arg("12");
+            child
+        };
+        let stop = AtomicBool::new(false);
+        assert!(capture_command(Command::new("/bin/false"), &stop).is_err());
+        assert_eq!(
+            capture_command(sleep(), &stop).unwrap_err(),
+            "查询超过 2 秒"
+        );
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(60));
+                stop.store(true, Ordering::Release);
+            });
+            assert_eq!(capture_command(sleep(), &stop).unwrap_err(), "查询已取消");
+        });
+    }
 }
 
 #[cfg(windows)]

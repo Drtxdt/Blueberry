@@ -134,15 +134,42 @@ impl PathCache {
         }
 
         let single_quoted = quote == Some('\'');
-        let expanded = (!single_quoted)
-            .then(|| expand(prefix, environment))
-            .flatten();
+        let unix = matches!(
+            mode,
+            crate::invocation::ArgumentMode::Posix | crate::invocation::ArgumentMode::Fish
+        );
+        let home = if unix && !single_quoted {
+            let bare = raw_value.trim_start_matches('"');
+            ["~/", "$HOME/", "${HOME}/"].into_iter().find(|start| {
+                (prefix.starts_with(start) && bare.starts_with(start)
+                    || *start == "~/" && prefix == "~" && bare == "~")
+                    && (!start.starts_with('~') || quote.is_none())
+                    && (mode != crate::invocation::ArgumentMode::Fish || !start.starts_with("${"))
+            })
+        } else {
+            None
+        };
+        let expanded = if unix {
+            home.and_then(|start| {
+                let root = environment.get("HOME").filter(|v| !v.is_empty())?;
+                Some(format!(
+                    "{}/{}",
+                    root.trim_end_matches('/'),
+                    prefix.strip_prefix(start).unwrap_or("")
+                ))
+            })
+        } else {
+            (!single_quoted)
+                .then(|| expand(prefix, environment))
+                .flatten()
+        };
         let scan_value = expanded.as_deref().unwrap_or(prefix);
         // PowerShell expands `~` for cmdlets and directory navigation. Native
         // commands on pwsh 7.4 do not consistently receive that expansion, so
         // keep the spelling for known PowerShell path commands and use the
         // absolute scan value for native commands.
-        let display_value = if !single_quoted
+        let display_value = if !unix
+            && !single_quoted
             && expanded.is_some()
             && starts_with_tilde(prefix)
             && !preserves_tilde(context, directories_only)
@@ -266,8 +293,10 @@ impl PathCache {
         result.incomplete = result.scan_pending || snapshot.had_error;
         let entries = &snapshot.entries;
         let needle = scan_needle.to_lowercase();
-        let separator = if mode == crate::invocation::ArgumentMode::Posix
-            || display_value.contains('/') && !display_value.contains('\\')
+        let separator = if matches!(
+            mode,
+            crate::invocation::ArgumentMode::Posix | crate::invocation::ArgumentMode::Fish
+        ) || display_value.contains('/') && !display_value.contains('\\')
         {
             '/'
         } else if display_value.contains('\\') {
@@ -300,8 +329,34 @@ impl PathCache {
                     String::new()
                 }
             );
-            let formatted = if mode == crate::invocation::ArgumentMode::Posix
-                || mode == crate::invocation::ArgumentMode::NativeLegacy && !preserves_expression
+            let formatted = if unix {
+                let start = home.unwrap_or("");
+                let tail = insert.strip_prefix(start).unwrap_or(&insert);
+                let quoted = match quote {
+                    Some('"') => {
+                        let mut value = String::from("\"");
+                        value.push_str(start);
+                        for ch in tail.chars() {
+                            if matches!(ch, '"' | '$' | '\\' | '\x60') {
+                                value.push('\\');
+                            }
+                            value.push(ch);
+                        }
+                        value.push('"');
+                        value
+                    }
+                    Some('\'') if !tail.contains(['\'', '\\']) => format!("'{tail}'"),
+                    _ => format!("{start}{}", crate::invocation::literal(tail, mode)),
+                };
+                format!(
+                    "{}{quoted}",
+                    if head.is_empty() {
+                        String::new()
+                    } else {
+                        crate::invocation::literal(head, mode)
+                    }
+                )
+            } else if mode == crate::invocation::ArgumentMode::NativeLegacy && !preserves_expression
             {
                 crate::invocation::literal(&format!("{head}{insert}"), mode)
             } else {
