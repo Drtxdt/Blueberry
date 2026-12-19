@@ -342,7 +342,6 @@ pub fn start(
     dir: &Path,
     shell: Shell,
     path: Option<&Path>,
-    child_id: Arc<std::sync::atomic::AtomicU32>,
 ) -> Result<String> {
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
@@ -369,13 +368,9 @@ pub fn start(
         && settings.completion.auto_trigger
         && !(settings.trigger.vscode_light
             && env::var("TERM_PROGRAM").is_ok_and(|v| v.eq_ignore_ascii_case("vscode")));
-    let notify = (auto && shell == Shell::Fish)
-        .then(|| overlay::notifications(child_id))
-        .flatten();
-    let batched = notify.is_some();
     let overlay = (auto
         && (shell == Shell::Fish || (shell == Shell::Bash && cfg!(blueberry_readline))))
-    .then(|| overlay::Link::new(dir, notify))
+    .then(|| overlay::Link::new(dir))
     .transpose()?;
     #[cfg(blueberry_readline)]
     if auto && shell == Shell::Bash {
@@ -430,7 +425,6 @@ pub fn start(
         .replace("@TRIGGER@", &trigger.to_string())
         .replace("@HUB@", &hub.to_string())
         .replace("@SESSION_KEYS@", &session::KEYS.join(" "))
-        .replace("@BATCH@", if batched { "1" } else { "0" })
         .replace("@AUTO@", if auto { "1" } else { "0" }))
 }
 

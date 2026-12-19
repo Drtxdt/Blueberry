@@ -13,103 +13,7 @@ use std::{
     os::fd::AsFd,
 };
 
-use std::sync::atomic::AtomicU32;
-
-/// Linux can report that the terminal was read without copying any input.
-/// A notification asks *our own foreground shell* to take a snapshot. This
-/// preserves native insertion, paste, cursor motion and undo coalescing.
-/// SIGURG is ignored by default. Fish chooses the repaint fallback when the
-/// user has already registered a handler. No timer runs while idle.
-#[cfg(target_os = "linux")]
-pub(super) fn notifications(child: Arc<AtomicU32>) -> Option<Arc<AtomicU64>> {
-    use nix::sys::{
-        inotify::{AddWatchFlags, InitFlags, Inotify},
-        signal::{Signal, kill},
-    };
-    use std::io::IsTerminal;
-    if !std::io::stdin().is_terminal() {
-        return None;
-    }
-    let changes = Inotify::init(InitFlags::IN_CLOEXEC | InitFlags::IN_NONBLOCK).ok()?;
-    changes
-        .add_watch("/proc/self/fd/0", AddWatchFlags::IN_ACCESS)
-        .ok()?;
-    let active = Arc::new(AtomicU64::new(0));
-    let armed = active.clone();
-    std::thread::Builder::new()
-        .name("blueberry-fish-input".into())
-        .spawn(move || {
-            let mut pollers = [PollFd::new(changes.as_fd(), PollFlags::POLLIN)];
-            loop {
-                match poll(&mut pollers, PollTimeout::NONE) {
-                    Err(nix::errno::Errno::EINTR) => continue,
-                    Err(_) => break,
-                    Ok(_) => {}
-                }
-                let epoch = armed.load(Ordering::Acquire);
-                if changes.read_events().is_err() || epoch & 1 == 0 {
-                    continue;
-                }
-                let id = child.load(Ordering::Acquire);
-                if id < 2 {
-                    continue;
-                }
-                // Only wake an idle foreground editor. In particular a Fish 3
-                // key binding can be in the middle of a non-restarting write
-                // when the terminal reports an access. Wait for it to finish.
-                let status = format!("/proc/{id}/stat");
-                // A prompt repaint can swallow a signal. Retry only until
-                // this edit is acknowledged or a control action cancels it.
-                let mut sent = 0;
-                for cycle in 0..64 {
-                    std::thread::sleep(Duration::from_millis(1));
-                    if child.load(Ordering::Acquire) != id || armed.load(Ordering::Acquire) != epoch
-                    {
-                        break;
-                    }
-                    if cycle < 63 && changes.read_events().is_ok() {
-                        continue;
-                    }
-                    if sent > 0 && cycle < 8 || sent > 1 && cycle < 30 {
-                        continue;
-                    }
-                    let Ok(info) = fs::read_to_string(&status) else {
-                        break;
-                    };
-                    if !info
-                        .rsplit_once(") ")
-                        .is_some_and(|(_, s)| s.starts_with("S "))
-                    {
-                        continue;
-                    }
-                    if let Ok(group) = tcgetpgrp(std::io::stdin())
-                        && group.as_raw() == id as i32
-                        && armed.load(Ordering::Acquire) == epoch
-                    {
-                        if kill(group, Signal::SIGURG).is_err() {
-                            break;
-                        }
-                        sent += 1;
-                        if sent == 3 {
-                            break;
-                        }
-                    } else {
-                        break;
-                    }
-                }
-            }
-        })
-        .ok()?;
-    Some(active)
-}
-
-#[cfg(not(target_os = "linux"))]
-pub(super) fn notifications(_: Arc<AtomicU32>) -> Option<Arc<AtomicU64>> {
-    None
-}
-
 pub(super) struct Link {
-    notify: Option<Arc<AtomicU64>>,
     request: PathBuf,
     reply: PathBuf,
     reader: BufReader<File>,
@@ -161,7 +65,7 @@ impl Overlay {
 }
 
 impl Link {
-    pub fn new(dir: &Path, notify: Option<Arc<AtomicU64>>) -> Result<Self> {
+    pub fn new(dir: &Path) -> Result<Self> {
         let request = dir.join("overlay.in");
         let reply = dir.join("overlay.out");
         let open = |path: &Path| -> Result<File> {
@@ -169,7 +73,6 @@ impl Link {
             Ok(File::options().read(true).write(true).open(path)?)
         };
         Ok(Self {
-            notify,
             reader: BufReader::new(open(&request)?),
             writer: open(&reply)?,
             request,
@@ -247,27 +150,9 @@ impl Link {
                 ("", line)
             };
             let (action, data) = line.split_once('\t').unwrap_or((line, ""));
-            if matches!(action, "auto" | "clear" | "seen")
-                && let Some(active) = &self.notify
-            {
-                active.fetch_add(2, Ordering::AcqRel);
-            }
-            if action == "seen" {
-                continue;
-            }
             revision += 1;
             let valid = !data.chars().any(|c| c.is_control() && c != '\t');
             match action {
-                "listen" => {
-                    if let Some(active) = &self.notify {
-                        active.fetch_or(1, Ordering::AcqRel);
-                    }
-                }
-                "pause" => {
-                    if let Some(active) = &self.notify {
-                        active.fetch_and(!1, Ordering::AcqRel);
-                    }
-                }
                 "env" | "shell" if valid => writeln!(send, "{line}")?,
                 "auto" if valid => {
                     let mut args = data.splitn(4, '\t');
@@ -283,7 +168,7 @@ impl Link {
                     }
                     let size = (cols.parse().unwrap_or(80), rows.parse().unwrap_or(24));
                     if view.rows > 0 && view.snapshot == snapshot && view.size == size {
-                        // An access notification for the navigation key
+                        // A repaint after the navigation key
                         // itself must not rerank or reset this selection.
                         continue;
                     }
@@ -295,17 +180,13 @@ impl Link {
                     // Skip intermediate prefixes of fast input before doing
                     // provider work. Sleep only when an edit has arrived.
                     if !self.reader.buffer().is_empty()
-                        || self
-                            .notify
-                            .as_ref()
-                            .is_none_or(|n| n.load(Ordering::Acquire) & 1 == 0)
-                            && poll(
-                                &mut [PollFd::new(
-                                    self.reader.get_ref().as_fd(),
-                                    PollFlags::POLLIN,
-                                )],
-                                1_u8,
-                            )? > 0
+                        || poll(
+                            &mut [PollFd::new(
+                                self.reader.get_ref().as_fd(),
+                                PollFlags::POLLIN,
+                            )],
+                            1_u8,
+                        )? > 0
                     {
                         continue;
                     }
@@ -313,9 +194,6 @@ impl Link {
                 }
                 "auto" | "clear" => view.draw(&mut tty, "")?,
                 "prev" | "next" | "take" | "cancel" | "close" => {
-                    if let Some(active) = &self.notify {
-                        active.fetch_add(2, Ordering::AcqRel);
-                    }
                     let visible = view.rows > 0 && view.snapshot == data && view.foreground(&tty);
                     if visible && matches!(action, "next" | "prev") {
                         writeln!(send, "{action}\t{revision}\t{data}")?;

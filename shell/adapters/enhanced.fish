@@ -4,9 +4,6 @@ function __blueberry_edit
     set -l line (commandline -b | string collect)
     set -q line[1]; or set line ""
     set -l point (commandline -C)
-    if set -q __blueberry_batched
-        printf 'pause\0' >"$__blueberry_in"
-    end
     __blueberry_clear
     set -l reply
     if set -q __blueberry_env
@@ -24,9 +21,6 @@ function __blueberry_edit
     end
     set -g __blueberry_skip (commandline -b | string collect)
     set -g __blueberry_point (commandline -C)
-    if set -q __blueberry_batched
-        printf 'listen\0' >"$__blueberry_in"
-    end
     commandline -f repaint
 end
 function __blueberry_bind
@@ -106,16 +100,10 @@ function __blueberry_sync --on-event fish_prompt
         set -g __blueberry_names "$packet"
         printf 'shell\t%s\0' "$packet" >"$__blueberry_in"
     end
-    if set -q __blueberry_batched; and not set -q __blueberry_conflict
-        printf 'listen\0' >"$__blueberry_in"
-    end
 end
 
 function __blueberry_stop --on-event fish_preexec --on-event fish_exit
     set -g __blueberry_running 1
-    if set -q __blueberry_batched
-        printf 'pause\0' >"$__blueberry_in"
-    end
     set -e __blueberry_previous
     set -e __blueberry_skip
     __blueberry_clear
@@ -138,9 +126,7 @@ function __blueberry_cancel --on-event fish_cancel
 end
 
 function __blueberry_dispatch
-    set -g __blueberry_key_active 1
     __blueberry_action $argv
-    set -e __blueberry_key_active
 end
 
 function __blueberry_action
@@ -219,8 +205,6 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
             else if test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
                 set -g __blueberry_point -1
                 printf 'auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
-            else if set -q __blueberry_batched
-                printf 'seen\0' >"$__blueberry_in"
             end
         end
     end
@@ -234,51 +218,35 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
         set flush expand-abbr
         __blueberry_refresh_bindings
     end
-    # On Fish 3 an asynchronous signal handler can consume Ctrl+C while
-    # taking its snapshot. Keep those editors on native key/repaint events.
+    # Keep interrupt processing inside Fish. A signal-driven snapshot can
+    # swallow a simultaneous Ctrl+C, leaving the command in the buffer.
     function __blueberry_resize --on-variable COLUMNS
         set -g __blueberry_resized 1
-        if set -q __blueberry_batched
-            __blueberry_changed
-        end
     end
-    if test @BATCH@ = 1; and string match -q '4.*' -- "$version"; and not functions --handlers-type signal 2>/dev/null | string match -q '*SIGURG*'
-        set -g __blueberry_batched 1
-        function __blueberry_changed --on-signal URG
-            set -q __blueberry_key_active; and return
-            if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict; and test (status current-command) = fish
-                __blueberry_update
-            end
-        end
+    if functions -q fish_mode_prompt
+        functions -c fish_mode_prompt __blueberry_mode
     end
-    if not set -q __blueberry_batched
-        if functions -q fish_mode_prompt
-            functions -c fish_mode_prompt __blueberry_mode
+    function fish_mode_prompt
+        if functions -q __blueberry_mode
+            __blueberry_mode
         end
-        function fish_mode_prompt
-            if functions -q __blueberry_mode
-                __blueberry_mode
-            end
-            printf '\e[0m'
-            __blueberry_update
-        end
+        printf '\e[0m'
+        __blueberry_update
     end
     if not set -q __blueberry_conflict
-        if not set -q __blueberry_batched
-            __blueberry_map $mode '' self-insert $flush repaint-mode
-            __blueberry_map $mode ' ' self-insert expand-abbr repaint-mode
-            __blueberry_map $mode \x7f backward-delete-char $flush repaint
-            __blueberry_map $mode \cu backward-kill-line $flush repaint-mode
-            __blueberry_map $mode \e\[D backward-char $flush repaint-mode
-            __blueberry_map $mode \e\[C forward-char $flush repaint-mode
-            if string match -q '3.3.*' -- "$version"
-                __blueberry_map $mode \eOD backward-char $flush repaint-mode
-                __blueberry_map $mode \eOC forward-char $flush repaint-mode
-            end
+        __blueberry_map $mode '' self-insert $flush repaint-mode
+        __blueberry_map $mode ' ' self-insert expand-abbr repaint-mode
+        __blueberry_map $mode \x7f backward-delete-char $flush repaint
+        __blueberry_map $mode \cu backward-kill-line $flush repaint-mode
+        __blueberry_map $mode \e\[D backward-char $flush repaint-mode
+        __blueberry_map $mode \e\[C forward-char $flush repaint-mode
+        if string match -q '3.3.*' -- "$version"
+            __blueberry_map $mode \eOD backward-char $flush repaint-mode
+            __blueberry_map $mode \eOC forward-char $flush repaint-mode
         end
         if string match -q '3.*' -- "$version"
             __blueberry_map $mode \x1f __blueberry_undo
-        else if not set -q __blueberry_batched
+        else
             __blueberry_map $mode \x1f undo repaint-mode
         end
         __blueberry_map $mode \t '__blueberry_dispatch take complete'

@@ -121,14 +121,10 @@ pub fn run(
     if let Some(config) = config {
         command.env("BLUEBERRY_ADAPTER_CONFIG", config.canonicalize()?);
     }
-    #[cfg(unix)]
-    let child_id = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
     let source = match integration {
         Integration::Native => init(shell),
         #[cfg(unix)]
-        Integration::Enhanced => {
-            crate::unix::start(&mut command, temp.path(), shell, config, child_id.clone())?
-        }
+        Integration::Enhanced => crate::unix::start(&mut command, temp.path(), shell, config)?,
         #[cfg(not(unix))]
         Integration::Enhanced => {
             bail!("Bash、Zsh 和 Fish 的增强会话需要 Linux / WSL 原生可执行文件")
@@ -224,11 +220,7 @@ pub fn run(
     let mut child = command
         .spawn()
         .with_context(|| format!("无法启动 {}", exe.display()))?;
-    #[cfg(unix)]
-    child_id.store(child.id(), std::sync::atomic::Ordering::Release);
     let status = child.wait()?;
-    #[cfg(unix)]
-    child_id.store(0, std::sync::atomic::Ordering::Release);
     Ok(status.code().unwrap_or(1) as u32)
 }
 
