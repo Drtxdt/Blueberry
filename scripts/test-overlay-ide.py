@@ -64,6 +64,13 @@ class Editor:
         self.root, self.shell = root, shell
         (root/".bashrc").write_text(("set -o vi\n" if vi else "")+BASH)
         (root/".config/fish").mkdir(parents=True)
+        if shell == "fish":
+            # On first launch Fish 3.x and 4.x can leave an orphaned man
+            # indexer writing to this temporary HOME after the shell exits.
+            # Supply empty data/cache directories. The native test completer
+            # below is still installed through Fish's own complete command.
+            for base in (root/".local/share", root/"cache"):
+                (base/"fish/generated_completions").mkdir(parents=True, exist_ok=True)
         (root/".config/fish/config.fish").write_text(
             ("fish_vi_key_bindings\n" if vi else "")+FISH+fish_setup)
         cfg = settings(root, **ui)
