@@ -156,7 +156,7 @@ try {
             if(-not $descriptions) { $arguments+='--no-descriptions' }
             $hot=Invoke-Probe ($name+'-hot-descriptions-'+$descriptions.ToString().ToLowerInvariant()) $arguments
             if($hot.transport_degraded) { throw "$name transport degraded" }
-            if($hot.candidate_stage_schema -ne 1) { throw "$name first/complete candidate stage observations are missing" }
+            if($hot.candidate_stage_schema -ne 2) { throw "$name requires schema 2 candidate and navigation measurements" }
             $scenarioNames=@($hot.scenarios | ForEach-Object { $_.name } | Sort-Object)
             if(($scenarioNames -join ',') -ne 'cargo,fuzzy,git,js,path,root') { throw "$name scenario matrix incomplete" }
             foreach($scenario in $hot.scenarios) {
