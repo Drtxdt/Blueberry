@@ -60,7 +60,9 @@ bash scripts/prepare-next.sh
 
 从 `launch-bash`、`launch-zsh` 或 `launch-fish` 进入，输入 `py`、`cond`、`ros`、`cd ` 或 `grep --ig`。菜单打开时用 ↑↓ 选择，Tab 填入，Esc 保留原行。Zsh 也可以按 Enter 接受。Bash 和 Fish 的 Enter 仍然提交命令。宽窗口右栏显示选中项的说明。F6 打开可筛选的完整列表，F7 打开工作台。菜单关闭后 Tab 和历史键仍走原来的绑定。Zsh 已有 Enter 绑定不兼容时会提示原因。可在 Next 的配置文件中将 `[unix]` 下的 `automatic` 设为 `false`，新会话仅使用快捷键。
 
-Bash 需要原生 GNU/Linux 构建和支持加载内建命令的 GNU Readline。启动器将内嵌的 Rust 模块写入本次会话的私有目录，仅在子 Shell 中加载。系统禁用加载或临时目录禁止执行时，会提示改用手动菜单。Fish 通过原有编辑器的重绘通知更新菜单，保留已绑定的用户按键。两种 Shell 的自动菜单都只在前台编辑时工作。
+Bash 需要原生 GNU/Linux 构建和支持加载内建命令的 GNU Readline。启动器将内嵌的 Rust 模块写入本次会话的私有目录，仅在子 Shell 中加载。系统禁用加载或临时目录禁止执行时，会提示改用手动菜单。两种 Shell 的自动菜单都只在前台编辑时工作。Fish 在 Linux 通过 inotify 感知终端读取事件，前台 Fish 自己提供编辑行。常规按键仍由 Fish 处理。Blueberry 不读取终端按键内容。进入子程序和隐藏输入时暂停。已有 SIGURG 处理器或系统不支持此机制时改用编辑器重绘回调。
+
+Fish 3.6 / 3.7 在重绘前需要刷新编辑行快照。有自定义缩写时，Blueberry 会提示使用手动补全，避免缩写提前展开。退出本次会话可恢复所有原始按键。
 
 | 试用输入 | 应该看到什么 |
 | --- | --- |

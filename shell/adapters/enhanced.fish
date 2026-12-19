@@ -4,6 +4,9 @@ function __blueberry_edit
     set -l line (commandline -b | string collect)
     set -q line[1]; or set line ""
     set -l point (commandline -C)
+    if set -q __blueberry_batched
+        printf 'pause\0' >"$__blueberry_in"
+    end
     __blueberry_clear
     set -l reply
     if set -q __blueberry_env
@@ -21,6 +24,9 @@ function __blueberry_edit
     end
     set -g __blueberry_skip (commandline -b | string collect)
     set -g __blueberry_point (commandline -C)
+    if set -q __blueberry_batched
+        printf 'listen\0' >"$__blueberry_in"
+    end
     commandline -f repaint
 end
 function __blueberry_bind
@@ -43,6 +49,31 @@ function __blueberry_clear
     end
 end
 
+# Fish 3.6/3.7's repaint callback sees the previous commandline snapshot.
+# The native abbreviation check flushes it but is safe for per-key use only
+# with an empty abbreviation table. Check again after every command. Never
+# expand a user's abbreviation until the user's own binding would do so.
+function __blueberry_refresh_bindings
+    if not set -q __blueberry_refresh_mode
+        return
+    end
+    set -l names (abbr --list)
+    if set -q names[1]
+        if not set -q __blueberry_conflict
+            printf 'Blueberry: Fish %s with abbreviations needs manual completion. Use the configured manual menu key or Fish 4.\n' "$version" >&2
+        end
+        set -g __blueberry_conflict 1
+        set -l i 0
+        for key in $__blueberry_refresh_keys
+            set i (math $i + 1)
+            if test (bind --user -M "$__blueberry_refresh_mode" "$key" 2>/dev/null | string collect) = "$__blueberry_refresh_maps[$i]"
+                bind --erase --user -M "$__blueberry_refresh_mode" "$key"
+            end
+        end
+        set -e __blueberry_refresh_mode
+    end
+end
+
 function __blueberry_sync --on-event fish_prompt
     # Fish 3.3 also emits fish_prompt for a nested read, including read -s.
     # Never arm that editor. Check before touching its command line.
@@ -52,6 +83,7 @@ function __blueberry_sync --on-event fish_prompt
     set -g __blueberry_editing 1
     test @AUTO@ = 1; or return
     set -g __blueberry_point -1
+    __blueberry_refresh_bindings
     test -p "$__blueberry_in"; or return
     set -l values
     for key in @SESSION_KEYS@
@@ -74,10 +106,16 @@ function __blueberry_sync --on-event fish_prompt
         set -g __blueberry_names "$packet"
         printf 'shell\t%s\0' "$packet" >"$__blueberry_in"
     end
+    if set -q __blueberry_batched; and not set -q __blueberry_conflict
+        printf 'listen\0' >"$__blueberry_in"
+    end
 end
 
 function __blueberry_stop --on-event fish_preexec --on-event fish_exit
     set -g __blueberry_running 1
+    if set -q __blueberry_batched
+        printf 'pause\0' >"$__blueberry_in"
+    end
     set -e __blueberry_previous
     set -e __blueberry_skip
     __blueberry_clear
@@ -96,6 +134,12 @@ function __blueberry_cancel --on-event fish_cancel
 end
 
 function __blueberry_dispatch
+    set -g __blueberry_key_active 1
+    __blueberry_action $argv
+    set -e __blueberry_key_active
+end
+
+function __blueberry_action
     if test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
         set -l line (commandline -b | string collect)
         set -l point (commandline -C)
@@ -143,6 +187,10 @@ end
 function __blueberry_map
     if not bind --user -M "$argv[1]" "$argv[2]" >/dev/null 2>&1
         bind -M "$argv[1]" "$argv[2]" $argv[3..]
+        if set -q __blueberry_refresh_mode
+            set -ga __blueberry_refresh_keys "$argv[2]"
+            set -ga __blueberry_refresh_maps (bind --user -M "$argv[1]" "$argv[2]" | string collect)
+        end
     else
         printf 'Blueberry: custom key preserved in %s. Use the manual menu or change [unix] in config.toml.\n' "$argv[1]" >&2
     end
@@ -152,17 +200,8 @@ set -g __blueberry_editing 0
 set -g __blueberry_in (string replace -r 'editor\.sock$' overlay.in -- "$BLUEBERRY_EDITOR_SOCKET")
 set -g __blueberry_out (string replace -r 'editor\.sock$' overlay.out -- "$BLUEBERRY_EDITOR_SOCKET")
 if test @AUTO@ = 1; and test -p "$__blueberry_in"
-    if functions -q fish_mode_prompt
-        functions -c fish_mode_prompt __blueberry_mode
-        set -g __blueberry_preserve_mode 1
-    end
-    function fish_mode_prompt
-        if set -q __blueberry_preserve_mode
-            __blueberry_mode
-        end
-        # Do not change the prompt width or wrap the last input column.
-        printf '\e[0m'
-        if test "$__blueberry_editing" = 1
+    function __blueberry_update
+        if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict
             set -l line (commandline -b)
             set -l point (commandline -C)
             if set -q line[2]
@@ -170,6 +209,8 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
             else if test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
                 set -g __blueberry_point -1
                 printf 'auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
+            else if set -q __blueberry_batched
+                printf 'seen\0' >"$__blueberry_in"
             end
         end
     end
@@ -177,22 +218,67 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
     if string match -q '*vi*' -- "$fish_key_bindings"
         set mode insert
     end
-    __blueberry_map $mode '' self-insert repaint-mode
-    __blueberry_map $mode ' ' self-insert expand-abbr repaint-mode
-    __blueberry_map $mode \x7f backward-delete-char repaint
-    __blueberry_map $mode \cu backward-kill-line repaint-mode
-    if string match -q '3.*' -- "$version"
-        __blueberry_map $mode \x1f __blueberry_undo
-    else
-        __blueberry_map $mode \x1f undo repaint-mode
+    set -l flush
+    if string match -qr '^3\.[67]\.' -- "$version"
+        set -g __blueberry_refresh_mode "$mode"
+        set flush expand-abbr
+        __blueberry_refresh_bindings
     end
-    __blueberry_map $mode \e\[D backward-char repaint-mode
-    __blueberry_map $mode \e\[C forward-char repaint-mode
-    __blueberry_map $mode \t '__blueberry_dispatch take complete'
-    __blueberry_map $mode \e\[A '__blueberry_dispatch prev up-or-search'
-    __blueberry_map $mode \e\[B '__blueberry_dispatch next down-or-search'
-    if test $mode = default
-        __blueberry_map $mode \e '__blueberry_dispatch cancel cancel'
+    if test @BATCH@ = 1; and not functions --handlers-type signal 2>/dev/null | string match -q '*SIGURG*'
+        set -g __blueberry_batched 1
+        function __blueberry_changed --on-signal URG --on-variable COLUMNS
+            set -q __blueberry_key_active; and return
+            if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict; and test (status current-command) = fish
+                if set -q __blueberry_refresh_mode
+                    commandline -f expand-abbr repaint-mode
+                else
+                    __blueberry_update
+                end
+            end
+        end
+    end
+    if not set -q __blueberry_batched; or set -q __blueberry_refresh_mode
+        if functions -q fish_mode_prompt
+            functions -c fish_mode_prompt __blueberry_mode
+        end
+        function fish_mode_prompt
+            if functions -q __blueberry_mode
+                __blueberry_mode
+            end
+            printf '\e[0m'
+            __blueberry_update
+        end
+    end
+    if not set -q __blueberry_conflict
+        if not set -q __blueberry_batched
+            __blueberry_map $mode '' self-insert $flush repaint-mode
+            __blueberry_map $mode ' ' self-insert expand-abbr repaint-mode
+            __blueberry_map $mode \x7f backward-delete-char $flush repaint
+            __blueberry_map $mode \cu backward-kill-line $flush repaint-mode
+            __blueberry_map $mode \e\[D backward-char $flush repaint-mode
+            __blueberry_map $mode \e\[C forward-char $flush repaint-mode
+        else
+            # On Fish 3.3 a user-level Escape binding also masks longer
+            # preset sequences. Preserve user cursor bindings and make both
+            # variants of the native arrow reachable at the same priority.
+            if string match -q '3.3.*' -- "$version"
+                __blueberry_map $mode \e\[D backward-char
+                __blueberry_map $mode \e\[C forward-char
+                __blueberry_map $mode \eOD backward-char
+                __blueberry_map $mode \eOC forward-char
+            end
+        end
+        if string match -q '3.*' -- "$version"
+            __blueberry_map $mode \x1f __blueberry_undo
+        else if not set -q __blueberry_batched
+            __blueberry_map $mode \x1f undo repaint-mode
+        end
+        __blueberry_map $mode \t '__blueberry_dispatch take complete'
+        __blueberry_map $mode \e\[A '__blueberry_dispatch prev up-or-search'
+        __blueberry_map $mode \e\[B '__blueberry_dispatch next down-or-search'
+        if test $mode = default
+            __blueberry_map $mode \e '__blueberry_dispatch cancel cancel'
+        end
     end
 end
 
