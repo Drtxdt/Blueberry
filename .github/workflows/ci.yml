@@ -135,6 +135,7 @@ jobs:
       # Isolate wall-clock file/SDK budgets from unrelated CPU-heavy fixtures, as in core.
       - run: cargo test --workspace --locked --lib --test blueberry --test completion_quality --test unix_quality --test command_edit --test quick_fix --test spec_sdk --test engine --test providers --quiet -- --test-threads=1
       - run: python3 scripts/check-release-docs.py
+      - run: python3 -B scripts/test-unix-benchmarks.py
       - name: Recompute archived editor comparisons offline
         run: |
           python3 -B docs/validation/powershell/audit.py

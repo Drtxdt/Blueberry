@@ -1,0 +1,133 @@
+"""Synthetic boundary tests for the offline verifier. Never write qualification data."""
+import copy
+import hashlib
+import io
+import json
+from pathlib import Path
+import runpy
+import tarfile
+import tempfile
+import unittest
+
+api = runpy.run_path(str(Path(__file__).with_name("verify-unix-benchmarks.py")))
+sha, binary, commit = "0" * 64, "1" * 64, "2" * 40
+
+
+def fixture():
+    states = api["STATES"]
+    tasks = api["TASKS"]
+    context = dict(schema=1, editor="fish", package=sha, commit=commit, scenario_order=list(tasks),
+                   language="zh-CN", terminal="pty/xterm-256color", columns=120, rows=30,
+                   machine_arch="x86_64", rig="fixture", distro="test", version="test",
+                   started_utc="2026-01-01T00:00:00+00:00")
+    report = dict(machine="test", shell="fish-auto", context=context, sha256=binary,
+                  status="passed", units=["first_ms", "complete_ms", "navigation_ms"],
+                  limits_ok=True, menu={}, idle={}, startup={}, sessions=[])
+    for state in states:
+        index = dict(complete=True, commands=5, scan_ms=1, seed=state == "warm")
+        for n in (1, 2):
+            report["startup"][f"{state}-{n}"] = [
+                dict(order="AB" if i % 2 == 0 else "BA", index=index, initial_menu=[1, 2, 1],
+                     plain=3, enhanced=53, delta=50) for i in range(30)]
+        report["sessions"].extend(dict(mode=state, index=index, sample_base=i,
+                                       untimed_preconditions={k: [1, 2, 1] for k in tasks})
+                                  for i in range(0, 300, 10))
+        report["menu"][state] = {k: [[8, 20, 8] for _ in range(300)] for k in tasks}
+        report["idle"][state] = [dict(sample_base=i, seconds=30, processes=2, ticks_start=3,
+                                      ticks_end=3, ticks_per_second=100, cpu_one_core=0)
+                                 for i in range(0, 50, 10)]
+    return report
+
+
+def check(data):
+    return api["verify"](data, sha, binary, commit)
+
+
+class Boundaries(unittest.TestCase):
+    def test_package_and_full_matrix(self):
+        # No shipped bytes, hashes or timing reports in this fixture.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle = root / "fake.tar.gz"
+            binary_data = b"test fixture"
+            digest = hashlib.sha256(binary_data).hexdigest()
+            manifest = dict(target="x86_64-unknown-linux-gnu", files=dict(blueberry=digest),
+                            build=dict(commit=commit, dirty=False, profile="release",
+                                       allocation_diagnostics=False))
+            with tarfile.open(bundle, "w:gz") as archive:
+                for name, data in [("manifest.json", json.dumps(manifest).encode()), ("blueberry", binary_data)]:
+                    member = tarfile.TarInfo("blueberry/" + name)
+                    member.size = len(data)
+                    archive.addfile(member, io.BytesIO(data))
+            package = hashlib.sha256(bundle.read_bytes()).hexdigest()
+            paths = []
+            report = fixture()
+            editors = {**api["AUTO"], **api["MANUAL"]}
+            for mode, editor in editors.items():
+                report.update(shell=mode, sha256=digest)
+                report["context"].update(editor=editor, package=package)
+                paths.append(root / (mode + ".json"))
+                paths[-1].write_text(json.dumps(report), encoding="utf-8")
+
+            def verify(files=paths, expected=package, revision=commit):
+                return api["evaluate"](bundle, files, expected, revision)
+
+            self.assertEqual(set(verify()), set(editors))
+            for call in (lambda: verify(paths[:-1]), lambda: verify(paths + paths[:1]),
+                         lambda: verify(expected=sha), lambda: verify(revision="9"*40)):
+                with self.assertRaises(ValueError):
+                    call()
+            for change in (dict(rig="other"), dict(version="other"), dict(commit="0"*40)):
+                bad = copy.deepcopy(report)
+                bad["context"].update(change)
+                paths[-1].write_text(json.dumps(bad), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    verify()
+            paths[-1].write_text('{"shell":"pwsh",' + json.dumps(report)[1:], encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Duplicate JSON keys"):
+                verify()
+
+    def test_recompute(self):
+        report = fixture()
+        self.assertTrue(check(report)["passed"])
+        for field in range(3):
+            case = copy.deepcopy(report)
+            for row in case["menu"]["warm"]["cargo"][:15]:
+                row[field] += .001
+            self.assertTrue(check(case)["passed"])
+            case["menu"]["warm"]["cargo"][15][field] += .001
+            with self.assertRaises(ValueError):
+                check(case)
+            case.update(limits_ok=False, status="failed")
+            self.assertFalse(check(case)["passed"])
+
+    def test_strict_idle(self):
+        report = fixture()
+        report["idle"]["cold"][1]["ticks_end"] = 18
+        with self.assertRaises(ValueError):
+            check(report)
+        report["idle"]["cold"][1]["cpu_one_core"] = .5
+        report.update(limits_ok=False, status="failed")
+        self.assertFalse(check(report)["passed"])
+
+    def test_invalid(self):
+        for mutate in (
+            lambda r: r.update(status="pilot"), lambda r: r.update(sha256=sha),
+            lambda r: r["context"].update(commit=binary),
+            lambda r: r["menu"]["warm"]["git"].pop(),
+            lambda r: r["menu"]["cold"]["path"][5].__setitem__(0, float("nan")),
+            lambda r: r["sessions"].pop(),
+            lambda r: r["startup"]["cold-2"].pop(),
+            lambda r: r["startup"]["warm-2"][1].update(order="AB"),
+            lambda r: r["startup"]["warm-2"][1].update(delta=0),
+            lambda r: r["idle"]["warm"][0].update(seconds=29.999),
+            lambda r: r["idle"]["warm"][1].update(sample_base=0),
+        ):
+            report = fixture()
+            mutate(report)
+            with self.assertRaises(ValueError):
+                check(report)
+
+
+if __name__ == "__main__":
+    unittest.main()

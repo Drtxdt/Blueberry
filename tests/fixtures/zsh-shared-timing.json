@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "shell": "zsh",
+  "description": "Known tasks. Use exact tokens, ignoring trailing spaces. The two grep spellings ending with = are accepted when they start an option value.",
+  "tasks": [
+    {
+      "typed": "git sw",
+      "goal": "switch",
+      "accept": [
+        "switch"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git sta",
+      "goal": "status",
+      "accept": [
+        "status"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git bra",
+      "goal": "branch",
+      "accept": [
+        "branch"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git fet",
+      "goal": "fetch",
+      "accept": [
+        "fetch"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git clo",
+      "goal": "clone",
+      "accept": [
+        "clone"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git comm",
+      "goal": "commit",
+      "accept": [
+        "commit"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git reb",
+      "goal": "rebase",
+      "accept": [
+        "rebase"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git rest",
+      "goal": "restore",
+      "accept": [
+        "restore"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git pu",
+      "goal": "push",
+      "accept": [
+        "push"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "git diff-",
+      "goal": "diff-files",
+      "accept": [
+        "diff-files"
+      ],
+      "timed": false
+    },
+    {
+      "typed": "grep --ig",
+      "goal": "--ignore-case",
+      "accept": [
+        "--ignore-case"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --line-n",
+      "goal": "--line-number",
+      "accept": [
+        "--line-number"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --rec",
+      "goal": "--recursive",
+      "accept": [
+        "--recursive"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --inve",
+      "goal": "--invert-match",
+      "accept": [
+        "--invert-match"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --col",
+      "goal": "--color",
+      "accept": [
+        "--color",
+        "--color="
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --ver",
+      "goal": "--version",
+      "accept": [
+        "--version"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --aft",
+      "goal": "--after-context",
+      "accept": [
+        "--after-context"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --bef",
+      "goal": "--before-context",
+      "accept": [
+        "--before-context"
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --inc",
+      "goal": "--include",
+      "accept": [
+        "--include",
+        "--include="
+      ],
+      "timed": true
+    },
+    {
+      "typed": "grep --qui",
+      "goal": "--quiet",
+      "accept": [
+        "--quiet"
+      ],
+      "timed": true
+    }
+  ],
+  "excluded": {
+    "git diff-": "Preflight 058d1b38 did not offer diff-files in either Blueberry menu. Keep this miss in accuracy and outside paired timing."
+  }
+}

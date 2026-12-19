@@ -1,0 +1,42 @@
+# 第七阶段 · 图形终端
+
+本地筛查使用[第六阶段同一 GNU 包](p6-installation.md)的 release 可执行文件，提交 `058d1b38`。Ubuntu 24.04 的 Zsh 5.9 在三个真实终端进程中运行。每个进程独享一个 Xvfb 显示器、临时 HOME 和 D-Bus 会话。容器断网，不挂载主机显示器、剪贴板或用户配置。
+
+| 终端 | 宽屏和焦点切换 | 窄屏 | 粘贴中文 | 退出 |
+| --- | --- | --- | --- | --- |
+| GNOME Terminal 3.52.0 | 通过 | 通过 | 通过 | 通过 |
+| Konsole 23.08.5 | 通过 | 通过 | 通过 | 通过 |
+| kitty 0.32.2 | 通过 | 通过 | 通过 | 通过 |
+
+- 输入 `git sw`，核对分栏与选中行。打开另一个窗口后切回，用 Tab 填入 `git switch`。Ctrl+C 清空。
+- 缩小窗口后输入 `conda env exp`，选中 `export` 并填入。放大后用 Ctrl+Shift+V 粘贴 `grep -n 错误 ./no`，填入 `grep -n 错误 ./notes.txt`。
+- 每次用只读 ZLE 探针核对编辑行和光标位置，检查用户命令从未执行。只在确认缓冲区等于 `exit 0` 后发送回车，检查终端返回值。
+- 原始截图保存在本地。浅色主题观察到说明偏淡，ZLE 的 256 色转换和窄屏选中行对比度另行修正并复测。
+
+第一次试验的就绪钩子和适配器重名，未能启动采样。随后一次 GNOME Terminal 在 Ctrl+C 后按 Ctrl+D 结束时返回非零；这次没有记录具体状态值。保留该现象，显式退出结果仅说明 `exit 0` 路径。
+
+## 复现
+
+使用独立目录，先核对可执行文件的 SHA-256。镜像需要 Docker 的 Linux 容器支持。以下操作以普通用户运行，输出目录需要允许容器内的 UID 1000 写入。
+
+```bash
+docker build -t blueberry-gui-test - < scripts/gui-test.Dockerfile
+exe=$(realpath target/release/blueberry)
+out=$(mktemp -d)
+for term in gnome-terminal konsole kitty; do
+  docker run --rm --init --network none --cap-drop ALL \
+    --security-opt no-new-privileges --user 1000:1000 \
+    -w /tmp -e HOME=/tmp -e PYTHONPATH=/tests \
+    -v "$out:/evidence" -v "$PWD/scripts:/tests:ro" -v "$exe:/blueberry:ro" \
+    blueberry-gui-test dbus-run-session -- python3 -B /tests/test-unix-gui.py "$term" || exit 1
+done
+printf '%s\n' "$out"
+```
+
+本次使用同一 Ubuntu 基础镜像上的已有测试工具层，额外安装了脚本所需的 X11 和桌面软件。每个 JSON 记录程序和截图的 SHA-256、终端窗口类别、Zsh、字体及 Xvfb 的实际版本。安装时软件源会变化，复现应保留实际包清单。
+
+## 仍需人工确认
+
+- Windows Terminal、VS Code、Remote WSL 和 Linux 实机的输入法候选窗口、组词、不同缩放与字体、选择复制、快捷键冲突、鼠标、焦点切换和嵌套程序恢复。
+- 在日常环境和干净配置分别记录终端、Shell、输入法、显示倍率、程序摘要与结果。中文粘贴不能证明组词窗口位置正确。
+- 发布前以最终包重做检查，保留打开失败、光标偏移和屏幕残留的记录。

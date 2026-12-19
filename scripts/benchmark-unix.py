@@ -46,6 +46,43 @@ def isolated_build(parser, exe):
     return exe
 
 
+def evidence_metadata(args, data):
+    # These checks run outside every timed interval. Use a non-identifying
+    # test rig label. Do not capture the hostname, PATH or profile paths.
+    import platform
+    import tarfile
+    from datetime import datetime, timezone
+
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,48}", args.rig):
+        raise ValueError("Supply a short anonymized rig label")
+    with args.bundle.open("rb") as stream:
+        digest = hashlib.sha256()
+        while part := stream.read(1024 * 1024):
+            digest.update(part)
+        stream.seek(0)
+        with tarfile.open(fileobj=stream, mode="r:gz") as package:
+            manifest = json.load(package.extractfile("blueberry/manifest.json"))
+            exe = package.extractfile("blueberry/blueberry")
+            if (manifest["target"] != "x86_64-unknown-linux-gnu"
+                    or manifest["files"]["blueberry"] != data["sha256"]
+                    or hashlib.sha256(exe.read()).hexdigest() != data["sha256"]
+                    or manifest["build"]["dirty"] or manifest["build"]["profile"] != "release"
+                    or manifest["build"]["allocation_diagnostics"]):
+                raise ValueError("Use the exact release executable in the specified package")
+    editor = "zsh" if args.shell == "zle" else args.shell.removesuffix("-auto")
+    with tempfile.TemporaryDirectory() as empty:
+        version = subprocess.check_output([shutil.which(editor) or editor, "--version"], text=True,
+                                          cwd=empty, timeout=10, env=dict(PATH=os.environ["PATH"],
+                                          HOME=empty, LANG="C.UTF-8", POWERSHELL_TELEMETRY_OPTOUT="1",
+                                          POWERSHELL_UPDATECHECK="Off")).splitlines()[0]
+    distro = platform.freedesktop_os_release()
+    data["context"] = dict(schema=1, rig=args.rig, package=digest.hexdigest(),
+                           commit=manifest["build"]["commit"], editor=editor, version=version,
+                           terminal="pty/xterm-256color", language="zh-CN", columns=120, rows=30,
+                           distro=distro.get("PRETTY_NAME"), machine_arch=platform.machine(),
+                           scenario_order=list(TASKS), started_utc=datetime.now(timezone.utc).isoformat())
+
+
 def child_pids(process):
     # Children can be reparented to another thread when their creator exits.
     # Rescan this process from scratch on thread churn. Never skip a missing
@@ -360,7 +397,7 @@ def run(opts, root, report):
             report["startup"][f"{mode}-{batch+1}"] = pairs
             for i in range(opts.pairs):
                 cache = index if mode == "warm" else root/f"new-{batch}-{i}"
-                pair = {}
+                pair = {"order": "AB" if i % 2 == 0 else "BA"}
                 for candidate in ([False, True] if i % 2 == 0 else [True, False]):
                     term = Terminal(opts.exe, opts.shell, root, cache, candidate)
                     try:
@@ -389,7 +426,7 @@ def run(opts, root, report):
                 s.cancel()
                 state = s.index_state(mode)
                 warmup = {kind:s.measure(kind, 0) for kind in TASKS}
-                report["sessions"].append(dict(mode=mode, index=state,
+                report["sessions"].append(dict(mode=mode, index=state, sample_base=base,
                                                 untimed_preconditions=warmup))
                 for i in range(min(10, opts.samples-base)):
                     for kind in TASKS:
@@ -406,8 +443,10 @@ def run(opts, root, report):
                     if ids != after:
                         raise RuntimeError("process tree changed during sampling")
                     cpu = 100*(end-ticks)/os.sysconf("SC_CLK_TCK")/seconds
-                    report["idle"][mode].append(dict(seconds=seconds, cpu_one_core=cpu,
-                                                      rss_bytes=rss, processes=len(ids)))
+                    report["idle"][mode].append(dict(
+                        seconds=seconds, cpu_one_core=cpu, ticks_start=ticks, ticks_end=end,
+                        ticks_per_second=os.sysconf("SC_CLK_TCK"), sample_base=base,
+                        rss_bytes=rss, processes=len(ids)))
                     report["limits_ok"] &= cpu < .5
             finally:
                 s.close()
@@ -422,10 +461,14 @@ if __name__ == "__main__":
     parser.add_argument("exe", type=Path)
     parser.add_argument("shell", choices=["bash","zsh","fish","zle","bash-auto","fish-auto","pwsh","pwsh-auto"])
     parser.add_argument("output", type=Path)
+    parser.add_argument("--bundle", type=Path, help="GNU package to bind to the measurements")
+    parser.add_argument("--rig", help="Anonymized rig label, e.g. wsl-a")
     for name, value in dict(batches=2, pairs=30, samples=300, idle_count=5, idle_seconds=30).items():
         parser.add_argument("--"+name.replace("_","-"), type=int, default=value)
     args = parser.parse_args()
     args.exe = isolated_build(parser, args.exe)
+    if bool(args.bundle) != bool(args.rig):
+        parser.error("Use --bundle and --rig together")
     if min(args.batches,args.pairs,args.samples)<1 or min(args.idle_count,args.idle_seconds)<0:
         parser.error("Invalid sample counts")
     full = (args.batches>=2 and args.pairs>=30 and args.samples>=300
@@ -435,6 +478,8 @@ if __name__ == "__main__":
                 units=["first_ms","complete_ms","navigation_ms"],
                 startup={}, menu={}, sessions=[], idle={}, limits_ok=True,
                 status="incomplete")
+    if args.bundle:
+        evidence_metadata(args, data)
     with args.output.open("x") as output:
         try:
             with tempfile.TemporaryDirectory(prefix="bbbench-") as path:
