@@ -159,6 +159,13 @@ def exercise(e):
         e.check(prefix)
         e.send(b"\025")
 
+    # Deleting the typo must invalidate the stale prefix and update the
+    # live menu, even when the editor does not repaint its full prompt.
+    e.send("git swz", wait=.1)
+    e.send(b"\x7f", b"switch", b"F7 ")
+    e.send(TAB)
+    e.check("git switch")
+    e.send(b"\025")
     e.select("git sw", "switch")
     e.send(DOWN+TAB)
     e.check("git show")

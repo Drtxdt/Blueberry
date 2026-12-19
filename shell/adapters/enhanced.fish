@@ -236,7 +236,13 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
     if not set -q __blueberry_conflict
         __blueberry_map $mode '' self-insert $flush repaint-mode
         __blueberry_map $mode ' ' self-insert expand-abbr repaint-mode
-        __blueberry_map $mode \x7f backward-delete-char $flush repaint
+        if string match -q '4.*' -- "$version"
+            # Fish 4 lets the binding observe the completed native delete.
+            # Running a second prompt here can consume a pending Ctrl+C.
+            __blueberry_map $mode \x7f backward-delete-char __blueberry_update
+        else
+            __blueberry_map $mode \x7f backward-delete-char $flush repaint
+        end
         __blueberry_map $mode \cu backward-kill-line $flush repaint-mode
         __blueberry_map $mode \e\[D backward-char $flush repaint-mode
         __blueberry_map $mode \e\[C forward-char $flush repaint-mode
