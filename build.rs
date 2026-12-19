@@ -829,6 +829,7 @@ fn embed_private_editor(linux: bool) {
         };
         for path in [
             "scripts/prepare-linux-editor.py",
+            "shell/adapters/StartupHook.cs",
             "shell/adapters/UnixBridge.cs",
             "shell/adapters/UnixBridge.csproj",
         ] {

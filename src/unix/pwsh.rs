@@ -11,7 +11,33 @@ pub(crate) fn prepare(command: &mut Command, dir: &Path, exe: &Path) -> Result<(
         fs::create_dir_all(file.parent().unwrap())?;
         fs::write(file, bytes)?;
     }
-    fs::write(dir.join("UnixBridge.dll"), BRIDGE)?;
+    let bridge = dir.join("UnixBridge.dll");
+    fs::write(&bridge, BRIDGE)?;
+    // Avoid a burst of background recompilation after editing stops. Keep
+    // tiered compilation, start counting calls immediately and avoid dynamic
+    // profile instrumentation in this interactive host only. Never compose
+    // with a user's own hooks or override an explicit runtime policy.
+    if bridge.is_absolute()
+        && bridge.to_str().is_some_and(|s| !s.contains(':'))
+        && [
+            "DOTNET_STARTUP_HOOKS",
+            "DOTNET_TieredCompilation",
+            "DOTNET_TieredPGO",
+            "DOTNET_TC_CallCountingDelayMs",
+            "COMPlus_TieredCompilation",
+            "COMPlus_TieredPGO",
+            "COMPlus_TC_CallCountingDelayMs",
+        ]
+        .iter()
+        .all(|name| env::var_os(name).is_none())
+    {
+        // The embedded bridge clears all three before Main, even for a
+        // user profile that immediately launches another .NET application.
+        command
+            .env("DOTNET_STARTUP_HOOKS", &bridge)
+            .env("DOTNET_TieredPGO", "0")
+            .env("DOTNET_TC_CallCountingDelayMs", "0");
+    }
     // Include explicit system paths. pwsh may otherwise prepend bundled
     // modules ahead of the private path when normalizing PSModulePath.
     let mut paths = vec![modules];

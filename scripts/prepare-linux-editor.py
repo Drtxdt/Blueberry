@@ -46,7 +46,8 @@ def main():
     module.pop("root", None)
     data = {"source_sha256": source, "modules": [module], "bridge": digest(dll),
             "inputs": {path.relative_to(ROOT).as_posix(): digest(path)
-                       for path in [project, project.with_suffix(".cs"), Path(__file__).resolve()]}}
+                       for path in [project, project.with_suffix(".cs"), project.with_name("StartupHook.cs"),
+                                    Path(__file__).resolve()]}}
     (OUTPUT / "linux.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     print("Linux pwsh editor ready. Build with BLUEBERRY_LINUX_EDITOR=1.")
 

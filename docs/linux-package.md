@@ -15,6 +15,16 @@ python3 -I manage-linux.py status
 
 可把 `zsh` 换成 `bash`、`fish` 或 `pwsh`。试试输入 `grep --ig`，用 Tab 填入，Esc 关闭。使用 `exit` 退出。下次直接运行最后一行即可。启动遇到配置冲突时可加 `--no-profile`。私人配置和缓存放在 `~/.local/opt/blueberry-next-gnu/{config,cache}`，独立于 `~/.local/opt/blueberry-next`。旧的开发版、Dev 与 Beta 都可以继续使用。
 
+### Linux PowerShell 的运行时选项
+
+增强入口使用私有 PSReadLine。为减少停止输入后的后台编译，它在当前 pwsh 中保留分层编译，立即开始统计调用次数并关闭动态 PGO。这也会影响本次会话里运行的其他 PowerShell 脚本。长时间运行计算任务时可以自行选择运行时策略。
+
+只有在未设置对应的 .NET 编译选项及 `DOTNET_STARTUP_HOOKS` 时才启用这组设置。随包校验的 UnixBridge 在用户配置脚本运行前移除三个临时环境变量。它们不会传给从配置脚本或编辑会话启动的程序。要保留动态 PGO，可单次指定 `DOTNET_TieredPGO=1`，例如
+
+```bash
+DOTNET_TieredPGO=1 ~/.local/opt/blueberry-next-gnu/current/blueberry-next run --shell pwsh
+```
+
 ## 可选的常驻启动
 
 ```bash

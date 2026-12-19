@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="UnixBridge.cs" />
+    <Compile Include="StartupHook.cs" />
     <Reference Include="Microsoft.PowerShell.PSReadLine">
       <HintPath>../../target/private-editor/modules/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.PSReadLine.dll</HintPath>
       <Private>false</Private>

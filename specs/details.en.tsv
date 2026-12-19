@@ -1,3 +1,6 @@
+列出已跟踪文件中还没有暂存的更改。	List unstaged changes to tracked files.
+默认比较指定树和工作树。加 --cached 只检查索引。	Compare the specified tree with the working tree by default. Use --cached to compare it with the index instead.
+给出一次提交可与其父提交比较。用 -r 递归列出变化。	Pass one commit to compare it with its parent. Use -r to list changes recursively.
 支持重复指定多个匹配模式。	Repeat this option to match several patterns.
 直接移除选定的包，不再询问。	Remove the selected packages without asking for confirmation.
 文件每行包含一个匹配模式。	Each line in the file is a pattern.
