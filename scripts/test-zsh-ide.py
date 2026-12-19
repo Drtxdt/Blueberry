@@ -77,10 +77,10 @@ source "$HOME/.zshrc"
 
 
 class Editor:
-    def __init__(self, exe, root, daily, **ui):
+    def __init__(self, exe, root, daily, *, zsh_setup="", **ui):
         self.root = root
         self.daily = daily
-        (root / ".zshrc").write_text((DAILY if daily else CLEAN) + PROFILE)
+        (root / ".zshrc").write_text((DAILY if daily else CLEAN) + PROFILE + zsh_setup)
         cfg = settings(root, **ui)
         self.pid, self.fd = pty.fork()
         if not self.pid:
@@ -251,12 +251,74 @@ def exercise(editor, daily):
     return timings
 
 
+def queued_insert(exe):
+    # Stand-ins for the two generated wrappers. A similar-looking
+    # wrapper for a user-defined edit must never go through .self-insert.
+    wrappers = r"""
+function _zsh_autosuggest_bound_1_self-insert {
+    _zsh_autosuggest_widget_modify autosuggest-orig-1-self-insert $@
+}
+function _zsh_autosuggest_widget_modify { zle "$@" }
+function _zsh_highlight_widget_orig-fixture-self-insert {
+    _zsh_highlight_call_widget @original@ -- "$@"
+}
+function _zsh_highlight_call_widget {
+    print -r -- called >> "$BB_CASE/edits"
+    zle "$@"
+}
+function _user_insert {
+    if [[ $KEYS == g ]]; then
+        LBUFFER+=x
+    else
+        zle .self-insert -- "$@"
+    fi
+}
+function _observe_insert { print -r -- "$widgets[self-insert]" >> "$BB_CASE/widgets" }
+zle -N _user_insert
+zle -N autosuggest-orig-1-self-insert _zsh_highlight_widget_orig-fixture-self-insert
+zle -N self-insert _zsh_autosuggest_bound_1_self-insert
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _observe_insert
+"""
+    for original in (".self-insert", "_user_insert"):
+        with tempfile.TemporaryDirectory(prefix="bb-zle-insert-") as td:
+            root = Path(td)
+            fixture(root)
+            editor = Editor(str(exe), root, False, zsh_setup=wrappers.replace("@original@", original))
+            try:
+                editor.send(until=READY, wait=12)
+                editor.send(wait=.1)
+                editor.send("git sw", wait=.18)
+                default = original == ".self-insert"
+                editor.check("git sw" if default else "xit sw", True if default else None)
+                edits = (root/"edits").read_text().splitlines()
+                # Even in a burst, the last key goes through the wrappers.
+                if default:
+                    assert 0 < len(edits) < 6, edits
+                else:
+                    assert len(edits) == 6, edits
+                editor.send(b"\003", READY, wait=6)
+                editor.send(wait=.1)
+                installed = (root/"widgets").read_text().splitlines()
+                assert len(installed) >= 2 and set(installed) == {"user:_zsh_autosuggest_bound_1_self-insert"}
+                editor.send("g", wait=.12)
+                editor.check("g" if default else "x", None)
+                assert len((root/"edits").read_text().splitlines()) == len(edits)+1
+                editor.new()
+                editor.send("echo '中文🫐' | git sw", wait=.2)
+                editor.check("echo '中文🫐' | " + ("git sw" if default else "xit sw"), None)
+            finally:
+                editor.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", type=Path)
     parser.add_argument("--daily", action="store_true")
     args = parser.parse_args()
     exe = args.exe.resolve()
+    if not args.daily:
+        queued_insert(exe)
     with tempfile.TemporaryDirectory(prefix="bb-zle-") as td:
         base = Path(td)
         fixture(base)

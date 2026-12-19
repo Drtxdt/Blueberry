@@ -231,7 +231,51 @@ _bb_dispatch() {
         zle beep
     fi
 }
-_bb_finish() { (( ++_bb_seq )); _bb_close; _bb_pt=-1 }
+# A normal key passes through both plugins. While the tty already has
+# more input, those same wrappers skip suggestions and highlighting but
+# still request a full redisplay for each character. Only bypass those
+# intermediate calls for the known chain ending in ZLE's builtin insert.
+# Never substitute the builtin for a user's own edit widget.
+_bb_insert() {
+    if (( PENDING > 0 && ! REGION_ACTIVE && ! ${+NUMERIC} )) &&
+       [[ $KEYMAP == (main|emacs|viins) && $#KEYS == 1 && $KEYS != [[:cntrl:]] ]]; then
+        zle .self-insert -- "$@"
+    else
+        _zsh_autosuggest_bound_1_self-insert "$@"
+    fi
+}
+_bb_start_insert() {
+    emulate -L zsh
+    local outer=_zsh_autosuggest_bound_1_self-insert
+    local saved=autosuggest-orig-1-self-insert
+    [[ $widgets[self-insert] == user:$outer &&
+       $widgets[$saved] == user:_zsh_highlight_widget_orig-*-self-insert ]] || return 0
+    local inner=${widgets[$saved]#user:}
+    local -a call
+    call=( ${(z)functions[$outer]} )
+    [[ $#call == 3 && $call[1] == _zsh_autosuggest_widget_modify &&
+       $call[2] == $saved && $call[3] == '$@' ]] || return 0
+    call=( ${(z)functions[$inner]} )
+    [[ $#call == 4 && $call[1] == _zsh_highlight_call_widget &&
+       $call[2] == .self-insert && $call[3] == -- && $call[4] == '"$@"' ]] || return 0
+    # ZLE skips line-finish on a signal interrupt. Restore before any
+    # precmd plugin tries to wrap the previous line's temporary widget.
+    if [[ $precmd_functions[1] != _bb_restore_insert ]]; then
+        precmd_functions=(_bb_restore_insert "${(@)precmd_functions:#_bb_restore_insert}")
+    fi
+    zle -N self-insert _bb_insert
+}
+_bb_restore_insert() {
+    if [[ $widgets[self-insert] == user:_bb_insert ]]; then
+        zle -N self-insert _zsh_autosuggest_bound_1_self-insert
+    fi
+}
+_bb_finish() {
+    _bb_restore_insert
+    (( ++_bb_seq ))
+    _bb_close
+    _bb_pt=-1
+}
 _bb_key() {
     local mapping=$(bindkey "$1")
     _bb_original[$1]=${mapping##* }
@@ -265,6 +309,7 @@ if [[ @AUTO@ == 1 && $(bindkey '^M') == *' accept-line' && $(bindkey '^J') == *'
     else
         zle -N zle-line-pre-redraw _bb_redraw
     fi
+    add-zle-hook-widget line-init _bb_start_insert
     add-zle-hook-widget line-finish _bb_finish
 elif [[ @AUTO@ == 1 ]]; then
     print -u2 -- 'Blueberry: automatic menu unavailable (Enter binding or ZLE socket). Use the configured manual menu key.'
