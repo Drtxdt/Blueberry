@@ -437,7 +437,7 @@ pub fn start(
             && env::var("TERM_PROGRAM").is_ok_and(|v| v.eq_ignore_ascii_case("vscode")));
     let overlay = (auto
         && (shell == Shell::Fish || (shell == Shell::Bash && cfg!(blueberry_readline))))
-    .then(|| overlay::Link::new(dir))
+    .then(|| overlay::Link::new(dir, cfg!(target_os = "linux") && shell == Shell::Fish))
     .transpose()?;
     #[cfg(blueberry_readline)]
     if auto && shell == Shell::Bash {

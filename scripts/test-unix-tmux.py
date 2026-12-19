@@ -104,6 +104,12 @@ esac
                  "--config", str(cfg), "run", "--integration", "enhanced", "--no-profile", "--shell", shell)
             tmux("set-option", "-w", "remain-on-exit", "on")
             time.sleep(.45)
+            if shell == "fish":
+                # A cursor snapshot alone cannot distinguish a stale prompt
+                # from a live command. F10 only observes the edit buffer.
+                tmux("send-keys", "-l", r"""function _bb_observe; commandline -b > "$HOME/line.tmp"; command mv "$HOME/line.tmp" "$HOME/line"; end; bind \e\[21~ _bb_observe; printf 'BB%s\n' OBSERVER""")
+                tmux("send-keys", "Enter")
+                wait_for("BBOBSERVER")
             tmux("send-keys", "-l", "git sw")
             wait_for("git sw")
             if automatic:
@@ -154,8 +160,17 @@ esac
                 if not active and current and not current.endswith("git switch"):
                     break
                 time.sleep(.04)
-            else:
-                raise AssertionError((shell, "line not cancelled", current, view))
+            cancelled = not active and current and not current.endswith("git switch")
+            if shell == "fish":
+                tmux("send-keys", "F10")
+                evidence = Path(tmp)/"line"
+                until = time.monotonic()+7
+                while not evidence.exists() and time.monotonic()<until:
+                    time.sleep(.02)
+                assert evidence.exists(), (shell, "editor unavailable after Ctrl+C", view)
+                assert evidence.read_bytes() in (b"", b"\n"), (shell, "uncancelled native buffer", evidence.read_bytes(), view)
+            if not cancelled:
+                raise AssertionError((shell, "line not cancelled on screen", current, view))
             tmux("send-keys", "-l", "printf 'BB%s\\n' RESTORED")
             tmux("send-keys", "Enter")
             wait_for("BBRESTORED")

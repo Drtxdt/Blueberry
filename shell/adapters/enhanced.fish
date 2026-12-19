@@ -60,7 +60,8 @@ function __blueberry_refresh_bindings
         set -l i 0
         for key in $__blueberry_refresh_keys
             set i (math $i + 1)
-            if test (bind --user -M "$__blueberry_refresh_mode" "$key" 2>/dev/null | string collect) = "$__blueberry_refresh_maps[$i]"
+            set -l current (bind --user -M "$__blueberry_refresh_mode" "$key" 2>/dev/null | string collect)
+            if test "$current" = "$__blueberry_refresh_maps[$i]"
                 bind --erase --user -M "$__blueberry_refresh_mode" "$key"
             end
         end
@@ -76,6 +77,15 @@ function __blueberry_sync --on-event fish_prompt
     test (status current-command) = fish; or return
     set -g __blueberry_editing 1
     test @AUTO@ = 1; or return
+    if set -q __blueberry_rearm; and not set -q __blueberry_conflict
+        for key in $__blueberry_rearm
+            # Commands may have installed a user's own binding since preexec.
+            if contains -- "$fish_key_bindings" '' fish_default_key_bindings; and not bind --user -M default "$key" >/dev/null 2>&1
+                __blueberry_bind_batch "$key"
+            end
+        end
+        set -e __blueberry_rearm
+    end
     set -g __blueberry_point -1
     __blueberry_refresh_bindings
     test -p "$__blueberry_in"; or return
@@ -104,6 +114,19 @@ end
 
 function __blueberry_stop --on-event fish_preexec --on-event fish_exit
     set -g __blueberry_running 1
+    # A nested read can suppress variable handlers. It must start in
+    # Fish's own mode and cannot see the transient mode or our probe.
+    if set -q __blueberry_batch_maps
+        set -l i 0
+        for key in $__blueberry_batch_keys
+            set i (math $i + 1)
+            set -l current (bind --user -M default "$key" 2>/dev/null | string collect)
+            if test "$current" = "$__blueberry_batch_maps[$i]"
+                bind --erase --user -M default "$key"
+                set -ga __blueberry_rearm "$key"
+            end
+        end
+    end
     set -e __blueberry_previous
     set -e __blueberry_skip
     __blueberry_clear
@@ -115,6 +138,9 @@ function __blueberry_resume --on-event fish_postexec
 end
 
 function __blueberry_cancel --on-event fish_cancel
+    if set -q __blueberry_pending; and test "$fish_bind_mode" = __blueberry_batch
+        set -g fish_bind_mode default
+    end
     set -e __blueberry_previous
     set -e __blueberry_skip
     # A signal can interrupt read -z before it drains a reply, leaving a
@@ -180,9 +206,23 @@ function __blueberry_undo
     end
 end
 
+function __blueberry_bind_batch
+    if test -z "$argv[1]"
+        bind -M default -m __blueberry_batch '' self-insert
+    else
+        bind -M default -m __blueberry_batch ' ' self-insert expand-abbr
+    end
+end
+
 function __blueberry_map
     if not bind --user -M "$argv[1]" "$argv[2]" >/dev/null 2>&1
-        bind -M "$argv[1]" "$argv[2]" $argv[3..]
+        if set -q __blueberry_pending; and contains -- "$argv[2]" '' ' '
+            __blueberry_bind_batch "$argv[2]"
+            set -ga __blueberry_batch_keys "$argv[2]"
+            set -ga __blueberry_batch_maps (bind --user -M default "$argv[2]" | string collect)
+        else
+            bind -M "$argv[1]" "$argv[2]" $argv[3..]
+        end
         if set -q __blueberry_refresh_mode
             set -ga __blueberry_refresh_keys "$argv[2]"
             set -ga __blueberry_refresh_maps (bind --user -M "$argv[1]" "$argv[2]" | string collect)
@@ -229,6 +269,35 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
     # as on Fish 3. Newer versions can run the update in the binding.
     if string match -qr '^(3\.|4\.0\.)' -- "$version"
         set update repaint-mode
+    end
+    # Fish can merge a run of native self-insert events into one undo
+    # group. Queue a mode repaint only at the end of such a burst. Preserve
+    # vi/custom modes and avoid changing mode under existing observers.
+    if test "$update" = repaint-mode; and test "$mode" = default; and contains -- "$fish_key_bindings" '' fish_default_key_bindings
+        set -l gate (string replace -r 'editor\.sock$' overlay.pending -- "$BLUEBERRY_EDITOR_SOCKET")
+        if test -p "$gate"; and not functions --handlers 2>/dev/null | string match -q '*fish_bind_mode*'
+            set -g __blueberry_pending "$gate"
+            set -g __blueberry_flush $flush
+            if string match -q '4.*' -- "$version"
+                set -g -- __blueberry_silent --no-event
+            end
+            function __blueberry_batch --on-variable fish_bind_mode
+                switch "$fish_bind_mode"
+                    case __blueberry_batch
+                        set -g $__blueberry_silent fish_bind_mode default
+                        test "$__blueberry_editing" = 1; or return
+                        test -p "$__blueberry_pending"; or return
+                        printf 'pending\0' >"$__blueberry_in"; or return
+                        read -ln1 more <"$__blueberry_pending"; or return
+                        switch "$more"
+                            case 0
+                                commandline -f $__blueberry_flush repaint-mode
+                        end
+                end
+            end
+        end
+    end
+    if test "$update" = repaint-mode
         if functions -q fish_mode_prompt
             functions -c fish_mode_prompt __blueberry_mode
         end
@@ -247,7 +316,13 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
             # Fish 4 lets the binding observe the completed native delete.
             # Running a second prompt here can consume a pending Ctrl+C.
             __blueberry_map $mode \x7f backward-delete-char __blueberry_update
+        else if set -q __blueberry_refresh_mode
+            # Avoid invoking the user's full prompt (including VCS jobs)
+            # just as a subsequent Ctrl+C is delivered after Backspace.
+            __blueberry_map $mode \x7f backward-delete-char $flush repaint-mode
         else
+            # In particular Fish 3.3 must reflow the physical cursor row
+            # after deleting a character on the second line of a soft wrap.
             __blueberry_map $mode \x7f backward-delete-char $flush repaint
         end
         __blueberry_map $mode \cu backward-kill-line $flush $update

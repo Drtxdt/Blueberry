@@ -60,11 +60,12 @@ bind \e\[21~ _bb_read
 
 
 class Editor:
-    def __init__(self, exe, shell, root, vi=False, **ui):
+    def __init__(self, exe, shell, root, vi=False, *, fish_setup="", **ui):
         self.root, self.shell = root, shell
         (root/".bashrc").write_text(("set -o vi\n" if vi else "")+BASH)
         (root/".config/fish").mkdir(parents=True)
-        (root/".config/fish/config.fish").write_text(("fish_vi_key_bindings\n" if vi else "")+FISH)
+        (root/".config/fish/config.fish").write_text(
+            ("fish_vi_key_bindings\n" if vi else "")+FISH+fish_setup)
         cfg = settings(root, **ui)
         program = shutil.which(shell)
         assert program
@@ -218,6 +219,86 @@ def exercise(e):
     return timings
 
 
+def fish_commands(exe):
+    with tempfile.TemporaryDirectory(prefix="bb-fish-commands-") as td:
+        root = Path(td)
+        fixture(root)
+        editor = Editor(str(exe), "fish", root)
+        try:
+            editor.send(b"", b"bb> ", wait=12)
+            editor.send(wait=.12)
+            # A foreground program must receive Ctrl+C. Re-arm on the
+            # next prompt, without treating its input as an editor event.
+            editor.send("""/bin/sh -c 'echo BB""RUN; exec sleep 30'\r""", b"BBRUN")
+            editor.send(wait=.12)
+            editor.send(b"\x03", b"bb> ", wait=5)
+            editor.send(wait=.15)
+            editor.select("git sw", "switch")
+            editor.send(b"\x03", wait=.25)
+            editor.check("")
+            # Fish 3.6/3.7 may only call expand-abbr on every printable
+            # character if abbr is empty. Add one *after* the first prompt.
+            result = editor.send(
+                "if builtin -q abbr; or functions -q abbr; abbr --add bbcustom 'git switch'; "
+                "else; printf 'BB%s\\n' NOABBR; end; printf 'BB%s\\n' ABBRDONE\r", b"BBABBRDONE")
+            editor.send(wait=.25)
+            editor.send("bbcustom", wait=.14)
+            editor.check("bbcustom")
+            editor.send(" ", wait=.2)
+            # A standalone Fish 3.3 binary without the distribution's
+            # functions has no abbr command. It still inserts a space.
+            editor.check("bbcustom " if b"BBNOABBR" in result else "git switch")
+            value = (root/"line").read_text().split("\0", 1)[1]
+            assert value.endswith(" "), value
+            editor.send(b"\x03", wait=.24)
+            editor.check("")
+        finally:
+            editor.close()
+
+
+def fish_bindings(exe):
+    # Changing bindings at the prompt must survive the preexec barrier.
+    # Existing mode observers must never see a Blueberry-only bind mode.
+    observe = r"""
+function _user_mode --on-variable fish_bind_mode
+    if test "$fish_bind_mode" = __blueberry_batch
+        printf 'changed' > "$HOME/mode-conflict"
+    end
+end
+"""
+    for setup in ("", observe):
+        with tempfile.TemporaryDirectory(prefix="bb-fish-bind-") as td:
+            root = Path(td)
+            fixture(root)
+            editor = Editor(str(exe), "fish", root, fish_setup=setup)
+            try:
+                editor.send(b"", b"bb> ", wait=12)
+                editor.send(wait=.12)
+                # Do not wait for each character to repaint. The hook may
+                # coalesce a burst, but cannot skip the last character.
+                for chunk in ("git ", "s", "w"):
+                    editor.send(chunk, wait=.015)
+                editor.check("git sw")
+                editor.send(b"\x03", wait=.24)
+                editor.check("")
+                editor.select("echo '中🫐' | git sw", "switch")
+                editor.send(TAB)
+                editor.check("echo '中🫐' | git switch")
+                editor.send(b"\x03", wait=.24)
+                editor.check("")
+                assert not (root/"mode-conflict").exists(), "custom observer saw a private mode"
+                # Install a real user binding after launch, cross another
+                # preexec boundary and inspect the buffer without executing it.
+                editor.send("bind ' ' 'commandline -i -- _'\r", b"bb> ")
+                editor.send(wait=.22)
+                editor.send("true\r", b"bb> ")
+                editor.send(wait=.22)
+                editor.send("a b", wait=.16)
+                editor.check("a_b")
+            finally:
+                editor.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", type=Path)
@@ -234,3 +315,6 @@ if __name__ == "__main__":
                                   shell=args.shell, visible_ms=times), ensure_ascii=False))
         finally:
             editor.close()
+    if args.shell == "fish":
+        fish_bindings(exe)
+        fish_commands(exe)

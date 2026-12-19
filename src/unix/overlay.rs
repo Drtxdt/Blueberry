@@ -16,6 +16,7 @@ use std::{
 pub(super) struct Link {
     request: PathBuf,
     reply: PathBuf,
+    gate: Option<(PathBuf, File)>,
     reader: BufReader<File>,
     writer: File,
 }
@@ -24,6 +25,9 @@ impl Drop for Link {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.request);
         let _ = fs::remove_file(&self.reply);
+        if let Some((path, _)) = &self.gate {
+            let _ = fs::remove_file(path);
+        }
     }
 }
 
@@ -65,9 +69,10 @@ impl Overlay {
 }
 
 impl Link {
-    pub fn new(dir: &Path) -> Result<Self> {
+    pub fn new(dir: &Path, fish: bool) -> Result<Self> {
         let request = dir.join("overlay.in");
         let reply = dir.join("overlay.out");
+        let gate = dir.join("overlay.pending");
         let open = |path: &Path| -> Result<File> {
             mkfifo(path, Mode::S_IRUSR | Mode::S_IWUSR)?;
             Ok(File::options().read(true).write(true).open(path)?)
@@ -75,6 +80,12 @@ impl Link {
         Ok(Self {
             reader: BufReader::new(open(&request)?),
             writer: open(&reply)?,
+            gate: if fish {
+                let fd = open(&gate)?;
+                Some((gate, fd))
+            } else {
+                None
+            },
             request,
             reply,
         })
@@ -93,6 +104,7 @@ impl Link {
         let mut response = String::new();
         let mut revision = 0_u64;
         let mut navigating = false;
+        let mut burst_end = false;
         let mut navigation_token = String::new();
         loop {
             // Prefer a newer edit, cancellation or pre-exec barrier even if
@@ -147,6 +159,21 @@ impl Link {
             let Ok(line) = std::str::from_utf8(&packet) else {
                 continue;
             };
+            // Acknowledge only readiness, never read the terminal. This
+            // channel is independent of editor actions and never waits
+            // for completion providers. Batch back-to-back self-inserts.
+            if line == "pending"
+                && let Some((_, reply)) = &mut self.gate
+            {
+                let mut fds = [PollFd::new(tty.as_fd(), PollFlags::POLLIN)];
+                let pending = poll(&mut fds, PollTimeout::ZERO).is_ok_and(|n| n != 0)
+                    && fds[0]
+                        .revents()
+                        .is_some_and(|r| r.contains(PollFlags::POLLIN));
+                burst_end = !pending;
+                reply.write_all(if pending { b"1" } else { b"0" })?;
+                continue;
+            }
             let (token, line) = if let Some(packet) = line.strip_prefix("readline\t") {
                 let Some((id, payload)) = packet.split_once('\t') else {
                     continue;
@@ -159,6 +186,7 @@ impl Link {
                 ("", line)
             };
             let (action, data) = line.split_once('\t').unwrap_or((line, ""));
+            let polled = std::mem::take(&mut burst_end);
             revision += 1;
             let valid = !data.chars().any(|c| c.is_control() && c != '\t');
             match action {
@@ -189,13 +217,14 @@ impl Link {
                     // Skip intermediate prefixes of fast input before doing
                     // provider work. Sleep only when an edit has arrived.
                     if !self.reader.buffer().is_empty()
-                        || poll(
-                            &mut [PollFd::new(
-                                self.reader.get_ref().as_fd(),
-                                PollFlags::POLLIN,
-                            )],
-                            1_u8,
-                        )? > 0
+                        || (!polled
+                            && poll(
+                                &mut [PollFd::new(
+                                    self.reader.get_ref().as_fd(),
+                                    PollFlags::POLLIN,
+                                )],
+                                1_u8,
+                            )? > 0)
                     {
                         continue;
                     }
