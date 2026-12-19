@@ -309,9 +309,14 @@ bindkey '^[[19~' _bb_test_colors
                 n = int(count)
                 expected, actual = items[:n], items[n:]
                 assert bool(n) == (key not in (TAB, b"\x15")), (key, n)
-                foreign = [s for s in actual if s.endswith((" bold", " underline"))]
-                assert [s.split()[-1] for s in foreign] == ["bold", "underline"]
-                assert [s for s in actual if s not in foreign] == expected, (key, n, len(actual))
+                # The terminal palette uses bold for actual match spans too.
+                # Only the two fixture marks have zero width. ZLE may shift
+                # both positions when text is inserted, even before offset 0.
+                foreign = [s for s in actual if re.fullmatch(r"P(\d+) \1 (bold|underline)", s)]
+                assert [s.split()[-1] for s in foreign] == ["bold", "underline"], (key, foreign)
+                assert len(expected) == n
+                assert actual in ([foreign[0], *expected, foreign[1]], [*foreign, *expected]), (
+                    key, n, len(actual))
         finally:
             editor.close()
 
