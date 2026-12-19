@@ -145,6 +145,7 @@ jobs:
           python3 -B docs/validation/audit-typing.py docs/validation/p7-known-zsh-followup.json
           python3 -B docs/validation/audit-typing.py docs/validation/p7-native-fresh.json
           python3 -B docs/validation/audit-typing.py docs/validation/p7-native-configured.json
+          python3 -B -m unittest discover -s tests -p test_paired_typing.py
   ros-graph:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     needs: [quick]

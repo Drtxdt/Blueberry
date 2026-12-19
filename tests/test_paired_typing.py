@@ -34,6 +34,22 @@ class PairedScoringTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SCORE["difference"](group(), dict(group(), timed=18))
 
+    def test_published_comparisons_match_the_claim_for_each_round(self):
+        for build, digest in (
+            ("c446bc64", "350b0db29866d2511103df6dd727e42f043f2166c59dbbe89d480cda5a0120e3"),
+            ("e6c0d89f", "54eb39aaa283faa242198c9c362b38a8f8b8d53572a75d533e979545cb0a6fc8"),
+        ):
+            with self.subTest(build=build):
+                data = [json.loads((BASE/f"p7-{build}-{setup}.json").read_bytes(),
+                                   object_pairs_hook=SCORE["unique"])
+                        for setup in ("fresh", "configured")]
+                trials = SCORE["score"](*data, digest)["comparisons"]
+                self.assertEqual(len(trials), 12)
+                for name, group_report in trials.items():
+                    self.assertTrue(group_report["both_rounds_faster"], name)
+                    for result in group_report["rounds"]:
+                        self.assertEqual(result["accuracy"], "perfect_tie", name)
+
     def test_frozen_public_reports_and_reversed_rounds(self):
         a, b = [json.loads((BASE/f"p7-native-{setup}.json").read_bytes())
                 for setup in ("fresh", "configured")]
