@@ -15,7 +15,7 @@ namespace Blueberry;
 public sealed class UnixBridge : IDisposable
 {
     static readonly UTF8Encoding Utf8 = new(false, true);
-    readonly Socket socket = new(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+    readonly NetworkStream stream;
     readonly StreamWriter output;
     readonly IDisposable registration;
     readonly string program;
@@ -47,13 +47,17 @@ public sealed class UnixBridge : IDisposable
             if (kept != entries.Length)
                 Environment.SetEnvironmentVariable("PSModulePath", string.Join(":", entries, 0, kept));
         }
-        if (Editor.EditorIntegrationPatch != patch)
-            throw new InvalidOperationException("Another PSReadLine module was loaded first.");
-        string endpoint = Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_SOCKET")
-            ?? throw new InvalidOperationException("Missing editor socket.");
-        string binary = Environment.GetEnvironmentVariable("BLUEBERRY_BIN")
-            ?? throw new InvalidOperationException("Missing editor executable.");
-        return new UnixBridge(endpoint, binary, keys, trigger, hub, auto != 0);
+        try
+        {
+            if (Editor.EditorIntegrationPatch != patch)
+                throw new InvalidOperationException("Another PSReadLine module was loaded first.");
+            string endpoint = Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_SOCKET")
+                ?? throw new InvalidOperationException("Missing editor socket.");
+            string binary = Environment.GetEnvironmentVariable("BLUEBERRY_BIN")
+                ?? throw new InvalidOperationException("Missing editor executable.");
+            return new UnixBridge(endpoint, binary, keys, trigger, hub, auto != 0);
+        }
+        finally { StartupHook.Discard(); }
     }
 
     public UnixBridge(string endpoint, string binary, string keys, string trigger, string hub, bool auto)
@@ -63,14 +67,21 @@ public sealed class UnixBridge : IDisposable
         expand = Enum.Parse<ConsoleKey>(trigger);
         workbench = Enum.Parse<ConsoleKey>(hub);
         automatic = auto;
-        socket.Connect(new UnixDomainSocketEndPoint(endpoint));
-        socket.SendTimeout = 40;
-        var stream = new NetworkStream(socket);
-        output = new StreamWriter(stream, Utf8) { AutoFlush = true, NewLine = "\n" };
-        registration = Editor.RegisterEditorIntegration(1, Begin, Clear, Key, After, Refresh, End, Fault);
-        Editor.EnableQueuedTextRendering(registration);
-        Editor.SetQueuedTextBefore(registration, Clear);
-        new Thread(() => Receive(stream)) { IsBackground = true, Name = "Blueberry replies" }.Start();
+        stream = StartupHook.Take(endpoint);
+        try
+        {
+            output = new StreamWriter(stream, Utf8) { AutoFlush = true, NewLine = "\n" };
+            registration = Editor.RegisterEditorIntegration(1, Begin, Clear, Key, After, Refresh, End, Fault);
+            Editor.EnableQueuedTextRendering(registration);
+            Editor.SetQueuedTextBefore(registration, Clear);
+            new Thread(() => Receive(stream)) { IsBackground = true, Name = "Blueberry replies" }.Start();
+        }
+        catch
+        {
+            registration?.Dispose();
+            stream.Dispose();
+            throw;
+        }
     }
 
     void Receive(Stream stream)
@@ -104,7 +115,7 @@ public sealed class UnixBridge : IDisposable
     {
         End();
         registration.Dispose();
-        socket.Dispose();
+        stream.Dispose();
         CloseRelay();
     }
 

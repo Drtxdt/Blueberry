@@ -31,6 +31,7 @@ PROFILE = r"""
 # The adapter must leave these profile additions alone, including empty
 # entries and spaces, and strip its own module path before the first prompt.
 $env:PSModulePath = "$HOME/先 加::" + $env:PSModulePath + ":$HOME/后 加"
+if ($env:BB_TEST_DETACH) { $env:BLUEBERRY_EDITOR_SOCKET = "$HOME/missing-socket" }
 function global:prompt { 'bb> ' }
 Set-PSReadLineOption -HistorySaveStyle SaveNothing -PredictionSource None
 Set-Alias -Name berrydev -Value Get-Item -Scope Global
@@ -244,6 +245,20 @@ class Session:
         assert (self.root / "started").read_text().splitlines() == ["started"]
         assert not list(self.root.rglob("PSReadLine.psd1"))
 
+    def changed_endpoint(self):
+        # A connection established before profiles cannot override a later
+        # change. The missing endpoint must leave the original editor usable.
+        data = self.send(marker=b"bb> ", timeout=12)
+        assert b"Native editing is active" in data
+        self.send(b"git sw")
+        self.check("git sw")
+        self.cancel()
+        self.send(b"exit 0\r", timeout=2)
+        pid, status = os.waitpid(self.pid, os.WNOHANG)
+        assert pid, "native fallback has not exited"
+        self.pid = None
+        assert os.waitstatus_to_exitcode(status) == 0, status
+
     def abrupt_exit(self):
         self.send(marker=b"bb> ", timeout=12)
         self.show("git sw", "switch")
@@ -262,6 +277,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for scenario, policy, expected in [
         (Session.run, {}, "||||"),
+        (Session.changed_endpoint, {"BB_TEST_DETACH": "1"}, "||||"),
         (Session.abrupt_exit, {"DOTNET_TieredPGO": "1"}, "|1|||"),
         (Session.abrupt_exit, {"DOTNET_TC_CallCountThreshold": "0x40"}, "|||0x40|"),
         (Session.abrupt_exit, {"COMPlus_TC_CallCountThreshold": "0x60"}, "||||0x60"),
