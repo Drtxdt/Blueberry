@@ -60,7 +60,7 @@ bind \e\[21~ _bb_read
 
 
 class Editor:
-    def __init__(self, exe, shell, root, vi=False, *, fish_setup="", **ui):
+    def __init__(self, exe, shell, root, vi=False, *, fish_setup="", automatic=True, **ui):
         self.root, self.shell = root, shell
         (root/".bashrc").write_text(("set -o vi\n" if vi else "")+BASH)
         (root/".config/fish").mkdir(parents=True)
@@ -74,6 +74,9 @@ class Editor:
         (root/".config/fish/config.fish").write_text(
             ("fish_vi_key_bindings\n" if vi else "")+FISH+fish_setup)
         cfg = settings(root, **ui)
+        if not automatic:
+            with cfg.open("a") as stream:
+                stream.write("[unix]\nautomatic=false\n")
         program = shutil.which(shell)
         assert program
         self.pid, self.fd = pty.fork()
@@ -263,6 +266,42 @@ def fish_commands(exe):
             editor.close()
 
 
+def fish_inline_preference(exe):
+    # Capture only synthetic settings, never the user's editor or history.
+    readout = r"""
+printf '%s\n' "$fish_autosuggestion_enabled" > "$HOME/before"
+function _bb_options
+    printf '%s\n' "$fish_autosuggestion_enabled" > "$HOME/after"
+    if set -q __blueberry_insert_gate
+        printf yes > "$HOME/queued"
+    end
+    printf '\033]9009;options\007' >/dev/tty
+end
+bind \e\[23~ _bb_options
+"""
+    for automatic, value in ((True, None), (True, "1"), (True, "0"), (False, None)):
+        with tempfile.TemporaryDirectory(prefix="bb-fish-options-") as td:
+            root = Path(td)
+            fixture(root)
+            setup = "" if value is None else f"set -g fish_autosuggestion_enabled {value}\n"
+            editor = Editor(str(exe), "fish", root, fish_setup=setup+readout, automatic=automatic)
+            try:
+                editor.send(b"", b"bb> ", wait=12)
+                editor.send(wait=.1)
+                editor.send(b"\033[23~", b"\033]9009;options\007")
+                before = (root/"before").read_text().strip()
+                after = (root/"after").read_text().strip()
+                queued = (root/"queued").exists()
+                assert not queued or automatic
+                assert after == (before or "0" if queued else before), (automatic, before, after)
+                if automatic:
+                    editor.select("git sw", "switch")
+                    editor.send(TAB)
+                    editor.check("git switch")
+            finally:
+                editor.close()
+
+
 def fish_bindings(exe):
     # Changing bindings at the prompt must survive the preexec barrier.
     # Existing mode observers must never see a Blueberry-only bind mode.
@@ -325,3 +364,4 @@ if __name__ == "__main__":
     if args.shell == "fish":
         fish_bindings(exe)
         fish_commands(exe)
+        fish_inline_preference(exe)

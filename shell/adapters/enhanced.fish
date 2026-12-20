@@ -310,8 +310,35 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
         end
     end
     if not set -q __blueberry_conflict
-        __blueberry_map $mode '' self-insert $flush $update
-        __blueberry_map $mode ' ' self-insert expand-abbr $update
+        set -l insert $update
+        if test "$update" = __blueberry_update; and test "$mode" = default
+            and contains -- "$fish_key_bindings" '' fish_default_key_bindings
+            and not bind --user -M default '' >/dev/null 2>&1
+            # Fish 4.1+ can notify after native insertion. For queued text,
+            # ask the overlay about tty readiness before taking a snapshot.
+            # Do not enter the user's prompt or change the editor mode.
+            set -l gate (string replace -r 'editor\.sock$' overlay.pending -- "$BLUEBERRY_EDITOR_SOCKET")
+            if test -p "$gate"
+                set -g __blueberry_insert_gate "$gate"
+                function __blueberry_insert
+                    if test "$__blueberry_editing" = 1
+                        printf 'pending\0' >"$__blueberry_in"; or return
+                        read -ln1 more <"$__blueberry_insert_gate"; or return
+                        if test "$more" = 0
+                            __blueberry_update
+                        end
+                    end
+                end
+                set insert __blueberry_insert
+                # The automatic list already offers completions. Keep an
+                # explicit preference and leave the parent Fish unchanged.
+                if not set -q fish_autosuggestion_enabled
+                    set -g fish_autosuggestion_enabled 0
+                end
+            end
+        end
+        __blueberry_map $mode '' self-insert $flush $insert
+        __blueberry_map $mode ' ' self-insert expand-abbr $insert
         if test "$update" = __blueberry_update
             # Fish 4 lets the binding observe the completed native delete.
             # Running a second prompt here can consume a pending Ctrl+C.
