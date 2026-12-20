@@ -50,10 +50,22 @@ class CollectorTests(unittest.TestCase):
             loose.mkdir()
             (loose / "_untrusted").write_text("#compdef bb_untrusted\nreturn 1\n")
             loose.chmod(0o702)
-            setup = ('fpath=("$HOME/loose" $fpath); ' + TRIAL["bench"]["COMPINIT"]
-                     + ' && [[ -z ${_comps[bb_untrusted]-} && -n ${_comps[git]-} ]]')
-            subprocess.run([shutil.which("zsh"), "-dfc", setup], check=True, timeout=8,
-                           stdin=subprocess.DEVNULL, cwd=fd, env=dict(HOME=fd, PATH="/usr/bin:/bin"))
+            zsh = shutil.which("zsh")
+            env = dict(HOME=fd, PATH="/usr/bin:/bin", TERM="xterm-256color")
+            fpath = subprocess.check_output([zsh, "-dfc", 'print -rn -- "$FPATH"'],
+                                            cwd=fd, env=env, timeout=8, text=True)
+            env["FPATH"] = str(loose) + ":" + fpath
+            TRIAL["bench"]["prepare_zsh_comparison"](Path(fd), env)
+            self.assertEqual(env["skip_global_compinit"], "1")
+            verify = '[[ -z ${_comps[bb_untrusted]-} && -n ${_comps[git]-} ]]'
+            # Exercise the actual system startup files too. The previous
+            # -dfc test could not see the earlier distro prompt.
+            for flags, script in [("-ic", verify), ("-dfc", TRIAL["bench"]["COMPINIT"] + " && " + verify)]:
+                result = subprocess.run([zsh, flags, script], timeout=8, text=True, env=env, cwd=fd,
+                                        stdin=subprocess.DEVNULL, capture_output=True)
+                self.assertNotIn("compinit:", result.stdout + result.stderr)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(list(Path(fd).glob(".zcompdump*")))
 
     def test_shell_specific_setup_and_trigger(self):
         for shell, check in [("zsh", "source"), ("bash", "bind -X"), ("fish", "bind tab")]:

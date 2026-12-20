@@ -13,6 +13,10 @@
 
 在 [Ubuntu 24.04 作业](https://github.com/Drtxdt/Blueberry/actions/runs/50640853049/job/156260916634)中，Zsh 对部分补全目录发起了权限确认，未到达第一个编辑提示符。两边的隔离测试环境现使用相同的 [`compinit -i -D`](https://zsh.sourceforge.io/Doc/Release/Completion-System.html)，让 Zsh 排除权限不安全的目录，保留安全检查。测试在私有父目录内放置模拟的可写目录，核对该目录的命令没有注册，同时系统 Git 补全仍可用。此改动只用于测试会话。 复测在两个发行版各通过 15 个采集器测试，Ubuntu 24.04 的 Zsh 另完成了 28 次公开输入。
 
+[下一轮同一个作业](https://github.com/Drtxdt/Blueberry/actions/runs/50650733644/job/156291713412)再次出现权限确认。上次用 `zsh -dfc` 验证，未覆盖 Ubuntu 系统配置先于用户脚本调用 `compinit` 的路径。Ubuntu 24.04 容器中在私有父目录内准备可写的测试补全目录，用 PTY 启动交互式 Zsh，复现了 `Ignore insecure directories` 提示。即使回答 n，后面的用户脚本仍能运行，退出码为零，因此不能只检查退出码。
+
+现在仅在对照用的隔离会话进入 Zsh 前设置 [`skip_global_compinit=1`](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=622933)，由测试配置统一执行安全检查。相同 PTY 输入没有提示，模拟的不安全函数没有注册，系统 Git 补全仍可用。回归同时跑加载系统配置的交互模式和跳过配置的手动初始化模式，核对诊断输出、退出码与无缓存写入。普通用户的登录配置没有改变。
+
 [Fish 的第 52 轮](https://github.com/Drtxdt/Blueberry/actions/runs/50640853049/job/156260916764)在手动模式漏掉测试函数。日志中的原生 Tab 回填和后续函数定义连在了一起。仅凭屏幕上出现文件名后缀无法确认编辑器已经处理完上一键。[测试会话](../../scripts/test-unix-sessions.py)现临时绑定 F10，先读取完整编辑行，确认原生 Tab 已经回填目标文件、Ctrl+C 已经清空输入，再逐一确认两个函数已经定义。保留原来的屏幕回显和补全检查。WSL Ubuntu 22.04 的 Fish 4.9.3 与 Ubuntu 24.04 容器的 Fish 3.7.0 各复测两轮，均通过。单次复测不能替代 60 轮回归。
 
 ## Linux PowerShell 的公开演练

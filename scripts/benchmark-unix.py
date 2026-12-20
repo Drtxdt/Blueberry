@@ -36,6 +36,13 @@ TASKS = {"root": "", "git": "git switch ", "cargo": "cargo build --features ",
          "js": "npm run ", "path": "cd ", "fuzzy": ""}
 
 
+def prepare_zsh_comparison(root, env):
+    # On Ubuntu, /etc/zsh/zshrc may run compinit before the fixture's
+    # .zshrc. Use one audited invocation on each side of the comparison.
+    env["skip_global_compinit"] = "1"
+    (root / ".zshrc").write_text(COMPINIT + " || exit 1\n")
+
+
 def p95(rows):
     return sorted(rows)[math.ceil(len(rows)*.95)-1]
 
@@ -173,7 +180,7 @@ class Terminal:
                     raise ValueError("compinit requires Zsh")
                 # Only comparative runs opt in. Initialize native completion
                 # in the fixture profile before the enhanced adapter loads.
-                (root/".zshrc").write_text(COMPINIT + " || exit 1\n")
+                prepare_zsh_comparison(root, env)
                 cmd.remove("--no-profile")
         else:
             (root/"empty").touch()
