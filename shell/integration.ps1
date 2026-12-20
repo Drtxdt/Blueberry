@@ -1384,6 +1384,12 @@ function Test-BlueberryEditPayload {
         return $false
     }
 
+    $back = $Payload.PSObject.Properties['cursorBack']
+    if ($null -ne $back) {
+        $offset = [int64]0
+        if (-not (Test-BlueberryNonNegativeInteger -Value $back.Value -Result ([ref]$offset))) { return $false }
+        if ($offset -ne 1 -or $textProperty.Value -notmatch '[\\/][''"]\z') { return $false }
+    }
     $idProperty = $Payload.PSObject.Properties['id']
     if ($null -ne $idProperty) {
         if ($idProperty.Value -isnot [string] -or [string]::IsNullOrEmpty([string]$idProperty.Value)) {
@@ -1397,6 +1403,9 @@ function Test-BlueberryEditPayload {
     }
     if ($null -ne $idProperty) {
         $Edit.Value.id = [string]$idProperty.Value
+    }
+    if ($null -ne $back) {
+        $Edit.Value.cursorBack = 1
     }
     return $true
 }
@@ -1487,11 +1496,11 @@ function ConvertFrom-BlueberryEditJson {
     if ($null -eq $rootValue -or $rootValue.ValueKind -ne $script:BLUEBERRY_JsonValueKind::Object) {
         return $null
     }
-    if (-not (Test-BlueberryJsonFields $rootValue @('id','expectedLine','expectedCursor','start','length','text'))) { return $null }
+    if (-not (Test-BlueberryJsonFields $rootValue @('id','expectedLine','expectedCursor','start','length','text','cursorBack'))) { return $null }
 
 
     $payload = [ordered]@{}
-    foreach ($propertyName in @('id', 'expectedLine', 'expectedCursor', 'start', 'length', 'text')) {
+    foreach ($propertyName in @('id', 'expectedLine', 'expectedCursor', 'start', 'length', 'text', 'cursorBack')) {
         $property = $script:BLUEBERRY_JsonElement::new()
         if ($rootValue.TryGetProperty($propertyName, [ref]$property)) {
             $payload[$propertyName] = Convert-BlueberryJsonElementValue -Element $property
@@ -1803,6 +1812,10 @@ function Invoke-BlueberryApplyEdit {
                 [string]$edit.text + `
                 ([string]$line).Substring([int]$edit.start + [int]$edit.length)
             $resultCursor = [int]$edit.start + ([string]$edit.text).Length
+            if ($edit.Contains('cursorBack')) {
+                [Microsoft.PowerShell.PSConsoleReadLine]::SetCursorPosition($resultCursor - 1)
+                $resultCursor--
+            }
         }
         Send-BlueberryEditResult -RequestId $editRequestId -Applied $replaceApplied
         Send-BlueberryEvent -Event 'buffer' -Data ([ordered]@{

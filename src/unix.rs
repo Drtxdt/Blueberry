@@ -211,19 +211,15 @@ impl Engine {
             end: c.replace_end,
         });
         let mut insert = row.insert_text.clone();
-        // Keep a directory usable with Enter while allowing further typing
-        // inside a quoted path. The Unix editor can restore an interior caret.
         if s.shell.powershell()
-            && row.kind == crate::model::CandidateKind::Directory
-            && let Some(quote) = insert.chars().next().filter(|c| matches!(c, '\'' | '"'))
-            && (insert.ends_with('/')
-                || insert.strip_suffix(quote).is_some_and(|p| p.ends_with('/')))
+            && crate::paths::close_directory_quote(
+                row.kind,
+                &mut insert,
+                s.line.get(range.end..).context("invalid directory edit")?,
+            )
         {
-            if insert.ends_with('/') {
-                insert.push(quote);
-            }
             let mut edit = s.accept(s, range, &insert)?;
-            edit.cursor -= quote.len_utf8();
+            edit.cursor -= 1;
             return Ok(edit);
         }
         if self.settings.completion.append_space

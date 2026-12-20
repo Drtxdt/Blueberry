@@ -347,13 +347,16 @@ impl Session {
         let start = protocol::byte_to_utf16(&self.line, range.start)?;
         let end = protocol::byte_to_utf16(&self.line, range.end)?;
         let mut text = candidate.insert_text.clone();
-        if candidate.append_space && range.end == self.line.len() && !text.ends_with(' ') {
+        let inside =
+            crate::paths::close_directory_quote(candidate.kind, &mut text, &self.line[range.end..]);
+        if !inside && candidate.append_space && range.end == self.line.len() && !text.ends_with(' ')
+        {
             text.push(' ');
         }
         Some(
             json!({"kind":"edit", "token":token, "revision":self.revision, "frame_id":frame,
             "candidate_id":identity,"expected_line":self.line,"expected_cursor":value["cursor"],
-            "start":start,"length":end-start,"text":text}),
+            "start":start,"length":end-start,"text":text,"cursor_back":u8::from(inside)}),
         )
     }
     fn clear_frame(&self, token: &str) -> Value {

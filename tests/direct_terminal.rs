@@ -2141,6 +2141,26 @@ fn path_fixture(root: &std::path::Path) -> Result<()> {
 }
 
 #[test]
+fn direct_quoted_directory_accepts_a_child_and_enter() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::create_dir_all(dir.path().join("quoted 项目").join("child folder"))?;
+    let mut h = start(dir.path())?;
+    h.send_text("cd .\\quot")?;
+    wait_selected_path(&mut h, "quoted 项目")?;
+    h.send(b"\t")?;
+    h.wait_text("cd \".\\quoted 项目\\\"", TIMEOUT)?;
+    h.send_text("chi")?;
+    h.wait_text("cd \".\\quoted 项目\\chi\"", TIMEOUT)?;
+    wait_selected_path(&mut h, "child folder")?;
+    h.send(b"\t")?;
+    h.wait_text("cd \".\\quoted 项目\\child folder\\\"", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.send_text("Write-Output ('DIR-' + (Split-Path -Leaf $pwd.Path))\r")?;
+    wait_output_line(&mut h, "DIR-child folder")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result<()> {
     for delay in [0, 40] {
         let dir = direct_fixture()?;

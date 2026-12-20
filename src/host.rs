@@ -1676,7 +1676,13 @@ impl State {
             }
             let id = self.revision + 1;
             let mut text = candidate.insert_text.clone();
-            if self.config.completion.append_space
+            let inside = crate::paths::close_directory_quote(
+                candidate.kind,
+                &mut text,
+                &self.line[replacement.end..],
+            );
+            if !inside
+                && self.config.completion.append_space
                 && candidate.append_space
                 && replacement.end == self.line.len()
                 && !text.ends_with(char::is_whitespace)
@@ -1685,7 +1691,10 @@ impl State {
                 text.push(' ');
             }
             self.pending_accept = Some((id, candidate.identity().into(), self.cwd.clone()));
-            let edit = json!({"id":id.to_string(),"expectedLine":self.line,"expectedCursor":cursor,"start":start,"length":end-start,"text":text});
+            let mut edit = json!({"id":id.to_string(),"expectedLine":self.line,"expectedCursor":cursor,"start":start,"length":end-start,"text":text});
+            if inside {
+                edit["cursorBack"] = json!(1);
+            }
             // Only the child receives the apply chord, after this write is closed.
             self.write_payload("edit", &edit)?;
             self.invalidate();
