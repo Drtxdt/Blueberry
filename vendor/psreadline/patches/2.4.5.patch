@@ -1,6 +1,6 @@
 --- a/PSReadLine/ReadLine.cs
 +++ b/PSReadLine/ReadLine.cs
-@@ -91,9 +91,10 @@
+@@ -91,9 +91,11 @@
              return runspace?.ConnectionInfo != null;
          }
 
@@ -8,11 +8,12 @@
 +        private void ReadAvailableKeys(bool afterWake)
          {
              _readkeyStopwatch.Restart();
++            _editorRefillPending = false;
 +            bool stop = false;
              while (_console.KeyAvailable)
              {
                  // _charMap is only guaranteed to accumulate input while KeyAvailable
-@@ -106,14 +107,19 @@
+@@ -106,14 +108,20 @@
                      var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
@@ -22,6 +23,7 @@
 +                }
 +                if (stop || _readkeyStopwatch.ElapsedMilliseconds > 2)
                  {
++                    _editorRefillPending = !stop && _editorReadBurst && _queuedKeys.Count > 1 && System.Environment.OSVersion.Platform == System.PlatformID.Win32NT;
                      // Don't spend too long in this loop if there are lots of queued keys
                      break;
                  }
@@ -31,11 +33,11 @@
 +
 +        private void ReadOneOrMoreKeys()
 +        {
-+            ReadAvailableKeys(false);
++            ReadAvailableKeys(_editorReadBurst && _editorRefillPending && _queuedKeys.Count == 1);
              if (_queuedKeys.Count == 0)
              {
                  while (!_charMap.KeyAvailable)
-@@ -147,6 +153,11 @@
+@@ -147,6 +155,11 @@
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
                  }
@@ -47,7 +49,7 @@
              }
          }
 
-@@ -166,8 +177,11 @@
+@@ -166,8 +179,11 @@
              }
          }
  
@@ -55,13 +57,13 @@
 -        {
 +        internal static PSKeyInfo ReadKey(bool editorSafePoint = false)
 +        {
-+            if (editorSafePoint && _singleton.EditorHasQueuedKey() && !_singleton._lineAcceptedExceptionThrown)
++            if (editorSafePoint && _singleton.EditorCanDequeue() && !_singleton._lineAcceptedExceptionThrown)
 +                return _singleton._queuedKeys.Dequeue();
 +
              // Reading a key is handled on a different thread.  During process shutdown,
              // PowerShell will wait in it's ConsoleCtrlHandler until the pipeline has completed.
              // If we're running, we're most likely blocked waiting for user input.
-@@ -189,9 +203,11 @@
+@@ -189,9 +205,11 @@
              else
              {
                  // Set an event so the 'readkey thread' actually attempts to read a key.
@@ -73,7 +75,7 @@
              int handleId;
              System.Management.Automation.PowerShell ps = null;
  
-@@ -203,7 +219,12 @@
+@@ -203,7 +221,12 @@
                      //   - a key is pressed
                      //   - the console is exiting
                      //   - 300ms timeout - to process events if we're idle
@@ -87,7 +89,7 @@
                      if (handleId != WaitHandle.WaitTimeout)
                      {
                          break;
-@@ -263,6 +284,7 @@
+@@ -263,6 +286,7 @@
                              int cursorTop = _singleton._console.CursorTop;
  
                              // Start the pipeline to process events.
@@ -95,7 +97,7 @@
                              ps.Invoke();
  
                              // Check if any event handler writes console output to the best of our effort, and adjust the initial coordinates in that case.
-@@ -300,6 +322,7 @@
+@@ -300,6 +324,7 @@
                                  _singleton._lineAcceptedExceptionThrown = true;
                                  throw new LineAcceptedException();
                              }
@@ -103,7 +105,7 @@
                          }
                      }
                  }
-@@ -427,7 +450,7 @@
+@@ -427,7 +452,7 @@
  
                      _singleton._readLineReady = true;
                      _singleton._cancelReadCancellationToken = cancellationToken;
@@ -112,7 +114,7 @@
                  }
                  catch (OperationCanceledException)
                  {
-@@ -556,8 +579,9 @@
+@@ -556,8 +581,9 @@
  
                  try
                  {
@@ -124,7 +126,7 @@
                  }
                  catch (LineAcceptedException)
                  {
-@@ -639,6 +663,7 @@
+@@ -639,6 +665,7 @@
                          _moveToLineDesiredColumn = -1;
                      }
                  }

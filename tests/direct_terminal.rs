@@ -1695,6 +1695,12 @@ fn direct_and_original_editor_agree_on_vi_command_and_insert_transitions() -> Re
 }
 
 fn editor_equivalence(vi: bool) -> Result<()> {
+    // Cross several read budgets and a terminal wrap. Every following
+    // editing action must still see the complete preceding text.
+    let long = "alpha-bravo-charlie-".repeat(9);
+    let move_tail = format!("{long}xy\x1b[D7");
+    let chord_tail = format!("{long}\x18\x01done\x1a\x19");
+    let replace_all = format!("{long}\x01\x7frestored");
     let cases: &[&str] = if vi {
         &["abc\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_hxiZ"]
     } else {
@@ -1717,6 +1723,10 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "git switch 主题分支😀-topic",
             "Write-Output 'A!B+{中}😀?z'",
             "echo A!B+{C}?z\x1b[D_",
+            &move_tail,
+            &chord_tail,
+            &replace_all,
+            &long,
         ]
     };
     let mut results = Vec::new();
@@ -1848,7 +1858,15 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             && results[1][16].ends_with("Write-Output 'A!B+{中}😀?z'")
             && results[1][17].ends_with("echo A!B+{C}?_z"),
         "a burst crossing an editing key must retain its suffix: {:?}",
-        &results[1][12..]
+        &results[1][12..18]
+    );
+    ensure!(
+        results[1][18].ends_with(&format!("{long}x7y"))
+            && results[1][19].ends_with(&format!("{long}CHORDdone"))
+            && results[1][20].ends_with("restored")
+            && results[1][21].ends_with(&long),
+        "a bounded console refill changed the native edit: {:?}",
+        &results[1][18..]
     );
     Ok(())
 }

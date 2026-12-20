@@ -134,3 +134,11 @@ Patch v1.8 adds `RelocateEditorRow(row)` for a Linux terminal scroll that
 keeps the prompt and wrapping intact. A refresh callback can move the
 editor origin to the new row without asking for console input while
 `ReadKey` is active. Windows continues to use the resize and render path.
+
+Patch v1.9 lets the Windows reader check for more available input on
+returning from a time-limited text batch. The editor dispatches the batch
+down to its last unbound printable key before signalling the reader.
+That key stays in the queue during the handoff, so an empty console
+cannot send the worker into a blocking read. Each pass keeps the original
+time limit and ends on a non-text key. The final key still renders through
+PSReadLine. A single keystroke and the Unix read path are unchanged.

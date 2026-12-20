@@ -10,7 +10,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.8"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.9"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -190,16 +190,23 @@ namespace Microsoft.PowerShell
             return handles;
         }
 
-        private bool EditorHasQueuedKey()
+        // Set by the read worker only when its bounded console drain was cut
+        // short. The key-read and request events transfer queue ownership.
+        private bool _editorRefillPending;
+
+        private bool EditorCanDequeue()
         {
-            // The read-key worker stops before signalling _keyReadWaitHandle.
-            // Until we signal it again, this thread exclusively owns the queue.
-            // Drain already collected keys without a redundant console RPC and
-            // round trip through that worker for every UTF-16 input unit.
             var registration = _editorIntegration;
-            return registration != null && registration.Active && _queuedKeys.Count > 0
-                && !_cancelReadCancellationToken.IsCancellationRequested
-                && !_closingWaitHandle.WaitOne(0);
+            if (registration == null || !registration.Active || _queuedKeys.Count == 0
+                || _cancelReadCancellationToken.IsCancellationRequested
+                || _closingWaitHandle.WaitOne(0)) return false;
+
+            // Keep one plain key in the queue across the worker handoff. This
+            // lets dispatch see the next key before painting an intermediate
+            // edit. ReadOneOrMoreKeys cannot enter its blocking branch with
+            // this key present. If no input remains it comes straight back.
+            return !_editorRefillPending || _queuedKeys.Count != 1
+                || !EditorCanReadBurst() || !EditorPlainText(_queuedKeys.Peek());
         }
 
         private void EditorRefresh()

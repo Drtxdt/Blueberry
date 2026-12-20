@@ -1,6 +1,6 @@
 --- a/PSReadLine/ReadLine.cs
 +++ b/PSReadLine/ReadLine.cs
-@@ -87,9 +87,10 @@
+@@ -87,9 +87,11 @@
              return runspace?.ConnectionInfo != null;
          }
 
@@ -8,11 +8,12 @@
 +        private void ReadAvailableKeys(bool afterWake)
          {
              _readkeyStopwatch.Restart();
++            _editorRefillPending = false;
 +            bool stop = false;
              while (_console.KeyAvailable)
              {
                  // _charMap is only guaranteed to accumulate input while KeyAvailable
-@@ -102,14 +103,19 @@
+@@ -102,14 +104,20 @@
                      var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
@@ -22,6 +23,7 @@
 +                }
 +                if (stop || _readkeyStopwatch.ElapsedMilliseconds > 2)
                  {
++                    _editorRefillPending = !stop && _editorReadBurst && _queuedKeys.Count > 1 && System.Environment.OSVersion.Platform == System.PlatformID.Win32NT;
                      // Don't spend too long in this loop if there are lots of queued keys
                      break;
                  }
@@ -31,11 +33,11 @@
 +
 +        private void ReadOneOrMoreKeys()
 +        {
-+            ReadAvailableKeys(false);
++            ReadAvailableKeys(_editorReadBurst && _editorRefillPending && _queuedKeys.Count == 1);
              if (_queuedKeys.Count == 0)
              {
                  while (!_charMap.KeyAvailable)
-@@ -143,6 +149,11 @@
+@@ -143,6 +151,11 @@
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
                  }
@@ -47,7 +49,7 @@
              }
          }
 
-@@ -167,8 +178,11 @@
+@@ -167,8 +180,11 @@
              }
          }
  
@@ -55,13 +57,13 @@
 -        {
 +        internal static PSKeyInfo ReadKey(bool editorSafePoint = false)
 +        {
-+            if (editorSafePoint && _singleton.EditorHasQueuedKey())
++            if (editorSafePoint && _singleton.EditorCanDequeue())
 +                return _singleton._queuedKeys.Dequeue();
 +
              // Reading a key is handled on a different thread.  During process shutdown,
              // PowerShell will wait in it's ConsoleCtrlHandler until the pipeline has completed.
              // If we're running, we're most likely blocked waiting for user input.
-@@ -182,8 +196,10 @@
+@@ -182,8 +198,10 @@
              // be unblocked and instead blocks on events we control.
 
              // First, set an event so the thread to read a key actually attempts to read a key.
@@ -72,7 +74,7 @@
              int handleId;
              System.Management.Automation.PowerShell ps = null;
  
-@@ -197,7 +213,12 @@
+@@ -197,7 +215,12 @@
                      //   - 300ms - to process events if we're idle
                      //   - processing of events is requested externally
                      //   - ReadLine cancellation is requested externally
@@ -86,7 +88,7 @@
                      if (handleId != WaitHandle.WaitTimeout && handleId != EventProcessingRequested)
                          break;
  
-@@ -237,12 +258,14 @@
+@@ -237,12 +260,14 @@
                              // and rerender if so.
                              var console = _singleton._console;
                              var y = console.CursorTop;
@@ -101,7 +103,7 @@
                          }
                      }
                  }
-@@ -361,7 +384,7 @@
+@@ -361,7 +386,7 @@
  
                      _singleton._cancelReadCancellationToken = cancellationToken;
                      _singleton._requestKeyWaitHandles[2] = _singleton._cancelReadCancellationToken.WaitHandle;
@@ -110,7 +112,7 @@
                  }
                  catch (OperationCanceledException)
                  {
-@@ -480,8 +503,9 @@
+@@ -480,8 +505,9 @@
                  var moveToLineCommandCount = _moveToLineCommandCount;
                  var moveToEndOfLineCommandCount = _moveToEndOfLineCommandCount;
  
@@ -122,7 +124,7 @@
                  if (_inputAccepted)
                  {
                      return MaybeAddToHistory(_buffer.ToString(), _edits, _undoEditIndex);
-@@ -552,6 +576,7 @@
+@@ -552,6 +578,7 @@
                          _moveToLineDesiredColumn = -1;
                      }
                  }
