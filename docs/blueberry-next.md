@@ -61,6 +61,26 @@ bash scripts/prepare-next.sh
 # 也可选择 launch-bash 或 launch-fish
 ```
 
+### 更新或回退已有的 WSL 和 Linux 源码版 Next
+
+以下操作仅用于 `prepare-next.sh` 创建的默认目录。通过 GNU 压缩包安装的版本按[通用包流程](linux-package.md)更新和回退。先核对[本轮测试记录](validation/p7-next.md)中的程序摘要，退出 Next，再将新旧两个程序的 SHA-256 填入变量。使用自己编译的程序时，应核对本次构建的实际摘要。
+
+```bash
+source_hash='<新程序的 SHA-256>'
+installed_hash='<当前程序的 SHA-256>'
+python3 -B scripts/update-next.py target/release/blueberry \
+  --source-sha256 "$source_hash" --installed-sha256 "$installed_hash"
+```
+
+脚本检查现有配置并备份旧程序，然后只替换 `blueberry-next`。已有备份内容不符、配置不兼容或有另一个更新正在进行时会拒绝切换。输出的备份路径位于用户缓存目录，清理缓存前请另存需要的版本。回退时用原备份作来源，并交换摘要。
+
+```bash
+python3 -B scripts/update-next.py "$HOME/.cache/blueberry-cross/saved-next/${installed_hash,,}" \
+  --source-sha256 "$installed_hash" --installed-sha256 "$source_hash"
+```
+
+### Linux PowerShell 7.6
+
 如需 Linux pwsh 逐键菜单，先准备 .NET SDK 8、Python 3 和 Git，在项目根目录改用以下完整构建。首次构建需要下载固定版本的 PSReadLine 和 NuGet 依赖。选择一个尚不存在的安装目录，保留原有 Next。
 
 ```bash
