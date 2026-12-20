@@ -66,7 +66,13 @@ def split_graph(kind, early=False, unsupported=False):
 
     def sample(node, resource):
         assert resource == kind
-        rows = {"/second" if node is first else "/first"} if kind == "node" else set()
+        rows = set()
+        if kind == "node":
+            # A long-running listener is already visible. The publisher's
+            # node is announced only to a different participant.
+            rows.add("/listener")
+            if observed and not unsupported:
+                rows.add("/second" if node is first else "/first")
         if kind == "service":
             rows.add(("/second" if node is first else "/first") + "/get_parameters")
         if early or (node is peer and clock.now >= .80):
@@ -83,6 +89,9 @@ for kind in ("topic", "service", "action"):
     assert split_graph(kind) == (["started", "closed"], {"/plant"})
     assert 1.0 <= clock.now < 1.21
 assert split_graph("topic", early=True) == ([], {"/plant"})
+assert split_graph("node") == (["started", "closed"], {"/listener", "/plant"})
+assert 1.0 <= clock.now < 1.21
+assert split_graph("node", unsupported=True) == (["started", "closed"], {"/listener"})
 assert split_graph("topic", unsupported=True) == (["started", "closed"], set())
 assert 1.15 <= clock.now < 1.21
 with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/second", "/real"}):

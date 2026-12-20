@@ -114,8 +114,12 @@ def observe(node, kind, *, started=None):
                     if "\n" not in name and "\r" not in name:
                         print(name)
                 return
+            # A visible node can be a long-lived listener. It tells us
+            # nothing about whether this participant saw the publisher.
+            # Consult a second view within the existing node settle time,
+            # without passing the user's filter to the discovery process.
             if (not attempted and .50 <= now - start < .85
-                    and not has_application(kind, current)):
+                    and (kind == "node" or not has_application(kind, current))):
                 attempted = True
                 try:
                     nodes.append(second_observer(stack))
