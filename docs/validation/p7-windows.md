@@ -49,6 +49,18 @@
 
 ## Windows 托管机器的短测
 
+### 第三轮
+
+[CI 50671669318](https://github.com/Drtxdt/Blueberry/actions/runs/50671669318)使用 PR 临时合并提交 `347f50de` 的 [Windows 原始包](https://github.com/Drtxdt/Blueberry/actions/runs/50671669318/artifacts/17386442034)。先核对归档、内部 ZIP、外部清单和全部 28 个文件，再核对三份[诊断](../../scripts/diagnose-windows-hot.py)与程序的摘要。[复算结果](p7-windows-ci-50671669318.json)保留每个分组的 P50、P95 和原始归档摘要。每种编辑器在独立的托管机器上测六种场景、两种缓存状态，每格 30 次，合计 1,080 次。另测每组 60 次原生输入回显。下表单位为毫秒，Blueberry 列各取 12 格中最大的 P95。
+
+| PowerShell | PSReadLine | 说明 | 原生回显 P50 / P95 | 增强回显 | 首项 | 完整 | 导航 | 首项超标 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [5.1.20348.6016](https://github.com/Drtxdt/Blueberry/actions/runs/50671669318/artifacts/17388535483) | 2.0.0 | 关 | 9.528 / 44.380 | 5.447 | 7.547 | 7.830 | 1.416 | 0/12 |
+| [5.1.20348.6016](https://github.com/Drtxdt/Blueberry/actions/runs/50671669318/artifacts/17388192176) | 2.4.5 | 开 | 15.278 / 69.205 | 8.477 | 11.158 | 11.772 | 2.672 | 8/12 |
+| [7.6.11](https://github.com/Drtxdt/Blueberry/actions/runs/50671669318/artifacts/17387134864) | 2.4.5 | 开 | 8.100 / 45.075 | 5.335 | 7.510 | 7.893 | 2.844 | 0/12 |
+
+本轮 5.1 搭配 2.4.5 时，Git、Cargo、JS 和路径的冷、热首项均超过 8 ms，另外两种组合均通过。完整菜单和导航各 36 格都在门槛内。5.1 搭配 2.4.5 的 Cargo 首项已经连续三轮超标。本次托管短测是诊断，不能代替同一候选包的 21,600 次热编辑与导航。
+
 ### 第二轮
 
 [CI 50660387268](https://github.com/Drtxdt/Blueberry/actions/runs/50660387268)使用 PR 临时合并提交 `ff7adcd7` 的 [Windows 原始包](https://github.com/Drtxdt/Blueberry/actions/runs/50660387268/artifacts/17381552241)。先核对归档、内部 ZIP、外部清单和全部 28 个文件，再核对三份[诊断](../../scripts/diagnose-windows-hot.py)与程序的摘要。[复算结果](p7-windows-ci-50660387268.json)保留每个分组的 P50、P95 和原始归档摘要。每种编辑器在独立的托管机器上测六种场景、两种缓存状态，每格 30 次，合计 1,080 次。另测每组 60 次原生输入回显。下表单位为毫秒，Blueberry 列各取 12 格中最大的 P95。
