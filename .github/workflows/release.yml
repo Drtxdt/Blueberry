@@ -145,6 +145,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p test_release_evidence.py
           python3 -m unittest discover -s tests -p test_terminal_release_dependency.py
+          python3 -m unittest discover -s tests -p test_linux_release.py
       - uses: actions/download-artifact@v4
         with:
           name: blueberry-windows-x64
@@ -195,6 +196,20 @@ jobs:
           for path in (package, checksum):
               shutil.copyfile(path, Path('release-assets') / path.name)
           PY
+      - uses: actions/download-artifact@v4
+        if: startsWith(env.RELEASE_TAG, 'v1.')
+        with:
+          name: blueberry-linux-x86_64-gnu
+          path: measured-gnu
+          run-id: ${{ env.CI_RUN_ID }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: startsWith(env.RELEASE_TAG, 'v1.')
+        with:
+          name: linux-package-metrics-${{ env.TAG_SHA }}
+          path: measured-gnu-metrics
+          run-id: ${{ env.CI_RUN_ID }}
+          github-token: ${{ github.token }}
       - name: Fetch the published beta.6 comparison asset
         shell: bash
         run: |
@@ -224,6 +239,12 @@ jobs:
             "${terminal_args[@]}" \
             --public-beta6-package beta6-public/blueberry-v0.5.0-beta.6-windows-x64.zip \
             --bundle-out "release-assets/blueberry-$RELEASE_TAG-evidence.zip"
+      - name: Check both Linux matrices and stage the original GNU files
+        if: startsWith(env.RELEASE_TAG, 'v1.')
+        run: |
+          python3 -B release-evidence/scripts/stage-linux-release.py \
+            "release-evidence/$EVIDENCE_PATH" "release-assets/blueberry-$RELEASE_TAG-windows-x64.zip" \
+            measured-gnu measured-gnu-metrics release-assets --commit "$TAG_SHA" --ci-run-id "$CI_RUN_ID"
       - name: Create or update unpublished draft with the measured bytes
         shell: bash
         run: |
