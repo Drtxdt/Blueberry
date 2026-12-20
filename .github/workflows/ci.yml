@@ -158,7 +158,9 @@ jobs:
         with:
           key: jammy-ros
       - run: cargo build --locked --release --bin blueberry
-      - run: python3 -B scripts/test-ros2-settle.py
+      - run: |
+          python3 -B scripts/test-ros2-settle.py
+          python3 -B tests/test_ros2_readiness.py
       - name: Check ROS 2 Humble, Jazzy and Lyrical in isolated graphs
         run: bash scripts/test-ros2-matrix.sh target/release/blueberry
   preview-shells:

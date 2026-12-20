@@ -5,6 +5,7 @@ or with ROS_LOCALHOST_ONLY=1 and an unused domain. No user files are edited.
 """
 import argparse
 import contextlib
+from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import hashlib
 import json
@@ -70,6 +71,32 @@ def native_visible():
     return b"/bb_orchid_topic" in actual.splitlines()
 
 
+def wait_for_graph(listener):
+    import rclpy
+    start = time.monotonic()
+    checks = []
+    parallel = False
+    # Keep the same 600 ms observation and the ten-second readiness deadline.
+    # Serial CLI invocations can reuse the same DDS participant index. If
+    # only the long-lived listener has seen the publisher, overlap the next
+    # pair of native observers so they occupy separate participant slots.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        while time.monotonic() < start + 10 and len(checks) < 9:
+            rclpy.spin_once(listener, timeout_sec=.1)
+            count = min(2 if parallel else 1, 9 - len(checks))
+            probes = [pool.submit(native_visible) for _ in range(count)]
+            found = [probe.result() for probe in probes]
+            steady = listener.count_publishers("/bb_orchid_topic")
+            elapsed = time.monotonic() - start
+            checks.extend(dict(cli=value, listener=steady, concurrent=count, elapsed_ms=round(elapsed * 1000))
+                          for value in found)
+            if steady and any(found) and elapsed <= 10:
+                return dict(resource="native_precondition", elapsed_ms=round(elapsed * 1000), attempts=checks,
+                            loopback_peer=os.environ.get("ROS_STATIC_PEERS") == "127.0.0.1")
+            parallel = bool(steady) and not any(found)
+    raise AssertionError(("Publisher not visible to native ROS", checks))
+
+
 @contextlib.contextmanager
 def observer():
     # Readiness is a real second ROS participant discovering the publisher.
@@ -78,21 +105,8 @@ def observer():
     rclpy.init()
     n = rclpy.create_node("bb_listener")
     try:
-        start = time.monotonic()
-        checks = []
-        while time.monotonic() < start+10:
-            rclpy.spin_once(n, timeout_sec=.1)
-            # WSL Fast DDS can require several seconds to connect new peers.
-            # Report this prerequisite separately. No Blueberry query is retried.
-            fresh = native_visible()
-            steady = n.count_publishers("/bb_orchid_topic")
-            checks.append(dict(cli=fresh, listener=steady))
-            if fresh and steady:
-                break
-        else:
-            raise AssertionError(("Publisher not visible to native ROS", checks))
-        ready = dict(resource="native_precondition", elapsed_ms=round((time.monotonic()-start)*1000),
-                     attempts=checks, loopback_peer=os.environ.get("ROS_STATIC_PEERS") == "127.0.0.1")
+        # All fresh CLI processes have exited before any Blueberry query.
+        ready = wait_for_graph(n)
         try:
             yield ready
         except Exception:
