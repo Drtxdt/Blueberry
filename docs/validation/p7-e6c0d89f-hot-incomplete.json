@@ -1,0 +1,103 @@
+{
+  "commit": "e6c0d89fc9af99282d8996fdbb3b557c77ff0355",
+  "exe": "4089249E5DA8E92C6EA65C31EB461E60DD9019644C6971D1F42330166DF64C56",
+  "scope": "development, 30 pairs per startup, 300 observations per hot row",
+  "columns": ["first","complete","navigation"],
+  "completed": 14400,
+  "editors": {
+    "ps51-2.0.0": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": 31.89549999999997,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.178,2.2733,0.6396999999999999],
+            "root/cache_miss": [2.2742999999999998,2.3568000000000002,0.6352000000000001],
+            "git/cache_hit": [2.9126999999999996,2.9781,0.6459],
+            "git/cache_miss": [3.0534999999999997,3.1407000000000003,0.6496],
+            "cargo/cache_hit": [3.9952,4.0555,0.6895],
+            "cargo/cache_miss": [3.8785,3.9508,0.626],
+            "js/cache_hit": [2.5309,2.5998,0.6062],
+            "js/cache_miss": [2.5896,2.6682,0.6101],
+            "path/cache_hit": [3.0342,3.0836,0.8936999999999999],
+            "path/cache_miss": [3.0572,3.1001000000000003,0.8916],
+            "fuzzy/cache_hit": [2.6027,2.6843000000000004,0.87],
+            "fuzzy/cache_miss": [2.7892,2.8651,1.0897000000000001]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [3.5461,3.6975,1.1257000000000001],
+            "root/cache_miss": [3.8226,3.9349,1.0306],
+            "git/cache_hit": [6.613499999999999,6.8050999999999995,1.3346],
+            "git/cache_miss": [5.4507,5.5663,1.2625],
+            "cargo/cache_hit": [7.236000000000001,7.4163,0.9890999999999999],
+            "cargo/cache_miss": [7.1122,7.2956,1.1088],
+            "js/cache_hit": [4.3884,4.5184999999999995,1.0675000000000001],
+            "js/cache_miss": [4.4214,4.5421000000000005,1.1038000000000001],
+            "path/cache_hit": [7.0907,7.1865000000000006,1.5651],
+            "path/cache_miss": [7.6527,7.7295,1.5543],
+            "fuzzy/cache_hit": [8.8805,8.9616,3.7429],
+            "fuzzy/cache_miss": [7.5064,7.5328,3.3774]
+          }
+        }
+      }
+    },
+    "ps51-2.4.5": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": 18.27699999999993,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [10.6921,12.078999999999999,4.5987],
+            "root/cache_miss": [10.0059,10.149000000000001,2.9718],
+            "git/cache_hit": [13.782900000000001,14.0697,4.024299999999999],
+            "git/cache_miss": [15.935499999999998,16.6582,3.0114],
+            "cargo/cache_hit": [22.7196,23.660400000000003,3.6847],
+            "cargo/cache_miss": [22.1099,22.729499999999998,3.4881],
+            "js/cache_hit": [18.0099,18.1753,4.0153],
+            "js/cache_miss": [16.7944,17.0612,3.4842],
+            "path/cache_hit": [13.3691,13.549999999999999,3.3125],
+            "path/cache_miss": [13.1822,13.2457,2.9623000000000004],
+            "fuzzy/cache_hit": [6.0787,6.2446,2.4595],
+            "fuzzy/cache_miss": [7.2788,7.5027,2.7116000000000002]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [5.194,5.4168,1.6957],
+            "root/cache_miss": [5.4429,5.653700000000001,1.6783],
+            "git/cache_hit": [8.007800000000001,8.1921,1.5284],
+            "git/cache_miss": [7.7687,7.911700000000001,1.5945],
+            "cargo/cache_hit": [13.603900000000001,13.778500000000001,1.9062000000000001],
+            "cargo/cache_miss": [13.2569,13.6016,1.9205999999999999],
+            "js/cache_hit": [6.408399999999999,6.8982,1.9889000000000001],
+            "js/cache_miss": [6.8062000000000005,7.0355,1.6041],
+            "path/cache_hit": [10.5263,10.5923,2.7678],
+            "path/cache_miss": [7.6114,7.6876999999999995,2.0547999999999997],
+            "fuzzy/cache_hit": [5.0228,5.3072,2.0902],
+            "fuzzy/cache_miss": [5.2496,5.3503,2.0589]
+          }
+        }
+      }
+    },
+    "ps7-2.4.5": {
+      "ps": "7.7.0",
+      "delta_p50_ms": 35.423499999999876,
+      "startup_passed": true,
+      "variants": {}
+    }
+  },
+  "status": "incomplete",
+  "reason": "PowerShell 7.7.0 with PSReadLine 2.4.5 and descriptions on. Cargo hit rebuilt commands.json after WindowsApps timestamp change in zero-based session 22.",
+  "same_commands": 1768,
+  "changed_directory_count": 1,
+  "prior_write_to_change_ms": 1375.4191,
+  "change_to_next_write_ms": 2612.9647
+}
