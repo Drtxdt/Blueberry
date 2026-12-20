@@ -266,6 +266,7 @@ jobs:
           name: blueberry-linux-x86_64-gnu
           path: dist/gnu
       - name: Measure the packaged executable on a single native runner
+        id: measure
         env:
           BUNDLE_SHA256: ${{ needs.linux-package.outputs.bundle_sha256 }}
         run: |
@@ -282,6 +283,24 @@ jobs:
         with:
           name: linux-package-metrics-${{ github.sha }}
           path: target/gnu-metrics
+          retention-days: 30
+          if-no-files-found: error
+      - name: Attribute post-edit CPU in separate pwsh sessions after a failed gate
+        if: failure() && steps.measure.outcome == 'failure' && hashFiles('target/gnu-metrics/pwsh-auto.json') != ''
+        env:
+          BUNDLE_SHA256: ${{ needs.linux-package.outputs.bundle_sha256 }}
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/pwsh:$PATH"
+          bundles=(dist/gnu/*-linux-x86_64.tar.gz)
+          test "${#bundles[@]}" -eq 1
+          /usr/bin/python3 -B scripts/diagnose-pwsh-idle.py "${bundles[0]}" target/pwsh-idle-diagnostic.json \
+            --commit "$GITHUB_SHA" --sha256 "$BUNDLE_SHA256"
+      - uses: actions/upload-artifact@v4
+        if: failure() && !cancelled() && hashFiles('target/pwsh-idle-diagnostic.json') != ''
+        with:
+          name: linux-pwsh-idle-diagnostic-${{ github.sha }}
+          path: target/pwsh-idle-diagnostic.json
           retention-days: 30
           if-no-files-found: error
   linux-install:
