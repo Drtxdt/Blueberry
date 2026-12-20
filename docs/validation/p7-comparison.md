@@ -15,9 +15,17 @@
 
 [Fish 的第 52 轮](https://github.com/Drtxdt/Blueberry/actions/runs/50640853049/job/156260916764)在手动模式漏掉测试函数。日志中的原生 Tab 回填和后续函数定义连在了一起。仅凭屏幕上出现文件名后缀无法确认编辑器已经处理完上一键。[测试会话](../../scripts/test-unix-sessions.py)现临时绑定 F10，先读取完整编辑行，确认原生 Tab 已经回填目标文件、Ctrl+C 已经清空输入，再逐一确认两个函数已经定义。保留原来的屏幕回显和补全检查。WSL Ubuntu 22.04 的 Fish 4.9.3 与 Ubuntu 24.04 容器的 Fish 3.7.0 各复测两轮，均通过。单次复测不能替代 60 轮回归。
 
+## Linux PowerShell 的公开演练
+
+`a3b5e5a1` 在 WSL、PowerShell 7.6.6 和私有 PSReadLine 2.4.5 上运行[公开输入](../../scripts/test-collector-sessions.py)，另含英文命令名、管道和中文路径的 PowerShell 引号。中英文各用自动、F6 跑九次，36 次均命中前三且回填整行。18 个采集器测试也通过。
+
+禁网 Ubuntu 22.04 容器加载真实的 Conda 23.11.0 和 Humble 后，另加环境名、包名、启动文件名，中文自动与 F6 各十二次均正确。对照工具核实 PowerShell Gallery 8.0.6 的根模块和两个二进制，在离线初次使用和有补全包的环境分别检查 Tab 与 F6。已看到两种工具都能回填 `git sw` 并保留光标后的 ` --`（对照侧已装 Git 包）。也有未命中，包含对照工具没有安装相应包的 ROS 2。此处只验证如何取数，没有冻结共同题或比较优劣。
+
+两次环境检查中断已保留。第一次把同名脚本和根模块的版本一同转换为字符串，第二次用默认方式查询隐藏的 ROS 错误文件。修正后分别核对根模块路径和脚本报告版本，并显式检查隐藏文件。未读取封存任务。
+
 ## 新采集器的公开演练
 
-2026-12-20 核对了 [PowerShell Gallery 当前包](https://www.powershellgallery.com/packages/PSCompletions)和 [rfig 最新发布页](https://github.com/tamia6/rfig/releases/latest)，分别指向 8.0.6、0.3.1。正式发布时再核对。[Zsh 采集器](holdout-v1.md#zsh-采集)另用临时公开样例验证最后一个字符、光标后文、中文目录名、两种语言和两种工具顺序。没有打开登记的题集。
+2026-12-20 核对了 [PowerShell Gallery 当前包](https://www.powershellgallery.com/packages/PSCompletions)和 [rfig 最新发布页](https://github.com/tamia6/rfig/releases/latest)，分别指向 8.0.6、0.3.1。正式发布时再核对。[Zsh 采集器](holdout-v1.md#linux-交互式采集)另用临时公开样例验证最后一个字符、光标后文、中文目录名、两种语言和两种工具顺序。没有打开登记的题集。
 
 - 断网的 Ubuntu 22.04.5、Zsh 5.8.1 使用 71 个已核验的离线包另建 Conda 23.11.0 环境，Python 3.8.18 和 pip 23.3.1。系统 Python 3.10.12 加载 ROS 2 Humble，检查帮助无插件报错，列出 274 个本地包。
 - 公开样例包含 Git 切换、GNU grep、在已有 ` --` 前补全 Git、导出与激活 Conda、pip 安装、ROS 2 子命令、包和启动文件、`./Orchid/` 与 `./项目 文件/`。路径按菜单目录名查找，回填需保留路径分隔符。单引号和反斜杠转义在演练前明确为可接受形式。

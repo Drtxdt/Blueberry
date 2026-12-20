@@ -1,4 +1,4 @@
-"""Observe a frozen Zsh, Bash or Fish pair in an isolated, offline test environment."""
+"""Observe a frozen Zsh, Bash, Fish or pwsh pair in an isolated, offline Linux environment."""
 import argparse
 import hashlib
 import json
@@ -7,6 +7,7 @@ import runpy
 import shutil
 import tempfile
 from datetime import datetime, timezone
+import pwsh_observer
 
 SCRIPTS = Path(__file__).resolve().parent
 TRIAL = runpy.run_path(str(SCRIPTS / "compare-typing.py"))
@@ -32,11 +33,13 @@ INITIALIZE = {
 def fixture_script(shell, fixture, peer):
     # Only static code enters the test session. Never interpolate fields from
     # an individual task into an executable setup command.
-    require(shell in TRIAL["paired"]["BRIDGES"], "Unknown editor")
+    require(shell in TRIAL["paired"]["BRIDGES"] or shell == "pwsh", "Unknown editor")
     require(peer != "rfig" or shell == "zsh", "This rfig bridge requires Zsh")
     require(fixture in INITIALIZE, "Unknown fixture")
     if fixture == "plain":
         return b""
+    if shell == "pwsh":
+        return pwsh_observer.HUMBLE.encode()
     if shell == "fish":
         # Humble provides no setup.fish. Import only path and ROS metadata
         # from its clean bash environment, then use Conda's native fish hook.
@@ -76,7 +79,7 @@ def observe(term, mode, task):
     screen.feed(b"BB> ")
     manual = mode in TRIAL["TRIGGER"]
     shell = getattr(term, "shell", "zsh")
-    overlay = mode == "auto" and shell in ("bash", "fish")
+    overlay = mode == "auto" and shell in ("bash", "fish", "pwsh")
     row = dict(id=task["id"], typed=typed, suffix=suffix, labels=[])
 
     def wait(predicate, seconds):
@@ -105,6 +108,10 @@ def observe(term, mode, task):
     # The suffix is part of the editable line, never an executed command.
     before = typed[:-1] + suffix
     if before:
+        if shell == "pwsh":
+            # PSReadLine uses UTF-16 offsets. Don't steer into the middle
+            # of a surrogate pair or assume that one Ctrl+B always suffices.
+            require(all(ord(c) <= 0xffff for c in suffix), "Unsupported PowerShell suffix")
         term.write(before.encode() + b"\x02" * len(suffix))
         wait(lambda: False, .18)
         require(screen.primary is None and edit_visible(screen.screen, shell, typed[:-1], suffix),
@@ -176,10 +183,11 @@ def observe(term, mode, task):
     if screen.primary is not None:
         if "accept_ns" not in row:
             term.write(b"\x03")
-        term.read(TRIAL["bench"]["END"])
+        _, raw = term.read(TRIAL["bench"]["END"])
+        require(pwsh_observer.REJECTED not in raw, "Picker closed before confirmation")
     term.write(TRIAL["CAPTURE"])
     finish, raw = term.read(b"\x1e")
-    require(b"\x1d" in raw, "Missing editor buffer witness")
+    require(b"\x1d" in raw and pwsh_observer.REJECTED not in raw, "Missing editor buffer witness")
     row["buffer"] = raw.rsplit(b"\x1d", 1)[-1].split(b"\x1e", 1)[0].decode()
     row["buffer_ns"] = finish - trigger
     term.read(b"\0", .04, partial=True)
@@ -194,6 +202,17 @@ def prepare(root, dirs):
         require(not path.is_absolute() and ".." not in path.parts and path.parts
                 and not any(s.startswith(".") for s in path.parts), "Invalid path fixture")
         (root / path).mkdir(parents=True, exist_ok=True)
+
+
+def session(args, mode, lang, tasks, *, shell, initialize=b"", rows=None, directories=()):
+    def setup(root):
+        prepare(root, directories)
+
+    if shell == "pwsh":
+        return pwsh_observer.session(args, mode, lang, tasks, prepare=setup, rows=rows,
+                                     observe=observe, initialize=initialize, trial=TRIAL)
+    return TRIAL["session"](args, mode, lang, tasks, prepare=setup, rows=rows,
+                            observe=observe, initialize=initialize, shell=shell)
 
 
 def collect(args):
@@ -241,9 +260,8 @@ def collect(args):
                                        editor=digest(shell), executable=digest(
                                            args.exe if mode == plan["pair"][0] else peer))
                             result["runs"].append(run)
-                            TRIAL["session"](args, mode, lang, tasks, observe=observe, rows=run["rows"],
-                                             initialize=initialize, shell=editor,
-                                             prepare=lambda p: prepare(p, plan.get("directories", [])))
+                            session(args, mode, lang, tasks, rows=run["rows"], initialize=initialize,
+                                    shell=editor, directories=plan.get("directories", []))
             except BaseException as exc:
                 result["failed"] = type(exc).__name__
                 raise

@@ -19,12 +19,18 @@ CASES = [
 
 
 def exercise(exe, shell, lang, mode):
+    cases = CASES[:]
+    if shell == "pwsh":
+        cases = cases[:-1] + [
+            ("cd ./项", "项目 文件", "", ['cd "./项目 文件/"']),
+            ("Get-Ch", "Get-ChildItem", "", ["Get-ChildItem"]),
+            ("Get-Date | Get-Ch", "Get-ChildItem", "", ["Get-Date | Get-ChildItem"]),
+        ]
     tasks = [dict(id=n, typed=typed, labels=[label], suffix=suffix, buffers=buffers,
                   path=typed.startswith("cd "))
-             for n, (typed, label, suffix, buffers) in enumerate(CASES, 1)]
+             for n, (typed, label, suffix, buffers) in enumerate(cases, 1)]
     args = SimpleNamespace(setup="fresh", exe=exe)
-    rows = TRIAL["session"](args, mode, lang, tasks, shell=shell, observe=CHECK["observe"],
-                            prepare=lambda p: CHECK["prepare"](p, ["项目 文件"]))
+    rows = CHECK["session"](args, mode, lang, tasks, shell=shell, directories=["项目 文件"])
     assert len(rows) == len(tasks)
     for t, row in zip(tasks, rows):
         score = AUDIT["observation"](t, mode, row)
@@ -35,7 +41,7 @@ def exercise(exe, shell, lang, mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("executable", type=Path)
-    parser.add_argument("--shell", choices=["bash", "zsh", "fish"])
+    parser.add_argument("--shell", choices=["bash", "zsh", "fish", "pwsh"])
     parser.add_argument("--mode", choices=["manual", "auto"])
     parser.add_argument("--language", choices=["zh-CN", "en-US"])
     opts = parser.parse_args()

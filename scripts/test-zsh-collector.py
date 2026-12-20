@@ -119,7 +119,7 @@ class CollectorTests(unittest.TestCase):
 
     def test_overlay_echo_and_clear_are_not_a_visible_selection(self):
         frame = b"\x1b7\x1b[1B\x1b[1G\x1b[2K"
-        for shell in ("bash", "fish"):
+        for shell in ("bash", "fish", "pwsh"):
             with self.subTest(shell=shell):
                 prefix = PREFIX + b"\x1b[3D\x1b7" + OLD + b"\x1b8"
                 echo = ECHO + b"\x1b[3D"
@@ -190,6 +190,46 @@ class CollectorTests(unittest.TestCase):
         self.assertNotIn(b"\r", term.sent)
         self.assertNotIn("visible_ns", row)
         self.assertEqual(AUDIT["observation"](TASK, "psc-tab", row)["direct"], 1)
+
+    def test_pwsh_uses_psreadline_and_an_explicit_environment(self):
+        import pwsh_observer
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+
+        setup = CHECK["fixture_script"]("pwsh", "jammy-humble", "psc-f6")
+        self.assertIn(b"ros2 --help", setup)
+        self.assertIn(b"conda activate base", setup)
+        term = MagicMock()
+        factory = MagicMock(return_value=term)
+        with patch.dict(TRIAL["bench"], Terminal=factory):
+            CHECK["session"](SimpleNamespace(exe="/fake"), "auto", "zh-CN", [],
+                             shell="pwsh", initialize=setup)
+            self.assertEqual(factory.call_args.args[1], "pwsh-auto")
+            self.assertTrue(factory.call_args.kwargs["enhanced"])
+            self.assertIn("::GetBufferState", pwsh_observer.PROFILE)
+            term.write.assert_called_once_with(b". ./observer.ps1\r")
+            term.close.assert_called_once()
+            with self.assertRaises(ValueError):
+                CHECK["session"](SimpleNamespace(exe="/fake"), "auto", "zh-CN", [],
+                                 shell="pwsh", initialize=b"exit")
+            self.assertEqual(factory.call_count, 1)
+
+    def test_pwsh_unexpected_enter_never_counts_as_a_confirmation(self):
+        import pwsh_observer
+
+        menu = "\x1b[?1049h\r\n▍> switch".encode()
+        term = Replay([PREFIX], [ECHO], [menu], [TRIAL["bench"]["END"]],
+                      [pwsh_observer.REJECTED + CAPTURE])
+        term.shell = "pwsh"
+        with self.assertRaises(ValueError):
+            CHECK["observe"](term, "psc-tab", TASK)
+
+    def test_pwsh_rejects_a_surrogate_pair_in_the_suffix_before_typing(self):
+        term = Replay()
+        term.shell = "pwsh"
+        with self.assertRaises(ValueError):
+            CHECK["observe"](term, "manual", dict(TASK, suffix=" 🍇"))
+        self.assertFalse(term.sent)
 
     def test_reject_control_keys_and_out_of_tree_fixtures(self):
         for field in ("typed", "suffix"):

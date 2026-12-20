@@ -289,7 +289,11 @@ def check_psc(args, mappings, *, shell="zsh"):
         if digest(args.psc / "bin/linux-x64" / name) != value:
             raise ValueError("Expected pinned PSCompletions 8.0.6")
     bridges = paired["BRIDGES"]
-    if shell not in bridges or digest(args.psc / ("PSCompletions." + shell)) != bridges[shell]:
+    if shell == "pwsh":
+        from pwsh_observer import ADAPTER
+        if any(digest(args.psc / ("PSCompletions." + ext)) != value for ext, value in ADAPTER.items()):
+            raise ValueError("Wrong PSCompletions PowerShell module")
+    elif shell not in bridges or digest(args.psc / ("PSCompletions." + shell)) != bridges[shell]:
         raise ValueError("Wrong PSCompletions adapter")
     packages = {}
     if args.setup != "fresh":
