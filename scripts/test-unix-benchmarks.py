@@ -1,13 +1,16 @@
 """Synthetic boundary tests for the offline verifier. Never write qualification data."""
 import copy
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import io
 import json
 from pathlib import Path
 import runpy
+import subprocess
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 api = runpy.run_path(str(Path(__file__).with_name("verify-unix-benchmarks.py")))
 sha, binary, commit = "0" * 64, "1" * 64, "2" * 40
@@ -73,6 +76,31 @@ class Boundaries(unittest.TestCase):
                 return api["evaluate"](bundle, files, expected, revision)
 
             self.assertEqual(set(verify()), set(editors))
+            runner = runpy.run_path(str(Path(__file__).with_name("measure-linux-package.py")))
+            self.assertEqual(set(runner["MODES"]), set(editors))
+            calls = []
+
+            def observe(argv, **kwargs):
+                exe, mode, path = Path(argv[3]), argv[4], Path(argv[5])
+                self.assertEqual(exe.read_bytes(), binary_data)
+                self.assertEqual(argv[6:], ["--bundle", str(bundle), "--rig", "fixture"])
+                calls.append(mode)
+                path.write_bytes((root / (mode + ".json")).read_bytes())
+                return subprocess.CompletedProcess(argv, 1 if mode == "zle" else 0)
+
+            output = root / "out"
+            with patch.object(subprocess, "run", side_effect=observe), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                with self.assertRaises(ValueError):
+                    runner["collect"](bundle, sha, commit, "fixture", output)
+                self.assertFalse(calls)
+                self.assertFalse(runner["collect"](bundle, package, commit, "fixture", output))
+                self.assertEqual(tuple(calls), runner["MODES"])
+                receipt = json.loads((output / "collection.json").read_bytes())
+                self.assertTrue(receipt["complete"])
+                self.assertEqual(receipt["exits"]["zle"], 1)
+                self.assertEqual(set(receipt["results"]), set(editors))
+                with self.assertRaises(FileExistsError):
+                    runner["collect"](bundle, package, commit, "fixture", output)
             for call in (lambda: verify(paths[:-1]), lambda: verify(paths + paths[:1]),
                          lambda: verify(expected=sha), lambda: verify(revision="9"*40)):
                 with self.assertRaises(ValueError):
@@ -86,6 +114,24 @@ class Boundaries(unittest.TestCase):
             paths[-1].write_text('{"shell":"pwsh",' + json.dumps(report)[1:], encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Duplicate JSON keys"):
                 verify()
+
+    def test_ambiguous_or_linked_payload_rejected_before_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "bad.tar.gz"
+            for kind in ("duplicate", "linked"):
+                with tarfile.open(bundle, "w:gz") as archive:
+                    meta = tarfile.TarInfo("blueberry/manifest.json")
+                    meta.size = 2
+                    archive.addfile(meta, io.BytesIO(b"{}"))
+                    item = tarfile.TarInfo("blueberry/blueberry")
+                    if kind == "linked":
+                        item.type = tarfile.SYMTYPE
+                        item.linkname = "manifest.json"
+                    else:
+                        archive.addfile(item)
+                    archive.addfile(item)
+                with self.assertRaisesRegex(ValueError, "regular blueberry"):
+                    api["checked_payload"](bundle, hashlib.sha256(bundle.read_bytes()).hexdigest(), commit)
 
     def test_recompute(self):
         report = fixture()

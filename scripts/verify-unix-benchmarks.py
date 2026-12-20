@@ -1,6 +1,7 @@
 """Recompute the Linux/WSL release thresholds from raw controlled PTY runs."""
 import argparse
 import hashlib
+import io
 import json
 import math
 from pathlib import Path
@@ -118,16 +119,27 @@ def verify(raw, package, binary, commit):
     return {"passed": passed, "measurements": results}
 
 
-def evaluate(bundle, reports, expected, commit):
+def checked_payload(bundle, expected, commit):
     require(re.fullmatch("[a-f0-9]{40}", commit), "Expected a full commit ID")
-    require(hashlib.sha256(bundle.read_bytes()).hexdigest() == expected, "Wrong package SHA-256")
-    with tarfile.open(bundle, "r:gz") as archive:
-        manifest = json.load(archive.extractfile("blueberry/manifest.json"), object_pairs_hook=unique)
-        binary = hashlib.sha256(archive.extractfile("blueberry/blueberry").read()).hexdigest()
+    data = bundle.read_bytes()
+    require(hashlib.sha256(data).hexdigest() == expected, "Wrong package SHA-256")
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        def member(name):
+            matches = [item for item in archive if item.name == "blueberry/" + name]
+            require(len(matches) == 1 and matches[0].isfile(), "Expected one regular " + name)
+            return archive.extractfile(matches[0]).read()
+
+        manifest = json.loads(member("manifest.json"), object_pairs_hook=unique)
+        payload = member("blueberry")
     build = manifest["build"]
     require(build["commit"] == commit and build["dirty"] is False and build["profile"] == "release"
             and build["allocation_diagnostics"] is False and manifest["target"] == "x86_64-unknown-linux-gnu"
-            and binary == manifest["files"]["blueberry"], "Wrong build identity")
+            and hashlib.sha256(payload).hexdigest() == manifest["files"]["blueberry"], "Wrong build identity")
+    return payload
+
+
+def evaluate(bundle, reports, expected, commit):
+    binary = hashlib.sha256(checked_payload(bundle, expected, commit)).hexdigest()
     output, versions = {}, {}
     for report in reports:
         raw = json.loads(report.read_bytes(), object_pairs_hook=unique)

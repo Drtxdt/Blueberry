@@ -101,7 +101,7 @@ jobs:
   pr-gate:
     name: PR acceptance
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph, linux-package, linux-install]
+    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph, linux-package, linux-install, linux-measure]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful functional, package and applicable review checks
@@ -212,6 +212,8 @@ jobs:
           PATH="$pw:$PATH" /usr/bin/python3 -B scripts/test-ide-locales.py ./target/debug/blueberry bash zsh fish pwsh
   linux-package:
     name: GNU x86_64 package
+    outputs:
+      bundle_sha256: ${{ steps.package-id.outputs.sha256 }}
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     needs: [quick]
     runs-on: ubuntu-22.04
@@ -238,10 +240,48 @@ jobs:
           python3 -B scripts/package-linux.py target/release/blueberry target/linux-notices.txt target/repack
           cmp dist/gnu/SHA256SUMS target/repack/SHA256SUMS
           (cd dist/gnu && sha256sum -c SHA256SUMS)
+      - name: Record the digest before uploading the package
+        id: package-id
+        run: |
+          set -euo pipefail
+          bundles=(dist/gnu/*-linux-x86_64.tar.gz)
+          test "${#bundles[@]}" -eq 1
+          echo "sha256=$(sha256sum "${bundles[0]}" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: blueberry-linux-x86_64-gnu
           path: dist/gnu/
+          if-no-files-found: error
+  linux-measure:
+    name: GNU package / eight editor modes
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [linux-package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blueberry-linux-x86_64-gnu
+          path: dist/gnu
+      - name: Measure the packaged executable on a single native runner
+        env:
+          BUNDLE_SHA256: ${{ needs.linux-package.outputs.bundle_sha256 }}
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-ci-shells.sh
+          bash scripts/fetch-test-pwsh.sh "$RUNNER_TEMP/pwsh"
+          export PATH="$RUNNER_TEMP/pwsh:$PATH"
+          bundles=(dist/gnu/*-linux-x86_64.tar.gz)
+          test "${#bundles[@]}" -eq 1
+          /usr/bin/python3 -B scripts/measure-linux-package.py "${bundles[0]}" target/gnu-metrics \
+            --commit "$GITHUB_SHA" --sha256 "$BUNDLE_SHA256" --rig "ubuntu24-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: linux-package-metrics-${{ github.sha }}
+          path: target/gnu-metrics
+          retention-days: 30
           if-no-files-found: error
   linux-install:
     name: GNU install / ${{ matrix.system }}
