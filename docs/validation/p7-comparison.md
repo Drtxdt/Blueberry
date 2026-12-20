@@ -11,6 +11,10 @@
 - 最初 Bash 回显最后一个字符后，采集器把短暂保留的旧选项当作新菜单，过早发送了 Tab。Fish 原生预测文字也曾被读作实际输入。已改为核对完整的新选中行和 Fish 光标列，并用[合成片段](../../scripts/test-zsh-collector.py)重放这两类情况。
 - 在另一组无 Conda 与 ROS 2 环境的断网容器中，用 Bash 和 Fish 4 核对 PSCompletions 8.0.6 的 Tab 和临时 F6 调用，区分初次使用与已配置包。早期试跑漏掉对照工具目录标签的末尾斜杠，Fish 预测也曾误触读行按键。修订后重跑。这里只检查采集器行为，不以缺少依赖的题目比较胜负。这些输入均已知，不能替代封存题。
 
+在 [Ubuntu 24.04 作业](https://github.com/Drtxdt/Blueberry/actions/runs/50640853049/job/156260916634)中，Zsh 对部分补全目录发起了权限确认，未到达第一个编辑提示符。两边的隔离测试环境现使用相同的 [`compinit -i -D`](https://zsh.sourceforge.io/Doc/Release/Completion-System.html)，让 Zsh 排除权限不安全的目录，保留安全检查。测试在私有父目录内放置模拟的可写目录，核对该目录的命令没有注册，同时系统 Git 补全仍可用。此改动只用于测试会话。 复测在两个发行版各通过 15 个采集器测试，Ubuntu 24.04 的 Zsh 另完成了 28 次公开输入。
+
+[Fish 的第 52 轮](https://github.com/Drtxdt/Blueberry/actions/runs/50640853049/job/156260916764)在手动模式漏掉测试函数。日志中的原生 Tab 回填和后续函数定义连在了一起。仅凭屏幕上出现文件名后缀无法确认编辑器已经处理完上一键。[测试会话](../../scripts/test-unix-sessions.py)现临时绑定 F10，先读取完整编辑行，确认原生 Tab 已经回填目标文件、Ctrl+C 已经清空输入，再逐一确认两个函数已经定义。保留原来的屏幕回显和补全检查。WSL Ubuntu 22.04 的 Fish 4.9.3 与 Ubuntu 24.04 容器的 Fish 3.7.0 各复测两轮，均通过。单次复测不能替代 60 轮回归。
+
 ## 新采集器的公开演练
 
 2026-12-20 核对了 [PowerShell Gallery 当前包](https://www.powershellgallery.com/packages/PSCompletions)和 [rfig 最新发布页](https://github.com/tamia6/rfig/releases/latest)，分别指向 8.0.6、0.3.1。正式发布时再核对。[Zsh 采集器](holdout-v1.md#zsh-采集)另用临时公开样例验证最后一个字符、光标后文、中文目录名、两种语言和两种工具顺序。没有打开登记的题集。

@@ -107,6 +107,24 @@ class Session:
             os.waitpid(self.pid, 0)
 
 
+FISH_PROBE = (
+    r"function __bb_native_line; printf '%s' (commandline -b | string collect) >$HOME/native-line; "
+    r"printf '\033]9009;native\007' >/dev/tty; end; "
+    r"bind \e\[21~ __bb_native_line; and printf 'BB%s\n' FISHLINE" + "\r"
+)
+
+
+def fish_line(session, root):
+    # Queue the readback on the same editor after the preceding key. A
+    # prediction or the suffix of a partially drawn completion is not proof
+    # that Fish has returned from its native completer.
+    witness = root / "native-line"
+    witness.unlink(missing_ok=True)
+    session.send("\x1b[21~")
+    session.expect("\x1b]9009;native\x07", raw=True)
+    return witness.read_text(encoding="utf-8")
+
+
 def check(exe, shell):
     with tempfile.TemporaryDirectory(prefix="blueberry-pty-") as name:
         root = Path(name)
@@ -116,18 +134,28 @@ def check(exe, shell):
         (root/"package.json").write_text('{"scripts":{"build-web":"false","build-docs":"false"}}')
         s = Session(exe, shell, root)
         try:
+            if shell == "fish":
+                s.send(FISH_PROBE)
+                s.expect("BBFISHLINE")
             s.send("echo native-tab-f\t")
             text = s.poll(.35)
+            if shell == "fish":
+                completed = fish_line(s, root)
+                assert completed in ("echo native-tab-file", "echo native-tab-file "), repr(completed)
+                text += plain(s.data)
             assert "Blueberry" not in text and "ile" in text, repr(text[-240:])
             s.cancel()
             if shell == "fish":
-                s.send("function git; printf 'ARGV=<%s>\\n' $argv; end\r")
+                after = fish_line(s, root)
+                assert after == "", f"native Ctrl+C left {after!r}"
+                s.send("function git; printf 'ARGV=<%s>\\n' $argv; end; functions -q git; and printf 'BB%s\\n' GITBOUND\r")
+                s.expect("BBGITBOUND")
+                s.send("function bbtestfunction; end; set -gx BB_TEST_NAME NEVEREXPOSE; "
+                       "functions -q bbtestfunction; and printf 'BB%s\\n' FUNCTIONBOUND\r")
+                s.expect("BBFUNCTIONBOUND")
             else:
                 s.send("git() { printf 'ARGV=<%s>\\n' \"$@\"; }\r")
-            s.poll(.18)
-            if shell=="fish":
-                s.send("function bbtestfunction; end; set -gx BB_TEST_NAME NEVEREXPOSE\r")
-            else:
+                s.poll(.18)
                 s.send("bbtestfunction() { :; }; export BB_TEST_NAME=NEVEREXPOSE\r")
             s.poll(.2)
             for query,target in [("bbtestfun","bbtestfunction"),("echo $BB_TEST","BB_TEST_NAME"),("ls --hum","--human-readable")]:

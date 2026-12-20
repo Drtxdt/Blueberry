@@ -24,6 +24,9 @@ import tempfile
 import termios
 import time
 
+# Both sides of a Zsh comparison must ignore insecure completion directories
+# without consenting to load them or prompting for a key inside the trial.
+COMPINIT = "autoload -Uz compinit && compinit -i -D"
 now = time.perf_counter_ns
 ansi = re.compile(rb"\x1b(?:\[[0-?]*[ -/]*[@-~]|\].*?(?:\x07|\x1b\\)|[=>])")
 F6 = b"\x1b[17~"
@@ -170,7 +173,7 @@ class Terminal:
                     raise ValueError("compinit requires Zsh")
                 # Only comparative runs opt in. Initialize native completion
                 # in the fixture profile before the enhanced adapter loads.
-                (root/".zshrc").write_text("autoload -Uz compinit && compinit -D || exit 1\n")
+                (root/".zshrc").write_text(COMPINIT + " || exit 1\n")
                 cmd.remove("--no-profile")
         else:
             (root/"empty").touch()

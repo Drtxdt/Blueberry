@@ -203,7 +203,7 @@ def session(args, mode, lang, tasks, *, observe=trial, prepare=None, rows=None, 
         else:
             bench["fixture"](root)
         compinit = shell == "zsh" and args.setup != "legacy"
-        setup = "autoload -Uz compinit && compinit -D && " if compinit else ""
+        setup = bench["COMPINIT"] + " && " if compinit else ""
         if mode == "rfig":
             env = {
                 "HOME": home,

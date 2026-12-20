@@ -39,6 +39,22 @@ class Replay:
 
 
 class CollectorTests(unittest.TestCase):
+    def test_compinit_drops_unsafe_directory_and_keeps_system_completion(self):
+        import shutil
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as fd:
+            # The enclosing directory stays private. Only the nested fixture
+            # gets the unsafe mode checked by compaudit.
+            loose = Path(fd) / "loose"
+            loose.mkdir()
+            (loose / "_untrusted").write_text("#compdef bb_untrusted\nreturn 1\n")
+            loose.chmod(0o702)
+            setup = ('fpath=("$HOME/loose" $fpath); ' + TRIAL["bench"]["COMPINIT"]
+                     + ' && [[ -z ${_comps[bb_untrusted]-} && -n ${_comps[git]-} ]]')
+            subprocess.run([shutil.which("zsh"), "-dfc", setup], check=True, timeout=8,
+                           stdin=subprocess.DEVNULL, cwd=fd, env=dict(HOME=fd, PATH="/usr/bin:/bin"))
+
     def test_shell_specific_setup_and_trigger(self):
         for shell, check in [("zsh", "source"), ("bash", "bind -X"), ("fish", "bind tab")]:
             with self.subTest(shell=shell):
