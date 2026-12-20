@@ -26,8 +26,8 @@ PROFILE = r"""
 # Check the user profile and a child it starts, before the editor's init.ps1.
 # Use only synthetic, isolated variables and an absolute native program.
 [IO.File]::WriteAllText("$HOME/host-policy",
-    "$env:DOTNET_STARTUP_HOOKS|$env:DOTNET_TieredPGO|$env:DOTNET_TC_CallCountingDelayMs")
-/bin/sh -c 'printf "%s|%s|%s" "$DOTNET_STARTUP_HOOKS" "$DOTNET_TieredPGO" "$DOTNET_TC_CallCountingDelayMs" > "$HOME/child-policy"'
+    "$env:DOTNET_STARTUP_HOOKS|$env:DOTNET_TieredPGO|$env:DOTNET_TC_CallCountingDelayMs|$env:DOTNET_TC_CallCountThreshold|$env:COMPlus_TC_CallCountThreshold")
+/bin/sh -c 'printf "%s|%s|%s|%s|%s" "$DOTNET_STARTUP_HOOKS" "$DOTNET_TieredPGO" "$DOTNET_TC_CallCountingDelayMs" "$DOTNET_TC_CallCountThreshold" "$COMPlus_TC_CallCountThreshold" > "$HOME/child-policy"'
 function global:prompt { 'bb> ' }
 Set-PSReadLineOption -HistorySaveStyle SaveNothing -PredictionSource None
 Set-Alias -Name berrydev -Value Get-Item -Scope Global
@@ -46,7 +46,7 @@ Set-PSReadLineKeyHandler -Chord F10 -ScriptBlock {
 
 
 class Session:
-    def __init__(self, exe, root, *, override_pgo=False, **ui):
+    def __init__(self, exe, root, *, runtime=None, **ui):
         self.root = root
         profile = root / ".config/powershell/Microsoft.PowerShell_profile.ps1"
         profile.parent.mkdir(parents=True)
@@ -69,8 +69,7 @@ class Session:
                        XDG_CONFIG_HOME=str(root / ".config"), XDG_CACHE_HOME=str(root / ".cache"),
                        POWERSHELL_UPDATECHECK="Off", POWERSHELL_TELEMETRY_OPTOUT="1",
                        BLUEBERRY_LANG="zh-CN", BB_PEAR="not-a-completion-value")
-            if override_pgo:
-                env["DOTNET_TieredPGO"] = "1"
+            env.update(runtime or {})
             os.execve(exe, [exe, "--config", str(config), "run", "--shell", pwsh], env)
         self.terminal = TerminalScreen(122, 32)
         self.tail = b""
@@ -253,14 +252,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", type=Path)
     args = parser.parse_args()
-    for scenario in [Session.run, Session.abrupt_exit]:
+    for scenario, policy, expected in [
+        (Session.run, {}, "||||"),
+        (Session.abrupt_exit, {"DOTNET_TieredPGO": "1"}, "|1|||"),
+        (Session.abrupt_exit, {"DOTNET_TC_CallCountThreshold": "0x40"}, "|||0x40|"),
+        (Session.abrupt_exit, {"COMPlus_TC_CallCountThreshold": "0x60"}, "||||0x60"),
+    ]:
         with tempfile.TemporaryDirectory() as home:
-            custom = scenario is Session.abrupt_exit
-            editor = Session(str(args.exe.resolve()), Path(home), override_pgo=custom)
+            editor = Session(str(args.exe.resolve()), Path(home), runtime=policy)
             try:
                 scenario(editor)
                 for name in ("host-policy", "child-policy"):
-                    assert (Path(home)/name).read_text() == ("|1|" if custom else "||"), name
+                    assert (Path(home)/name).read_text() == expected, name
             finally:
                 editor.close()
     print(json.dumps(dict(sha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(),

@@ -17,9 +17,9 @@ python3 -I manage-linux.py status
 
 ### Linux PowerShell 的运行时选项
 
-增强入口使用私有 PSReadLine。为减少停止输入后的后台编译，它在当前 pwsh 中保留分层编译，立即开始统计调用次数并关闭动态 PGO。这也会影响本次会话里运行的其他 PowerShell 脚本。长时间运行计算任务时可以自行选择运行时策略。
+增强入口使用私有 PSReadLine。为减少停止输入后的后台编译，它在当前 pwsh 中保留分层编译，立即开始统计调用次数，关闭动态 PGO，并把方法升级编译的调用阈值设为 128。选择这个值的依据见[原包对照](validation/p7-performance.md#原生-ubuntu-2404-的第二轮-ci)。此设置也会影响本次会话里运行的其他 PowerShell 脚本。长时间运行计算任务时可以自行选择运行时策略。
 
-只有在未设置对应的 .NET 编译选项及 `DOTNET_STARTUP_HOOKS` 时才启用这组设置。随包校验的 UnixBridge 在用户配置脚本运行前移除三个临时环境变量。它们不会传给从配置脚本或编辑会话启动的程序。要保留动态 PGO，可单次指定 `DOTNET_TieredPGO=1`，例如
+只有在未设置对应的 .NET 编译选项（含 `DOTNET_TC_CallCountThreshold`、`COMPlus_TC_CallCountThreshold`）及 `DOTNET_STARTUP_HOOKS` 时才启用这组设置。随包校验的 UnixBridge 在用户配置脚本运行前移除四个临时环境变量。它们不会传给从配置脚本或编辑会话启动的程序。要保留动态 PGO，可单次指定 `DOTNET_TieredPGO=1`，例如
 
 ```bash
 DOTNET_TieredPGO=1 ~/.local/opt/blueberry-next-gnu/current/blueberry-next run --shell pwsh

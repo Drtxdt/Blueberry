@@ -15,8 +15,10 @@ pub(crate) fn prepare(command: &mut Command, dir: &Path, exe: &Path) -> Result<(
     fs::write(&bridge, BRIDGE)?;
     // Avoid a burst of background recompilation after editing stops. Keep
     // tiered compilation, start counting calls immediately and avoid dynamic
-    // profile instrumentation in this interactive host only. Never compose
-    // with a user's own hooks or override an explicit runtime policy.
+    // profile instrumentation in this interactive host only. At the default
+    // promotion threshold, short edits can leave hundreds of milliseconds of
+    // compilation queued. Promote frequently used methods after 128 calls.
+    // Never compose with user hooks or override an explicit runtime policy.
     if bridge.is_absolute()
         && bridge.to_str().is_some_and(|s| !s.contains(':'))
         && [
@@ -24,19 +26,22 @@ pub(crate) fn prepare(command: &mut Command, dir: &Path, exe: &Path) -> Result<(
             "DOTNET_TieredCompilation",
             "DOTNET_TieredPGO",
             "DOTNET_TC_CallCountingDelayMs",
+            "DOTNET_TC_CallCountThreshold",
             "COMPlus_TieredCompilation",
             "COMPlus_TieredPGO",
             "COMPlus_TC_CallCountingDelayMs",
+            "COMPlus_TC_CallCountThreshold",
         ]
         .iter()
         .all(|name| env::var_os(name).is_none())
     {
-        // The embedded bridge clears all three before Main, even for a
+        // The embedded bridge clears all four before Main, even for a
         // user profile that immediately launches another .NET application.
         command
             .env("DOTNET_STARTUP_HOOKS", &bridge)
             .env("DOTNET_TieredPGO", "0")
-            .env("DOTNET_TC_CallCountingDelayMs", "0");
+            .env("DOTNET_TC_CallCountingDelayMs", "0")
+            .env("DOTNET_TC_CallCountThreshold", "0x80");
     }
     // Include explicit system paths. pwsh may otherwise prepend bundled
     // modules ahead of the private path when normalizing PSModulePath.

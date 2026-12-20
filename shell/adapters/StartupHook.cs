@@ -9,5 +9,6 @@ internal static class StartupHook
         Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", null);
         Environment.SetEnvironmentVariable("DOTNET_TieredPGO", null);
         Environment.SetEnvironmentVariable("DOTNET_TC_CallCountingDelayMs", null);
+        Environment.SetEnvironmentVariable("DOTNET_TC_CallCountThreshold", null);
     }
 }
