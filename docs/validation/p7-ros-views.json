@@ -1,0 +1,1215 @@
+{
+  "exe_sha256": "f17f375630593a7153cec92d871565a355bf34e81cedf5205450225f0369a385",
+  "scope": "WSL Ubuntu 22.04, no-network Docker, production Bash adapter, system core images pinned in test-ros2-matrix.sh. Additional cold node checks in B. Humble B runs 2 and 3 include ros-humble-example-interfaces 0.9.3-2jammy.20260304.212531.",
+  "a": [
+    {
+      "run": 1,
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1318,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1318
+            }
+          ],
+          "loopback_peer": false
+        },
+        {
+          "elapsed_ms": 847,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1449,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1204,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1547,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1537,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 121,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 845,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1558,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1327,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1327
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 847,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1471,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1236,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1600,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 865,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 120,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 1065,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1566,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1341,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1341
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1182,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1784,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1218,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1578,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 867,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 853,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1584,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1202,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1202
+            }
+          ],
+          "loopback_peer": false
+        },
+        {
+          "elapsed_ms": 809,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1460,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1203,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1549,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 830,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 835,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1549,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1196,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1196
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 810,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1436,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1185,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1556,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 811,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 125,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 856,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1559,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1192,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1192
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 848,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1462,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1216,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1579,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 855,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 1074,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1595,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1169,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1169
+            }
+          ],
+          "loopback_peer": false
+        },
+        {
+          "elapsed_ms": 831,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1440,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1180,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1561,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 820,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 862,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1539,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1194,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1194
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1015,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1437,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1197,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1565,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1031,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 120,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 819,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1566,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1205,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1205
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 850,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1477,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1234,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1578,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 846,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 850,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1593,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    }
+  ],
+  "b": [
+    {
+      "run": 1,
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1226,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1226
+            }
+          ],
+          "loopback_peer": false
+        },
+        {
+          "elapsed_ms": 1764,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 855,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1464,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1204,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1542,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 831,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 847,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1555,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1235,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1235
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1491,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 819,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1426,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1201,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1561,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 819,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 869,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1548,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1211,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1211
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1788,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1086,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1470,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1203,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1572,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 836,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 852,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1586,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1322,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1322
+            }
+          ],
+          "loopback_peer": false
+        },
+        {
+          "elapsed_ms": 1471,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 838,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1481,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1190,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 822,
+          "resource": "action",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1537,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 839,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 838,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1526,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1173,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1173
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1469,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 818,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1425,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1194,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1564,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 836,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 832,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1561,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1205,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1205
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1463,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 824,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1452,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1212,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1584,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1060,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 853,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1577,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1161,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1161
+            }
+          ],
+          "loopback_peer": false
+        },
+        {
+          "elapsed_ms": 1420,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 848,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1462,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1179,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 815,
+          "resource": "action",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1538,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 827,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 826,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1529,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1178,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1178
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1412,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 827,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1419,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1186,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1574,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 833,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 853,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1545,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1192,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1192
+            }
+          ],
+          "loopback_peer": true
+        },
+        {
+          "elapsed_ms": 1467,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 851,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1467,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1214,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1593,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 873,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 120,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 872,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1591,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    }
+  ]
+}

@@ -58,6 +58,10 @@ def split_graph(kind, early=False, unsupported=False):
     observe = probe["observe"]
 
     def secondary(stack):
+        if kind == "node":
+            assert clock.now < .2, "node observers missed the shared initial window"
+        else:
+            assert clock.now >= .5
         observed.append("started")
         stack.callback(observed.append, "closed")
         if unsupported:
@@ -96,4 +100,29 @@ assert split_graph("topic", unsupported=True) == (["started", "closed"], set())
 assert 1.15 <= clock.now < 1.21
 with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/second", "/real"}):
     assert probe["snapshot"]([first, peer], "node") == {"/real"}
+
+
+def emitted(kind, current, sample):
+    output = StringIO()
+    with patch.dict(probe["emit"].__globals__, names=sample), redirect_stdout(output):
+        probe["emit"]([first, peer], kind, current, True)
+    return output.getvalue().splitlines()
+
+
+def related(node, kind):
+    assert kind == "node"
+    return {"/first", "/second", "/grower", "/bad\n/name", "/bad\t/name"}
+
+
+def unavailable(node, kind):
+    raise RuntimeError("graph unavailable")
+
+
+assert emitted("topic", {"/fruit"}, related) == ["/fruit", "node\t/grower"]
+assert emitted("service", {actual}, unavailable) == [actual]
+assert emitted("node", {"/plant"}, related) == ["/plant"]
+assert emitted("service", {management}, related) == [management]
+assert emitted("topic", set(), related) == []
+full = {f"/topic_{i}" for i in range(4096)}
+assert emitted("topic", full, related) == sorted(full)
 print("ROS 2 delayed, missing, management-only, split and empty graph observations passed")

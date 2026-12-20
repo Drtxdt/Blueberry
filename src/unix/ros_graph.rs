@@ -145,11 +145,40 @@ fn command(kind: Resource, vars: &BTreeMap<String, String>) -> Option<Command> {
     Some(cmd)
 }
 
+#[derive(Default)]
+struct Observation {
+    names: Vec<String>,
+    nodes: Vec<String>,
+}
+
+impl Observation {
+    fn decode(kind: Resource, data: &str) -> Self {
+        let mut observation = Self::default();
+        for line in data.lines().take(4096) {
+            if let Some(name) = line.strip_prefix("node\t") {
+                if kind != Resource::Node && valid_name(name) {
+                    observation.nodes.push(name.to_owned());
+                }
+            } else if valid_name(line) {
+                observation.names.push(line.to_owned());
+            }
+        }
+        for values in [&mut observation.names, &mut observation.nodes] {
+            values.sort_unstable();
+            values.dedup();
+        }
+        if observation.names.is_empty() {
+            observation.nodes.clear();
+        }
+        observation
+    }
+}
+
 fn collect(
     kind: Resource,
     vars: &BTreeMap<String, String>,
     stop: &AtomicBool,
-) -> Result<Vec<String>, &'static str> {
+) -> Result<Observation, &'static str> {
     let dir = tempfile::tempdir().map_err(|_| "unavailable")?;
     let mut cmd = command(kind, vars).ok_or("not-sourced")?;
     cmd.env("HOME", dir.path()).env("ROS_HOME", dir.path());
@@ -165,15 +194,7 @@ fn collect(
     let data = std::str::from_utf8(&out.stdout).map_err(|_| "invalid")?;
     // Warnings about deprecated middleware settings may appear on stderr
     // even when the probe successfully returns an empty graph.
-    let mut names: Vec<_> = data
-        .lines()
-        .filter(|s| valid_name(s))
-        .take(4096)
-        .map(str::to_owned)
-        .collect();
-    names.sort_unstable();
-    names.dedup();
-    Ok(names)
+    Ok(Observation::decode(kind, data))
 }
 
 struct SnapshotData {
@@ -189,6 +210,9 @@ struct State {
     worker: Option<mpsc::SyncSender<()>>,
     running: Option<(Resource, Arc<AtomicBool>)>,
     last: Option<SnapshotData>,
+    // The last endpoint query can see nodes missed by a short-lived node
+    // query. Never renew that observation's TTL when reading it.
+    related_nodes: Option<(Instant, Vec<String>)>,
     listener: Option<Wake>,
     environment: Option<Weak<BTreeMap<String, String>>>,
 }
@@ -199,7 +223,43 @@ impl State {
             stop.store(true, Ordering::Release);
         }
         self.last = None;
+        self.related_nodes = None;
         self.environment = None;
+    }
+
+    fn record(&mut self, kind: Resource, result: Result<Observation, &'static str>, at: Instant) {
+        if kind != Resource::Node || result.is_err() {
+            self.related_nodes = None;
+        }
+        let result = result.map(|observation| {
+            if !observation.nodes.is_empty() {
+                self.related_nodes = Some((at, observation.nodes));
+            }
+            observation.names
+        });
+        self.last = Some(SnapshotData {
+            resource: kind,
+            at,
+            result,
+        });
+    }
+
+    // Only supplement a completed, successful node query. An error, a
+    // cancelled query or an in-flight query must not expose cached peers.
+    fn visible<'a>(
+        &'a self,
+        kind: Resource,
+        names: &'a [String],
+        now: Instant,
+    ) -> impl Iterator<Item = &'a String> {
+        let related = self
+            .related_nodes
+            .as_ref()
+            .filter(|(at, _)| kind == Resource::Node && now.duration_since(*at) < TTL)
+            .into_iter()
+            .flat_map(|(_, nodes)| nodes)
+            .filter(|node| names.binary_search(node).is_err());
+        names.iter().chain(related).take(4096)
     }
 }
 
@@ -359,7 +419,10 @@ impl Graph {
                     return;
                 }
             };
-            for name in names.iter().filter(|name| name.starts_with(prefix)) {
+            for name in s
+                .visible(kind, names, Instant::now())
+                .filter(|name| name.starts_with(prefix))
+            {
                 rows.candidates.push(Candidate {
                     id: format!("ros2.{}:{name}", kind.family()),
                     label: name.clone(),
@@ -439,11 +502,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             } else {
                 state.running = None;
                 let status = result.as_ref().err().copied().unwrap_or("ready");
-                state.last = Some(SnapshotData {
-                    resource: kind,
-                    at: Instant::now(),
-                    result,
-                });
+                state.record(kind, result, Instant::now());
                 (status, state.listener.clone())
             }
         };
@@ -499,11 +558,45 @@ mod tests {
     }
 
     #[test]
+    fn related_nodes_are_typed_deduplicated_and_expire_on_their_original_deadline() {
+        let at = Instant::now();
+        let mut state = State::default();
+        let topics = Observation::decode(
+            Resource::Topic,
+            "/fruit\nnode\t/grower\nnode\t/listener\nnode\t/grower\nnode\t/invalid name\nnode\t/bad\t/api\n",
+        );
+        assert_eq!(topics.names, ["/fruit"]);
+        assert_eq!(topics.nodes, ["/grower", "/listener"]);
+        state.record(Resource::Topic, Ok(topics), at);
+        assert_eq!(state.visible(Resource::Topic, &[], at).count(), 0);
+        let nodes = Observation::decode(Resource::Node, "/listener\nnode\t/not_from_a_peer\n");
+        assert!(nodes.nodes.is_empty());
+        state.record(Resource::Node, Ok(nodes), at + Duration::from_millis(1600));
+        let names = state.last.as_ref().unwrap().result.as_ref().unwrap();
+        let visible = |age| {
+            state
+                .visible(Resource::Node, names, at + age)
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            visible(TTL - Duration::from_millis(1)),
+            ["/listener", "/grower"]
+        );
+        assert_eq!(visible(TTL), ["/listener"]);
+        state.record(Resource::Node, Err("timeout"), at);
+        assert!(state.related_nodes.is_none());
+        let empty = Observation::decode(Resource::Service, "node\t/ghost\n");
+        assert!(empty.nodes.is_empty());
+    }
+
+    #[test]
     fn invalidate_stops_the_worker_and_drops_the_previous_environment() {
         let signal = Arc::new(AtomicBool::new(false));
         let mut state = State {
             environment: Some(Weak::new()),
             running: Some((Resource::Node, signal.clone())),
+            related_nodes: Some((Instant::now(), vec!["/previous_domain".into()])),
             last: Some(SnapshotData {
                 resource: Resource::Topic,
                 at: Instant::now(),
@@ -514,5 +607,6 @@ mod tests {
         state.invalidate();
         assert!(signal.load(Ordering::Acquire));
         assert!(state.running.is_none() && state.environment.is_none() && state.last.is_none());
+        assert!(state.related_nodes.is_none());
     }
 }

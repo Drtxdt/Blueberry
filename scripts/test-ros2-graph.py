@@ -272,7 +272,7 @@ class Shell:
             time.sleep(.02)
 
 
-def exercise(exe, root):
+def exercise(exe, root, *, require_action=False):
     shell = Shell(exe, root)
     try:
         shell.start()
@@ -287,6 +287,11 @@ def exercise(exe, root):
         shell.configure(True)
         with graph(root) as has_action, observer() as ready:
             shell.events.append(ready)
+            if require_action:
+                assert has_action, "requested action test has no example_interfaces"
+            # Cover both a cold node lookup and switching from a topic
+            # to its publisher. Neither query may rely on a daemon.
+            shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
             shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
             shell.query("ros2 topic echo /bb_orchid_topic std_msgs/msg/Str",
                         "ros2 topic echo /bb_orchid_topic std_msgs/msg/String")
@@ -326,7 +331,9 @@ def exercise(exe, root):
 if __name__ == "__main__":
     arg = argparse.ArgumentParser(description=__doc__)
     arg.add_argument("exe", type=Path)
-    exe = arg.parse_args().exe.resolve(strict=True)
+    arg.add_argument("--require-action", action="store_true")
+    options = arg.parse_args()
+    exe = options.exe.resolve(strict=True)
     assert os.environ["ROS_DISTRO"] in ("humble","jazzy","lyrical")
     with tempfile.TemporaryDirectory(prefix="bb-ros-") as base:
         os.environ.update(HOME=base, ROS_HOME=base, ROS_DOMAIN_ID="71",
@@ -341,6 +348,6 @@ if __name__ == "__main__":
             # unicast peer to all participants, including the native CLI,
             # so discovery need not depend on a multicast-capable interface.
             os.environ.setdefault("ROS_STATIC_PEERS", "127.0.0.1")
-        events = exercise(str(exe), Path(base))
+        events = exercise(str(exe), Path(base), require_action=options.require_action)
     print(json.dumps(dict(sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
                           distro=os.environ["ROS_DISTRO"], events=events)))

@@ -89,7 +89,38 @@ def snapshot(nodes, kind):
     return current
 
 
-def observe(node, kind, *, started=None):
+def emit(nodes, kind, current, include_nodes):
+    # Leave space for middleware warnings under the process output cap.
+    # The requested resource always takes precedence over related nodes.
+    remaining = 192 * 1024
+    count = 0
+
+    def write(values, prefix):
+        nonlocal remaining, count
+        for name in sorted(values):
+            if not name.isascii() or not name.isprintable() or len(name) > 256:
+                continue
+            size = len(prefix) + len(name) + 1
+            if count >= 4096 or (prefix and size > remaining):
+                return False
+            print(prefix + name)
+            count += 1
+            remaining -= size
+        return True
+
+    if not write(current, "") or not include_nodes or kind == "node":
+        return
+    if has_application(kind, current):
+        # Read the same participants' local graph before destroying them.
+        # No new process, subscription or user-supplied filter.
+        try:
+            related = snapshot(nodes, "node")
+        except (AttributeError, RuntimeError, OSError):
+            return
+        write(related, "node\t")
+
+
+def observe(node, kind, *, started=None, include_nodes=False):
     # No additional process, subscription or extension of the original
     # observation budget. The parent also bounds imports and shutdown.
     start = changed = time.monotonic()
@@ -110,16 +141,16 @@ def observe(node, kind, *, started=None):
             closing = (started is not None and now - started >= 1.60
                        and now - start >= .40 and stable >= .20 and has_application(kind, current))
             if closing or settled(kind, current, now - start, stable):
-                for name in sorted(current)[:4096]:
-                    if "\n" not in name and "\r" not in name:
-                        print(name)
+                emit(nodes, kind, current, include_nodes)
                 return
             # A visible node can be a long-lived listener. It tells us
             # nothing about whether this participant saw the publisher.
             # Consult a second view within the existing node settle time,
             # without passing the user's filter to the discovery process.
-            if (not attempted and .50 <= now - start < .85
-                    and (kind == "node" or not has_application(kind, current))):
+            # Overlap the node observers from the start. Waiting half a
+            # second can miss the same initial announcement in both views.
+            if (not attempted and now - start < .85
+                    and (kind == "node" or (now - start >= .50 and not has_application(kind, current)))):
                 attempted = True
                 try:
                     nodes.append(second_observer(stack))
@@ -135,7 +166,7 @@ if __name__ == "__main__":
     try:
         observer = discovery_node()
         try:
-            observe(observer, sys.argv[1], started=STARTED)
+            observe(observer, sys.argv[1], started=STARTED, include_nodes=True)
         finally:
             observer.destroy_node()
     finally:
