@@ -28,6 +28,9 @@ PROFILE = r"""
 [IO.File]::WriteAllText("$HOME/host-policy",
     "$env:DOTNET_STARTUP_HOOKS|$env:DOTNET_TieredPGO|$env:DOTNET_TC_CallCountingDelayMs|$env:DOTNET_TC_CallCountThreshold|$env:COMPlus_TC_CallCountThreshold")
 /bin/sh -c 'printf "%s|%s|%s|%s|%s" "$DOTNET_STARTUP_HOOKS" "$DOTNET_TieredPGO" "$DOTNET_TC_CallCountingDelayMs" "$DOTNET_TC_CallCountThreshold" "$COMPlus_TC_CallCountThreshold" > "$HOME/child-policy"'
+# The adapter must leave these profile additions alone, including empty
+# entries and spaces, and strip its own module path before the first prompt.
+$env:PSModulePath = "$HOME/先 加::" + $env:PSModulePath + ":$HOME/后 加"
 function global:prompt { 'bb> ' }
 Set-PSReadLineOption -HistorySaveStyle SaveNothing -PredictionSource None
 Set-Alias -Name berrydev -Value Get-Item -Scope Global
@@ -137,6 +140,11 @@ class Session:
         data = self.send(marker=b"bb> ", timeout=12)
         assert b"PowerShell 7.6." in data and b"WARNING" not in data
         self.send()
+        self.send(b"/bin/sh -c 'printf %s \"$PSModulePath\" > \"$HOME/child-modules\"'\r", b"bb> ")
+        modules = (self.root / "child-modules").read_text().split(":")
+        assert modules[:2] == [str(self.root / "先 加"), ""]
+        assert modules[-1] == str(self.root / "后 加")
+        assert not any("blueberry-shell-" in p for p in modules), modules
         for text, label, expected in [
             ("git sw", "switch", "git switch"),
             ("Get-Ch", "Get-ChildItem", "Get-ChildItem"),

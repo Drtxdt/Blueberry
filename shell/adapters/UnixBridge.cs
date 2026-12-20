@@ -31,6 +31,31 @@ public sealed class UnixBridge : IDisposable
     volatile bool disconnected;
     Process? relay;
 
+    // The profile has already run. Keep its edits and remove only the
+    // session-private module directory before a child shell can inherit it.
+    // One managed call avoids compiling a PowerShell filter on every start.
+    public static UnixBridge Start(string root, string patch, string keys, string trigger, string hub, int auto)
+    {
+        string? paths = Environment.GetEnvironmentVariable("PSModulePath");
+        if (paths != null)
+        {
+            string modules = Path.Combine(root, "modules");
+            string[] entries = paths.Split(':');
+            int kept = 0;
+            foreach (string entry in entries)
+                if (entry != modules) entries[kept++] = entry;
+            if (kept != entries.Length)
+                Environment.SetEnvironmentVariable("PSModulePath", string.Join(":", entries, 0, kept));
+        }
+        if (Editor.EditorIntegrationPatch != patch)
+            throw new InvalidOperationException("Another PSReadLine module was loaded first.");
+        string endpoint = Environment.GetEnvironmentVariable("BLUEBERRY_EDITOR_SOCKET")
+            ?? throw new InvalidOperationException("Missing editor socket.");
+        string binary = Environment.GetEnvironmentVariable("BLUEBERRY_BIN")
+            ?? throw new InvalidOperationException("Missing editor executable.");
+        return new UnixBridge(endpoint, binary, keys, trigger, hub, auto != 0);
+    }
+
     public UnixBridge(string endpoint, string binary, string keys, string trigger, string hub, bool auto)
     {
         program = binary;
@@ -83,18 +108,34 @@ public sealed class UnixBridge : IDisposable
         CloseRelay();
     }
 
-    static bool Plain(string value) => !value.Any(char.IsControl);
-    static bool ValidName(string name) => name.Length is > 0 and <= 128 &&
-        name.All(c => char.IsLetterOrDigit(c) || "_+.@-:".Contains(c));
+    static bool Plain(string value)
+    {
+        foreach (char c in value)
+            if (char.IsControl(c)) return false;
+        return true;
+    }
+
+    static bool ValidName(string name)
+    {
+        if (name.Length is 0 or > 128) return false;
+        foreach (char c in name)
+            if (!char.IsLetterOrDigit(c) && !"_+.@-:".Contains(c)) return false;
+        return true;
+    }
 
     void Begin(string root, string history)
     {
         cwd = root;
         active = Plain(root) && root.StartsWith('/');
         if (!active) return;
-        var env = variables.Select(name => Environment.GetEnvironmentVariable(name) ?? "")
-                           .Select(v => Plain(v) ? v : "");
-        output.WriteLine("env\t" + string.Join('\t', env));
+        var packet = new StringBuilder("env");
+        foreach (string name in variables)
+        {
+            packet.Append('\t');
+            string? value = Environment.GetEnvironmentVariable(name);
+            if (value != null && Plain(value)) packet.Append(value);
+        }
+        output.WriteLine(packet.ToString());
         var groups = new[] { new StringBuilder(), new StringBuilder(), new StringBuilder(), new StringBuilder() };
         // Never send function bodies, alias definitions or arbitrary variable values.
         using var commands = Editor.GetEditorCommands();
@@ -113,7 +154,9 @@ public sealed class UnixBridge : IDisposable
         foreach (string name in Environment.GetEnvironmentVariables().Keys)
             if (groups[3].Length < 9600 && ValidName(name))
                 groups[3].Append(name).Append(' ');
-        output.WriteLine("shell\t" + string.Join('\t', groups.Select(g => g.ToString())));
+        packet.Clear().Append("shell");
+        foreach (var group in groups) packet.Append('\t').Append(group);
+        output.WriteLine(packet.ToString());
     }
 
     void Clear()
