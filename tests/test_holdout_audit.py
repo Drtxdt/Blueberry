@@ -73,6 +73,16 @@ class HoldoutScoringTests(unittest.TestCase):
     def audit(self):
         return CHECK["audit"](self.plan, self.expected, dict(plan_sha256=self.expected, runs=self.runs), self.registry)
 
+    def test_interruption_and_fixture_drift_are_not_successful_runs(self):
+        report = dict(plan_sha256=self.expected, runs=self.runs, failed="TimeoutError")
+        with self.assertRaisesRegex(ValueError, "Interrupted"):
+            CHECK["audit"](self.plan, self.expected, report, self.registry)
+        for key, value in (("fixture", "jammy-humble"), ("commit", "e"*40), ("packages", {"git": "a"*64})):
+            raw = json.dumps({**json.loads(self.plan), key: value}).encode()
+            signature = hashlib.sha256(raw).hexdigest()
+            with self.assertRaisesRegex(ValueError, "Changed trial"):
+                CHECK["audit"](raw, signature, dict(runs=self.runs, plan_sha256=signature), self.registry)
+
     def test_miss_remains_in_denominator(self):
         self.runs[0]["rows"][0].update(labels=[], visible_ns=None, accept_ns=None, buffer=None, buffer_ns=None)
         result = self.audit()
@@ -97,7 +107,8 @@ class HoldoutScoringTests(unittest.TestCase):
             self.audit()
 
     def test_reject_reclassified_or_unmodified_input(self):
-        for patch in (dict(group="ros"), dict(scope="coverage"), dict(buffers=["python -m pip ins --help"])):
+        for patch in (dict(group="ros"), dict(scope="coverage"), dict(path="1"),
+                      dict(buffers=["python -m pip ins --help"])):
             plan = json.loads(self.plan)
             plan["tasks"][0].update(patch)
             with self.assertRaises(ValueError):

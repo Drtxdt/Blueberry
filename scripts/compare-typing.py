@@ -43,7 +43,7 @@ def line_at(screen, y):
     return "".join(screen.buffer[y][x].data for x in range(screen.columns))
 
 
-def labels(screen, mode):
+def labels(screen, mode, *, path=False):
     # The first line of the alternate Blueberry screen is a preview.
     # Never count previews, right-column help, source/usage or status text.
     entries = []
@@ -59,7 +59,9 @@ def labels(screen, mode):
                 "│" + row.split("│", 2)[1] if row.startswith("│") else "",
             )
         if match:
-            entries.append((match[2], bool(match[1].strip())))
+            # Paths can contain spaces. Only the left column is selectable.
+            label = match.string[match.start(2):].split("│", 1)[0].rstrip() if path else match[2]
+            entries.append((label, bool(match[1].strip())))
     return entries
 
 
@@ -167,10 +169,13 @@ def require_fresh(other):
         raise ValueError("Unexpected packages in a fresh offline installation")
 
 
-def session(args, mode, lang, tasks):
+def session(args, mode, lang, tasks, *, observe=trial, prepare=None, rows=None, initialize=b""):
     with tempfile.TemporaryDirectory(prefix="bb-typing-") as home:
         root = Path(home)
-        bench["fixture"](root)
+        if prepare:
+            prepare(root)
+        else:
+            bench["fixture"](root)
         setup = "autoload -Uz compinit && compinit -D && " if args.setup != "legacy" else ""
         if mode == "rfig":
             env = {
@@ -212,36 +217,39 @@ def session(args, mode, lang, tasks):
         )
         try:
             term.cancel()
-            term.write(setup.encode() + paired["ZLE_INSTALL"])
+            widget = paired["ZLE_INSTALL"]
+            if initialize:
+                # Do not signal readiness if the selected environment failed.
+                widget = b"{ " + widget.rstrip(b"\r") + b"; } || exit 1\r"
+            term.write(setup.encode() + initialize + widget)
             term.read(b"BBARMED", 10)
             term.read(b"\0", 0.16, partial=True)
-            rows = []
+            if rows is None:
+                rows = []
             for task in tasks:
-                row = trial(term, mode, task)
+                row = observe(term, mode, task)
                 rows.append(row)
-                if row["status"] != "ok":
+                if observe is trial and row["status"] != "ok":
                     print(mode, row["typed"], row["status"], row["rank"], flush=True)
             if args.setup == "fresh" and mode.startswith("psc"):
                 require_fresh(other)
-            print(mode, lang, len(rows), sum(r["correct"] for r in rows), flush=True)
+            if observe is trial:
+                print(mode, lang, len(rows), sum(r["correct"] for r in rows), flush=True)
             return rows
         finally:
             term.close()
 
 
-def run(args):
-    raw_tasks = args.tasks.read_bytes().replace(b"\r\n", b"\n")
-    if hashlib.sha256(raw_tasks).hexdigest() != TASK_HASH:
-        raise ValueError("The declared task set changed")
-    tasks = json.loads(raw_tasks)["tasks"]
-    if len(tasks) != 20 or sum(x["timed"] for x in tasks) != 19:
-        raise ValueError("Incomplete task set")
+def check_rfig(directory):
     for name, value in {
         "rfig": "92c6e8d5364d73036013a0ce1dc4e8f50a7cda3ffdbb9be4d68b482514eb99f5",
         "rfig.zsh": "9ea6153ba2a86ed6da619bd0687305154d34d9bd635f11b0cadce6247decfe4d",
     }.items():
-        if digest(args.rfig / name) != value:
+        if digest(directory / name) != value:
             raise ValueError("Expected pinned rfig v0.3.1")
+
+
+def check_psc(args, mappings):
     for name, value in paired["HASH"].items():
         if digest(args.psc / "bin/linux-x64" / name) != value:
             raise ValueError("Expected pinned PSCompletions 8.0.6")
@@ -251,12 +259,26 @@ def run(args):
     if args.setup != "fresh":
         catalog = json.loads((args.psc / "data/temp/completions.json").read_bytes())
         aliases = json.loads((args.psc / "data/settings.json").read_bytes())["alias"]
-        for cmd, pkg in [("grep", "grep@GNU"), ("git", "git")]:
+        for cmd, pkg in mappings.items():
+            if not re.fullmatch(r"[a-zA-Z0-9_+@.-]+", pkg) or pkg in (".", ".."):
+                raise ValueError("Invalid package ID")
             packages[pkg] = (
                 (args.psc / "data/completions" / pkg / ".update").read_text().strip()
             )
             if cmd not in aliases[pkg] or catalog["update"][pkg] != packages[pkg]:
                 raise ValueError("Incomplete command mapping")
+    return packages
+
+
+def run(args):
+    raw_tasks = args.tasks.read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(raw_tasks).hexdigest() != TASK_HASH:
+        raise ValueError("The declared task set changed")
+    tasks = json.loads(raw_tasks)["tasks"]
+    if len(tasks) != 20 or sum(x["timed"] for x in tasks) != 19:
+        raise ValueError("Incomplete task set")
+    check_rfig(args.rfig)
+    packages = check_psc(args, {"grep": "grep@GNU", "git": "git"})
     results = {
         "schema": 2,
         "setup": args.setup,

@@ -45,6 +45,7 @@ def validate(plan, registration):
             continue
         require(task["scope"] in ("shared", "coverage"), "Unknown scope")
         require(type(task["timed"]) is bool, "Unknown timing eligibility")
+        require(type(task.get("path", False)) is bool, "Invalid path label mode")
         if not task["timed"]:
             require(nonempty(task["reason"]), "Missing timing exclusion")
         require(nonempty(task["typed"]) and isinstance(task["suffix"], str), "Missing edit context")
@@ -81,6 +82,10 @@ def observation(task, mode, row):
     menu = row["labels"]
     require(isinstance(menu, list) and all(map(nonempty, menu)), "Expected visible labels")
     rank = next((i for i, value in enumerate(menu, 1) if value in task["labels"]), None)
+    retained = row.get("retained", False)
+    require(type(retained) is bool and (not retained or (
+        mode in ("auto", "rfig") and len(menu) == 1 and rank == 1
+    )), "A retained selection must be a sole visible automatic match")
     visible, accepted, finish = (row.get(k) for k in ("visible_ns", "accept_ns", "buffer_ns"))
     if rank:
         nanos(visible)
@@ -119,8 +124,12 @@ def summarize(tasks, mode, rows):
 
 def audit(plan_bytes, expected, report, registration):
     require(digest(plan_bytes) == expected == report["plan_sha256"], "Trial plan changed")
+    require("failed" not in report, "Interrupted collection")
     plan = read(plan_bytes)
     tasks = validate(plan, registration)
+    for key in ("packages", "fixture", "commit"):
+        if key in plan:
+            require(report.get(key) == plan[key], "Changed trial " + key)
     modes = plan["pair"]
     runs = report["runs"]
     require(len(runs) == 8, "Two languages, two orders and both tools required")
@@ -137,6 +146,7 @@ def audit(plan_bytes, expected, report, registration):
                 expected_exe = plan["blueberry" if mode == modes[0] else "peer"]
                 require(run["executable"] == expected_exe and run["editor"] == plan["editor"], "Changed build")
                 groups[mode] = summarize(tasks, mode, run["rows"])
+                groups[mode]["retained"] = sum(r.get("retained", False) for r in run["rows"])
             left, right = (groups[mode]["shared"] for mode in modes)
             delta = SCORE["difference"](left, right) if left["timed"] else None
             rounds.append(dict(groups=groups, difference=delta))
