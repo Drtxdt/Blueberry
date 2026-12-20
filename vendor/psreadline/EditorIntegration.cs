@@ -1,6 +1,7 @@
 // Blueberry editor integration, API v1. MIT licensed; upstream editing stays intact.
 using System;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Collections.Generic;
 using System.Management.Automation;
@@ -10,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.9"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.10"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -193,6 +194,99 @@ namespace Microsoft.PowerShell
         // Set by the read worker only when its bounded console drain was cut
         // short. The key-read and request events transfer queue ownership.
         private bool _editorRefillPending;
+
+        // This is a readiness hint for PSReadLine's existing reader. Never
+        // consume or dispatch a Windows input record here. Repeated calls to
+        // Console.KeyAvailable can cost several console-server round trips
+        // per ordinary character (including its key-up).
+        [StructLayout(LayoutKind.Explicit, Size = 20)]
+        private struct EditorInputRecord
+        {
+            [FieldOffset(0)] internal ushort Kind;
+            [FieldOffset(4)] internal int Down;
+            [FieldOffset(8)] internal ushort Repeat;
+            [FieldOffset(10)] internal ushort Key;
+            [FieldOffset(14)] internal ushort Text;
+            [FieldOffset(16)] internal uint State;
+        }
+
+        [DllImport("kernel32.dll", EntryPoint = "GetStdHandle", ExactSpelling = true)]
+        private static extern IntPtr EditorInputHandle(int which);
+
+        [DllImport("kernel32.dll", EntryPoint = "PeekConsoleInputW", ExactSpelling = true)]
+        private static extern bool EditorPeek(IntPtr handle, [Out] EditorInputRecord[] records,
+                                             uint length, out uint read);
+
+        private EditorInputRecord[] _editorLookahead;
+
+        private static bool EditorOrdinaryKey(ushort key, ushort text, uint state, ushort repeat)
+        {
+            // Exclude physical modifiers, control/escape records, composition,
+            // repetitions and key codes that Console.ReadKey can ignore.
+            if ((state & 31u) != 0 || repeat != 1 || text < 32 || text > 126 ||
+                (text >= 'A' && text <= 'Z')) return false;
+            return key == 0 || key == 32 || (key >= 48 && key <= 57) ||
+                   (key >= 65 && key <= 90) || (key >= 186 && key <= 192) ||
+                   (key >= 219 && key <= 222);
+        }
+
+        private static int EditorReadyPrefix(EditorInputRecord[] records, uint count)
+        {
+            int keys = 0;
+            for (int i = 0; i < count; i++)
+            {
+                var record = records[i];
+                if (record.Kind != 1) break;
+                if (record.Down == 0)
+                {
+                    // A normal release can have an empty text field. Never
+                    // count a release as input or skip over an Alt sequence.
+                    if (i == 0 || records[i - 1].Down == 0 ||
+                        record.Key != records[i - 1].Key || (record.State & 31u) != 0)
+                        break;
+                    continue;
+                }
+                if (!EditorOrdinaryKey(record.Key, record.Text, record.State, record.Repeat)) break;
+                keys++;
+            }
+            return keys;
+        }
+
+        private int EditorReadyCount()
+        {
+            var records = _editorLookahead ?? (_editorLookahead = new EditorInputRecord[64]);
+            try
+            {
+                uint count;
+                if (!EditorPeek(EditorInputHandle(-10), records, (uint)records.Length, out count))
+                    return 0;
+                return EditorReadyPrefix(records, count);
+            }
+            catch (DllNotFoundException) { return 0; }
+            catch (EntryPointNotFoundException) { return 0; }
+            catch (System.Security.SecurityException) { return 0; }
+            finally { Array.Clear(records, 0, records.Length); }
+        }
+
+        private bool EditorInputAvailable(bool afterWake, ref int remaining)
+        {
+            if (remaining > 0)
+            {
+                remaining--;
+                return true;
+            }
+            if (!_console.KeyAvailable) return false;
+            // Only after a printable key, on the single input worker, and
+            // only once per bounded drain. No peeking on an empty console.
+            if (remaining < 0 && afterWake && _editorReadBurst &&
+                Environment.OSVersion.Platform == PlatformID.Win32NT &&
+                _console is Internal.VirtualTerminal && Internal.VirtualTerminal.EditorReadsConsole &&
+                !_charMap.InEscapeSequence)
+            {
+                remaining = Math.Max(0, EditorReadyCount() - 1);
+            }
+            return true;
+        }
 
         private bool EditorCanDequeue()
         {

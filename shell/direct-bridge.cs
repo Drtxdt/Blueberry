@@ -610,7 +610,7 @@ namespace Blueberry.Direct {
                 int prepared=0, failed=0;
                 try {
                     var methods=readLine.GetMethods(flags);
-                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorCanDequeue","EditorPlainText","EditorCanDeferText","ReadKeyThreadProc","ReadOneOrMoreKeys","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
+                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorCanDequeue","EditorInputAvailable","EditorReadyCount","EditorReadyPrefix","EditorOrdinaryKey","EditorPlainText","EditorCanDeferText","ReadKeyThreadProc","ReadOneOrMoreKeys","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
                         foreach(MethodInfo method in methods) {
                             if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
                             try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }

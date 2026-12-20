@@ -1,6 +1,17 @@
+--- a/PSReadLine/ConsoleLib.cs
++++ b/PSReadLine/ConsoleLib.cs
+@@ -19,5 +19,8 @@
+         private static Lazy<Func<bool, ConsoleKeyInfo>> _readKeyMethod = new Lazy<Func<bool, ConsoleKeyInfo>>(
+             () => _readKeyOverride == null ? Console.ReadKey : _readKeyOverride);
+
++        internal static bool EditorReadsConsole =>
++            _readKeyOverride == null && _readKeyMethod.Value.Method.DeclaringType == typeof(Console);
++
+         public int CursorLeft
+         {
 --- a/PSReadLine/ReadLine.cs
 +++ b/PSReadLine/ReadLine.cs
-@@ -87,9 +87,11 @@
+@@ -87,9 +87,12 @@
              return runspace?.ConnectionInfo != null;
          }
 
@@ -10,10 +21,12 @@
              _readkeyStopwatch.Restart();
 +            _editorRefillPending = false;
 +            bool stop = false;
-             while (_console.KeyAvailable)
+-            while (_console.KeyAvailable)
++            int remaining = -1;
++            while (EditorInputAvailable(afterWake, ref remaining))
              {
                  // _charMap is only guaranteed to accumulate input while KeyAvailable
-@@ -102,14 +104,20 @@
+@@ -102,14 +105,20 @@
                      var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
@@ -37,7 +50,7 @@
              if (_queuedKeys.Count == 0)
              {
                  while (!_charMap.KeyAvailable)
-@@ -143,6 +151,11 @@
+@@ -143,6 +152,11 @@
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
                  }
@@ -49,7 +62,7 @@
              }
          }
 
-@@ -167,8 +180,11 @@
+@@ -167,8 +181,11 @@
              }
          }
  
@@ -63,7 +76,7 @@
              // Reading a key is handled on a different thread.  During process shutdown,
              // PowerShell will wait in it's ConsoleCtrlHandler until the pipeline has completed.
              // If we're running, we're most likely blocked waiting for user input.
-@@ -182,8 +198,10 @@
+@@ -182,8 +199,10 @@
              // be unblocked and instead blocks on events we control.
 
              // First, set an event so the thread to read a key actually attempts to read a key.
@@ -74,7 +87,7 @@
              int handleId;
              System.Management.Automation.PowerShell ps = null;
  
-@@ -197,7 +215,12 @@
+@@ -197,7 +216,12 @@
                      //   - 300ms - to process events if we're idle
                      //   - processing of events is requested externally
                      //   - ReadLine cancellation is requested externally
@@ -88,7 +101,7 @@
                      if (handleId != WaitHandle.WaitTimeout && handleId != EventProcessingRequested)
                          break;
  
-@@ -237,12 +260,14 @@
+@@ -237,12 +261,14 @@
                              // and rerender if so.
                              var console = _singleton._console;
                              var y = console.CursorTop;
@@ -103,7 +116,7 @@
                          }
                      }
                  }
-@@ -361,7 +386,7 @@
+@@ -361,7 +387,7 @@
  
                      _singleton._cancelReadCancellationToken = cancellationToken;
                      _singleton._requestKeyWaitHandles[2] = _singleton._cancelReadCancellationToken.WaitHandle;
@@ -112,7 +125,7 @@
                  }
                  catch (OperationCanceledException)
                  {
-@@ -480,8 +505,9 @@
+@@ -480,8 +506,9 @@
                  var moveToLineCommandCount = _moveToLineCommandCount;
                  var moveToEndOfLineCommandCount = _moveToEndOfLineCommandCount;
  
@@ -124,7 +137,7 @@
                  if (_inputAccepted)
                  {
                      return MaybeAddToHistory(_buffer.ToString(), _edits, _undoEditIndex);
-@@ -552,6 +578,7 @@
+@@ -552,6 +579,7 @@
                          _moveToLineDesiredColumn = -1;
                      }
                  }

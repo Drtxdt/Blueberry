@@ -142,3 +142,13 @@ That key stays in the queue during the handoff, so an empty console
 cannot send the worker into a blocking read. Each pass keeps the original
 time limit and ends on a non-text key. The final key still renders through
 PSReadLine. A single keystroke and the Unix read path are unchanged.
+
+Patch v1.10 uses [PeekConsoleInputW](https://learn.microsoft.com/en-us/windows/console/peekconsoleinput)
+on the Windows read worker only after a printable wakeup and a successful
+native availability check. It counts consecutive ordinary key presses in
+at most 64 queued records. A matching key release adds no count. Controls,
+modifiers, repeats, non-ASCII text and other event types end the prefix.
+The temporary record array is cleared before returning. No event data is
+logged. A hint lives only for the remainder of the current bounded pass.
+PSReadLine still reads every key via its original console and character
+map. Custom console readers, empty queues and Unix retain their checks.
