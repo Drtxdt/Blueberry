@@ -77,7 +77,8 @@ class HoldoutScoringTests(unittest.TestCase):
         report = dict(plan_sha256=self.expected, runs=self.runs, failed="TimeoutError")
         with self.assertRaisesRegex(ValueError, "Interrupted"):
             CHECK["audit"](self.plan, self.expected, report, self.registry)
-        for key, value in (("fixture", "jammy-humble"), ("commit", "e"*40), ("packages", {"git": "a"*64})):
+        for key, value in (("fixture", "jammy-humble"), ("commit", "e"*40), ("packages", {"git": "a"*64}),
+                           ("psreadline", "2.4.5"), ("relay", "1"*64)):
             raw = json.dumps({**json.loads(self.plan), key: value}).encode()
             signature = hashlib.sha256(raw).hexdigest()
             with self.assertRaisesRegex(ValueError, "Changed trial"):

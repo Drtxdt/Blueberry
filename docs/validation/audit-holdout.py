@@ -127,7 +127,7 @@ def audit(plan_bytes, expected, report, registration):
     require("failed" not in report, "Interrupted collection")
     plan = read(plan_bytes)
     tasks = validate(plan, registration)
-    for key in ("packages", "fixture", "commit"):
+    for key in ("packages", "fixture", "commit", "psreadline", "relay"):
         if key in plan:
             require(report.get(key) == plan[key], "Changed trial " + key)
     modes = plan["pair"]

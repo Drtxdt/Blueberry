@@ -46,6 +46,37 @@ python3 -B docs/validation/audit-holdout.py review.json observations.json \
 
 两个工具都关闭预测文字和历史保存，用 PSReadLine 的 `GetBufferState` 读取整行后撤销。只在备用屏幕中确认已选中的对照项，主屏幕另有 Enter 保护。手动与自动时钟和另三个 Shell 一致。仅支持单行输入，后文如含 UTF-16 代理对，采集前须单列为采集限制，不能按错位光标计时。`jammy-humble` 只从固定路径导入约定的工具环境变量并检查 ROS 插件。
 
+## Windows 交互式采集
+
+[Windows 采集器](powershell/holdout_windows.py)使用和[历史对照](powershell/README.md)相同的 120 × 30 ConPTY 中转程序和 UTF-8 解码器。需要隔离的 Windows x64 测试账户、CPython 3.13、pyte、wcwidth、已核验的 Windows 核心包、独立的 Gallery 8.0.6 原模块、指定版本的原版 PSReadLine 与按上述说明构建的 `paired_conpty.exe`。使用离线环境和专用合成工作目录，不传入个人配置。启动脚本无任务文本，禁用历史保存和预测。目录用 `directories` 登记相对路径。只收录能够在 120 列显示的单行编辑，后文不含 UTF-16 代理对。
+
+除通用审定字段外，提前记录以下信息。文件摘要均使用 SHA-256 小写十六进制。
+
+- `fixture` 为 `win-clean`。登记 `shell` 为 `powershell` 或 `pwsh`、`editor` 为对应 Shell 的文件摘要，`psreadline` 为 `2.0.0` 或 `2.4.5`。PowerShell 7 只测 2.4.5。`stock` 登记独立原版 PSReadLine 清单同目录的 psd1、psm1、ps1、dll 文件名和摘要。`relay` 记录中转程序摘要。另核对实际载入的编辑器 DLL。
+- `package`、`commit` 和 `blueberry` 对应原始 ZIP、提交和其中的 EXE。`peer` 为 Windows x64 版 psc.exe 的摘要。入口脚本和菜单程序同时核对[既有登记](powershell/study_builds.py)。初装组只保留自带的 psc，`packages` 和 `mappings` 为空对象。充分配置组须核对[全部命令包文件](powershell/packages.json)、`settings` 的 settings.json 摘要、`mappings` 的命令到包映射与 `packages` 的 .update 值。附加工具按 `--tool` 顺序在 `tools` 登记文件名、摘要二元组，逐项核对 Shell 实际解析的工具。
+- 每个会话重新建立空白目录。逐键从最后一键开始，手动等待回显后再发送 Tab 或 F6。读屏排除右栏、页脚和旧帧。只有在选中目标行后才确认，编辑器级回车保护拒绝执行意外输入。用 F10 通过 PSReadLine 的 `GetBufferState` 获取整行，读取后先记 Windows 性能计数器，再执行撤销和写盘。测试脚本校验父子时钟处于同一范围。菜单时间、实际编辑行时间和直接插入按统一规则复算。
+
+```powershell
+python -B docs/validation/powershell/holdout_windows.py $review $deck $zip $module $shell $stockManifest $relay $report --plan-sha256 $reviewSha --data $fixture --tool $gitExe
+```
+
+`--data` 指向已核验的测试配置目录，初装组省略。额外工具按审定顺序重复指定。缺失的依赖或共同任务单独披露。先用 `python -B tests/test_windows_holdout.py` 验证公开屏幕片段，真实对照须另行采集、留存并复算。
+
+### Windows 公开输入检查
+
+用 `83bbaa47` 的 Windows 核心包（ZIP SHA-256 为 `F1EEC83477AC4F7C34D8A7BDFA70AB4643B7DBD32E2928998CE0348810EB01DF`）和 PSCompletions 8.0.6 的 13 份固定命令包检查读屏、触发和撤销。编辑器组合为 5.1.26100.10248 配 PSReadLine 2.0.0 或 2.4.5、7.7.0 配 2.4.5。每种组合依次检查中文和英文，使用 Blueberry 自动、Blueberry F6、PSCompletions Tab、PSCompletions F6 四种触发方式。六项均在前三项并正确回填，合计 144 次。这里没有交换工具顺序，只检查采集器与实际编辑状态，不作速度或覆盖率比较。
+
+| 输入（光标在末尾） | 保留后文 | 允许的标签 | 预期编辑行 |
+| --- | --- | --- | --- |
+| `git sw` | 无 | `switch` | `git switch` |
+| `iwr -Hea` | 无 | `-Headers` 或 `Headers` | `iwr -Headers` |
+| `git sw` | 空格和 `--` | `switch` | `git switch --` |
+| `cargo bu` | 无 | `build` | `cargo build` |
+| `Get-Ch` | 无 | `Get-ChildItem` | `Get-ChildItem` |
+| `cd .\项` | 无 | `项目 文件`，可带 `.\` 前缀和末尾目录分隔符 | `cd ".\项目 文件\"` 或等价单引号 |
+
+初次检查 `b16e6a77` 时，Blueberry 在三个组合的自动和手动入口都会留下未闭合的目录引号。修复后，[真实终端回归](../../tests/direct_terminal.rs)还会在引号内继续选择第二层带空格的子目录，按 Enter 并核对所在目录。另在旧包的独立初装对照组观察到原版 PSCompletions 可以回填别名参数、命令名和路径，缺少命令包的 Git 和 Cargo 留下原文。两种安装方式不能合并统计。
+
 ## 公开回归基线
 
 WSL Ubuntu 22.04，Zsh 5.8.1，旧 Next 可执行文件 `a8246654ca50fe0ae79b026926528b3908728ebe63face5883f61a98c1fe4958`。已分别从日常 Zsh、直接入口和无配置入口启动。日常配置能解析 python、conda、ros2、cd、grep。自动提示没有分栏，`py` 未直接显示 python，`conda activate b`、`ros2 ru` 和 `ros2 run demo_no` 在自动及 F6 下都没命中。受控目录中 `cd ./项` 和 `grep --ig` 有候选。以上为可见文本观察，不能据此推断是否正确写入编辑行。

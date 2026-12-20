@@ -5,21 +5,14 @@ Use only a verified Gallery 8.0.6 distribution and nonpersonal test packages.
 import argparse
 import hashlib
 import json
-import os
-import queue
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
-import threading
-import time
 from pathlib import Path
 
-import pyte
-from conpty_stream import terminal_text, visible_rows
+from conpty_session import ConPTY, clean_environment
 from study_builds import PSC_806
-from wcwidth import wcwidth
 
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
@@ -118,45 +111,7 @@ F10 = "\x1b[21~"
 
 def setup(home, peer, lang, v, exe):
     sh = shell
-    env = {
-        k: os.environ[k]
-        for k in [
-            "SYSTEMROOT",
-            "WINDIR",
-            "COMSPEC",
-            "SYSTEMDRIVE",
-            "PATHEXT",
-            "PROCESSOR_ARCHITECTURE",
-            "NUMBER_OF_PROCESSORS",
-            "PROGRAMFILES",
-            "PROGRAMDATA",
-            "COMMONPROGRAMFILES",
-        ]
-        if k in os.environ
-    }
-    for k in [
-        "TMP",
-        "TEMP",
-        "APPDATA",
-        "LOCALAPPDATA",
-        "USERPROFILE",
-        "HOME",
-        "BLUEBERRY_DEV_HOME",
-    ]:
-        d = home / k
-        d.mkdir()
-        env[k] = str(d)
-    env.update(
-        PATH=str(sh.parent) + ";" + os.environ["SYSTEMROOT"] + r"\System32",
-        BLUEBERRY_NO_HISTORY="1",
-        POWERSHELL_UPDATECHECK="Off",
-        POWERSHELL_TELEMETRY_OPTOUT="1",
-        TERM="xterm-256color",
-        BLUEBERRY_LANG=lang,
-        IS_PEER=str(int(peer)),
-        CAPTURE=str(home / "lines"),
-        READY=str(home / "ok"),
-    )
+    env = clean_environment(home, sh, peer, lang)
     (home / "init.ps1").write_text(script, encoding="utf-8-sig")
     if peer:
         target = home / "psc"
@@ -194,39 +149,10 @@ def setup(home, peer, lang, v, exe):
     return cmd, env
 
 
-class Term:
+class Term(ConPTY):
     def __init__(self, home, peer, lang, v, exe):
         cmd, env = setup(home, peer, lang, v, exe)
-        self.home = home
-        self.peer = peer
-        self.scr = pyte.Screen(120, 30)
-        self.stream = pyte.Stream(self.scr)
-        self.count = 0
-        self.frames = 0
-        self.lastview = []
-        self.part = ""
-        self.lines = home / "lines"
-        self.q = queue.Queue()
-        self.proc = subprocess.Popen(
-            [str(relay), *cmd],
-            cwd=home,
-            env=env,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-        )
-        self.scr.write_process_input = self.reply
-
-        def read():
-            try:
-                for txt in terminal_text(self.proc.stdout):
-                    self.q.put((time.perf_counter(), txt))
-            except (OSError, ValueError) as error:
-                self.q.put((time.perf_counter(), error))
-            finally:
-                self.q.put((time.perf_counter(), None))
-
-        self.th = threading.Thread(target=read, daemon=True)
-        self.th.start()
+        super().__init__(home, peer, relay, cmd, env)
 
     def ready(self):
         if not self.peer:
@@ -242,81 +168,6 @@ class Term:
         ), self.view()[-7:]
         self.drain(0.22)
         return (self.home / "ok").read_text(encoding="utf8")
-
-    def view(self):
-        return list(visible_rows(self.scr, wcwidth))
-
-    def pump(self, timeout):
-        try:
-            _, chunk = self.q.get(timeout=max(0, timeout))
-        except queue.Empty:
-            return False
-        if isinstance(chunk, Exception):
-            raise chunk
-        if chunk is None:
-            raise EOFError("Terminal ended before the comparison completed")
-        if self.peer:
-            self.stream.feed(chunk)
-        else:
-            end = "\x1b]1337;BlueberryFrame\x07"
-            chunk = self.part + chunk
-            self.part = ""
-            while end in chunk:
-                part, chunk = chunk.split(end, 1)
-                self.stream.feed(part + end)
-                self.frames += 1
-                self.lastview = self.view()
-            for i in range(min(len(end) - 1, len(chunk)), 0, -1):
-                if chunk.endswith(end[:i]):
-                    self.part = chunk[-i:]
-                    chunk = chunk[:-i]
-                    break
-            if chunk:
-                self.stream.feed(chunk)
-        return True
-
-    def reply(self, txt):
-        # pyte parses even a cursor request split across pipe reads.
-        self.send(txt.replace("\x9b", "\x1b["))
-
-    def wait(self, test, seconds=2):
-        end = time.perf_counter() + seconds
-        while time.perf_counter() < end:
-            if test():
-                return True
-            self.pump(min(0.015, end - time.perf_counter()))
-        return test()
-
-    def drain(self, seconds):
-        end = time.perf_counter() + seconds
-        while time.perf_counter() < end:
-            self.pump(end - time.perf_counter())
-
-    def settled(self):
-        # Let already queued redisplays reach the observed screen. We measure
-        # buffer correctness, not time. A missing target stays in the results.
-        stop = time.monotonic() + 1.0
-        while time.monotonic() < stop and self.pump(0.09):
-            pass
-
-    def send(self, txt):
-        t = time.perf_counter()
-        self.proc.stdin.write(txt.encode("utf-8"))
-        self.proc.stdin.flush()
-        return t
-
-    def close(self):
-        try:
-            self.proc.stdin.close()
-            self.proc.wait(timeout=10)
-            if self.proc.returncode:
-                raise RuntimeError(f"ConPTY relay exited with {self.proc.returncode}")
-        finally:
-            if self.proc.poll() is None:
-                self.proc.kill()
-                self.proc.wait()
-            self.th.join(timeout=2)
-            self.proc.stdout.close()
 
 
 def run(peer, v, exe, fn, lang="zh-CN"):

@@ -1,0 +1,117 @@
+"""Public, synthetic screens only. These tests never start a child shell."""
+from pathlib import Path
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+BASE = Path(__file__).resolve().parents[1] / "docs" / "validation" / "powershell"
+with patch.object(sys, "path", [str(BASE), *sys.path]):
+    import holdout_windows as windows
+
+
+class Console:
+    """Inject a screen only when the observer waits for the next output."""
+
+    def __init__(self, peer, frames):
+        self.peer = peer
+        self.pending = iter(frames)
+        self.frames = self.frame_ns = self.received = 0
+        self.lastview = []
+        self.keys = []
+
+    def drain(self, seconds):
+        pass
+
+    def send(self, value):
+        self.keys.append(value)
+        self.clock = 100 * len(self.keys)
+        return self.clock
+
+    def view(self):
+        return self.lastview
+
+    def wait(self, test, seconds=2):
+        if test():
+            return True
+        for rows in self.pending:
+            if rows is None:
+                return False
+            self.frames += 1
+            self.lastview = rows
+            self.received = self.frame_ns = self.clock + 10
+            if test():
+                return True
+        return False
+
+
+class WindowsHoldoutTests(unittest.TestCase):
+    def test_only_selectable_rows(self):
+        rows = ["TARGET> git sw", "│›  ⎇ switch  │ git switch", "│   ⎇ show  │ switch",
+                "│             │ 示例：git", "1/2 · F1 详情"]
+        self.assertEqual(windows.visible(rows, False), [("switch", True), ("show", False)])
+        self.assertFalse(windows.visible(rows, True))
+        self.assertEqual(windows.visible(["▍> 项目 文件   ▍ 预览"], True, True), [("项目 文件", True)])
+        self.assertEqual(windows.visible(["│›   项目 文件  │ a b"], False, True), [("项目 文件", True)])
+
+    def exercise(self, mode, result, frames, suffix=""):
+        t = Console(mode.startswith("psc"), [["TARGET> git s" + suffix], *frames])
+        task = dict(id=1, typed="git sw", suffix=suffix, labels=["switch"], buffers=["git switch" + suffix])
+        with patch.object(windows, "capture", return_value=(result, 900)):
+            row = windows.observe(t, mode, task, 1)
+        return t.keys, row, windows.AUDIT["observation"](task, mode, row)
+
+    def test_navigation_requires_active_selection(self):
+        keys, row, score = self.exercise("psc-f6", "git switch --", [
+            ["TARGET> git sw --"],
+            ["TARGET> git sw --", "▍> sweep", "▍  switch"],
+            ["TARGET> git sw --", "▍  sweep", "▍> switch"],
+            ["TARGET> git switch --"],
+        ], " --")
+        self.assertEqual(keys, ["git s --" + "\x1b[D" * 3, "w", windows.F6, "\x1b[B", "\r"])
+        self.assertEqual((row["after_input_ns"], row["visible_ns"], row["accept_ns"]), (100, 10, 200))
+        self.assertEqual((score["correct"], score["top3"]), (1, 1))
+
+    def test_no_enter_if_no_selection_or_direct_edit(self):
+        keys, row, score = self.exercise("psc-tab", "git sw", [
+            ["TARGET> git sw"], ["TARGET> git sw", "▍> sweep", "▍  switch"], None,
+        ])
+        self.assertNotIn("\r", keys)
+        self.assertNotIn("accept_ns", row)
+        self.assertEqual((score["correct"], score["top3"]), (0, 1))
+        keys, row, score = self.exercise("psc-tab", "git switch", [
+            ["TARGET> git sw"], ["TARGET> git switch"],
+        ])
+        self.assertNotIn("\r", keys)
+        self.assertNotIn("visible_ns", row)
+        self.assertEqual((score["correct"], score["top3"], score["direct"]), (1, 0, 1))
+
+    def test_stale_frame_does_not_count(self):
+        keys, row, score = self.exercise("auto", "git sw", [
+            ["TARGET> git s", "│›  ⎇ switch"], ["TARGET> git sw", "│›  ⎇ sweep"],
+        ])
+        self.assertEqual(row["after_input_ns"], 0)
+        self.assertNotIn("\t", keys)
+        self.assertNotIn("visible_ns", row)
+        self.assertEqual((score["correct"], score["top3"]), (0, 0))
+
+    def test_clock_guard_and_full_line_witness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Console(False, [])
+            t.home = Path(tmp)
+            t.count = 0
+            t.lines = t.home / "lines"
+            clock = time.perf_counter_ns()
+            t.lines.write_text(f"{clock}>git switch > test 中文 \n", encoding="utf-8")
+            self.assertEqual(windows.capture(t, 10**9, clock - 10), ("git switch > test 中文 ", 10))
+            t.count = 0
+            with self.assertRaisesRegex(ValueError, "clock"):
+                windows.capture(t, 10**9, clock + 1)
+            (t.home / "rejected").touch()
+            with self.assertRaisesRegex(ValueError, "Enter"):
+                windows.capture(t, 10**9, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
