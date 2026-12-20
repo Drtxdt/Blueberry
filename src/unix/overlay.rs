@@ -68,6 +68,31 @@ impl Overlay {
     }
 }
 
+// Fish writes a header, its character offset and the input line with two
+// native commandline calls. Require the final newline. An interrupted or
+// multiline edit must clear the old preview, never publish a prefix.
+fn fish_insert(data: &str) -> Option<String> {
+    let (header, body) = data.split_once('\n')?;
+    let (geometry, dir) = header.rsplit_once('\t')?;
+    let (cursor, text) = body.strip_suffix('\n')?.split_once('\n')?;
+    if geometry.split('\t').count() != 3
+        || !dir.starts_with('/')
+        || text.contains(['\n', '\t', '\r'])
+        || cursor.parse::<usize>().ok()? > text.chars().count()
+    {
+        return None;
+    }
+    Some(format!("auto\t{geometry}\t{cursor}\t{dir}\t{text}"))
+}
+
+fn more_input(tty: &File) -> bool {
+    let mut fds = [PollFd::new(tty.as_fd(), PollFlags::POLLIN)];
+    poll(&mut fds, PollTimeout::ZERO).is_ok_and(|n| n != 0)
+        && fds[0]
+            .revents()
+            .is_some_and(|r| r.contains(PollFlags::POLLIN))
+}
+
 impl Link {
     pub fn new(dir: &Path, fish: bool) -> Result<Self> {
         let request = dir.join("overlay.in");
@@ -159,17 +184,27 @@ impl Link {
             let Ok(line) = std::str::from_utf8(&packet) else {
                 continue;
             };
+            if line.is_empty() {
+                continue;
+            }
+            let normalized;
+            let line = if let Some(data) = line.strip_prefix("fish\t") {
+                // Skip the coalescing delay once Fish has drained the tty.
+                // A pending key may also be a shortcut, so always process
+                // the final valid snapshot if no replacement arrives.
+                burst_end = !more_input(&tty);
+                normalized = fish_insert(data);
+                normalized.as_deref().unwrap_or("clear")
+            } else {
+                line
+            };
             // Acknowledge only readiness, never read the terminal. This
             // channel is independent of editor actions and never waits
             // for completion providers. Batch back-to-back self-inserts.
             if line == "pending"
                 && let Some((_, reply)) = &mut self.gate
             {
-                let mut fds = [PollFd::new(tty.as_fd(), PollFlags::POLLIN)];
-                let pending = poll(&mut fds, PollTimeout::ZERO).is_ok_and(|n| n != 0)
-                    && fds[0]
-                        .revents()
-                        .is_some_and(|r| r.contains(PollFlags::POLLIN));
+                let pending = more_input(&tty);
                 burst_end = !pending;
                 reply.write_all(if pending { b"1" } else { b"0" })?;
                 continue;
@@ -254,5 +289,25 @@ impl Link {
                 _ => {}
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fish_insert;
+
+    #[test]
+    fn fish_cursor_stays_in_characters_and_incomplete_edits_are_rejected() {
+        let header = "123\t80\t23\t/项目 one\n";
+        assert_eq!(
+            fish_insert(&format!("{header}2\n中🫐tail\n")).as_deref(),
+            Some("auto\t123\t80\t23\t2\t/项目 one\t中🫐tail")
+        );
+        for data in ["2\ncut", "2\nfirst\nsecond\n", "1\nx\ty\n", "bad\nx\n"] {
+            assert!(fish_insert(&format!("{header}{data}")).is_none());
+        }
+        assert!(fish_insert("1\t2\t3\t/tmp\tbad\n0\nx\n").is_none());
+        assert!(fish_insert("1\t2\t3\trelative\n0\nx\n").is_none());
+        assert!(fish_insert("1\t2\t3\t/tmp\n3\n🫐\n").is_none());
     }
 }

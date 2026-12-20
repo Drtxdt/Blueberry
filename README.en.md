@@ -52,6 +52,8 @@ For one session without installing a launcher, run `./target/release/blueberry r
 
 See the [Linux x86_64 package guide](docs/linux-package.md) for installation and rollback. In a shell with the relevant tools available, try `py`, `cond`, `ros`, `cd ./` and `grep --ig`. Verify that suggestions follow a change of directory or Conda environment.
 
+With default bindings on Fish 4.1 or later, Next shows the automatic menu on its own if you have no custom insertion binding or explicit autosuggestion setting. To see inline suggestions as well, run `set -g fish_autosuggestion_enabled 1` inside the Next shell or add it to your Fish config. Next leaves your config, vi mode and manual mode alone.
+
 ## Use the menu
 
 Next inherits the terminal’s text colors on Unix by default and shows matching characters in bold. Windows defaults to the dark palette. Set `theme` under `[ui]` to `"terminal"`, `"dark"`, `"light"` or `"high_contrast"`. Explicit color overrides still take precedence.

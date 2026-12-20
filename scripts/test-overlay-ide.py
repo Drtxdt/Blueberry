@@ -272,7 +272,7 @@ def fish_inline_preference(exe):
 printf '%s\n' "$fish_autosuggestion_enabled" > "$HOME/before"
 function _bb_options
     printf '%s\n' "$fish_autosuggestion_enabled" > "$HOME/after"
-    if set -q __blueberry_insert_gate
+    if functions -q __blueberry_insert
         printf yes > "$HOME/queued"
     end
     printf '\033]9009;options\007' >/dev/tty

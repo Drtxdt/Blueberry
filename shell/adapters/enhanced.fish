@@ -38,7 +38,7 @@ functions -e __blueberry_bind
 # after Fish's own editing functions, including Unicode insertion and undo.
 function __blueberry_clear
     if test @AUTO@ = 1; and test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
-        printf 'close\0' >"$__blueberry_in"
+        printf '\0close\0' >"$__blueberry_in"
         read -lz reply <"$__blueberry_out"
     end
 end
@@ -146,7 +146,8 @@ function __blueberry_cancel --on-event fish_cancel
     # A signal can interrupt read -z before it drains a reply, leaving a
     # control packet for the next edit. Cancellation needs no acknowledgement.
     if test @AUTO@ = 1; and test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
-        printf 'clear\0' >"$__blueberry_in"
+        # Terminate an interrupted snapshot before cancelling its preview.
+        printf '\0clear\0' >"$__blueberry_in"
     end
     set -g __blueberry_point -1
 end
@@ -159,7 +160,7 @@ function __blueberry_action
     if test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
         set -l line (commandline -b | string collect)
         set -l point (commandline -C)
-        printf '%s\t%s\t%s\t%s\0' "$argv[1]" "$point" "$PWD" "$line" >"$__blueberry_in"
+        printf '\0%s\t%s\t%s\t%s\0' "$argv[1]" "$point" "$PWD" "$line" >"$__blueberry_in"
         read -lz reply <"$__blueberry_out"
         if test "$reply" = handled
             set -g __blueberry_skip "$line"
@@ -242,7 +243,7 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
             set -l point (commandline -C)
             if set -q line[2]
                 printf 'clear\0' >"$__blueberry_in"
-            else if test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
+            else if functions -q __blueberry_insert; or test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
                 set -g __blueberry_point -1
                 printf 'auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
             end
@@ -314,27 +315,25 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
         if test "$update" = __blueberry_update; and test "$mode" = default
             and contains -- "$fish_key_bindings" '' fish_default_key_bindings
             and not bind --user -M default '' >/dev/null 2>&1
-            # Fish 4.1+ can notify after native insertion. For queued text,
-            # ask the overlay about tty readiness before taking a snapshot.
-            # Do not enter the user's prompt or change the editor mode.
-            set -l gate (string replace -r 'editor\.sock$' overlay.pending -- "$BLUEBERRY_EDITOR_SOCKET")
-            if test -p "$gate"
-                set -g __blueberry_insert_gate "$gate"
-                function __blueberry_insert
-                    if test "$__blueberry_editing" = 1
-                        printf 'pending\0' >"$__blueberry_in"; or return
-                        read -ln1 more <"$__blueberry_insert_gate"; or return
-                        if test "$more" = 0
-                            __blueberry_update
-                        end
-                    end
+            # A Fish 4.1+ insertion binding sees the new buffer directly.
+            # The overlay coalesces snapshots without re-entering the prompt.
+            function __blueberry_insert
+                if test "$__blueberry_editing" = 1
+                    # Write both builtins into the same stream without
+                    # a command substitution or a synchronous reply.
+                    begin
+                        printf 'fish\t%s\t%s\t%s\t%s\n' $fish_pid $COLUMNS $LINES "$PWD"
+                        commandline -C
+                        commandline -b
+                        printf '\0'
+                    end >"$__blueberry_in"
                 end
-                set insert __blueberry_insert
-                # The automatic list already offers completions. Keep an
-                # explicit preference and leave the parent Fish unchanged.
-                if not set -q fish_autosuggestion_enabled
-                    set -g fish_autosuggestion_enabled 0
-                end
+            end
+            set insert __blueberry_insert
+            # The automatic list already offers completions. Keep an
+            # explicit preference and leave the parent Fish unchanged.
+            if not set -q fish_autosuggestion_enabled
+                set -g fish_autosuggestion_enabled 0
             end
         end
         __blueberry_map $mode '' self-insert $flush $insert

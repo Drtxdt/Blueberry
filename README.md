@@ -98,6 +98,8 @@ Beta 核心包未签名。正式版的性能和实机验收仍在进行。[本�
 
 **从 WSL 或 Linux 开始。** 按[安装与回退指南](docs/linux-package.md)使用 Linux x86_64 包，或在源码目录执行 `cargo build --release --locked`。用 `./target/release/blueberry run --shell zsh --integration enhanced` 试用一次。把 `zsh` 换成 `bash` 或 `fish` 也可以。试着输入 `py`、`cond`、`ros`、`cd ./` 和 `grep --ig`。先在当前 Shell 激活相应环境，菜单会跟着变化。
 
+在 Fish 4.1 及以上版本中，Next 使用默认键位并且没有自定义通用插入绑定时，默认只显示自动菜单。想同时显示行尾灰字，可在 Next 内执行 `set -g fish_autosuggestion_enabled 1`。已有的显式设置、vi 模式和手动模式保持原样。
+
 Unix 上未指定主题时，Next 会跟随终端的文字颜色，用粗体标出匹配部分。Windows 默认深色。可在 Next 的 `[ui]` 下设置 `theme = "terminal"`、`"dark"`、`"light"` 或 `"high_contrast"`。已有配色覆盖仍生效。
 
 在加载过 ROS 2 工作区的会话里按 F7，输入 `yxjd` 找到“运行 ROS 2 节点”。按 Tab 打开表单，依次选择包和程序。Enter 确认当前字段，Shift+Tab 返回，Esc 取消。完成后命令留在编辑行。实时发现默认关闭，详见[本地索引与可选发现](docs/validation/p7-ros.md)。
