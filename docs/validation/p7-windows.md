@@ -8,6 +8,10 @@
 
 屏幕显示未处理的 `System.ObjectDisposedException`，依次经过 `CancellationTokenSource.Cancel()`、`PipelineProcessor.Stop()`、`ConsoleHost.HandleBreak()`，与 [PowerShell #28299](https://github.com/PowerShell/PowerShell/issues/28299) 的栈匹配。后续测试在退出码及完整调用栈均匹配时，在 `readline-timeout.json` 中标记 `matches_powershell_28299_stack`，便于与其他编辑器退出区分。该标记仅用于诊断，所有提前退出仍判为失败。没有放宽等待时间、屏蔽中断或用重试覆盖失败。
 
+[第九轮中断回归](https://github.com/Drtxdt/Blueberry/actions/runs/50681528889/job/156388296323)在 7.6.11、PSReadLine 2.4.5 的第 18 轮直接入口再次退出。归档 `17388293892` 的 SHA-256 为 `2e5939bc2109eb9fcfee1c817ac34bb111ad21fad343cc78a91785e13f02cd3a`。34 个会话正常结束。第 35 个等待第三次编辑时退出，退出码为 `0xE0434352`，栈匹配字段为真。保留失败。上游有[处理停止与释放竞态的提案](https://github.com/PowerShell/PowerShell/pull/28300)，此处不推断具体版本已修复。
+
+后续若正式测试失败且记录同一栈，增加一次独立的原生 PowerShell 对照。直接启动相同宿主，禁止加载个人配置，核对原版 PSReadLine DLL 的加载路径。最多 60 个会话，每次中断三次相同的外部进程，逐次检查提示符和原进程。该对照不能覆盖前一项失败。首次本地自检误用提示符的渲染次数判断返回，重复绘制导致超时。改用每个外部程序独有的轮次标记后，本机 7.7.0 和原版 2.4.5 的 60 个会话全部通过。
+
 ## `b16e6a77` 的独立计时
 
 使用[同一份程序](p7-b16e6a77-hot-isolated.json)，分别创建临时目录。Windows 核心包 ZIP 的 SHA-256 为 `41845DBC79C2252CFE317AE92C084CCCD80288FA4489587471D169B49DE99593`。核对包内全部 28 个文件和清单。此处所有测量依次进行，未同时运行其他本机构建或基准。热编辑期间未开启追踪。保留此前所有未过线结果。

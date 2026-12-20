@@ -425,6 +425,18 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $env:BLUEBERRY_TEST_PSREADLINE_MODULE = Join-Path $root 'PSReadLine/2.4.5/PSReadLine.psd1'
           ./scripts/repeat-rust-test.ps1 -Target '${{ matrix.target }}' -Test '${{ matrix.test }}' -Count 60
+      - name: Compare stock PowerShell after a matching native Ctrl+C failure
+        if: failure() && matrix.test == 'direct_ctrl_c_during_native_process_preserves_session_and_prompt'
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'blueberry-direct-evidence'
+          $matched = Get-ChildItem -LiteralPath $folder -Filter readline-timeout.json -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { (Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json).matches_powershell_28299_stack -eq $true }
+          if ($matched) {
+            $env:BLUEBERRY_TEST_PSREADLINE_MODULE = Join-Path $env:RUNNER_TEMP 'blueberry-modules/PSReadLine/2.4.5/PSReadLine.psd1'
+            cargo test --locked --test direct_terminal -- plain_powershell_native_interrupt_control --exact --ignored --nocapture
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

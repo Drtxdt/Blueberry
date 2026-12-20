@@ -2022,6 +2022,80 @@ fn direct_ctrl_c_during_native_process_preserves_session_and_prompt() -> Result<
     check_native_interrupt(true)
 }
 
+// Independent control for upstream #28299. Run only on demand, after the
+// product result is final. No Blueberry host, profile, bridge or private DLL.
+#[test]
+#[ignore = "diagnostic control for a native Ctrl+C exit, not a product retry"]
+fn plain_powershell_native_interrupt_control() -> Result<()> {
+    let shell = blueberry::pty::default_shell();
+    let helper = std::env::current_exe()?
+        .to_string_lossy()
+        .replace('\'', "''");
+    let setup = r#"
+$ErrorActionPreference = 'Stop'
+Set-PSReadLineOption -HistorySaveStyle SaveNothing
+$expected = Join-Path (Split-Path $env:BLUEBERRY_TEST_PSREADLINE_MODULE) 'Microsoft.PowerShell.PSReadLine.dll'
+if ([Microsoft.PowerShell.PSConsoleReadLine].Assembly.Location -ne $expected) { throw 'Wrong editor in native control' }
+$global:originalPid = $PID
+$env:BLUEBERRY_INTERRUPT_ROUND = 'start'
+function global:prompt {
+    if ($PID -eq $global:originalPid) { "BB-PLAIN-$env:BLUEBERRY_INTERRUPT_ROUND> " }
+}
+Write-Output "BB-CONTROL $($PSVersionTable.PSVersion) $((Get-Module PSReadLine).Version)"
+"#;
+    for sample in 1..=60 {
+        let dir = direct_fixture()?;
+        let mut h = Harness::start(
+            &shell,
+            &[
+                "-NoLogo".into(),
+                "-NoProfile".into(),
+                "-NoExit".into(),
+                "-Command".into(),
+                setup.into(),
+            ],
+            dir.path(),
+            &BTreeMap::from([("BLUEBERRY_NO_HISTORY".into(), "1".into())]),
+            String::new(),
+        )?;
+        let trial = (|| -> Result<()> {
+            h.wait_text("BB-PLAIN-start>", TIMEOUT)?;
+            if sample == 1 {
+                let screen = h.contents();
+                let versions = screen.lines().find(|s| s.starts_with("BB-CONTROL "));
+                println!("{}", versions.context("missing native editor versions")?);
+            }
+            for iteration in 0..3 {
+                h.send_text(&format!("$env:BLUEBERRY_INTERRUPT_ROUND='{iteration}'; & '{helper}' external_interrupt_helper --exact --ignored --nocapture\r"))?;
+                h.wait_text(&format!("BB-EXTERNAL-INTERRUPT-READY-{iteration}"), TIMEOUT)?;
+                h.send(b"\x03")?;
+                h.wait_text(&format!("BB-PLAIN-{iteration}>"), TIMEOUT)?;
+            }
+            h.send_text("exit 0\r")?;
+            h.wait_exit(TIMEOUT)
+        })();
+        if let Err(error) = trial {
+            let status = h.process_status();
+            let code = status["exit_code"].as_u64();
+            let matches = interrupt_stack_matches_28299(code, &h.viewport_contents());
+            let _ = h.save_evidence(dir.path());
+            std::fs::write(
+                dir.path().join("plain-interrupt.json"),
+                serde_json::to_vec_pretty(&serde_json::json!({
+                    "sample": sample,
+                    "exit": status,
+                    "matches_powershell_28299_stack": matches,
+                }))?,
+            )?;
+            return Err(error.context(format!(
+                "plain PowerShell control {sample}/60, exit {code:?}, #28299 stack {matches}"
+            )));
+        }
+    }
+    println!("Plain PowerShell control completed 60 sessions of three native interruptions");
+    Ok(())
+}
+
 fn check_native_interrupt(parent_shell: bool) -> Result<()> {
     let dir = direct_fixture()?;
     let mut h = if parent_shell {
