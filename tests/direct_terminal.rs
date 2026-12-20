@@ -654,6 +654,43 @@ fn direct_wake_latency_qualification() -> Result<()> {
     Ok(())
 }
 
+// 0xE0434352 alone identifies neither the exception nor its owner. Match
+// the observed frames in order, even when ConPTY wraps a long type name.
+fn interrupt_stack_matches_28299(exit: Option<u64>, screen: &str) -> bool {
+    if exit != Some(0xe0434352) {
+        return false;
+    }
+    let unwrapped = screen.split_whitespace().collect::<String>();
+    let mut tail = unwrapped.as_str();
+    for frame in [
+        "System.ObjectDisposedException",
+        "System.Threading.CancellationTokenSource.Cancel()",
+        "System.Management.Automation.Internal.PipelineProcessor.Stop()",
+        "Microsoft.PowerShell.ConsoleHost.HandleBreak()",
+    ] {
+        let Some((_, rest)) = tail.split_once(frame) else {
+            return false;
+        };
+        tail = rest;
+    }
+    true
+}
+
+#[test]
+fn interrupt_stack_requires_the_exit_code_and_all_frames() {
+    let stack = "System.ObjectDisposedException: disposed\n at System.Threading.CancellationTokenSource.Cancel()\n at System.Management.Automation.Internal.Pipeline\r\nProcessor.Stop()\n at Microsoft.PowerShell.ConsoleHost.HandleBreak()";
+    assert!(interrupt_stack_matches_28299(Some(0xe0434352), stack));
+    assert!(!interrupt_stack_matches_28299(Some(1), stack));
+    assert!(!interrupt_stack_matches_28299(
+        Some(0xe0434352),
+        "System.ObjectDisposedException"
+    ));
+    assert!(!interrupt_stack_matches_28299(
+        Some(0xe0434352),
+        &stack.replace("Stop()", "Dispose()")
+    ));
+}
+
 fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize) -> Result<()> {
     let deadline = std::time::Instant::now() + TIMEOUT;
     let path = directory.join("trace.jsonl");
@@ -703,6 +740,7 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
             } else {
                 "readline_begin_not_observed"
             };
+            let interrupt_stack = interrupt_stack_matches_28299(exit, &h.viewport_contents());
             let _ = h.save_evidence(directory);
             let native_capture =
                 console_snapshot::capture(h, &directory.join("readline-timeout-native.json"))
@@ -713,6 +751,7 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 serde_json::to_vec_pretty(&serde_json::json!({
                     "classification": classification,
                     "editor_exit_code": exit,
+                    "matches_powershell_28299_stack": interrupt_stack,
                     "expected_begin_count": count,
                     "observed_begin_count": events.iter().filter(|e| e["event"] == "direct_readline_begin").count(),
                     "timeout_seconds": TIMEOUT.as_secs(),
@@ -725,6 +764,11 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 }))?,
             )?;
             if let Some(code) = exit {
+                if interrupt_stack {
+                    eprintln!(
+                        "Observed the Ctrl+C exception stack from https://github.com/PowerShell/PowerShell/issues/28299"
+                    );
+                }
                 anyhow::bail!(
                     "PowerShell exited with 0x{code:08X} before ReadLine {count}; evidence: {}",
                     directory.display()
