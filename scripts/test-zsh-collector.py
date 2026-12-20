@@ -1,4 +1,4 @@
-"""Only public synthetic ZLE frames. Run with python3-pyte on Linux."""
+"""Public Unix editor frames and session dispatch. Run with python3-pyte."""
 from pathlib import Path
 import runpy
 import tempfile
@@ -39,6 +39,50 @@ class Replay:
 
 
 class CollectorTests(unittest.TestCase):
+    def test_shell_specific_setup_and_trigger(self):
+        for shell, check in [("zsh", "source"), ("bash", "bind -X"), ("fish", "bind tab")]:
+            with self.subTest(shell=shell):
+                script = TRIAL["bridge_script"](shell, "psc-tab")
+                self.assertIn("PSCompletions." + shell, script)
+                self.assertIn(check, script)
+                bound = TRIAL["bridge_script"](shell, "psc-f6")
+                self.assertTrue(bound.startswith(script))
+                self.assertIn("_psc_complete", bound[len(script):])
+                self.assertEqual(CHECK["fixture_script"](shell, "plain", "psc-tab"), b"")
+                setup = CHECK["fixture_script"](shell, "jammy-humble", "psc-tab")
+                self.assertIn(b"ros2 --help", setup)
+                self.assertIn(b'test ! -s "$HOME/.ros-cli-errors"', setup)
+                self.assertIn(b"conda activate base", setup)
+                if shell == "fish":
+                    self.assertIn(b"string split0", setup)
+                    self.assertIn(b"conda.fish", setup)
+                else:
+                    self.assertIn(b"setup." + shell.encode(), setup)
+
+    def test_arbitrary_init_and_unsupported_pairs_blocked(self):
+        for args in (("bash", "plain", "rfig"), ("fish", "plain", "rfig"),
+                     ("bash", "x; exit", "psc-tab"), ("fish -c foo", "plain", "psc-tab")):
+            with self.assertRaises(ValueError):
+                CHECK["fixture_script"](*args)
+
+    def test_each_shell_uses_its_own_editor_capture(self):
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+
+        for shell, marker, auto in [("fish", b"commandline -b", "fish-auto"),
+                                    ("bash", b"READLINE_LINE", "bash-auto"), ("zsh", b"$BUFFER", "zle")]:
+            for mode in ("manual", "auto"):
+                with self.subTest(shell=shell, mode=mode):
+                    term = MagicMock()
+                    factory = MagicMock(return_value=term)
+                    with patch.dict(TRIAL["bench"], Terminal=factory):
+                        TRIAL["session"](SimpleNamespace(setup="fresh", exe="/fake"), mode, "en-US", [],
+                                         prepare=lambda p: None, observe=CHECK["observe"], shell=shell)
+                    self.assertEqual(factory.call_args.args[1], auto if mode == "auto" else shell)
+                    self.assertEqual(factory.call_args.kwargs["zsh_compinit"], shell == "zsh")
+                    self.assertIn(marker, term.write.call_args.args[0])
+                    term.close.assert_called_once()
+
     def test_no_automatic_credit_for_stale_list_and_only_echoed_input(self):
         old = OLD + "\r\n│  icon show      │".encode()
         term = Replay([PREFIX + old], [ECHO], [b"\x1dgit sw --\x1e"], [])
@@ -47,6 +91,29 @@ class CollectorTests(unittest.TestCase):
         self.assertNotIn("visible_ns", row)
         self.assertNotIn("accept_ns", row)
         self.assertEqual(term.sent, [PREFIX + b"\x02" * 3, b"w", TRIAL["CAPTURE"]])
+
+    def test_fish_ghost_text_requires_the_actual_cursor(self):
+        screen = TRIAL["TerminalScreen"](120, 30)
+        screen.feed("BB> git settings.toml\r\x1b[9C".encode())
+        self.assertTrue(CHECK["edit_visible"](screen.screen, "fish", "git s", ""))
+        self.assertFalse(CHECK["edit_visible"](screen.screen, "fish", "git se", ""))
+        self.assertFalse(CHECK["edit_visible"](screen.screen, "zsh", "git s", ""))
+        screen.feed("\r\x1b[KBB> cd 项目 文件\r\x1b[9C".encode())
+        self.assertTrue(CHECK["edit_visible"](screen.screen, "fish", "cd 项", "目 文件"))
+
+    def test_overlay_echo_and_clear_are_not_a_visible_selection(self):
+        frame = b"\x1b7\x1b[1B\x1b[1G\x1b[2K"
+        for shell in ("bash", "fish"):
+            with self.subTest(shell=shell):
+                prefix = PREFIX + b"\x1b[3D\x1b7" + OLD + b"\x1b8"
+                echo = ECHO + b"\x1b[3D"
+                term = Replay([prefix], [echo, frame + b"\x1b8",
+                              frame + OLD[2:], b"\x1b[0m\x1b8"], [CAPTURE], [])
+                term.shell = shell
+                row = CHECK["observe"](term, "auto", TASK)
+                self.assertEqual(row["visible_ns"], 4)
+                self.assertFalse(row["retained"])
+                self.assertEqual(term.sent[-2:], [b"\t", TRIAL["CAPTURE"]])
 
     def test_persistent_single_selection_must_still_edit_the_line(self):
         term = Replay([PREFIX + OLD], [ECHO], [b"\x1dgit sw --\x1e"], [])
@@ -78,6 +145,18 @@ class CollectorTests(unittest.TestCase):
         self.assertNotIn(b"\r", term.sent)
         self.assertNotIn("accept_ns", row)
         self.assertEqual(AUDIT["observation"](TASK, "psc-tab", row)["correct"], 0)
+
+    def test_fish_ghost_does_not_trigger_capture_inside_peer(self):
+        task = dict(TASK, typed="grep --ig", suffix="", buffers=["grep --ignore-case"], labels=["--ignore-case"])
+        initial = b"grep --ignore-case \r\x1b[12C"
+        echo = b"\r\x1b[13C"
+        menu = "\x1b[?1049h\r\n▍> --ignore-case".encode()
+        term = Replay([initial], [echo], [b"\x1b[?2004l", menu],
+                      [TRIAL["bench"]["END"]], [b"\x1dgrep --ignore-case \x1e"], [])
+        term.shell = "fish"
+        row = CHECK["observe"](term, "psc-tab", task)
+        self.assertEqual(term.sent[-2:], [b"\r", TRIAL["CAPTURE"]])
+        self.assertEqual(row["visible_ns"], 2)
 
     def test_alternate_screen_and_real_buffer_have_separate_clocks(self):
         menu = "\r\n▍> switch".encode()

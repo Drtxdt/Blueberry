@@ -191,6 +191,7 @@ jobs:
           zsh -df scripts/test-zle-frames.zsh
           python3 -B docs/validation/audit-workflows.py
           python3 -B scripts/test-zsh-collector.py
+          python3 -B scripts/test-collector-sessions.py ./target/debug/blueberry
           python3 -B scripts/test-zsh-ide.py ./target/debug/blueberry
           python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry bash
           python3 -B scripts/test-overlay-ide.py ./target/debug/blueberry fish

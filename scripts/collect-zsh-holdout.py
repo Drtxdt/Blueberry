@@ -1,4 +1,4 @@
-"""Collect one frozen pair of Zsh trials in an isolated, offline test environment."""
+"""Observe a frozen Zsh, Bash or Fish pair in an isolated, offline test environment."""
 import argparse
 import hashlib
 import json
@@ -23,17 +23,60 @@ INITIALIZE = {
         b"export CONDA_CHANGEPS1=false && source /opt/ros/humble/setup.zsh && "
         b"source /candidate/miniconda3/etc/profile.d/conda.sh && conda activate base && "
         b"[[ $CONDA_PREFIX = /candidate/miniconda3 && $ROS_DISTRO = humble ]] && "
-        b"python -m pip --version >/dev/null && ros2 --help >/dev/null && "
+        b'python -m pip --version >/dev/null && ros2 --help >/dev/null 2>"$HOME/.ros-cli-errors" && '
+        b'test ! -s "$HOME/.ros-cli-errors" && '
     ),
 }
 
 
+def fixture_script(shell, fixture, peer):
+    # Only static code enters the test session. Never interpolate fields from
+    # an individual task into an executable setup command.
+    require(shell in TRIAL["paired"]["BRIDGES"], "Unknown editor")
+    require(peer != "rfig" or shell == "zsh", "This rfig bridge requires Zsh")
+    require(fixture in INITIALIZE, "Unknown fixture")
+    if fixture == "plain":
+        return b""
+    if shell == "fish":
+        # Humble provides no setup.fish. Import only path and ROS metadata
+        # from its clean bash environment, then use Conda's native fish hook.
+        return (
+            b"begin; for item in (/bin/bash --noprofile --norc -c "
+            b"'source /opt/ros/humble/setup.bash && env -0' | string split0); "
+            b"set -l pair (string split -m1 = -- $item); switch $pair[1]; "
+            b"case PATH PYTHONPATH AMENT_PREFIX_PATH COLCON_PREFIX_PATH CMAKE_PREFIX_PATH "
+            b"LD_LIBRARY_PATH PKG_CONFIG_PATH 'ROS_*'; set -gx $pair[1] \"$pair[2]\"; end; end; end; "
+            b"set -gx CONDA_CHANGEPS1 false && source /candidate/miniconda3/etc/fish/conf.d/conda.fish && "
+            b"conda activate base && test \"$CONDA_PREFIX\" = /candidate/miniconda3 && "
+            b'test "$ROS_DISTRO" = humble && python -m pip --version >/dev/null && '
+            b'ros2 --help >/dev/null 2>"$HOME/.ros-cli-errors" && test ! -s "$HOME/.ros-cli-errors" && '
+        )
+    if shell == "bash":
+        return INITIALIZE[fixture].replace(b"setup.zsh", b"setup.bash")
+    return INITIALIZE[fixture]
+
+
+def edit_visible(screen, shell, text, suffix):
+    expected = "BB> " + text + suffix
+    line = TRIAL["line_at"](screen, 0)
+    if shell != "fish":
+        return line.rstrip(" ") == expected.rstrip(" ")
+    # Fish can suggest a path in dim text after the editable buffer. Do not
+    # count the ghost text as a typed key. The real cursor must have moved
+    # to the matching column, including when the suffix or a glyph is wide.
+    from wcwidth import wcswidth
+    return (line.startswith(expected) and screen.cursor.y == 0
+            and screen.cursor.x == wcswidth("BB> " + text))
+
+
 def observe(term, mode, task):
     typed, suffix = task["typed"], task["suffix"]
-    require(typed and (typed + suffix).isprintable(), "Expected printable ZLE input")
+    require(typed and (typed + suffix).isprintable(), "Expected printable single-line input")
     screen = TRIAL["TerminalScreen"](120, 30)
     screen.feed(b"BB> ")
     manual = mode in TRIAL["TRIGGER"]
+    shell = getattr(term, "shell", "zsh")
+    overlay = mode == "auto" and shell in ("bash", "fish")
     row = dict(id=task["id"], typed=typed, suffix=suffix, labels=[])
 
     def wait(predicate, seconds):
@@ -44,6 +87,13 @@ def observe(term, mode, task):
             chunk = raw[offset:]
             offset = len(raw)
             screen.feed(chunk)
+            if overlay:
+                # Unlike ZLE, the overlay clears and redraws the list on
+                # every edit. A shell echo can arrive before its clear. Wait
+                # for a newly painted selection, even for a unique hit.
+                _, marker, frame = raw.rpartition(b"\x1b7")
+                if not marker or "›".encode() not in frame or b"\x1b[0m\x1b8" not in frame:
+                    return False
             return predicate()
 
         term.read(receive, seconds, partial=True)
@@ -57,7 +107,8 @@ def observe(term, mode, task):
     if before:
         term.write(before.encode() + b"\x02" * len(suffix))
         wait(lambda: False, .18)
-        require(screen.primary is None and line() == ("BB> " + before).rstrip(" "), "Prefix not visible")
+        require(screen.primary is None and edit_visible(screen.screen, shell, typed[:-1], suffix),
+                "Prefix not visible")
     path = task.get("path", False)
     # Incremental renderers may keep a single selected match entirely
     # unchanged. Mark that case separately from a menu painted after input.
@@ -66,8 +117,8 @@ def observe(term, mode, task):
     written = term.write(typed[-1].encode())
     target = ("BB> " + typed + suffix).rstrip(" ")
     if manual:
-        wait(lambda: line() == target, 2)
-        require(line() == target, "Final key was not echoed")
+        wait(lambda: edit_visible(screen.screen, shell, typed, suffix), 2)
+        require(edit_visible(screen.screen, shell, typed, suffix), "Final key was not echoed")
         trigger = term.write(TRIAL["TRIGGER"][mode])
     else:
         trigger = written
@@ -80,12 +131,21 @@ def observe(term, mode, task):
         nonlocal selected, step
         if manual != (screen.primary is not None):
             # Credit a unique insertion only after reading the real buffer.
-            return (mode.startswith("psc-") and line() != target
-                    and line().startswith("BB> ") and AUDIT["matches"](task, line()[4:]))
-        if not manual and line() != target:
+            if not (mode.startswith("psc-") and line() != target
+                    and line().startswith("BB> ") and AUDIT["matches"](task, line()[4:])):
+                return False
+            # Fish can already be predicting the entire target while the
+            # peer is starting. F10 must not be sent into that pending menu.
+            if shell != "fish":
+                return True
+            actual = line()[4:]
+            prefix = actual[:len(actual) - len(suffix)]
+            return any(edit_visible(screen.screen, shell, value, suffix)
+                       for value in (prefix, prefix + " "))
+        if not manual and not edit_visible(screen.screen, shell, typed, suffix):
             return False
         entries = TRIAL["labels"](screen.screen, mode, path=path)
-        retained = not manual and not screen.screen.dirty.difference({0})
+        retained = not manual and not overlay and not screen.screen.dirty.difference({0})
         if retained and not (entries == prior and len(entries) == 1
                              and entries[0][1] and entries[0][0] in task["labels"]):
             return False
@@ -119,7 +179,7 @@ def observe(term, mode, task):
         term.read(TRIAL["bench"]["END"])
     term.write(TRIAL["CAPTURE"])
     finish, raw = term.read(b"\x1e")
-    require(b"\x1d" in raw, "Missing ZLE buffer witness")
+    require(b"\x1d" in raw, "Missing editor buffer witness")
     row["buffer"] = raw.rsplit(b"\x1d", 1)[-1].split(b"\x1e", 1)[0].decode()
     row["buffer_ns"] = finish - trigger
     term.read(b"\0", .04, partial=True)
@@ -142,10 +202,11 @@ def collect(args):
     plan = AUDIT["read"](raw)
     tasks = AUDIT["validate"](plan, AUDIT["read"]((AUDIT["BASE"] / "holdout-v1.json").read_bytes()))
     require(digest(args.deck) == plan["deck_sha256"], "Wrong source deck")
-    require(plan["shell"] == "zsh" and tasks, "A Zsh review is required")
+    require(tasks, "No applicable tasks")
+    editor = plan["shell"]
     require(all((t["typed"] + t["suffix"]).isprintable() for t in tasks), "Non-printable input")
     args.setup = plan["setup"]
-    initialize = INITIALIZE[plan["fixture"]]
+    initialize = fixture_script(editor, plan["fixture"], plan["pair"][1])
     if plan["pair"][1] != "rfig" and args.setup == "configured":
         require(plan["mappings"] and plan["packages"], "Configured PSCompletions needs package mappings")
     if plan["pair"][1] == "rfig":
@@ -155,12 +216,12 @@ def collect(args):
         packages = {}
     else:
         args.psc = args.peer
-        packages = TRIAL["check_psc"](args, plan["mappings"])
+        packages = TRIAL["check_psc"](args, plan["mappings"], shell=editor)
         peer, version = args.psc / "bin/linux-x64/psc", "8.0.6"
     require(plan["peer_version"] == version and plan["packages"] == packages, "Peer setup changed")
     binary = UNIX["checked_payload"](args.bundle, plan["package"], plan["commit"])
-    require(shutil.which("zsh"), "Zsh unavailable")
-    shell = Path(shutil.which("zsh"))
+    require(shutil.which(editor), "Editor unavailable")
+    shell = Path(shutil.which(editor))
     result = dict(plan_sha256=args.plan_sha256, started_utc=datetime.now(timezone.utc).isoformat(),
                   packages=packages, fixture=plan["fixture"], commit=plan["commit"], runs=[])
     with tempfile.TemporaryDirectory(prefix="bb-observe-") as root:
@@ -181,7 +242,7 @@ def collect(args):
                                            args.exe if mode == plan["pair"][0] else peer))
                             result["runs"].append(run)
                             TRIAL["session"](args, mode, lang, tasks, observe=observe, rows=run["rows"],
-                                             initialize=initialize,
+                                             initialize=initialize, shell=editor,
                                              prepare=lambda p: prepare(p, plan.get("directories", [])))
             except BaseException as exc:
                 result["failed"] = type(exc).__name__

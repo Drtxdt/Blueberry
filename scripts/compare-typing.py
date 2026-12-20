@@ -151,13 +151,37 @@ def trial(t, mode, task):
     return record
 
 
-def initialize_fresh(other, root):
+def bridge_script(shell, mode):
+    """Source the verified bridge. Keep its primary binding for Tab trials."""
+    if shell == "fish":
+        setup = ('set -gx PSCOMPLETIONS_DATA_DIR "$HOME/psc/data"; '
+                 'source "$HOME/psc/PSCompletions.fish" && test "$_PSC_DEPS_OK" = 1 && '
+                 "bind tab | string match -q '*_psc_complete*' && ")
+        if mode == "psc-f6":
+            setup += "bind f6 _psc_complete && "
+    elif shell == "bash":
+        setup = ('export PSCOMPLETIONS_DATA_DIR="$HOME/psc/data"; '
+                 'source "$HOME/psc/PSCompletions.bash" && (( _PSC_DEPS_OK )) && '
+                 r"""bind -X | grep -F '"\C-i": "_psc_complete"' >/dev/null && """)
+        if mode == "psc-f6":
+            setup += r"""bind -x '"\e[17~":_psc_complete' && """
+    elif shell == "zsh":
+        setup = 'export PSCOMPLETIONS_DATA_DIR="$HOME/psc/data"; source "$HOME/psc/PSCompletions.zsh" && '
+        if mode == "psc-f6":
+            setup += 'bindkey "^[[17~" _psc_complete && '
+    else:
+        raise ValueError("Unsupported PSCompletions bridge")
+    return setup
+
+
+def initialize_fresh(other, root, shell="zsh"):
     # Run the unmodified bridge's offline first-use initialization. Retain
     # its defaults except for the requested language in the measured shell.
     env = dict(HOME=str(root), PATH="/usr/bin:/bin", LANG="C.UTF-8",
                PSCOMPLETIONS_DATA_DIR=str(other / "data"))
+    flags = {"zsh": ["-dfc"], "bash": ["--noprofile", "--norc", "-c"], "fish": ["--no-config", "-c"]}
     subprocess.run(
-        [shutil.which("zsh"), "-dfc", 'source "$HOME/psc/PSCompletions.zsh" && _psc_init'],
+        [shutil.which(shell), *flags[shell], f'source "$HOME/psc/PSCompletions.{shell}" && _psc_init'],
         cwd=root, env=env, timeout=20, check=True,
     )
     require_fresh(other)
@@ -169,14 +193,17 @@ def require_fresh(other):
         raise ValueError("Unexpected packages in a fresh offline installation")
 
 
-def session(args, mode, lang, tasks, *, observe=trial, prepare=None, rows=None, initialize=b""):
+def session(args, mode, lang, tasks, *, observe=trial, prepare=None, rows=None, initialize=b"", shell="zsh"):
+    if shell not in paired["BRIDGES"] or (shell != "zsh" and mode == "rfig"):
+        raise ValueError("Unsupported editor for this trial")
     with tempfile.TemporaryDirectory(prefix="bb-typing-") as home:
         root = Path(home)
         if prepare:
             prepare(root)
         else:
             bench["fixture"](root)
-        setup = "autoload -Uz compinit && compinit -D && " if args.setup != "legacy" else ""
+        compinit = shell == "zsh" and args.setup != "legacy"
+        setup = "autoload -Uz compinit && compinit -D && " if compinit else ""
         if mode == "rfig":
             env = {
                 "HOME": home,
@@ -196,31 +223,39 @@ def session(args, mode, lang, tasks, *, observe=trial, prepare=None, rows=None, 
                 ignore.append("data")
             shutil.copytree(args.psc, other, ignore=shutil.ignore_patterns(*ignore))
             if args.setup == "fresh":
-                initialize_fresh(other, root)
+                initialize_fresh(other, root, shell)
             path = other / "data/settings.json"
             opts = json.loads(path.read_text())
             opts["config"]["language"] = lang
             path.write_text(json.dumps(opts, ensure_ascii=False))
-            setup += 'export PSCOMPLETIONS_DATA_DIR="$HOME/psc/data"; source "$HOME/psc/PSCompletions.zsh" && '
-            if mode == "psc-f6":
-                setup += 'bindkey "^[[17~" _psc_complete && '
+            setup += bridge_script(shell, mode)
         if mode in ("auto", "manual"):
             setup = ""
+        if shell == "fish":
+            # Keep the first-launch manual-page indexer out of the temporary
+            # home. Otherwise it can outlive the editor and race cleanup.
+            for base in (root / ".local/share", root / "cache"):
+                (base / "fish/generated_completions").mkdir(parents=True, exist_ok=True)
+            # A fixed, single-line prompt on both sides preserves screen
+            # coordinates across commandline -f repaint and capture.
+            setup = "function fish_prompt; printf 'BB> '; end; " + setup
+        automatic = "zle" if shell == "zsh" else shell + "-auto"
         term = bench["Terminal"](
             args.exe,
-            "zle" if mode == "auto" else "zsh",
+            automatic if mode == "auto" else shell,
             root,
             root / "cache",
             enhanced=mode in ("auto", "manual"),
             language=lang,
-            zsh_compinit=args.setup != "legacy",
+            zsh_compinit=compinit,
         )
         try:
             term.cancel()
-            widget = paired["ZLE_INSTALL"]
-            if initialize:
+            widget = paired[{"zsh": "ZLE_INSTALL", "bash": "INSTALL", "fish": "FISH_INSTALL"}[shell]]
+            if initialize or shell != "zsh":
                 # Do not signal readiness if the selected environment failed.
-                widget = b"{ " + widget.rstrip(b"\r") + b"; } || exit 1\r"
+                opening, closing = (b"begin; ", b"; end") if shell == "fish" else (b"{ ", b"; }")
+                widget = opening + widget.rstrip(b"\r") + closing + b" || exit 1\r"
             term.write(setup.encode() + initialize + widget)
             term.read(b"BBARMED", 10)
             term.read(b"\0", 0.16, partial=True)
@@ -249,11 +284,12 @@ def check_rfig(directory):
             raise ValueError("Expected pinned rfig v0.3.1")
 
 
-def check_psc(args, mappings):
+def check_psc(args, mappings, *, shell="zsh"):
     for name, value in paired["HASH"].items():
         if digest(args.psc / "bin/linux-x64" / name) != value:
             raise ValueError("Expected pinned PSCompletions 8.0.6")
-    if digest(args.psc / "PSCompletions.zsh") != paired["BRIDGES"]["zsh"]:
+    bridges = paired["BRIDGES"]
+    if shell not in bridges or digest(args.psc / ("PSCompletions." + shell)) != bridges[shell]:
         raise ValueError("Wrong PSCompletions adapter")
     packages = {}
     if args.setup != "fresh":

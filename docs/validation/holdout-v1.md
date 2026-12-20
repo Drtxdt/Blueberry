@@ -25,7 +25,7 @@
 
 ## Zsh 采集
 
-[采集器](../../scripts/collect-zsh-holdout.py)在独立的 Linux x86_64 环境运行。使用禁网容器、只读工具目录、无个人配置的临时 HOME。需要 Zsh、原生补全和 pyte。对照程序和本地补全包只来自已经核验的独立安装。仅在批准的原包和审定文件冻结后使用原题。脚本固定两种语言和前后两种工具顺序，报告路径必须不存在。
+[采集器](../../scripts/collect-zsh-holdout.py)在独立的 Linux x86_64 环境运行。使用禁网容器、只读工具目录、无个人配置的临时 HOME。按 `shell` 选择 `zsh`、`bash` 或 `fish`，需要原生补全和 pyte。测试 PSCompletions 时要求 Fish 4 或以上。rfig 这组使用固定的 Zsh 适配器。对照程序和本地补全包只来自已经核验的独立安装。仅在批准的原包和审定文件冻结后使用原题。脚本固定两种语言和前后两种工具顺序，报告路径必须不存在。
 
 ```bash
 python3 -B scripts/collect-zsh-holdout.py review.json "$opened_deck" "$bundle" \
@@ -36,9 +36,9 @@ python3 -B docs/validation/audit-holdout.py review.json observations.json \
 
 - 在审定文件中写入完整的 `commit`、GNU 归档的 `package` 和 `blueberry`、`editor`、`peer` 三个程序的 SHA-256。为 PSCompletions 固定命令到包的 `mappings` 和包到更新摘要的 `packages`。离线首次使用、已装包和 rfig 分开登记。rfig 和空目录的 `packages` 为空对象。其他组必须核实每个适用程序实际可用、版本一致。
 - `fixture` 选 `plain` 或 `jammy-humble`。后者需要容器中经核验的 `/opt/ros/humble` 和 `/candidate/miniconda3`，同一会话加载两者。提前检查 `ros2 --help` 无插件错误、可用包及依赖、Python 和 Conda 版本。记录容器、挂载内容和工作区摘要。只能传固定环境名和测试用相对目录列表 `directories`，不接受自定义初始化命令。
-- 目录题设置 `path` 为 `true`。在 `labels` 登记真实可选列的目录名，保留内部空格。在 `buffers` 写出完整路径、允许的转义或引号、末尾斜杠及后文。用 Ctrl+B 把光标放在后文前，再发送最后一个字符。只在已确认选中的备用屏幕菜单里给 PSCompletions 发送回车。最后用 ZLE 读出编辑行并清空。
-- 自动菜单须出现最终输入，刷新菜单时允许局部重绘。旧列表加一次普通回显不计。若之前就只有一项、已选中且输入后仍匹配，记录为 `retained`，以最后输入后的回显为可见时间。此项仍须核对真实回填。中断时留下已采集的行，带 `failed` 的报告不能通过复算。
-- `python3 -B scripts/test-zsh-collector.py` 使用公开的终端片段，覆盖局部重绘、保留候选、空格路径、后文、直接回填、控制字符和主屏幕的回车保护。此工具只负责 Zsh。其他 Shell、真实桌面和原题适用性须另外验收。
+- 目录题设置 `path` 为 `true`。在 `labels` 登记真实可选列的目录名，保留内部空格。同一目录在不同工具中可能显示为 `Orchid` 或 `Orchid/`，须在计时前登记允许的词形。在 `buffers` 写出完整路径、允许的转义或引号、末尾斜杠及后文。用 Ctrl+B 把光标放在后文前，再发送最后一个字符。只在已确认选中的备用屏幕菜单里给 PSCompletions 发送回车。最后用各自的原生接口读取并清空编辑行。Zsh 读取 `BUFFER`，Bash 读取 `READLINE_LINE`，Fish 读取 `commandline -b`。
+- 自动菜单须出现最终输入，刷新菜单时允许局部重绘。旧列表加一次普通回显不计。Zsh 若之前就只有一项、已选中且输入后仍匹配，记录为 `retained`，以最后输入后的回显为可见时间。此项仍须核对真实回填。Bash 和 Fish 每次重画列表，须等新一帧中出现实际选中行和绘制结束标记。Fish 的灰色预测可能与目标文本相同，判断已输入字符时另查光标列。中断时留下已采集的行，带 `failed` 的报告不能通过复算。
+- `python3 -B scripts/test-zsh-collector.py` 使用公开的终端片段，覆盖局部重绘、保留候选、空格路径、后文、直接回填、控制字符和主屏幕的回车保护。`python3 -B scripts/test-collector-sessions.py /path/to/blueberry` 只用公开例子验证三个真实 Shell 的中英文、自动和手动路径。PowerShell、真实桌面和原题适用性仍须另外验收。
 
 ## 公开回归基线
 

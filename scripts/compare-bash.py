@@ -70,7 +70,8 @@ ZLE_INSTALL = (br"""__bb_read() { printf '\035%s\036' "$BUFFER"; BUFFER=""; CURS
                br"""zle -N __bb_read; bindkey $'\e[21~' __bb_read; printf 'BB%s\n' ARMED"""+b"\r")
 FISH_INSTALL = (br"""function __bb_read; printf '\035%s\036' (commandline -b | string collect); """
                 br"""commandline -r ''; commandline -f repaint; end; """
-                br"""bind f10 __bb_read; and printf 'BB%s\n' ARMED"""+b"\r")
+                br"""if string match -q '3.*' "$version"; bind \e\[21~ __bb_read; """
+                br"""else; bind f10 __bb_read; end; and printf 'BB%s\n' ARMED"""+b"\r")
 BRIDGES = {
     "zsh": "6bbb7efa2c61a59b6850ae5ad11cb86ae7506a75bc15331f8e3756b5e48854b6",
     "bash": "b1eda9c4f68426022830df62d2d7c5f15a5374ddb3e77a205a18e974d0ed5c3f",
