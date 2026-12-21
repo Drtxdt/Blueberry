@@ -1,0 +1,607 @@
+{
+  "commit": "8d656ea7d2014bab931facc2925599b53927459c",
+  "exe": "F799D28F467BF805E55E95ABA307C2048DE13F1A065160553CDDFEA2F9374C34",
+  "scope": "development, 30 pairs per startup, 300 observations per hot row",
+  "columns": ["first","complete","navigation"],
+  "completed": 21600,
+  "editors": {
+    "ps51-2.0.0": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": -8.605800000000045,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.2121,2.3075,0.6278],
+            "root/cache_miss": [2.1995999999999998,2.2785,0.6135],
+            "git/cache_hit": [2.6944999999999997,2.7609000000000004,0.5918],
+            "git/cache_miss": [2.7047,2.7668,0.6151000000000001],
+            "cargo/cache_hit": [3.7007,3.7617000000000003,0.5942999999999999],
+            "cargo/cache_miss": [3.9495,4.0505,0.6452],
+            "js/cache_hit": [4.9215,5.1434999999999995,1.1544],
+            "js/cache_miss": [4.9288,5.116,1.1556],
+            "path/cache_hit": [3.5468,3.6338999999999997,0.9527],
+            "path/cache_miss": [4.2563,4.3235,1.1358],
+            "fuzzy/cache_hit": [2.8446000000000002,2.9141000000000004,1.1715],
+            "fuzzy/cache_miss": [2.7964,2.8945,1.1081]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [4.2769,4.544300000000001,1.2994],
+            "root/cache_miss": [4.0254,4.1895999999999995,1.1925],
+            "git/cache_hit": [5.5394,5.9374,1.7523],
+            "git/cache_miss": [8.1881,8.4759,1.9648999999999999],
+            "cargo/cache_hit": [3.9664,4.0783,0.6957000000000001],
+            "cargo/cache_miss": [3.8937,3.9663,0.6509],
+            "js/cache_hit": [2.4976,2.5924,0.5941],
+            "js/cache_miss": [2.346,2.4219,0.5848],
+            "path/cache_hit": [2.0483,2.0696,0.6486000000000001],
+            "path/cache_miss": [2.1041,2.1243,0.6593],
+            "fuzzy/cache_hit": [1.7972000000000001,1.8195,0.6658000000000001],
+            "fuzzy/cache_miss": [1.8521,1.8889,0.6574000000000001]
+          }
+        }
+      }
+    },
+    "ps51-2.4.5": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": 27.341350000000034,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [1.9455,2.0281000000000002,0.5873],
+            "root/cache_miss": [2.4524999999999997,2.5460000000000003,0.6668000000000001],
+            "git/cache_hit": [2.5888,2.6790999999999996,0.6454],
+            "git/cache_miss": [2.6545,2.7307,0.6173],
+            "cargo/cache_hit": [3.9064,3.9753000000000003,0.6818],
+            "cargo/cache_miss": [3.8863,3.9573000000000005,0.6615],
+            "js/cache_hit": [2.2794999999999996,2.3498,0.5771],
+            "js/cache_miss": [2.3359,2.4015,0.5945],
+            "path/cache_hit": [2.0100000000000002,2.0656,0.6802],
+            "path/cache_miss": [2.1913,2.235,0.7104],
+            "fuzzy/cache_hit": [1.5026,1.5510000000000002,0.6256999999999999],
+            "fuzzy/cache_miss": [1.4397,1.5016999999999998,0.6071]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.0645,2.1641999999999997,0.6052],
+            "root/cache_miss": [2.0179,2.0933,0.6411],
+            "git/cache_hit": [2.6459,2.7607999999999997,0.6491],
+            "git/cache_miss": [2.8273,2.9396999999999998,0.6934],
+            "cargo/cache_hit": [3.4333,3.5155999999999996,0.5934999999999999],
+            "cargo/cache_miss": [3.5775,3.6602,0.6106],
+            "js/cache_hit": [2.5039,2.5719,0.6456],
+            "js/cache_miss": [2.7026,2.797,0.7121999999999999],
+            "path/cache_hit": [1.9869,2.0261,0.6592],
+            "path/cache_miss": [1.921,1.9562999999999997,0.6556],
+            "fuzzy/cache_hit": [1.856,1.8786,0.7418],
+            "fuzzy/cache_miss": [1.8435000000000001,1.8663,0.8008]
+          }
+        }
+      }
+    },
+    "ps7-2.4.5": {
+      "ps": "7.7.0",
+      "delta_p50_ms": 32.67084999999997,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [2.1346999999999996,2.2144,1.0523],
+            "root/cache_miss": [2.2062000000000004,2.2895,1.1483999999999999],
+            "git/cache_hit": [3.2001999999999997,3.3428,1.0839999999999999],
+            "git/cache_miss": [2.9648,3.0575,1.1259],
+            "cargo/cache_hit": [18.9738,19.1985,6.2689],
+            "cargo/cache_miss": [16.3997,18.5833,9.0606],
+            "js/cache_hit": [9.7652,10.2455,4.1098],
+            "js/cache_miss": [9.940199999999999,10.7095,4.5056],
+            "path/cache_hit": [18.1499,18.4688,13.5458],
+            "path/cache_miss": [19.8782,20.0173,15.4918],
+            "fuzzy/cache_hit": [10.0187,10.327599999999999,14.279200000000001],
+            "fuzzy/cache_miss": [9.0753,9.6403,12.838000000000001]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [12.2831,13.6504,14.3559],
+            "root/cache_miss": [12.9768,14.1385,10.8491],
+            "git/cache_hit": [17.6797,18.6116,11.9076],
+            "git/cache_miss": [16.2117,18.2254,9.5878],
+            "cargo/cache_hit": [19.4313,20.6753,8.0854],
+            "cargo/cache_miss": [19.0239,20.4331,6.848199999999999],
+            "js/cache_hit": [8.184099999999999,8.3804,2.5769],
+            "js/cache_miss": [8.7795,9.2591,2.6925999999999997],
+            "path/cache_hit": [7.657500000000001,7.7372,2.5737],
+            "path/cache_miss": [7.2382,7.3355,2.5777],
+            "fuzzy/cache_hit": [6.003900000000001,6.251399999999999,5.3863],
+            "fuzzy/cache_miss": [4.8422,4.9174,3.6022]
+          }
+        }
+      }
+    }
+  },
+  "context_controls": {
+    "units": "ms",
+    "quantiles": ["p50","p95"],
+    "scope": "ordered groups, combined cache hit and miss, plain control uses different input"
+  },
+  "control_comparison": [
+    {
+      "variant": "ps51-200",
+      "descriptions": true,
+      "ordered_groups": [
+        {
+          "scenario": "root",
+          "n": 600,
+          "plain": [3.498,30.294],
+          "echo": [1.236,1.433],
+          "first": [1.954,2.204],
+          "after_echo": [0.722,0.822],
+          "navigation": [0.528,0.625],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "git",
+          "n": 600,
+          "plain": [3.691,30.049],
+          "echo": [1.716,1.953],
+          "first": [2.42,2.696],
+          "after_echo": [0.69,0.833],
+          "navigation": [0.514,0.601],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "cargo",
+          "n": 600,
+          "plain": [3.609,31.293],
+          "echo": [2.422,2.765],
+          "first": [3.229,3.865],
+          "after_echo": [0.787,1.237],
+          "navigation": [0.527,0.626],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "js",
+          "n": 600,
+          "plain": [4.646,34.91],
+          "echo": [1.78,3.427],
+          "first": [2.641,4.929],
+          "after_echo": [0.83,1.522],
+          "navigation": [0.627,1.156],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "path",
+          "n": 600,
+          "plain": [4.009,32.166],
+          "echo": [1.693,2.858],
+          "first": [2.447,4.062],
+          "after_echo": [0.748,1.192],
+          "navigation": [0.725,1.096],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "fuzzy",
+          "n": 600,
+          "plain": [4.958,36.414],
+          "echo": [1.099,1.831],
+          "first": [1.849,2.811],
+          "after_echo": [0.746,1.148],
+          "navigation": [0.683,1.113],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        }
+      ]
+    },
+    {
+      "variant": "ps51-200",
+      "descriptions": false,
+      "ordered_groups": [
+        {
+          "scenario": "root",
+          "n": 600,
+          "plain": [6.69,31.825],
+          "echo": [1.606,2.915],
+          "first": [2.522,4.245],
+          "after_echo": [0.916,1.43],
+          "navigation": [0.695,1.222],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "git",
+          "n": 600,
+          "plain": [3.725,30.11],
+          "echo": [1.585,4.156],
+          "first": [2.309,6.465],
+          "after_echo": [0.687,2.173],
+          "navigation": [0.508,1.912],
+          "first_over": 21,
+          "echo_already_over": 6,
+          "nav_over": 3
+        },
+        {
+          "scenario": "cargo",
+          "n": 600,
+          "plain": [3.281,27.792],
+          "echo": [2.132,2.901],
+          "first": [2.919,3.966],
+          "after_echo": [0.769,1.258],
+          "navigation": [0.521,0.672],
+          "first_over": 2,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "js",
+          "n": 600,
+          "plain": [3.684,28.972],
+          "echo": [1.361,1.678],
+          "first": [2.007,2.42],
+          "after_echo": [0.629,0.839],
+          "navigation": [0.491,0.592],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "path",
+          "n": 600,
+          "plain": [3.307,27.607],
+          "echo": [1.228,1.48],
+          "first": [1.774,2.085],
+          "after_echo": [0.54,0.666],
+          "navigation": [0.557,0.657],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "fuzzy",
+          "n": 600,
+          "plain": [4.343,31.401],
+          "echo": [0.768,1.051],
+          "first": [1.329,1.837],
+          "after_echo": [0.559,0.809],
+          "navigation": [0.495,0.664],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        }
+      ]
+    },
+    {
+      "variant": "ps51-245",
+      "descriptions": true,
+      "ordered_groups": [
+        {
+          "scenario": "root",
+          "n": 600,
+          "plain": [3.177,35.973],
+          "echo": [1.022,1.323],
+          "first": [1.717,2.105],
+          "after_echo": [0.688,0.839],
+          "navigation": [0.497,0.637],
+          "first_over": 1,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "git",
+          "n": 600,
+          "plain": [2.824,33.601],
+          "echo": [1.503,1.882],
+          "first": [2.161,2.637],
+          "after_echo": [0.652,0.824],
+          "navigation": [0.501,0.624],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "cargo",
+          "n": 600,
+          "plain": [2.728,34.722],
+          "echo": [2.051,2.787],
+          "first": [2.826,3.906],
+          "after_echo": [0.746,1.244],
+          "navigation": [0.514,0.677],
+          "first_over": 2,
+          "echo_already_over": 1,
+          "nav_over": 0
+        },
+        {
+          "scenario": "js",
+          "n": 600,
+          "plain": [2.661,32.935],
+          "echo": [1.29,1.599],
+          "first": [1.911,2.306],
+          "after_echo": [0.607,0.806],
+          "navigation": [0.49,0.593],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "path",
+          "n": 600,
+          "plain": [2.699,33.105],
+          "echo": [1.152,1.459],
+          "first": [1.705,2.101],
+          "after_echo": [0.54,0.695],
+          "navigation": [0.553,0.697],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "fuzzy",
+          "n": 600,
+          "plain": [3.999,35.987],
+          "echo": [0.69,0.861],
+          "first": [1.241,1.484],
+          "after_echo": [0.549,0.675],
+          "navigation": [0.49,0.62],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        }
+      ]
+    },
+    {
+      "variant": "ps51-245",
+      "descriptions": false,
+      "ordered_groups": [
+        {
+          "scenario": "root",
+          "n": 600,
+          "plain": [2.828,35.047],
+          "echo": [1.025,1.304],
+          "first": [1.716,2.047],
+          "after_echo": [0.685,0.836],
+          "navigation": [0.498,0.632],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "git",
+          "n": 600,
+          "plain": [3.2,35.659],
+          "echo": [1.483,1.952],
+          "first": [2.168,2.73],
+          "after_echo": [0.666,0.868],
+          "navigation": [0.511,0.665],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "cargo",
+          "n": 600,
+          "plain": [3.392,41.687],
+          "echo": [2.049,2.567],
+          "first": [2.821,3.497],
+          "after_echo": [0.744,1.171],
+          "navigation": [0.513,0.603],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "js",
+          "n": 600,
+          "plain": [3.648,37.871],
+          "echo": [1.278,1.736],
+          "first": [1.929,2.584],
+          "after_echo": [0.623,0.876],
+          "navigation": [0.495,0.669],
+          "first_over": 1,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "path",
+          "n": 600,
+          "plain": [2.917,33.299],
+          "echo": [1.132,1.365],
+          "first": [1.669,1.959],
+          "after_echo": [0.525,0.662],
+          "navigation": [0.556,0.659],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "fuzzy",
+          "n": 600,
+          "plain": [2.696,33.562],
+          "echo": [0.669,1.034],
+          "first": [1.212,1.856],
+          "after_echo": [0.541,0.87],
+          "navigation": [0.495,0.775],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        }
+      ]
+    },
+    {
+      "variant": "ps7-245",
+      "descriptions": true,
+      "ordered_groups": [
+        {
+          "scenario": "root",
+          "n": 600,
+          "plain": [2.955,27.255],
+          "echo": [1.083,1.354],
+          "first": [1.821,2.163],
+          "after_echo": [0.729,0.841],
+          "navigation": [0.563,1.084],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "git",
+          "n": 600,
+          "plain": [3.351,27.536],
+          "echo": [1.594,2.181],
+          "first": [2.322,3.082],
+          "after_echo": [0.712,0.996],
+          "navigation": [0.571,1.106],
+          "first_over": 0,
+          "echo_already_over": 0,
+          "nav_over": 0
+        },
+        {
+          "scenario": "cargo",
+          "n": 600,
+          "plain": [10.525,64.774],
+          "echo": [4.962,12.219],
+          "first": [7.653,18.839],
+          "after_echo": [2.293,6.96],
+          "navigation": [1.794,6.829],
+          "first_over": 272,
+          "echo_already_over": 86,
+          "nav_over": 26
+        },
+        {
+          "scenario": "js",
+          "n": 600,
+          "plain": [18.351,99.092],
+          "echo": [2.154,5.919],
+          "first": [3.203,9.859],
+          "after_echo": [1.05,3.945],
+          "navigation": [1.053,4.506],
+          "first_over": 55,
+          "echo_already_over": 16,
+          "nav_over": 17
+        },
+        {
+          "scenario": "path",
+          "n": 600,
+          "plain": [9.984,85.59],
+          "echo": [3.362,9.838],
+          "first": [6.676,18.708],
+          "after_echo": [2.971,10.755],
+          "navigation": [2.147,14.484],
+          "first_over": 219,
+          "echo_already_over": 49,
+          "nav_over": 66
+        },
+        {
+          "scenario": "fuzzy",
+          "n": 600,
+          "plain": [9.256,52.572],
+          "echo": [2.15,6.432],
+          "first": [3.742,9.666],
+          "after_echo": [1.534,3.83],
+          "navigation": [2.1,13.371],
+          "first_over": 59,
+          "echo_already_over": 17,
+          "nav_over": 62
+        }
+      ]
+    },
+    {
+      "variant": "ps7-245",
+      "descriptions": false,
+      "ordered_groups": [
+        {
+          "scenario": "root",
+          "n": 600,
+          "plain": [12.289,92.85],
+          "echo": [2.79,9.412],
+          "first": [4.605,12.977],
+          "after_echo": [1.705,3.945],
+          "navigation": [1.942,12.462],
+          "first_over": 106,
+          "echo_already_over": 44,
+          "nav_over": 48
+        },
+        {
+          "scenario": "git",
+          "n": 600,
+          "plain": [8.714,93.369],
+          "echo": [3.962,9.68],
+          "first": [6.273,16.217],
+          "after_echo": [2.19,7.633],
+          "navigation": [2.017,10.418],
+          "first_over": 182,
+          "echo_already_over": 61,
+          "nav_over": 50
+        },
+        {
+          "scenario": "cargo",
+          "n": 600,
+          "plain": [9.543,83.856],
+          "echo": [4.755,11.396],
+          "first": [7.074,19.024],
+          "after_echo": [2.039,9.397],
+          "navigation": [1.677,7.843],
+          "first_over": 215,
+          "echo_already_over": 79,
+          "nav_over": 30
+        },
+        {
+          "scenario": "js",
+          "n": 600,
+          "plain": [10.402,71.431],
+          "echo": [3.833,5.677],
+          "first": [5.564,8.389],
+          "after_echo": [1.662,3.099],
+          "navigation": [1.408,2.673],
+          "first_over": 35,
+          "echo_already_over": 8,
+          "nav_over": 11
+        },
+        {
+          "scenario": "path",
+          "n": 600,
+          "plain": [4.724,50.334],
+          "echo": [3.309,4.287],
+          "first": [5.089,7.512],
+          "after_echo": [1.598,3.549],
+          "navigation": [1.453,2.578],
+          "first_over": 24,
+          "echo_already_over": 4,
+          "nav_over": 7
+        },
+        {
+          "scenario": "fuzzy",
+          "n": 600,
+          "plain": [23.856,97.315],
+          "echo": [1.822,3.151],
+          "first": [3.151,5.541],
+          "after_echo": [1.279,2.271],
+          "navigation": [1.448,4.58],
+          "first_over": 10,
+          "echo_already_over": 5,
+          "nav_over": 22
+        }
+      ]
+    }
+  ]
+}
