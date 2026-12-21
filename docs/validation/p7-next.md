@@ -1,8 +1,24 @@
 # 第七阶段 Next 试用与证据
 
-## 当前试用版 `26d239d1`
+## 当前试用版 `fa33d076`
 
-Windows 和 WSL 的独立 Next 已更新到干净提交 `26d239d1c4751bee4825291b6453a7044449195f`。版本字段仍为 Beta 3，以 `doctor --json` 的构建提交和下表摘要识别程序。两个启动方法见[试用和回退](#试用和回退)。保留原 Next 配置、启动器、Beta、Dev 和自动启动选择。
+Windows 和 WSL 的独立 Next 已从 `26d239d1` 升级到 `fa33d076335403cba04bdc9044a33395eb30c5d9`。版本字段仍为 Beta 3，试用时按[独立入口](#试用和回退)启动。使用 `doctor --json` 核对提交。下面是本地构建的摘要，CI 的原包单列。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `A135C68B48FF43FAD1EB37133FE76F46F63E29FDC3E8BAC7BF31A400B22CC3A4` |
+| Windows EXE | `D34F2009025A929E566A81B2C5666408677D18F0553922CAFC6F9870B531813F` |
+| Linux GNU 压缩包 | `88cd8518561a0d9c5ded03361115a84c4fe823e6e82dd6f0b07361b97142b49d` |
+| Linux 程序 | `58b46cf6bd0f686682a254b3cd12bf2ce275b6abe6146c6e30b4e510c1d0389d` |
+
+- Windows 5.1 搭配 PSReadLine 2.0.0 和 2.4.5、7.7 搭配 2.4.5，各 12 项 ConPTY 回归通过。核心 ZIP 核对 28 个文件。
+- WSL Ubuntu 22.04.5 用待安装程序和已安装程序分别核对 Zsh 的干净配置 32 项和日常配置 20 项，覆盖 Python、Conda、ROS 2、cd 和 grep。Bash、Fish 3.3.1 和 Fish 4.9.3 用同一份待安装程序各通过 30 项，Linux PowerShell 7.6.6 逐键检查通过。Fish 4 手动模式检查了 F6 返回后的灰字、右箭头接受、显式关闭和原生 Tab。[ROS 2 记录](p7-ros.md)保留 Humble 在节点回填后的一次话题菜单缺失。
+- 旧 Windows 程序备份为 `previous-3a6acd7.exe.bak`。旧 WSL 程序位于 `~/.cache/blueberry-cross/saved-next/`，文件名为下表的旧 Linux 程序摘要。已检查两份备份、两套配置、Windows 启动器和 WSL 三个启动器。回退时按[更新与回退说明](../blueberry-next.md)使用前后两版的可执行文件摘要。Beta、Dev 和自动启动选择保持原状。
+- 为这两个原包新建的 12 行[桌面验收清单](p7-desktop.md)未签署。性能、桌面实测、独立对照与发布资格各自验收。
+
+## 试用版 `26d239d1`
+
+Windows 和 WSL 的独立 Next 当时使用干净提交 `26d239d1c4751bee4825291b6453a7044449195f`。版本字段仍为 Beta 3，以 `doctor --json` 的构建提交和下表摘要识别程序。两个启动方法见[试用和回退](#试用和回退)。保留原 Next 配置、启动器、Beta、Dev 和自动启动选择。
 
 | 文件 | SHA-256 |
 | --- | --- |
