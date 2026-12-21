@@ -266,6 +266,28 @@ def fish_commands(exe):
             editor.close()
 
 
+def check_fish_history_suggestion(editor, enabled):
+    # The tail exists only in the temporary Fish history. The screen may
+    # show it, but the read-only widget must still see just the typed prefix.
+    prefix = "echo bb-private-"
+    suffix = b"orchard-trail"
+    editor.send(wait=.05)
+    editor.send(b"\003", wait=.2)
+    editor.check("")
+    if enabled:
+        editor.send(prefix, suffix)
+    else:
+        assert suffix not in ANSI.sub(b"", editor.send(prefix, wait=.3))
+    editor.check(prefix)
+    editor.send(b"\033[C", wait=.1)
+    editor.check(prefix + suffix.decode() if enabled else prefix)
+    editor.send(b"\003", wait=.2)
+    editor.check("")
+    editor.send("bbnative blue-n")
+    editor.send(TAB, wait=.15)
+    editor.check("bbnative blue-native-option")
+
+
 def fish_inline_preference(exe):
     # Capture only synthetic settings, never the user's editor or history.
     readout = r"""
@@ -285,6 +307,16 @@ bind \e\[23~ _bb_options
             root = Path(td)
             fixture(root)
             setup = "" if value is None else f"set -g fish_autosuggestion_enabled {value}\n"
+            if not automatic:
+                history = root/".local/share/fish/bb_fixture_history"
+                history.parent.mkdir(parents=True, exist_ok=True)
+                history.write_text("- cmd: echo bb-private-orchard-trail\n  when: 1609459200\n")
+                setup += """
+if string match -q '4.*' -- "$version"
+    set -g fish_history bb_fixture
+    printf yes > "$HOME/history-fixture"
+end
+"""
             editor = Editor(str(exe), "fish", root, fish_setup=setup+readout, automatic=automatic)
             try:
                 editor.send(b"", b"bb> ", wait=12)
@@ -307,6 +339,8 @@ bind \e\[23~ _bb_options
                     editor.check("git switch")
                     editor.send(b"\033[23~", b"\033]9009;options\007")
                     assert (root/"after").read_text().strip() == before
+                    if (root/"history-fixture").exists():
+                        check_fish_history_suggestion(editor, value != "0")
             finally:
                 editor.close()
 

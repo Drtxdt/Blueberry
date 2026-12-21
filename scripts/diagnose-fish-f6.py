@@ -2,6 +2,8 @@
 
 Run only in the benchmark's disposable no-profile shells. An instrumented
 binding is diagnostic only and never used in the performance matrix.
+Pass --profile in a separate run to count native completion definitions.
+Fish profile lines stay in the temporary HOME and are never exported.
 """
 import argparse
 import hashlib
@@ -28,8 +30,34 @@ if "-C" in args:
     if args[i].count(header) != 1:
         raise RuntimeError("Expected one manual Fish handler")
     args[i] = args[i].replace(header, header + "    printf '\\e]788;key\\a' >&2\n")
+if profile:
+    args.insert(0, "--profile=" + profile)
 os.execv(fish, [fish, *args])
 """
+
+
+def profile_counts(lines, cycles):
+    """Count complete commands between consecutive menu invocations.
+
+    The interval also includes the previous menu and typing the next input.
+    It is not an exact measure of time spent between F6 and key dispatch.
+    """
+    pending = 0
+    counts = []
+    for line in lines:
+        fields = line.split(None, 2)
+        if len(fields) != 3 or not all(v.lstrip("-").isdigit() for v in fields[:2]):
+            continue
+        command = fields[2].lstrip("-> ").rstrip()
+        if command == "__blueberry_edit menu":
+            counts.append(pending)
+            pending = 0
+        elif command.startswith("complete "):
+            pending += 1
+    order = list(BENCH["TASKS"])
+    if len(counts) != len(order) * cycles:
+        raise RuntimeError("Fish profile does not match the number of manual menu invocations")
+    return counts[order.index("git")::len(order)]
 
 
 class ManualTerminal(BENCH["Terminal"]):
@@ -78,18 +106,22 @@ def main():
     parser.add_argument("exe", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--sessions", type=int, default=30)
+    parser.add_argument("--profile", action="store_true",
+                        help="Count Fish complete commands in a separate instrumented run")
     args = parser.parse_args()
     if not 1 <= args.sessions <= 60 or not (shell := shutil.which("fish")):
         parser.error("Use 1 to 60 sessions and supply Fish on PATH")
     exe = BENCH["isolated_build"](parser, args.exe.resolve(strict=True))
     fish = Path(shell).resolve(strict=True)
     report = dict(diagnostic_only=True, status="incomplete", exe_sha256=digest(exe),
-                  fish_sha256=digest(fish), units="ms_since_f6", sessions=[])
+                  fish_sha256=digest(fish), units="ms_since_f6", fish_profile=args.profile, sessions=[])
     with args.output.open("x") as output, tempfile.TemporaryDirectory(prefix="bb-f6-") as tmp:
         root = Path(tmp)
         BENCH["fixture"](root)
         launcher = root / "tools/fish"
-        launcher.write_text(f"#!{sys.executable}\nfish = {str(fish)!r}\n" + WRAPPER)
+        profile = root / "fish.profile"
+        launcher.write_text(f"#!{sys.executable}\nfish = {str(fish)!r}\n"
+                            f"profile = {str(profile) if args.profile else None!r}\n" + WRAPPER)
         launcher.chmod(0o700)
         path = os.environ["PATH"]
         os.environ["PATH"] = str(launcher.parent) + os.pathsep + path
@@ -105,6 +137,13 @@ def main():
                         row["samples"].append(term.cycle(j))
                 finally:
                     term.close()
+                if args.profile:
+                    samples = [row["warmup"], *row["samples"]]
+                    with profile.open(encoding="utf-8", errors="replace") as log:
+                        counts = profile_counts(log, len(samples))
+                    profile.unlink()
+                    for sample, count in zip(samples, counts):
+                        sample["preceding_complete_calls"] = count
             if digest(exe) != report["exe_sha256"] or digest(fish) != report["fish_sha256"]:
                 raise RuntimeError("Changed executable")
             samples = [s for r in report["sessions"] for s in r["samples"]]

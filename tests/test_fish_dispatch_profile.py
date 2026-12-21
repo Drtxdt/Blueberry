@@ -1,0 +1,34 @@
+"""The Fish profiler must preserve session boundaries without exporting source."""
+from pathlib import Path
+import runpy
+import sys
+import unittest
+
+
+@unittest.skipUnless(sys.platform == "linux", "Fish diagnostics require a Linux PTY")
+class DispatchProfileTests(unittest.TestCase):
+    def setUp(self):
+        script = Path(__file__).resolve().parents[1] / "scripts/diagnose-fish-f6.py"
+        module = runpy.run_path(str(script))
+        self.counts = module["profile_counts"]
+        self.order = list(module["BENCH"]["TASKS"])
+
+    def test_only_the_interval_preceding_each_git_menu_counts(self):
+        rows = ["Time\tSum\tCommand\n"]
+        for cycle in (0, 1, 2):
+            for task in self.order:
+                rows.extend(["4\t10\t-> complete -c synthetic -a item\n"] *
+                            (cycle if task == "git" else 5))
+                rows.extend(["5\t5\t-> echo complete -c ignored\n",
+                             "5\t5\t> __blueberry_edit menu\n"])
+        self.assertEqual(self.counts(rows, 3), [0, 1, 2])
+
+    def test_partial_or_extra_menus_invalidate_the_profile(self):
+        for delta in (-1, 1):
+            rows = ["9\t10\t> __blueberry_edit menu\n"] * (len(self.order) + delta)
+            with self.assertRaises(RuntimeError):
+                self.counts(rows, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

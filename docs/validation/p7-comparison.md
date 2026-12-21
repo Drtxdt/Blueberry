@@ -2,6 +2,13 @@
 
 以下是已知任务的开发记录。独立题集仍封存。各次报告分别对应当时的构建、断网容器、配置和题目，不能据此宣称其他终端、工作流或正式包全面领先。
 
+## `e8166c17` 的原包回归
+
+本机从干净提交 `e8166c17c35741fd3bb67c1aeb355ddb73a278ca` 构建。Windows 核心 ZIP 的 SHA-256 为 `B13F43F3C32E0312B617F73B5B8133A3041985591F7D310ED8FF56F4A9264ABC`，程序为 `D2C55435D2DC5EFF153562B54130015DEA6A170B77BADDCD53D6ED0E264878D5`。已对照清单核验 28 个文件。Linux x86_64 GNU 压缩包为 `2bf866b3a1f586c6b4ae93a23d87db8aee8dd5b3f32c3aac9e8669dd843aee6b`，程序为 `40837b13b9d52dcc7bd4e52a36b9910f26122d22b9b1f086a08d4628c1645fe5`。临时合并的 CI 产物另行核验。
+
+- 在 Windows PowerShell 5.1 配 PSReadLine 2.0.0、2.4.5 及 PowerShell 7.7.0 配 2.4.5 上，各通过 12 项 ConPTY 检查，包括真彩色提示符、中文折行、光标后文本、缩放、撤销和连续按键。调度脚本预期 11 项，实际还匹配了真彩色用例。逐项检查三份测试报告，36 项均成功。
+- WSL Ubuntu 22.04.5 的 Zsh 干净与日常配置分别记录 32 和 20 项，包含 Conda 环境切换和恢复。Bash、Fish 3.3.1 和 4.9.3 各通过 30 项，Linux PowerShell 7.6.6 菜单检查通过。另测了[更新 PATH 后的首个菜单](p7-performance.md)和[ROS 2 图查询](p7-ros.md)。以上回归与人工桌面验收、独立对照分开。
+
 ## `8d656ea7` 的原包回归
 
 两份包都来自 `8d656ea7d2014bab931facc2925599b53927459c` 的干净源码。Windows 核心 ZIP 的 SHA-256 为 `CED5A564FA547C07F543FD1319ED37A7F303CC33A29DDC085BA9FBCA1335F625`，程序为 `F799D28F467BF805E55E95ABA307C2048DE13F1A065160553CDDFEA2F9374C34`。Linux x86_64 GNU 压缩包为 `7976fd5be773115855e31605b2f62defaaaa007227009d739b2828fcf2f0010a`，程序为 `f171d8bddcef59829b0e5a83f01502ccfce8b6c401a59f6aecea74f56fda829d`。

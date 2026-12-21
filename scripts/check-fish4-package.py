@@ -79,6 +79,9 @@ def run(args):
                 f.write("\n")
         trial("diagnose-fish-input.py", out / "echo.json")
         trial("diagnose-fish-f6.py", out / "f6.json")
+        # Fish profiling is deliberately separate from both the matrix and
+        # the original dispatch probe. Only counts leave its temporary HOME.
+        trial("diagnose-fish-f6.py", out / "profile-counts.json", "--profile", "--sessions", "12")
     return int(any(record["exits"].values()))
 
 

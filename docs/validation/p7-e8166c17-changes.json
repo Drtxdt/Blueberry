@@ -1,0 +1,492 @@
+[
+  {
+    "sha256": "40837b13b9d52dcc7bd4e52a36b9910f26122d22b9b1f086a08d4628c1645fe5",
+    "diagnostic_only": true,
+    "status": "passed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 3,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 2.057338,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 24.568928,
+          "stale_ms": null,
+          "prompt_ms": 1.479141
+        },
+        "restore": {
+          "first_ms": 11.443451,
+          "stale_ms": null,
+          "prompt_ms": 1.490641
+        },
+        "large_first": {
+          "first_ms": 5.48412,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 3.013903,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 2.013893,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 20.224488,
+          "stale_ms": null,
+          "prompt_ms": 1.644193
+        },
+        "restore": {
+          "first_ms": 8.897351,
+          "stale_ms": null,
+          "prompt_ms": 1.513704
+        },
+        "large_first": {
+          "first_ms": 10.487624,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 2.351867,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 2.18364,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 23.975682,
+          "stale_ms": null,
+          "prompt_ms": 1.469421
+        },
+        "restore": {
+          "first_ms": 9.626755,
+          "stale_ms": null,
+          "prompt_ms": 1.594451
+        },
+        "large_first": {
+          "first_ms": 7.139401,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 1.962113,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "jammy-all",
+      "package": "2bf866b3a1f586c6b4ae93a23d87db8aee8dd5b3f32c3aac9e8669dd843aee6b",
+      "commit": "e8166c17c35741fd3bb67c1aeb355ddb73a278ca",
+      "editor": "zsh",
+      "version": "zsh 5.8.1 (x86_64-ubuntu-linux-gnu)",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T08:43:35.509912+00:00"
+    }
+  },
+  {
+    "sha256": "40837b13b9d52dcc7bd4e52a36b9910f26122d22b9b1f086a08d4628c1645fe5",
+    "diagnostic_only": true,
+    "status": "passed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 3,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 2.279286,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 19.510044,
+          "stale_ms": null,
+          "prompt_ms": 2.322253
+        },
+        "restore": {
+          "first_ms": 6.30426,
+          "stale_ms": null,
+          "prompt_ms": 2.91492
+        },
+        "large_first": {
+          "first_ms": 5.684775,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 2.157556,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 2.372632,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 20.388697,
+          "stale_ms": null,
+          "prompt_ms": 2.209965
+        },
+        "restore": {
+          "first_ms": 7.557746,
+          "stale_ms": null,
+          "prompt_ms": 2.285066
+        },
+        "large_first": {
+          "first_ms": 5.784757,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 2.219318,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 2.163538,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 19.425215,
+          "stale_ms": null,
+          "prompt_ms": 1.988975
+        },
+        "restore": {
+          "first_ms": 7.264146,
+          "stale_ms": null,
+          "prompt_ms": 2.293334
+        },
+        "large_first": {
+          "first_ms": 5.612965,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 1.936686,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "jammy-all",
+      "package": "2bf866b3a1f586c6b4ae93a23d87db8aee8dd5b3f32c3aac9e8669dd843aee6b",
+      "commit": "e8166c17c35741fd3bb67c1aeb355ddb73a278ca",
+      "editor": "bash",
+      "version": "GNU bash, version 5.1.16(1)-release (x86_64-pc-linux-gnu)",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T08:43:37.807300+00:00"
+    }
+  },
+  {
+    "sha256": "40837b13b9d52dcc7bd4e52a36b9910f26122d22b9b1f086a08d4628c1645fe5",
+    "diagnostic_only": true,
+    "status": "passed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 3,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 3.967053,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 20.215412,
+          "stale_ms": null,
+          "prompt_ms": 11.804811
+        },
+        "restore": {
+          "first_ms": 8.039705,
+          "stale_ms": null,
+          "prompt_ms": 10.754198
+        },
+        "large_first": {
+          "first_ms": 7.349258,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 4.176633,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 3.921353,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 20.944896,
+          "stale_ms": null,
+          "prompt_ms": 13.702843
+        },
+        "restore": {
+          "first_ms": 7.277598,
+          "stale_ms": null,
+          "prompt_ms": 12.062282
+        },
+        "large_first": {
+          "first_ms": 7.297232,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 4.284792,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 4.217248,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 19.283395,
+          "stale_ms": null,
+          "prompt_ms": 13.49922
+        },
+        "restore": {
+          "first_ms": 7.96305,
+          "stale_ms": null,
+          "prompt_ms": 12.994809
+        },
+        "large_first": {
+          "first_ms": 9.63341,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 4.339751,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "jammy-fish3",
+      "package": "2bf866b3a1f586c6b4ae93a23d87db8aee8dd5b3f32c3aac9e8669dd843aee6b",
+      "commit": "e8166c17c35741fd3bb67c1aeb355ddb73a278ca",
+      "editor": "fish",
+      "version": "fish, version 3.3.1",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T08:43:51.211296+00:00"
+    }
+  },
+  {
+    "sha256": "40837b13b9d52dcc7bd4e52a36b9910f26122d22b9b1f086a08d4628c1645fe5",
+    "diagnostic_only": true,
+    "status": "passed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 3,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 4.648191,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 15.071441,
+          "stale_ms": null,
+          "prompt_ms": 14.956251
+        },
+        "restore": {
+          "first_ms": 4.161861,
+          "stale_ms": null,
+          "prompt_ms": 15.591997
+        },
+        "large_first": {
+          "first_ms": 7.075824,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 4.055849,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 4.544565,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 15.095577,
+          "stale_ms": null,
+          "prompt_ms": 14.886011
+        },
+        "restore": {
+          "first_ms": 4.015902,
+          "stale_ms": null,
+          "prompt_ms": 16.50451
+        },
+        "large_first": {
+          "first_ms": 7.465402,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 3.996129,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 4.518467,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 17.404116,
+          "stale_ms": null,
+          "prompt_ms": 18.378221
+        },
+        "restore": {
+          "first_ms": 4.493718,
+          "stale_ms": null,
+          "prompt_ms": 17.093132
+        },
+        "large_first": {
+          "first_ms": 8.63233,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 4.451836,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "jammy-all",
+      "package": "2bf866b3a1f586c6b4ae93a23d87db8aee8dd5b3f32c3aac9e8669dd843aee6b",
+      "commit": "e8166c17c35741fd3bb67c1aeb355ddb73a278ca",
+      "editor": "fish",
+      "version": "fish, version 4.9.3",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T08:43:39.849992+00:00"
+    }
+  },
+  {
+    "sha256": "40837b13b9d52dcc7bd4e52a36b9910f26122d22b9b1f086a08d4628c1645fe5",
+    "diagnostic_only": true,
+    "status": "passed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 3,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 8.17825,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 26.033441,
+          "stale_ms": null,
+          "prompt_ms": 66.26581
+        },
+        "restore": {
+          "first_ms": 19.299292,
+          "stale_ms": null,
+          "prompt_ms": 7.078329
+        },
+        "large_first": {
+          "first_ms": 8.621445,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 5.379912,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 5.921069,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 26.552507,
+          "stale_ms": null,
+          "prompt_ms": 47.502494
+        },
+        "restore": {
+          "first_ms": 10.942179,
+          "stale_ms": null,
+          "prompt_ms": 5.548299
+        },
+        "large_first": {
+          "first_ms": 8.087128,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 4.349694,
+          "stale_ms": null
+        }
+      },
+      {
+        "baseline": {
+          "first_ms": 3.606842,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 24.326356,
+          "stale_ms": null,
+          "prompt_ms": 45.05714
+        },
+        "restore": {
+          "first_ms": 11.319665,
+          "stale_ms": null,
+          "prompt_ms": 6.259092
+        },
+        "large_first": {
+          "first_ms": 7.710358,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 4.582779,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "jammy-all",
+      "package": "2bf866b3a1f586c6b4ae93a23d87db8aee8dd5b3f32c3aac9e8669dd843aee6b",
+      "commit": "e8166c17c35741fd3bb67c1aeb355ddb73a278ca",
+      "editor": "pwsh",
+      "version": "PowerShell 7.6.6",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T08:43:42.312963+00:00"
+    }
+  }
+]

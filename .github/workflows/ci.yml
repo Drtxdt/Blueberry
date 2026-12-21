@@ -343,6 +343,7 @@ jobs:
           set -euo pipefail
           bash scripts/prepare-ci-shells.sh
           /usr/bin/python3 -B tests/test_unix_benchmark.py
+          /usr/bin/python3 -B tests/test_fish_dispatch_profile.py
           curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
             -o "$RUNNER_TEMP/fish.tar.xz" https://github.com/fish-shell/fish-shell/releases/download/4.9.3/fish-4.9.3-linux-x86_64.tar.xz
           /usr/bin/python3 -B scripts/check-fish4-package.py "$RUNNER_TEMP/fish.tar.xz" \

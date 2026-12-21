@@ -28,24 +28,36 @@ fn safe(s: &str) -> bool {
             .all(|c| c.is_alphanumeric() || "_+.@-:".contains(c))
 }
 
-pub(super) fn session_names(raw: &str) -> Vec<(String, String)> {
-    let mut names = Vec::new();
-    for (kind, section) in ["alias", "function", "builtin"]
-        .into_iter()
-        .zip(raw.split('\0'))
-    {
+// Use the same four fields as the automatic editor. Validate whole names
+// before joining with spaces: an invalid row must never create two commands.
+pub(super) fn session_names(raw: &str, exported: impl Iterator<Item = String>) -> String {
+    const LIMIT: usize = 98_304;
+    let mut packet = String::with_capacity(raw.len().min(LIMIT));
+    let mut sections = raw.split('\0');
+    for remaining_tabs in (1..=3).rev() {
+        let section = sections.next().unwrap_or_default();
         for name in section.lines().filter(|s| safe(s)).take(512) {
-            names.push((kind.to_owned(), name.to_owned()))
+            if packet.len() + name.len() + 1 + remaining_tabs > LIMIT {
+                break;
+            }
+            packet.push_str(name);
+            packet.push(' ');
         }
+        packet.push('\t');
     }
-    for name in env::vars_os()
-        .filter_map(|(k, _)| k.into_string().ok())
-        .filter(|s| crate::environment::safe_name(s) && crate::paths::simple_environment_name(s))
+    for name in exported
+        .filter(|s| {
+            safe(s) && crate::environment::safe_name(s) && crate::paths::simple_environment_name(s)
+        })
         .take(512)
     {
-        names.push(("env".into(), name));
+        if packet.len() + name.len() + 1 > LIMIT {
+            break;
+        }
+        packet.push_str(&name);
+        packet.push(' ');
     }
-    names
+    packet
 }
 
 fn choice(c: &InputContext) -> Option<(&'static str, &'static str)> {
@@ -188,15 +200,6 @@ impl Local {
         *self.names.lock().unwrap() = names;
         Ok(())
     }
-    pub fn update(&self, raw: &str) -> Result<()> {
-        let mut data: Vec<(String, String)> = serde_json::from_str(raw)?;
-        data.truncate(4096);
-        data.retain(|(kind, v)| {
-            safe(v) && matches!(kind.as_str(), "function" | "alias" | "builtin" | "env")
-        });
-        *self.names.lock().unwrap() = data;
-        Ok(())
-    }
     pub fn environment(
         &self,
         base: &Arc<BTreeMap<String, String>>,
@@ -304,7 +307,17 @@ mod tests {
     use super::*;
     #[test]
     fn only_names_are_transferred_and_contexts_are_scoped() {
-        let names = session_names("space name\nll\n-p\0hello\nfoo;bad");
+        let packet = session_names(
+            "space name\nll\n-p\0hello\nfoo;bad\nbad\tfield\n中文工具\0cd\0extra",
+            ["JAVA_HOME", "bad\tkey", "bad key", "KEY=value"]
+                .map(String::from)
+                .into_iter(),
+        );
+        assert_eq!(packet, "ll \thello 中文工具 \tcd \tJAVA_HOME ");
+        let local = Local::default();
+        local.shell(&packet).unwrap();
+        let names = local.names.lock().unwrap().clone();
+        assert_eq!(names.len(), 5);
         assert!(
             names.contains(&("alias".into(), "ll".into()))
                 && names.contains(&("function".into(), "hello".into()))
@@ -331,5 +344,34 @@ mod tests {
         std::fs::create_dir(&build).unwrap();
         std::fs::write(build.join("CMakeCache.txt"), "").unwrap();
         assert_eq!(gather("build", tmp.path()), vec!["build"]);
+    }
+
+    #[test]
+    fn manual_names_bound_each_group_and_preserve_message_framing() {
+        assert_eq!(session_names("", std::iter::empty()), "\t\t\t");
+        let group = format!("{}\n", "x".repeat(128)).repeat(520);
+        let raw = format!("{group}\0{group}\0{group}");
+        let packet = session_names(&raw, std::iter::once("HOME".to_owned()));
+        assert!(packet.len() <= 98_304);
+        assert_eq!(packet.split('\t').count(), 4);
+        assert_eq!(
+            packet
+                .split('\t')
+                .next()
+                .unwrap()
+                .split_whitespace()
+                .count(),
+            512
+        );
+        let local = Local::default();
+        local.shell(&packet).unwrap();
+        assert!(
+            local
+                .names
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|(_, name)| name.len() == 128 || name == "HOME")
+        );
     }
 }

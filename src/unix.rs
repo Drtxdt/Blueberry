@@ -282,10 +282,6 @@ impl Engine {
         let mut screen = (80, 24);
         let mut buffer = String::new();
         while read_line(&mut input, &mut buffer)? {
-            if let Some(data) = buffer.strip_prefix("names\t") {
-                self.local.update(data)?;
-                continue;
-            }
             if let Some(data) = buffer.strip_prefix("env\t") {
                 let previous = self.session.runtime();
                 self.session.update(data)?;
