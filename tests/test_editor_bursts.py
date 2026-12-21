@@ -28,6 +28,20 @@ class EditorTraceTests(unittest.TestCase):
         rows = edit(1, 1, 1) + edit(2, 9, 3)[:1]
         self.assertIsNone(TRACE["nonempty_revisions"](rows, 1, 5))
 
+    def test_excludes_next_key_and_later_refresh_inside_write_tolerance(self):
+        points = [
+            dict(event="editor_confirmed", revision=7, frame_id=None, qpc=2000),
+            dict(event="editor_refresh_enter", revision=7, frame_id=12, qpc=3900),
+            dict(event="editor_menu_written", revision=7, frame_id=12, qpc=4020),
+            dict(event="editor_refresh_enter", revision=7, frame_id=13, qpc=4050),
+            dict(event="editor_menu_written", revision=7, frame_id=13, qpc=4130),
+            dict(event="editor_confirmed", revision=8, frame_id=None, qpc=4200),
+            dict(event="editor_menu_written", revision=8, frame_id=14, qpc=4700),
+        ]
+        self.assertEqual(TRACE["menu_write"](points, 1000, 4000, 1_000_000), points[2])
+        self.assertIsNone(TRACE["menu_write"](points, 2100, 4000, 1_000_000))
+        self.assertIsNone(TRACE["menu_write"](points[:-1], 1000, 4400, 1_000_000))
+
     def test_independent_snapshots_and_signed_arrival(self):
         sample = dict(input_qpc=1000, menu_arrival_qpc=4000)
         scenario = dict(name="git", cache_miss=dict(observations=[sample]),

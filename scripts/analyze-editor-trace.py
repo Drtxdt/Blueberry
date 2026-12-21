@@ -21,6 +21,25 @@ def nonempty_revisions(events, start, end):
     return sum(lengths[r] > 0 for r in confirmed)
 
 
+def menu_write(points, start, end, frequency):
+    # The next edit (usually navigation setup) can already be painted within
+    # 1 ms of observing this menu. Only the final revision confirmed before
+    # arrival can explain this input. Do not fall back to a previous edit.
+    confirmed = max((e for e in points if e["event"] == "editor_confirmed"
+                     and start <= e["qpc"] <= end), key=lambda e: e["qpc"], default=None)
+    if confirmed is None:
+        return None
+    revision = confirmed["revision"]
+    later = {e["frame_id"] for e in points if e["revision"] == revision
+             and e["event"] == "editor_refresh_enter" and e["qpc"] > end}
+    # WriteConsole may return just after its output reaches the VT observer.
+    # Keep that signed difference, without admitting a later redraw.
+    return max((e for e in points if e["event"] == "editor_menu_written"
+                and e["revision"] == revision and e["frame_id"] not in later
+                and confirmed["qpc"] <= e["qpc"] <= end + frequency // 1000),
+               key=lambda e: e["qpc"], default=None)
+
+
 def analyze(report, traces, frequency):
     rows = []
     last_path = None
@@ -33,14 +52,10 @@ def analyze(report, traces, frequency):
                     last_path = trace
                 points = [e for e in events if "qpc" in e]
                 start, end = sample["input_qpc"], sample["menu_arrival_qpc"]
-                # WriteConsole may complete just after its output reaches the VT
-                # observer. Retain that signed difference, never clamp it to zero.
-                painted = [e for e in points if e["event"] == "editor_menu_written"
-                           and start <= e["qpc"] <= end + frequency // 1000]
                 row = {"scenario": scenario["name"], "cache": label, "sample": index, **sample}
                 row["nonempty_revisions"] = nonempty_revisions(events, start, end)
-                if painted:
-                    paint = max(painted, key=lambda e: e["qpc"])
+                paint = menu_write(points, start, end, frequency)
+                if paint is not None:
                     rev, frame = paint["revision"], paint["frame_id"]
                     stages = {e["event"]: e["qpc"] for e in points
                               if e["revision"] == rev and e["frame_id"] in (None, frame)}
@@ -55,7 +70,7 @@ def analyze(report, traces, frequency):
                     row["native_spans_ms"] = {a + "__" + b: (stages[b] - stages[a]) * 1000 / frequency
                                               for a, b in zip(native, native[1:]) if a in stages and b in stages}
                 else:
-                    row["correlation_error"] = "No menu write found in observation window"
+                    row["correlation_error"] = "No matching confirmed menu write in observation window"
                 rows.append(row)
     return rows
 
