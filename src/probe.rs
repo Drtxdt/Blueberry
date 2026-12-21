@@ -584,8 +584,9 @@ impl Harness {
             }
             ensure!(
                 Instant::now() < deadline,
-                "Host did not exit normally before timeout; screen:\n{}",
-                self.viewport_contents()
+                "Host did not exit normally before timeout; screen:\n{}\nrecent cursor replies (newest first): {:?}",
+                self.viewport_contents(),
+                self.cursor_replies.iter().rev().take(8).collect::<Vec<_>>()
             );
             let _ = self.pump(Duration::from_millis(50));
         }
