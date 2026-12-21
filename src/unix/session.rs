@@ -59,6 +59,11 @@ pub(super) struct Runtime {
     pub sources: Mutex<sources::SessionSources>,
 }
 
+pub(super) struct PendingIndex {
+    generation: u64,
+    seen: Arc<CommandIndex>,
+}
+
 struct State {
     runtime: Arc<Runtime>,
     index: Arc<CommandIndex>,
@@ -173,13 +178,30 @@ impl Session {
         });
         Ok(())
     }
-    pub fn snapshot(&self) -> (Arc<Runtime>, Arc<CommandIndex>) {
-        let s = self.state.read().unwrap();
-        (s.runtime.clone(), s.index.clone())
+    pub fn runtime(&self) -> Arc<Runtime> {
+        self.state.read().unwrap().runtime.clone()
     }
-    pub fn watch(&self, id: u64, writer: &Writer) {
+    pub fn snapshot(&self) -> (Arc<Runtime>, Arc<CommandIndex>, Option<PendingIndex>) {
+        let s = self.state.read().unwrap();
+        let pending = s.pending.then(|| PendingIndex {
+            generation: s.generation,
+            seen: s.index.clone(),
+        });
+        (s.runtime.clone(), s.index.clone(), pending)
+    }
+    // Register after sending the first answer. A refresh that arrives before
+    // that answer can be overwritten in a latest-frame-only editor. If the
+    // index already advanced while rendering, request the next frame now.
+    pub fn changed_or_watch(&self, seen: PendingIndex, id: u64, writer: &Writer) -> bool {
         let mut live = self.state.write().unwrap();
+        if live.generation != seen.generation {
+            return false;
+        }
+        if !Arc::ptr_eq(&live.index, &seen.seen) {
+            return true;
+        }
         live.watching = live.pending.then(|| (id, Arc::downgrade(writer)));
+        false
     }
 }
 
@@ -286,6 +308,46 @@ fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pending_index_refreshes_the_latest_edit_and_closes_the_publication_race() {
+        let dir = tempfile::tempdir().unwrap();
+        // Leave the worker parked until the first prompt. Publish controlled
+        // batches here instead of relying on the speed of the filesystem.
+        let session = Session::new(dir.path().join("index.json"), true).unwrap();
+        let (tx, rx) = UnixStream::pair().unwrap();
+        rx.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+        let writer = Arc::new(Mutex::new(tx));
+        for id in [11, 12] {
+            let pending = session.snapshot().2.unwrap();
+            assert!(!session.changed_or_watch(pending, id, &writer));
+        }
+        assert!(publish(&session.state, 0, Arc::default(), false));
+        let mut message = String::new();
+        BufReader::new(rx).read_line(&mut message).unwrap();
+        assert_eq!(message, "12\trefresh\n");
+        // Discovery finishes between taking the next snapshot and sending
+        // its first frame. The sender must now request an immediate refresh.
+        let pending = session.snapshot().2.unwrap();
+        assert!(publish(&session.state, 0, Arc::default(), true));
+        assert!(session.changed_or_watch(pending, 13, &writer));
+        assert!(session.snapshot().2.is_none());
+        assert!(session.state.read().unwrap().watching.is_none());
+    }
+
+    #[test]
+    fn an_old_index_cannot_subscribe_after_a_path_switch() {
+        let dir = tempfile::tempdir().unwrap();
+        let session = Session::new(dir.path().join("index.json"), true).unwrap();
+        let pending = session.snapshot().2.unwrap();
+        let (tx, _rx) = UnixStream::pair().unwrap();
+        let mut fields = vec![""; KEYS.len()];
+        fields[0] = dir.path().to_str().unwrap();
+        session.update(&fields.join("\t")).unwrap();
+        assert!(!session.changed_or_watch(pending, 9, &Arc::new(Mutex::new(tx))));
+        assert!(session.state.read().unwrap().watching.is_none());
+    }
+
     #[test]
     fn deferred_discovery_starts_exactly_once_even_if_the_path_is_unchanged() {
         let dir = tempfile::tempdir().unwrap();
@@ -315,19 +377,19 @@ mod tests {
     fn stale_scan_and_environment_caches_cannot_cross_switches() {
         let dir = tempfile::tempdir().unwrap();
         let session = Session::new(dir.path().join("index.json"), false).unwrap();
-        let (before, _) = session.snapshot();
+        let before = session.runtime();
         let mut fields = vec![""; KEYS.len()];
         fields[0] = dir.path().to_str().unwrap();
         fields[3] = "/new";
         session.update(&fields.join("\t")).unwrap();
-        let (after, _) = session.snapshot();
+        let after = session.runtime();
         assert!(!Arc::ptr_eq(&before, &after));
         assert!(!publish(&session.state, 0, Arc::default(), true));
         session.update(&fields.join("\t")).unwrap();
-        assert!(Arc::ptr_eq(&after, &session.snapshot().0));
+        assert!(Arc::ptr_eq(&after, &session.runtime()));
         fields[3] = "";
         session.update(&fields.join("\t")).unwrap();
-        assert!(!session.snapshot().0.vars.contains_key("CONDA_PREFIX"));
+        assert!(!session.runtime().vars.contains_key("CONDA_PREFIX"));
         assert_eq!(after.vars["CONDA_PREFIX"], "/new");
         assert!(session.update("unexpected\tdata").is_err());
     }

@@ -77,15 +77,15 @@ impl Engine {
         })
     }
     fn query(&self, s: &Snapshot, cwd: &Path) -> Completion {
-        self.query_for(s, cwd, None)
+        self.query_for(s, cwd, None).0
     }
     fn query_for(
         &self,
         s: &Snapshot,
         cwd: &Path,
         client: Option<(u64, &session::Writer)>,
-    ) -> Completion {
-        let (runtime, index) = self.session.snapshot();
+    ) -> (Completion, Option<session::PendingIndex>) {
+        let (runtime, index, pending) = self.session.snapshot();
         let posix = !s.shell.powershell();
         let context = if posix {
             blueberry_parser::posix::context(&s.line, s.cursor)
@@ -190,7 +190,7 @@ impl Engine {
         result
             .candidates
             .retain(|row| !row.insert_text.chars().any(char::is_control));
-        result
+        (result, pending.filter(|_| context.command_position))
     }
     fn accept(
         &self,
@@ -287,9 +287,9 @@ impl Engine {
                 continue;
             }
             if let Some(data) = buffer.strip_prefix("env\t") {
-                let previous = self.session.snapshot().0;
+                let previous = self.session.runtime();
                 self.session.update(data)?;
-                if !Arc::ptr_eq(&previous, &self.session.snapshot().0) {
+                if !Arc::ptr_eq(&previous, &self.session.runtime()) {
                     self.graph.invalidate();
                 }
                 automatic = None;
@@ -322,6 +322,7 @@ impl Engine {
                 }
                 "auto" | "next" | "prev" | "take" | "accepted" => {
                     let mut response = String::new();
+                    let mut watch = None;
                     if kind == "auto" {
                         automatic = None;
                         let policy =
@@ -330,13 +331,9 @@ impl Engine {
                             if Self::superseded(&mut input, policy.delay)? {
                                 continue;
                             }
-                            if self.shell == Shell::Zsh
-                                && blueberry_parser::posix::context(line, snapshot.cursor)
-                                    .command_position
-                            {
-                                self.session.watch(id, &writer);
-                            }
-                            let rows = self.query_for(&snapshot, &cwd, Some((id, &writer)));
+                            let (rows, pending) =
+                                self.query_for(&snapshot, &cwd, Some((id, &writer)));
+                            watch = pending;
                             if !rows.candidates.is_empty() {
                                 automatic = Some((snapshot, cwd.clone(), rows, 0usize));
                             }
@@ -374,7 +371,13 @@ impl Engine {
                                 inline::frame(&self.settings, rows, *selected, s, screen, &preview);
                         }
                     }
-                    writeln!(writer.lock().unwrap(), "{id}\t{response}")?;
+                    let mut out = writer.lock().unwrap();
+                    writeln!(out, "{id}\t{response}")?;
+                    if let Some(seen) = watch
+                        && self.session.changed_or_watch(seen, id, &writer)
+                    {
+                        writeln!(out, "{id}\trefresh")?;
+                    }
                 }
                 _ => anyhow::bail!("Unsupported editor request"),
             }

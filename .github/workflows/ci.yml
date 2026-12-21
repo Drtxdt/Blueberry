@@ -283,6 +283,22 @@ jobs:
           test "${#bundles[@]}" -eq 1
           /usr/bin/python3 -B scripts/measure-linux-package.py "${bundles[0]}" target/gnu-metrics \
             --commit "$GITHUB_SHA" --sha256 "$BUNDLE_SHA256" --rig "ubuntu24-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Check automatic menus after PATH switches and in a large directory
+        if: always() && !cancelled() && hashFiles('target/gnu-metrics/collection.json') != ''
+        env:
+          BUNDLE_SHA256: ${{ needs.linux-package.outputs.bundle_sha256 }}
+        run: |
+          set -euo pipefail
+          export PATH="$RUNNER_TEMP/pwsh:$PATH"
+          /usr/bin/python3 -B scripts/check-unix-changes.py dist/gnu/*-linux-x86_64.tar.gz target/gnu-changes \
+            --commit "$GITHUB_SHA" --sha256 "$BUNDLE_SHA256" --rig "ubuntu24-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled() && hashFiles('target/gnu-changes/*.json') != ''
+        with:
+          name: linux-change-checks-${{ github.sha }}
+          path: target/gnu-changes
+          retention-days: 30
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always() && !cancelled()
         with:

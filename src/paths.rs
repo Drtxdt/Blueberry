@@ -15,6 +15,7 @@ const SCAN_TIME_BUDGET: Duration = Duration::from_millis(4);
 pub struct PathCache {
     directories: HashMap<PathBuf, Directory>,
     clock: u64,
+    final_only: bool,
 }
 struct Directory {
     modified: Option<SystemTime>,
@@ -34,6 +35,14 @@ pub struct PathResult {
 }
 
 impl PathCache {
+    /// Synchronous callers drain every slice before returning one result.
+    pub(crate) fn final_only() -> Self {
+        Self {
+            final_only: true,
+            ..Self::default()
+        }
+    }
+
     pub fn invalidate(&mut self) {
         self.directories.clear();
     }
@@ -291,6 +300,12 @@ impl PathCache {
         }
         result.scan_pending = snapshot.reader.is_some();
         result.incomplete = result.scan_pending || snapshot.had_error;
+        // Keep the same budgets, cancellation and directory stamp checks.
+        // Rebuilding every matching candidate after each slice is quadratic
+        // when the caller discards all but the last set.
+        if self.final_only && result.scan_pending {
+            return result;
+        }
         let entries = &snapshot.entries;
         let needle = scan_needle.to_lowercase();
         let separator = if matches!(

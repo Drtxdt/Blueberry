@@ -446,13 +446,24 @@ fn project_query(request: &SourceRequest) -> ProjectQuery {
 /// edits. Directory scans recheck metadata. A fixed deadline bounds project
 /// staleness even during continuous typing. Linux can additionally watch Git
 /// refs on a local filesystem. SDK projections still validate their content.
-#[derive(Default)]
 pub(crate) struct SessionSources {
     paths: PathCache,
     projects: ProviderCache,
     epoch: Option<std::time::Instant>,
     #[cfg(target_os = "linux")]
     git_refs: git_refs::Cache,
+}
+
+impl Default for SessionSources {
+    fn default() -> Self {
+        Self {
+            paths: PathCache::final_only(),
+            projects: ProviderCache::default(),
+            epoch: None,
+            #[cfg(target_os = "linux")]
+            git_refs: git_refs::Cache::default(),
+        }
+    }
 }
 
 impl SessionSources {
@@ -658,6 +669,20 @@ mod tests {
             provider: None,
             fuzzy: false,
         };
+        // The synchronous path consumes the same pages without materializing
+        // partial candidates. The asynchronous worker below must publish them.
+        let mut sync = SessionSources::default();
+        let first = collect_lane(
+            1,
+            &request,
+            &AtomicBool::new(false),
+            &mut sync.paths,
+            &mut sync.projects,
+        );
+        assert!(first.scan_pending && first.candidates.is_empty());
+        let [_, final_page] = sync.collect(&request);
+        assert!(!final_page.incomplete && !final_page.scan_pending);
+        assert_eq!(final_page.candidates.len(), 1_200);
         sources.submit(request.clone(), false);
         loop {
             let update = recv.recv_timeout(Duration::from_secs(5)).unwrap();

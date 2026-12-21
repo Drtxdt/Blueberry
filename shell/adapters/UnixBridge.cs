@@ -91,7 +91,11 @@ public sealed class UnixBridge : IDisposable
             using var reader = new StreamReader(stream, Utf8);
             while (reader.ReadLine() is string message)
             {
-                Interlocked.Exchange(ref pending, message.Split('\t', 6));
+                // A notification from an older PATH scan must not replace
+                // the current edit's reply in the single pending slot.
+                var fields = message.Split('\t', 6);
+                if (!int.TryParse(fields[0], out int id) || id != Volatile.Read(ref sequence)) continue;
+                Interlocked.Exchange(ref pending, fields);
                 ready.Set();
                 Editor.RequestEditorRefresh();
             }
