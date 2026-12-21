@@ -61,18 +61,22 @@ class Boundaries(unittest.TestCase):
 
             def trial(argv, **kwargs):
                 script = Path(argv[2]).name
-                self.assertEqual(Path(argv[3]).read_bytes(), b"product")
-                self.assertEqual((Path(argv[3]).parent / "bin/fish").read_bytes(), b"editor")
+                native = argv[3] == "--native"
+                if native:
+                    self.assertEqual(script, "diagnose-fish-f6.py")
+                else:
+                    self.assertEqual(Path(argv[3]).read_bytes(), b"product")
+                    self.assertEqual((Path(argv[3]).parent / "bin/fish").read_bytes(), b"editor")
                 calls.append(script)
                 if script != "benchmark-unix.py":
                     if script.startswith("test-unix-"):
                         self.assertEqual(argv[4:], ["fish", "--repeat", "60"])
                     if script == "diagnose-fish-f6.py":
-                        if calls.count(script) == 1:
-                            self.assertEqual(argv[4:], [args.output / "f6.json"])
-                        else:
-                            self.assertEqual(argv[4:], [args.output / "profile-counts.json",
-                                                       "--profile", "--sessions", "12"])
+                        i = calls.count(script) - 1
+                        self.assertEqual(native, i >= 2)
+                        reports = ("f6.json", "profile-counts.json", "native-f6.json", "native-counts.json")
+                        options = ["--profile", "--sessions", "12"] if i % 2 else []
+                        self.assertEqual(argv[4:], [args.output / reports[i], *options])
                     return subprocess.CompletedProcess(argv, 0)
                 self.assertEqual(argv[6:], ["--bundle", args.bundle, "--rig", args.rig])
                 report = fixture()
@@ -89,8 +93,8 @@ class Boundaries(unittest.TestCase):
                     patch.dict(runner["run"].__globals__, fish_payload=lambda p: b"editor"), \
                     patch.object(subprocess, "run", side_effect=trial):
                 self.assertEqual(runner["run"](args), 1)
-                self.assertEqual(calls[-5:], ["benchmark-unix.py"] * 2 +
-                                 ["diagnose-fish-input.py", "diagnose-fish-f6.py", "diagnose-fish-f6.py"])
+                self.assertEqual(calls[-7:], ["benchmark-unix.py"] * 2 +
+                                 ["diagnose-fish-input.py"] + ["diagnose-fish-f6.py"] * 4)
                 record = json.loads((args.output / "collection.json").read_bytes())
                 self.assertTrue(record["complete"])
                 self.assertEqual(record["exits"], {"fish-auto": 1, "fish": 0})
@@ -98,6 +102,18 @@ class Boundaries(unittest.TestCase):
                 self.assertTrue(record["results"]["fish"]["passed"])
                 with self.assertRaises(FileExistsError):
                     runner["run"](args)
+
+    def test_index_timing_is_complete_and_matches_the_original_clock(self):
+        row = dict(complete=True, seed=False, commands=3, scan_ms=7.0)
+        api["index"](row, "cold")
+        row.update(discovery_ms=4.2, publication_ms=.2, persistence_ms=2.6)
+        api["index"](row, "cold")
+        for change in (dict(scan_ms=5), dict(publication_ms=-1), dict(persistence_ms=float("nan"))):
+            with self.assertRaises(ValueError):
+                api["index"](dict(row, **change), "cold")
+        del row["persistence_ms"]
+        with self.assertRaises(ValueError):
+            api["index"](row, "cold")
 
     def test_package_and_full_matrix(self):
         # No shipped bytes, hashes or timing reports in this fixture.

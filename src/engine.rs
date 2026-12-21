@@ -116,13 +116,13 @@ fn default_accessible() -> bool {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-struct CacheFile {
+struct CacheFile<Commands = Vec<IndexedCommand>> {
     version: u32,
     context: CacheContext,
     /// Only complete snapshots are persisted. The field is intentionally
     /// required for v2 files so a hand-written or truncated cache is rejected.
     complete: bool,
-    commands: Vec<IndexedCommand>,
+    commands: Commands,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -374,13 +374,20 @@ impl Discovery {
 
     /// Return a queryable snapshot of all entries found so far.
     pub fn snapshot(&self) -> CommandIndex {
-        let mut snapshot = self.index.clone();
+        Self::prepare_snapshot(self.index.clone())
+    }
+
+    /// Transfer a scan's last snapshot without copying the whole lookup table.
+    pub(crate) fn into_index(self) -> CommandIndex {
+        Self::prepare_snapshot(self.index)
+    }
+
+    fn prepare_snapshot(mut snapshot: CommandIndex) -> CommandIndex {
         // Discovery has no session overlay. Keeping the baseline synchronized
         // is what lets the host call replace_shell_commands on every batch.
         snapshot.base_entries = snapshot.entries.clone();
         snapshot.session_commands.clear();
         snapshot.session_order.clear();
-        snapshot.complete = self.done && !self.access_error;
         snapshot
     }
 
@@ -546,7 +553,7 @@ impl CommandIndex {
     pub fn discover_with_env(path: &OsStr, pathext: &OsStr) -> Self {
         let mut discovery = Discovery::new(path, pathext);
         while !discovery.step() {}
-        discovery.snapshot()
+        discovery.into_index()
     }
 
     /// Load a cache only when it was written for the current PATH/PATHEXT.
@@ -667,7 +674,7 @@ impl CommandIndex {
             complete: true,
             // Session aliases/functions/cmdlets are supplied by the current
             // PowerShell process and must not become persistent cache data.
-            commands: self.base_entries.clone(),
+            commands: &self.base_entries,
         };
         let bytes = serde_json::to_vec(&cache).context("serialize command cache")?;
         Self::publish_bytes(path, &bytes, publish)
@@ -2393,6 +2400,31 @@ pub use blueberry_core::replace_file;
 #[cfg(test)]
 mod directory_cache_tests {
     use super::*;
+
+    #[test]
+    fn final_scan_transfers_entries_and_keeps_the_same_cache_format() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("bin");
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("blueberry_fixture.exe");
+        fs::write(&path, "").unwrap();
+        let ext = OsStr::new(".EXE");
+        let scan = || Discovery::new(dir.as_os_str(), ext);
+        let owned = tmp.path().join("owned.json");
+        assert!(scan().into_index().save(&owned).is_err());
+        let mut discovery = scan();
+        while !discovery.step() {}
+        let reference = tmp.path().join("snapshot.json");
+        discovery.snapshot().save(&reference).unwrap();
+        let allocation = discovery.index.entries.as_ptr();
+        let mut index = discovery.into_index();
+        assert_eq!(index.entries.as_ptr(), allocation);
+        index.replace_shell_commands(vec![]);
+        index.save(&owned).unwrap();
+        assert_eq!(fs::read(reference).unwrap(), fs::read(&owned).unwrap());
+        let restored = CommandIndex::load_with_env(&owned, dir.as_os_str(), ext).unwrap();
+        assert_eq!(restored.executable("blueberry_fixture"), Some(path));
+    }
 
     #[test]
     fn denied_tree_cannot_reuse_a_snapshot_after_permissions_change() {

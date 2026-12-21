@@ -28,6 +28,7 @@ INIT = r"""
 PS1='bb> '
 unset HISTFILE
 printf %s "$BLUEBERRY_EDITOR_SOCKET" > "$HOME/editor"
+printf %s "$BASHPID" > "$HOME/shell-pgid"
 _bb_read() {
     printf '%s\0%s' "$READLINE_POINT" "$READLINE_LINE" > "$HOME/line"
     printf '\033]9009;read\007' >/dev/tty
@@ -160,6 +161,7 @@ class Shell:
     def __init__(self, exe, root):
         self.root = root
         self.events = []
+        self.menu_warning = False
         (root/".bashrc").write_text(INIT)
         # Do not let user Python files shadow system graph modules.
         project = root/"project"
@@ -197,11 +199,32 @@ class Shell:
             data += os.read(self.fd, 65536)
             if needle and (needle in data or needle in ANSI.sub(b"", data)):
                 break
+        self.menu_warning |= b"automatic menu unavailable" in data
         if needle and needle not in data and needle not in ANSI.sub(b"", data):
             raise AssertionError((needle, ANSI.sub(b"", data)[-500:],
                                   self.report.read_text() if hasattr(self, "report")
                                   and self.report.exists() else None))
         return data
+
+    def failure_state(self):
+        # Observe only. In particular no extra key, retry or wait: a later
+        # edit could hide a missing request at the previous prompt.
+        state = {
+            "resource": "editor_diagnostic",
+            "menu_warning": self.menu_warning,
+            "previous": self.events[-1:] or [],
+        }
+        if hasattr(self, "socket"):
+            state.update(editor_socket=self.socket.is_socket(),
+                         overlay_input=self.socket.with_name("overlay.in").is_fifo(),
+                         overlay_output=self.socket.with_name("overlay.out").is_fifo(),
+                         report_present=self.report.is_file())
+        try:
+            state["shell_foreground"] = os.tcgetpgrp(self.fd) == int((self.root/"shell-pgid").read_text())
+            state["canonical"] = bool(termios.tcgetattr(self.fd)[3] & termios.ICANON)
+        except (OSError, ValueError, termios.error):
+            pass
+        return state
 
     def start(self):
         self.receive(PROMPT)
@@ -346,6 +369,9 @@ def exercise(exe, root, *, require_action=False):
         shell.clear()
         shell.query("ros2 topic ec", "ros2 topic echo")
         return shell.events
+    except Exception:
+        print(json.dumps(shell.failure_state()), file=sys.stderr)
+        raise
     finally:
         shell.close()
 

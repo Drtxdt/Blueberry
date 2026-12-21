@@ -253,13 +253,7 @@ impl Link {
                     // provider work. Sleep only when an edit has arrived.
                     if !self.reader.buffer().is_empty()
                         || (!polled
-                            && poll(
-                                &mut [PollFd::new(
-                                    self.reader.get_ref().as_fd(),
-                                    PollFlags::POLLIN,
-                                )],
-                                1_u8,
-                            )? > 0)
+                            && edit_pending(self.reader.get_ref(), Duration::from_millis(1))?)
                     {
                         continue;
                     }

@@ -48,7 +48,14 @@ def triplet(row):
 def index(snapshot, state):
     require(snapshot["complete"] is True and snapshot["seed"] is (state == "warm"), "Wrong cache state")
     count(snapshot["commands"])
-    number(snapshot["scan_ms"])
+    total = number(snapshot["scan_ms"])
+    # Older packages only supplied the total. A partial breakdown from a
+    # newer scan is not evidence for the missing phases.
+    stages = ("discovery_ms", "publication_ms", "persistence_ms")
+    if any(key in snapshot for key in stages):
+        require(all(key in snapshot for key in stages), "Incomplete index timing")
+        elapsed = sum(number(snapshot[key]) for key in stages)
+        require(math.isclose(elapsed, total, abs_tol=1e-6), "Inconsistent index timing")
 
 
 def verify(raw, package, binary, commit):

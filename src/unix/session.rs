@@ -163,19 +163,25 @@ impl Session {
         if !first_prompt && vars == *s.runtime.vars {
             return Ok(());
         }
+        let mut old_index = None;
         if first_prompt || vars.get("PATH") != s.runtime.vars.get("PATH") {
             s.generation += 1;
-            s.index = Arc::default();
+            old_index = Some(std::mem::take(&mut s.index));
             s.pending = true;
             s.watching = None;
             let _ = self.native.try_send(());
             let _ = self.rescan.try_send(());
         }
         // In-flight queries finish with their own generation of provider caches.
-        s.runtime = Arc::new(Runtime {
+        let runtime = Arc::new(Runtime {
             vars: Arc::new(vars),
             sources: Mutex::default(),
         });
+        let old_runtime = std::mem::replace(&mut s.runtime, runtime);
+        drop(s);
+        // Large indexes and provider caches may own thousands of allocations.
+        // The new prompt can read its state while we retire the old one.
+        drop((old_index, old_runtime));
         Ok(())
     }
     pub fn runtime(&self) -> Arc<Runtime> {
@@ -206,14 +212,14 @@ impl Session {
 }
 
 fn publish(state: &RwLock<State>, generation: u64, index: Arc<CommandIndex>, done: bool) -> bool {
-    let watch = {
+    let (watch, previous) = {
         let mut s = state.write().unwrap();
         if generation != s.generation || !s.pending {
             return false;
         }
-        s.index = index;
+        let previous = std::mem::replace(&mut s.index, index);
         s.pending = !done;
-        s.watching.take()
+        (s.watching.take(), previous)
     };
     // No polling while idle. The shell rechecks the revision before requerying.
     if let Some((id, writer)) = watch
@@ -221,6 +227,7 @@ fn publish(state: &RwLock<State>, generation: u64, index: Arc<CommandIndex>, don
     {
         let _ = writeln!(out.lock().unwrap(), "{id}\trefresh");
     }
+    drop(previous);
     true
 }
 
@@ -246,7 +253,7 @@ fn native_seed(state: &RwLock<State>, generation: u64, path: &str) {
             return;
         }
     }
-    let index = scan.snapshot();
+    let index = scan.into_index();
     if !index.is_empty() {
         publish(state, generation, Arc::new(index), false);
     }
@@ -283,10 +290,12 @@ fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) 
             last = Instant::now();
         }
     }
-    let index = Arc::new(d.snapshot());
+    let index = Arc::new(d.into_index());
+    let discovered = started.elapsed();
     if !publish(state, generation, index.clone(), true) {
         return;
     }
+    let published = started.elapsed();
     if persistent
         && index.is_complete()
         && seed
@@ -295,9 +304,15 @@ fn scan_path(state: &RwLock<State>, generation: u64, path: &str, report: &Path) 
     {
         let _ = index.save(&cache);
     }
+    // Keep the original end-to-end clock. Discovery includes any intermediate
+    // snapshots. The final publication precedes optional disk persistence.
+    let finished = started.elapsed();
     let metrics = serde_json::json!({
         "seed": seed.is_some(), "complete": index.is_complete(), "commands": index.len(),
-        "scan_ms": started.elapsed().as_secs_f64()*1000.0
+        "scan_ms": finished.as_secs_f64()*1000.0,
+        "discovery_ms": discovered.as_secs_f64()*1000.0,
+        "publication_ms": (published - discovered).as_secs_f64()*1000.0,
+        "persistence_ms": (finished - published).as_secs_f64()*1000.0,
     });
     let tmp = report.with_extension("tmp");
     if std::fs::write(&tmp, metrics.to_string()).is_ok() {

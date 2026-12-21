@@ -244,36 +244,6 @@ impl Engine {
             CursorUnit::Character,
         )
     }
-    // ZLE can send another buffer while a provider is working. Coalesce
-    // before doing more work, including while waiting for a trigger delay.
-    // Do not consume bytes here: navigation and accept packets retain order.
-    fn superseded(input: &mut BufReader<&UnixStream>, delay: Duration) -> Result<bool> {
-        if !input.buffer().is_empty() {
-            return Ok(true);
-        }
-        if delay.is_zero() {
-            input.get_ref().set_nonblocking(true)?;
-        } else {
-            input.get_ref().set_read_timeout(Some(delay))?;
-        }
-        let pending = input.fill_buf().map(|_| true);
-        if delay.is_zero() {
-            input.get_ref().set_nonblocking(false)?;
-        } else {
-            input.get_ref().set_read_timeout(None)?;
-        }
-        match pending {
-            Err(e)
-                if matches!(
-                    e.kind(),
-                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
-                ) =>
-            {
-                Ok(false)
-            }
-            other => Ok(other?),
-        }
-    }
     fn serve(&self, stream: UnixStream) -> Result<()> {
         let mut input = BufReader::new(&stream);
         let mut out = &stream;
@@ -324,7 +294,7 @@ impl Engine {
                         let policy =
                             crate::trigger::policy(&self.settings, line, snapshot.cursor, false);
                         if policy.show && !line.trim().is_empty() {
-                            if Self::superseded(&mut input, policy.delay)? {
+                            if !input.buffer().is_empty() || edit_pending(&stream, policy.delay)? {
                                 continue;
                             }
                             let (rows, pending) =
@@ -379,6 +349,34 @@ impl Engine {
             }
         }
         Ok(())
+    }
+}
+
+// Prefer a newer packet without consuming it. SO_RCVTIMEO and O_NONBLOCK
+// also affect other handles, including the asynchronous refresh writer.
+fn edit_pending(fd: impl std::os::fd::AsFd, delay: Duration) -> Result<bool> {
+    use nix::poll::{PollFd, PollFlags, poll};
+    let mut fds = [PollFd::new(fd.as_fd(), PollFlags::POLLIN)];
+    wait_for_edit(delay, |timeout| poll(&mut fds, timeout))
+}
+
+// poll(2) can return EINTR even with SA_RESTART. Never tear down a live
+// menu on a signal or start the whole debounce interval over again.
+fn wait_for_edit(
+    delay: Duration,
+    mut wait: impl FnMut(nix::poll::PollTimeout) -> nix::Result<i32>,
+) -> Result<bool> {
+    let start = (!delay.is_zero()).then(std::time::Instant::now);
+    let mut remaining = delay;
+    loop {
+        let millis = remaining.as_nanos().div_ceil(1_000_000);
+        match wait(nix::poll::PollTimeout::try_from(millis)?) {
+            Err(nix::errno::Errno::EINTR) if remaining.is_zero() => return Ok(false),
+            Err(nix::errno::Errno::EINTR) => {
+                remaining = delay.saturating_sub(start.unwrap().elapsed());
+            }
+            result => return Ok(result? != 0),
+        }
     }
 }
 
@@ -531,13 +529,36 @@ mod tests {
     }
 
     #[test]
+    fn signals_do_not_close_the_menu_or_restart_debounce() {
+        use nix::{errno::Errno, poll::PollTimeout};
+        let mut first = true;
+        let delay = Duration::from_millis(1);
+        let ready = wait_for_edit(delay, |timeout| {
+            if std::mem::take(&mut first) {
+                assert_eq!(timeout, PollTimeout::from(1_u8));
+                std::thread::sleep(delay);
+                Err(Errno::EINTR)
+            } else {
+                assert_eq!(timeout, PollTimeout::ZERO);
+                Ok(1)
+            }
+        });
+        assert!(ready.unwrap());
+        assert!(!wait_for_edit(Duration::ZERO, |_| Err(Errno::EINTR)).unwrap());
+        assert!(wait_for_edit(delay, |_| Err(Errno::EBADF)).is_err());
+    }
+
+    #[test]
     fn a_newer_zle_packet_interrupts_debounce_without_losing_bytes() {
         let (server, mut editor) = UnixStream::pair().unwrap();
         let mut input = BufReader::new(&server);
-        assert!(!Engine::superseded(&mut input, Duration::ZERO).unwrap());
+        let original = Some(Duration::from_secs(3));
+        server.set_read_timeout(original).unwrap();
+        assert!(!edit_pending(&server, Duration::ZERO).unwrap());
         writeln!(editor, "auto\t2").unwrap();
-        assert!(Engine::superseded(&mut input, Duration::from_secs(1)).unwrap());
-        assert!(server.read_timeout().unwrap().is_none());
+        assert!(edit_pending(&server, Duration::from_secs(1)).unwrap());
+        assert!(edit_pending(&server, Duration::ZERO).unwrap());
+        assert_eq!(server.read_timeout().unwrap(), original);
         let mut line = String::new();
         assert!(read_line(&mut input, &mut line).unwrap());
         assert_eq!(line, "auto\t2");
