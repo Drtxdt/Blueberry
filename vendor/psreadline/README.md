@@ -87,6 +87,12 @@ thread. Direct menus use the actual free rows below/above this region, and
 reflow without restarting their completion query. Legacy editors without the
 optional API retain conservative downward-only placement.
 
+Patch v1.11 lets the Windows bridge pass the console buffer width and cursor
+row from a single viewport read to `GetEditorBufferBoundsForViewport`. The
+snapshot applies only to that call. The editor uses its normal wrapping rules
+and reuses the cursor point when the edit ends there. The original getter
+still reads the editor console directly, as do custom console implementations.
+
 Navigation advances the interaction revision while retaining the active source
 query revision. Candidate identities survive partial refreshes; only final
 results can remove the selection. Arrow bursts are queued until each response

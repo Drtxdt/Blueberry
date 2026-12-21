@@ -67,6 +67,7 @@ namespace Blueberry.Direct {
         static Action requestEditorRefresh;
         static Func<long[]> editorTracePoints;
         static Func<int[]> editorBufferBounds;
+        static Func<int,int,int[]> viewportBufferBounds;
         static Action<int,int> restoreEditorLayout;
         static bool navigationPending;
         // Automatic completion eligibility is independent of workbench/form UI.
@@ -402,7 +403,10 @@ namespace Blueberry.Direct {
                     searchChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_SEARCH") ?? "Ctrl+Alt+f";
                     resourcesChord = Environment.GetEnvironmentVariable("BLUEBERRY_PUBLIC_KEY_RESOURCES") ?? "Ctrl+Alt+d";
                     requestEditorRefresh = (Action)Public("RequestEditorRefresh", typeof(Action));
-                    if (api.GetMethod("GetEditorBufferBounds") != null)
+                    if (api.GetMethod("GetEditorBufferBoundsForViewport") != null)
+                        viewportBufferBounds = (Func<int,int,int[]>)Public("GetEditorBufferBoundsForViewport",
+                            typeof(Func<int,int,int[]>), typeof(int), typeof(int));
+                    else if (api.GetMethod("GetEditorBufferBounds") != null)
                         editorBufferBounds = (Func<int[]>)Public("GetEditorBufferBounds", typeof(Func<int[]>));
                     if (api.GetMethod("RestoreEditorLayout") != null)
                         restoreEditorLayout = (Action<int,int>)Public("RestoreEditorLayout", typeof(Action<int,int>),typeof(int),typeof(int));
@@ -557,7 +561,7 @@ namespace Blueberry.Direct {
             // type on this worker. PrepareEditor follows module selection.
             new Thread(delegate() {
                 startupPreparationStarted=Stopwatch.GetTimestamp(); int prepared=0;
-                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","StartCommands","ConfirmNativeEdit","Refresh","Paint","PlainInputOnly","BeforeQueuedText","StartFilter","ResetNavigation","PrepareEditor","ReportEditorPreparation"}) {
+                foreach(string name in new string[]{"Initialize","Public","Send","ReadFrames","PublishEnvironment","StartDirect","Begin","Clear","EditorKey","Query","AddGeometry","PrepareFrame","MeasureBuffer","StartCommands","ConfirmNativeEdit","Refresh","Paint","PlainInputOnly","BeforeQueuedText","StartFilter","ResetNavigation","PrepareEditor","ReportEditorPreparation"}) {
                     try { RuntimeHelpers.PrepareMethod(typeof(Bridge).GetMethod(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static).MethodHandle); prepared++; } catch { }
                 }
                 foreach(string name in new string[]{"Frame","AppendText","AppendValue","Parse"}) {
@@ -610,7 +614,7 @@ namespace Blueberry.Direct {
                 int prepared=0, failed=0;
                 try {
                     var methods=readLine.GetMethods(flags);
-                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorCanDequeue","EditorInputAvailable","EditorReadyCount","EditorReadyPrefix","EditorOrdinaryKey","EditorPlainText","EditorCanDeferText","ReadKeyThreadProc","ReadOneOrMoreKeys","GetEditorBufferBounds","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
+                    foreach(string name in new string[]{"ReadLine","Initialize","DelayedOneTimeInitialize","InputLoop","ReadKey","ReadLineWithEditorIntegration","Render","ForceRender","ReallyRender","GenerateRender","Insert","SelfInsert","ProcessOneKey","EditorProcessKey","EditorDispatchKey","EditorAfterKey","EditorCall","EditorWaitHandles","EditorCanDequeue","EditorInputAvailable","EditorReadyCount","EditorReadyPrefix","EditorOrdinaryKey","EditorPlainText","EditorCanDeferText","ReadKeyThreadProc","ReadOneOrMoreKeys","GetEditorBufferBoundsForViewport","ConvertOffsetToPointForWidth","ConvertOffsetToPoint","CalculateWhereAndWhatToRender","GetTokenColor","RecomputeInitialCoords","GetBufferState","GetRegion","MoveCursor"}) {
                         foreach(MethodInfo method in methods) {
                             if(method.Name!=name || method.ContainsGenericParameters || method.IsAbstract) continue;
                             try { RuntimeHelpers.PrepareMethod(method.MethodHandle); prepared++; } catch { failed++; }
@@ -1112,9 +1116,8 @@ namespace Blueberry.Direct {
             if (acceptingFrame != null) return false;
             object lines;
             if (Json.String(frame, "kind") != "frame" || !frame.TryGetValue("lines", out lines) || !(lines is List<object>)) return false;
-            Clear();
             Layout layout;
-            if (!MeasureLayout(out layout)) { displayed=null; ResetNavigation(); return false; }
+            if (!PrepareFrame(out layout)) { displayed=null; ResetNavigation(); return false; }
             if (Json.Long(frame,"columns")!=Math.Min(512,layout.Width) || Json.Long(frame,"available_rows")!=Math.Min(512,layout.Available)) {
                 Query("layout"); return false;
             }
@@ -1292,10 +1295,26 @@ namespace Blueberry.Direct {
             MeasureBuffer(ref layout);
             return true;
         }
+        static bool PrepareFrame(out Layout layout) {
+            // Before() often cleared the last menu already. Keep the resize
+            // check, but avoid reading the same empty viewport twice.
+            if (nativeOverlay==null && ownedRows.Count==0) {
+                if (!ReadViewport(out layout)) return false;
+                if (!paintedLayout || (layout.Width==paintedWidth && layout.Rows==paintedRows)) {
+                    MeasureBuffer(ref layout);
+                    return true;
+                }
+            }
+            Clear();
+            return MeasureLayout(out layout);
+        }
         static void MeasureBuffer(ref Layout layout) {
             Info info=layout.Info;
-            if (editorBufferBounds!=null) {
-                int[] bounds=editorBufferBounds();
+            if (viewportBufferBounds!=null || editorBufferBounds!=null) {
+                // PSReadLine wraps at the buffer edge, which can differ
+                // from both the visible window and the menu width.
+                int[] bounds=viewportBufferBounds!=null
+                    ? viewportBufferBounds(info.Size.X, info.Cursor.Y) : editorBufferBounds();
                 layout.First=Math.Min(bounds[0],info.Cursor.Y);
                 layout.Last=Math.Max(bounds[1],info.Cursor.Y);
                 if(bounds.Length>=4) { layout.InputRow=bounds[2]; layout.InputColumn=bounds[3]; }

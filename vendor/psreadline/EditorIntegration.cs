@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.10"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.11"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -21,14 +21,28 @@ namespace Microsoft.PowerShell
         // Use the editor's own cell-width/wrapping rules, on its owning thread.
         public static int[] GetEditorBufferBounds()
         {
+            return GetEditorBufferBoundsForViewport(0, -1);
+        }
+
+        // A console host may have measured both values together. Use that
+        // snapshot for this calculation only, never across edits or redraws.
+        public static int[] GetEditorBufferBoundsForViewport(int bufferWidth, int cursorTop)
+        {
             if (_singleton._editorIntegration == null || !_singleton._editorIntegration.Active ||
                 Thread.CurrentThread.ManagedThreadId != _singleton._editorThreadId)
                 throw new InvalidOperationException("Buffer bounds require an active editor callback");
-            var cursor = _singleton.ConvertOffsetToPoint(_singleton._current);
-            int delta = _singleton._console.CursorTop - cursor.Y;
+            if (bufferWidth <= 0 || cursorTop < 0 || !(_singleton._console is Internal.VirtualTerminal))
+            {
+                bufferWidth = _singleton._console.BufferWidth;
+                cursorTop = _singleton._console.CursorTop;
+            }
+            var cursor = _singleton.ConvertOffsetToPointForWidth(_singleton._current, bufferWidth);
+            var end = _singleton._current == _singleton._buffer.Length ? cursor :
+                _singleton.ConvertOffsetToPointForWidth(_singleton._buffer.Length, bufferWidth);
+            int delta = cursorTop - cursor.Y;
             return new int[] {
                 _singleton._initialY - _singleton._options.ExtraPromptLineCount + delta,
-                _singleton.ConvertOffsetToPoint(_singleton._buffer.Length).Y + delta,
+                end.Y + delta,
                 _singleton._initialY + delta, _singleton._initialX
             };
         }

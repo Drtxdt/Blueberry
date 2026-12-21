@@ -157,6 +157,23 @@
                  {
                      // We won't render, but most likely the tokens will be different, so make
                      // sure we don't use old tokens, also allow garbage to get collected.
+@@ -1364,11 +1364,15 @@
+         internal Point ConvertOffsetToPoint(int offset, StringBuilder buffer = null)
+         {
++            return ConvertOffsetToPointForWidth(offset, _console.BufferWidth, buffer);
++        }
++
++        private Point ConvertOffsetToPointForWidth(int offset, int bufferWidth, StringBuilder buffer = null)
++        {
+             // This lets us re-use the logic in the screen reader rendering implementation
+             // where the status line is added to the buffer without modifying the local state.
+             buffer ??= _buffer;
+
+             int x = _initialX;
+             int y = _initialY;
+
+-            int bufferWidth = _console.BufferWidth;
+             var continuationPromptLength = Options.ScreenReaderModeEnabled
 --- a/PSReadLine/PlatformWindows.cs
 +++ b/PSReadLine/PlatformWindows.cs
 @@ -1048,4 +1048,5 @@

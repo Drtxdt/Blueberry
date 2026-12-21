@@ -155,3 +155,16 @@
              {
                  // We won't render, but most likely the tokens will be different, so make
                  // sure we don't use old tokens, also allow garbage to get collected.
+@@ -1045,7 +1045,11 @@
+         internal Point ConvertOffsetToPoint(int offset)
+         {
++            return ConvertOffsetToPointForWidth(offset, _console.BufferWidth);
++        }
++
++        private Point ConvertOffsetToPointForWidth(int offset, int bufferWidth)
++        {
+             int x = _initialX;
+             int y = _initialY;
+
+-            int bufferWidth = _console.BufferWidth;
+             var continuationPromptLength = LengthInBufferCells(Options.ContinuationPrompt);

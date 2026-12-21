@@ -2537,6 +2537,27 @@ fn exercise_multiline_resize(omit_capture: bool, resize_after_clear: bool) -> Re
     let script = format!(
         r#"
 function global:prompt {{ 'BB> ' }}
+$global:boundsChecks = 0
+function global:Assert-BlueberryBounds {{
+    $editor = [Microsoft.PowerShell.PSConsoleReadLine]
+    $width = [Console]::BufferWidth
+    $row = [Console]::CursorTop
+    $expected = $editor::GetEditorBufferBounds()
+    $actual = $editor::GetEditorBufferBoundsForViewport($width,$row)
+    if ($actual.Count -ne 4 -or ($expected -join ',') -ne ($actual -join ',')) {{
+        throw 'The viewport and editor disagree about the input rows'
+    }}
+    # A supplied row must move all three rows together. At double width
+    # the CJK line fits, so the continuation starts one row earlier.
+    $shifted = $editor::GetEditorBufferBoundsForViewport($width,($row+1))
+    $wide = $editor::GetEditorBufferBoundsForViewport(($width*2),$row)
+    if ($shifted[0] -ne ($actual[0]+1) -or $shifted[1] -ne ($actual[1]+1) -or
+        $shifted[2] -ne ($actual[2]+1) -or $shifted[3] -ne $actual[3] -or
+        ($actual[1]-$actual[2]) -ne ($wide[1]-$wide[2]+1)) {{
+        throw 'The editor ignored the supplied console geometry'
+    }}
+    $global:boundsChecks++
+}}
 Set-PSReadLineKeyHandler -Chord F7 -ScriptBlock {{
     # The editor's Before callback has already cleared the visible menu.
     [IO.File]::WriteAllText('{cleared}', 'ready')
@@ -2548,9 +2569,13 @@ Set-PSReadLineKeyHandler -Chord F7 -ScriptBlock {{
 }}
 Set-PSReadLineKeyHandler -Chord F6 -ScriptBlock {{
     [Microsoft.PowerShell.PSConsoleReadLine]::Insert([IO.File]::ReadAllText('{input}'))
+    Assert-BlueberryBounds
     [Microsoft.PowerShell.PSConsoleReadLine]::BackwardChar($null,{back})
+    Assert-BlueberryBounds
 }}
 Set-PSReadLineKeyHandler -Chord F12 -ScriptBlock {{
+    Assert-BlueberryBounds
+    if ($global:boundsChecks -ne 3) {{ throw 'Missing buffer bounds check' }}
     $line=''; $cursor=0
     [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line,[ref]$cursor)
     [IO.File]::WriteAllText('{snapshot}.pending',$line)
