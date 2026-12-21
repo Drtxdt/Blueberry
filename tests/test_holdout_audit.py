@@ -96,6 +96,55 @@ class HoldoutScoringTests(unittest.TestCase):
         self.assertIsNone(stats["trigger_buffer"]["p95_ns"])
         self.assertEqual(result["results"]["en-US"][1]["difference"]["accuracy"], "perfect_tie")
 
+    def test_repeatability_separates_languages_and_full_accuracy_ties(self):
+        for run in self.runs:
+            if run["mode"] == "psc-tab":
+                run["rows"][0].update(visible_ns=36, buffer_ns=61)
+        # A one-nanosecond improvement matters before rounding. The second
+        # English trial has the opposite order and ties on the buffer clock.
+        self.runs[6]["rows"][0].update(buffer_ns=60)
+        result = self.audit()
+        self.assertEqual(result["context"]["pair"], ["manual", "psc-tab"])
+        zh, en = (result["repeatability"][lang] for lang in ("zh-CN", "en-US"))
+        self.assertEqual(zh["status"], "supported")
+        self.assertTrue(zh["both_rounds_accurate"] and zh["both_rounds_faster"])
+        self.assertEqual(zh["accuracy_by_order"], ["perfect_tie"] * 2)
+        self.assertFalse(zh["accuracy_lead_repeated"])
+        self.assertEqual(en["status"], "unproven")
+        self.assertFalse(en["both_rounds_faster"])
+        self.assertFalse(en["missing_p95"])
+
+    def test_a_direct_insertion_never_proves_a_speed_win(self):
+        for run in self.runs:
+            if run["mode"] == "psc-tab":
+                run["rows"][0].update(labels=[], visible_ns=None, accept_ns=None, buffer_ns=70)
+        for result in self.audit()["repeatability"].values():
+            self.assertTrue(result["accuracy_lead_repeated"])
+            self.assertTrue(result["missing_p95"])
+            self.assertFalse(result["both_rounds_faster"])
+            self.assertEqual(result["status"], "unproven")
+
+    def test_faster_but_worse_top_three_in_one_order_is_unproven(self):
+        for run in self.runs:
+            if run["mode"] == "psc-tab":
+                run["rows"][0].update(visible_ns=36, buffer_ns=61)
+        self.runs[3]["rows"][0]["labels"] = ["one", "two", "three", "install"]
+        result = self.audit()["repeatability"]["zh-CN"]
+        self.assertEqual(result["accuracy_by_order"], ["perfect_tie", "regression"])
+        self.assertFalse(result["both_rounds_accurate"])
+        self.assertTrue(result["both_rounds_faster"])
+        self.assertEqual(result["status"], "unproven")
+
+    def test_no_shared_timing_tasks_never_prove_an_advantage(self):
+        plan = json.loads(self.plan)
+        plan["tasks"][0].update(scope="coverage", timed=False, reason="only one tool supports this")
+        self.plan = json.dumps(plan).encode()
+        self.expected = hashlib.sha256(self.plan).hexdigest()
+        result = self.audit()
+        self.assertEqual(result["repeatability"]["en-US"],
+                         {"status": "unproven", "reason": "no_shared_timing_tasks"})
+        self.assertEqual(result["results"]["en-US"][0]["groups"]["manual"]["applicable"]["correct"], 1)
+
     def test_reject_dropped_rows_wrong_order_and_changed_hashes(self):
         for patch in (dict(rows=[]), dict(round=2), dict(mode="psc-tab"), dict(executable="d"*64)):
             previous = self.runs[0]

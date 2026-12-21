@@ -122,6 +122,22 @@ def summarize(tasks, mode, rows):
     return dict(shared=scores, applicable=accuracy([r for _, r in full]), groups=groups)
 
 
+def repeatability(rounds):
+    """Evaluate a single language and trigger pair without pooling the two orders."""
+    differences = [r["difference"] for r in rounds]
+    if any(d is None for d in differences):
+        return dict(status="unproven", reason="no_shared_timing_tasks")
+    accuracy = [d["accuracy"] for d in differences]
+    both_accurate = all(v in ("ahead", "perfect_tie") for v in accuracy)
+    both_faster = all(d["faster_on_both_clocks"] for d in differences)
+    return dict(status="supported" if both_accurate and both_faster else "unproven",
+                accuracy_by_order=accuracy, both_rounds_accurate=both_accurate,
+                both_rounds_faster=both_faster,
+                accuracy_lead_repeated=all(v == "ahead" for v in accuracy),
+                missing_p95=any(d["p95_delta_ns"][key] is None
+                                for d in differences for key in SCORE["CLOCKS"][1:]))
+
+
 def audit(plan_bytes, expected, report, registration):
     require(digest(plan_bytes) == expected == report["plan_sha256"], "Trial plan changed")
     require("failed" not in report, "Interrupted collection")
@@ -151,7 +167,13 @@ def audit(plan_bytes, expected, report, registration):
             delta = SCORE["difference"](left, right) if left["timed"] else None
             rounds.append(dict(groups=groups, difference=delta))
         output[lang] = rounds
-    return dict(plan_sha256=expected, scopes=dict(Counter(t["scope"] for t in plan["tasks"])), results=output)
+    # Keep every installation, shell and trigger pair distinct. This is a
+    # comparison on the reviewed subset, never a release approval.
+    context = {k: plan[k] for k in ("deck_sha256", "shell", "terminal", "setup", "cache",
+                                    "pair", "peer_version", "package", "blueberry", "peer", "editor")}
+    return dict(plan_sha256=expected, context=context,
+                scopes=dict(Counter(t["scope"] for t in plan["tasks"])), results=output,
+                repeatability={lang: repeatability(rounds) for lang, rounds in output.items()})
 
 
 if __name__ == "__main__":
