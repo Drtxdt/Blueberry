@@ -2,6 +2,12 @@
 
 WSL 2 上的 Ubuntu 22.04，Zsh 5.8.1，中文，126 × 38 的 xterm-256color PTY。使用同一台开发机，宿主同时有其他任务。测试[程序](../../scripts/benchmark-zsh-profile.py)和[测量记录](p7-zsh-profile.json)包含提交、Linux 包和程序 SHA-256、UTC 起始时刻、固定输入、顺序、耗时和回填计数。没有收集用户输入内容、历史或终端输出。
 
+## Git 分支改名后的重复输入
+
+[Ubuntu 24.04 作业](https://github.com/Drtxdt/Blueberry/actions/runs/50882530593/job/157058156870)在连续改名后没有等到 `bbwatch-topic/child`。现有记录不足以确认当时的监听状态。另在 WSL 上用 `git init --separate-git-dir` 稳定触发一个缓存问题。将 `bbwatch-first` 改成 `bbwatch-next` 后立即再次输入相同的 `git switch bbwatch-`。在原包 `e84e633d` 上用 Tab 回填再读编辑行，得到的是 `git switch bbwatch-first`。
+
+Linux 在只查分支等引用时，仅在成功监听并且目录未变更时复用结果。无法建立监听、布局复杂或已超出监听扫描预算的仓库，直接重新查引用，不再复用普通项目的短时缓存。其他项目来源不变。[真实 Zsh 回归](../../scripts/test-zsh-ide.py)同时检查普通仓库和独立 Git 目录，每个依次验证原名、新名、带斜线的分支名、再次改名，没有添加等待。修正后的 WSL 开发构建连续通过六轮两种布局。检查标签时还保留上一段 PTY 输出，避免重绘分段到达时漏读。
+
 ## 观察到的变化
 
 - 逐字输入 `git sw` 时，ZLE 会移动上一帧高亮坐标。原来留下 253 个范围，清空后仍有 300 个范围（先退格一次）。在 `2bbf977f` 上，末帧恰好 18 个，Tab 或清空后归零。按[上游说明](https://zsh.sourceforge.io/Doc/Release/Zsh-Line-Editor.html#Zle-Widgets)，5.9 起使用 memo 标记归属，5.8.1 匹配整段菜单样式。回归在前后各放一个外部样式，检查它们在重绘后仍然保留。

@@ -481,14 +481,18 @@ impl SessionSources {
         }
         let projects = &mut self.projects;
         #[cfg(target_os = "linux")]
+        let mut uncached;
+        #[cfg(target_os = "linux")]
         let projects = if reusable
             && request.project
             && request.declaration.is_none()
             && request.context.command == "git"
+            && let Some(root) = providers::refs_only_root(&project_query(request))
         {
-            self.git_refs
-                .for_query(&project_query(request))
-                .unwrap_or(projects)
+            // A ref can be renamed between two identical edits inside the
+            // ordinary project TTL. Only reuse a watched ref snapshot.
+            uncached = ProviderCache::new();
+            self.git_refs.for_root(root).unwrap_or(&mut uncached)
         } else {
             projects
         };

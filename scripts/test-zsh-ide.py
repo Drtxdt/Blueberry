@@ -105,10 +105,10 @@ class Editor:
             os.execve(exe, [exe, "--config", str(cfg), "run", "--shell", "zsh",
                             "--integration", "enhanced"], env)
 
-    def send(self, keys=b"", until=None, wait=.09):
+    def send(self, keys=b"", until=None, wait=.09, *, initial=b""):
         if keys:
             os.write(self.fd, keys.encode() if isinstance(keys, str) else keys)
-        data = b""
+        data = initial
         deadline = time.monotonic()+wait
         while time.monotonic() < deadline:
             if not select.select([self.fd], [], [], max(0, deadline-time.monotonic()))[0]:
@@ -147,7 +147,9 @@ class Editor:
         elapsed = (time.monotonic()-start)*1000
         plain = re.sub(rb"\033\[[0-9;?]*[a-zA-Z]", b"", data)
         if target.encode() not in plain:
-            data += self.send(until=target.encode(), wait=5)
+            # A PTY chunk may end halfway through an updated label. Keep the
+            # first bytes of the redraw, including diagnostics on failure.
+            data = self.send(until=target.encode(), wait=5, initial=data)
             elapsed = (time.monotonic()-start)*1000
         assert "›".encode() in data
         self.send(wait=.025)
@@ -252,14 +254,18 @@ def exercise(editor, daily):
     return timings
 
 
-def git_ref_changes(exe):
+def git_ref_changes(exe, *, separate=False):
     """A rename must retire the old choice even when the input is identical."""
     with tempfile.TemporaryDirectory(prefix="bb-zle-refs-") as td:
         root = Path(td)
         fixture(root)
-        subprocess.run(["git", "init", "-q", "."], cwd=root, check=True,
+        # A gitfile puts the ref store outside .git/refs. Exercise both
+        # the normal watch and the no-watch path, with no delay on rename.
+        admin = root/("admin" if separate else ".git")
+        options = ["--separate-git-dir", str(admin)] if separate else []
+        subprocess.run(["git", "init", "-q", *options, "."], cwd=root, check=True,
                        env={"PATH": "/usr/bin:/bin", "HOME": str(root), "GIT_CONFIG_NOSYSTEM": "1"})
-        heads = root/".git/refs/heads"
+        heads = admin/"refs/heads"
         branch = heads/"bbwatch-first"
         branch.write_text("a"*40+"\n")
         editor = Editor(str(exe), root, False)
@@ -389,6 +395,7 @@ if __name__ == "__main__":
     exe = args.exe.resolve()
     if not args.daily:
         git_ref_changes(exe)
+        git_ref_changes(exe, separate=True)
         frame_colors(exe)
         queued_insert(exe)
     with tempfile.TemporaryDirectory(prefix="bb-zle-") as td:

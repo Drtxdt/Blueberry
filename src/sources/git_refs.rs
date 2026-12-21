@@ -1,6 +1,6 @@
 //! Linux interactive Git ref snapshots. No reader thread and no idle timer.
 //! Any pending event, overflow or error discards the complete snapshot.
-use super::{ProjectQuery, ProviderCache, providers};
+use super::ProviderCache;
 use nix::sys::{
     inotify::{AddWatchFlags as Mask, InitFlags, Inotify},
     statfs::{self, statfs},
@@ -25,8 +25,7 @@ pub(super) struct Cache {
 }
 
 impl Cache {
-    pub(super) fn for_query(&mut self, query: &ProjectQuery) -> Option<&mut ProviderCache> {
-        let root = providers::refs_only_root(query)?;
+    pub(super) fn for_root(&mut self, root: PathBuf) -> Option<&mut ProviderCache> {
         if self.root != root {
             self.root = root;
             self.watch = None;
@@ -83,8 +82,8 @@ impl Watch {
             | Mask::IN_DELETE_SELF
             | Mask::IN_MOVE_SELF;
         // .git covers packed-refs and swaps of the refs directory. Never
-        // recurse through objects, worktrees or symlinks. Fall back to the
-        // normal short-lived cache for complex layouts and large trees.
+        // recurse through objects, worktrees or symlinks. Fall back to
+        // an uncached ref query for complex layouts and large trees.
         fd.add_watch(&git, mask).ok()?;
         let mut dirs = vec![git.join("refs")];
         let mut remaining = 1024usize;
@@ -120,6 +119,7 @@ impl Watch {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::providers::{self, ProjectQuery};
     use std::collections::BTreeMap;
     use std::os::unix::fs::symlink;
 
@@ -134,12 +134,12 @@ mod tests {
         let mut cache = Cache::default();
         let branch = heads.join("topic");
         for operation in ["create", "update", "remove", "pack", "subtree"] {
-            let data = cache.for_query(&query).unwrap();
+            let data = cache.for_root(root.to_owned()).unwrap();
             assert!(data.is_empty(), "stale refs after the previous change");
             assert!(data.insert_project(&query, Default::default()));
             assert!(
                 cache
-                    .for_query(&query)
+                    .for_root(root.to_owned())
                     .unwrap()
                     .get_project(&query)
                     .is_some()
@@ -152,15 +152,15 @@ mod tests {
                 _ => fs::create_dir(heads.join("next")).unwrap(),
             }
         }
-        assert!(cache.for_query(&query).unwrap().is_empty());
+        assert!(cache.for_root(root.to_owned()).unwrap().is_empty());
         assert!(
             cache
-                .for_query(&query)
+                .for_root(root.to_owned())
                 .unwrap()
                 .insert_project(&query, Default::default())
         );
         cache.watch.as_mut().unwrap().since -= Duration::from_secs(3);
-        assert!(cache.for_query(&query).unwrap().is_empty());
+        assert!(cache.for_root(root.to_owned()).unwrap().is_empty());
     }
 
     #[test]
@@ -178,13 +178,15 @@ mod tests {
             root.to_owned(),
             BTreeMap::new(),
         );
-        assert!(cache.for_query(&query).is_none());
+        assert!(providers::refs_only_root(&query).is_none());
         query.args = vec!["switch".into()];
         query.environment.insert("GIT_DIR".into(), "other".into());
-        assert!(cache.for_query(&query).is_none());
+        assert!(providers::refs_only_root(&query).is_none());
         query.environment.clear();
         symlink(root, refs.join("heads")).unwrap();
-        assert!(cache.for_query(&query).is_none());
+        let root = providers::refs_only_root(&query).unwrap();
+        assert!(cache.for_root(root.clone()).is_none());
         assert!(cache.watch.is_none());
+        assert!(cache.for_root(root).is_none());
     }
 }
