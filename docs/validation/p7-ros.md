@@ -14,6 +14,8 @@
 
 在安装有对应发行版系统 `example_interfaces` 的 Linux 主机上，可给[测试脚本](../../scripts/test-ros2-matrix.sh)加上 `--with-examples humble`、`--with-examples jazzy` 或 `--with-examples lyrical`，将该发行版的接口只读挂入相应的断网容器。指定后必须创建真实动作服务并成功回填，否则该轮失败。本机只在 Humble 上验证了此选项。两轮使用 `ros-humble-example-interfaces 0.9.3-2jammy.20260304.212531`，两次均正确回填了 Fibonacci 动作服务名称，观察进程分别耗时 822 和 815 ms。Jazzy、Lyrical 的动作回填仍未验证。
 
+[干净构建 `8d656ea7` 的两轮复验](p7-ros-8d656ea7.json)使用相同的 GNU 原包。在 Humble、Jazzy 和 Lyrical 上均通过，合计 12 次节点回填。第二轮给 Humble 挂载上述示例接口，动作名称回填正确，观察进程耗时 822 ms。49 次完成的观察耗时 786–1,768 ms，6 次取消在 121–124 ms 后丢弃。6 次安全策略下的请求未启动子进程。
+
 ## 已看到监听者时仍可能漏掉发布者
 
 [第八轮的 Jazzy 作业](https://github.com/Drtxdt/Blueberry/actions/runs/50671669318/job/156357178376)里，常驻监听者一直能看到一个发布者。第一次原生命令用时 1190 ms，未发现目标。两个时间重叠的原生观察者随后都找到了它。Blueberry 的话题回填成功，节点查询在 1553 ms 报告就绪，输入 `ros2 node info /bb_or` 却没有出现 `/bb_orchid_node`。事后的单次原生命令也漏掉了目标。保留此次节点补全失败，原始记录无法确认这一查询看见的所有名称。

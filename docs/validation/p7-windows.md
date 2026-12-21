@@ -55,6 +55,18 @@
 
 ## Windows 托管机器的短测
 
+### 第五轮
+
+[CI 50691639225](https://github.com/Drtxdt/Blueberry/actions/runs/50691639225)使用 PR 临时合并提交 `00bc910e` 的 [Windows 原始包](https://github.com/Drtxdt/Blueberry/actions/runs/50691639225/artifacts/17394102446)。先核对归档、内部 ZIP、外部清单和全部 28 个文件，再核对三份[诊断](../../scripts/diagnose-windows-hot.py)与程序的摘要。[复算结果](p7-windows-ci-50691639225.json)保留每个分组的 P50、P95 和原始归档摘要。每种编辑器在独立的托管机器上测六种场景、两种缓存状态，每格 30 次，合计 1,080 次。另测每组 60 次原生输入回显。下表单位为毫秒，Blueberry 列各取 12 格中最大的 P95。
+
+| PowerShell | PSReadLine | 说明 | 原生回显 P50 / P95 | 增强回显 | 首项 | 完整 | 导航 | 首项超标 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [5.1.20348.6016](https://github.com/Drtxdt/Blueberry/actions/runs/50691639225/artifacts/17395783957) | 2.0.0 | 关 | 16.863 / 62.411 | 10.014 | 13.321 | 13.826 | 2.671 | 9/12 |
+| [5.1.20348.6016](https://github.com/Drtxdt/Blueberry/actions/runs/50691639225/artifacts/17396083584) | 2.4.5 | 开 | 11.284 / 63.494 | 6.693 | 9.439 | 10.042 | 2.415 | 2/12 |
+| [7.6.11](https://github.com/Drtxdt/Blueberry/actions/runs/50691639225/artifacts/17395995440) | 2.4.5 | 开 | 7.114 / 35.427 | 14.043 | 18.104 | 19.468 | 3.791 | 1/12 |
+
+5.1 搭配 2.0.0 时，根命令冷缓存及 Git、Cargo、JS、路径的两种缓存首项均超过 8 ms。5.1 搭配 2.4.5 的两个 Cargo 首项连续第五轮超标，冷、热分别为 8.843 和 9.439 ms。7.6.11 的 Cargo 冷缓存首项为 18.104 ms，另 11 格通过。三种组合的完整菜单和导航均在门槛内。以上为独立托管机的短测，所有异常样本保留，不替代完整矩阵。
+
 ### 第四轮
 
 [CI 50681528889](https://github.com/Drtxdt/Blueberry/actions/runs/50681528889)使用 PR 临时合并提交 `02ec8c4d` 的 [Windows 原始包](https://github.com/Drtxdt/Blueberry/actions/runs/50681528889/artifacts/17389743287)。先核对归档、内部 ZIP、外部清单和全部 28 个文件，再核对三份[诊断](../../scripts/diagnose-windows-hot.py)与程序的摘要。[复算结果](p7-windows-ci-50681528889.json)保留每个分组的 P50、P95 和原始归档摘要。每种编辑器在独立的托管机器上测六种场景、两种缓存状态，每格 30 次，合计 1,080 次。另测每组 60 次原生输入回显。下表单位为毫秒，Blueberry 列各取 12 格中最大的 P95。

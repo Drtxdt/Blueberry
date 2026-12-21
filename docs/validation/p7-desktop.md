@@ -37,6 +37,13 @@ printf '%s\n' "$out"
 
 修改 ZLE 的 256 色映射和窄屏选中行的对比度后，使用 `4a9ad56f` 在相同三个终端上重跑上述流程，三组均通过。复测可执行文件 SHA-256 为 `6c3024506d586f6a0a5fc04fb8a47a8e571af9b0d9f51251c84b96a9682f82b8`。
 
+## `8d656ea7` 的隔离图形终端复测
+
+Ubuntu 24.04 的同一 Xvfb 镜像分别运行 GNOME Terminal、Konsole 和 kitty。[测试脚本](../../scripts/test-unix-gui.py)的七项检查各自通过。复核 9 张本地截图的摘要。kitty 的宽屏分栏显示 `switch` 和 `show` 两项，以及所选分支命令的中文说明和用例。GNOME Terminal 的浅色窄屏把 `export` 和“导出环境定义”放在同一行。Konsole 粘贴 `grep -n 错误 ./no` 后，菜单显示 `notes.txt`。中文粘贴不覆盖真实输入法的组词和候选窗定位。
+
+- 测试镜像 SHA-256 为 `021926b96ac61733f1bce2216ba83fb29b007fcc31045c10483ec50a2b7258e7`。
+- GNU 程序 SHA-256 为 `f171d8bddcef59829b0e5a83f01502ccfce8b6c401a59f6aecea74f56fda829d`。
+
 ## `26d239d1` 的隔离图形终端复测
 
 [相同流程](../../scripts/test-unix-gui.py)复测 GNOME Terminal、Konsole 和 kitty，分别检查分栏、窄屏、切换焦点、粘贴、回填、取消和退出。三者都通过。核对了 9 张原始截图的摘要。GNOME Terminal 白底宽屏可见 Git 的两项候选、当前项说明及示例，kitty 深色窄屏可见 Conda 单行选项和中文说明。该测试只连接容器自己的 Xvfb，真实输入法组词等项目仍需人工记录。
