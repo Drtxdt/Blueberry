@@ -1,5 +1,6 @@
 """Regression checks for the PTY collector, independent of product timing."""
 
+from importlib.util import find_spec
 from pathlib import Path
 import runpy
 import shutil
@@ -18,6 +19,28 @@ class UnixBenchmarkTests(unittest.TestCase):
         collector = runpy.run_path(str(script))
         cls.terminal = collector["Terminal"]
         cls.child_pids = staticmethod(collector["child_pids"])
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_echo_needs_the_full_line_before_the_edit_cursor(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diagnostic = runpy.run_path(str(scripts / "diagnose-fish-input.py"))
+        cls = diagnostic["RecordingTerminal"]
+        terminal = cls.__new__(cls)
+        line = "git switch ssbeta-git-0"
+        terminal.chunks = [
+            (0, b"> "),
+            (100_000, line.encode() + b"\x1b[D"),  # predicted suffix
+            (200_000, b"\x1b7\r\n" + line.encode() + b"\x1b8"),  # preview
+            (300_000, b"\x1b["),
+            (400_000, b"C"),
+            (600_000, b"\r\x1b[K> cargo"),
+        ]
+        terminal.edits = [(line, 0, 1, 5, None),
+                          ("cargo build", 500_000, 5, 6, None)]
+        self.assertEqual(list(terminal.replay()), [("git", 0.4, None), ("cargo", None, None)])
+        with self.assertRaisesRegex(RuntimeError, "Incomplete git"):
+            diagnostic["summarize"]([None, None, ("git", None, None)], 1)
 
     def test_fish_answers_a_split_query_once_and_handles_repaints(self):
         term = self.terminal.__new__(self.terminal)

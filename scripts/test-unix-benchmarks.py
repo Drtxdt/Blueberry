@@ -9,6 +9,7 @@ import runpy
 import subprocess
 import tarfile
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -47,6 +48,50 @@ def check(data):
 
 
 class Boundaries(unittest.TestCase):
+    def test_fish4_keeps_both_modes_and_an_echo_probe_cannot_hide_a_miss(self):
+        runner = runpy.run_path(str(Path(__file__).with_name("check-fish4-package.py")))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = SimpleNamespace(archive=root / "editor", bundle=root / "b.tar.gz",
+                                   output=root / "out", commit=commit, sha256=sha, rig="fixture")
+            args.archive.write_bytes(b"not a verified shell")
+            with self.assertRaisesRegex(ValueError, "archive"):
+                runner["fish_payload"](args.archive)
+            calls = []
+
+            def trial(argv, **kwargs):
+                script = Path(argv[2]).name
+                self.assertEqual(Path(argv[3]).read_bytes(), b"product")
+                self.assertEqual((Path(argv[3]).parent / "bin/fish").read_bytes(), b"editor")
+                calls.append(script)
+                if script != "benchmark-unix.py":
+                    if script.startswith("test-unix-"):
+                        self.assertEqual(argv[4:], ["fish", "--repeat", "60"])
+                    return subprocess.CompletedProcess(argv, 0)
+                self.assertEqual(argv[6:], ["--bundle", args.bundle, "--rig", args.rig])
+                report = fixture()
+                report.update(shell=argv[4], sha256=hashlib.sha256(b"product").hexdigest())
+                report["context"]["version"] = "fish, version 4.9.3"
+                failed = argv[4] == "fish-auto"
+                if failed:
+                    report["menu"]["cold"]["cargo"] = [[8.001, 10, 1]] * 300
+                    report.update(status="failed", limits_ok=False)
+                Path(argv[5]).write_text(json.dumps(report), encoding="utf-8")
+                return subprocess.CompletedProcess(argv, int(failed))
+
+            with patch.dict(runner["VERIFY"], checked_payload=lambda *a: b"product"), \
+                    patch.dict(runner["run"].__globals__, fish_payload=lambda p: b"editor"), \
+                    patch.object(subprocess, "run", side_effect=trial):
+                self.assertEqual(runner["run"](args), 1)
+                self.assertEqual(calls[-3:], ["benchmark-unix.py"] * 2 + ["diagnose-fish-input.py"])
+                record = json.loads((args.output / "collection.json").read_bytes())
+                self.assertTrue(record["complete"])
+                self.assertEqual(record["exits"], {"fish-auto": 1, "fish": 0})
+                self.assertFalse(record["results"]["fish-auto"]["passed"])
+                self.assertTrue(record["results"]["fish"]["passed"])
+                with self.assertRaises(FileExistsError):
+                    runner["run"](args)
+
     def test_package_and_full_matrix(self):
         # No shipped bytes, hashes or timing reports in this fixture.
         with tempfile.TemporaryDirectory() as tmp:

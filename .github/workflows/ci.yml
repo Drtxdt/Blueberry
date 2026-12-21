@@ -101,7 +101,7 @@ jobs:
   pr-gate:
     name: PR acceptance
     if: ${{ always() && github.event_name == 'pull_request' }}
-    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph, linux-package, linux-install, linux-measure]
+    needs: [quick, format, core, powershell-51, powershell-7, native-mouse, package, review-profile-ab, preview-shells, terminal-endurance, unix-endurance, ros-graph, linux-package, linux-install, linux-measure, linux-fish4]
     runs-on: ubuntu-24.04
     steps:
       - name: Require successful functional, package and applicable review checks
@@ -306,6 +306,37 @@ jobs:
         with:
           name: linux-pwsh-idle-diagnostic-${{ github.sha }}
           path: target/pwsh-idle-diagnostic.json
+          retention-days: 30
+          if-no-files-found: error
+  linux-fish4:
+    name: GNU package / Fish 4.9.3
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    needs: [linux-package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blueberry-linux-x86_64-gnu
+          path: dist/gnu
+      - name: Check the Fish 4 binding and measure both entry points
+        env:
+          BUNDLE_SHA256: ${{ needs.linux-package.outputs.bundle_sha256 }}
+        run: |
+          set -euo pipefail
+          bash scripts/prepare-ci-shells.sh
+          /usr/bin/python3 -B tests/test_unix_benchmark.py
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' \
+            -o "$RUNNER_TEMP/fish.tar.xz" https://github.com/fish-shell/fish-shell/releases/download/4.9.3/fish-4.9.3-linux-x86_64.tar.xz
+          /usr/bin/python3 -B scripts/check-fish4-package.py "$RUNNER_TEMP/fish.tar.xz" \
+            dist/gnu/*-linux-x86_64.tar.gz target/fish4 \
+            --commit "$GITHUB_SHA" --sha256 "$BUNDLE_SHA256" --rig "fish4-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: linux-fish4-${{ github.sha }}
+          path: target/fish4
           retention-days: 30
           if-no-files-found: error
   linux-install:
