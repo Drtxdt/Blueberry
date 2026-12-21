@@ -1,6 +1,7 @@
 {
   "commit": "8dc4530178af0d66828290d81524d06bce866373",
   "exe": "a88f56428b2d3d2eb5ebf3cfb7e9fc59f3850044eeba6e6b08e63ddf17314879",
+  "fish_sha256": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
   "fish": {
     "cold": {
       "first": [60,3.050555,3.180649,3.287289,0],

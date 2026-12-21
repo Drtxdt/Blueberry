@@ -2,6 +2,13 @@
 
 以下是已知任务的开发记录。独立题集仍封存。各次报告分别对应当时的构建、断网容器、配置和题目，不能据此宣称其他终端、工作流或正式包全面领先。
 
+## `e84e633d` 的原包回归
+
+本机从干净提交 `e84e633d77e18bf85d50a5af5eb51f06fffe2e21` 构建。Windows 核心 ZIP 的 SHA-256 为 `73F68753FD10EAD40943301F816F9C7E0BB94C6F001580FE28884E06D1D66377`，程序为 `E0B77A1F084E20EAC09DC03CECA6E6DA3C174AD6D962277BA2BBAA9C86392D96`。28 个文件与清单一致。Linux x86_64 GNU 两次打包结果相同，压缩包为 `aaeae914dcb0c7c5b184bdcfe36bd361eea77e85719b79bd464e4de123f437c4`，程序为 `c4f6625315ae688721955a67a004814719e5b34b59fa5b9e9627a05507533100`。
+
+- Windows PowerShell 5.1 配 2.0.0、2.4.5 及 PowerShell 7.7.0 配 2.4.5 分别通过 12 项 ConPTY 检查。另有需要专用历史观测组件的检查未在本机执行。两种 5.1 配置的[新旧交叉测量](p7-windows.md)独立记录。
+- WSL Ubuntu 22.04.5 的 Zsh 干净、日常配置分别记录 32、20 项。Bash、Fish 3.3.1 和 4.9.3 各通过 30 项。PowerShell 7.6.6 的菜单和三种 ROS 2 镜像的图测试均通过。后续增加的[独立 Git 目录回归](p7-zsh.md)在该版本失败，托管 CI 另有 [Jazzy 缺项](p7-ros.md)和 [Linux PowerShell 启动超时](p7-performance.md)。
+
 ## `e8166c17` 的原包回归
 
 本机从干净提交 `e8166c17c35741fd3bb67c1aeb355ddb73a278ca` 构建。Windows 核心 ZIP 的 SHA-256 为 `B13F43F3C32E0312B617F73B5B8133A3041985591F7D310ED8FF56F4A9264ABC`，程序为 `D2C55435D2DC5EFF153562B54130015DEA6A170B77BADDCD53D6ED0E264878D5`。已对照清单核验 28 个文件。Linux x86_64 GNU 压缩包为 `2bf866b3a1f586c6b4ae93a23d87db8aee8dd5b3f32c3aac9e8669dd843aee6b`，程序为 `40837b13b9d52dcc7bd4e52a36b9910f26122d22b9b1f086a08d4628c1645fe5`。临时合并的 CI 产物另行核验。
