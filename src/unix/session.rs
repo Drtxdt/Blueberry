@@ -151,16 +151,21 @@ impl Session {
             "Invalid session data"
         );
         let mut s = self.state.write().unwrap();
-        let mut vars = s.runtime.vars.as_ref().clone();
+        // Manual editors send a full packet on every invocation. Copy the
+        // inherited map only on the first change, keeping in-flight queries
+        // on the old snapshot even if several fields change together.
+        let mut vars = s.runtime.vars.clone();
         for (&key, value) in KEYS.iter().zip(values) {
             if value.is_empty() {
-                vars.remove(key);
-            } else {
-                vars.insert(key.into(), value.into());
+                if vars.contains_key(key) {
+                    Arc::make_mut(&mut vars).remove(key);
+                }
+            } else if vars.get(key).is_none_or(|old| old != value) {
+                Arc::make_mut(&mut vars).insert(key.into(), value.into());
             }
         }
         let first_prompt = std::mem::take(&mut s.awaiting_prompt);
-        if !first_prompt && vars == *s.runtime.vars {
+        if !first_prompt && Arc::ptr_eq(&vars, &s.runtime.vars) {
             return Ok(());
         }
         let mut old_index = None;
@@ -174,7 +179,7 @@ impl Session {
         }
         // In-flight queries finish with their own generation of provider caches.
         let runtime = Arc::new(Runtime {
-            vars: Arc::new(vars),
+            vars,
             sources: Mutex::default(),
         });
         let old_runtime = std::mem::replace(&mut s.runtime, runtime);
@@ -407,5 +412,18 @@ mod tests {
         assert!(!session.runtime().vars.contains_key("CONDA_PREFIX"));
         assert_eq!(after.vars["CONDA_PREFIX"], "/new");
         assert!(session.update("unexpected\tdata").is_err());
+        let cleared = session.runtime();
+        fields[1] = "/other";
+        fields[3] = "/another";
+        fields[KEYS.len() - 1] = "/bad\nfield";
+        assert!(session.update(&fields.join("\t")).is_err());
+        assert!(Arc::ptr_eq(&cleared, &session.runtime()));
+        fields[KEYS.len() - 1] = "";
+        session.update(&fields.join("\t")).unwrap();
+        let current = session.runtime();
+        assert_eq!(current.vars["HOME"], "/other");
+        assert_eq!(current.vars["CONDA_PREFIX"], "/another");
+        assert!(!cleared.vars.contains_key("CONDA_PREFIX"));
+        assert_eq!(after.vars["CONDA_PREFIX"], "/new");
     }
 }

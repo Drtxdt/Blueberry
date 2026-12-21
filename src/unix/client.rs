@@ -164,24 +164,31 @@ pub fn interact() -> Result<u32> {
     if line.len() > 32768 || cwd.chars().chain(line.chars()).any(char::is_control) {
         return Ok(0);
     }
-    let mut socket =
+    let socket =
         UnixStream::connect(env::var_os("BLUEBERRY_EDITOR_SOCKET").context("No active session")?)?;
     socket.set_read_timeout(Some(Duration::from_secs(5)))?;
-    let mut input = BufReader::new(socket.try_clone()?);
+    let mut input = BufReader::new(&socket);
+    let mut output = &socket;
+    // Format each operation in memory before waking the session worker.
+    // Keep independent line limits for env, names and the initial edit.
+    let mut request = Vec::new();
     // An automatic editor has already supplied its state on a persistent
     // connection. Do not overwrite it with a subshell's incomplete view.
     if args.next().as_deref() != Some("live") {
         let exported = env::vars_os().filter_map(|(key, _)| key.into_string().ok());
         let packet = context::session_names(names, exported);
-        socket.write_all(format!("env\t{}\nshell\t{packet}\n", session::packet()).as_bytes())?;
+        writeln!(request, "env\t{}\nshell\t{packet}", session::packet())?;
     }
-    writeln!(socket, "{kind}\t0\t{point}\t{cwd}\t{line}")?;
+    writeln!(request, "{kind}\t0\t{point}\t{cwd}\t{line}")?;
+    output.write_all(&request)?;
     let mut display = Display::enter()?;
     let mut action = String::from("redraw");
     let mut buffer = String::new();
     loop {
         let (cols, rows) = terminal::size().unwrap_or((80, 24));
-        writeln!(socket, "{cols}\t{rows}\t{action}")?;
+        request.clear();
+        writeln!(request, "{cols}\t{rows}\t{action}")?;
+        output.write_all(&request)?;
         ensure!(read_line(&mut input, &mut buffer)?, "Session ended");
         let (mode, payload) = buffer.split_once('\t').context("Invalid reply")?;
         match mode {

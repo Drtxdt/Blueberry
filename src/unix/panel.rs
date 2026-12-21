@@ -2,6 +2,19 @@
 use super::*;
 use crate::menu::{self, MenuState, sanitize_text, truncate_to_width};
 
+// A frame is a single protocol line, even when the JSON contains terminal
+// escapes and newlines. Reuse storage across redraws and avoid waking the
+// client separately for the mode, separator, payload and terminator.
+fn send_frame(out: &mut impl Write, frame: &mut Vec<u8>, mode: &str, screen: &str) -> Result<()> {
+    frame.clear();
+    frame.extend_from_slice(mode.as_bytes());
+    frame.push(b'\t');
+    serde_json::to_writer(&mut *frame, screen)?;
+    frame.push(b'\n');
+    out.write_all(frame)?;
+    Ok(())
+}
+
 pub(super) struct Panel<'a> {
     engine: &'a Engine,
     original: Snapshot,
@@ -237,6 +250,7 @@ impl<'a> Panel<'a> {
     }
     pub fn drive(mut self, input: &mut impl BufRead, out: &mut impl Write) -> Result<()> {
         let mut packet = String::new();
+        let mut frame = Vec::new();
         while read_line(input, &mut packet)? {
             let mut fields = packet.splitn(3, '\t');
             let w = fields.next().context("width")?.parse::<u16>()?;
@@ -249,7 +263,7 @@ impl<'a> Panel<'a> {
                     self.all = self.engine.query(&self.original, self.cwd);
                     self.refresh();
                     let mode = if self.all.pending { "loading" } else { "paint" };
-                    writeln!(out, "{mode}\t{}", serde_json::to_string(&self.paint(w, h))?)?;
+                    send_frame(out, &mut frame, mode, &self.paint(w, h))?;
                     continue;
                 } else if key == "watch" {
                     writeln!(out, "watch\t")?;
@@ -438,8 +452,31 @@ impl<'a> Panel<'a> {
             } else {
                 "paint"
             };
-            writeln!(out, "{mode}\t{}", serde_json::to_string(&self.paint(w, h))?)?;
+            send_frame(out, &mut frame, mode, &self.paint(w, h))?;
         }
         Ok(())
     }
+}
+
+#[test]
+fn consecutive_frames_preserve_json_framing_and_discard_old_bytes() {
+    let mut out = Vec::new();
+    let mut scratch = Vec::new();
+    let screens = [
+        ("loading", "\x1b[H参数\t\"路径\"\r\n🍇"),
+        ("watch", "短"),
+        ("paint", ""),
+    ];
+    for (mode, screen) in screens {
+        send_frame(&mut out, &mut scratch, mode, screen).unwrap();
+    }
+    let mut input = out.as_slice();
+    let mut packet = String::new();
+    for (mode, screen) in screens {
+        assert!(read_line(&mut input, &mut packet).unwrap());
+        let (actual, json) = packet.split_once('\t').unwrap();
+        assert_eq!(actual, mode);
+        assert_eq!(serde_json::from_str::<String>(json).unwrap(), screen);
+    }
+    assert!(!read_line(&mut input, &mut packet).unwrap());
 }

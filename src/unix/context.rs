@@ -14,7 +14,7 @@ type NameCache = BTreeMap<&'static str, (Instant, Arc<Vec<String>>)>;
 #[derive(Default)]
 pub(super) struct Local {
     cache: Mutex<NameCache>,
-    names: Mutex<Vec<(String, String)>>,
+    names: Mutex<Vec<(&'static str, String)>>,
 }
 
 fn safe(s: &str) -> bool {
@@ -179,7 +179,10 @@ impl Local {
     pub fn shell(&self, raw: &str) -> Result<()> {
         let sections: Vec<_> = raw.split('\t').collect();
         ensure!(sections.len() == 4, "Invalid shell names");
-        let mut names = vec![];
+        // F6 often reports the same names again. Reuse the validated
+        // strings in place, keeping neither the raw packet nor invalid rows.
+        let mut names = self.names.lock().unwrap();
+        let mut count = 0;
         for (group, section) in ["alias", "function", "builtin", "env"]
             .into_iter()
             .zip(sections)
@@ -193,11 +196,19 @@ impl Local {
                     || crate::environment::safe_name(name)
                         && crate::paths::simple_environment_name(name)
                 {
-                    names.push((group.into(), name.into()));
+                    if let Some((kind, label)) = names.get_mut(count) {
+                        *kind = group;
+                        if label != name {
+                            name.clone_into(label);
+                        }
+                    } else {
+                        names.push((group, name.into()));
+                    }
+                    count += 1;
                 }
             }
         }
-        *self.names.lock().unwrap() = names;
+        names.truncate(count);
         Ok(())
     }
     pub fn environment(
@@ -215,7 +226,7 @@ impl Local {
         Arc::new(
             names
                 .iter()
-                .filter(|(k, _)| k == "env")
+                .filter(|(k, _)| *k == "env")
                 .map(|(_, n)| (n.clone(), base.get(n).cloned().unwrap_or_default()))
                 .collect(),
         )
@@ -256,10 +267,10 @@ impl Local {
             let mut seen = BTreeSet::new();
             let winners: Vec<_> = names
                 .iter()
-                .filter(|(kind, name)| kind != "env" && matches(name) && seen.insert(name))
+                .filter(|(kind, name)| *kind != "env" && matches(name) && seen.insert(name))
                 .collect();
             for (k, name) in winners {
-                match k.as_str() {
+                match *k {
                     "builtin" => add(
                         name,
                         "Shell 内建命令",
@@ -319,8 +330,8 @@ mod tests {
         let names = local.names.lock().unwrap().clone();
         assert_eq!(names.len(), 5);
         assert!(
-            names.contains(&("alias".into(), "ll".into()))
-                && names.contains(&("function".into(), "hello".into()))
+            names.contains(&("alias", "ll".into()))
+                && names.contains(&("function", "hello".into()))
         );
         assert!(
             !names
@@ -344,6 +355,25 @@ mod tests {
         std::fs::create_dir(&build).unwrap();
         std::fs::write(build.join("CMakeCache.txt"), "").unwrap();
         assert_eq!(gather("build", tmp.path()), vec!["build"]);
+    }
+
+    #[test]
+    fn repeated_manual_names_replace_groups_without_reusing_stale_entries() {
+        let local = Local::default();
+        let original = "aa\tfruit berry\tcd\tHOME";
+        local.shell(original).unwrap();
+        let first = local.names.lock().unwrap()[0].1.as_ptr();
+        local.shell(original).unwrap();
+        assert_eq!(local.names.lock().unwrap()[0].1.as_ptr(), first);
+        assert!(local.shell("bad\tfields").is_err());
+        assert_eq!(local.names.lock().unwrap().len(), 5);
+        local.shell("\taa fruit\t\tBAD=value").unwrap();
+        assert_eq!(
+            *local.names.lock().unwrap(),
+            [("function", "aa".into()), ("function", "fruit".into())]
+        );
+        local.shell("\t\t\t").unwrap();
+        assert!(local.names.lock().unwrap().is_empty());
     }
 
     #[test]
