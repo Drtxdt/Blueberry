@@ -147,15 +147,16 @@
  
 --- a/PSReadLine/Render.cs
 +++ b/PSReadLine/Render.cs
-@@ -107,6 +107,6 @@
+@@ -107,6 +107,7 @@
              // If there are a bunch of keys queued up, skip rendering if we've rendered
              // recently.
 -            if (_queuedKeys.Count > 10 && (_lastRenderTime.ElapsedMilliseconds < 50))
-+            if ((_queuedKeys.Count > 10 || _editorDeferTextRender) && (_lastRenderTime.ElapsedMilliseconds < 50))
++            if ((_queuedKeys.Count > 10 && _lastRenderTime.ElapsedMilliseconds < 50) ||
++                (_editorDeferTextRender && (_lastRenderTime.ElapsedMilliseconds < 50 || EditorInTextBurst())))
              {
                  // We won't render, but most likely the tokens will be different, so make
                  // sure we don't use old tokens, also allow garbage to get collected.
-@@ -1045,7 +1045,11 @@
+@@ -1045,7 +1046,11 @@
          internal Point ConvertOffsetToPoint(int offset)
          {
 +            return ConvertOffsetToPointForWidth(offset, _console.BufferWidth);

@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.11"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.12"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -292,8 +292,12 @@ namespace Microsoft.PowerShell
             if (!_console.KeyAvailable) return false;
             // Only after a printable key, on the single input worker, and
             // only once per bounded drain. No peeking on an empty console.
-            if (remaining < 0 && afterWake && _editorReadBurst &&
+            // A paste can already be waiting when the reader is signalled.
+            // Use the same hint after its first decoded character. Leave
+            // nested reads, non-text keys and the original stop rules alone.
+            if (remaining < 0 && _editorReadBurst &&
                 Environment.OSVersion.Platform == PlatformID.Win32NT &&
+                (afterWake || (_queuedKeys.Count == 1 && EditorPrintable(_queuedKeys.Peek()))) &&
                 _console is Internal.VirtualTerminal && Internal.VirtualTerminal.EditorReadsConsole &&
                 !_charMap.InEscapeSequence)
             {
@@ -332,6 +336,13 @@ namespace Microsoft.PowerShell
         }
 
         private bool _editorDeferTextRender;
+        private long _editorBurstStart;
+
+        private bool EditorInTextBurst()
+        {
+            return _editorReadBurst && _editorBurstStart != 0 &&
+                Stopwatch.GetTimestamp() - _editorBurstStart < Stopwatch.Frequency / 20;
+        }
 
         // Set on the editor thread immediately before signalling the reader.
         // The reader may collect a burst, but never inspects user bindings or
@@ -380,6 +391,14 @@ namespace Microsoft.PowerShell
             // while dispatching on the outer input loop's owning thread.
             // Keep all individual SelfInsert calls and their undo records.
             _editorDeferTextRender = EditorCanDeferText(_editorIntegration, key);
+            // A paste after idle would paint both the first and last keys.
+            // When another ordinary key is already buffered, start one bounded
+            // interval with the first key. Do not reset the real paint clock:
+            // the final render must still check for a resize while idle.
+            if (!_editorDeferTextRender || !_waitingToRender)
+                _editorBurstStart = _editorDeferTextRender && _editorReadBurst &&
+                    Environment.OSVersion.Platform == PlatformID.Win32NT &&
+                    _lastRenderTime.ElapsedMilliseconds >= 50 ? Stopwatch.GetTimestamp() : 0;
             try { ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null); }
             finally { _editorDeferTextRender = false; }
         }
@@ -389,7 +408,8 @@ namespace Microsoft.PowerShell
             if (_editorTraceEnabled) _editorTracePoints[2] = Stopwatch.GetTimestamp();
             var registration = _editorIntegration;
             if (registration == null || !registration.Active) return false;
-            var queued = registration.QueuedBefore != null && _lastRenderTime.ElapsedMilliseconds < 50
+            var queued = registration.QueuedBefore != null &&
+                (_lastRenderTime.ElapsedMilliseconds < 50 || (_waitingToRender && EditorInTextBurst()))
                 && EditorCanDeferText(registration, key);
             EditorCall(registration, queued ? registration.QueuedBefore : registration.Before);
             if (_editorIntegration != registration || registration.Key == null || InViCommandMode()) {

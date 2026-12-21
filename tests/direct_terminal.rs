@@ -1745,6 +1745,8 @@ fn editor_equivalence(vi: bool) -> Result<()> {
     let move_tail = format!("{long}xy\x1b[D7");
     let chord_tail = format!("{long}\x18\x01done\x1a\x19");
     let replace_all = format!("{long}\x01\x7frestored");
+    let after_idle = "idle-paste-end";
+    let edit_after_idle = "idle-prefix-end\x1b[D\x1b[D\x1b[Dnew-";
     let cases: &[&str] = if vi {
         &["abc\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_hxiZ"]
     } else {
@@ -1771,6 +1773,8 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             &chord_tail,
             &replace_all,
             &long,
+            after_idle,
+            edit_after_idle,
         ]
     };
     let mut results = Vec::new();
@@ -1846,7 +1850,24 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             if snapshot.exists() {
                 std::fs::remove_file(&snapshot)?;
             }
+            // Arrive after the previous render window, with a resize and
+            // with an editing key splitting an otherwise ordinary paste.
+            // The complete edit must be visible before F12 can force a paint.
+            let expected = if *input == after_idle {
+                h.resize(12, 92)?;
+                Some(after_idle)
+            } else if *input == edit_after_idle {
+                Some("idle-prefix-new-end")
+            } else {
+                None
+            };
+            if expected.is_some() {
+                std::thread::sleep(Duration::from_millis(80));
+            }
             send_unicode_input(&mut h, input)?;
+            if let Some(text) = expected {
+                h.wait_text(text, TIMEOUT)?;
+            }
             h.send(b"\x1b[24~")?;
             let deadline = std::time::Instant::now() + TIMEOUT;
             loop {
@@ -1908,7 +1929,9 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         results[1][18].ends_with(&format!("{long}x7y"))
             && results[1][19].ends_with(&format!("{long}CHORDdone"))
             && results[1][20].ends_with("restored")
-            && results[1][21].ends_with(&long),
+            && results[1][21].ends_with(&long)
+            && results[1][22].ends_with(after_idle)
+            && results[1][23].ends_with("idle-prefix-new-end"),
         "a bounded console refill changed the native edit: {:?}",
         &results[1][18..]
     );
