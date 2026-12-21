@@ -42,6 +42,27 @@ class UnixBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Incomplete git"):
             diagnostic["summarize"]([None, None, ("git", None, None)], 1)
 
+    def test_manual_fish_probe_timestamps_split_markers_at_first_full_receipt(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        probe = runpy.run_path(str(scripts / "diagnose-fish-f6.py"))
+        cls = probe["ManualTerminal"]
+        term = cls.__new__(cls)
+        term.shell = "fish"
+        term.fd = 7
+        term.device_query_tail = b""
+        chunks = [probe["KEY"][:-1], probe["KEY"][-1:] + probe["ALT"][:3],
+                  probe["ALT"][3:], b"done"]
+        clocks = [0, 1, 2_000_000, 4_000_000, 6_000_000, 7_000_000]
+        with mock.patch.dict(probe["BENCH"]["Terminal"].read.__globals__,
+                             now=mock.Mock(side_effect=clocks)), \
+                mock.patch("os.write", return_value=len(probe["BENCH"]["F6"])), \
+                mock.patch("os.read", side_effect=chunks), \
+                mock.patch("select.select", return_value=([7], [], [])):
+            term.write(probe["BENCH"]["F6"])
+            term.read(b"done")
+        self.assertIsNone(term.triggered)
+        self.assertEqual(term.stages, {"key": 4, "alternate": 6})
+
     def test_fish_answers_a_split_query_once_and_handles_repaints(self):
         term = self.terminal.__new__(self.terminal)
         term.shell = "fish"

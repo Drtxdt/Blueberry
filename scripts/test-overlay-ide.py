@@ -279,7 +279,8 @@ function _bb_options
 end
 bind \e\[23~ _bb_options
 """
-    for automatic, value in ((True, None), (True, "1"), (True, "0"), (False, None)):
+    for automatic, value in ((True, None), (True, "1"), (True, "0"),
+                             (False, None), (False, "1"), (False, "0")):
         with tempfile.TemporaryDirectory(prefix="bb-fish-options-") as td:
             root = Path(td)
             fixture(root)
@@ -298,6 +299,14 @@ bind \e\[23~ _bb_options
                     editor.select("git sw", "switch")
                     editor.send(TAB)
                     editor.check("git switch")
+                else:
+                    editor.send("git sw")
+                    editor.send(F6, b"switch")
+                    editor.send(TAB, END)
+                    editor.send(wait=.1)
+                    editor.check("git switch")
+                    editor.send(b"\033[23~", b"\033]9009;options\007")
+                    assert (root/"after").read_text().strip() == before
             finally:
                 editor.close()
 

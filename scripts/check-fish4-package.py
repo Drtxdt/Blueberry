@@ -1,7 +1,7 @@
 """Exercise the Fish 4 binding separately from Ubuntu's default Fish 3.
 
 Use the same GNU package as the eight-mode job. Both Fish modes retain the
-full benchmark defaults. The final echo probe never contributes to a gate.
+full benchmark defaults. The echo and F6 probes never contribute to a gate.
 """
 import argparse
 import hashlib
@@ -78,6 +78,7 @@ def run(args):
                 json.dump(record, f, indent=2, allow_nan=False)
                 f.write("\n")
         trial("diagnose-fish-input.py", out / "echo.json")
+        trial("diagnose-fish-f6.py", out / "f6.json")
     return int(any(record["exits"].values()))
 
 

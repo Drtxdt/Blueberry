@@ -83,7 +83,8 @@ class Boundaries(unittest.TestCase):
                     patch.dict(runner["run"].__globals__, fish_payload=lambda p: b"editor"), \
                     patch.object(subprocess, "run", side_effect=trial):
                 self.assertEqual(runner["run"](args), 1)
-                self.assertEqual(calls[-3:], ["benchmark-unix.py"] * 2 + ["diagnose-fish-input.py"])
+                self.assertEqual(calls[-4:], ["benchmark-unix.py"] * 2 +
+                                 ["diagnose-fish-input.py", "diagnose-fish-f6.py"])
                 record = json.loads((args.output / "collection.json").read_bytes())
                 self.assertTrue(record["complete"])
                 self.assertEqual(record["exits"], {"fish-auto": 1, "fish": 0})
