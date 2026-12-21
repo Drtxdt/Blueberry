@@ -944,7 +944,7 @@ namespace Blueberry.Direct {
         static void SendKey(ConsoleKeyInfo key, string operation="ui_key") {
             string line; int cursor; buffer(out line, out cursor); revision++;
             expectedUiEditRevision=operation=="ui_key" && (key.Key==ConsoleKey.Enter || key.Key==ConsoleKey.Tab) ? revision : -1;
-            var message = new Dictionary<string,object> {
+            var message = new Dictionary<string,object>(13) {
                 {"event",operation},{"revision",revision},{"line",line},{"cursor",cursor},
                 {"key",key.Key.ToString()},{"character_unit",(long)key.KeyChar},{"modifiers",(int)key.Modifiers},
                 {"frame_id",displayed == null ? -1 : Json.Long(displayed,"frame_id")},
@@ -1008,7 +1008,7 @@ namespace Blueberry.Direct {
             long audited=diagnostic ? Stopwatch.GetTimestamp() : 0;
             if (!EditorHooks && AutomaticMenu) { try { AuditBindings(); } catch(Exception error) { Disable(error.GetBaseException().Message); return; } }
             if(diagnostic) TraceStage("direct_binding_audit",Stopwatch.GetTimestamp()-audited,installed.Count);
-            var query=new Dictionary<string, object> {
+            var query=new Dictionary<string, object>(13) {
                 {"event", operation}, {"manual", manualActive || force || searching}, {"searching",searching}, {"resources",resources}, {"revision", revision}, {"line", line}, {"cursor", cursor},
                 {"cwd", directory}
             };
@@ -1137,7 +1137,7 @@ namespace Blueberry.Direct {
             expectedUiEditRevision=-1;
             interaction=Json.String(frame,"interaction") ?? "completion"; displayed = frame;
             long ackStart=diagnostic ? Stopwatch.GetTimestamp() : 0;
-            Send(new Dictionary<string,object> { {"event","presented"},{"revision",revision},{"frame_id",Json.Long(frame,"frame_id")},{"candidate_id",Json.String(frame,"candidate_id")} });
+            Send(new Dictionary<string,object>(5) { {"event","presented"},{"revision",revision},{"frame_id",Json.Long(frame,"frame_id")},{"candidate_id",Json.String(frame,"candidate_id")} });
             if(diagnostic) TraceStage("direct_presented_send",Stopwatch.GetTimestamp()-ackStart,1,Json.Long(frame,"frame_id"));
             navigationPending=false;
             if (navigationKeys.Count>0) Navigate(navigationKeys.Dequeue());
@@ -1275,6 +1275,38 @@ namespace Blueberry.Direct {
         [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool WriteConsoleOutputW(IntPtr handle, Cell[] cells, Coord size, Coord origin, ref Rect region);
         static Rect region; static IntPtr output;
         static readonly List<string> ownedRows=new List<string>();
+        // Capture and erase alternate on the editor thread. Reuse at most
+        // one cleared strip, never the contents of a previous console read.
+        static Cell[] spareCells;
+        const int StripCells=8192;
+        struct Readback : IDisposable {
+            internal readonly Cell[] Cells;
+            internal Readback(int count) {
+                var spare=Interlocked.Exchange(ref spareCells,null);
+                Cells=spare!=null && spare.Length>=count ? spare : new Cell[count];
+            }
+            public void Dispose() {
+                Array.Clear(Cells,0,Cells.Length);
+                if(Cells.Length<=StripCells) Interlocked.CompareExchange(ref spareCells,Cells,null);
+            }
+            internal int RowLength(int start,int width) {
+                while(width>0) {
+                    char c=Cells[start+width-1].Character;
+                    if(c!=' ' && c!='\0') break;
+                    width--;
+                }
+                return width;
+            }
+            internal string CopyRow(int start,int length,char[] chars) {
+                for(int x=0;x<length;x++) chars[x]=Cells[start+x].Character;
+                return new string(chars,0,length);
+            }
+            internal bool Matches(int start,int length,string expected) {
+                if(expected.Length!=length) return false;
+                for(int x=0;x<length;x++) if(Cells[start+x].Character!=expected[x]) return false;
+                return true;
+            }
+        }
         static int paintedWidth, paintedRows, paintedFirst, paintedMenuTop;
         static bool paintedLayout;
         struct Layout {
@@ -1375,7 +1407,9 @@ namespace Blueberry.Direct {
             // Ordinary terminals own only newly reserved rows below the input.
             // Never save or restore historical console cells.
             region=new Rect {Left=info.Window.Left,Right=(short)(info.Window.Left+width-1),Top=(short)top,Bottom=(short)(top+height-1)};
-            var text=new StringBuilder();
+            int capacity=48+16*height;
+            foreach(object line in lines) if(line is string) capacity+=((string)line).Length;
+            var text=new StringBuilder(Math.Min(capacity,8192));
             for(int i=0;i<height;i++) text.Append("\x1b[").Append(top+i-info.Window.Top+1).Append(";1H").Append(lines[i] as string).Append("\x1b[0m");
             text.Append("\x1b[").Append(info.Cursor.Y-info.Window.Top+1).Append(';').Append(info.Cursor.X-info.Window.Left+1).Append("H\x1b]1337;BlueberryFrame\x07");
             paintedLayout=true;
@@ -1383,15 +1417,18 @@ namespace Blueberry.Direct {
             ownedRows.Clear();
             paintedWidth=layout.Width;paintedRows=layout.Rows;paintedFirst=layout.First-info.Window.Top;
             paintedMenuTop=top-info.Window.Top;
-            var cells=new Cell[width*height];var painted=region;
+            var painted=region;
             bool omitCapture=diagnostic && Environment.GetEnvironmentVariable("BLUEBERRY_NO_HISTORY")=="1"
                 && Environment.GetEnvironmentVariable("BLUEBERRY_TEST_OMIT_MENU_OWNERSHIP")=="1";
-            if(!omitCapture && ReadConsoleOutputW(output,cells,new Coord(width,height),new Coord(0,0),ref painted)
-                    && painted.Left==region.Left && painted.Right==region.Right
-                    && painted.Top==region.Top && painted.Bottom==region.Bottom) {
+            if(omitCapture) return true;
+            using(var strip=new Readback(width*height)) {
+                if(!ReadConsoleOutputW(output,strip.Cells,new Coord(width,height),new Coord(0,0),ref painted)
+                        || painted.Left!=region.Left || painted.Right!=region.Right
+                        || painted.Top!=region.Top || painted.Bottom!=region.Bottom) return true;
+                var chars=new char[width];
                 for(int y=0;y<height;y++) {
-                    var row=new char[width];for(int x=0;x<width;x++) row[x]=cells[y*width+x].Character;
-                    ownedRows.Add(new string(row).TrimEnd(' ','\0'));
+                    int start=y*width;
+                    ownedRows.Add(strip.CopyRow(start,strip.RowLength(start,width),chars));
                 }
             }
             return true;
@@ -1417,22 +1454,22 @@ namespace Blueberry.Direct {
                         fragments.Add(row.Substring(offset,Math.Min(width,row.Length-offset)).TrimEnd(' ','\0'));
                 }
             }
-            int batch=Math.Min(last-first+1,Math.Max(1,8192/width));
-            var cells=new Cell[width*batch];
-            var chars=new char[width];
+            int batch=Math.Min(last-first+1,Math.Max(1,StripCells/width));
+            var chars=resized ? new char[width] : null;
             var handle=GetStdHandle(-11);
+            using(var strip=new Readback(width*batch))
             for(int y=first;y<=last;) {
                 int count=Math.Min(batch,last-y+1);
                 var rect=new Rect {Left=window.Left,Right=window.Right,Top=(short)y,Bottom=(short)(y+count-1)};
-                if (!ReadConsoleOutputW(handle,cells,new Coord(width,count),new Coord(0,0),ref rect)) {
+                if (!ReadConsoleOutputW(handle,strip.Cells,new Coord(width,count),new Coord(0,0),ref rect)) {
                     if(batch>1) { batch=1; continue; }
                     y++; continue;
                 }
                 if(rect.Left!=window.Left || rect.Right!=window.Right || rect.Top!=y || rect.Bottom!=y+count-1) { text.Length=0; return; }
                 for(int i=0;i<count;i++) {
-                    for(int x=0;x<width;x++) chars[x]=cells[i*width+x].Character;
-                    string current=new string(chars).TrimEnd(' ','\0');
-                    if(current.Length>0 && (resized ? fragments.Contains(current) : current==ownedRows[y+i-top]))
+                    int start=i*width, length=strip.RowLength(start,width);
+                    if(length>0 && (resized ? fragments.Contains(strip.CopyRow(start,length,chars))
+                                            : strip.Matches(start,length,ownedRows[y+i-top])))
                         text.Append("\x1b[").Append(y+i-window.Top+1).Append(";1H\x1b[0m\x1b[2K");
                 }
                 y+=count;
@@ -1565,7 +1602,7 @@ namespace Blueberry.Direct {
             internal object Value(int depth) {
                 if (depth>32) throw new InvalidDataException("JSON depth"); Space(); if (At>=text.Length) throw new InvalidDataException("truncated JSON"); char c=text[At];
                 if (c=='"') return Text();
-                if (c=='{') { At++; var result=new Dictionary<string,object>(); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } do { string key=Text(); Need(':'); result.Add(key,Value(depth+1)); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } Need(','); Space(); } while(true); }
+                if (c=='{') { At++; var result=new Dictionary<string,object>(depth==0 ? 16 : 0); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } do { string key=Text(); Need(':'); result.Add(key,Value(depth+1)); Space(); if (At<text.Length && text[At]=='}') { At++; return result; } Need(','); Space(); } while(true); }
                 if (c=='[') { At++; var result=new List<object>(); Space(); if (At<text.Length && text[At]==']') { At++; return result; } do { result.Add(Value(depth+1)); Space(); if (At<text.Length && text[At]==']') { At++; return result; } Need(','); } while(true); }
                 if(c=='t' && Literal("true")) return true;
                 if(c=='f' && Literal("false")) return false;
@@ -1606,8 +1643,16 @@ namespace Blueberry.Direct {
                         case 'f': c='\f'; break;
                         case 'u':
                             if(At+4>text.Length) throw new InvalidDataException("JSON escape");
-                            c=(char)Convert.ToInt32(text.Substring(At,4),16);
-                            At+=4;
+                            int code=0;
+                            for(int i=0;i<4;i++) {
+                                char digit=text[At++];
+                                int value=digit>='0' && digit<='9' ? digit-'0'
+                                    : digit>='a' && digit<='f' ? digit-'a'+10
+                                    : digit>='A' && digit<='F' ? digit-'A'+10 : -1;
+                                if(value<0) throw new InvalidDataException("JSON escape");
+                                code=code*16+value;
+                            }
+                            c=(char)code;
                             break;
                         default: throw new InvalidDataException("JSON escape");
                     }
