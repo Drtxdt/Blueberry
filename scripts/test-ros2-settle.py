@@ -42,6 +42,12 @@ assert clock.now >= 1.15
 assert simulate("service", [(.01, management)]) == {management}
 assert clock.now >= 1.15
 assert simulate("node", [(.1, "/listener"), (.81, "/plant")]) == {"/listener", "/plant"}
+assert simulate("node", [(.01, "/listener"), (1.10, "/plant")]) == {"/listener", "/plant"}
+assert 1.15 <= clock.now < 1.21
+assert simulate("node", [(.01, "/listener"), (1.21, "/plant")]) == {"/listener"}
+assert 1.15 <= clock.now < 1.21
+assert simulate("node", [(.01, "/listener"), (.02, "/plant")]) == {"/listener", "/plant"}
+assert 1.0 <= clock.now < 1.05
 assert simulate("topic", [(.01, "/rosout"), (.9, "/camera")]) == {"/rosout", "/camera"}
 assert simulate("action", []) == set()
 assert clock.now >= 1.15
@@ -59,7 +65,7 @@ def split_graph(kind, early=False, unsupported=False):
 
     def secondary(stack):
         if kind == "node":
-            assert clock.now < .2, "node observers missed the shared initial window"
+            assert .08 <= clock.now < .2, "node discovery handshakes should overlap but be staggered"
         else:
             assert clock.now >= .5
         observed.append("started")

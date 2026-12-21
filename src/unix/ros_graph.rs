@@ -263,13 +263,14 @@ impl State {
     }
 }
 
-fn wake(listener: Option<Wake>) {
+fn wake(listener: Option<Wake>) -> bool {
     if let Some((id, socket)) = listener
         && let Some(socket) = socket.upgrade()
         && let Ok(mut out) = socket.lock()
     {
-        let _ = writeln!(out, "{id}\trefresh");
+        return writeln!(out, "{id}\trefresh").is_ok();
     }
+    false
 }
 
 pub(super) struct Graph {
@@ -490,7 +491,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         let start = Instant::now();
         let result = collect(kind, &vars, &stop);
         let elapsed = start.elapsed().as_millis();
-        let (status, listener) = {
+        let (status, observed, listener) = {
             let mut state = state.lock().unwrap();
             if stop.load(Ordering::Acquire)
                 || !state
@@ -498,27 +499,50 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                     .as_ref()
                     .is_some_and(|(_, current)| Arc::ptr_eq(current, &stop))
             {
-                ("discarded", None)
+                ("discarded", None, None)
             } else {
                 state.running = None;
                 let status = result.as_ref().err().copied().unwrap_or("ready");
+                // Count validated names before prefix filtering and before
+                // supplementing nodes from another resource's observation.
+                let observed = result.as_ref().ok().map(|o| o.names.len());
                 state.record(kind, result, Instant::now());
-                (status, state.listener.clone())
+                (status, observed, state.listener.clone())
             }
         };
-        // Session-local metrics contain no resource names or environment values.
+        let refresh_sent = wake(listener);
+        // A successful socket write does not prove the menu was displayed.
+        // Never include resource names, editor input or environment values.
         let _ = fs::write(
             &report,
-            serde_json::json!({"resource":kind.family(), "status":status, "elapsed_ms":elapsed})
-                .to_string(),
+            serde_json::json!({
+                "resource": kind.family(), "status": status, "elapsed_ms": elapsed,
+                "observed": observed, "refresh_sent": refresh_sent
+            })
+            .to_string(),
         );
-        wake(listener);
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refresh_reports_only_successful_socket_writes() {
+        let (client, mut reader) = UnixStream::pair().unwrap();
+        let owner = Arc::new(Mutex::new(client));
+        let weak = Arc::downgrade(&owner);
+        assert!(!wake(None));
+        assert!(wake(Some((42, weak.clone()))));
+        let mut data = [0; 11];
+        std::io::Read::read_exact(&mut reader, &mut data).unwrap();
+        assert_eq!(&data, b"42\trefresh\n");
+        drop(reader);
+        assert!(!wake(Some((43, weak.clone()))));
+        drop(owner);
+        assert!(!wake(Some((44, weak))));
+    }
 
     #[test]
     fn only_accept_graph_names_and_never_option_values() {

@@ -52,6 +52,10 @@ def has_application(kind, current):
 def settled(kind, current, age, stable):
     if age >= 1.15:
         return True
+    # A lone listener is common while another participant is still joining.
+    # Use the remaining observation window, without extending either deadline.
+    if kind == "node" and len(current) == 1:
+        return False
     minimum = {"node": 1., "service": .75}.get(kind, .40)
     return age >= minimum and stable >= .20 and has_application(kind, current)
 
@@ -147,10 +151,11 @@ def observe(node, kind, *, started=None, include_nodes=False):
             # nothing about whether this participant saw the publisher.
             # Consult a second view within the existing node settle time,
             # without passing the user's filter to the discovery process.
-            # Overlap the node observers from the start. Waiting half a
-            # second can miss the same initial announcement in both views.
+            # Offset the two discovery handshakes by two spin intervals.
+            # Both still overlap for most of the initial observation.
             if (not attempted and now - start < .85
-                    and (kind == "node" or (now - start >= .50 and not has_application(kind, current)))):
+                    and (now - start >= .08 if kind == "node" else
+                         now - start >= .50 and not has_application(kind, current))):
                 attempted = True
                 try:
                     nodes.append(second_observer(stack))

@@ -71,6 +71,16 @@ def native_visible():
     return b"/bb_orchid_topic" in actual.splitlines()
 
 
+def node_diagnostic(listener):
+    # Failure-only diagnostic. Topic readiness alone cannot tell us if two
+    # native node observers can see the publisher. Do not log graph names.
+    cli = Path("/opt/ros")/os.environ["ROS_DISTRO"]/"bin/ros2"
+    established = ("bb_orchid_node", "/") in listener.get_node_names_and_namespaces()
+    actual = subprocess.check_output(
+        [cli, "node", "list", "--no-daemon", "--spin-time", "0.60"], timeout=4)
+    return dict(listener_node=established, cli_node=b"/bb_orchid_node" in actual.splitlines())
+
+
 def wait_for_graph(listener):
     import rclpy
     start = time.monotonic()
@@ -118,6 +128,10 @@ def observer():
                                       cli=native_visible())), file=sys.stderr)
             except Exception as diagnostic:
                 print("Secondary ROS probe failed", type(diagnostic).__name__, file=sys.stderr)
+            try:
+                print(json.dumps(node_diagnostic(n)), file=sys.stderr)
+            except Exception as diagnostic:
+                print("Node diagnostic failed", type(diagnostic).__name__, file=sys.stderr)
             raise
     finally:
         n.destroy_node()
@@ -211,6 +225,7 @@ class Shell:
         self.receive(label)
         if live:
             self.event("ready")
+            assert self.events[-1]["refresh_sent"] is True, self.events[-1]
         os.write(self.fd, b"\t\x1b[21~")
         self.receive(b"\x1b]9009;read\x07")
         point, text = (self.root/"line").read_bytes().split(b"\0")
@@ -223,6 +238,13 @@ class Shell:
             try:
                 obj = json.loads(self.report.read_bytes())
                 if obj["status"] == expected:
+                    assert set(obj) == {"resource", "elapsed_ms", "status", "observed", "refresh_sent"}
+                    if expected == "ready":
+                        assert 0 <= obj["observed"] <= 4096
+                    else:
+                        assert obj["observed"] is None
+                    if expected == "discarded":
+                        assert obj["refresh_sent"] is False
                     self.events.append(obj)
                     self.report.unlink()
                     return

@@ -11,6 +11,15 @@ from unittest.mock import patch
 
 @unittest.skipUnless(sys.platform == "linux", "ROS graph tests run in isolated Linux containers")
 class NativeGraphTests(unittest.TestCase):
+    def test_node_diagnostic_is_independent_and_redacted(self):
+        diagnose = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/test-ros2-graph.py"))["node_diagnostic"]
+        node = SimpleNamespace(get_node_names_and_namespaces=lambda: [("bb_orchid_node", "/")])
+        with patch.dict("os.environ", ROS_DISTRO="lyrical"), \
+                patch("subprocess.check_output", return_value=b"/bb_orchid_node_extra\n/private\n") as call:
+            self.assertEqual(diagnose(node), {"listener_node": True, "cli_node": False})
+        call.assert_called_once_with([Path("/opt/ros/lyrical/bin/ros2"), "node", "list",
+                                      "--no-daemon", "--spin-time", "0.60"], timeout=4)
+
     def observe(self, native, steady, step=1.0):
         wait = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/test-ros2-graph.py"))["wait_for_graph"]
         clock = SimpleNamespace(now=0)
