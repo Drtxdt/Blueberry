@@ -23,6 +23,16 @@ class DispatchProfileTests(unittest.TestCase):
                              "5\t5\t> __blueberry_edit menu\n"])
         self.assertEqual(self.counts(rows, 3), [0, 1, 2])
 
+    def test_native_control_requires_its_own_marker(self):
+        rows = []
+        for kind in self.order:
+            if kind == "git":
+                rows.append("4\t10\t-> complete -c git -a known\n")
+            rows.append("5\t5\t> __fish_f6_probe\n")
+        self.assertEqual(self.counts(rows, 1, native=True), [1])
+        with self.assertRaises(RuntimeError):
+            self.counts(rows, 1)
+
     def test_partial_or_extra_menus_invalidate_the_profile(self):
         for delta in (-1, 1):
             rows = ["9\t10\t> __blueberry_edit menu\n"] * (len(self.order) + delta)

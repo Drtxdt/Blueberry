@@ -52,8 +52,9 @@ def run(args):
             path.chmod(0o700)
         env = dict(os.environ, PATH=str(directory) + os.pathsep + os.environ["PATH"])
 
-        def trial(script, *options, check=True):
-            return subprocess.run([sys.executable, "-B", HERE / script, exe, *options],
+        def trial(script, *options, check=True, native=False):
+            entry = "--native" if native else exe
+            return subprocess.run([sys.executable, "-B", HERE / script, entry, *options],
                                   env=env, check=check).returncode
 
         try:
@@ -82,6 +83,11 @@ def run(args):
         # Fish profiling is deliberately separate from both the matrix and
         # the original dispatch probe. Only counts leave its temporary HOME.
         trial("diagnose-fish-f6.py", out / "profile-counts.json", "--profile", "--sessions", "12")
+        # The native control starts Fish with just a marker binding. There is
+        # no menu to time and no subtraction from either qualification run.
+        trial("diagnose-fish-f6.py", out / "native-f6.json", native=True)
+        trial("diagnose-fish-f6.py", out / "native-counts.json", "--profile", "--sessions", "12",
+              native=True)
     return int(any(record["exits"].values()))
 
 

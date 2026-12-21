@@ -139,6 +139,12 @@ def fixture(root):
     (root/"package.json").write_text(json.dumps({"scripts": scripts}))
 
 
+def task_input(kind, index):
+    target = f"ssbeta-{kind}-{index}"
+    line = (TASKS[kind]+(f"ssbf{index}" if kind=="fuzzy" else target)).encode()
+    return target, line
+
+
 class Terminal:
     def __init__(self, exe, name, root, cache, enhanced=True, *, psc=None, language="zh-CN",
                  zsh_compinit=False):
@@ -316,8 +322,7 @@ class Terminal:
         return sorted(identity), total, rss
 
     def measure(self, kind, index):
-        target = f"ssbeta-{kind}-{index}"
-        line = (TASKS[kind]+(f"ssbf{index}" if kind=="fuzzy" else target)).encode()
+        target, line = task_input(kind, index)
         marker = "›".encode()
         expected = target.encode()
         started = self.write(line)
