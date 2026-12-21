@@ -124,9 +124,16 @@ def unavailable(node, kind):
     raise RuntimeError("graph unavailable")
 
 
+def topics(node, kind):
+    assert kind == "topic"
+    return {"/rosout", "/parameter_events", "/fruit", "/bad\t/topic"}
+
+
 assert emitted("topic", {"/fruit"}, related) == ["/fruit", "node\t/grower"]
 assert emitted("service", {actual}, unavailable) == [actual]
-assert emitted("node", {"/plant"}, related) == ["/plant"]
+assert emitted("node", {"/plant"}, topics) == ["/plant", "topic\t/fruit"]
+assert emitted("node", {"/plant"}, unavailable) == ["/plant"]
+assert emitted("node", set(), topics) == []
 assert emitted("service", {management}, related) == [management]
 assert emitted("topic", set(), related) == []
 full = {f"/topic_{i}" for i in range(4096)}

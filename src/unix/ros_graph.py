@@ -39,13 +39,14 @@ def names(node, kind):
 MANAGEMENT = ("/describe_parameters", "/get_parameter_types", "/get_parameters",
               "/list_parameters", "/set_parameters", "/set_parameters_atomically",
               "/get_type_description", "/get_logger_levels", "/set_logger_levels")
+SYSTEM_TOPICS = {"/rosout", "/parameter_events"}
 
 
 def has_application(kind, current):
     if kind == "service":
         return any(not name.endswith(MANAGEMENT) for name in current)
     if kind == "topic":
-        return bool(current - {"/rosout", "/parameter_events"})
+        return bool(current - SYSTEM_TOPICS)
     return bool(current)
 
 
@@ -93,7 +94,7 @@ def snapshot(nodes, kind):
     return current
 
 
-def emit(nodes, kind, current, include_nodes):
+def emit(nodes, kind, current, include_related):
     # Leave space for middleware warnings under the process output cap.
     # The requested resource always takes precedence over related nodes.
     remaining = 192 * 1024
@@ -112,19 +113,22 @@ def emit(nodes, kind, current, include_nodes):
             remaining -= size
         return True
 
-    if not write(current, "") or not include_nodes or kind == "node":
+    if not write(current, "") or not include_related or not has_application(kind, current):
         return
-    if has_application(kind, current):
-        # Read the same participants' local graph before destroying them.
-        # No new process, subscription or user-supplied filter.
-        try:
-            related = snapshot(nodes, "node")
-        except (AttributeError, RuntimeError, OSError):
-            return
-        write(related, "node\t")
+    # A second short-lived participant can miss an announcement that was
+    # visible here. Read the same participants' local graph before teardown.
+    # No additional process, subscription or user-supplied filter.
+    resource = "topic" if kind == "node" else "node"
+    try:
+        related = snapshot(nodes, resource)
+    except (AttributeError, RuntimeError, OSError):
+        return
+    if resource == "topic":
+        related -= SYSTEM_TOPICS
+    write(related, resource + "\t")
 
 
-def observe(node, kind, *, started=None, include_nodes=False):
+def observe(node, kind, *, started=None, include_related=False):
     # No additional process, subscription or extension of the original
     # observation budget. The parent also bounds imports and shutdown.
     start = changed = time.monotonic()
@@ -145,7 +149,7 @@ def observe(node, kind, *, started=None, include_nodes=False):
             closing = (started is not None and now - started >= 1.60
                        and now - start >= .40 and stable >= .20 and has_application(kind, current))
             if closing or settled(kind, current, now - start, stable):
-                emit(nodes, kind, current, include_nodes)
+                emit(nodes, kind, current, include_related)
                 return
             # A visible node can be a long-lived listener. It tells us
             # nothing about whether this participant saw the publisher.
@@ -171,7 +175,7 @@ if __name__ == "__main__":
     try:
         observer = discovery_node()
         try:
-            observe(observer, sys.argv[1], started=STARTED, include_nodes=True)
+            observe(observer, sys.argv[1], started=STARTED, include_related=True)
         finally:
             observer.destroy_node()
     finally:

@@ -149,6 +149,11 @@ fn command(kind: Resource, vars: &BTreeMap<String, String>) -> Option<Command> {
 struct Observation {
     names: Vec<String>,
     nodes: Vec<String>,
+    topics: Vec<String>,
+}
+
+fn application_topic(name: &str) -> bool {
+    !matches!(name, "/rosout" | "/parameter_events")
 }
 
 impl Observation {
@@ -159,16 +164,25 @@ impl Observation {
                 if kind != Resource::Node && valid_name(name) {
                     observation.nodes.push(name.to_owned());
                 }
+            } else if let Some(name) = line.strip_prefix("topic\t") {
+                if kind == Resource::Node && valid_name(name) && application_topic(name) {
+                    observation.topics.push(name.to_owned());
+                }
             } else if valid_name(line) {
                 observation.names.push(line.to_owned());
             }
         }
-        for values in [&mut observation.names, &mut observation.nodes] {
+        for values in [
+            &mut observation.names,
+            &mut observation.nodes,
+            &mut observation.topics,
+        ] {
             values.sort_unstable();
             values.dedup();
         }
         if observation.names.is_empty() {
             observation.nodes.clear();
+            observation.topics.clear();
         }
         observation
     }
@@ -210,9 +224,10 @@ struct State {
     worker: Option<mpsc::SyncSender<()>>,
     running: Option<(Resource, Arc<AtomicBool>)>,
     last: Option<SnapshotData>,
-    // The last endpoint query can see nodes missed by a short-lived node
-    // query. Never renew that observation's TTL when reading it.
+    // A participant can miss a peer seen by the previous one. Retain only
+    // the preceding observation of the other type, with its original TTL.
     related_nodes: Option<(Instant, Vec<String>)>,
+    related_topics: Option<(Instant, Vec<String>)>,
     listener: Option<Wake>,
     environment: Option<Weak<BTreeMap<String, String>>>,
 }
@@ -224,6 +239,7 @@ impl State {
         }
         self.last = None;
         self.related_nodes = None;
+        self.related_topics = None;
         self.environment = None;
     }
 
@@ -231,9 +247,15 @@ impl State {
         if kind != Resource::Node || result.is_err() {
             self.related_nodes = None;
         }
+        if kind != Resource::Topic || result.is_err() {
+            self.related_topics = None;
+        }
         let result = result.map(|observation| {
             if !observation.nodes.is_empty() {
                 self.related_nodes = Some((at, observation.nodes));
+            }
+            if !observation.topics.is_empty() {
+                self.related_topics = Some((at, observation.topics));
             }
             observation.names
         });
@@ -244,7 +266,7 @@ impl State {
         });
     }
 
-    // Only supplement a completed, successful node query. An error, a
+    // Only supplement a completed, successful query. An error, a
     // cancelled query or an in-flight query must not expose cached peers.
     fn visible<'a>(
         &'a self,
@@ -252,14 +274,25 @@ impl State {
         names: &'a [String],
         now: Instant,
     ) -> impl Iterator<Item = &'a String> {
-        let related = self
-            .related_nodes
-            .as_ref()
-            .filter(|(at, _)| kind == Resource::Node && now.duration_since(*at) < TTL)
-            .into_iter()
-            .flat_map(|(_, nodes)| nodes)
-            .filter(|node| names.binary_search(node).is_err());
-        names.iter().chain(related).take(4096)
+        let related = match kind {
+            Resource::Node => self.related_nodes.as_ref(),
+            Resource::Topic => self.related_topics.as_ref(),
+            _ => None,
+        }
+        .filter(|(at, _)| now.duration_since(*at) < TTL)
+        .into_iter()
+        .flat_map(|(_, entries)| entries)
+        .filter(|entry| names.binary_search(entry).is_err())
+        .take(4096usize.saturating_sub(names.len()));
+        // Equal prefix matches preserve this order in the menu. A partial
+        // graph containing only /parameter_events must not make Tab choose
+        // it ahead of a known application topic. Keep all primary entries.
+        let system = move |name: &&String| kind == Resource::Topic && !application_topic(name);
+        names
+            .iter()
+            .filter(move |name| !system(name))
+            .chain(related)
+            .chain(names.iter().filter(system))
     }
 }
 
@@ -491,6 +524,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         let start = Instant::now();
         let result = collect(kind, &vars, &stop);
         let elapsed = start.elapsed().as_millis();
+        let mut topic_counts = None;
         let (status, observed, listener) = {
             let mut state = state.lock().unwrap();
             if stop.load(Ordering::Acquire)
@@ -504,23 +538,34 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                 state.running = None;
                 let status = result.as_ref().err().copied().unwrap_or("ready");
                 // Count validated names before prefix filtering and before
-                // supplementing nodes from another resource's observation.
+                // supplementing names from another resource's observation.
                 let observed = result.as_ref().ok().map(|o| o.names.len());
-                state.record(kind, result, Instant::now());
+                let at = Instant::now();
+                state.record(kind, result, at);
+                if kind == Resource::Topic
+                    && let Some(SnapshotData {
+                        result: Ok(names), ..
+                    }) = &state.last
+                {
+                    let direct = names.iter().filter(|n| application_topic(n)).count();
+                    let additional = state.visible(kind, names, at).count() - names.len();
+                    topic_counts = Some((direct, additional));
+                }
                 (status, observed, state.listener.clone())
             }
         };
         let refresh_sent = wake(listener);
         // A successful socket write does not prove the menu was displayed.
         // Never include resource names, editor input or environment values.
-        let _ = fs::write(
-            &report,
-            serde_json::json!({
-                "resource": kind.family(), "status": status, "elapsed_ms": elapsed,
-                "observed": observed, "refresh_sent": refresh_sent
-            })
-            .to_string(),
-        );
+        let mut event = serde_json::json!({
+            "resource": kind.family(), "status": status, "elapsed_ms": elapsed,
+            "observed": observed, "refresh_sent": refresh_sent
+        });
+        if let Some((direct, additional)) = topic_counts {
+            event["application_topics"] = direct.into();
+            event["additional_topics"] = additional.into();
+        }
+        let _ = fs::write(&report, event.to_string());
     }
 }
 
@@ -615,12 +660,68 @@ mod tests {
     }
 
     #[test]
+    fn node_topics_can_fill_a_partial_topic_graph_only_in_the_same_window() {
+        let start = Instant::now();
+        let mut state = State::default();
+        let peers = || {
+            Observation::decode(
+                Resource::Node,
+                "/plant\ntopic\t/fruit\ntopic\t/fruit\ntopic\t/rosout\ntopic\t/parameter_events\ntopic\t/bad name\n",
+            )
+        };
+        let own = Observation::decode(Resource::Topic, "/parameter_events\ntopic\t/foreign\n");
+        assert!(own.topics.is_empty());
+        assert_eq!(peers().topics, ["/fruit"]);
+        assert!(
+            Observation::decode(Resource::Node, "topic\t/orphan\n")
+                .topics
+                .is_empty()
+        );
+        state.record(Resource::Node, Ok(peers()), start);
+        let at = start + Duration::from_millis(1650);
+        state.record(Resource::Topic, Ok(own), at);
+        let names = state.last.as_ref().unwrap().result.as_ref().unwrap();
+        assert_eq!(
+            state
+                .visible(Resource::Topic, names, at)
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+            ["/fruit", "/parameter_events"]
+        );
+        let mixed = Observation::decode(Resource::Topic, "/rosout\n/pear\n/parameter_events\n");
+        assert_eq!(
+            state
+                .visible(Resource::Topic, &mixed.names, at)
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
+            ["/pear", "/fruit", "/parameter_events", "/rosout"]
+        );
+        assert_eq!(
+            state
+                .visible(Resource::Topic, &["/fruit".into()], at)
+                .count(),
+            1
+        );
+        assert_eq!(state.visible(Resource::Service, &[], at).count(), 0);
+        assert_eq!(
+            state.visible(Resource::Topic, names, start + TTL).count(),
+            1
+        );
+        state.record(Resource::Topic, Err("timeout"), at);
+        assert!(state.related_topics.is_none());
+        state.record(Resource::Node, Ok(peers()), start);
+        state.record(Resource::Service, Ok(Observation::default()), at);
+        assert!(state.related_topics.is_none());
+    }
+
+    #[test]
     fn invalidate_stops_the_worker_and_drops_the_previous_environment() {
         let signal = Arc::new(AtomicBool::new(false));
         let mut state = State {
             environment: Some(Weak::new()),
             running: Some((Resource::Node, signal.clone())),
             related_nodes: Some((Instant::now(), vec!["/previous_domain".into()])),
+            related_topics: Some((Instant::now(), vec!["/previous_topic".into()])),
             last: Some(SnapshotData {
                 resource: Resource::Topic,
                 at: Instant::now(),
@@ -632,5 +733,6 @@ mod tests {
         assert!(signal.load(Ordering::Acquire));
         assert!(state.running.is_none() && state.environment.is_none() && state.last.is_none());
         assert!(state.related_nodes.is_none());
+        assert!(state.related_topics.is_none());
     }
 }

@@ -249,6 +249,9 @@ class Shell:
         if live:
             self.event("ready")
             assert self.events[-1]["refresh_sent"] is True, self.events[-1]
+            if self.events[-1]["resource"] == "topic":
+                event = self.events[-1]
+                assert event["application_topics"] + event["additional_topics"] > 0, event
         os.write(self.fd, b"\t\x1b[21~")
         self.receive(b"\x1b]9009;read\x07")
         point, text = (self.root/"line").read_bytes().split(b"\0")
@@ -261,7 +264,12 @@ class Shell:
             try:
                 obj = json.loads(self.report.read_bytes())
                 if obj["status"] == expected:
-                    assert set(obj) == {"resource", "elapsed_ms", "status", "observed", "refresh_sent"}
+                    keys = {"resource", "elapsed_ms", "status", "observed", "refresh_sent"}
+                    if expected == "ready" and obj["resource"] == "topic":
+                        keys |= {"application_topics", "additional_topics"}
+                        assert 0 <= obj["application_topics"] <= obj["observed"]
+                        assert 0 <= obj["additional_topics"] <= 4096 - obj["observed"]
+                    assert set(obj) == keys
                     if expected == "ready":
                         assert 0 <= obj["observed"] <= 4096
                     else:
@@ -283,6 +291,7 @@ class Shell:
             assert not self.report.exists(), "disabled discovery started a query"
         else:
             self.event("ready")
+            assert self.events[-1]["additional_topics"] == 0, self.events[-1]
             data = self.receive(timeout=.2)
         assert b"/bb_orchid_topic" not in ANSI.sub(b"", data), "stale topic"
         self.clear()
