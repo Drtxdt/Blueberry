@@ -7,10 +7,27 @@ import time
 # Reserve time for teardown under the parent process's two-second cap.
 # Start the clock before importing the middleware and creating a participant.
 STARTED = time.monotonic()
+progress = None
+
+
+def mark(phase):
+    # Only the parent provides a private progress file. A killed observer
+    # cannot report its last phase via its normal successful response.
+    if progress is not None:
+        try:
+            progress.write(f"{phase} {int((time.monotonic() - STARTED) * 1000)}\n".encode("ascii"))
+        except OSError:
+            pass
 
 # -I excludes the current directory, PYTHONPATH and user site packages.
 # The parent retained only canonical paths from the active system distro.
 if __name__ == "__main__":
+    if len(sys.argv) == 3:
+        try:
+            progress = open(sys.argv[2], "xb", buffering=0)
+        except OSError:
+            pass
+    mark("imports")
     sys.path[:0] = os.environ["PYTHONPATH"].split(os.pathsep)
 import rclpy
 
@@ -132,6 +149,11 @@ def observe(node, kind, *, started=None, include_related=False):
     # No additional process, subscription or extension of the original
     # observation budget. The parent also bounds imports and shutdown.
     start = changed = time.monotonic()
+    # With a slow first participant a late join can consume the time left
+    # for the second handshake, stabilization and process shutdown. Move
+    # only the backup topic handshake, never either observation deadline.
+    slow_topic = kind == "topic" and started is not None and start - started >= .60
+    backup_after = .20 if slow_topic else .50
     previous = set()
     nodes = [node]
     attempted = False
@@ -149,6 +171,7 @@ def observe(node, kind, *, started=None, include_related=False):
             closing = (started is not None and now - started >= 1.60
                        and now - start >= .40 and stable >= .20 and has_application(kind, current))
             if closing or settled(kind, current, now - start, stable):
+                mark("snapshot")
                 emit(nodes, kind, current, include_related)
                 return
             # A visible node can be a long-lived listener. It tells us
@@ -159,24 +182,33 @@ def observe(node, kind, *, started=None, include_related=False):
             # Both still overlap for most of the initial observation.
             if (not attempted and now - start < .85
                     and (now - start >= .08 if kind == "node" else
-                         now - start >= .50 and not has_application(kind, current))):
+                         now - start >= backup_after and not has_application(kind, current))):
                 attempted = True
+                mark("second")
                 try:
                     nodes.append(second_observer(stack))
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     # Some middleware permits only one context. Keep sampling
                     # the original observer if a second one is unavailable.
                     pass
+                mark("resumed")
             rclpy.spin_once(node, timeout_sec=.04)
 
 
 if __name__ == "__main__":
+    mark("init")
     rclpy.init(args=[])
     try:
+        mark("participant")
         observer = discovery_node()
         try:
+            mark("observation")
             observe(observer, sys.argv[1], started=STARTED, include_related=True)
         finally:
+            mark("teardown")
             observer.destroy_node()
     finally:
         rclpy.try_shutdown()
+    mark("exit")
+    if progress is not None:
+        progress.close()

@@ -188,18 +188,50 @@ impl Observation {
     }
 }
 
+// Read only complete records. The process can be killed mid-write. Report
+// a fixed phase and its start time, never the child's text or graph names.
+fn last_stage(path: &Path) -> Option<(&'static str, u16)> {
+    use std::io::Read;
+    const PHASES: [&str; 9] = [
+        "imports",
+        "init",
+        "participant",
+        "observation",
+        "second",
+        "resumed",
+        "snapshot",
+        "teardown",
+        "exit",
+    ];
+    let mut data = String::new();
+    fs::File::open(path)
+        .ok()?
+        .take(256)
+        .read_to_string(&mut data)
+        .ok()?;
+    let (complete, _) = data.rsplit_once('\n')?;
+    let (name, ms) = complete.lines().next_back()?.split_once(' ')?;
+    let phase = PHASES.into_iter().find(|p| *p == name)?;
+    Some((phase, ms.parse::<u16>().ok().filter(|ms| *ms <= 2000)?))
+}
+
 fn collect(
     kind: Resource,
     vars: &BTreeMap<String, String>,
     stop: &AtomicBool,
+    timeout_stage: &mut Option<(&'static str, u16)>,
 ) -> Result<Observation, &'static str> {
     let dir = tempfile::tempdir().map_err(|_| "unavailable")?;
     let mut cmd = command(kind, vars).ok_or("not-sourced")?;
-    cmd.env("HOME", dir.path()).env("ROS_HOME", dir.path());
+    let progress = dir.path().join("progress");
+    cmd.arg(&progress)
+        .env("HOME", dir.path())
+        .env("ROS_HOME", dir.path());
     let out = crate::bounded_process::capture_command(cmd, stop).map_err(|e| {
         if stop.load(Ordering::Relaxed) {
             "cancelled"
         } else if e.contains("2 秒") {
+            *timeout_stage = last_stage(&progress);
             "timeout"
         } else {
             "unavailable"
@@ -522,7 +554,8 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             (kind, stop, vars)
         };
         let start = Instant::now();
-        let result = collect(kind, &vars, &stop);
+        let mut timeout_stage = None;
+        let result = collect(kind, &vars, &stop, &mut timeout_stage);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;
         let (status, observed, listener) = {
@@ -565,6 +598,12 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             event["application_topics"] = direct.into();
             event["additional_topics"] = additional.into();
         }
+        if status == "timeout"
+            && let Some((phase, ms)) = timeout_stage
+        {
+            event["last_stage"] = phase.into();
+            event["stage_started_ms"] = ms.into();
+        }
         let _ = fs::write(&report, event.to_string());
     }
 }
@@ -572,6 +611,28 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn timed_out_observer_only_reports_a_complete_known_phase() {
+        let dir = tempfile::tempdir().unwrap();
+        let progress = dir.path().join("progress");
+        assert_eq!(last_stage(&progress), None);
+        for (input, expected) in [
+            (
+                "imports 0\nparticipant 91\nobservation 9",
+                Some(("participant", 91)),
+            ),
+            ("exit 1892\n", Some(("exit", 1892))),
+            ("private 1000\n", None),
+            ("participant 1000 private\n", None),
+            ("init 2001\n", None),
+            ("observation -1\n", None),
+            ("teardown 1000", None),
+        ] {
+            fs::write(&progress, input).unwrap();
+            assert_eq!(last_stage(&progress), expected);
+        }
+    }
 
     #[test]
     fn refresh_reports_only_successful_socket_writes() {

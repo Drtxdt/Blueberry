@@ -1,6 +1,6 @@
 """Reproduce out-of-order endpoint discovery without a ROS installation."""
 from contextlib import redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 import runpy
 import sys
@@ -18,6 +18,21 @@ def advance(node, timeout_sec):
 
 with patch.dict(sys.modules, rclpy=SimpleNamespace(spin_once=advance)):
     probe = runpy.run_path(str(Path(__file__).resolve().parents[1]/"src/unix/ros_graph.py"))
+
+
+progress = BytesIO()
+mark = probe["mark"]
+with patch.dict(mark.__globals__, time=clock, STARTED=-.25, progress=progress):
+    mark("observation")
+    assert progress.getvalue() == b"observation 250\n"
+
+
+def unavailable_progress(_):
+    raise OSError("unavailable diagnostics")
+
+
+with patch.dict(mark.__globals__, progress=SimpleNamespace(write=unavailable_progress)):
+    mark("teardown")
 
 
 def simulate(kind, events, startup=None):
@@ -49,6 +64,8 @@ assert 1.15 <= clock.now < 1.21
 assert simulate("node", [(.01, "/listener"), (.02, "/plant")]) == {"/listener", "/plant"}
 assert 1.0 <= clock.now < 1.05
 assert simulate("topic", [(.01, "/rosout"), (.9, "/camera")]) == {"/rosout", "/camera"}
+assert simulate("topic", [(.01, "/rosout")], startup=.95) == {"/rosout"}
+assert clock.now >= 1.15, "a system-only graph cannot finish early"
 assert simulate("action", []) == set()
 assert clock.now >= 1.15
 # One participant never receives an application endpoint. Its peer sees
@@ -57,7 +74,7 @@ first = SimpleNamespace(get_fully_qualified_name=lambda: "/first")
 peer = SimpleNamespace(get_fully_qualified_name=lambda: "/second")
 
 
-def split_graph(kind, early=False, unsupported=False):
+def split_graph(kind, early=False, unsupported=False, slow_topic=False):
     observed = []
     clock.now = 0
     output = StringIO()
@@ -66,9 +83,13 @@ def split_graph(kind, early=False, unsupported=False):
     def secondary(stack):
         if kind == "node":
             assert .08 <= clock.now < .2, "node discovery handshakes should overlap but be staggered"
+        elif kind == "topic" and slow_topic:
+            assert .20 <= clock.now < .30, "reserve time for the second participant"
         else:
             assert clock.now >= .5
         observed.append("started")
+        if slow_topic:
+            clock.now += .16
         stack.callback(observed.append, "closed")
         if unsupported:
             raise RuntimeError("only one context")
@@ -85,13 +106,13 @@ def split_graph(kind, early=False, unsupported=False):
                 rows.add("/second" if node is first else "/first")
         if kind == "service":
             rows.add(("/second" if node is first else "/first") + "/get_parameters")
-        if early or (node is peer and clock.now >= .80):
+        if early or (node is peer and (slow_topic or clock.now >= .80)):
             rows.add("/plant")
         return rows
 
     with patch.dict(observe.__globals__, time=clock, names=sample,
                     second_observer=secondary), redirect_stdout(output):
-        observe(first, kind)
+        observe(first, kind, started=-1.05 if slow_topic else None)
     return observed, set(output.getvalue().splitlines())
 
 
@@ -99,6 +120,11 @@ for kind in ("topic", "service", "action"):
     assert split_graph(kind) == (["started", "closed"], {"/plant"})
     assert 1.0 <= clock.now < 1.21
 assert split_graph("topic", early=True) == ([], {"/plant"})
+assert split_graph("topic", early=True, slow_topic=True) == ([], {"/plant"})
+assert split_graph("topic", slow_topic=True) == (["started", "closed"], {"/plant"})
+# Creation took 1.05 s, the second handshake took .16 s. Require at least
+# .20 s stable and leave room for middleware and interpreter teardown.
+assert .56 <= clock.now < .70
 assert split_graph("node") == (["started", "closed"], {"/listener", "/plant"})
 assert 1.0 <= clock.now < 1.21
 assert split_graph("node", unsupported=True) == (["started", "closed"], {"/listener"})
