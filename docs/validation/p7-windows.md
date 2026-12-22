@@ -239,6 +239,12 @@ PowerShell 7.7.0 搭配 PSReadLine 2.4.5 关闭说明的最后一组尚未写出
 
 ## Windows 托管机器的短测
 
+### `bc2a8a7e` 的原包检查未完成
+
+[CI 50960860271 的打包作业](https://github.com/Drtxdt/Blueberry/actions/runs/50960860271/job/157325940985)在核对 Windows 核心 ZIP 后准备原版 PSReadLine，PowerShell Gallery 请求返回 HTTP 403。ConPTY 检查没有全部执行，依赖这个包的自动启动对照和热编辑短测缺失，PR 汇总失败。原生 Ubuntu 和独立 Fish 作业均通过，见[Linux 记录](p7-performance.md)。
+
+[准备脚本](../../scripts/prepare-original-editor.py)遇到 403、408、429、服务端或传输错误时，再从 [PowerShell Gallery 官方 CDN](https://learn.microsoft.com/en-us/powershell/gallery/getting-started) 请求同一版本一次。正常响应和缓存都须通过原来的 SHA-256 与归档路径检查。无效摘要直接报错。两个锁定版本已分别核对 API 跳转和 CDN 的字节摘要。模拟 API 返回 403，实际从 CDN 获取文件，逐字节核对 2.0.0 与 2.4.5 的模块清单和 DLL，再检查缓存复用。初次本机验证误按新版 DLL 文件名查找 2.0.0，按其原文件名 `Microsoft.PowerShell.PSReadLine2.dll` 修正验证后两组通过。
+
 ### 第十三轮
 
 [CI 50900479332](https://github.com/Drtxdt/Blueberry/actions/runs/50900479332) 对应的临时合并提交为 `e7398ed9`。[Windows 核心包](https://github.com/Drtxdt/Blueberry/actions/runs/50900479332/artifacts/17484230997)的 SHA-256 为 `1226970B14DFA5214D4AA6D79B344498424AF3A086C2388D58F7E80D926EC19E`。已核对清单、28 个文件、实际程序和计时报告的摘要。
