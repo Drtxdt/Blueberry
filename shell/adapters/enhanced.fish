@@ -9,12 +9,18 @@ function __blueberry_edit
     set -l point "$state[1]"
     set -l line "$state[2]"
     __blueberry_clear
-    set -l reply
+    set -l response
     set -l redraw 0
+    # Let the foreground editor finish before splitting its single reply.
+    # A trailing pipeline stage also runs on every cancelled F6 or F7.
     if set -q __blueberry_env
-        set reply (printf '%s' "$line" | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" live | string split -m1 \t)
+        set response (printf '%s' "$line" | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" live)
     else
-        set reply (begin; printf '%s\0\0' "$line"; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" | string split -m1 \t)
+        set response (begin; printf '%s\0\0' "$line"; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point")
+    end
+    set -l reply
+    if set -q response[1]; and not set -q response[2]
+        set reply (string split -m1 \t -- "$response[1]")
     end
     if test (count $reply) = 2; and string match -qr '^[0-9]+$' -- "$reply[1]"
         set -l before (commandline -C; commandline -b)
@@ -249,7 +255,7 @@ set -g __blueberry_in (string replace -r 'editor\.sock$' overlay.in -- "$BLUEBER
 set -g __blueberry_out (string replace -r 'editor\.sock$' overlay.out -- "$BLUEBERRY_EDITOR_SOCKET")
 if test @AUTO@ = 1; and test -p "$__blueberry_in"
     function __blueberry_update
-        if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict
+        if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict; and test -p "$__blueberry_in"
             set -l line (commandline -b)
             set -l point (commandline -C)
             if set -q line[2]
@@ -329,7 +335,7 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
             # A Fish 4.1+ insertion binding sees the new buffer directly.
             # The overlay coalesces snapshots without re-entering the prompt.
             function __blueberry_insert
-                if test "$__blueberry_editing" = 1
+                if test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
                     # Write both builtins into the same stream without
                     # a command substitution or a synchronous reply.
                     begin

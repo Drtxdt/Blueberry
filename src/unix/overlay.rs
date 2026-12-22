@@ -85,6 +85,52 @@ fn fish_insert(data: &str) -> Option<String> {
     Some(format!("auto\t{geometry}\t{cursor}\t{dir}\t{text}"))
 }
 
+// A pasted line can be much longer than the editor accepts. Drain just
+// that record, even if the delimiter is in a later FIFO write. A Fish
+// action waits for a reply, so dropping malformed UTF-8 can hang the shell.
+const PACKET_LIMIT: u64 = 131_072;
+
+fn read_packet<'a>(
+    reader: &mut impl BufRead,
+    packet: &'a mut Vec<u8>,
+) -> Result<(&'a str, &'a str)> {
+    packet.clear();
+    let n = reader.take(PACKET_LIMIT).read_until(0, packet)?;
+    let complete = packet.last() == Some(&0);
+    if complete {
+        packet.pop();
+    } else {
+        ensure!(n as u64 == PACKET_LIMIT, "editor closed mid-packet");
+        reader.skip_until(0)?;
+    }
+    let (header, valid) = match std::str::from_utf8(packet) {
+        Ok(line) => (line, complete),
+        Err(err) => (std::str::from_utf8(&packet[..err.valid_up_to()])?, false),
+    };
+    let (token, line) = if let Some(rest) = header.strip_prefix("readline\t") {
+        let Some((id, payload)) = rest.split_once('\t') else {
+            return Ok(("", "clear"));
+        };
+        if id.parse::<u64>().is_err() {
+            return Ok(("", "clear"));
+        }
+        (&rest[..=id.len()], payload)
+    } else {
+        ("", header)
+    };
+    if valid {
+        return Ok((token, line));
+    }
+    // Retain only the operation, never a partial snapshot or a partial
+    // edit. With no snapshot, these actions clear the menu and fall back
+    // to the native key. Notifications have no waiting caller.
+    let rejected = match line.split_once('\t') {
+        Some((op @ ("prev" | "next" | "take" | "cancel" | "close"), _)) => op,
+        _ => "clear",
+    };
+    Ok((token, rejected))
+}
+
 fn more_input(tty: &File) -> bool {
     let mut fds = [PollFd::new(tty.as_fd(), PollFlags::POLLIN)];
     poll(&mut fds, PollTimeout::ZERO).is_ok_and(|n| n != 0)
@@ -178,12 +224,7 @@ impl Link {
                 response.clear();
                 continue;
             }
-            packet.clear();
-            (&mut self.reader).take(131072).read_until(0, &mut packet)?;
-            ensure!(packet.pop() == Some(0), "invalid editor packet");
-            let Ok(line) = std::str::from_utf8(&packet) else {
-                continue;
-            };
+            let (token, line) = read_packet(&mut self.reader, &mut packet)?;
             if line.is_empty() {
                 continue;
             }
@@ -209,17 +250,6 @@ impl Link {
                 reply.write_all(if pending { b"1" } else { b"0" })?;
                 continue;
             }
-            let (token, line) = if let Some(packet) = line.strip_prefix("readline\t") {
-                let Some((id, payload)) = packet.split_once('\t') else {
-                    continue;
-                };
-                if id.parse::<u64>().is_err() {
-                    continue;
-                }
-                (&packet[..=id.len()], payload)
-            } else {
-                ("", line)
-            };
             let (action, data) = line.split_once('\t').unwrap_or((line, ""));
             let polled = std::mem::take(&mut burst_end);
             revision += 1;
@@ -261,7 +291,10 @@ impl Link {
                 }
                 "auto" | "clear" => view.draw(&mut tty, "")?,
                 "prev" | "next" | "take" | "cancel" | "close" => {
-                    let visible = view.rows > 0 && view.snapshot == data && view.foreground(&tty);
+                    let visible = !data.is_empty()
+                        && view.rows > 0
+                        && view.snapshot == data
+                        && view.foreground(&tty);
                     if visible && matches!(action, "next" | "prev") {
                         writeln!(send, "{action}\t{revision}\t{data}")?;
                         navigation_token.clear();
@@ -288,7 +321,43 @@ impl Link {
 
 #[cfg(test)]
 mod tests {
-    use super::fish_insert;
+    use super::{PACKET_LIMIT, fish_insert, read_packet};
+    use std::io::BufReader;
+
+    #[test]
+    fn oversized_input_discards_one_delimited_record_without_losing_the_next_key() {
+        let limit = PACKET_LIMIT as usize;
+        for (size, expected) in [(limit, "auto"), (limit + 1, "clear"), (3 * limit, "clear")] {
+            let mut source = b"auto\t".to_vec();
+            source.resize(size - 1, b'a');
+            source.extend_from_slice(b"\0next\t1\t/tmp\ta\0");
+            let mut reader = BufReader::with_capacity(333, &source[..]);
+            let mut packet = Vec::new();
+            let (_, line) = read_packet(&mut reader, &mut packet).unwrap();
+            assert_eq!(line.split('\t').next(), Some(expected));
+            assert!(packet.len() <= limit);
+            assert_eq!(
+                read_packet(&mut reader, &mut packet).unwrap(),
+                ("", "next\t1\t/tmp\ta")
+            );
+        }
+    }
+
+    #[test]
+    fn damaged_requests_keep_only_the_reply_address_and_operation() {
+        let mut packet = Vec::new();
+        let mut source = b"fish\t3\xff\0take\t2\t/tmp\ta\xff\0readline\t8\tprev\t\xfe\0".as_slice();
+        for expected in [("", "clear"), ("", "take"), ("8\t", "prev")] {
+            assert_eq!(read_packet(&mut source, &mut packet).unwrap(), expected);
+        }
+        let oversized = format!("take\t1\t/tmp\t{}\0clear\0", "中".repeat(45_000));
+        let mut source = oversized.as_bytes();
+        assert_eq!(read_packet(&mut source, &mut packet).unwrap(), ("", "take"));
+        assert_eq!(
+            read_packet(&mut source, &mut packet).unwrap(),
+            ("", "clear")
+        );
+    }
 
     #[test]
     fn fish_cursor_stays_in_characters_and_incomplete_edits_are_rejected() {

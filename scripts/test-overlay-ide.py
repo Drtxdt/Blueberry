@@ -229,6 +229,39 @@ def exercise(e):
     return timings
 
 
+def fish_packet_recovery(exe):
+    # Exercise the real request and reply FIFOs without echoing a huge
+    # buffer to the PTY. No synthetic command is submitted.
+    setup = r"""
+function _bb_invalid_packets
+    set -l large (string repeat -n 45000 中)
+    printf 'fish\t%s\t%s\t%s\t%s\n45000\n%s\n\0' $fish_pid $COLUMNS $LINES "$PWD" "$large" >"$__blueberry_in"
+    printf 'take\t45000\t%s\t%s\0' "$PWD" "$large" >"$__blueberry_in"
+    read -lz first <"$__blueberry_out"
+    printf 'next\t2\t%s\tg\xff\0' "$PWD" >"$__blueberry_in"
+    read -lz second <"$__blueberry_out"
+    printf '\033]9009;%s;%s\007' "$first" "$second" >/dev/tty
+end
+bind \e\[20~ _bb_invalid_packets
+"""
+    with tempfile.TemporaryDirectory(prefix="bb-fish-records-") as td:
+        root = Path(td)
+        fixture(root)
+        editor = Editor(str(exe), "fish", root, fish_setup=setup)
+        try:
+            editor.send(b"", b"bb> ", wait=12)
+            editor.send(wait=.12)
+            editor.select("git sw", "switch")
+            editor.send(b"\033[20~", b"\033]9009;native;native\007")
+            editor.check("git sw")
+            editor.send(b"\025")
+            editor.select("git sw", "switch")
+            editor.send(TAB)
+            editor.check("git switch")
+        finally:
+            editor.close()
+
+
 def fish_commands(exe):
     with tempfile.TemporaryDirectory(prefix="bb-fish-commands-") as td:
         root = Path(td)
@@ -405,6 +438,7 @@ if __name__ == "__main__":
         finally:
             editor.close()
     if args.shell == "fish":
+        fish_packet_recovery(exe)
         fish_bindings(exe)
         fish_commands(exe)
         fish_inline_preference(exe)
