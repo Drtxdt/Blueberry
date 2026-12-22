@@ -243,7 +243,7 @@ function _bb_invalid_packets
     __blueberry_update
     set -g __blueberry_in "$original"
     set -l large (string repeat -n 45000 中)
-    printf 'fish\t%s\t%s\t%s\t%s\n45000\n%s\n\0' $fish_pid $COLUMNS $LINES "$PWD" "$large" >"$__blueberry_in"
+    printf '45000\n%s\nfish\t%s\t%s\t%s\t%s\0' "$large" $fish_pid $COLUMNS $LINES "$PWD" >"$__blueberry_in"
     printf 'take\t45000\t%s\t%s\0' "$PWD" "$large" >"$__blueberry_in"
     read -lz first <"$__blueberry_out"
     printf 'next\t2\t%s\tg\xff\0' "$PWD" >"$__blueberry_in"

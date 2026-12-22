@@ -333,13 +333,12 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             # The overlay coalesces snapshots without re-entering the prompt.
             function __blueberry_insert
                 if test -p "$__blueberry_in"
-                    # Write both builtins into the same stream without
-                    # a command substitution or a synchronous reply.
+                    # Finish both native lines with one write for the
+                    # geometry, current directory and terminating NUL.
                     begin
-                        printf 'fish\t%s\t%s\t%s\t%s\n' $fish_pid $COLUMNS $LINES "$PWD"
                         commandline -C
-                        commandline -b
-                        printf '\0'
+                        and commandline -b
+                        printf 'fish\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$PWD"
                     end >"$__blueberry_in"
                 end
             end

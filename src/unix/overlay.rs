@@ -68,9 +68,7 @@ impl Overlay {
     }
 }
 
-// Both hooks send pid, width and height. The native Fish insertion hook
-// writes directory, cursor and text as separate lines. Other edits already
-// contain the editor's tab-separated snapshot, so borrow it directly.
+// Both hooks send the foreground pid, terminal size and editable snapshot.
 #[derive(Debug, PartialEq)]
 struct Edit<'a> {
     owner: i32,
@@ -79,13 +77,37 @@ struct Edit<'a> {
 }
 
 fn parse_edit<'a>(data: &'a str, fish: bool, scratch: &'a mut String) -> Option<Edit<'a>> {
-    let mut fields = data.splitn(4, '\t');
+    // For a native Fish insert, the last write contains the dimensions,
+    // directory and delimiter. Direct edits already use the worker format.
+    let (header, buffer) = if fish {
+        let (point, rest) = data.split_once('\n')?;
+        let (line, trailer) = rest.split_once('\n')?;
+        (trailer.strip_prefix("fish\t")?, Some((point, line)))
+    } else {
+        (data, None)
+    };
+    let mut fields = header.splitn(4, '\t');
     let owner = fields.next()?.parse().ok()?;
     let size = (fields.next()?.parse().ok()?, fields.next()?.parse().ok()?);
     let body = fields.next()?;
+    let (point, dir, line) = if let Some((point, line)) = buffer {
+        (point, body, line)
+    } else {
+        let (point, rest) = body.split_once('\t')?;
+        let (dir, line) = rest.split_once('\t')?;
+        (point, dir, line)
+    };
+    // An interrupted edit must clear the old preview, never end the session.
+    if owner <= 0
+        || !dir.starts_with('/')
+        || line.is_empty()
+        || line.len() > 32768
+        || dir.chars().chain(line.chars()).any(char::is_control)
+        || point.parse::<usize>().ok()? > line.chars().count()
+    {
+        return None;
+    }
     let snapshot = if fish {
-        let (dir, rest) = body.split_once('\n')?;
-        let (point, line) = rest.strip_suffix('\n')?.split_once('\n')?;
         scratch.clear();
         scratch.push_str(point);
         scratch.push('\t');
@@ -96,19 +118,6 @@ fn parse_edit<'a>(data: &'a str, fish: bool, scratch: &'a mut String) -> Option<
     } else {
         body
     };
-    // Validate the cursor in characters before passing it to the worker.
-    // An interrupted edit must clear the old preview, never end the session.
-    let (point, rest) = snapshot.split_once('\t')?;
-    let (dir, line) = rest.split_once('\t')?;
-    if owner <= 0
-        || !dir.starts_with('/')
-        || line.is_empty()
-        || line.len() > 32768
-        || dir.chars().chain(line.chars()).any(char::is_control)
-        || point.parse::<usize>().ok()? > line.chars().count()
-    {
-        return None;
-    }
     Some(Edit {
         owner,
         size,
@@ -272,7 +281,13 @@ impl Link {
                 reply.write_all(if pending { b"1" } else { b"0" })?;
                 continue;
             }
-            let (action, data) = line.split_once('\t').unwrap_or((line, ""));
+            // Insert notifications start with Fish's numeric cursor.
+            // Action names and Readline requests always start with a word.
+            let (action, data) = if line.as_bytes()[0].is_ascii_digit() {
+                ("fish", line)
+            } else {
+                line.split_once('\t').unwrap_or((line, ""))
+            };
             let polled = std::mem::take(&mut burst_end);
             revision += 1;
             match action {
@@ -397,29 +412,38 @@ mod tests {
 
     #[test]
     fn fish_cursor_stays_in_characters_and_incomplete_edits_are_rejected() {
-        let header = "123\t80\t23\t/项目 one\n";
+        let trailer = "fish\t123\t80\t23\t/项目 one";
         let mut scratch = String::new();
         assert_eq!(
-            parse_edit(&format!("{header}2\n中🫐tail\n"), true, &mut scratch),
+            parse_edit(&format!("2\n中🫐tail\n{trailer}"), true, &mut scratch),
             Some(Edit {
                 owner: 123,
                 size: (80, 23),
                 snapshot: "2\t/项目 one\t中🫐tail"
             })
         );
-        for data in ["2\ncut", "2\nfirst\nsecond\n", "1\nx\ty\n", "bad\nx\n"] {
-            assert!(parse_edit(&format!("{header}{data}"), true, &mut scratch).is_none());
+        for data in [
+            "2\ncut",
+            "2\nfirst\nsecond\n",
+            "1\nx\ty\n",
+            "bad\nx\n",
+            "2\n🫐\n",
+        ] {
+            assert!(parse_edit(&format!("{data}{trailer}"), true, &mut scratch).is_none());
         }
         for packet in [
-            "1\t2\t3\t/tmp\tbad\n0\nx\n",
-            "1\t2\t3\trelative\n0\nx\n",
-            "1\t2\t3\t/tmp\n3\n🫐\n",
-            "1\t0a\t3\t/tmp\n1\nx\n",
+            "0\nx\nfish\t1\t2\t3\t/tmp\tbad",
+            "0\nx\nfish\t1\t2\t3\trelative",
+            "1\nx\nfish\t1\t0a\t3\t/tmp",
+            "1\nx\nfish\t1\t2\t3\t/tmp\n",
+            "1\nx\n1\t2\t3\t/tmp",
+            "1\nx\nfish\t1\t2\t3\t",
+            "1\nx\nfish",
         ] {
             assert!(parse_edit(packet, true, &mut scratch).is_none());
         }
         assert_eq!(
-            parse_edit("1\t2\t3\t/tmp\n1\nx\n", true, &mut scratch)
+            parse_edit("1\nx\nfish\t1\t80\t20\t/tmp", true, &mut scratch)
                 .unwrap()
                 .snapshot,
             "1\t/tmp\tx"
