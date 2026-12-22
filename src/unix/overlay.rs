@@ -68,21 +68,52 @@ impl Overlay {
     }
 }
 
-// Fish writes a header, its character offset and the input line with two
-// native commandline calls. Require the final newline. An interrupted or
-// multiline edit must clear the old preview, never publish a prefix.
-fn fish_insert(data: &str) -> Option<String> {
-    let (header, body) = data.split_once('\n')?;
-    let (geometry, dir) = header.rsplit_once('\t')?;
-    let (cursor, text) = body.strip_suffix('\n')?.split_once('\n')?;
-    if geometry.split('\t').count() != 3
+// Both hooks send pid, width and height. The native Fish insertion hook
+// writes directory, cursor and text as separate lines. Other edits already
+// contain the editor's tab-separated snapshot, so borrow it directly.
+#[derive(Debug, PartialEq)]
+struct Edit<'a> {
+    owner: i32,
+    size: (u16, u16),
+    snapshot: &'a str,
+}
+
+fn parse_edit<'a>(data: &'a str, fish: bool, scratch: &'a mut String) -> Option<Edit<'a>> {
+    let mut fields = data.splitn(4, '\t');
+    let owner = fields.next()?.parse().ok()?;
+    let size = (fields.next()?.parse().ok()?, fields.next()?.parse().ok()?);
+    let body = fields.next()?;
+    let snapshot = if fish {
+        let (dir, rest) = body.split_once('\n')?;
+        let (point, line) = rest.strip_suffix('\n')?.split_once('\n')?;
+        scratch.clear();
+        scratch.push_str(point);
+        scratch.push('\t');
+        scratch.push_str(dir);
+        scratch.push('\t');
+        scratch.push_str(line);
+        scratch.as_str()
+    } else {
+        body
+    };
+    // Validate the cursor in characters before passing it to the worker.
+    // An interrupted edit must clear the old preview, never end the session.
+    let (point, rest) = snapshot.split_once('\t')?;
+    let (dir, line) = rest.split_once('\t')?;
+    if owner <= 0
         || !dir.starts_with('/')
-        || text.contains(['\n', '\t', '\r'])
-        || cursor.parse::<usize>().ok()? > text.chars().count()
+        || line.is_empty()
+        || line.len() > 32768
+        || dir.chars().chain(line.chars()).any(char::is_control)
+        || point.parse::<usize>().ok()? > line.chars().count()
     {
         return None;
     }
-    Some(format!("auto\t{geometry}\t{cursor}\t{dir}\t{text}"))
+    Some(Edit {
+        owner,
+        size,
+        snapshot,
+    })
 }
 
 // A pasted line can be much longer than the editor accepts. Drain just
@@ -172,6 +203,8 @@ impl Link {
         let mut tty = File::options().write(true).open("/dev/tty")?;
         let mut view = Overlay::default();
         let mut packet = Vec::new();
+        let mut normalized = String::new();
+        let mut request = Vec::new();
         let mut response = String::new();
         let mut revision = 0_u64;
         let mut navigating = false;
@@ -228,17 +261,6 @@ impl Link {
             if line.is_empty() {
                 continue;
             }
-            let normalized;
-            let line = if let Some(data) = line.strip_prefix("fish\t") {
-                // Skip the coalescing delay once Fish has drained the tty.
-                // A pending key may also be a shortcut, so always process
-                // the final valid snapshot if no replacement arrives.
-                burst_end = !more_input(&tty);
-                normalized = fish_insert(data);
-                normalized.as_deref().unwrap_or("clear")
-            } else {
-                line
-            };
             // Acknowledge only readiness, never read the terminal. This
             // channel is independent of editor actions and never waits
             // for completion providers. Batch back-to-back self-inserts.
@@ -253,22 +275,29 @@ impl Link {
             let (action, data) = line.split_once('\t').unwrap_or((line, ""));
             let polled = std::mem::take(&mut burst_end);
             revision += 1;
-            let valid = !data.chars().any(|c| c.is_control() && c != '\t');
             match action {
-                "env" | "shell" if valid => writeln!(send, "{line}")?,
-                "auto" if valid => {
-                    let mut args = data.splitn(4, '\t');
-                    view.owner = args.next().unwrap_or("").parse().unwrap_or_default();
-                    let cols = args.next().unwrap_or("80");
-                    let rows = args.next().unwrap_or("24");
-                    let snapshot = args.next().unwrap_or("");
-                    if !matches!(snapshot.split('\t').collect::<Vec<_>>().as_slice(),
-                        [point, dir, text] if point.parse::<usize>().is_ok() && dir.starts_with('/') && !text.is_empty() && text.len() <= 32768)
-                    {
+                "env" | "shell" if !data.chars().any(|c| c.is_control() && c != '\t') => {
+                    writeln!(send, "{line}")?
+                }
+                "auto" | "fish" => {
+                    let Some(Edit {
+                        owner,
+                        size,
+                        snapshot,
+                    }) = parse_edit(data, action == "fish", &mut normalized)
+                    else {
                         view.draw(&mut tty, "")?;
                         continue;
-                    }
-                    let size = (cols.parse().unwrap_or(80), rows.parse().unwrap_or(24));
+                    };
+                    // Skip the coalescing delay once Fish has drained the tty.
+                    // A pending shortcut may not supply a replacement edit.
+                    let polled = if action == "fish" {
+                        !more_input(&tty)
+                    } else {
+                        polled
+                    };
+                    let (cols, rows) = size;
+                    view.owner = owner;
                     if view.rows > 0 && view.snapshot == snapshot && view.size == size {
                         // A repaint after the navigation key
                         // itself must not rerank or reset this selection.
@@ -278,7 +307,7 @@ impl Link {
                     if view.rows > 0 && view.snapshot != snapshot {
                         view.draw(&mut tty, "")?;
                     }
-                    view.snapshot = snapshot.to_owned();
+                    snapshot.clone_into(&mut view.snapshot);
                     // Skip intermediate prefixes of fast input before doing
                     // provider work. Sleep only when an edit has arrived.
                     if !self.reader.buffer().is_empty()
@@ -287,9 +316,16 @@ impl Link {
                     {
                         continue;
                     }
-                    writeln!(send, "size\t{cols}\t{rows}\nauto\t{revision}\t{snapshot}")?;
+                    // Wake the worker once for both records. Formatting
+                    // straight to a UnixStream can write each field separately.
+                    request.clear();
+                    writeln!(
+                        request,
+                        "size\t{cols}\t{rows}\nauto\t{revision}\t{snapshot}"
+                    )?;
+                    send.write_all(&request)?;
                 }
-                "auto" | "clear" => view.draw(&mut tty, "")?,
+                "clear" => view.draw(&mut tty, "")?,
                 "prev" | "next" | "take" | "cancel" | "close" => {
                     let visible = !data.is_empty()
                         && view.rows > 0
@@ -321,7 +357,7 @@ impl Link {
 
 #[cfg(test)]
 mod tests {
-    use super::{PACKET_LIMIT, fish_insert, read_packet};
+    use super::{Edit, PACKET_LIMIT, parse_edit, read_packet};
     use std::io::BufReader;
 
     #[test]
@@ -362,15 +398,49 @@ mod tests {
     #[test]
     fn fish_cursor_stays_in_characters_and_incomplete_edits_are_rejected() {
         let header = "123\t80\t23\t/项目 one\n";
+        let mut scratch = String::new();
         assert_eq!(
-            fish_insert(&format!("{header}2\n中🫐tail\n")).as_deref(),
-            Some("auto\t123\t80\t23\t2\t/项目 one\t中🫐tail")
+            parse_edit(&format!("{header}2\n中🫐tail\n"), true, &mut scratch),
+            Some(Edit {
+                owner: 123,
+                size: (80, 23),
+                snapshot: "2\t/项目 one\t中🫐tail"
+            })
         );
         for data in ["2\ncut", "2\nfirst\nsecond\n", "1\nx\ty\n", "bad\nx\n"] {
-            assert!(fish_insert(&format!("{header}{data}")).is_none());
+            assert!(parse_edit(&format!("{header}{data}"), true, &mut scratch).is_none());
         }
-        assert!(fish_insert("1\t2\t3\t/tmp\tbad\n0\nx\n").is_none());
-        assert!(fish_insert("1\t2\t3\trelative\n0\nx\n").is_none());
-        assert!(fish_insert("1\t2\t3\t/tmp\n3\n🫐\n").is_none());
+        for packet in [
+            "1\t2\t3\t/tmp\tbad\n0\nx\n",
+            "1\t2\t3\trelative\n0\nx\n",
+            "1\t2\t3\t/tmp\n3\n🫐\n",
+            "1\t0a\t3\t/tmp\n1\nx\n",
+        ] {
+            assert!(parse_edit(packet, true, &mut scratch).is_none());
+        }
+        assert_eq!(
+            parse_edit("1\t2\t3\t/tmp\n1\nx\n", true, &mut scratch)
+                .unwrap()
+                .snapshot,
+            "1\t/tmp\tx"
+        );
+    }
+
+    #[test]
+    fn direct_snapshots_are_bounded_and_use_character_offsets() {
+        let valid =
+            |s: &str| parse_edit(&format!("1\t80\t20\t{s}"), false, &mut String::new()).is_some();
+        assert!(valid("2\t/项目\t中🫐"));
+        assert!(valid("0\t/tmp\ta"));
+        for line in [
+            "3\t/tmp\t中🫐",
+            "0\t/tmp\t",
+            "1\trel\tx",
+            "1\t/tmp\tx\ty",
+            "0\t/\tx\ry",
+        ] {
+            assert!(!valid(line));
+        }
+        assert!(!valid(&format!("0\t/tmp\t{}", "x".repeat(32769))));
     }
 }

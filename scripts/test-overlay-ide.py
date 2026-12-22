@@ -234,13 +234,24 @@ def fish_packet_recovery(exe):
     # buffer to the PTY. No synthetic command is submitted.
     setup = r"""
 function _bb_invalid_packets
+    # A missing FIFO must not turn into a regular file containing the edit.
+    set -l original "$__blueberry_in"
+    set -g __blueberry_in "$HOME/missing-pipe"
+    if functions -q __blueberry_insert
+        __blueberry_insert
+    end
+    __blueberry_update
+    set -g __blueberry_in "$original"
     set -l large (string repeat -n 45000 中)
     printf 'fish\t%s\t%s\t%s\t%s\n45000\n%s\n\0' $fish_pid $COLUMNS $LINES "$PWD" "$large" >"$__blueberry_in"
     printf 'take\t45000\t%s\t%s\0' "$PWD" "$large" >"$__blueberry_in"
     read -lz first <"$__blueberry_out"
     printf 'next\t2\t%s\tg\xff\0' "$PWD" >"$__blueberry_in"
     read -lz second <"$__blueberry_out"
-    printf '\033]9009;%s;%s\007' "$first" "$second" >/dev/tty
+    printf 'auto\t%s\t80\t30\t3\t%s\t中🫐\0' $fish_pid "$PWD" >"$__blueberry_in"
+    printf 'take\t3\t%s\t中🫐\0' "$PWD" >"$__blueberry_in"
+    read -lz third <"$__blueberry_out"
+    printf '\033]9009;%s;%s;%s\007' "$first" "$second" "$third" >/dev/tty
 end
 bind \e\[20~ _bb_invalid_packets
 """
@@ -252,7 +263,8 @@ bind \e\[20~ _bb_invalid_packets
             editor.send(b"", b"bb> ", wait=12)
             editor.send(wait=.12)
             editor.select("git sw", "switch")
-            editor.send(b"\033[20~", b"\033]9009;native;native\007")
+            editor.send(b"\033[20~", b"\033]9009;native;native;native\007")
+            assert not (root/"missing-pipe").exists(), "editor contents written to a file"
             editor.check("git sw")
             editor.send(b"\025")
             editor.select("git sw", "switch")

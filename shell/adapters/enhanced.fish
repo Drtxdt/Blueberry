@@ -1,6 +1,6 @@
 # The result is data. Never evaluate returned text as a shell command.
 function __blueberry_edit
-    test "$__blueberry_editing" = 1; or return
+    test -n "$__blueberry_in"; or return
     # Capture cursor and buffer in one substitution. An extra line cannot
     # be represented by the single-line editor protocol, even after a paste.
     set -l state (commandline -C; commandline -b)
@@ -54,7 +54,7 @@ functions -e __blueberry_bind
 # All drawing is confined to the active command line. A prompt hook runs
 # after Fish's own editing functions, including Unicode insertion and undo.
 function __blueberry_clear
-    if test @AUTO@ = 1; and test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
+    if test @AUTO@ = 1; and test -p "$__blueberry_in"
         printf '\0close\0' >"$__blueberry_in"
         read -lz reply <"$__blueberry_out"
     end
@@ -89,10 +89,10 @@ end
 function __blueberry_sync --on-event fish_prompt
     # Fish 3.3 also emits fish_prompt for a nested read, including read -s.
     # Never arm that editor. Check before touching its command line.
-    set -g __blueberry_editing 0
+    set -g __blueberry_in ''
     set -q __blueberry_running; and return
     test (status current-command) = fish; or return
-    set -g __blueberry_editing 1
+    set -g __blueberry_in "$__blueberry_request"
     test @AUTO@ = 1; or return
     if set -q __blueberry_rearm; and not set -q __blueberry_conflict
         for key in $__blueberry_rearm
@@ -147,7 +147,7 @@ function __blueberry_stop --on-event fish_preexec --on-event fish_exit
     set -e __blueberry_previous
     set -e __blueberry_skip
     __blueberry_clear
-    set -g __blueberry_editing 0
+    set -g __blueberry_in ''
 end
 
 function __blueberry_resume --on-event fish_postexec
@@ -162,7 +162,7 @@ function __blueberry_cancel --on-event fish_cancel
     set -e __blueberry_skip
     # A signal can interrupt read -z before it drains a reply, leaving a
     # control packet for the next edit. Cancellation needs no acknowledgement.
-    if test @AUTO@ = 1; and test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
+    if test @AUTO@ = 1; and test -p "$__blueberry_in"
         # Terminate an interrupted snapshot before cancelling its preview.
         printf '\0clear\0' >"$__blueberry_in"
     end
@@ -174,7 +174,7 @@ function __blueberry_dispatch
 end
 
 function __blueberry_action
-    if test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
+    if test -p "$__blueberry_in"
         set -l line (commandline -b | string collect)
         set -l point (commandline -C)
         printf '\0%s\t%s\t%s\t%s\0' "$argv[1]" "$point" "$PWD" "$line" >"$__blueberry_in"
@@ -213,7 +213,7 @@ end
 # In Fish 3 an external commandline replacement can reset native undo.
 # Retain just one inverse edit for the unchanged, freshly inserted result.
 function __blueberry_undo
-    if test "$__blueberry_editing" = 1; and set -q __blueberry_previous; and test "$__blueberry_point" = (commandline -C); and test "$__blueberry_skip" = (commandline -b | string collect)
+    if test -n "$__blueberry_in"; and set -q __blueberry_previous; and test "$__blueberry_point" = (commandline -C); and test "$__blueberry_skip" = (commandline -b | string collect)
         commandline -r -- "$__blueberry_previous"
         commandline -C "$__blueberry_previous_point"
         set -e __blueberry_previous
@@ -250,12 +250,15 @@ function __blueberry_map
     end
 end
 
-set -g __blueberry_editing 0
-set -g __blueberry_in (string replace -r 'editor\.sock$' overlay.in -- "$BLUEBERRY_EDITOR_SOCKET")
+# The active path is empty outside the main prompt, including during a
+# masked read. Manual bindings only need an active editor. A writer also
+# needs a live FIFO, so one -p check covers both conditions on each insert.
+set -g __blueberry_in ''
+set -g __blueberry_request (string replace -r 'editor\.sock$' overlay.in -- "$BLUEBERRY_EDITOR_SOCKET")
 set -g __blueberry_out (string replace -r 'editor\.sock$' overlay.out -- "$BLUEBERRY_EDITOR_SOCKET")
-if test @AUTO@ = 1; and test -p "$__blueberry_in"
+if test @AUTO@ = 1; and test -p "$__blueberry_request"
     function __blueberry_update
-        if test "$__blueberry_editing" = 1; and not set -q __blueberry_conflict; and test -p "$__blueberry_in"
+        if test -p "$__blueberry_in"; and not set -q __blueberry_conflict
             set -l line (commandline -b)
             set -l point (commandline -C)
             if set -q line[2]
@@ -303,7 +306,7 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
                 switch "$fish_bind_mode"
                     case __blueberry_batch
                         set -g $__blueberry_silent fish_bind_mode default
-                        test "$__blueberry_editing" = 1; or return
+                        test -p "$__blueberry_in"; or return
                         test -p "$__blueberry_pending"; or return
                         printf 'pending\0' >"$__blueberry_in"; or return
                         read -ln1 more <"$__blueberry_pending"; or return
@@ -335,7 +338,7 @@ if test @AUTO@ = 1; and test -p "$__blueberry_in"
             # A Fish 4.1+ insertion binding sees the new buffer directly.
             # The overlay coalesces snapshots without re-entering the prompt.
             function __blueberry_insert
-                if test "$__blueberry_editing" = 1; and test -p "$__blueberry_in"
+                if test -p "$__blueberry_in"
                     # Write both builtins into the same stream without
                     # a command substitution or a synchronous reply.
                     begin
