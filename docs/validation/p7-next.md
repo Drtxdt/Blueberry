@@ -1,6 +1,21 @@
 # 第七阶段 Next 试用与证据
 
-## 当前试用版 `401f6e40`
+## 当前试用版 `3d7c98cc`
+
+Windows 和 WSL 的独立 Next 已从 `401f6e40` 切换到 [`3d7c98cc`](https://github.com/Drtxdt/Blueberry/commit/3d7c98ccf028c0fc60193b16dd0e41a4684e4e88)。用[原来的启动器](#试用和回退)进入。版本字段仍为 Beta 3，可用 `doctor --json` 的 build.commit 核对。安装来自本机原包，CI 临时合并包另行计量。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `E2108E1D90B8100F1C3BB58AB647A944573277CE1C76DFC2096D7BEF646433FB` |
+| Windows EXE | `02B6A8243108FCD3D11292A9A7DDE74CFD3469A5A7A109589174914FBE1139EC` |
+| Linux GNU 压缩包 | `4f507e6c5fd7afff7aa2b681d342fae62b894e6877debebd2859dc277593b33d` |
+| Linux 程序 | `a9c7f52c2ee0f9ec9d6971961afea6314ea723393bbdf5259d709040c4dbbecd` |
+
+- [本轮实测](p7-3d7c98cc.md)覆盖 Fish 菜单关闭后的连续中断和 ROS 2 慢初始化。手动模式保留原生灰字、Tab 和历史键。启动、WSL Fish 4 首项和 Windows 托管机短测仍有超标，实机输入法待验收。
+- 更新前后均核对程序、提交、配置与启动器。Windows 备份为独立 Next 目录内的 `previous-be7f4dc.exe.bak`，WSL 备份为 `~/.cache/blueberry-cross/saved-next/100be7c410d5ff8210f444060c7e76a4c7004b583048eb72a9769409b934ef60`。两个备份均与下一节的旧程序摘要吻合。保留 Beta、Dev、已有配置和自动启动选择。
+- 更新后再次验证 WSL 干净 Zsh 32 项和日常 Zsh 20 项。隔离 PATH 中无系统 Fish，使用 Next 启动器选择的私有 Fish 3.3.1 通过 30 项。Fish 4.9.3 由单独的测试目录提供。
+
+## 试用版 `401f6e40`
 
 Windows 与 WSL 独立 Next 已从 `fa33d076` 升级到 `401f6e404815e9413aabeb0e3ffeef47c94c9d52`。用[独立入口](#试用和回退)启动。版本字段仍是 Beta 3，使用 `doctor --json` 的提交和下表摘要核对。安装来源为本地验证过的原包，分别记录 CI 临时合并提交的包。
 
