@@ -10,6 +10,7 @@ Fish profile lines stay in the temporary HOME and are never exported.
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import runpy
@@ -20,6 +21,7 @@ import tempfile
 BENCH = runpy.run_path(str(Path(__file__).with_name("benchmark-unix.py")))
 KEY = b"\x1b]788;key\x07"
 ALT = b"\x1b[?1049h"
+HOT_CYCLES = 10
 
 # Insert one terminal marker in the ephemeral binding passed to Fish. Leave
 # native autosuggestions, the editor and the measured program unchanged.
@@ -66,6 +68,27 @@ def profile_counts(lines, cycles, *, native=False):
     if len(counts) != len(order) * cycles:
         raise RuntimeError("Fish profile does not match the number of manual menu invocations")
     return counts[order.index("git")::len(order)]
+
+
+def dispatch_by_session(sessions):
+    """Keep the warmup separate and distinguish one slow dispatch from recurring stalls."""
+    if not sessions:
+        raise ValueError("Missing Fish sessions")
+    counts = {"sessions": len(sessions), "warmup_over_8_ms": 0, "hot_over_8_ms": 0,
+              "sessions_over_8_ms": 0, "sessions_with_repeated_delays": 0}
+    for row in sessions:
+        if len(row["samples"]) != HOT_CYCLES:
+            raise ValueError(f"Expected {HOT_CYCLES} hot Git invocations per Fish session")
+        delays = [event["key"] for event in [row["warmup"], *row["samples"]]]
+        if any(type(ms) not in (int, float) or not math.isfinite(ms) or ms < 0 for ms in delays):
+            raise ValueError("Invalid Fish key dispatch time")
+        warmup = int(delays[0] > 8)
+        hot = sum(ms > 8 for ms in delays[1:])
+        counts["warmup_over_8_ms"] += warmup
+        counts["hot_over_8_ms"] += hot
+        counts["sessions_over_8_ms"] += int(warmup + hot > 0)
+        counts["sessions_with_repeated_delays"] += int(warmup + hot > 1)
+    return counts
 
 
 class ManualTerminal(BENCH["Terminal"]):
@@ -164,7 +187,7 @@ def main():
                         term.index_state("cold")
                     row = {"warmup": term.cycle(0), "samples": []}
                     report["sessions"].append(row)
-                    for j in range(10):
+                    for j in range(HOT_CYCLES):
                         row["samples"].append(term.cycle(j))
                 finally:
                     term.close()
@@ -180,6 +203,8 @@ def main():
             samples = [s for r in report["sessions"] for s in r["samples"]]
             for key in (("key",) if args.native else ("key", "alternate", "first")):
                 print(key, "P95 from F6 (ms)", BENCH["p95"]([s[key] for s in samples]))
+            report["dispatch"] = dispatch_by_session(report["sessions"])
+            print("F6 to binding, per session", report["dispatch"])
             report["status"] = "completed"
         finally:
             os.environ["PATH"] = path
