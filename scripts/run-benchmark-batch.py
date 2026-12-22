@@ -40,7 +40,7 @@ def sha(path):
 
 
 def process_identity(pid):
-    """PID plus creation time, so inspection never trusts a recycled PID."""
+    """Return None only for a missing/exited process. Propagate lookup errors."""
     if os.name == "nt":
         from ctypes import wintypes as w
         kernel = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -51,14 +51,19 @@ def process_identity(pid):
         kernel.CloseHandle.argtypes = [w.HANDLE]
         handle = kernel.OpenProcess(0x1000, False, pid)
         if not handle:
-            return None
+            error = ctypes.get_last_error()
+            if error == 87:  # ERROR_INVALID_PARAMETER for a stale PID
+                return None
+            raise ctypes.WinError(error)
         try:
             code = w.DWORD()
-            if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value != 259:
+            if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            if code.value != 259:
                 return None
             values = [w.FILETIME() for _ in range(4)]
             if not kernel.GetProcessTimes(handle, *(ctypes.byref(v) for v in values)):
-                return None
+                raise ctypes.WinError(ctypes.get_last_error())
             created = values[0].dwLowDateTime + (values[0].dwHighDateTime << 32)
             return {"pid": pid, "created": created}
         finally:
@@ -69,7 +74,7 @@ def process_identity(pid):
         if fields[0] == "Z":
             return None
         return {"pid": pid, "created": fields[19]}
-    except (FileNotFoundError, PermissionError, IndexError):
+    except (FileNotFoundError, ProcessLookupError):
         return None
 
 
@@ -134,6 +139,11 @@ def inspect(folder):
     if receipt["status"] in ("running", "interrupted"):
         owner = receipt["owner"]
         if process_identity(owner["pid"]) != owner:
+            # The coordinator can finish between the first read and the PID
+            # lookup. Only reconcile a receipt it left behind unchanged.
+            current = read(path)
+            if current != receipt:
+                return current
             if receipt["status"] == "running":
                 receipt.update(status="interrupted", measurement_complete=False, interrupted_at_utc=now(),
                                interruption="Coordinator identity is no longer alive; retained reports are not a complete batch.")
@@ -268,7 +278,11 @@ def main():
         environment = dict(os.environ, **task.get("environment", {}))
         return subprocess.call(task["argv"], cwd=task["cwd"], env=environment, stdin=subprocess.DEVNULL)
     if args.inspect:
-        print(json.dumps(inspect(args.inspect), ensure_ascii=False))
+        try:
+            receipt = inspect(args.inspect)
+        except OSError as error:
+            parser.exit(1, f"Cannot verify batch status: {error}\n")
+        print(json.dumps(receipt, ensure_ascii=False))
         return 0
     if not (args.plan and args.output):
         parser.error("--plan and --output required")

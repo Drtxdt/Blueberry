@@ -36,9 +36,11 @@ Git 中保留报告摘要、统计口径和 SHA-256。发布证据 schema 2 可�
 协调器先将等待输入的工作进程加入 Windows Job，再允许它启动探针；协调器退出、
 任务超时或失败时清理该任务子进程树。JSON 状态以临时文件原子替换，记录当前组、
 日志、报告、退出码、协调器／工作进程 PID 和创建时间，避免把复用 PID 当成原任务。
-突然断电或外部终止留下的 running 状态使用
-`python scripts/run-benchmark-batch.py --inspect <批次目录>` 核对：原协调器已不在时
-记录 interrupted，保留原始报告；不能续写正式批次或自动宣称数据完整。
+突然断电或外部终止后，可用 `python scripts/run-benchmark-batch.py --inspect <批次目录>`
+核对遗留的 running 状态。原协调器已退出时，脚本记录 interrupted 并保留原始报告。
+若权限不足或无法读取进程身份，检查返回错误，批次文件保持原样。可用启动测试的账户
+和权限重新核对。若协调器在检查期间已经写入最终结果，检查会返回新记录。
+不可续写正式批次，也不能据此宣称数据完整。
 批次完成只表示计划内所有任务有效完成，性能通过仍以各正式报告为准。
 
 四方对照 `scripts/run-comparison.py` 的 `measurement_complete` 只表示采集有效且完整，
