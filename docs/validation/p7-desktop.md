@@ -51,6 +51,13 @@ Ubuntu 24.04 的同一 Xvfb 镜像分别运行 GNOME Terminal、Konsole 和 kitt
 - 测试镜像 SHA-256 为 `021926b96ac61733f1bce2216ba83fb29b007fcc31045c10483ec50a2b7258e7`。
 - GNU 程序 SHA-256 为 `307c7e9a7c781246111a532b0e84889fa43497297aa612f47c49289e0f8a8b65`。
 
+## `401f6e40` 的隔离图形终端复测
+
+[本轮 Next 原包](p7-next.md)用上述 Xvfb 流程在 GNOME Terminal、Konsole 和 kitty 分别通过分栏、窄屏、焦点、粘贴、回填、取消及退出七项检查。核对了 9 张截图的 SHA-256。抽查的 GNOME Terminal 宽屏显示 Git 的 `switch` 和 `show` 两行，右侧为「切换分支」与示例。Konsole 缩至 50 列，仍能看到 `export` 和「导出环境定义」。kitty 粘贴含中文的 grep 命令后显示 `notes.txt` 和「文件」。实机输入法候选窗口仍待确认。
+
+- 测试镜像 SHA-256 为 `021926b96ac61733f1bce2216ba83fb29b007fcc31045c10483ec50a2b7258e7`。
+- GNU 程序 SHA-256 为 `100be7c410d5ff8210f444060c7e76a4c7004b583048eb72a9769409b934ef60`。
+
 ## 桌面验收记录
 
 在同时拿到同一提交的 Windows 核心 ZIP 和 Linux GNU 原包后，用 Python 3.11 或更新版本在仓库根目录创建一份本机记录。先从可信的构建清单核对两份归档的 SHA-256。把下面的 `windows.zip`、`linux.tar.gz` 和 `COMMIT` 换成实际路径与完整提交号。使用新文件名，避免覆盖旧的失败记录。

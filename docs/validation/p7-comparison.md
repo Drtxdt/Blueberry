@@ -2,6 +2,14 @@
 
 以下是已知任务的开发记录。独立题集仍封存。各次报告分别对应当时的构建、断网容器、配置和题目，不能据此宣称其他终端、工作流或正式包全面领先。
 
+## `401f6e40` 的原包回归
+
+从干净提交构建的[Windows 与 Linux 原包](p7-next.md)分别核对过核心 ZIP 的全部 28 个文件和 GNU 包的两次逐字节打包结果。所有编辑器回归均使用原包内的程序。
+
+- Windows PowerShell 5.1 搭配 PSReadLine 2.0.0 和 2.4.5、PowerShell 7.7 搭配 2.4.5 各通过 14 项 ConPTY 检查，包括原版编辑器对照、停顿后连续输入、窗口缩放、外部输出、路径选择和回填。每组有两项需要历史观测组件的本机检查跳过。[主 CI](https://github.com/Drtxdt/Blueberry/actions/runs/50900479332)的四组终端耐久检查各 60 轮通过。
+- WSL Ubuntu 22.04.5 的 Zsh 干净配置 32 项、日常配置 20 项在安装前后各通过一次。覆盖 Python、Conda、ROS 2、cd、grep 和[独立 Git 目录中分支改名](p7-zsh.md)。Bash、Fish 3.3.1 和 4.9.3 各 30 项通过，Linux PowerShell 7.6.6 逐键回归通过。Fish 4 的手动模式验证了原生预测、右箭头接受、显式关闭与原生 Tab。
+- [ROS 2](p7-ros.md)在隔离的 Humble、Jazzy、Lyrical 镜像中均通过，本轮 [CI 的图发现作业](https://github.com/Drtxdt/Blueberry/actions/runs/50900479332/job/157120100686)也通过。
+
 ## `e84e633d` 的原包回归
 
 本机从干净提交 `e84e633d77e18bf85d50a5af5eb51f06fffe2e21` 构建。Windows 核心 ZIP 的 SHA-256 为 `73F68753FD10EAD40943301F816F9C7E0BB94C6F001580FE28884E06D1D66377`，程序为 `E0B77A1F084E20EAC09DC03CECA6E6DA3C174AD6D962277BA2BBAA9C86392D96`。28 个文件与清单一致。Linux x86_64 GNU 两次打包结果相同，压缩包为 `aaeae914dcb0c7c5b184bdcfe36bd361eea77e85719b79bd464e4de123f437c4`，程序为 `c4f6625315ae688721955a67a004814719e5b34b59fa5b9e9627a05507533100`。

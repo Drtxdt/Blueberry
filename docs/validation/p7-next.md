@@ -1,8 +1,24 @@
 # 第七阶段 Next 试用与证据
 
-## 当前试用版 `fa33d076`
+## 当前试用版 `401f6e40`
 
-Windows 和 WSL 的独立 Next 已从 `26d239d1` 升级到 `fa33d076335403cba04bdc9044a33395eb30c5d9`。版本字段仍为 Beta 3，试用时按[独立入口](#试用和回退)启动。使用 `doctor --json` 核对提交。下面是本地构建的摘要，CI 的原包单列。
+Windows 与 WSL 独立 Next 已从 `fa33d076` 升级到 `401f6e404815e9413aabeb0e3ffeef47c94c9d52`。用[独立入口](#试用和回退)启动。版本字段仍是 Beta 3，使用 `doctor --json` 的提交和下表摘要核对。安装来源为本地验证过的原包，分别记录 CI 临时合并提交的包。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `3BF0E7F2DC72A8A3962D4FFDD86D73B5DAA44E288C120C5E7D7D14272467DD70` |
+| Windows EXE | `BE7F4DC25EBAED90834CC1AD32A1D557673873EFC8F250D7EE739A70548A3863` |
+| Linux GNU 压缩包 | `069ffd769637fe41560c7d4bad46db2dd42b766b70dc4f6f215800b043480255` |
+| Linux 程序 | `100be7c410d5ff8210f444060c7e76a4c7004b583048eb72a9769409b934ef60` |
+
+- [功能回归](p7-comparison.md)覆盖 Git 分支改名、ROS 2、手动菜单和编辑器按键，更新后两边都核对了已装程序及配置。已安装的 WSL 程序再次通过 Zsh 干净配置 32 项和日常配置 20 项。
+- [Windows 本机](p7-windows.md)通过 720 对启动、21,600 次编辑与导航、四方 60 个空闲窗口。托管 Windows 热编辑短测还有四格首项超过 8 ms。[WSL 的 Fish 4 自动模式、原生 Ubuntu 的 PowerShell 自动模式以及独立 Fish 4 作业](p7-performance.md)仍有超标。手动 Fish 保留原生灰字、历史键和 Tab。
+- [隔离显示器上的三种终端](p7-desktop.md)均通过。两份原包已绑定新的 12 行桌面验收记录，待作者实测。未见任务仍封存。
+- Windows 备份为独立 Next 目录中的 `previous-d34f200.exe.bak`。WSL 备份在 `~/.cache/blueberry-cross/saved-next/` 下，文件名为下表 `fa33d076` 的 Linux 程序摘要。两份备份摘要、两套配置与四个启动器已复核。Beta、Dev 和自动启动选择保持原状。
+
+## 试用版 `fa33d076`
+
+Windows 和 WSL 的独立 Next 当时从 `26d239d1` 升级到 `fa33d076335403cba04bdc9044a33395eb30c5d9`。版本字段仍为 Beta 3，试用时按[独立入口](#试用和回退)启动。使用 `doctor --json` 核对提交。下面是本地构建的摘要，CI 的原包单列。
 
 | 文件 | SHA-256 |
 | --- | --- |
