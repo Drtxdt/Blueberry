@@ -198,8 +198,13 @@ def check(exe, shell):
             else:
                 s.send("git() { printf 'ARGV=<%s>\\n' \"$@\"; }\r")
                 s.poll(.18)
-                s.send("bbtestfunction() { :; }; export BB_TEST_NAME=NEVEREXPOSE\r")
-            s.poll(.2)
+                # Split the literal so the command's own echo cannot signal readiness.
+                prompt = "; PS1='BB''EDIT> '" if shell == "bash" else ""
+                s.send("bbtestfunction() { :; }; export BB_TEST_NAME=NEVEREXPOSE" + prompt + "\r")
+            if shell == "bash":
+                s.expect("BBEDIT> ")
+            else:
+                s.poll(.2)
             for query,target in [("bbtestfun","bbtestfunction"),("echo $BB_TEST","BB_TEST_NAME"),("ls --hum","--human-readable")]:
                 s.send(query)
                 s.poll(.15)
@@ -208,7 +213,13 @@ def check(exe, shell):
                 assert "NEVEREXPOSE" not in plain(s.data)
                 s.send("\x1b")
                 s.expect("\x1b[?1049l",raw=True)
-                s.cancel()
+                if shell == "bash":
+                    # Ctrl+C can enable bracketed paste twice. Wait for the new
+                    # prompt before sending input that Readline might flush.
+                    s.send("\x03")
+                    s.expect("\nBBEDIT> ")
+                else:
+                    s.cancel()
             s.send("echo '中文🫐' | git sw")
             s.poll(.1)
             s.send("\x1b[17~")
