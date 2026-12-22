@@ -13,10 +13,15 @@ from unittest.mock import patch
 class NativeGraphTests(unittest.TestCase):
     def test_node_diagnostic_is_independent_and_redacted(self):
         diagnose = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/test-ros2-graph.py"))["node_diagnostic"]
-        node = SimpleNamespace(get_node_names_and_namespaces=lambda: [("bb_orchid_node", "/")])
+        node = SimpleNamespace(
+            get_node_names_and_namespaces=lambda: [("bb_orchid_node", "/")],
+            get_service_names_and_types=lambda: [("/bb_orchid_service", []), ("/private", [])],
+        )
         with patch.dict("os.environ", ROS_DISTRO="lyrical"), \
                 patch("subprocess.check_output", return_value=b"/bb_orchid_node_extra\n/private\n") as call:
-            self.assertEqual(diagnose(node), {"listener_node": True, "cli_node": False})
+            self.assertEqual(diagnose(node), {
+                "listener_node": True, "listener_service": True, "cli_node": False,
+            })
         call.assert_called_once_with([Path("/opt/ros/lyrical/bin/ros2"), "node", "list",
                                       "--no-daemon", "--spin-time", "0.60"], timeout=4)
 

@@ -11,7 +11,7 @@ use std::{
 const TTL: Duration = Duration::from_secs(2);
 type Wake = (u64, Weak<Mutex<UnixStream>>);
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(super) enum Resource {
     Topic,
     Service,
@@ -148,8 +148,7 @@ fn command(kind: Resource, vars: &BTreeMap<String, String>) -> Option<Command> {
 #[derive(Default)]
 struct Observation {
     names: Vec<String>,
-    nodes: Vec<String>,
-    topics: Vec<String>,
+    related: BTreeMap<Resource, Vec<String>>,
 }
 
 fn application_topic(name: &str) -> bool {
@@ -160,29 +159,35 @@ impl Observation {
     fn decode(kind: Resource, data: &str) -> Self {
         let mut observation = Self::default();
         for line in data.lines().take(4096) {
-            if let Some(name) = line.strip_prefix("node\t") {
-                if kind != Resource::Node && valid_name(name) {
-                    observation.nodes.push(name.to_owned());
+            if let Some((tag, name)) = line.split_once('\t') {
+                if !valid_name(name) {
+                    continue;
                 }
-            } else if let Some(name) = line.strip_prefix("topic\t") {
-                if kind == Resource::Node && valid_name(name) && application_topic(name) {
-                    observation.topics.push(name.to_owned());
-                }
+                let peer = match (kind, tag) {
+                    (Resource::Node, "topic") if application_topic(name) => Resource::Topic,
+                    (Resource::Node, "service") => Resource::Service,
+                    (Resource::Topic | Resource::Service | Resource::Action, "node") => {
+                        Resource::Node
+                    }
+                    _ => continue,
+                };
+                observation
+                    .related
+                    .entry(peer)
+                    .or_default()
+                    .push(name.to_owned());
             } else if valid_name(line) {
                 observation.names.push(line.to_owned());
             }
         }
-        for values in [
-            &mut observation.names,
-            &mut observation.nodes,
-            &mut observation.topics,
-        ] {
+        if observation.names.is_empty() {
+            return Self::default();
+        }
+        for values in
+            std::iter::once(&mut observation.names).chain(observation.related.values_mut())
+        {
             values.sort_unstable();
             values.dedup();
-        }
-        if observation.names.is_empty() {
-            observation.nodes.clear();
-            observation.topics.clear();
         }
         observation
     }
@@ -259,8 +264,7 @@ struct State {
     last: Option<SnapshotData>,
     // A participant can miss a peer seen by the previous one. Retain only
     // the preceding observation of the other type, with its original TTL.
-    related_nodes: Option<(Instant, Vec<String>)>,
-    related_topics: Option<(Instant, Vec<String>)>,
+    related: BTreeMap<Resource, (Instant, Vec<String>)>,
     listener: Option<Wake>,
     environment: Option<Weak<BTreeMap<String, String>>>,
 }
@@ -271,24 +275,18 @@ impl State {
             stop.store(true, Ordering::Release);
         }
         self.last = None;
-        self.related_nodes = None;
-        self.related_topics = None;
+        self.related.clear();
         self.environment = None;
     }
 
     fn record(&mut self, kind: Resource, result: Result<Observation, &'static str>, at: Instant) {
-        if kind != Resource::Node || result.is_err() {
-            self.related_nodes = None;
-        }
-        if kind != Resource::Topic || result.is_err() {
-            self.related_topics = None;
-        }
+        // A new lookup may use matching peers from the previous view, but
+        // must never refresh their clock or carry other resource types over.
+        self.related
+            .retain(|peer, _| *peer == kind && result.is_ok());
         let result = result.map(|observation| {
-            if !observation.nodes.is_empty() {
-                self.related_nodes = Some((at, observation.nodes));
-            }
-            if !observation.topics.is_empty() {
-                self.related_topics = Some((at, observation.topics));
+            for (peer, entries) in observation.related {
+                self.related.insert(peer, (at, entries));
             }
             observation.names
         });
@@ -307,16 +305,14 @@ impl State {
         names: &'a [String],
         now: Instant,
     ) -> impl Iterator<Item = &'a String> {
-        let related = match kind {
-            Resource::Node => self.related_nodes.as_ref(),
-            Resource::Topic => self.related_topics.as_ref(),
-            _ => None,
-        }
-        .filter(|(at, _)| now.duration_since(*at) < TTL)
-        .into_iter()
-        .flat_map(|(_, entries)| entries)
-        .filter(|entry| names.binary_search(entry).is_err())
-        .take(4096usize.saturating_sub(names.len()));
+        let related = self
+            .related
+            .get(&kind)
+            .filter(|(at, _)| now.duration_since(*at) < TTL)
+            .into_iter()
+            .flat_map(|(_, entries)| entries)
+            .filter(|entry| names.binary_search(entry).is_err())
+            .take(4096usize.saturating_sub(names.len()));
         // Equal prefix matches preserve this order in the menu. A partial
         // graph containing only /parameter_events must not make Tab choose
         // it ahead of a known application topic. Keep all primary entries.
@@ -559,6 +555,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         let result = collect(kind, &vars, &stop, &mut timeout_stage);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;
+        let mut additional_services = None;
         let (status, observed, listener) = {
             let mut state = state.lock().unwrap();
             if stop.load(Ordering::Acquire)
@@ -576,14 +573,18 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                 let observed = result.as_ref().ok().map(|o| o.names.len());
                 let at = Instant::now();
                 state.record(kind, result, at);
-                if kind == Resource::Topic
+                if matches!(kind, Resource::Topic | Resource::Service)
                     && let Some(SnapshotData {
                         result: Ok(names), ..
                     }) = &state.last
                 {
-                    let direct = names.iter().filter(|n| application_topic(n)).count();
                     let additional = state.visible(kind, names, at).count() - names.len();
-                    topic_counts = Some((direct, additional));
+                    if kind == Resource::Topic {
+                        let direct = names.iter().filter(|n| application_topic(n)).count();
+                        topic_counts = Some((direct, additional));
+                    } else {
+                        additional_services = Some(additional);
+                    }
                 }
                 (status, observed, state.listener.clone())
             }
@@ -598,6 +599,9 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         if let Some((direct, additional)) = topic_counts {
             event["application_topics"] = direct.into();
             event["additional_topics"] = additional.into();
+        }
+        if let Some(additional) = additional_services {
+            event["additional_services"] = additional.into();
         }
         if status == "timeout"
             && let Some((phase, ms)) = timeout_stage
@@ -697,11 +701,11 @@ mod tests {
             "/fruit\nnode\t/grower\nnode\t/listener\nnode\t/grower\nnode\t/invalid name\nnode\t/bad\t/api\n",
         );
         assert_eq!(topics.names, ["/fruit"]);
-        assert_eq!(topics.nodes, ["/grower", "/listener"]);
+        assert_eq!(topics.related[&Resource::Node], ["/grower", "/listener"]);
         state.record(Resource::Topic, Ok(topics), at);
         assert_eq!(state.visible(Resource::Topic, &[], at).count(), 0);
         let nodes = Observation::decode(Resource::Node, "/listener\nnode\t/not_from_a_peer\n");
-        assert!(nodes.nodes.is_empty());
+        assert!(nodes.related.is_empty());
         state.record(Resource::Node, Ok(nodes), at + Duration::from_millis(1600));
         let names = state.last.as_ref().unwrap().result.as_ref().unwrap();
         let visible = |age| {
@@ -716,9 +720,9 @@ mod tests {
         );
         assert_eq!(visible(TTL), ["/listener"]);
         state.record(Resource::Node, Err("timeout"), at);
-        assert!(state.related_nodes.is_none());
+        assert!(state.related.is_empty());
         let empty = Observation::decode(Resource::Service, "node\t/ghost\n");
-        assert!(empty.nodes.is_empty());
+        assert!(empty.related.is_empty());
     }
 
     #[test]
@@ -732,11 +736,11 @@ mod tests {
             )
         };
         let own = Observation::decode(Resource::Topic, "/parameter_events\ntopic\t/foreign\n");
-        assert!(own.topics.is_empty());
-        assert_eq!(peers().topics, ["/fruit"]);
+        assert!(own.related.is_empty());
+        assert_eq!(peers().related[&Resource::Topic], ["/fruit"]);
         assert!(
             Observation::decode(Resource::Node, "topic\t/orphan\n")
-                .topics
+                .related
                 .is_empty()
         );
         state.record(Resource::Node, Ok(peers()), start);
@@ -770,10 +774,56 @@ mod tests {
             1
         );
         state.record(Resource::Topic, Err("timeout"), at);
-        assert!(state.related_topics.is_none());
+        assert!(state.related.is_empty());
         state.record(Resource::Node, Ok(peers()), start);
         state.record(Resource::Service, Ok(Observation::default()), at);
-        assert!(state.related_topics.is_none());
+        assert!(state.related.is_empty());
+    }
+
+    #[test]
+    fn only_successful_service_queries_can_use_a_recent_node_view() {
+        let start = Instant::now();
+        let peers = || {
+            Observation::decode(
+                Resource::Node,
+                "/plant\ntopic\t/fruit\nservice\t/water\nservice\t/water\nservice\t/bad name\nservice\t/injected\t/other\n",
+            )
+        };
+        let mut state = State::default();
+        state.record(Resource::Node, Ok(peers()), start);
+        assert_eq!(state.related.len(), 2);
+        let at = start + Duration::from_millis(1613);
+        let direct = Observation::decode(Resource::Service, "service\t/invalid_source\n");
+        assert!(direct.related.is_empty());
+        state.record(Resource::Service, Ok(direct), at);
+        let names = state.last.as_ref().unwrap().result.as_ref().unwrap();
+        assert!(names.is_empty());
+        let visible = |at| {
+            state
+                .visible(Resource::Service, names, at)
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(visible(at), ["/water"]);
+        assert!(visible(start + TTL).is_empty());
+        assert_eq!(
+            state
+                .visible(Resource::Service, &["/water".into()], at)
+                .count(),
+            1
+        );
+        assert_eq!(state.visible(Resource::Topic, &[], at).count(), 0);
+
+        state.record(Resource::Node, Ok(peers()), start);
+        state.record(Resource::Service, Err("timeout"), at);
+        assert!(state.related.is_empty());
+        for (kind, data) in [
+            (Resource::Node, "service\t/orphan\n"),
+            (Resource::Topic, "/fruit\nservice\t/foreign\n"),
+            (Resource::Action, "/move\nservice\t/foreign\n"),
+        ] {
+            assert!(Observation::decode(kind, data).related.is_empty());
+        }
     }
 
     #[test]
@@ -782,8 +832,20 @@ mod tests {
         let mut state = State {
             environment: Some(Weak::new()),
             running: Some((Resource::Node, signal.clone())),
-            related_nodes: Some((Instant::now(), vec!["/previous_domain".into()])),
-            related_topics: Some((Instant::now(), vec!["/previous_topic".into()])),
+            related: BTreeMap::from([
+                (
+                    Resource::Node,
+                    (Instant::now(), vec!["/previous_domain".into()]),
+                ),
+                (
+                    Resource::Topic,
+                    (Instant::now(), vec!["/previous_topic".into()]),
+                ),
+                (
+                    Resource::Service,
+                    (Instant::now(), vec!["/previous_service".into()]),
+                ),
+            ]),
             last: Some(SnapshotData {
                 resource: Resource::Topic,
                 at: Instant::now(),
@@ -794,7 +856,6 @@ mod tests {
         state.invalidate();
         assert!(signal.load(Ordering::Acquire));
         assert!(state.running.is_none() && state.environment.is_none() && state.last.is_none());
-        assert!(state.related_nodes.is_none());
-        assert!(state.related_topics.is_none());
+        assert!(state.related.is_empty());
     }
 }

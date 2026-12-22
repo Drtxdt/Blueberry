@@ -116,7 +116,7 @@ def snapshot(nodes, kind):
 
 def emit(nodes, kind, current, include_related):
     # Leave space for middleware warnings under the process output cap.
-    # The requested resource always takes precedence over related nodes.
+    # The requested resource always takes precedence over related resources.
     remaining = 192 * 1024
     count = 0
 
@@ -138,14 +138,22 @@ def emit(nodes, kind, current, include_related):
     # A second short-lived participant can miss an announcement that was
     # visible here. Read the same participants' local graph before teardown.
     # No additional process, subscription or user-supplied filter.
-    resource = "topic" if kind == "node" else "node"
-    try:
-        related = snapshot(nodes, resource)
-    except (AttributeError, RuntimeError, OSError):
-        return
-    if resource == "topic":
-        related -= SYSTEM_TOPICS
-    write(related, resource + "\t")
+    resources = ("topic", "service") if kind == "node" else ("node",)
+    for resource in resources:
+        if count >= 4096 or remaining <= 0 or cancelled():
+            break
+        try:
+            related = snapshot(nodes, resource)
+        except (AttributeError, RuntimeError, OSError):
+            continue
+        if resource == "topic":
+            related -= SYSTEM_TOPICS
+        elif resource == "service":
+            # Parameter and logger services may be announced before the
+            # application. They are only useful in a direct service query.
+            related = {name for name in related if not name.endswith(MANAGEMENT)}
+        if not write(related, resource + "\t"):
+            break
 
 
 def cancelled():

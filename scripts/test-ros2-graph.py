@@ -79,7 +79,9 @@ def node_diagnostic(listener):
     established = ("bb_orchid_node", "/") in listener.get_node_names_and_namespaces()
     actual = subprocess.check_output(
         [cli, "node", "list", "--no-daemon", "--spin-time", "0.60"], timeout=4)
-    return dict(listener_node=established, cli_node=b"/bb_orchid_node" in actual.splitlines())
+    service = any(name == "/bb_orchid_service" for name, _ in listener.get_service_names_and_types())
+    return dict(listener_node=established, listener_service=service,
+                cli_node=b"/bb_orchid_node" in actual.splitlines())
 
 
 def wait_for_graph(listener):
@@ -252,6 +254,9 @@ class Shell:
             if self.events[-1]["resource"] == "topic":
                 event = self.events[-1]
                 assert event["application_topics"] + event["additional_topics"] > 0, event
+            if self.events[-1]["resource"] == "service":
+                event = self.events[-1]
+                assert event["observed"] + event["additional_services"] > 0, event
         os.write(self.fd, b"\t\x1b[21~")
         self.receive(b"\x1b]9009;read\x07")
         point, text = (self.root/"line").read_bytes().split(b"\0")
@@ -269,6 +274,9 @@ class Shell:
                         keys |= {"application_topics", "additional_topics"}
                         assert 0 <= obj["application_topics"] <= obj["observed"]
                         assert 0 <= obj["additional_topics"] <= 4096 - obj["observed"]
+                    if expected == "ready" and obj["resource"] == "service":
+                        keys.add("additional_services")
+                        assert 0 <= obj["additional_services"] <= 4096 - obj["observed"]
                     assert set(obj) == keys
                     if expected == "ready":
                         assert 0 <= obj["observed"] <= 4096

@@ -170,18 +170,33 @@ def unavailable(node, kind):
     raise RuntimeError("graph unavailable")
 
 
-def topics(node, kind):
+def endpoints(node, kind):
+    if kind == "service":
+        return {"/first/manage", "/second/log", "/grower/describe_parameters",
+                "/grower/water", "/bad\t/service"}
     assert kind == "topic"
     return {"/rosout", "/parameter_events", "/fruit", "/bad\t/topic"}
 
 
+def no_topics(node, kind):
+    if kind == "topic":
+        raise RuntimeError("topics unavailable")
+    return endpoints(node, kind)
+
+
 assert emitted("topic", {"/fruit"}, related) == ["/fruit", "node\t/grower"]
 assert emitted("service", {actual}, unavailable) == [actual]
-assert emitted("node", {"/plant"}, topics) == ["/plant", "topic\t/fruit"]
+assert emitted("node", {"/plant"}, endpoints) == [
+    "/plant", "topic\t/fruit", "service\t/grower/water"]
+assert emitted("node", {"/plant"}, no_topics) == ["/plant", "service\t/grower/water"]
 assert emitted("node", {"/plant"}, unavailable) == ["/plant"]
-assert emitted("node", set(), topics) == []
+assert emitted("node", set(), endpoints) == []
 assert emitted("service", {management}, related) == [management]
 assert emitted("topic", set(), related) == []
 full = {f"/topic_{i}" for i in range(4096)}
 assert emitted("topic", full, related) == sorted(full)
+assert emitted("node", full, endpoints) == sorted(full)
+# Related resources share the remaining space, in topic then service order.
+one_slot = set(sorted(full)[:-1])
+assert emitted("node", one_slot, endpoints) == sorted(one_slot) + ["topic\t/fruit"]
 print("ROS 2 delayed, missing, management-only, split and empty graph observations passed")
