@@ -35,6 +35,26 @@ with patch.dict(mark.__globals__, progress=SimpleNamespace(write=unavailable_pro
     mark("teardown")
 
 
+# A cancelled observer releases its own participant. No call to the
+# snapshot or publishing path may use data from the previous domain.
+for stop_at in range(3):
+    events = []
+    lifecycle = SimpleNamespace(
+        init=lambda **kw: events.append("init"),
+        try_shutdown=lambda: events.append("shutdown"),
+    )
+    def create():
+        events.append("create")
+        return SimpleNamespace(destroy_node=lambda: events.append("destroy"))
+
+    run = probe["run"]
+    with patch.dict(run.__globals__, rclpy=lifecycle, discovery_node=create,
+                    cancelled=lambda: len(events) >= stop_at):
+        run("topic")
+    assert events == ([], ["init", "shutdown"],
+                      ["init", "create", "destroy", "shutdown"])[stop_at], events
+
+
 def simulate(kind, events, startup=None):
     clock.now = 0.0
     observe = probe["observe"]

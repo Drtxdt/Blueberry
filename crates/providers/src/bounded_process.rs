@@ -22,26 +22,35 @@ pub fn capture(
 ) -> Result<Output, String> {
     let mut command = Command::new(target);
     command.args(args).current_dir(cwd);
-    capture_inner(command, cancelled, false)
+    capture_inner(command, cancelled, false, Stdio::null())
 }
 
 /// Preserve the caller's explicit working directory and environment policy.
 /// The same deadline, byte budget and cancellation apply to all adapters.
 pub fn capture_command(command: Command, cancelled: &AtomicBool) -> Result<Output, String> {
-    capture_inner(command, cancelled, true)
+    capture_inner(command, cancelled, true, Stdio::null())
+}
+
+/// A cooperating observer owns resources which need an explicit shutdown.
+/// The parent writes no data. Closing its private stdin notifies the child
+/// of cancellation, including when the parent itself exits.
+#[cfg(unix)]
+pub fn capture_observer(command: Command, cancelled: &AtomicBool) -> Result<Output, String> {
+    capture_inner(command, cancelled, true, Stdio::piped())
 }
 
 fn capture_inner(
     mut command: Command,
     cancelled: &AtomicBool,
     check_status: bool,
+    stdin: Stdio,
 ) -> Result<Output, String> {
     if cancelled.load(Ordering::Relaxed) {
         return Err("查询已取消".into());
     }
     let deadline = Instant::now() + Duration::from_secs(2);
     command
-        .stdin(Stdio::null())
+        .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .env("NO_COLOR", "1")
@@ -122,6 +131,19 @@ fn capture_inner(
         let mut closed = 0;
         loop {
             if cancelled.load(Ordering::Relaxed) {
+                // Only an observer has a piped stdin. Never wait on the
+                // editor thread or extend the original two-second bound.
+                // Ignore all output as soon as cancellation is requested.
+                if let Some(input) = child.stdin.take() {
+                    drop(input);
+                    let until = deadline.min(Instant::now() + Duration::from_millis(220));
+                    while Instant::now() < until && matches!(child.try_wait(), Ok(None)) {
+                        std::thread::sleep(
+                            Duration::from_millis(5)
+                                .min(until.saturating_duration_since(Instant::now())),
+                        );
+                    }
+                }
                 return Err("查询已取消".into());
             }
             if Instant::now() >= deadline {
@@ -174,6 +196,38 @@ fn capture_inner(
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
+    #[test]
+    fn cancelled_observer_can_release_resources_but_cannot_return_a_result() {
+        for cooperative in [true, false] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut command = Command::new("/bin/sh");
+            // No subprocess can outlive this fixture. The second command
+            // deliberately ignores EOF and must be stopped by the parent.
+            command
+                .current_dir(dir.path())
+                .arg("-c")
+                .arg(if cooperative {
+                    ": > ready; read -r line || { echo stale; : > cleaned; }"
+                } else {
+                    ": > ready; exec /bin/sleep 12"
+                });
+            let stop = AtomicBool::new(false);
+            std::thread::scope(|scope| {
+                let worker = scope.spawn(|| capture_observer(command, &stop));
+                let deadline = Instant::now() + Duration::from_secs(1);
+                while !dir.path().join("ready").exists() {
+                    assert!(Instant::now() < deadline, "observer did not start");
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                let now = Instant::now();
+                stop.store(true, Ordering::Release);
+                assert_eq!(worker.join().unwrap().unwrap_err(), "查询已取消");
+                assert!(now.elapsed() < Duration::from_secs(1));
+                assert_eq!(dir.path().join("cleaned").exists(), cooperative);
+            });
+        }
+    }
+
     #[test]
     fn live_query_stops_on_cancel_timeout_and_unsuccessful_exit() {
         let sleep = || {

@@ -1,6 +1,7 @@
 """Single bounded graph observation, embedded by ros_graph.rs on Linux."""
 from contextlib import ExitStack
 import os
+import select
 import sys
 import time
 
@@ -8,6 +9,7 @@ import time
 # Start the clock before importing the middleware and creating a participant.
 STARTED = time.monotonic()
 progress = None
+cancel_on_eof = False
 
 
 def mark(phase):
@@ -22,7 +24,8 @@ def mark(phase):
 # -I excludes the current directory, PYTHONPATH and user site packages.
 # The parent retained only canonical paths from the active system distro.
 if __name__ == "__main__":
-    if len(sys.argv) == 3:
+    cancel_on_eof = sys.argv[3:] == ["--cancel-on-eof"]
+    if len(sys.argv) >= 3:
         try:
             progress = open(sys.argv[2], "xb", buffering=0)
         except OSError:
@@ -145,6 +148,12 @@ def emit(nodes, kind, current, include_related):
     write(related, resource + "\t")
 
 
+def cancelled():
+    # Only the Rust observer launch provides this pipe. Never sample
+    # interactive input. EOF lets both contexts leave via their finally blocks.
+    return cancel_on_eof and bool(select.select([0], [], [], 0)[0])
+
+
 def observe(node, kind, *, started=None, include_related=False):
     # No additional process, subscription or extension of the original
     # observation budget. The parent also bounds imports and shutdown.
@@ -158,7 +167,7 @@ def observe(node, kind, *, started=None, include_related=False):
     nodes = [node]
     attempted = False
     with ExitStack() as stack:
-        while True:
+        while not cancelled():
             current = snapshot(nodes, kind)
             now = time.monotonic()
             if current != previous:
@@ -183,6 +192,8 @@ def observe(node, kind, *, started=None, include_related=False):
             if (not attempted and now - start < .85
                     and (now - start >= .08 if kind == "node" else
                          now - start >= backup_after and not has_application(kind, current))):
+                if cancelled():
+                    return
                 attempted = True
                 mark("second")
                 try:
@@ -195,20 +206,28 @@ def observe(node, kind, *, started=None, include_related=False):
             rclpy.spin_once(node, timeout_sec=.04)
 
 
-if __name__ == "__main__":
+def run(kind):
+    if cancelled():
+        return
     mark("init")
     rclpy.init(args=[])
     try:
+        if cancelled():
+            return
         mark("participant")
         observer = discovery_node()
         try:
             mark("observation")
-            observe(observer, sys.argv[1], started=STARTED, include_related=True)
+            observe(observer, kind, started=STARTED, include_related=True)
         finally:
             mark("teardown")
             observer.destroy_node()
     finally:
         rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    run(sys.argv[1])
     mark("exit")
     if progress is not None:
         progress.close()

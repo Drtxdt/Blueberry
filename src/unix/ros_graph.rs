@@ -225,9 +225,10 @@ fn collect(
     let mut cmd = command(kind, vars).ok_or("not-sourced")?;
     let progress = dir.path().join("progress");
     cmd.arg(&progress)
+        .arg("--cancel-on-eof")
         .env("HOME", dir.path())
         .env("ROS_HOME", dir.path());
-    let out = crate::bounded_process::capture_command(cmd, stop).map_err(|e| {
+    let out = crate::bounded_process::capture_observer(cmd, stop).map_err(|e| {
         if stop.load(Ordering::Relaxed) {
             "cancelled"
         } else if e.contains("2 秒") {
