@@ -22,12 +22,17 @@ import time
 from unix_pwsh_screen import TerminalScreen
 from unix_ide_fixture import fixture, settings
 
+POLICY_KEYS = (
+    "DOTNET_STARTUP_HOOKS", "DOTNET_TieredPGO",
+    "DOTNET_TC_CallCountingDelayMs", "COMPlus_TC_CallCountingDelayMs",
+    "DOTNET_TC_CallCountThreshold", "COMPlus_TC_CallCountThreshold",
+)
+
 PROFILE = r"""
 # Check the user profile and a child it starts, before the editor's init.ps1.
 # Use only synthetic, isolated variables and an absolute native program.
-[IO.File]::WriteAllText("$HOME/host-policy",
-    "$env:DOTNET_STARTUP_HOOKS|$env:DOTNET_TieredPGO|$env:DOTNET_TC_CallCountingDelayMs|$env:DOTNET_TC_CallCountThreshold|$env:COMPlus_TC_CallCountThreshold")
-/bin/sh -c 'printf "%s|%s|%s|%s|%s" "$DOTNET_STARTUP_HOOKS" "$DOTNET_TieredPGO" "$DOTNET_TC_CallCountingDelayMs" "$DOTNET_TC_CallCountThreshold" "$COMPlus_TC_CallCountThreshold" > "$HOME/child-policy"'
+[IO.File]::WriteAllText("$HOME/host-policy", "@HOST_POLICY@")
+/bin/sh -c 'printf "%s" "@CHILD_POLICY@" > "$HOME/child-policy"'
 # The adapter must leave these profile additions alone, including empty
 # entries and spaces, and strip its own module path before the first prompt.
 $env:PSModulePath = "$HOME/先 加::" + $env:PSModulePath + ":$HOME/后 加"
@@ -47,6 +52,8 @@ Set-PSReadLineKeyHandler -Chord F10 -ScriptBlock {
     [Console]::Write("\x1b]9009;read\x07")
 }
 """.replace(r"\x1b", chr(27)).replace(r"\x07", chr(7))
+PROFILE = PROFILE.replace("@HOST_POLICY@", "|".join("$env:" + name for name in POLICY_KEYS))
+PROFILE = PROFILE.replace("@CHILD_POLICY@", "|".join("$" + name for name in POLICY_KEYS))
 
 
 class Session:
@@ -275,13 +282,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", type=Path)
     args = parser.parse_args()
-    for scenario, policy, expected in [
-        (Session.run, {}, "||||"),
-        (Session.changed_endpoint, {"BB_TEST_DETACH": "1"}, "||||"),
-        (Session.abrupt_exit, {"DOTNET_TieredPGO": "1"}, "|1|||"),
-        (Session.abrupt_exit, {"DOTNET_TC_CallCountThreshold": "0x40"}, "|||0x40|"),
-        (Session.abrupt_exit, {"COMPlus_TC_CallCountThreshold": "0x60"}, "||||0x60"),
+    for scenario, policy in [
+        (Session.run, {}),
+        (Session.changed_endpoint, {"BB_TEST_DETACH": "1"}),
+        (Session.abrupt_exit, {"DOTNET_TieredPGO": "1"}),
+        (Session.abrupt_exit, {"DOTNET_TC_CallCountingDelayMs": "0"}),
+        (Session.abrupt_exit, {"COMPlus_TC_CallCountingDelayMs": "0x20"}),
+        (Session.abrupt_exit, {"DOTNET_TC_CallCountThreshold": "0x40"}),
+        (Session.abrupt_exit, {"COMPlus_TC_CallCountThreshold": "0x60"}),
     ]:
+        expected = "|".join(policy.get(name, "") for name in POLICY_KEYS)
         with tempfile.TemporaryDirectory() as home:
             editor = Session(str(args.exe.resolve()), Path(home), runtime=policy)
             try:

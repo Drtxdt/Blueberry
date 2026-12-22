@@ -13,11 +13,10 @@ pub(crate) fn prepare(command: &mut Command, dir: &Path, exe: &Path) -> Result<(
     }
     let bridge = dir.join("UnixBridge.dll");
     fs::write(&bridge, BRIDGE)?;
-    // Avoid a burst of background recompilation after editing stops. Keep
-    // tiered compilation, start counting calls immediately and avoid dynamic
-    // profile instrumentation in this interactive host only. At the default
-    // promotion threshold, short edits can leave hundreds of milliseconds of
-    // compilation queued. Promote frequently used methods after 128 calls.
+    // Give startup a short head start before tiered compilation competes
+    // for CPU. Counting immediately can stall the first prompt on one core,
+    // while a long delay can leave compilation queued after editing stops.
+    // Keep the 128-call threshold and skip dynamic PGO in this host only.
     // Never compose with user hooks or override an explicit runtime policy.
     if bridge.is_absolute()
         && bridge.to_str().is_some_and(|s| !s.contains(':'))
@@ -40,7 +39,7 @@ pub(crate) fn prepare(command: &mut Command, dir: &Path, exe: &Path) -> Result<(
         command
             .env("DOTNET_STARTUP_HOOKS", &bridge)
             .env("DOTNET_TieredPGO", "0")
-            .env("DOTNET_TC_CallCountingDelayMs", "0")
+            .env("DOTNET_TC_CallCountingDelayMs", "0xa")
             .env("DOTNET_TC_CallCountThreshold", "0x80");
     }
     // Include explicit system paths. pwsh may otherwise prepend bundled
