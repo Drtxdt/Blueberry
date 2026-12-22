@@ -10,6 +10,7 @@ function __blueberry_edit
     set -l line "$state[2]"
     __blueberry_clear
     set -l reply
+    set -l redraw 0
     if set -q __blueberry_env
         set reply (printf '%s' "$line" | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" live | string split -m1 \t)
     else
@@ -20,13 +21,18 @@ function __blueberry_edit
         if not set -q before[3]; and test "$before[1]" = "$point"; and test "$before[2]" = "$line"
             commandline -r -- "$reply[2]"
             commandline -C "$reply[1]"
+            set redraw 1
         end
     end
     if test @AUTO@ = 1
         set -g __blueberry_skip (commandline -b | string collect)
         set -g __blueberry_point (commandline -C)
     end
-    commandline -f repaint
+    # The alternate screen has already restored an unchanged command line.
+    # Running a VCS prompt here can consume the next Ctrl+C after Esc/F6.
+    if test $redraw = 1
+        commandline -f repaint
+    end
 end
 function __blueberry_bind
     if bind "$argv[1]" >/dev/null 2>&1

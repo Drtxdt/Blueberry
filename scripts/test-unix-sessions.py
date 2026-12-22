@@ -125,6 +125,48 @@ def fish_line(session, root):
     return witness.read_text(encoding="utf-8")
 
 
+def fish_cancel(exe, automatic):
+    # A prompt that runs an external command can take SIGINT away from
+    # the line editor. Exercise the gap immediately after leaving F6.
+    with tempfile.TemporaryDirectory(prefix="blueberry-fish-cancel-") as name:
+        root = Path(name)
+        s = Session(exe, "fish", root, auto=automatic)
+        try:
+            s.send("function fish_prompt; command sleep 0.08; printf 'slow> '; end; "
+                   "function git; printf 'UNEXPECTED_SUBMISSION'; end; " + FISH_PROBE)
+            s.expect("BBFISHLINE")
+            s.expect("slow> ")
+            s.poll(.15)
+            for key, width in (("\x03", 55), ("\x1b", 100)):
+                s.send("git sw")
+                s.poll(.15)
+                s.send("\x1b[17~")
+                s.expect("\x1b[?1049h", raw=True)
+                s.expect("switch")
+                s.resize(width)
+                s.poll(.18)
+                s.send(key)
+                s.expect("\x1b[?1049l", raw=True)
+                # No intervening edit, delay, or extra interrupt. Never
+                # submit the command to find out if the buffer was cleared.
+                s.cancel()
+                after = fish_line(s, root)
+                assert after == "", f"Ctrl+C after menu return left {after!r}"
+            s.send("git sw")
+            s.poll(.15)
+            s.send("\x1b[17~")
+            s.expect("\x1b[?1049h", raw=True)
+            s.expect("switch")
+            s.send("\x03")
+            s.expect("\x1b[?1049l", raw=True)
+            assert fish_line(s, root) == "git sw", "first Ctrl+C must only dismiss F6"
+            s.cancel()
+            assert fish_line(s, root) == ""
+            print("PASS fish slow prompt / F6 cancellation / Ctrl+C", automatic, flush=True)
+        finally:
+            s.close()
+
+
 def check(exe, shell):
     with tempfile.TemporaryDirectory(prefix="blueberry-pty-") as name:
         root = Path(name)
@@ -232,6 +274,9 @@ def check(exe, shell):
             s.send("\x03")
             s.expect("\x1b[?1049l",raw=True)
             s.cancel()
+            if shell == "fish":
+                after = fish_line(s, root)
+                assert after == "", f"Ctrl+C after resize left {after!r}"
             s.send("printf 'OK%s\\n' 123\r")
             s.expect("OK123")
             print("PASS",shell,"native Tab / menu / inspect / edit / resize / interrupt",flush=True)
@@ -341,6 +386,9 @@ if __name__ == "__main__":
     failed=[]
     for sh in opts.shells:
         try:
+            if sh == "fish":
+                fish_cancel(str(opts.exe.resolve()), False)
+                fish_cancel(str(opts.exe.resolve()), True)
             for i in range(opts.repeat):
                 check(str(opts.exe.resolve()),sh)
                 if sh=="bash": languages(str(opts.exe.resolve()))
