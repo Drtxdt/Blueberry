@@ -1,33 +1,27 @@
 # The result is data. Never evaluate returned text as a shell command.
 function __blueberry_edit
     test -n "$__blueberry_in"; or return
-    # Capture cursor and buffer in one substitution. An extra line cannot
-    # be represented by the single-line editor protocol, even after a paste.
-    set -l state (commandline -C; commandline -b)
-    set -q state[1]; or return
-    set -q state[3]; and return
-    set -l point "$state[1]"
-    set -l line "$state[2]"
-    __blueberry_clear
+    # Stream Fish's own cursor and buffer into the foreground client.
+    # The reply echoes the original snapshot only when a row was accepted.
     set -l response
-    set -l redraw 0
-    # Let the foreground editor finish before splitting its single reply.
-    # A trailing pipeline stage also runs on every cancelled F6 or F7.
+    if test @AUTO@ = 1
+        __blueberry_clear
+    end
     if set -q __blueberry_env
-        set response (printf '%s' "$line" | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point" live)
+        set response (begin; commandline -C; commandline -b; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish live)
     else
-        set response (begin; printf '%s\0\0' "$line"; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" "$point")
+        set response (begin; commandline -C; commandline -b; printf '\0\0'; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish)
     end
-    set -l reply
+    set -l redraw 0
     if set -q response[1]; and not set -q response[2]
-        set reply (string split -m1 \t -- "$response[1]")
-    end
-    if test (count $reply) = 2; and string match -qr '^[0-9]+$' -- "$reply[1]"
-        set -l before (commandline -C; commandline -b)
-        if not set -q before[3]; and test "$before[1]" = "$point"; and test "$before[2]" = "$line"
-            commandline -r -- "$reply[2]"
-            commandline -C "$reply[1]"
-            set redraw 1
+        set -l reply (string split \t -- "$response[1]")
+        if test (count $reply) = 4; and string match -qr '^[0-9]+$' -- "$reply[3]"
+            set -l before (commandline -C; commandline -b)
+            if not set -q before[3]; and test "$before[1]" = "$reply[1]"; and test "$before[2]" = "$reply[2]"
+                commandline -r -- "$reply[4]"
+                commandline -C "$reply[3]"
+                set redraw 1
+            end
         end
     end
     if test @AUTO@ = 1

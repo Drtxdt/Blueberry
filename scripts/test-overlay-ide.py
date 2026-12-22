@@ -311,6 +311,66 @@ def fish_commands(exe):
             editor.close()
 
 
+def fish_foreground_snapshot(exe):
+    # Feed a deliberate trailing newline through the native buffer. A
+    # command substitution that trims it could apply a single-line edit.
+    setup = r"""
+function _bb_two_lines
+    commandline -r -- 'git sw
+'
+    printf '\033]9009;two-lines\007' >/dev/tty
+end
+function _bb_late
+    set -g BLUEBERRY_BIN "$HOME/reply"
+    __blueberry_edit menu
+    printf '\033]9009;returned\007' >/dev/tty
+end
+bind \e\[23~ _bb_late
+bind \e\[24~ _bb_two_lines
+"""
+    returned = b"\033]9009;returned\007"
+    for automatic in (False, True):
+        with tempfile.TemporaryDirectory(prefix="bb-fish-snapshot-") as td:
+            root = Path(td)
+            fixture(root)
+            editor = Editor(str(exe), "fish", root, fish_setup=setup, automatic=automatic)
+            try:
+                editor.send(b"", b"bb> ", wait=12)
+                editor.send(wait=.12)
+                editor.send(F7, "工作台".encode())
+                editor.send(ESC, END)
+                editor.send(wait=.12)
+                editor.check("")
+                editor.send("echo 中文🍇")
+                editor.send(F7, "工作台".encode())
+                editor.send(ESC, END)
+                editor.send(wait=.12)
+                editor.check("echo 中文🍇")
+                editor.send(b"\003", wait=.25)
+                editor.send(b"\033[24~", b"\033]9009;two-lines\007")
+                editor.send(wait=.12)
+                result = editor.send(F6+F10, READ)
+                assert b"\033[?1049h" not in result
+                editor.send(wait=.12)
+                editor.send(b"\003", wait=.25)
+                editor.check("")
+
+                # Simulate a reply for a different cursor, then different
+                # text. The last reply proves the fixture can apply an edit.
+                editor.send("git sw")
+                for snapshot, expected in (("5\tgit sw", "git sw"), ("6\tgit sh", "git sw"),
+                                           ("6\tgit sw", "git switch")):
+                    stub = root/"reply"
+                    stub.write_text("#!/bin/sh\ncat >/dev/null\n"
+                                    f"printf '{snapshot}\\t10\\tgit switch\\n'\n")
+                    stub.chmod(0o700)
+                    editor.send(b"\033[23~", returned)
+                    editor.send(wait=.12)
+                    editor.check(expected)
+            finally:
+                editor.close()
+
+
 def check_fish_history_suggestion(editor, enabled):
     # The tail exists only in the temporary Fish history. The screen may
     # show it, but the read-only widget must still see just the typed prefix.
@@ -453,4 +513,5 @@ if __name__ == "__main__":
         fish_packet_recovery(exe)
         fish_bindings(exe)
         fish_commands(exe)
+        fish_foreground_snapshot(exe)
         fish_inline_preference(exe)

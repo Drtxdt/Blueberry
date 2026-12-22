@@ -144,7 +144,37 @@ fn foreground_relay_limits_each_request_to_a_complete_line() {
     }
 }
 
-/// The shell passes only the operation and cursor as arguments. Buffer bytes
+// Both commandline builtins append one newline. Remove exactly the
+// framing bytes. A second line (even an empty one) is never an edit.
+fn fish_snapshot(input: &str) -> Option<(usize, &str)> {
+    let (cursor, line) = input.strip_suffix('\n')?.split_once('\n')?;
+    let point = cursor.parse().ok()?;
+    (line.len() <= 32768 && !line.chars().any(char::is_control) && point <= line.chars().count())
+        .then_some((point, line))
+}
+
+#[test]
+fn fish_snapshot_preserves_whitespace_and_checks_scalar_offsets() {
+    assert_eq!(fish_snapshot("0\n\n"), Some((0, "")));
+    assert_eq!(fish_snapshot("3\n 中🍇  \n"), Some((3, " 中🍇  ")));
+    for bad in [
+        "1\n",
+        "0\nabc",
+        "\n\n",
+        "1\n\n",
+        "2\n🍇\n",
+        "1\ngit\n\n",
+        "2\nab\ncd\n",
+        "1\nx\tbad\n",
+        "0\nx\r\n",
+        "0\n\0\n",
+    ] {
+        assert!(fish_snapshot(bad).is_none());
+    }
+    assert!(fish_snapshot(&format!("0\n{}\n", "x".repeat(32769))).is_none());
+}
+
+/// Buffer bytes and the Fish cursor stay off the command line. They
 /// travel through stdin. Never print executable shell syntax or terminal
 /// escapes on the return channel.
 pub fn interact() -> Result<u32> {
@@ -155,10 +185,19 @@ pub fn interact() -> Result<u32> {
         return relay();
     }
     ensure!(kind == "menu" || kind == "hub", "Invalid operation");
-    let point = args.next().context("Missing cursor")?.parse::<usize>()?;
-    let mut line = String::new();
-    std::io::stdin().take(131072).read_to_string(&mut line)?;
-    let (line, names) = line.split_once('\0').unwrap_or((&line, ""));
+    let cursor = args.next().context("Missing cursor")?;
+    let fish = cursor == "fish";
+    let mut input = String::new();
+    std::io::stdin().take(131072).read_to_string(&mut input)?;
+    let (body, names) = input.split_once('\0').unwrap_or((&input, ""));
+    let (point, line) = if fish {
+        let Some(snapshot) = fish_snapshot(body) else {
+            return Ok(0);
+        };
+        snapshot
+    } else {
+        (cursor.parse::<usize>()?, body)
+    };
     let cwd = env::current_dir()?;
     let cwd = cwd.to_str().context("Non UTF-8 cwd")?;
     if line.len() > 32768 || cwd.chars().chain(line.chars()).any(char::is_control) {
@@ -201,7 +240,12 @@ pub fn interact() -> Result<u32> {
                     "Unsafe edit"
                 );
                 drop(display);
-                println!("{offset}\t{text}");
+                if fish {
+                    // The originating editor verifies both fields again before applying.
+                    println!("{point}\t{line}\t{offset}\t{text}");
+                } else {
+                    println!("{offset}\t{text}");
+                }
                 return Ok(0);
             }
             "watch" if payload.is_empty() => {}
