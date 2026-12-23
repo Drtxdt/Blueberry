@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.13"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.14"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -211,10 +211,9 @@ namespace Microsoft.PowerShell
         // short. The key-read and request events transfer queue ownership.
         private bool _editorRefillPending;
 
-        // This is a readiness hint for PSReadLine's existing reader. Never
-        // consume or dispatch a Windows input record here. Repeated calls to
-        // Console.KeyAvailable can cost several console-server round trips
-        // per ordinary character (including its key-up).
+        // Used only on PSReadLine's input thread during a bounded outer read.
+        // Console.ReadKey can make a separate console-server round trip for
+        // every key down and every release in a paste.
         [StructLayout(LayoutKind.Explicit, Size = 20)]
         private struct EditorInputRecord
         {
@@ -233,13 +232,18 @@ namespace Microsoft.PowerShell
         private static extern bool EditorPeek(IntPtr handle, [Out] EditorInputRecord[] records,
                                              uint length, out uint read);
 
+        [DllImport("kernel32.dll", EntryPoint = "ReadConsoleInputW", ExactSpelling = true)]
+        private static extern bool EditorRead(IntPtr handle, [Out] EditorInputRecord[] records,
+                                             uint length, out uint read);
+
         private EditorInputRecord[] _editorLookahead;
 
         private static bool EditorOrdinaryKey(ushort key, ushort text, uint state, ushort repeat)
         {
             // Exclude physical modifiers, control/escape records, composition,
             // repetitions and key codes that Console.ReadKey can ignore.
-            if ((state & 31u) != 0 || repeat != 1 || text < 32 || text > 126 ||
+            // Only Num Lock, Scroll Lock and Caps Lock are harmless here.
+            if ((state & ~0xe0u) != 0 || repeat != 1 || text < 32 || text > 126 ||
                 (text >= 'A' && text <= 'Z')) return false;
             return key == 0 || key == 32 || (key >= 48 && key <= 57) ||
                    (key >= 65 && key <= 90) || (key >= 186 && key <= 192) ||
@@ -268,15 +272,27 @@ namespace Microsoft.PowerShell
             return keys;
         }
 
-        private int EditorReadyCount()
+        private static bool EditorRelease(EditorInputRecord up, EditorInputRecord down)
         {
+            return up.Kind == 1 && up.Down == 0 && up.Repeat == 1 &&
+                up.Key == down.Key && (up.Text == 0 || up.Text == down.Text) &&
+                up.State == down.State;
+        }
+
+        private int EditorReadyCount(out EditorInputRecord head)
+        {
+            head = default;
             var records = _editorLookahead ?? (_editorLookahead = new EditorInputRecord[64]);
             try
             {
                 uint count;
                 if (!EditorPeek(EditorInputHandle(-10), records, (uint)records.Length, out count))
                     return 0;
-                return EditorReadyPrefix(records, count);
+                var ready = EditorReadyPrefix(records, count);
+                if (ready >= 4 && EditorRelease(records[1], records[0]) &&
+                    _queuedKeys.Count == 1 && !_boundText[EditorAscii(_queuedKeys.Peek())])
+                    head = records[0];
+                return ready;
             }
             catch (DllNotFoundException) { return 0; }
             catch (EntryPointNotFoundException) { return 0; }
@@ -284,8 +300,9 @@ namespace Microsoft.PowerShell
             finally { Array.Clear(records, 0, records.Length); }
         }
 
-        private bool EditorInputAvailable(bool afterWake, ref int remaining)
+        private bool EditorInputAvailable(bool afterWake, ref int remaining, out EditorInputRecord head)
         {
+            head = default;
             if (remaining > 0)
             {
                 remaining--;
@@ -303,9 +320,114 @@ namespace Microsoft.PowerShell
                 _console is Internal.VirtualTerminal && Internal.VirtualTerminal.EditorReadsConsole &&
                 !_charMap.InEscapeSequence)
             {
-                remaining = Math.Max(0, EditorReadyCount() - 1);
+                remaining = Math.Max(0, EditorReadyCount(out head) - 1);
             }
             return true;
+        }
+
+        // The first down was seen by Peek and must have just been consumed
+        // by the normal Console.ReadKey. A cached repeat would leave that
+        // down at the front. Require its matching release before taking any
+        // more input, then stop at the first incomplete or non-text pair.
+        private static int EditorPairCount(EditorInputRecord head, ConsoleKeyInfo actual,
+                                           EditorInputRecord[] records, uint count, bool[] bound)
+        {
+            if (count < 3 || head.Kind != 1 || head.Down == 0 ||
+                !EditorOrdinaryKey(head.Key, head.Text, head.State, head.Repeat) ||
+                actual.Modifiers != 0 || (ushort)actual.Key != head.Key || actual.KeyChar != head.Text ||
+                bound[head.Text] || !EditorRelease(records[0], head)) return 0;
+            int pairs = 0;
+            for (int i = 1; i + 1 < count; i += 2)
+            {
+                var down = records[i];
+                if (down.Kind != 1 || down.Down == 0 ||
+                    !EditorOrdinaryKey(down.Key, down.Text, down.State, down.Repeat) ||
+                    bound[down.Text] || !EditorRelease(records[i + 1], down)) break;
+                pairs++;
+            }
+            return pairs;
+        }
+
+        private bool EditorQueueKey(ConsoleKeyInfo input, bool afterWake)
+        {
+            // Keep the original character map, including its handling of
+            // incomplete escape sequences, and drain it after every key.
+            _charMap.ProcessKey(input);
+            bool stop = false;
+            while (_charMap.KeyAvailable)
+            {
+                var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
+                _lastNKeys.Enqueue(key);
+                _queuedKeys.Enqueue(key);
+                if (afterWake && !EditorPrintable(key)) stop = true;
+            }
+            return stop;
+        }
+
+        // Peek and Read are separate calls. If the console changes between
+        // them never manufacture keys from the peek. Preserve actual input,
+        // including modifier state, repeats and Alt-numpad release text.
+        private static ConsoleKeyInfo? EditorRecordKey(EditorInputRecord r)
+        {
+            if (r.Kind != 1) return null;
+            int key = r.Key;
+            bool alt = (r.State & 3) != 0;
+            if (r.Down == 0)
+            {
+                if (key != 0x12 || r.Text == 0) return null;
+            }
+            else
+            {
+                if (((key >= 0x10 && key <= 0x12) || key == 0x14 || key == 0x90 || key == 0x91) &&
+                    (r.Text == 0 || Environment.Version.Major != 4))
+                    return null;
+                if (alt && ((key >= 0x60 && key <= 0x69) ||
+                    (((r.State & 0x100) == 0 || Environment.Version.Major == 4) &&
+                        (key == 0x0c || key == 0x2d || (key >= 0x21 && key <= 0x28)))))
+                    return null;
+            }
+            return new ConsoleKeyInfo((char)r.Text, (ConsoleKey)(key <= 255 ? key : 0),
+                (r.State & 16) != 0, alt, (r.State & 12) != 0);
+        }
+
+        private bool EditorReadPairs(EditorInputRecord head, ConsoleKeyInfo current, bool afterWake,
+                                     ref int remaining)
+        {
+            // Do not extend the original prefix with newly arrived input.
+            int limit = remaining;
+            remaining = 0;
+            if (_charMap.InEscapeSequence || _cancelReadCancellationToken.IsCancellationRequested ||
+                _readkeyStopwatch.ElapsedMilliseconds > 2) return false;
+            var records = _editorLookahead;
+            uint read;
+            try
+            {
+                try
+                {
+                    var handle = EditorInputHandle(-10);
+                    uint count;
+                    if (!EditorPeek(handle, records, (uint)records.Length, out count)) return false;
+                    int pairs = EditorPairCount(head, current, records, Math.Min(count, (uint)(1 + 2 * limit)), _boundText);
+                    // One bounded transfer of at most 31 more ordinary keys.
+                    if (pairs < 3 || !_editorReadBurst || _cancelReadCancellationToken.IsCancellationRequested ||
+                        _closingWaitHandle.WaitOne(0) || _readkeyStopwatch.ElapsedMilliseconds > 2 ||
+                        !EditorRead(handle, records, (uint)(1 + 2 * pairs), out read))
+                        return false;
+                }
+                catch (DllNotFoundException) { return false; }
+                catch (EntryPointNotFoundException) { return false; }
+                catch (System.Security.SecurityException) { return false; }
+                bool stop = false;
+                for (int i = 0; i < read; i++)
+                {
+                    var key = EditorRecordKey(records[i]);
+                    if (!key.HasValue) continue;
+                    int repeat = Math.Max(1, (int)records[i].Repeat);
+                    for (int n = 0; n < repeat; n++) stop |= EditorQueueKey(key.Value, afterWake);
+                }
+                return stop;
+            }
+            finally { Array.Clear(records, 0, records.Length); }
         }
 
         private bool EditorCanDequeue()
@@ -350,6 +472,32 @@ namespace Microsoft.PowerShell
         // The reader may collect a burst, but never inspects user bindings or
         // touches editor state. Dispatch and undo still run one key at a time.
         private volatile bool _editorReadBurst;
+
+        // Snapshot bindings on the editor thread before signalling the worker.
+        // Slot zero also excludes non-ASCII or non-printable wakeup keys.
+        private bool[] _boundText;
+
+        private static int EditorAscii(PSKeyInfo key)
+        {
+            if (!EditorPrintable(key)) return 0;
+            string name = key.KeyStr;
+            if (name == "Spacebar") return 32;
+            return name[0] <= 126 ? (int)name[0] : 0;
+        }
+
+        private bool EditorStartBurst()
+        {
+            if (!EditorCanReadBurst()) return false;
+            if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+            {
+                if (_boundText == null) _boundText = new bool[127];
+                else Array.Clear(_boundText, 0, _boundText.Length);
+                _boundText[0] = true;
+                foreach (var key in _dispatchTable.Keys)
+                    _boundText[EditorAscii(key)] = true;
+            }
+            return true;
+        }
 
         private bool EditorCanReadBurst()
         {

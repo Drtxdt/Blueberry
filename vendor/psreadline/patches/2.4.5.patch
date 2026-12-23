@@ -11,7 +11,7 @@
          {
 --- a/PSReadLine/ReadLine.cs
 +++ b/PSReadLine/ReadLine.cs
-@@ -91,9 +91,12 @@
+@@ -91,29 +91,30 @@
              return runspace?.ConnectionInfo != null;
          }
 
@@ -23,17 +23,24 @@
 +            bool stop = false;
 -            while (_console.KeyAvailable)
 +            int remaining = -1;
-+            while (EditorInputAvailable(afterWake, ref remaining))
++            while (EditorInputAvailable(afterWake, ref remaining, out var head))
              {
-                 // _charMap is only guaranteed to accumulate input while KeyAvailable
-@@ -106,14 +109,20 @@
-                     var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
-                     _lastNKeys.Enqueue(key);
-                     _queuedKeys.Enqueue(key);
+-                // _charMap is only guaranteed to accumulate input while KeyAvailable
+-                // returns false. Make sure to check KeyAvailable after every ProcessKey call,
+-                // and clear it in a loop in case the input was something like ^[[1 which can
+-                // be 3, 2, or part of 1 key depending on timing.
+-                _charMap.ProcessKey(_console.ReadKey());
+-                while (_charMap.KeyAvailable)
+-                {
+-                    var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
+-                    _lastNKeys.Enqueue(key);
+-                    _queuedKeys.Enqueue(key);
 -                }
 -                if (_readkeyStopwatch.ElapsedMilliseconds > 2)
-+                    if (afterWake && !EditorPrintable(key)) stop = true;
-+                }
++                var input = _console.ReadKey();
++                stop = EditorQueueKey(input, afterWake);
++                if (!stop && head.Down != 0)
++                    stop = EditorReadPairs(head, input, afterWake, ref remaining);
 +                if (stop || _readkeyStopwatch.ElapsedMilliseconds > 2)
                  {
 +                    _editorRefillPending = !stop && _editorReadBurst && _queuedKeys.Count > 1 && System.Environment.OSVersion.Platform == System.PlatformID.Win32NT;
@@ -50,7 +57,7 @@
              if (_queuedKeys.Count == 0)
              {
                  while (!_charMap.KeyAvailable)
-@@ -147,6 +156,11 @@
+@@ -147,6 +148,11 @@
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
                  }
@@ -62,7 +69,7 @@
              }
          }
 
-@@ -166,8 +180,11 @@
+@@ -166,8 +172,11 @@
              }
          }
  
@@ -76,11 +83,11 @@
              // Reading a key is handled on a different thread.  During process shutdown,
              // PowerShell will wait in it's ConsoleCtrlHandler until the pipeline has completed.
              // If we're running, we're most likely blocked waiting for user input.
-@@ -189,9 +206,11 @@
+@@ -189,9 +198,11 @@
              else
              {
                  // Set an event so the 'readkey thread' actually attempts to read a key.
-+                _singleton._editorReadBurst = editorSafePoint && !_singleton.Options.ScreenReaderModeEnabled && _singleton.EditorCanReadBurst();
++                _singleton._editorReadBurst = editorSafePoint && !_singleton.Options.ScreenReaderModeEnabled && _singleton.EditorStartBurst();
                  _singleton._readKeyWaitHandle.Set();
              }
  
@@ -88,7 +95,7 @@
              int handleId;
              System.Management.Automation.PowerShell ps = null;
  
-@@ -203,7 +222,12 @@
+@@ -203,7 +214,12 @@
                      //   - a key is pressed
                      //   - the console is exiting
                      //   - 300ms timeout - to process events if we're idle
@@ -102,7 +109,7 @@
                      if (handleId != WaitHandle.WaitTimeout)
                      {
                          break;
-@@ -263,6 +287,7 @@
+@@ -263,6 +279,7 @@
                              int cursorTop = _singleton._console.CursorTop;
  
                              // Start the pipeline to process events.
@@ -110,7 +117,7 @@
                              ps.Invoke();
  
                              // Check if any event handler writes console output to the best of our effort, and adjust the initial coordinates in that case.
-@@ -300,6 +325,7 @@
+@@ -300,6 +317,7 @@
                                  _singleton._lineAcceptedExceptionThrown = true;
                                  throw new LineAcceptedException();
                              }
@@ -118,7 +125,7 @@
                          }
                      }
                  }
-@@ -427,7 +453,7 @@
+@@ -427,7 +445,7 @@
  
                      _singleton._readLineReady = true;
                      _singleton._cancelReadCancellationToken = cancellationToken;
@@ -127,7 +134,7 @@
                  }
                  catch (OperationCanceledException)
                  {
-@@ -556,8 +582,9 @@
+@@ -556,8 +574,9 @@
  
                  try
                  {
@@ -139,7 +146,7 @@
                  }
                  catch (LineAcceptedException)
                  {
-@@ -639,6 +666,7 @@
+@@ -639,6 +658,7 @@
                          _moveToLineDesiredColumn = -1;
                      }
                  }
@@ -147,7 +154,7 @@
              }
          }
  
-@@ -668,5 +696,5 @@
+@@ -668,5 +688,5 @@
 -        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg)
 +        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg, ConsoleKeyInfo? resolvedKey = null)
          {

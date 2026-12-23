@@ -11,7 +11,7 @@
          {
 --- a/PSReadLine/ReadLine.cs
 +++ b/PSReadLine/ReadLine.cs
-@@ -87,9 +87,12 @@
+@@ -87,29 +87,30 @@
              return runspace?.ConnectionInfo != null;
          }
 
@@ -23,17 +23,24 @@
 +            bool stop = false;
 -            while (_console.KeyAvailable)
 +            int remaining = -1;
-+            while (EditorInputAvailable(afterWake, ref remaining))
++            while (EditorInputAvailable(afterWake, ref remaining, out var head))
              {
-                 // _charMap is only guaranteed to accumulate input while KeyAvailable
-@@ -102,14 +105,20 @@
-                     var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
-                     _lastNKeys.Enqueue(key);
-                     _queuedKeys.Enqueue(key);
+-                // _charMap is only guaranteed to accumulate input while KeyAvailable
+-                // returns false. Make sure to check KeyAvailable after every ProcessKey call,
+-                // and clear it in a loop in case the input was something like ^[[1 which can
+-                // be 3, 2, or part of 1 key depending on timing.
+-                _charMap.ProcessKey(_console.ReadKey());
+-                while (_charMap.KeyAvailable)
+-                {
+-                    var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
+-                    _lastNKeys.Enqueue(key);
+-                    _queuedKeys.Enqueue(key);
 -                }
 -                if (_readkeyStopwatch.ElapsedMilliseconds > 2)
-+                    if (afterWake && !EditorPrintable(key)) stop = true;
-+                }
++                var input = _console.ReadKey();
++                stop = EditorQueueKey(input, afterWake);
++                if (!stop && head.Down != 0)
++                    stop = EditorReadPairs(head, input, afterWake, ref remaining);
 +                if (stop || _readkeyStopwatch.ElapsedMilliseconds > 2)
                  {
 +                    _editorRefillPending = !stop && _editorReadBurst && _queuedKeys.Count > 1 && System.Environment.OSVersion.Platform == System.PlatformID.Win32NT;
@@ -50,7 +57,7 @@
              if (_queuedKeys.Count == 0)
              {
                  while (!_charMap.KeyAvailable)
-@@ -143,6 +152,11 @@
+@@ -143,6 +144,11 @@
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
                  }
@@ -62,7 +69,7 @@
              }
          }
 
-@@ -167,8 +181,11 @@
+@@ -167,8 +173,11 @@
              }
          }
  
@@ -76,18 +83,18 @@
              // Reading a key is handled on a different thread.  During process shutdown,
              // PowerShell will wait in it's ConsoleCtrlHandler until the pipeline has completed.
              // If we're running, we're most likely blocked waiting for user input.
-@@ -182,8 +199,10 @@
+@@ -182,8 +191,10 @@
              // be unblocked and instead blocks on events we control.
 
              // First, set an event so the thread to read a key actually attempts to read a key.
-+            _singleton._editorReadBurst = editorSafePoint && _singleton.EditorCanReadBurst();
++            _singleton._editorReadBurst = editorSafePoint && _singleton.EditorStartBurst();
              _singleton._readKeyWaitHandle.Set();
  
 +            var editorWaitHandles = _singleton.EditorWaitHandles(editorSafePoint);
              int handleId;
              System.Management.Automation.PowerShell ps = null;
  
-@@ -197,7 +216,12 @@
+@@ -197,7 +208,12 @@
                      //   - 300ms - to process events if we're idle
                      //   - processing of events is requested externally
                      //   - ReadLine cancellation is requested externally
@@ -101,7 +108,7 @@
                      if (handleId != WaitHandle.WaitTimeout && handleId != EventProcessingRequested)
                          break;
  
-@@ -237,12 +261,14 @@
+@@ -237,12 +253,14 @@
                              // and rerender if so.
                              var console = _singleton._console;
                              var y = console.CursorTop;
@@ -116,7 +123,7 @@
                          }
                      }
                  }
-@@ -361,7 +387,7 @@
+@@ -361,7 +379,7 @@
  
                      _singleton._cancelReadCancellationToken = cancellationToken;
                      _singleton._requestKeyWaitHandles[2] = _singleton._cancelReadCancellationToken.WaitHandle;
@@ -125,7 +132,7 @@
                  }
                  catch (OperationCanceledException)
                  {
-@@ -480,8 +506,9 @@
+@@ -480,8 +498,9 @@
                  var moveToLineCommandCount = _moveToLineCommandCount;
                  var moveToEndOfLineCommandCount = _moveToEndOfLineCommandCount;
  
@@ -137,7 +144,7 @@
                  if (_inputAccepted)
                  {
                      return MaybeAddToHistory(_buffer.ToString(), _edits, _undoEditIndex);
-@@ -552,6 +579,7 @@
+@@ -552,6 +571,7 @@
                          _moveToLineDesiredColumn = -1;
                      }
                  }
@@ -145,7 +152,7 @@
              }
          }
  
-@@ -581,5 +609,5 @@
+@@ -581,5 +601,5 @@
 -        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg)
 +        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg, ConsoleKeyInfo? resolvedKey = null)
          {

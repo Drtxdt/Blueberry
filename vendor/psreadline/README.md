@@ -165,3 +165,24 @@ The original PSKeyInfo still drives binding lookup and modifier handling.
 Consumed keys skip dispatch. If a callback fails, the integration unregisters
 and the editor converts and dispatches the current key itself. No converted
 key is retained across nested reads, shortcuts or later prompts.
+
+Patch v1.14 reduces console-server calls when the Windows reader wakes
+up to a backlog of ordinary pasted text. The editor snapshots printable
+bindings before signalling the worker. The first key of a peeked prefix
+still goes through the original reader. Its value must match the peek,
+and a second peek must now start with its matching release. A cached
+repeat leaves the press at the front and fails that check.
+
+Within the existing read budget the worker can then issue one
+[ReadConsoleInputW](https://learn.microsoft.com/en-us/windows/console/readconsoleinput)
+for that release and 3–31 verified pairs. Both peeks limit the count.
+Unpaired events, bindings, repeat counts, modifiers, IME input, non-ASCII
+text and other event types stop the prefix. The console has a single
+reader here. Custom readers, nested reads, Vi, selections, the 2.4.5
+screen reader path and Unix keep their prior policies.
+
+Only records actually returned enter the character map. The fallback
+for a changed queue follows the [Desktop CLR](https://github.com/microsoft/referencesource/blob/main/mscorlib/system/console.cs#L1336-L1407)
+and [modern .NET](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Console/src/System/ConsolePal.Windows.cs#L179-L238)
+key filters. Each key still passes through the editor's usual bindings,
+undo and dispatch. The temporary record array is cleared on every exit.

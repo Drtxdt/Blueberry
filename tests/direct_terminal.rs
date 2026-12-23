@@ -149,6 +149,10 @@ fn send_unicode_input(h: &mut Harness, input: &str) -> Result<()> {
     if input.is_ascii() {
         return h.send(input.as_bytes());
     }
+    send_native_input(h, input, 1)
+}
+
+fn send_native_input(h: &mut Harness, input: &str, first_repeat: u16) -> Result<()> {
     // Compare exact UTF-16 native editor input. Old ConPTY clamps CSI values
     // to 32767 (terminal#12977); raw UTF-8 synthesis instead depends on the
     // code page temporarily restored by PSReadLine. Wire decoding retains its
@@ -161,6 +165,7 @@ fn send_unicode_input(h: &mut Harness, input: &str) -> Result<()> {
             h.process_id().context("missing console owner")?.to_string(),
         )
         .env("BLUEBERRY_UNICODE_INPUT", input)
+        .env("BLUEBERRY_FIRST_REPEAT", first_repeat.to_string())
         .creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW)
         .output()?;
     ensure!(
@@ -184,6 +189,7 @@ fn native_unicode_input_helper() -> Result<()> {
     };
     let pid: u32 = std::env::var("BLUEBERRY_UNICODE_CONSOLE_PID")?.parse()?;
     let text = std::env::var("BLUEBERRY_UNICODE_INPUT")?;
+    let first_repeat: u16 = std::env::var("BLUEBERRY_FIRST_REPEAT")?.parse()?;
     unsafe {
         FreeConsole();
     }
@@ -211,7 +217,7 @@ fn native_unicode_input_helper() -> Result<()> {
             let mut record: INPUT_RECORD = unsafe { std::mem::zeroed() };
             record.EventType = KEY_EVENT as u16;
             record.Event.KeyEvent.bKeyDown = down;
-            record.Event.KeyEvent.wRepeatCount = 1;
+            record.Event.KeyEvent.wRepeatCount = if records.is_empty() { first_repeat } else { 1 };
             record.Event.KeyEvent.wVirtualKeyCode = if unit == 13 { 13 } else { 0 };
             record.Event.KeyEvent.uChar.UnicodeChar = unit;
             records.push(record);
@@ -1747,6 +1753,7 @@ fn editor_equivalence(vi: bool) -> Result<()> {
     let replace_all = format!("{long}\x01\x7frestored");
     let after_idle = "idle-paste-end";
     let edit_after_idle = "idle-prefix-end\x1b[D\x1b[D\x1b[Dnew-";
+    let held_key = "aabcde-after-repeat";
     let cases: &[&str] = if vi {
         &["abc\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_hxiZ"]
     } else {
@@ -1775,6 +1782,10 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             &long,
             after_idle,
             edit_after_idle,
+            "abcdefghijklmnopqrstuvwxyz\x1b[D\x1b[D7",
+            "abcdefghijklmnopqrstuvwxyz\x1a\x19",
+            "long-ordinary-prefix-1234567890中文😀e\u{301}tail\x1b[D!",
+            held_key,
         ]
     };
     let mut results = Vec::new();
@@ -1864,7 +1875,20 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             if expected.is_some() {
                 std::thread::sleep(Duration::from_millis(80));
             }
-            send_unicode_input(&mut h, input)?;
+            if *input == held_key {
+                // The native reader can cache a repeated key with the same
+                // value as the next press still present on the console.
+                send_native_input(&mut h, input, 5)?;
+            } else if let Some((text, tail)) = input.split_once('\x1b')
+                && !text.is_ascii()
+            {
+                // Inject Unicode through the native records, but send the
+                // cursor keys via ConPTY. A literal Escape clears the line.
+                send_unicode_input(&mut h, text)?;
+                h.send(format!("\x1b{tail}").as_bytes())?;
+            } else {
+                send_unicode_input(&mut h, input)?;
+            }
             if let Some(text) = expected {
                 h.wait_text(text, TIMEOUT)?;
             }
@@ -1916,14 +1940,15 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         &results[1][6..]
     );
     ensure!(
-        results[1][12].ends_with("cargo build --features long-pref!tailix")
+        results[1][10].ends_with("cargo build --features 中文new-路径")
+            && results[1][12].ends_with("cargo build --features long-pref!tailix")
             && results[1][13].ends_with("git switch branch-a")
             && results[1][14].ends_with("echo textCHORDmore")
             && results[1][15].ends_with("git switch 主题分支😀-topic")
             && results[1][16].ends_with("Write-Output 'A!B+{中}😀?z'")
             && results[1][17].ends_with("echo A!B+{C}?_z"),
         "a burst crossing an editing key must retain its suffix: {:?}",
-        &results[1][12..18]
+        &results[1][10..18]
     );
     ensure!(
         results[1][18].ends_with(&format!("{long}x7y"))
@@ -1931,7 +1956,11 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             && results[1][20].ends_with("restored")
             && results[1][21].ends_with(&long)
             && results[1][22].ends_with(after_idle)
-            && results[1][23].ends_with("idle-prefix-new-end"),
+            && results[1][23].ends_with("idle-prefix-new-end")
+            && results[1][24].ends_with("abcdefghijklmnopBOUNDrstuvwx7yz")
+            && results[1][25].ends_with("abcdefghijklmnopBOUNDrstuvwxyz")
+            && results[1][26].ends_with("long-ordinary-prefix-1234567890中文😀e\u{301}tai!l")
+            && results[1][27].ends_with("aaaaaabcde-after-repeat"),
         "a bounded console refill changed the native edit: {:?}",
         &results[1][18..]
     );
