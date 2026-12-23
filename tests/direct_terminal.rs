@@ -1975,6 +1975,37 @@ $global:BlueberryTestRegistration=[Microsoft.PowerShell.PSConsoleReadLine]::Regi
 }
 
 #[test]
+fn editor_key_callback_consumption_and_failure_stay_local_to_one_key() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("key-callback.ps1"),
+        r#"$field=[Blueberry.Direct.Bridge].GetField('editorRegistration',[Reflection.BindingFlags]'NonPublic,Static')
+$field.GetValue($null).Dispose()
+$keyCallback = [Func[Nullable[ConsoleKeyInfo],object,bool,bool]] {
+    param($key, $handler, $builtin)
+    if ($key.KeyChar -ceq 'q') { return $true }
+    if ($key.KeyChar -ceq 'z') { throw 'injected key callback fault' }
+    return $false
+}
+$global:BlueberryTestRegistration=[Microsoft.PowerShell.PSConsoleReadLine]::RegisterEditorIntegration(
+    1,$null,$null,$keyCallback,$null,$null,$null,
+    [Action[string]]{param($message) $global:BlueberryKeyFault=$message})
+[Console]::WriteLine('KEY-CALLBACK-READY')
+"#,
+    )?;
+    let mut h = start(dir.path())?;
+    h.send(b"& .\\key-callback.ps1\r")?;
+    wait_output_line(&mut h, "KEY-CALLBACK-READY")?;
+    // Consume only the first q. The faulting z itself must go to the editor,
+    // as must the second q after the callback has been unregistered.
+    h.send(b"Write-Output 'KEYS-q1zq2'\r")?;
+    wait_output_line(&mut h, "KEYS-1zq2")?;
+    h.send(b"if ($global:BlueberryKeyFault -like '*injected key callback fault*') { 'KEY-FAULT-OK' }\r")?;
+    wait_output_line(&mut h, "KEY-FAULT-OK")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 #[ignore = "native foreground child for the Ctrl+C lifecycle regression"]
 fn external_interrupt_helper() {
     println!(

@@ -632,8 +632,15 @@ jobs:
           & $env:BLUEBERRY_TEST_SHELL -NoProfile -NonInteractive -Command "Import-Module '$manifest' -Force; if ((Get-Module PSReadLine).Version.ToString() -ne '${{ matrix.psreadline }}') { exit 1 }; Get-Module PSReadLine | Select Name,Version,Path"
           if ($LASTEXITCODE -ne 0) { throw 'PSReadLine version mismatch' }
       - name: Upstream PSReadLine editing tests
+        id: private-editor-tests
         shell: pwsh
         run: python scripts/test-editor.py --version '${{ matrix.psreadline }}' --require-coverage
+      - name: Compare the original PSReadLine on the same keyboard layouts
+        if: ${{ !cancelled() && (steps.private-editor-tests.outcome == 'success' || steps.private-editor-tests.outcome == 'failure') }}
+        shell: pwsh
+        run: |
+          $original = Split-Path -LiteralPath $env:BLUEBERRY_TEST_PSREADLINE_MODULE
+          python scripts/test-editor.py --version '${{ matrix.psreadline }}' --original-module $original --require-coverage
       - name: Preserve upstream test evidence
         if: always()
         uses: actions/upload-artifact@v4

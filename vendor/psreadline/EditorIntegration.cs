@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.12"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.13"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -167,11 +167,13 @@ namespace Microsoft.PowerShell
         {
             if (registration == null || callback == null) return;
             try { callback(); }
-            catch (Exception error)
-            {
-                registration.Dispose();
-                try { registration.Fault?.Invoke(error.GetBaseException().Message); } catch { }
-            }
+            catch (Exception error) { EditorFault(registration, error); }
+        }
+
+        private static void EditorFault(EditorRegistration registration, Exception error)
+        {
+            registration.Dispose();
+            try { registration.Fault?.Invoke(error.GetBaseException().Message); } catch { }
         }
 
         private string ReadLineWithEditorIntegration()
@@ -385,7 +387,7 @@ namespace Microsoft.PowerShell
                 && EditorPlainText(_queuedKeys.Peek());
         }
 
-        private void EditorDispatchKey(PSKeyInfo key)
+        private void EditorDispatchKey(PSKeyInfo key, ConsoleKeyInfo? resolvedKey)
         {
             // The read worker is parked until the next ReadKey. Peek only
             // while dispatching on the outer input loop's owning thread.
@@ -399,12 +401,13 @@ namespace Microsoft.PowerShell
                 _editorBurstStart = _editorDeferTextRender && _editorReadBurst &&
                     Environment.OSVersion.Platform == PlatformID.Win32NT &&
                     _lastRenderTime.ElapsedMilliseconds >= 50 ? Stopwatch.GetTimestamp() : 0;
-            try { ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null); }
+            try { ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null, resolvedKey: resolvedKey); }
             finally { _editorDeferTextRender = false; }
         }
 
-        private bool EditorProcessKey(PSKeyInfo key)
+        private bool EditorProcessKey(PSKeyInfo key, out ConsoleKeyInfo? resolvedKey)
         {
+            resolvedKey = null;
             if (_editorTraceEnabled) _editorTracePoints[2] = Stopwatch.GetTimestamp();
             var registration = _editorIntegration;
             if (registration == null || !registration.Active) return false;
@@ -420,9 +423,17 @@ namespace Microsoft.PowerShell
             _dispatchTable.TryGetValue(key, out handler);
             bool builtin = handler == null || (handler.ScriptBlock == null &&
                 handler.Action.Target == null && handler.Action.Method.DeclaringType == typeof(PSConsoleReadLine));
+            // AsConsoleKeyInfo parses the normalized chord and allocates an
+            // array. Share that value only with this iteration's dispatch.
+            // Keep the PSKeyInfo for upstream binding lookup and modifiers.
             bool consumed = false;
-            EditorCall(registration, () => consumed = registration.Key(key.AsConsoleKeyInfo(),
-                handler == null ? null : (object)handler.Action, builtin));
+            try
+            {
+                var converted = key.AsConsoleKeyInfo();
+                consumed = registration.Key(converted, handler == null ? null : (object)handler.Action, builtin);
+                if (!consumed) resolvedKey = converted;
+            }
+            catch (Exception error) { EditorFault(registration, error); }
             if (_editorTraceEnabled) _editorTracePoints[3] = Stopwatch.GetTimestamp();
             return consumed;
         }

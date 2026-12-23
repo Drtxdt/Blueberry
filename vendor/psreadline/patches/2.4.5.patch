@@ -134,8 +134,8 @@
 -                    var key = ReadKey();
 -                    ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null);
 +                    var key = ReadKey(editorSafePoint: true);
-+                    if (EditorProcessKey(key)) continue;
-+                    EditorDispatchKey(key);
++                    if (EditorProcessKey(key, out var resolvedKey)) continue;
++                    EditorDispatchKey(key, resolvedKey);
                  }
                  catch (LineAcceptedException)
                  {
@@ -147,6 +147,14 @@
              }
          }
  
+@@ -668,5 +696,5 @@
+-        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg)
++        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg, ConsoleKeyInfo? resolvedKey = null)
+         {
+-            var consoleKey = key.AsConsoleKeyInfo();
++            var consoleKey = resolvedKey ?? key.AsConsoleKeyInfo();
+
+             // Our dispatch tables are built as much as possible in a portable way, so for example,
 --- a/PSReadLine/Render.cs
 +++ b/PSReadLine/Render.cs
 @@ -225,6 +225,7 @@

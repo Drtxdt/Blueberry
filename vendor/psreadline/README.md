@@ -158,3 +158,10 @@ The temporary record array is cleared before returning. No event data is
 logged. A hint lives only for the remainder of the current bounded pass.
 PSReadLine still reads every key via its original console and character
 map. Custom console readers, empty queues and Unix retain their checks.
+
+Patch v1.13 converts the normalized chord once for an active key callback
+and reuses that value for native dispatch within the same input iteration.
+The original PSKeyInfo still drives binding lookup and modifier handling.
+Consumed keys skip dispatch. If a callback fails, the integration unregisters
+and the editor converts and dispatches the current key itself. No converted
+key is retained across nested reads, shortcuts or later prompts.
