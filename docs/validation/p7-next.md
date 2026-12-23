@@ -1,6 +1,21 @@
 # 第七阶段 Next 试用与证据
 
-## 当前试用版 `40652675`
+## 当前试用版 `a5cadb12`
+
+Windows 和 WSL 的独立 Next 已从 `40652675` 更新到 [`a5cadb12`](https://github.com/Drtxdt/Blueberry/commit/a5cadb125f5b36564340aa6e667319a5dcd0ce72)。继续用[原来的启动器](#试用和回退)。本机使用未签名的开发包，版本字段仍为 Beta 3，请用 `doctor --json` 的 `build.commit` 辨认。[完整复测](p7-a5cadb12.md)保留了两轮 Windows 编辑结果、WSL Fish 的超标和未完成的验收。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `0F706299FD905D24BB4BA5C622A1FA4A3E6F996C73F4FE3623B6B3213CCC5127` |
+| Windows EXE | `E52A966F0DF7B7E92DAAFCB861B646FC077EC5EDD4CA548805549513F3311D1A` |
+| Linux GNU 压缩包 | `eee5eaccf0dc50b064080b68e570298367af5a06d324acf0ee7edfe5cce9f4b9` |
+| Linux 程序 | `6cf10e9db2a3a2f7aa77417a624eea9bec7884b79fb17ab114838a77464540d3` |
+
+- Windows 输入 `git sw`，切换候选后用 Tab 填入。按 Ctrl+C 清行，再测连续中文输入、撤销和自定义按键。此次改动只在一次编辑循环中复用按键解析结果。
+- WSL 运行 `~/.local/opt/blueberry-next/launch-fish`。默认逐键显示。若已在独立 Next 的 `[unix]` 设置 `automatic = false`，手动模式保留原生灰字和既有偏好。输入 `git sw`，F6 查看菜单，Esc 收起，再试原生 Tab、历史和右方向键。系统没有 Fish 时可用随附的 3.3.1，性能矩阵另测 4.9.3。
+- 两端的备份与现用程序、启动器和配置均已核验，保留 Beta、Dev 和原自动启动选择。Windows 在隔离副本演练了升级与回退。WSL 核对了备份，未实际切回。Windows 回退来源为 Next 目录内的 `previous-76389e5.exe.bak`，WSL 为 `~/.cache/blueberry-cross/saved-next/61c6f8512dc5678c963012e615987916673f5fe35906070e5cc27559d5695a25`。按[回退步骤](#试用和回退)使用下一节的旧程序摘要校验来源，使用本节的程序摘要校验当前安装。
+
+## 试用版 `40652675`
 
 Windows 和 WSL 的独立 Next 已从 `3d7c98cc` 更新到 [`40652675`](https://github.com/Drtxdt/Blueberry/commit/40652675bd3052c9e1ea5ce2c9b4b5ed2a88a3d6)。继续使用[原来的启动器](#试用和回退)。版本字段仍是 Beta 3，核对时看 `doctor --json` 的 `build.commit`。本机使用未签名的开发包。[完整复测与逐题对照](p7-40652675.md)列出了仍超标的 Fish 自动菜单和 Windows Cargo 首项。
 

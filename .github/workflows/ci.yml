@@ -641,6 +641,8 @@ jobs:
         run: |
           $original = Split-Path -LiteralPath $env:BLUEBERRY_TEST_PSREADLINE_MODULE
           python scripts/test-editor.py --version '${{ matrix.psreadline }}' --original-module $original --require-coverage
+      - name: Match individual private and original PSReadLine results
+        run: python -B scripts/compare-editor-results.py '${{ matrix.psreadline }}'
       - name: Preserve upstream test evidence
         if: always()
         uses: actions/upload-artifact@v4

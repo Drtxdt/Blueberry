@@ -1,0 +1,113 @@
+"""Offline controls for Windows CI, using only synthetic output."""
+import json
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+EDITORS = runpy.run_path(str(SCRIPTS / "compare-editor-results.py"))
+HOT = runpy.run_path(str(SCRIPTS / "compare-windows-builds.py"))
+
+
+class EditorComparison(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        for variant in ("2.0.0", "2.0.0-original"):
+            for layout in ("en-US", "fr-FR"):
+                self.write_run(variant, layout)
+
+    def write_run(self, variant, layout, swap=False, dll=None):
+        path = self.root / variant / "TestResults" / layout
+        path.mkdir(parents=True, exist_ok=True)
+        doc = ET.Element("TestRun")
+        results = ET.SubElement(doc, "Results")
+        skipped = "cut" if swap else "paste"
+        cases = ["type"] * 99 + ["cut", "paste"]
+        if variant.endswith("-original"):
+            cases.reverse()
+        for name in cases:
+            ET.SubElement(results, "UnitTestResult", testName=name,
+                          outcome="NotExecuted" if name == skipped else "Passed")
+        ET.ElementTree(doc).write(path / "upstream.trx")
+        digest = dll or ("a" if variant.endswith("-original") else "b") * 64
+        summary = dict(module={"Microsoft.PowerShell.PSReadLine2.dll": digest},
+                       runtime={"sha256": "c" * 64}, layout=layout, coverage_eligible=True,
+                       failed=0, total=101, passed=100, executed=100, skipped=[skipped])
+        (path / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+
+    def test_order_is_irrelevant_but_skipping_a_different_case_is_not(self):
+        EDITORS["compare"](self.root, "2.0.0")
+        self.write_run("2.0.0", "en-US", swap=True)
+        with self.assertRaisesRegex(ValueError, "unexpected test outcomes"):
+            EDITORS["compare"](self.root, "2.0.0")
+
+    def test_same_module_on_both_sides_is_not_a_control(self):
+        for layout in ("en-US", "fr-FR"):
+            self.write_run("2.0.0", layout, dll="a" * 64)
+        with self.assertRaisesRegex(ValueError, "different editors"):
+            EDITORS["compare"](self.root, "2.0.0")
+
+
+class WindowsComparison(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.paths = []
+
+        def constant(value):
+            return dict(samples=[value] * 30, median=value, p95=value)
+
+        for index, arm in enumerate("ABBABAAB"):
+            path = Path(folder.name) / f"{index}.json"
+            self.paths.append(path)
+            stages = {key: constant(v) for key, v in zip(HOT["PROBE"]["STAGES"], (1, 2, 3, 4, 1))}
+            report = dict(profile="ps51-2.0.0", shell="5.1", descriptions=False,
+                          exe_sha256=arm * 64, commit=arm * 40, conpty_sha256="c" * 64,
+                          editor_sha256=arm * 64, raw_sha256=str(index) * 64,
+                          samples_per_cache=30, diagnostic_only=True, units="ms",
+                          native_echo_controls={k: [1] * 10 for k in HOT["CHECK"]["SCENARIOS"]},
+                          observations={k: stages for k in HOT["GROUPS"]})
+            path.write_text(json.dumps(report), encoding="utf-8")
+
+    def compare(self):
+        return HOT["compare"](self.paths, "A" * 64, "B" * 64)
+
+    def test_pool_edits_and_subtract_paired_timestamps_before_p95(self):
+        path = self.paths[0]
+        d = json.loads(path.read_bytes())
+        row = d["observations"]["git/cache_hit"]
+        for stage in ("first_candidate_menu", "complete_candidate_menu"):
+            row[stage].update(samples=[12] * 7 + row[stage]["samples"][7:], p95=12)
+        for stage in ("input_echo", "first_menu"):
+            row[stage].update(samples=[9] * 6 + row[stage]["samples"][6:], p95=9)
+        path.write_text(json.dumps(d), encoding="utf-8")
+        result = self.compare()
+        g = result["pooled"]["A"]["git/cache_hit"]
+        self.assertEqual((g["n"], g["first_p95"], g["first_over8"]), (120, 12, 7))
+        self.assertEqual((g["echo_p95"], g["after_echo_p95"]), (1, 3))
+        self.assertEqual(result["pooled"]["B"]["git/cache_hit"]["first_p95"], 3)
+
+    def test_reject_reuse_or_swapped_blocks(self):
+        self.paths[1], self.paths[0] = self.paths[0], self.paths[1]
+        with self.assertRaisesRegex(ValueError, "order"):
+            self.compare()
+        self.paths[1], self.paths[0] = self.paths[0], self.paths[1]
+        self.paths[1] = self.paths[2]
+        with self.assertRaisesRegex(ValueError, "Reused"):
+            self.compare()
+
+    def test_reject_a_single_misaligned_clock_and_a_different_terminal(self):
+        path = self.paths[-1]
+        d = json.loads(path.read_bytes())
+        d["observations"]["root/cache_miss"]["first_menu"]["samples"][0] = .5
+        path.write_text(json.dumps(d), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "clock order"):
+            self.compare()
+        d["conpty_sha256"] = "f" * 64
+        path.write_text(json.dumps(d), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "environment"):
+            self.compare()
