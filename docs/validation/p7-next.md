@@ -1,6 +1,20 @@
 # 第七阶段 Next 试用与证据
 
-## 当前试用版 `3d7c98cc`
+## 当前试用版 `40652675`
+
+Windows 和 WSL 的独立 Next 已从 `3d7c98cc` 更新到 [`40652675`](https://github.com/Drtxdt/Blueberry/commit/40652675bd3052c9e1ea5ce2c9b4b5ed2a88a3d6)。继续使用[原来的启动器](#试用和回退)。版本字段仍是 Beta 3，核对时看 `doctor --json` 的 `build.commit`。本机使用未签名的开发包。[完整复测与逐题对照](p7-40652675.md)列出了仍超标的 Fish 自动菜单和 Windows Cargo 首项。
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `B67C3B699F0DADEA3F3613F1D2ACDDF398C31CEDBFF66F8DE6FDDA4ADBB2F251` |
+| Windows EXE | `76389E5704DB40A820DAFE94F0B594A0D9D22CE3348D05E235762C1F8F72C1D8` |
+| Linux GNU 压缩包 | `22750437af94cadb47a2ccade432289e280b45371122b76c6a440536f67be14d` |
+| Linux 程序 | `61c6f8512dc5678c963012e615987916673f5fe35906070e5cc27559d5695a25` |
+
+- 在 WSL 运行 `~/.local/opt/blueberry-next/launch-fish`。默认逐键提示。仅在独立 Next 的 `[unix]` 设置了 `automatic = false` 时测试手动模式。输入 `git sw`，按 F6 查看分栏候选，Esc 收起，F7 打开工作台。菜单关闭后验证原生 Tab、历史和右方向键接受预测。手动模式遵循 Fish 原来的灰字设置。系统没有 Fish 时，开发启动器可用随附的 3.3.1，报告中的 4.9.3 为单独测试的版本。
+- 更新前后已核对两个程序、启动器、配置和备份。Beta、Dev 和已有自动启动选择保留。Windows 回退来源为 Next 目录内的 `previous-02b6a82.exe.bak`，WSL 为 `~/.cache/blueberry-cross/saved-next/a9c7f52c2ee0f9ec9d6971961afea6314ea723393bbdf5259d709040c4dbbecd`。按[下方回退步骤](#试用和回退)使用下一节的旧程序摘要校验来源，使用本节的程序摘要校验当前安装。
+
+## 试用版 `3d7c98cc`
 
 Windows 和 WSL 的独立 Next 已从 `401f6e40` 切换到 [`3d7c98cc`](https://github.com/Drtxdt/Blueberry/commit/3d7c98ccf028c0fc60193b16dd0e41a4684e4e88)。用[原来的启动器](#试用和回退)进入。版本字段仍为 Beta 3，可用 `doctor --json` 的 build.commit 核对。安装来自本机原包，CI 临时合并包另行计量。
 
