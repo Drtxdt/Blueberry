@@ -2,7 +2,8 @@
 
 Run only in the benchmark's disposable no-profile shells. An instrumented
 binding is diagnostic only and never used in the performance matrix.
-Pass --profile in a separate run to count native completion definitions.
+Pass --profile in a separate run to time native completion definitions and
+bracket Fish's embedded Git autoload notification relative to F6.
 Use --native with just the output path to time an otherwise empty F6 binding
 in a clean Fish. It has no menu, navigation or completion timing.
 Fish profile lines stay in the temporary HOME and are never exported.
@@ -40,34 +41,67 @@ elif "-C" in args:
         raise RuntimeError("Expected one manual Fish handler")
     args[i] = args[i].replace(header, header + "    printf '\\e]788;key\\a' >&2\n")
 if profile:
-    args.insert(0, "--profile=" + profile)
+    args[:0] = ["--profile=" + profile, "--debug=autoload", "--debug-output=" + profile + ".autoload"]
 os.execv(fish, [fish, *args])
 """
 
 
-def profile_counts(lines, cycles, *, native=False):
-    """Count complete commands between consecutive menu invocations.
+def profile_intervals(lines, cycles, *, native=False):
+    """Count complete commands and add only their self times, in microseconds.
 
     The interval also includes the previous menu and typing the next input.
     It is not an exact measure of time spent between F6 and key dispatch.
     """
     marker = "__fish_f6_probe" if native else "__blueberry_edit menu"
-    pending = 0
-    counts = []
+    pending = elapsed = 0
+    intervals = []
     for line in lines:
         fields = line.split(None, 2)
         if len(fields) != 3 or not all(v.lstrip("-").isdigit() for v in fields[:2]):
             continue
         command = fields[2].lstrip("-> ").rstrip()
         if command == marker:
-            counts.append(pending)
-            pending = 0
+            intervals.append(dict(preceding_complete_calls=pending, preceding_complete_self_us=elapsed))
+            pending = elapsed = 0
         elif command.startswith("complete "):
             pending += 1
+            elapsed += int(fields[0])
     order = list(BENCH["TASKS"])
-    if len(counts) != len(order) * cycles:
+    if len(intervals) != len(order) * cycles:
         raise RuntimeError("Fish profile does not match the number of manual menu invocations")
-    return counts[order.index("git")::len(order)]
+    return intervals[order.index("git")::len(order)]
+
+
+class GitLoad:
+    """Observe the debug file's byte offsets without reading it in the timed path.
+
+    A notification records the start of an embedded load, never its end.
+    The middle window starts immediately before the F6 write and ends when
+    the PTY reports the binding marker. Never export paths or debug text.
+    """
+    marker = b"Loading embedded: completions/git.fish"
+
+    def __init__(self, profile):
+        self.log = Path(str(profile) + ".autoload")
+        self.offsets = []
+
+    def mark(self):
+        self.offsets.append(self.log.stat().st_size)
+
+    def attach(self, samples):
+        data = self.log.read_bytes()
+        self.log.unlink()
+        if (not samples or len(self.offsets) != 3 * len(samples) or self.offsets != sorted(self.offsets)
+                or self.offsets[-1] > len(data)):
+            raise RuntimeError("Incomplete Fish autoload observation")
+        # Charge a notification when its last byte is present, even if an
+        # offset split the debug write. Keep out-of-window loads separate.
+        for i, sample in enumerate(samples):
+            edit, key, dispatch = self.offsets[i * 3:i * 3 + 3]
+            start, sent, seen = (data.count(self.marker, 0, p) for p in (edit, key, dispatch))
+            sample["git_load_before_f6"] = sent - start
+            sample["git_load_until_binding"] = seen - sent
+        return data.count(self.marker)
 
 
 def dispatch_by_session(sessions):
@@ -93,8 +127,12 @@ def dispatch_by_session(sessions):
 
 class ManualTerminal(BENCH["Terminal"]):
     triggered = None
+    loads = None
+    profile_loads = None
 
     def write(self, data):
+        if self.loads and data == BENCH["F6"]:
+            self.loads.mark()
         stamp = super().write(data)
         if data == BENCH["F6"]:
             self.triggered = stamp
@@ -109,6 +147,8 @@ class ManualTerminal(BENCH["Terminal"]):
             for key, marker in (("key", KEY), ("alternate", ALT)):
                 if key not in self.stages and marker in data:
                     self.stages[key] = (self.received - self.triggered) / 1e6
+                    if key == "key" and self.loads:
+                        self.loads.mark()
             return expected(data) if callable(expected) else expected in data
 
         try:
@@ -120,6 +160,9 @@ class ManualTerminal(BENCH["Terminal"]):
         # Keep the same scenarios, order, cancellation and navigation as the
         # full matrix. Only the Git timing is retained in this diagnostic.
         for kind in BENCH["TASKS"]:
+            self.loads = self.profile_loads if kind == "git" else None
+            if self.loads:
+                self.loads.mark()
             first, _, _ = self.measure(kind, index)
             if kind == "git":
                 sample = dict(self.stages, first=first)
@@ -130,14 +173,22 @@ class ManualTerminal(BENCH["Terminal"]):
 
 class NativeTerminal(BENCH["Terminal"]):
     """No Blueberry executable or menu. Only the F6 marker and erase key."""
+    profile_loads = None
 
     def cycle(self, index):
         for kind in BENCH["TASKS"]:
             _, line = BENCH["task_input"](kind, index)
+            loads = self.profile_loads if kind == "git" else None
+            if loads:
+                loads.mark()
             self.write(line)
             self.read(str(index).encode())
+            if loads:
+                loads.mark()
             start = self.write(BENCH["F6"])
             end, _ = self.read(KEY)
+            if loads:
+                loads.mark()
             if kind == "git":
                 sample = {"key": (end - start) / 1e6}
             self.cancel()
@@ -155,7 +206,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--sessions", type=int, default=30)
     parser.add_argument("--profile", action="store_true",
-                        help="Count Fish complete commands in a separate instrumented run")
+                        help="Measure complete commands and embedded Git loads in a separate run")
     args = parser.parse_args()
     if not 1 <= args.sessions <= 60 or not (shell := shutil.which("fish")):
         parser.error("Use 1 to 60 sessions and supply Fish on PATH")
@@ -181,6 +232,7 @@ def main():
             for i in range(args.sessions):
                 terminal = NativeTerminal if args.native else ManualTerminal
                 term = terminal(exe, "fish", root, root / f"cache-{i}", enhanced=not args.native)
+                term.profile_loads = GitLoad(profile) if args.profile else None
                 try:
                     term.cancel()
                     if not args.native:
@@ -194,10 +246,11 @@ def main():
                 if args.profile:
                     samples = [row["warmup"], *row["samples"]]
                     with profile.open(encoding="utf-8", errors="replace") as log:
-                        counts = profile_counts(log, len(samples), native=args.native)
+                        intervals = profile_intervals(log, len(samples), native=args.native)
                     profile.unlink()
-                    for sample, count in zip(samples, counts):
-                        sample["preceding_complete_calls"] = count
+                    for sample, interval in zip(samples, intervals):
+                        sample.update(interval)
+                    row["session_git_loads"] = term.profile_loads.attach(samples)
             if (exe and digest(exe) != report["exe_sha256"]) or digest(fish) != report["fish_sha256"]:
                 raise RuntimeError("Changed executable")
             samples = [s for r in report["sessions"] for s in r["samples"]]

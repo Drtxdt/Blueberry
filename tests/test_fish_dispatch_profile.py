@@ -2,6 +2,7 @@
 from pathlib import Path
 import runpy
 import sys
+import tempfile
 import unittest
 
 
@@ -10,7 +11,8 @@ class DispatchProfileTests(unittest.TestCase):
     def setUp(self):
         script = Path(__file__).resolve().parents[1] / "scripts/diagnose-fish-f6.py"
         module = runpy.run_path(str(script))
-        self.counts = module["profile_counts"]
+        self.intervals = module["profile_intervals"]
+        self.loads = module["GitLoad"]
         self.dispatch = module["dispatch_by_session"]
         self.order = list(module["BENCH"]["TASKS"])
 
@@ -42,7 +44,9 @@ class DispatchProfileTests(unittest.TestCase):
                             (cycle if task == "git" else 5))
                 rows.extend(["5\t5\t-> echo complete -c ignored\n",
                              "5\t5\t> __blueberry_edit menu\n"])
-        self.assertEqual(self.counts(rows, 3), [0, 1, 2])
+        self.assertEqual(self.intervals(rows, 3), [
+            dict(preceding_complete_calls=n, preceding_complete_self_us=4 * n) for n in (0, 1, 2)
+        ])
 
     def test_native_control_requires_its_own_marker(self):
         rows = []
@@ -50,15 +54,40 @@ class DispatchProfileTests(unittest.TestCase):
             if kind == "git":
                 rows.append("4\t10\t-> complete -c git -a known\n")
             rows.append("5\t5\t> __fish_f6_probe\n")
-        self.assertEqual(self.counts(rows, 1, native=True), [1])
+        self.assertEqual(self.intervals(rows, 1, native=True),
+                         [dict(preceding_complete_calls=1, preceding_complete_self_us=4)])
         with self.assertRaises(RuntimeError):
-            self.counts(rows, 1)
+            self.intervals(rows, 1)
 
     def test_partial_or_extra_menus_invalidate_the_profile(self):
         for delta in (-1, 1):
             rows = ["9\t10\t> __blueberry_edit menu\n"] * (len(self.order) + delta)
             with self.assertRaises(RuntimeError):
-                self.counts(rows, 1)
+                self.intervals(rows, 1)
+
+    def test_embedded_load_windows_count_only_complete_markers_and_export_no_debug_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            probe = self.loads(Path(directory) / "profile")
+            event = probe.marker
+            with probe.log.open("wb", buffering=0) as log:
+                for chunk in (event, event + b"private", b"", b"other", event[:-1], event[-1:]):
+                    log.write(chunk)
+                    probe.mark()
+                log.write(event)
+            rows = [{}, {}]
+            self.assertEqual(probe.attach(rows), 4)
+            self.assertEqual(rows, [dict(git_load_before_f6=1, git_load_until_binding=0),
+                                    dict(git_load_before_f6=0, git_load_until_binding=1)])
+            self.assertFalse(probe.log.exists())
+
+    def test_missing_or_reordered_offsets_do_not_count_as_fast_dispatches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for offsets in ([], [0, 3], [4, 2, 4], [0, 3, 6]):
+                probe = self.loads(Path(directory) / "profile")
+                probe.log.write_bytes(b"test")
+                probe.offsets = offsets
+                with self.assertRaises(RuntimeError):
+                    probe.attach([{}])
 
 
 if __name__ == "__main__":

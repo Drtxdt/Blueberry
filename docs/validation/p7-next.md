@@ -1,6 +1,21 @@
 # 第七阶段 Next 试用与证据
 
-## 当前试用版 `a5cadb12`
+## 当前试用版 `0f0ecdb5`
+
+Windows 和 WSL 独立 Next 已从 `a5cadb12` 更新到 [`0f0ecdb5`](https://github.com/Drtxdt/Blueberry/commit/0f0ecdb5ec823ad81a278cea79fa9fa38b3c3714)。沿用[已有启动器](#试用和回退)。本机未签名的开发包仍显示 Beta 3，请用 `doctor --json` 的 `build.commit` 核对。[本轮复测](p7-0f0ecdb5.md) · [分组数据](p7-0f0ecdb5.json)
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `2718703DED3713B4919AF38D87DFA2401FC81C9D0FAC650DFA6F70E1D4239249` |
+| Windows EXE | `725101F366526A4B93C72AF0BC219A61E7DD25EFFBCAE8A0A0DDC5BE95314587` |
+| Linux GNU 压缩包 | `e8fc7fb244fd5cdfc40b0569d41862f5209f48e77018e80511590f8337c52fed` |
+| Linux 程序 | `a7c7b26ba4320e3b4f2906dd81594a42edba8bdf57d156d5d91704a6bd7a0a9d` |
+
+- 在 Windows Next 中粘贴 `cargo build --features `，继续输入，按左右键在已有内容中插入中文，再试撤销和长按。菜单应跟随最后一次编辑。按 Ctrl+C 清行即可。
+- WSL 运行 `~/.local/opt/blueberry-next/launch-fish`。自动模式逐键显示。手动模式保留 Fish 原生灰字和显式设置，输入 `git sw` 后用 F6 唤起，Esc 关闭，再试 Tab、历史与右方向键。系统缺少 Fish 时启动器自带 3.3.1。性能矩阵另测 4.9.3。
+- 两端只更新了独立 Next 程序。配置和启动器摘要不变，Beta、Dev 与自动启动选择保留。Windows 的回退来源为 Next 目录内 `previous-e52a966.exe.bak`，WSL 为 `~/.cache/blueberry-cross/saved-next/6cf10e9db2a3a2f7aa77417a624eea9bec7884b79fb17ab114838a77464540d3`。两份备份都已核对，回退演练在独立测试目录和断网容器内进行。
+
+## 试用版 `a5cadb12`
 
 Windows 和 WSL 的独立 Next 已从 `40652675` 更新到 [`a5cadb12`](https://github.com/Drtxdt/Blueberry/commit/a5cadb125f5b36564340aa6e667319a5dcd0ce72)。继续用[原来的启动器](#试用和回退)。本机使用未签名的开发包，版本字段仍为 Beta 3，请用 `doctor --json` 的 `build.commit` 辨认。[完整复测](p7-a5cadb12.md)保留了两轮 Windows 编辑结果、WSL Fish 的超标和未完成的验收。
 
