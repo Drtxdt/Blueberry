@@ -9,6 +9,7 @@ import select
 import shutil
 import signal
 import struct
+import sys
 import tempfile
 import termios
 import time
@@ -98,13 +99,16 @@ class Session:
             self.send("exit\r")
             self.poll(.18)
         finally:
-            os.close(self.fd)
-            for _ in range(25):
-                if os.waitpid(self.pid, os.WNOHANG)[0]:
-                    return
-                time.sleep(.025)
-            os.kill(self.pid, signal.SIGTERM)
-            os.waitpid(self.pid, 0)
+            self.hangup()
+
+    def hangup(self):
+        os.close(self.fd)
+        for _ in range(25):
+            if os.waitpid(self.pid, os.WNOHANG)[0]:
+                return
+            time.sleep(.025)
+        os.kill(self.pid, signal.SIGTERM)
+        os.waitpid(self.pid, 0)
 
 
 FISH_PROBE = (
@@ -165,6 +169,47 @@ def fish_cancel(exe, automatic):
             print("PASS fish slow prompt / F6 cancellation / Ctrl+C", automatic, flush=True)
         finally:
             s.close()
+
+
+def fish_handoff(exe, automatic):
+    # Hold the end of the real binding open on a private pipe. Ctrl+C must
+    # reach Fish's next read even when the shell is late returning to it.
+    with tempfile.TemporaryDirectory(prefix="blueberry-fish-handoff-") as name:
+        root = Path(name)
+        release = root / "release"
+        os.mkfifo(release, 0o600)
+        s = Session(exe, "fish", root, auto=automatic)
+        gate = os.open(release, os.O_RDWR | os.O_NONBLOCK)
+        try:
+            s.send(r"functions -c __blueberry_edit __bb_saved; "
+                   r"function __blueberry_edit; __bb_saved $argv; "
+                   r"printf '\033]9009;handoff\007' >/dev/tty; read -l resume <$HOME/release; end; "
+                   r"set -gx BB_TEST_NAME placeholder; " + FISH_PROBE)
+            s.expect("BBFISHLINE")
+            assert fish_line(s, root) == ""
+            initial = termios.tcgetattr(s.fd)
+            for key, expected in (("\x1b", ""), ("\x03", ""), ("\x1b", "CUSTOM")):
+                if expected:
+                    s.send(r"bind \cc 'commandline -r CUSTOM'; printf 'BB%s\n' CUSTOM" + "\r")
+                    s.expect("BBCUSTOM")
+                s.send("echo $BB_TEST\x1b[17~")
+                s.expect("\x1b[?1049h", raw=True)
+                s.expect("BB_TEST_NAME")
+                s.send(key)
+                s.expect("\x1b]9009;handoff\x07", raw=True)
+                assert b"\x1b[?1049l" in s.data
+                # Leave the binding blocked throughout cancel(), including
+                # PTY delivery. The release must not race the line discipline.
+                s.cancel()
+                os.write(gate, b"go\n")
+                after = fish_line(s, root)
+                assert after == expected, f"Ctrl+C during menu return left {after!r}"
+                assert termios.tcgetattr(s.fd) == initial, "Fish terminal attributes changed"
+            print("PASS fish menu handoff / custom interrupt / tty restore", automatic, flush=True)
+        finally:
+            os.write(gate, b"go\n")
+            os.close(gate)
+            s.hangup()
 
 
 def check(exe, shell):
@@ -398,8 +443,10 @@ if __name__ == "__main__":
     for sh in opts.shells:
         try:
             if sh == "fish":
-                fish_cancel(str(opts.exe.resolve()), False)
-                fish_cancel(str(opts.exe.resolve()), True)
+                for mode in (False, True):
+                    fish_cancel(str(opts.exe.resolve()), mode)
+                    if sys.platform == "linux":
+                        fish_handoff(str(opts.exe.resolve()), mode)
             for i in range(opts.repeat):
                 check(str(opts.exe.resolve()),sh)
                 if sh=="bash": languages(str(opts.exe.resolve()))

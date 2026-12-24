@@ -8,9 +8,9 @@ function __blueberry_edit
         __blueberry_clear
     end
     if set -q __blueberry_env
-        set response (begin; commandline -C; commandline -b; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish live)
+        set response (begin; commandline -C; commandline -b; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish live "$fish_pid")
     else
-        set response (begin; commandline -C; commandline -b; printf '\0\0'; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish)
+        set response (begin; commandline -C; commandline -b; printf '\0\0'; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish snapshot "$fish_pid")
     end
     set -l redraw 0
     if set -q response[1]; and not set -q response[2]

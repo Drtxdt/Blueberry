@@ -5,24 +5,105 @@ use crossterm::{
 };
 use std::{fs::File, io::Read};
 
-struct Display(File);
+struct Display {
+    tty: File,
+    raw: bool,
+}
 impl Display {
     fn enter() -> Result<Self> {
         let file = File::options().write(true).open("/dev/tty")?;
         terminal::enable_raw_mode()?;
-        let mut guard = Self(file);
+        let mut guard = Self {
+            tty: file,
+            raw: true,
+        };
         guard
-            .0
+            .tty
             .write_all(b"\x1b[?1049h\x1b[?25l\x1b[?2004h\x1b[?1000h\x1b[?1006h")?;
         Ok(guard)
     }
+
+    // On error or outside a Linux Fish binding, Drop restores the tty
+    // after leaving the alternate screen as usual.
+    #[cfg(target_os = "linux")]
+    fn finish(mut self, fish_owner: Option<i32>) {
+        use nix::unistd::{getpgrp, getppid, tcgetpgrp};
+        let Some(owner) = fish_owner else { return };
+        let parent = getppid();
+        if owner > 1
+            && parent.as_raw() == owner
+            && getpgrp() == parent
+            && tcgetpgrp(&self.tty).ok() == Some(parent)
+            && terminal::disable_raw_mode().is_ok()
+        {
+            self.raw = false;
+            queue_fish_interrupt(&self.tty);
+        }
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    fn finish(self, _fish_owner: Option<i32>) {}
 }
+
+// Fish invokes the foreground client in a command substitution. A SIGINT
+// between restoring the main screen and the end of that binding can abort
+// the substitution instead of cancelling the edit. Keep Ctrl+C as a queued
+// key during this interval. Fish reinstalls its own termios with TCSANOW
+// when returning from a binding, without discarding pending input.
+#[cfg(target_os = "linux")]
+fn queue_fish_interrupt(tty: &File) {
+    use nix::sys::termios::{LocalFlags, SetArg, SpecialCharacterIndices, tcgetattr, tcsetattr};
+    let Ok(mut mode) = tcgetattr(tty) else {
+        return;
+    };
+    let intr = SpecialCharacterIndices::VINTR as usize;
+    let flags = mode.local_flags;
+    if flags.contains(LocalFlags::ISIG)
+        && !flags.intersects(LocalFlags::ICANON | LocalFlags::ECHO)
+        && mode.control_chars[intr] == 3
+    {
+        mode.control_chars[intr] = nix::libc::_POSIX_VDISABLE;
+        let _ = tcsetattr(tty, SetArg::TCSANOW, &mode);
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn fish_handoff_only_changes_the_default_interrupt_in_reader_mode() {
+    use nix::sys::termios::{
+        LocalFlags as F, SetArg, SpecialCharacterIndices, tcgetattr, tcsetattr,
+    };
+    let pair = nix::pty::openpty(None, None).unwrap();
+    let tty = File::from(pair.slave);
+    let intr = SpecialCharacterIndices::VINTR as usize;
+    for (flags, key, expected) in [
+        (F::ISIG | F::ICANON, 3, 3),
+        (F::ISIG | F::ECHO, 3, 3),
+        (F::empty(), 3, 3),
+        (F::ISIG, 7, 7),
+        (F::ISIG, 3, nix::libc::_POSIX_VDISABLE),
+    ] {
+        let mut mode = tcgetattr(&tty).unwrap();
+        mode.local_flags = flags;
+        mode.control_chars[intr] = key;
+        tcsetattr(&tty, SetArg::TCSANOW, &mode).unwrap();
+        let mut wanted = tcgetattr(&tty).unwrap();
+        wanted.control_chars[intr] = expected;
+        queue_fish_interrupt(&tty);
+        let actual = tcgetattr(&tty).unwrap();
+        assert_eq!(actual.control_chars, wanted.control_chars);
+        assert_eq!(actual.local_flags, wanted.local_flags);
+    }
+}
+
 impl Drop for Display {
     fn drop(&mut self) {
         let _ = self
-            .0
+            .tty
             .write_all(b"\x1b[0m\x1b[?1006l\x1b[?1000l\x1b[?2004l\x1b[?25h\x1b[?1049l");
-        let _ = terminal::disable_raw_mode();
+        if self.raw {
+            let _ = terminal::disable_raw_mode();
+        }
     }
 }
 
@@ -218,6 +299,11 @@ pub fn interact() -> Result<u32> {
         let packet = context::session_names(names, exported);
         writeln!(request, "env\t{}\nshell\t{packet}", session::packet())?;
     }
+    let fish_owner = if fish {
+        args.next().and_then(|owner| owner.parse().ok())
+    } else {
+        None
+    };
     writeln!(request, "{kind}\t0\t{point}\t{cwd}\t{line}")?;
     output.write_all(&request)?;
     let mut display = Display::enter()?;
@@ -239,7 +325,7 @@ pub fn interact() -> Result<u32> {
                     offset <= text.chars().count() && !text.chars().any(char::is_control),
                     "Unsafe edit"
                 );
-                drop(display);
+                display.finish(fish_owner);
                 if fish {
                     // The originating editor verifies both fields again before applying.
                     println!("{point}\t{line}\t{offset}\t{text}");
@@ -251,8 +337,8 @@ pub fn interact() -> Result<u32> {
             "watch" if payload.is_empty() => {}
             "paint" | "loading" | "watch" => {
                 let frame = serde_json::from_str::<String>(payload)?;
-                display.0.write_all(frame.as_bytes())?;
-                display.0.flush()?;
+                display.tty.write_all(frame.as_bytes())?;
+                display.tty.flush()?;
             }
             _ => anyhow::bail!("Unknown reply"),
         }
@@ -267,5 +353,6 @@ pub fn interact() -> Result<u32> {
         let Some(next) = next_event()? else { break };
         action = next;
     }
+    display.finish(fish_owner);
     Ok(0)
 }
