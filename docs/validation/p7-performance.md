@@ -1,5 +1,7 @@
 # 第七阶段性能记录
 
+[Next `4398a304` 的原包复测](p7-4398a304.md)保留了两套 Windows 启动结果、Fish 的超限组、CI 与 PowerShell 7 的交错对照。[分组和摘要](p7-4398a304.json)
+
 [Next `c5f25b1b` 的本机和云端分项](p7-c5f25b1b.md)含自动与手动 Fish、Linux pwsh 中断和额外对照。[分组与摘要](p7-c5f25b1b.json)
 
 [Next `12255d20` 复测](p7-12255d20.md)保留了 WSL 与 CI 的 Fish 4 自动 Cargo 超限、Windows 中断前的路径结果和三种插入绑定的交叉对照。[分组与摘要](p7-12255d20.json)

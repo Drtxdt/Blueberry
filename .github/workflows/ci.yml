@@ -1003,6 +1003,19 @@ jobs:
               $env:BLUEBERRY_TEST_PSREADLINE_MODULE = Join-Path $moduleRoot "PSReadLine/$($combination[1])/PSReadLine.psd1"
               cargo test --locked --test input_protocol -- --test-threads=1 --nocapture
               if ($LASTEXITCODE -ne 0) { throw 'Packaged input protocol regression failed' }
+              $startupCases = @(
+                'direct_file_entry_runs_profile_once_and_preserves_profile_state'
+                'direct_prepares_first_key_helpers_only_on_desktop_clr'
+                'direct_without_inherited_module_path_keeps_editor_and_menu_above_input'
+                'unmatched_editor_manual_completion_preserves_native_editing'
+              )
+              $startupOutput = cargo test --locked --test direct_terminal -- --exact --test-threads=1 @startupCases
+              $startupExit = $LASTEXITCODE
+              $startupOutput | Write-Output
+              $passed = @($startupOutput | Select-String '^test (\w+) \.\.\. ok$' | ForEach-Object { $_.Matches[0].Groups[1].Value })
+              if ($startupExit -ne 0 -or $passed.Count -ne $startupCases.Count -or (Compare-Object $startupCases $passed)) {
+                throw 'Packaged editor startup or fallback regression failed'
+              }
               $env:BLUEBERRY_TEST_TRACE_DISABLED = '1'
               try {
                 cargo test --locked --test direct_terminal builtin_workflows_fill_native_editor_without_executing -- --exact --test-threads=1 --nocapture
@@ -1010,7 +1023,7 @@ jobs:
               } finally {
                 Remove-Item Env:BLUEBERRY_TEST_TRACE_DISABLED -ErrorAction SilentlyContinue
               }
-              $records += @{shell=$env:BLUEBERRY_TEST_SHELL; editor=$combination[1]; executable_sha256=$before; status='passed'; workflows=12; workflow_trace='disabled'}
+              $records += @{shell=$env:BLUEBERRY_TEST_SHELL; editor=$combination[1]; executable_sha256=$before; status='passed'; workflows=12; workflow_trace='disabled'; startup_checks=$passed}
             }
             cargo test --locked --test tools_terminal --test hub_terminal -- --test-threads=1 --nocapture
             if ($LASTEXITCODE -ne 0) { throw 'Packaged standalone UI regression failed' }

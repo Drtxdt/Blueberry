@@ -1,5 +1,20 @@
 # 第七阶段 Next 试用与证据
 
+## 试用版 `4398a304`
+
+Windows 和 WSL 的独立 Next 已从 `c5f25b1b` 更新到 [`4398a304`](https://github.com/Drtxdt/Blueberry/commit/4398a304a68e3e9d6c45406f90bb055adcc4e2a8)。本机未签名开发包仍显示 Beta 3。用 `doctor --json` 核对 `build.commit`。[试用和回退](#试用和回退) · [本机与云端结果](p7-4398a304.md) · [分组与摘要](p7-4398a304.json)
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `F337C645B6F6086E68520E40F0D5E66889C4AD3878E761AD510F5FA043F80ABA` |
+| Windows EXE | `CD1133F6347280AFD6B1E53557248945436B7C9658CA4E146BDD754BC0C263B5` |
+| Linux GNU 包 | `80d7758dd0c91cb74b50023d05baf501596c6d8f716babf945b72a1dbfbd8aee` |
+| Linux 程序 | `8479354b741a83367e00acc73c0db60cf4c16769d87218bcd0008ee7d6b8479f` |
+
+1. 在 Fish 4 手动模式输入 `git sw`，按 F6 展开，Esc 取消后检查原生灰字和 Tab。自动模式另试 `cargo build --features `。本机自动菜单连续输入仍有首项超限。
+2. 已在测试域开启 ROS 2 实时发现时，取消节点查询，五秒内用 F6 重新展开话题。应能看到正在运行的发布者。恢复时最多多一次发现握手，默认仍关闭实时发现。
+3. 两端保留启动器、配置、Beta、Dev 和自动启动设置。Windows 上一版在 Next 目录的 `previous-430f429.exe.bak`，WSL 上一版在 `~/.cache/blueberry-cross/saved-next/09e99babb5b217450b6091ac8afdf9bbef376c1bf9fc9470bd2b35fc47651ad0`。
+
 ## 试用版 `c5f25b1b`
 
 Windows 和 WSL 独立 Next 已从 `12255d20` 更新到 [`c5f25b1b`](https://github.com/Drtxdt/Blueberry/commit/c5f25b1bdebb5a67dc340101df1fc9d29a8839c3)。仍用[已有入口](#试用和回退)，本地未签名开发包仍显示 Beta 3，请用 `doctor --json` 核对 `build.commit`。[复测与未通过项](p7-c5f25b1b.md) · [逐组数据](p7-c5f25b1b.json)

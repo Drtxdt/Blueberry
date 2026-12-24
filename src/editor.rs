@@ -173,20 +173,20 @@ pub(crate) fn select_with_modules(
     selection: PsReadLineVersion,
     modules: &[PathBuf],
 ) -> Result<Option<SelectedEditor>> {
-    let desktop = shell
-        .file_name()
-        .is_some_and(|name| name.eq_ignore_ascii_case("powershell.exe"));
-    install_selected(shell, selection, modules, desktop)
+    let direct = shell.file_name().is_some_and(|name| {
+        name.eq_ignore_ascii_case("powershell.exe") || name.eq_ignore_ascii_case("pwsh.exe")
+    });
+    install_selected(shell, selection, modules, direct)
 }
 
 // ConsoleHost normally imports PSReadLine before running user profiles and
-// the entry script. Only the standalone Desktop module uses this early window.
+// the entry script. Only the standalone private module uses this early window.
 // Keep both the managed profile export and the original module assets intact.
 const BRIDGE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/direct-bridge.dll"));
 const REQUIRE_BRIDGE: &str = "RequiredAssemblies = 'direct-bridge.dll'\r\n";
-const PREPARE_BRIDGE: &str = "\r\n[Blueberry.Direct.Bridge]::PrepareDesktopModule([Microsoft.PowerShell.PSConsoleReadLine])\r\n";
+const PREPARE_BRIDGE: &str = "\r\n[Blueberry.Direct.Bridge]::PrepareDirectModule([Microsoft.PowerShell.PSConsoleReadLine])\r\n";
 
-fn desktop_script(name: &str, bytes: &[u8]) -> Result<Option<String>> {
+fn direct_script(name: &str, bytes: &[u8]) -> Result<Option<String>> {
     match name {
         "PSReadLine.psd1" => {
             let manifest = std::str::from_utf8(bytes)?;
@@ -213,7 +213,7 @@ fn install_selected(
     shell: &Path,
     selection: PsReadLineVersion,
     modules: &[PathBuf],
-    desktop: bool,
+    direct: bool,
 ) -> Result<Option<SelectedEditor>> {
     let version = match selection {
         PsReadLineVersion::Auto => discover(shell, modules),
@@ -236,7 +236,7 @@ fn install_selected(
         digest.update(path.as_bytes());
         digest.update(hash.as_bytes());
     }
-    if desktop {
+    if direct {
         digest.update(REQUIRE_BRIDGE);
         digest.update(PREPARE_BRIDGE);
         digest.update(BRIDGE);
@@ -246,11 +246,11 @@ fn install_selected(
         .join(format!("{:x}", digest.finalize()));
     let module = module_root.join("PSReadLine").join(&version);
     let mut dll_sha256 = String::new();
-    if desktop {
+    if direct {
         install_asset(&module.join("direct-bridge.dll"), BRIDGE)?;
     }
     for (_, path, bytes, hash) in files {
-        if desktop && let Some(script) = desktop_script(path, bytes)? {
+        if direct && let Some(script) = direct_script(path, bytes)? {
             install_asset(&module.join(path), script.as_bytes())?;
         } else {
             install_asset(&module.join(path), bytes)?;
@@ -272,13 +272,14 @@ fn install_selected(
 mod tests {
     use super::*;
     #[test]
-    fn only_the_desktop_direct_module_prepares_the_packaged_bridge() -> Result<()> {
+    fn only_the_standalone_editors_prepare_the_packaged_bridge() -> Result<()> {
         for selection in [PsReadLineVersion::V200, PsReadLineVersion::V245] {
             let shell = Path::new("powershell.exe");
             let direct = select_with_modules(shell, selection, &[])?.unwrap();
             let stock = install_selected(shell, selection, &[], false)?.unwrap();
             let core = select_with_modules(Path::new("pwsh.exe"), selection, &[])?.unwrap();
-            assert_eq!(core.manifest, stock.manifest);
+            assert_eq!(core.manifest, direct.manifest);
+            assert_eq!(core.dll_sha256, stock.dll_sha256);
             assert_ne!(direct.manifest, stock.manifest);
             assert_eq!(direct.dll_sha256, stock.dll_sha256);
             assert_eq!(

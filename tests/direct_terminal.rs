@@ -390,14 +390,20 @@ fn plain_psreadline_preserves_the_same_unicode_input() -> Result<()> {
     harness.finish(TIMEOUT)
 }
 
+// Package acceptance must exercise the selected executable even for fixtures
+// with their own profile, editor selection, or module search path.
+fn product_executable() -> std::path::PathBuf {
+    std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into())
+}
+
 fn start(directory: &std::path::Path) -> Result<Harness> {
     start_with_delay(directory, 0)
 }
 
 fn start_with_delay(directory: &std::path::Path, delay: u32) -> Result<Harness> {
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     start_delayed_executable(directory, delay, &executable)
 }
 
@@ -1304,6 +1310,13 @@ $env:PATH = $env:BLUEBERRY_PROFILE_TOOL_PATH + ";" + $env:PATH
 function global:bb-profile-function { 'PROFILE-FUNCTION' }
 Set-Alias -Name bb-profile-alias -Value bb-profile-function -Scope Global
 Set-PSReadLineKeyHandler -Chord Ctrl+g -ScriptBlock { [Microsoft.PowerShell.PSConsoleReadLine]::Insert('PROFILE_BINDING') }
+# Loading the standalone module may compile bridge code, but must not
+# connect to the supervisor or take control before the profile returns.
+$bbEditorRoot = (Get-Command Get-PSReadLineOption -CommandType Cmdlet).Module.ModuleBase
+$bbBridge = 'Blueberry.Direct.Bridge' -as [type]
+$global:BlueberryProfileBridgeReady = $bbBridge -and
+    ([IO.Path]::GetDirectoryName($bbBridge.Assembly.Location) -eq $bbEditorRoot) -and
+    (-not $bbBridge::ServiceAvailable) -and (-not $bbBridge::AutomaticMenu)
 # A second manifest record must not replace the actual cmdlet/assembly identity.
 New-Module -Name PSReadLine -ScriptBlock {} | Import-Module -Global
 $global:BlueberryProfileModuleCount = @(Get-Module PSReadLine).Count
@@ -1314,7 +1327,7 @@ $global:LASTEXITCODE = 37
     let data = dir.path().join("data");
     std::fs::create_dir_all(&data)?;
     let mut h = Harness::start(
-        std::path::Path::new(env!("CARGO_BIN_EXE_blueberry")),
+        &product_executable(),
         &[
             "run".into(),
             "--host-mode".into(),
@@ -1355,6 +1368,8 @@ $global:LASTEXITCODE = 37
     h.send(b"\x01\x7f")?;
     h.send(b"[Console]::WriteLine(('PROFILE:{0}:{1}' -f $global:BlueberryProfileCount, $LASTEXITCODE))\r")?;
     wait_output_line(&mut h, "PROFILE:1:37")?;
+    h.send_text("if ($global:BlueberryProfileBridgeReady -and [Blueberry.Direct.Bridge]::AutomaticMenu) { [Console]::WriteLine('BRIDGE-'+'AFTER-PROFILE') }\r")?;
+    wait_output_line(&mut h, "BRIDGE-AFTER-PROFILE")?;
     h.send_text("if ($global:BlueberryProfileModuleCount -ge 2) { Write-Output 'MULTIPLE-MODULE-RECORDS' }\r")?;
     wait_output_line(&mut h, "MULTIPLE-MODULE-RECORDS")?;
     h.send(b"\x07")?;
@@ -1394,9 +1409,7 @@ fn direct_autoloads_a_module_under_a_sql_style_powershell_directory() -> Result<
         module.join("BlueberrySqlRootFixture.psm1"),
         "function Get-BlueberrySqlRootFixture { 'SQL-MODULE-AUTOLOAD-OK' }; Export-ModuleMember -Function Get-BlueberrySqlRootFixture",
     )?;
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     let mut paths = vec![modules];
     if let Some(inherited) = std::env::var_os("PSModulePath") {
         paths.extend(std::env::split_paths(&inherited));
@@ -1434,7 +1447,7 @@ fn direct_autoloads_a_module_under_a_sql_style_powershell_directory() -> Result<
 fn direct_without_inherited_module_path_keeps_editor_and_menu_above_input() -> Result<()> {
     let dir = direct_fixture()?;
     let mut h = Harness::start(
-        std::path::Path::new(env!("CARGO_BIN_EXE_blueberry")),
+        &product_executable(),
         &[
             "run".into(),
             "--host-mode".into(),
@@ -2182,9 +2195,7 @@ Write-Output "BB-CONTROL $($PSVersionTable.PSVersion) $((Get-Module PSReadLine).
 fn check_native_interrupt(parent_shell: bool) -> Result<()> {
     let dir = direct_fixture()?;
     let mut h = if parent_shell {
-        let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-            .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+        let executable = product_executable();
         let shell = blueberry::pty::default_shell();
         let quote = |path: &std::path::Path| path.to_string_lossy().replace('\'', "''");
         let command = format!(
@@ -2800,9 +2811,7 @@ fn direct_above_menu_preserves_truecolor_prompt_cells() -> Result<()> {
         &setup,
         "\u{feff}1..40 | ForEach-Object { 'COLOR-SENTINEL' }; [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); $e=[char]27; [Console]::Write(\"${e}[38;2;123;45;67m${e}[48;2;23;89;145mRGB-PROMPT-中🚀é${e}[0m`r`n\"); function global:prompt { 'BB> ' }\r\n",
     )?;
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     let mut h = start_delayed_executable_with_pages(dir.path(), 0, &executable, true)?;
     let result = (|| -> Result<()> {
         h.send_text(&format!(
@@ -2888,9 +2897,7 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
             "x".repeat(55)
         ),
     )?;
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     let mut h = start_delayed_executable_with_pages(dir.path(), 0, &executable, true)?;
     let result = (|| -> Result<()> {
         h.send_text(&format!(
@@ -3263,7 +3270,7 @@ fn unmatched_editor_manual_completion_preserves_native_editing() -> Result<()> {
         "[keys]\ntrigger = 'F6'\nhub = 'F7'\nsearch = 'F8'\n",
     )?;
     let mut h = Harness::start(
-        std::path::Path::new(env!("CARGO_BIN_EXE_blueberry")),
+        &product_executable(),
         &[
             "run".into(),
             "--host-mode".into(),

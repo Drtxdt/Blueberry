@@ -351,10 +351,12 @@ namespace Blueberry.Direct {
         // ConsoleHost may import this temporary module before the user's
         // profile. Compile only bridge methods and verified, runspace-free
         // defaults. The actual editor and bindings are selected after profiles.
-        public static void PrepareDesktopModule(Type readLine) {
-            if(Environment.Version.Major!=4 || editorPreparation!=0 || PrejitDisabled()) return;
+        public static void PrepareDirectModule(Type readLine) {
+            if(editorPreparation!=0 || PrejitDisabled()) return;
             PrepareStartup();
-            PrepareIdentity(readLine);
+            // On Core keep module initialization limited to bridge code.
+            // The active editor may still change before the profile returns.
+            if(Environment.Version.Major==4) PrepareIdentity(readLine);
         }
 
         static void PrepareIdentity(Type readLine) {
