@@ -4,9 +4,11 @@ from contextlib import redirect_stderr, redirect_stdout
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
+import sys
 import tarfile
 import tempfile
 from types import SimpleNamespace
@@ -45,6 +47,62 @@ def fixture():
 
 def check(data):
     return api["verify"](data, sha, binary, commit)
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "requires Linux PTYs")
+class ExitProtocol(unittest.TestCase):
+    def run_editor(self, shell, status=0, leftover=False):
+        import tty
+        terminal = runpy.run_path(str(Path(__file__).with_name("benchmark-unix.py")))["Terminal"]
+        with tempfile.TemporaryDirectory() as directory:
+            term = terminal.__new__(terminal)
+            term.session = Path(directory)
+            if leftover:
+                (term.session / "blueberry-shell-stale").mkdir()
+            term.shell = shell
+            term.enhanced = True
+            term.cancel = lambda: None
+            # Simulate a query split between the last cancel read and exit.
+            term.device_query_tail = b"\x1b["
+            if shell == "pwsh":
+                screen = SimpleNamespace(cursor=SimpleNamespace(x=3, y=1))
+                term.terminal = SimpleNamespace(screen=screen, feed=lambda data: None)
+                end, expected = b"6n", b"\x1b[2;4R"
+            else:
+                end, expected = b"0c", b"\x1b[?1;2c"
+            term.fd, slave = os.openpty()
+            tty.setraw(slave)
+            term.pid = os.fork()
+            if not term.pid:
+                try:
+                    os.close(term.fd)
+
+                    def expect(data):
+                        while data:
+                            part = os.read(slave, len(data))
+                            if not part or not data.startswith(part):
+                                os._exit(21)
+                            data = data[len(part):]
+
+                    expect(b"exit 0\r")
+                    os.write(slave, end)
+                    expect(expected)
+                    os._exit(status)
+                finally:
+                    os._exit(22)
+            os.close(slave)
+            term.close()
+
+    def test_answer_terminal_queries_until_the_editor_exits(self):
+        for shell in ("pwsh", "fish"):
+            with self.subTest(shell=shell):
+                self.run_editor(shell)
+
+    def test_exit_status_and_cleanup_are_still_required(self):
+        with self.assertRaisesRegex(RuntimeError, "abnormally"):
+            self.run_editor("pwsh", status=1)
+        with self.assertRaisesRegex(RuntimeError, "session behind"):
+            self.run_editor("pwsh", leftover=True)
 
 
 class Boundaries(unittest.TestCase):

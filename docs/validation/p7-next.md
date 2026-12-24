@@ -1,5 +1,22 @@
 # 第七阶段 Next 试用与证据
 
+## 试用版 `c5f25b1b`
+
+Windows 和 WSL 独立 Next 已从 `12255d20` 更新到 [`c5f25b1b`](https://github.com/Drtxdt/Blueberry/commit/c5f25b1bdebb5a67dc340101df1fc9d29a8839c3)。仍用[已有入口](#试用和回退)，本地未签名开发包仍显示 Beta 3，请用 `doctor --json` 核对 `build.commit`。[复测与未通过项](p7-c5f25b1b.md) · [逐组数据](p7-c5f25b1b.json)
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `5826846DD7D38A927F6DFDBA405EB00CBDD1B55C90C80A46F506759A9B929D17` |
+| Windows EXE | `430F42925BE13B42E73F471D9F3855D0EA78BEA7A4DDC7AC114791FE147BB474` |
+| Linux GNU 压缩包 | `012c5a159a52eda590ad4bc309c01b1b01c75e3216fe4a426f2a994d4963d65f` |
+| Linux 程序 | `09e99babb5b217450b6091ac8afdf9bbef376c1bf9fc9470bd2b35fc47651ad0` |
+
+1. 运行 `~/.local/opt/blueberry-next/launch-fish`。在 `grep  中文🫐` 的两个空格之间输入 `--ig`，用 Tab 补全。应得到 `grep --ignore-case 中文🫐`，光标在选项末尾。按 Ctrl+C 清行。
+2. 在手动入口输入 `git sw`，用 F6 唤起、Esc 取消，确认原生灰字、历史和 Tab 仍按原来的设置工作。
+3. Windows 用原有 Next 启动器，输入 `git sw`，试试连续方向键和回填。
+
+两端都核对了安装前后配置、启动器及上一版程序的摘要。Windows 的备份是 Next 目录中的 `previous-a6a2e7e.exe.bak`，WSL 为 `~/.cache/blueberry-cross/saved-next/8216b287997eeefbb591073432338ec620359a5ae1e555f18237cf685e100dd8`。未改 Beta、Dev 或自动启动设置。
+
 ## 试用版 `12255d20`
 
 Windows 和 WSL 的独立 Next 均从 `0f0ecdb5` 更新到 [`12255d20`](https://github.com/Drtxdt/Blueberry/commit/12255d202f48f105bc8609cb95fa446d292c8da5)。沿用[已有入口](#试用和回退)，未签名的开发包仍显示 Beta 3。可查 `doctor --json` 中的 `build.commit`。[复测与未通过项](p7-12255d20.md) · [逐组数据](p7-12255d20.json)

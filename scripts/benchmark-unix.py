@@ -5,6 +5,7 @@ qualified. A cold session has no on-disk command index. A warm one must keep
 the same file after discovery. No OS page cache is flushed.
 """
 import argparse
+import errno
 import fcntl
 import hashlib
 import json
@@ -148,6 +149,7 @@ def task_input(kind, index):
 class Terminal:
     def __init__(self, exe, name, root, cache, enhanced=True, *, psc=None, language="zh-CN",
                  zsh_compinit=False):
+        self.enhanced = enhanced
         self.auto = name == "zle" or name.endswith("-auto")
         self.shell = "zsh" if name == "zle" else name.removesuffix("-auto")
         self.device_query_tail = b""
@@ -217,6 +219,22 @@ class Terminal:
             raise RuntimeError("short write")
         return started
 
+    def respond(self, part):
+        if self.shell == "pwsh":
+            self.terminal.feed(part)
+            stream = self.device_query_tail + part
+            self.device_query_tail = stream[-3:]
+            for _ in range(stream.count(b"\x1b[6n")):
+                cursor = self.terminal.screen.cursor
+                self.write(f"\x1b[{cursor.y+1};{cursor.x+1}R".encode())
+        if self.shell == "fish":
+            # Fish 4 ends terminal capability discovery with DA1, including
+            # after the first prompt. A query may straddle two PTY reads.
+            stream = self.device_query_tail + part
+            self.device_query_tail = stream[-3:]
+            for _ in range(stream.count(b"\x1b[0c")):
+                self.write(b"\x1b[?1;2c")
+
     def read(self, expected, timeout=5, *, partial=False):
         end = time.monotonic()+timeout
         data = b""
@@ -228,20 +246,7 @@ class Terminal:
             stamp = now()
             if not part:
                 break
-            if self.shell == "pwsh":
-                self.terminal.feed(part)
-                stream = self.device_query_tail + part
-                self.device_query_tail = stream[-3:]
-                for _ in range(stream.count(b"\x1b[6n")):
-                    cursor = self.terminal.screen.cursor
-                    self.write(f"\x1b[{cursor.y+1};{cursor.x+1}R".encode())
-            if self.shell == "fish":
-                # Fish 4 ends terminal capability discovery with DA1, including
-                # after the first prompt. A query may straddle two PTY reads.
-                stream = self.device_query_tail + part
-                self.device_query_tail = stream[-3:]
-                for _ in range(stream.count(b"\x1b[0c")):
-                    self.write(b"\x1b[?1;2c")
+            self.respond(part)
             data += part
             self.received = stamp
             if expected(data) if callable(expected) else expected in data:
@@ -272,6 +277,7 @@ class Terminal:
             self.cancel()
             self.write(b"exit 0\r")
             deadline = time.monotonic() + 3
+            hangup = False
             while time.monotonic() < deadline:
                 pid, status = os.waitpid(self.pid, os.WNOHANG)
                 if pid:
@@ -281,8 +287,24 @@ class Terminal:
                     if any(self.session.glob("blueberry-shell-*")):
                         raise RuntimeError(f"{self.shell} left a session behind")
                     return
-                time.sleep(.005)
-            raise RuntimeError(f"{self.shell} did not exit cleanly")
+                # Keep acting as a terminal after submitting exit. A cursor
+                # or capability query can straddle the final cancel read.
+                # EOF on the PTY is not evidence of a successful shutdown.
+                if hangup:
+                    time.sleep(.005)
+                elif select.select([self.fd], [], [], .005)[0]:
+                    try:
+                        part = os.read(self.fd, 65536)
+                        if part:
+                            self.respond(part)
+                        else:
+                            hangup = True
+                    except OSError as error:
+                        if error.errno != errno.EIO:
+                            raise
+                        hangup = True
+            side = "enhanced" if self.enhanced else "plain"
+            raise RuntimeError(f"{self.shell} ({side}) did not exit cleanly")
         finally:
             os.close(self.fd)
             if not reaped:

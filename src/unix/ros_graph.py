@@ -10,6 +10,7 @@ import time
 STARTED = time.monotonic()
 progress = None
 cancel_on_eof = False
+rejoining = False
 
 
 def mark(phase):
@@ -24,7 +25,8 @@ def mark(phase):
 # -I excludes the current directory, PYTHONPATH and user site packages.
 # The parent retained only canonical paths from the active system distro.
 if __name__ == "__main__":
-    cancel_on_eof = sys.argv[3:] == ["--cancel-on-eof"]
+    cancel_on_eof = sys.argv[3:4] == ["--cancel-on-eof"]
+    rejoining = cancel_on_eof and sys.argv[4:] == ["--rejoin"]
     if len(sys.argv) >= 3:
         try:
             progress = open(sys.argv[2], "xb", buffering=0)
@@ -81,21 +83,20 @@ def settled(kind, current, age, stable):
     return age >= minimum and stable >= .20 and has_application(kind, current)
 
 
-def discovery_node(context=None):
-    suffix = "" if context is None else "_peer"
+def discovery_node(context=None, suffix=""):
     return rclpy.create_node("blueberry_discovery_" + str(os.getpid()) + suffix,
                              context=context, start_parameter_services=False,
                              enable_rosout=False, use_global_arguments=False)
 
 
-def second_observer(stack):
+def add_observer(stack, suffix):
     # A separate DDS participant can receive a peer announcement that the
-    # first participant missed. Keep both views until the same deadline.
+    # first participant missed. Keep the existing views until the same deadline.
     from rclpy.context import Context
     context = Context()
     context.init(args=[])
     stack.callback(context.try_shutdown)
-    peer = discovery_node(context)
+    peer = discovery_node(context, suffix)
     stack.callback(peer.destroy_node)
     return peer
 
@@ -173,6 +174,7 @@ def observe(node, kind, *, started=None, include_related=False):
     previous = set()
     nodes = [node]
     attempted = False
+    recovery = rejoining and kind == "topic"
     with ExitStack() as stack:
         while not cancelled():
             current = snapshot(nodes, kind)
@@ -204,10 +206,25 @@ def observe(node, kind, *, started=None, include_related=False):
                 attempted = True
                 mark("second")
                 try:
-                    nodes.append(second_observer(stack))
+                    nodes.append(add_observer(stack, "_peer"))
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     # Some middleware permits only one context. Keep sampling
                     # the original observer if a second one is unavailable.
+                    pass
+                mark("resumed")
+            # After cancellation, both participants can see only their own
+            # parameter events. Try a staggered join only in that case, with
+            # time left for discovery and teardown under the original cap.
+            elif (recovery and len(nodes) == 2 and .60 <= now - start < .80
+                  and started is not None and now - started < 1.10
+                  and current <= {"/parameter_events"}):
+                recovery = False
+                if cancelled():
+                    return
+                mark("rejoin")
+                try:
+                    nodes.append(add_observer(stack, "_rejoin"))
+                except (ImportError, AttributeError, RuntimeError, OSError):
                     pass
                 mark("resumed")
             rclpy.spin_once(node, timeout_sec=.04)

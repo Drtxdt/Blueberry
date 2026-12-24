@@ -103,7 +103,8 @@ def delayed_topic():
     output = StringIO()
     observe = probe["observe"]
 
-    def secondary(stack):
+    def secondary(stack, suffix):
+        assert suffix == "_peer"
         joined.append(clock.now)
         return peer
 
@@ -115,7 +116,7 @@ def delayed_topic():
         return visible
 
     with patch.dict(observe.__globals__, time=clock, names=sample,
-                    second_observer=secondary), redirect_stdout(output):
+                    add_observer=secondary), redirect_stdout(output):
         observe(first, "topic", started=-.35)
     assert set(output.getvalue().splitlines()) == {"/parameter_events", "/rosout", "/camera"}
     assert len(joined) == 1 and .20 <= joined[0] < .30
@@ -131,7 +132,8 @@ def split_graph(kind, early=False, unsupported=False, slow_topic=False):
     output = StringIO()
     observe = probe["observe"]
 
-    def secondary(stack):
+    def secondary(stack, suffix):
+        assert suffix == "_peer"
         if kind == "node":
             assert .08 <= clock.now < .2, "node discovery handshakes should overlap but be staggered"
         elif kind == "topic":
@@ -162,7 +164,7 @@ def split_graph(kind, early=False, unsupported=False, slow_topic=False):
         return rows
 
     with patch.dict(observe.__globals__, time=clock, names=sample,
-                    second_observer=secondary), redirect_stdout(output):
+                    add_observer=secondary), redirect_stdout(output):
         observe(first, kind, started=-1.05 if slow_topic else None)
     return observed, set(output.getvalue().splitlines())
 
@@ -183,6 +185,58 @@ assert split_graph("topic", unsupported=True) == (["started", "closed"], set())
 assert 1.15 <= clock.now < 1.21
 with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/second", "/real"}):
     assert probe["snapshot"]([first, peer], "node") == {"/real"}
+
+
+def rejoin_after_cancel(*, enabled=True, startup=.32, known=None,
+                        cancelled_at=5., failed_peer=0, recovery_visible=True):
+    clock.now = 0.0
+    joins, closes = [], []
+    observers = [first, peer, SimpleNamespace(get_fully_qualified_name=lambda: "/third")]
+    output = StringIO()
+
+    def join(stack, suffix):
+        joins.append((suffix, clock.now))
+        if len(joins) == failed_peer:
+            raise RuntimeError("context unavailable")
+        stack.callback(closes.append, suffix)
+        return observers[len(joins)]
+
+    def sample(node, resource):
+        if resource == "node":
+            seen = {"/first", "/second", "/orchard"}
+            if len(joins) == 2:
+                seen.add("/third")
+            return seen
+        assert resource == "topic"
+        values = {"/parameter_events"}
+        if known and clock.now >= .46:
+            values.add(known)
+        if node is observers[2] and recovery_visible and clock.now >= .92:
+            values.add("/camera")
+        return values
+
+    observe = probe["observe"]
+    with patch.dict(observe.__globals__, time=clock, names=sample,
+                    cancelled=lambda: clock.now >= cancelled_at,
+                    rejoining=enabled, add_observer=join), redirect_stdout(output):
+        observe(first, "topic", started=-startup, include_related=True)
+    assert closes == [s for i, (s, _) in reversed(list(enumerate(joins, 1))) if i != failed_peer]
+    assert clock.now < 1.21
+    return [s for s, _ in joins], set(output.getvalue().splitlines())
+
+
+one, two = ["_peer"], ["_peer", "_rejoin"]
+system = {"/parameter_events"}
+assert rejoin_after_cancel() == (two, system | {"/camera", "node\t/orchard"})
+assert rejoin_after_cancel(enabled=False) == (one, system)
+assert rejoin_after_cancel(startup=.66) == (one, system)
+assert rejoin_after_cancel(known="/rosout") == (one, system | {"/rosout"})
+assert rejoin_after_cancel(known="/fruit") == (one, system | {"/fruit", "node\t/orchard"})
+assert rejoin_after_cancel(failed_peer=1) == (one, system)
+assert rejoin_after_cancel(failed_peer=2) == (two, system)
+assert rejoin_after_cancel(recovery_visible=False) == (two, system)
+assert rejoin_after_cancel(cancelled_at=.56) == (one, set())
+assert rejoin_after_cancel(cancelled_at=.96) == (two, set())
 
 
 def emitted(kind, current, sample):

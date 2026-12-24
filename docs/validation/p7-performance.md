@@ -1,5 +1,7 @@
 # 第七阶段性能记录
 
+[Next `c5f25b1b` 的本机和云端分项](p7-c5f25b1b.md)含自动与手动 Fish、Linux pwsh 中断和额外对照。[分组与摘要](p7-c5f25b1b.json)
+
 [Next `12255d20` 复测](p7-12255d20.md)保留了 WSL 与 CI 的 Fish 4 自动 Cargo 超限、Windows 中断前的路径结果和三种插入绑定的交叉对照。[分组与摘要](p7-12255d20.json)
 
 见 [Next `0f0ecdb5` 的完整矩阵、后续 CI 失败和 Fish 插入对照](p7-0f0ecdb5.md)。保留 [`a5cadb12` 的分组测量](p7-a5cadb12.md)、[`40652675` 的交替对照](p7-40652675.md)和 [`3d7c98cc` 的复测](p7-3d7c98cc.md)。

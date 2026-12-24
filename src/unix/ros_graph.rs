@@ -9,6 +9,7 @@ use std::{
 };
 
 const TTL: Duration = Duration::from_secs(2);
+const REJOIN_WINDOW: Duration = Duration::from_secs(5);
 type Wake = (u64, Weak<Mutex<UnixStream>>);
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -197,12 +198,13 @@ impl Observation {
 // a fixed phase and its start time, never the child's text or graph names.
 fn last_stage(path: &Path) -> Option<(&'static str, u16)> {
     use std::io::Read;
-    const PHASES: [&str; 9] = [
+    const PHASES: [&str; 10] = [
         "imports",
         "init",
         "participant",
         "observation",
         "second",
+        "rejoin",
         "resumed",
         "snapshot",
         "teardown",
@@ -224,6 +226,7 @@ fn collect(
     kind: Resource,
     vars: &BTreeMap<String, String>,
     stop: &AtomicBool,
+    rejoin: bool,
     timeout_stage: &mut Option<(&'static str, u16)>,
 ) -> Result<Observation, &'static str> {
     let dir = tempfile::tempdir().map_err(|_| "unavailable")?;
@@ -233,6 +236,9 @@ fn collect(
         .arg("--cancel-on-eof")
         .env("HOME", dir.path())
         .env("ROS_HOME", dir.path());
+    if rejoin {
+        cmd.arg("--rejoin");
+    }
     let out = crate::bounded_process::capture_observer(cmd, stop).map_err(|e| {
         if stop.load(Ordering::Relaxed) {
             "cancelled"
@@ -558,9 +564,16 @@ impl Graph {
     }
 }
 
+fn should_rejoin(kind: Resource, discarded_at: Option<Instant>, now: Instant) -> bool {
+    kind == Resource::Topic && discarded_at.is_some_and(|at| now.duration_since(at) < REJOIN_WINDOW)
+}
+
 // A single lazily created worker consumes the most recent request. The
 // capacity-one signal cannot grow into a queue of obsolete ROS processes.
 fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
+    // Only the immediately following live lookup can use this hint. Never
+    // retain a name, domain or environment from the discarded observation.
+    let mut discarded_at = None;
     while changes.recv().is_ok() {
         let Some(state) = weak.upgrade() else { return };
         let (kind, stop, vars) = {
@@ -576,7 +589,8 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         };
         let start = Instant::now();
         let mut timeout_stage = None;
-        let result = collect(kind, &vars, &stop, &mut timeout_stage);
+        let rejoin = should_rejoin(kind, discarded_at.take(), start);
+        let result = collect(kind, &vars, &stop, rejoin, &mut timeout_stage);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;
         let mut additional_services = None;
@@ -588,6 +602,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                     .as_ref()
                     .is_some_and(|(_, current)| Arc::ptr_eq(current, &stop))
             {
+                discarded_at = Some(Instant::now());
                 ("discarded", None, None)
             } else {
                 state.running = None;
@@ -642,6 +657,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn rejoin_is_limited_to_recently_interrupted_topic_discovery() {
+        let at = Instant::now();
+        assert!(!should_rejoin(Resource::Topic, None, at));
+        assert!(should_rejoin(Resource::Topic, Some(at), at + TTL));
+        for kind in [Resource::Node, Resource::Service, Resource::Action] {
+            assert!(!should_rejoin(kind, Some(at), at));
+        }
+        assert!(!should_rejoin(
+            Resource::Topic,
+            Some(at),
+            at + REJOIN_WINDOW
+        ));
+    }
+
+    #[test]
     fn timed_out_observer_only_reports_a_complete_known_phase() {
         let dir = tempfile::tempdir().unwrap();
         let progress = dir.path().join("progress");
@@ -651,6 +681,7 @@ mod tests {
                 "imports 0\nparticipant 91\nobservation 9",
                 Some(("participant", 91)),
             ),
+            ("rejoin 903\n", Some(("rejoin", 903))),
             ("exit 1892\n", Some(("exit", 1892))),
             ("private 1000\n", None),
             ("participant 1000 private\n", None),

@@ -304,14 +304,15 @@ bind \e\[20~ _bb_geometry
             editor.send(b"", b"bb> ", wait=12)
             editor.send(wait=.12)
             editor.send(b"\033[20~", b"\033]9009;size\007")
-            if not (root / "size").exists():
-                return  # Older Fish uses repaint-mode.
-            for width, height in [(126, 38), (126, 24), (85, 24)]:
-                fcntl.ioctl(editor.fd, termios.TIOCSWINSZ, struct.pack("HHHH", height, width, 0, 0))
-                editor.send(wait=.12)
-                editor.send(b"\033[20~", b"\033]9009;size\007")
-                expected = f"fish\t{os.tcgetpgrp(editor.fd)}\t{width}\t{height}\n"
-                assert (root / "size").read_text() == expected
+            # Older Fish uses repaint-mode without caching geometry. Its
+            # command line and cursor still have to survive the same edits.
+            if (root / "size").exists():
+                for width, height in [(126, 38), (126, 24), (85, 24)]:
+                    fcntl.ioctl(editor.fd, termios.TIOCSWINSZ, struct.pack("HHHH", height, width, 0, 0))
+                    editor.send(wait=.12)
+                    editor.send(b"\033[20~", b"\033]9009;size\007")
+                    expected = f"fish\t{os.tcgetpgrp(editor.fd)}\t{width}\t{height}\n"
+                    assert (root / "size").read_text() == expected
             editor.send(b"\033[19~", b"\033]9009;moved\007")
             editor.select("cd ./blueberry_or", "blueberry_orchard")
             editor.send(TAB)
