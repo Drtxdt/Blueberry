@@ -94,6 +94,37 @@ first = SimpleNamespace(get_fully_qualified_name=lambda: "/first")
 peer = SimpleNamespace(get_fully_qualified_name=lambda: "/second")
 
 
+def delayed_topic():
+    # The first participant only learns about the two infrastructure topics.
+    # Measure the delay from the second participant's *own* join, not from
+    # when the first one started. A later handshake cannot fit this delay.
+    joined = []
+    clock.now = 0
+    output = StringIO()
+    observe = probe["observe"]
+
+    def secondary(stack):
+        joined.append(clock.now)
+        return peer
+
+    def sample(node, resource):
+        assert resource == "topic"
+        visible = {"/parameter_events", "/rosout"}
+        if node is peer and clock.now - joined[0] >= .80:
+            visible.add("/camera")
+        return visible
+
+    with patch.dict(observe.__globals__, time=clock, names=sample,
+                    second_observer=secondary), redirect_stdout(output):
+        observe(first, "topic", started=-.35)
+    assert set(output.getvalue().splitlines()) == {"/parameter_events", "/rosout", "/camera"}
+    assert len(joined) == 1 and .20 <= joined[0] < .30
+    assert 1.15 <= clock.now < 1.21
+
+
+delayed_topic()
+
+
 def split_graph(kind, early=False, unsupported=False, slow_topic=False):
     observed = []
     clock.now = 0
@@ -103,7 +134,7 @@ def split_graph(kind, early=False, unsupported=False, slow_topic=False):
     def secondary(stack):
         if kind == "node":
             assert .08 <= clock.now < .2, "node discovery handshakes should overlap but be staggered"
-        elif kind == "topic" and slow_topic:
+        elif kind == "topic":
             assert .20 <= clock.now < .30, "reserve time for the second participant"
         else:
             assert clock.now >= .5

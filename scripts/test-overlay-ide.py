@@ -233,15 +233,15 @@ def fish_packet_recovery(exe):
     # Exercise the real request and reply FIFOs without echoing a huge
     # buffer to the PTY. No synthetic command is submitted.
     setup = r"""
-function _bb_invalid_packets
+function _bb_missing
     # A missing FIFO must not turn into a regular file containing the edit.
-    set -l original "$__blueberry_in"
     set -g __blueberry_in "$HOME/missing-pipe"
-    if functions -q __blueberry_insert
-        __blueberry_insert
-    end
+    printf '\033]9009;missing\007' >/dev/tty
+end
+bind \e\[19~ _bb_missing
+function _bb_invalid_packets
     __blueberry_update
-    set -g __blueberry_in "$original"
+    set -g __blueberry_in "$__blueberry_request"
     set -l large (string repeat -n 45000 中)
     printf '45000\n%s\nfish\t%s\t%s\t%s\t%s\0' "$large" $fish_pid $COLUMNS $LINES "$PWD" >"$__blueberry_in"
     printf 'take\t45000\t%s\t%s\0' "$PWD" "$large" >"$__blueberry_in"
@@ -262,7 +262,10 @@ bind \e\[20~ _bb_invalid_packets
         try:
             editor.send(b"", b"bb> ", wait=12)
             editor.send(wait=.12)
-            editor.select("git sw", "switch")
+            editor.send(b"\033[19~", b"\033]9009;missing\007")
+            # Exercise the actual insert and space bindings with a missing
+            # pipe, as well as the explicit update below.
+            editor.send("git sw", wait=.12)
             editor.send(b"\033[20~", b"\033]9009;native;native;native\007")
             assert not (root/"missing-pipe").exists(), "editor contents written to a file"
             editor.check("git sw")
@@ -270,6 +273,49 @@ bind \e\[20~ _bb_invalid_packets
             editor.select("git sw", "switch")
             editor.send(TAB)
             editor.check("git switch")
+        finally:
+            editor.close()
+
+
+def fish_insert_context(exe):
+    # Change PWD within the same prompt. Shell metacharacters are data,
+    # including when an insert binding is installed as a literal command.
+    setup = r"""
+function _bb_move
+    builtin cd -- "$HOME"/work*
+    printf '\033]9009;moved\007' >/dev/tty
+end
+function _bb_geometry
+    if not string match -qr '^(3\.|4\.0\.)' -- "$version"
+        printf '%s\n' "$__blueberry_geometry" > "$HOME/size"
+    end
+    printf '\033]9009;size\007' >/dev/tty
+end
+bind \e\[19~ _bb_move
+bind \e\[20~ _bb_geometry
+"""
+    with tempfile.TemporaryDirectory(prefix="bb-fish-context-") as td:
+        root = Path(td)
+        fixture(root)
+        folder = root / "work 中 '%s; $sample"
+        (folder / "blueberry_orchard").mkdir(parents=True)
+        editor = Editor(str(exe), "fish", root, fish_setup=setup)
+        try:
+            editor.send(b"", b"bb> ", wait=12)
+            editor.send(wait=.12)
+            editor.send(b"\033[20~", b"\033]9009;size\007")
+            if not (root / "size").exists():
+                return  # Older Fish uses repaint-mode.
+            for width, height in [(126, 38), (126, 24), (85, 24)]:
+                fcntl.ioctl(editor.fd, termios.TIOCSWINSZ, struct.pack("HHHH", height, width, 0, 0))
+                editor.send(wait=.12)
+                editor.send(b"\033[20~", b"\033]9009;size\007")
+                expected = f"fish\t{os.tcgetpgrp(editor.fd)}\t{width}\t{height}\n"
+                assert (root / "size").read_text() == expected
+            editor.send(b"\033[19~", b"\033]9009;moved\007")
+            editor.select("cd ./blueberry_or", "blueberry_orchard")
+            editor.send(TAB)
+            editor.check("cd ./blueberry_orchard/")
         finally:
             editor.close()
 
@@ -399,7 +445,7 @@ def fish_inline_preference(exe):
 printf '%s\n' "$fish_autosuggestion_enabled" > "$HOME/before"
 function _bb_options
     printf '%s\n' "$fish_autosuggestion_enabled" > "$HOME/after"
-    if functions -q __blueberry_insert
+    if set -q __blueberry_geometry
         printf yes > "$HOME/queued"
     end
     printf '\033]9009;options\007' >/dev/tty
@@ -511,6 +557,7 @@ if __name__ == "__main__":
             editor.close()
     if args.shell == "fish":
         fish_packet_recovery(exe)
+        fish_insert_context(exe)
         fish_bindings(exe)
         fish_commands(exe)
         fish_foreground_snapshot(exe)

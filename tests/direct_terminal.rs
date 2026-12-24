@@ -2362,8 +2362,28 @@ fn direct_quoted_directory_accepts_a_child_and_enter() -> Result<()> {
 }
 
 #[test]
+fn direct_queued_arrows_stop_at_each_change_of_direction() -> Result<()> {
+    let dir = direct_fixture()?;
+    path_fixture(dir.path())?;
+    let mut h = start_with_delay(dir.path(), 40)?;
+    h.send_text("Get-ChildItem .\\nav-")?;
+    wait_selected_path(&mut h, "nav-00.txt")?;
+    // There are 16 entries. Cross the top edge, reverse twice, then
+    // accept in the same write. No intermediate command is submitted.
+    let mut burst = b"\x1b[A".repeat(4);
+    burst.extend(b"\x1b[B".repeat(9));
+    burst.extend(b"\x1b[A".repeat(3));
+    burst.push(b'\t');
+    h.send(&burst)?;
+    h.wait_text("Get-ChildItem .\\nav-02.txt", TIMEOUT)?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result<()> {
-    for delay in [0, 40] {
+    // At 70 ms per frame, ten serial round trips cannot finish within
+    // the editor's 500 ms acceptance deadline.
+    for delay in [0, 40, 70] {
         let dir = direct_fixture()?;
         path_fixture(dir.path())?;
         let mut h = start_with_delay(dir.path(), delay)?;
@@ -2385,7 +2405,7 @@ fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result
             );
             h.send(b"\x1b[A")?;
             wait_selected_path(&mut h, "nav-00.txt")?;
-            let steps = if delay == 0 { 10 } else { 3 };
+            let steps = if delay == 40 { 3 } else { 10 };
             let mut burst = b"\x1b[B".repeat(steps);
             burst.push(b'\t');
             let begin = blueberry::trace::qpc_now().context("missing burst clock")?;

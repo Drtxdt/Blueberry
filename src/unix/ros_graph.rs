@@ -482,10 +482,12 @@ impl Graph {
                     return;
                 }
             };
-            for name in s
-                .visible(kind, names, Instant::now())
-                .filter(|name| name.starts_with(prefix))
-            {
+            let mut application_seen = false;
+            for name in s.visible(kind, names, Instant::now()) {
+                application_seen |= kind != Resource::Topic || application_topic(name);
+                if !name.starts_with(prefix) {
+                    continue;
+                }
                 rows.candidates.push(Candidate {
                     id: format!("ros2.{}:{name}", kind.family()),
                     label: name.clone(),
@@ -496,6 +498,28 @@ impl Graph {
                     source: format!("ros2.live.{}", kind.family()),
                     ..Default::default()
                 });
+            }
+            // A manual request can finish successfully with only /rosout
+            // and /parameter_events. Distinguish that from filtering out
+            // known application names. Never add diagnostics as candidates.
+            if client.is_none() && rows.candidates.is_empty() && rows.error.is_none() {
+                rows.error = Some(
+                    match (application_seen, kind, english) {
+                        (true, _, true) => "No ROS 2 names match. Shorten the prefix.",
+                        (true, _, false) => "没有匹配的 ROS 2 名称，请缩短前缀。",
+                        (false, Resource::Topic, true) => {
+                            "No application topics found. Check the publisher and ROS_DOMAIN_ID."
+                        }
+                        (false, Resource::Topic, false) => {
+                            "未发现应用话题，请检查发布者和 ROS_DOMAIN_ID。"
+                        }
+                        (false, _, true) => {
+                            "No ROS 2 resources of this kind found. Check ROS_DOMAIN_ID."
+                        }
+                        (false, _, false) => "未发现此类 ROS 2 资源，请检查 ROS_DOMAIN_ID。",
+                    }
+                    .into(),
+                );
             }
             return;
         }
@@ -690,6 +714,73 @@ mod tests {
         assert_eq!(slot("action send_goal"), Some(Resource::Action));
         assert_eq!(slot("node list"), None);
         assert_eq!(slot("param get /node"), None);
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn manual_topic_misses_distinguish_a_partial_graph_from_a_prefix_miss() {
+        let dir = tempfile::tempdir().unwrap();
+        let graph = Graph::new(
+            dir.path().join("settings.toml"),
+            dir.path().join("ros2.json"),
+        );
+        let vars = Arc::new(BTreeMap::from([("ROS_DISTRO".into(), "jazzy".into())]));
+        let at = Instant::now();
+        {
+            let mut state = graph.state.lock().unwrap();
+            state.policy = Some((true, false));
+            state.environment = Some(Arc::downgrade(&vars));
+            state.record(
+                Resource::Topic,
+                Ok(Observation::decode(
+                    Resource::Topic,
+                    "/rosout\n/parameter_events\n",
+                )),
+                at,
+            );
+        }
+        let manual = |prefix, english| {
+            let mut rows = Completion::default();
+            graph.project(Resource::Topic, &vars, None, &mut rows, english, prefix);
+            assert!(!rows.pending);
+            rows
+        };
+        let missed = manual("/xyz", false);
+        assert!(missed.candidates.is_empty());
+        assert!(missed.error.unwrap().contains("未发现应用话题"));
+        assert!(
+            manual("/xyz", true)
+                .error
+                .unwrap()
+                .contains("ROS_DOMAIN_ID")
+        );
+        assert!(manual("/ros", false).error.is_none());
+
+        let (stream, _peer) = UnixStream::pair().unwrap();
+        let writer = Arc::new(Mutex::new(stream));
+        let mut inline = Completion::default();
+        graph.project(
+            Resource::Topic,
+            &vars,
+            Some((1, &writer)),
+            &mut inline,
+            false,
+            "/xyz",
+        );
+        assert!(inline.error.is_none() && inline.candidates.is_empty());
+
+        graph
+            .state
+            .lock()
+            .unwrap()
+            .related
+            .insert(Resource::Topic, (at, vec!["/camera".into()]));
+        assert!(manual("/xyz", true).error.unwrap().contains("Shorten"));
+        assert!(manual("/xyz", false).error.unwrap().contains("缩短前缀"));
+        let camera = manual("/cam", false);
+        assert!(camera.error.is_none());
+        assert_eq!(camera.candidates[0].label, "/camera");
+        assert!(graph.state.lock().unwrap().worker.is_none());
     }
 
     #[test]

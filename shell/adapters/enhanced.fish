@@ -257,7 +257,7 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             set -l point (commandline -C)
             if set -q line[2]
                 printf 'clear\0' >"$__blueberry_in"
-            else if functions -q __blueberry_insert; or test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
+            else if set -q __blueberry_geometry; or test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
                 set -g __blueberry_point -1
                 printf 'auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
             end
@@ -329,20 +329,16 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
         if test "$update" = __blueberry_update; and test "$mode" = default
             and contains -- "$fish_key_bindings" '' fish_default_key_bindings
             and not bind --user -M default '' >/dev/null 2>&1
-            # A Fish 4.1+ insertion binding sees the new buffer directly.
-            # The overlay coalesces snapshots without re-entering the prompt.
-            function __blueberry_insert
-                if test -p "$__blueberry_in"
-                    # Finish both native lines with one write for the
-                    # geometry, current directory and terminating NUL.
-                    begin
-                        commandline -C
-                        and commandline -b
-                        printf 'fish\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$PWD"
-                    end >"$__blueberry_in"
-                end
+            # Fish 4.1+ sees the edit after native self-insert. Keep the
+            # binding literal, so PWD, the active FIFO and editor state are
+            # read at dispatch, never interpolated into executable code.
+            # Only the geometry is shared across insertions. Fish can
+            # change the height without changing the width.
+            function __blueberry_measure --on-variable COLUMNS --on-variable LINES
+                set -g __blueberry_geometry fish\t$fish_pid\t$COLUMNS\t$LINES
             end
-            set insert __blueberry_insert
+            __blueberry_measure
+            set insert 'test -p "$__blueberry_in"; and begin; commandline -C; and commandline -b; printf "%s\t%s\0" "$__blueberry_geometry" "$PWD"; end >"$__blueberry_in"'
             # The automatic list already offers completions. Keep an
             # explicit preference and leave the parent Fish unchanged.
             if not set -q fish_autosuggestion_enabled

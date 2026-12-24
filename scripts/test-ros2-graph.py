@@ -304,6 +304,23 @@ class Shell:
         assert b"/bb_orchid_topic" not in ANSI.sub(b"", data), "stale topic"
         self.clear()
 
+    def explain_missing_topic(self, message):
+        # Re-open the just-observed graph with a nonmatching prefix.
+        # The explanation must be visible in the manual menu, not selectable
+        # as a completion, and Esc must restore the untouched editor.
+        original = b"ros2 topic echo /bb_no_such_prefix"
+        os.write(self.fd, original + b"\x1b[17~")
+        data = self.receive(message.encode())
+        assert b"/bb_orchid_topic" not in ANSI.sub(b"", data)
+        os.write(self.fd, b"\x1b")
+        self.receive(b"\x1b[?1049l")
+        self.receive(timeout=.12)
+        os.write(self.fd, b"\x1b[21~")
+        self.receive(b"\x1b]9009;read\x07")
+        point, text = (self.root/"line").read_bytes().split(b"\0")
+        assert text == original and int(point) == len(original)
+        self.clear()
+
     def revoke_open_menu(self):
         self.configure(True, manual=True)
         os.write(self.fd, b"ros2 topic echo /bb_or")
@@ -355,6 +372,7 @@ def exercise(exe, root, *, require_action=False):
             # to its publisher. Neither query may rely on a daemon.
             shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
             shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
+            shell.explain_missing_topic("请缩短前缀")
             shell.query("ros2 topic echo /bb_orchid_topic std_msgs/msg/Str",
                         "ros2 topic echo /bb_orchid_topic std_msgs/msg/String")
             shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
@@ -363,6 +381,7 @@ def exercise(exe, root, *, require_action=False):
                 shell.query("ros2 action info /bb_or", "ros2 action info /bb_orchid_action", True)
             shell.domain(72)
             shell.missing()
+            shell.explain_missing_topic("未发现应用话题")
             shell.domain(71)
             shell.query("ros2 topic echo /bb_or", "ros2 topic echo /bb_orchid_topic", True)
             os.write(shell.fd, b"ros2 node info /bb_or")

@@ -768,7 +768,21 @@ namespace Blueberry.Direct {
         static void ResetNavigation() { navigationPending=false; navigationKeys.Clear(); }
         static void Navigate(ConsoleKeyInfo key) {
             if (navigationPending) { navigationKeys.Enqueue(key); return; }
-            SendKey(key,"menu_key");
+            // Never wait for more input. Once a frame is acknowledged, drain
+            // only adjacent, identical arrows that already passed dispatch.
+            // Older hosts and menus with per-key actions omit the capability.
+            int steps=1;
+            if (navigationKeys.Count>0 && displayed!=null && key.Modifiers==0 &&
+                (key.Key==ConsoleKey.DownArrow || key.Key==ConsoleKey.UpArrow)) {
+                long limit=Math.Min(32L,Json.Long(displayed,"arrow_limit"));
+                while (steps<limit && navigationKeys.Count>0) {
+                    var next=navigationKeys.Peek();
+                    if (next.Key!=key.Key || next.Modifiers!=0) break;
+                    navigationKeys.Dequeue();
+                    steps++;
+                }
+            }
+            SendKey(key,"menu_key",steps);
         }
         static void AcceptAfterNavigation() {
             // Acceptance is already an explicit ordered operation. Arrows never
@@ -943,7 +957,7 @@ namespace Blueberry.Direct {
             if (original.Method.Name == "AcceptLine" || original.Method.Name == "ValidateAndAcceptLine") { displayed = null; return; }
             Query("query");
         }
-        static void SendKey(ConsoleKeyInfo key, string operation="ui_key") {
+        static void SendKey(ConsoleKeyInfo key, string operation="ui_key", int steps=1) {
             string line; int cursor; buffer(out line, out cursor); revision++;
             expectedUiEditRevision=operation=="ui_key" && (key.Key==ConsoleKey.Enter || key.Key==ConsoleKey.Tab) ? revision : -1;
             var message = new Dictionary<string,object>(13) {
@@ -952,6 +966,7 @@ namespace Blueberry.Direct {
                 {"frame_id",displayed == null ? -1 : Json.Long(displayed,"frame_id")},
                 {"candidate_id",displayed == null ? null : Json.String(displayed,"candidate_id")}
             };
+            if (steps>1) message["arrow_steps"]=steps;
             AddGeometry(message);
             navigationPending=operation=="menu_key";
             Send(message);

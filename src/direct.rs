@@ -96,7 +96,72 @@ struct Session {
 }
 use crate::workbench::Workbench;
 
+const MAX_ARROW_STEPS: u64 = 32;
+
+// Bound automatic refresh traffic *before* it fills the pipe. The bridge
+// already keeps only the newest pending list, but cannot do that until it
+// has read and decoded every preceding frame. Never hold control messages.
+#[derive(Default)]
+struct RefreshQueue {
+    pending: Option<(u64, Instant, HostEvent)>,
+}
+
+impl RefreshQueue {
+    fn congested(session: &Session) -> bool {
+        // Let the first two selectable frames through immediately. A new
+        // query clears visible, even if the old editor never acknowledged it.
+        session
+            .visible
+            .iter()
+            .rev()
+            .nth(1)
+            .is_some_and(|frame| session.presented_frame.is_none_or(|id| frame.0 > id))
+    }
+
+    fn defer(&mut self, session: &Session, event: HostEvent) {
+        // A missing acknowledgement (e.g. a failed paint) must not strand
+        // the final result. Replacements never extend the original deadline.
+        let deadline = self.pending.as_ref().map_or_else(
+            || Instant::now() + Duration::from_millis(32),
+            |(_, until, _)| *until,
+        );
+        self.pending = Some((session.revision, deadline, event));
+    }
+
+    fn receive(
+        &mut self,
+        session: &Session,
+        rx: &mpsc::Receiver<HostEvent>,
+    ) -> (Option<HostEvent>, bool) {
+        if let Some((revision, deadline, _)) = &self.pending {
+            if *revision != session.revision || session.accepting {
+                self.pending = None;
+            } else {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if !remaining.is_zero() && Self::congested(session) {
+                    match rx.recv_timeout(remaining) {
+                        Ok(event) => return (Some(event), false),
+                        Err(mpsc::RecvTimeoutError::Disconnected) => return (None, false),
+                        Err(mpsc::RecvTimeoutError::Timeout) => {}
+                    }
+                }
+                return (self.pending.take().map(|(_, _, event)| event), true);
+            }
+        }
+        (rx.recv().ok(), false)
+    }
+}
+
 impl Session {
+    fn can_batch_arrows(&self, settings: &Config) -> bool {
+        !self.manual
+            && !self.searching
+            && !self.details
+            && self.ui.is_none()
+            && self.filter.is_none()
+            && settings.completion.boundary != config::Boundary::Exit
+    }
+
     fn new() -> Self {
         Self {
             presented_frame: None,
@@ -299,11 +364,15 @@ impl Session {
             } else {
                 ""
             };
-        json!({"kind":"frame", "token":token, "revision":self.revision, "frame_id":self.frame,"exit_edge":boundary,
+        let mut frame = json!({"kind":"frame", "token":token, "revision":self.revision, "frame_id":self.frame,"exit_edge":boundary,
             "candidate_id":id, "expected_line":self.line, "expected_cursor":protocol::byte_to_utf16(&self.line,self.cursor),
             "lines":menu.lines, "width":menu.width, "tail_rows":tail_rows, "incomplete":completion.incomplete,
             "columns":self.width,"available_rows":self.available_rows,
-            "interaction":if self.filter.is_some() {"filter"} else if self.ui.as_ref().is_some_and(|ui|ui.form.is_some()) {"form"} else if self.ui.is_some() {"hub"} else {"completion"}})
+            "interaction":if self.filter.is_some() {"filter"} else if self.ui.as_ref().is_some_and(|ui|ui.form.is_some()) {"form"} else if self.ui.is_some() {"hub"} else {"completion"}});
+        if self.can_batch_arrows(settings) && !id.is_empty() {
+            frame["arrow_limit"] = MAX_ARROW_STEPS.into();
+        }
+        frame
     }
     fn presented(&mut self, value: &Value) {
         if value["revision"].as_u64() != Some(self.revision) {
@@ -718,6 +787,20 @@ impl Session {
         Ok(self.refresh_hub(settings, token, history))
     }
     fn navigate(&mut self, value: &Value, settings: &Config, token: &str) -> Result<Value> {
+        let steps = match value.get("arrow_steps") {
+            None => 1,
+            Some(n) => {
+                ensure!(
+                    self.can_batch_arrows(settings)
+                        && matches!(value["key"].as_str(), Some("UpArrow" | "DownArrow"))
+                        && value["modifiers"] == 0,
+                    "not a repeatable menu key"
+                );
+                n.as_u64()
+                    .filter(|n| (2..=MAX_ARROW_STEPS).contains(n))
+                    .context("invalid arrow count")?
+            }
+        };
         let next = value["revision"]
             .as_u64()
             .context("missing menu revision")?;
@@ -771,9 +854,13 @@ impl Session {
             } else {
                 settings.completion.boundary
             };
-            boundary
-                .step(current, count, value["key"] == "DownArrow")
-                .unwrap_or(current)
+            // Only the last position is painted, but each queued arrow
+            // still applies the configured wrap / wait boundary to the
+            // same verified snapshot. Tab must acknowledge the new frame.
+            let down = value["key"] == "DownArrow";
+            (0..steps).fold(current, |index, _| {
+                boundary.step(index, count, down).unwrap_or(index)
+            })
         };
         self.selected_id = None;
         if value["key"] != "F1" {
@@ -1089,6 +1176,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     let mut command_complete = false;
     let mut system_generation = 1u64;
     let mut system_discovery = None;
+    let mut refreshes = RefreshQueue::default();
     let served = (|| -> Result<u32> {
         loop {
             if let Some(editor) = child.as_mut()
@@ -1096,14 +1184,15 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
             {
                 return Ok(report_editor_exit(status, &trace));
             }
-            let event = if ready {
-                rx.recv().ok()
+            let (event, deferred) = if ready {
+                refreshes.receive(&session, &rx)
             } else {
-                match pipe.read_json() {
+                let message = match pipe.read_json() {
                     Ok(value) => Some(HostEvent::DirectMessage(value, Instant::now())),
                     Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => None,
                     Err(_) => Some(HostEvent::Eof),
-                }
+                };
+                (message, false)
             };
             let mut completion_event = None;
             match event {
@@ -1703,6 +1792,14 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             && query.cursor == session.cursor
                     })
                 {
+                    if !deferred
+                        && !session.manual
+                        && !session.searching
+                        && RefreshQueue::congested(&session)
+                    {
+                        refreshes.defer(&session, event);
+                        continue;
+                    }
                     // Move only after the guarded completion arm is selected;
                     // the other event variants remain available to their arms.
                     let HostEvent::Completion(_, mut completion, _) = event else {
@@ -1721,6 +1818,14 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             &session.line,
                             &history,
                         );
+                    }
+                    // Equality includes replacement ranges, insertion policy,
+                    // errors and pending state, not just visible row labels.
+                    if !session.manual
+                        && !session.searching
+                        && session.last_completion.as_deref() == Some(&completion)
+                    {
+                        continue;
                     }
                     let frame = session.render(completion, &settings, &token);
                     let render_elapsed = rendered.elapsed();
@@ -1871,6 +1976,135 @@ mod tests {
         assert_eq!(status["complete"], true);
         assert_eq!(status["count"], 0);
         assert_eq!(status["error"], "worker unavailable");
+    }
+
+    #[test]
+    fn slow_editor_retains_only_the_latest_automatic_refresh() {
+        let (tx, rx) = mpsc::sync_channel(2);
+        let mut queue = RefreshQueue::default();
+        let mut session = Session::new();
+        let query = |revision| json!({"revision":revision,"line":"x","cursor":1});
+        session.query(&query(1)).unwrap();
+        let rows = Completion {
+            candidates: vec![Candidate {
+                label: "x".into(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let paint = |s: &mut Session| s.render(rows.clone(), &Config::default(), "token");
+        let update = |n| {
+            HostEvent::Completion(
+                1,
+                Completion {
+                    argument_hint: format!("revision {n}"),
+                    ..Default::default()
+                },
+                Instant::now(),
+            )
+        };
+        let first = paint(&mut session);
+        assert!(!RefreshQueue::congested(&session));
+        paint(&mut session);
+        assert!(RefreshQueue::congested(&session));
+        queue.defer(&session, update(1));
+        let deadline = queue.pending.as_ref().unwrap().1;
+        queue.defer(&session, update(2));
+        assert_eq!(queue.pending.as_ref().unwrap().1, deadline);
+        // A control message goes straight through. Simulate the editor's
+        // acknowledgement without relying on wall-clock scheduling.
+        queue.pending.as_mut().unwrap().1 = Instant::now() + Duration::from_secs(60);
+        tx.send(HostEvent::DirectMessage(first, Instant::now()))
+            .unwrap();
+        let (Some(HostEvent::DirectMessage(frame, _)), false) = queue.receive(&session, &rx) else {
+            panic!("lost acknowledgement");
+        };
+        session.presented(&frame);
+        assert!(!RefreshQueue::congested(&session));
+        assert!(matches!(queue.receive(&session, &rx),
+            (Some(HostEvent::Completion(1, result, _)), true) if result.argument_hint == "revision 2"));
+
+        paint(&mut session);
+        assert!(RefreshQueue::congested(&session));
+        queue.defer(&session, update(3));
+        queue.pending.as_mut().unwrap().1 = Instant::now();
+        assert!(matches!(queue.receive(&session, &rx),
+            (Some(HostEvent::Completion(1, result, _)), true) if result.argument_hint == "revision 3"));
+
+        queue.defer(&session, update(4));
+        session.query(&query(2)).unwrap();
+        tx.send(HostEvent::Eof).unwrap();
+        assert!(matches!(
+            queue.receive(&session, &rx),
+            (Some(HostEvent::Eof), false)
+        ));
+        assert!(queue.pending.is_none());
+        assert!(!RefreshQueue::congested(&session));
+    }
+
+    #[test]
+    fn queued_arrows_use_the_displayed_order_and_keep_menu_boundaries() {
+        use config::Boundary::{Exit, Wait, Wrap};
+        for (boundary, key, expected) in [
+            (Wrap, "DownArrow", "b"),
+            (Wrap, "UpArrow", "c"),
+            (Wait, "DownArrow", "c"),
+            (Wait, "UpArrow", "a"),
+            (Exit, "DownArrow", ""),
+        ] {
+            let mut settings = Config::default();
+            settings.completion.boundary = boundary;
+            let mut session = Session::new();
+            session
+                .query(&json!({"revision":1,"line":"x","cursor":1}))
+                .unwrap();
+            let mut rows = Completion {
+                replace_end: 1,
+                candidates: ["a", "b", "c"]
+                    .into_iter()
+                    .map(|id| Candidate {
+                        id: id.into(),
+                        label: id.into(),
+                        insert_text: id.into(),
+                        ..Default::default()
+                    })
+                    .collect(),
+                ..Default::default()
+            };
+            let frame = session.render(rows.clone(), &settings, "token");
+            let mut request = json!({"revision":2,"line":"x","cursor":1,
+                "frame_id":frame["frame_id"],"candidate_id":"a","key":key,
+                "modifiers":0,"arrow_steps":4});
+            if boundary == Exit {
+                assert!(frame.get("arrow_limit").is_none());
+                assert!(session.navigate(&request, &settings, "token").is_err());
+                continue;
+            }
+            assert_eq!(frame["arrow_limit"], MAX_ARROW_STEPS);
+            for (field, value) in [
+                ("arrow_steps", json!(0)),
+                ("arrow_steps", json!(MAX_ARROW_STEPS + 1)),
+                ("arrow_steps", json!("4")),
+                ("modifiers", json!(1)),
+                ("key", json!("F1")),
+                ("key", json!("PageDown")),
+                ("candidate_id", json!("b")),
+                ("cursor", json!(0)),
+            ] {
+                let mut invalid = request.clone();
+                invalid[field] = value;
+                assert!(session.navigate(&invalid, &settings, "token").is_err());
+                assert_eq!(session.revision, 1);
+            }
+            rows.candidates.swap(1, 2);
+            session.render(rows, &settings, "token");
+            let moved = session.navigate(&request, &settings, "token").unwrap();
+            assert_eq!(moved["candidate_id"], expected);
+            assert!(session.navigate(&request, &settings, "token").is_err());
+            request["frame_id"] = moved["frame_id"].clone();
+            request["candidate_id"] = moved["candidate_id"].clone();
+            assert_eq!(session.accept(&request, "token").unwrap()["text"], expected);
+        }
     }
 
     #[test]

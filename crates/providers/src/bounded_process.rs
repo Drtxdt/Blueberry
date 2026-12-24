@@ -8,6 +8,14 @@ use std::{
 };
 
 pub const OUTPUT_LIMIT: usize = 256 * 1024;
+
+// A ROS participant can still be inside a synchronous middleware constructor
+// when it receives EOF. Let it reach its shutdown hooks within the existing
+// process budget. This applies only to cooperating, private-stdin observers.
+fn observer_shutdown_deadline(cancelled_at: Instant, deadline: Instant) -> Instant {
+    deadline.min(cancelled_at + Duration::from_millis(500))
+}
+
 #[derive(Debug)]
 pub struct Output {
     pub stdout: Vec<u8>,
@@ -136,7 +144,7 @@ fn capture_inner(
                 // Ignore all output as soon as cancellation is requested.
                 if let Some(input) = child.stdin.take() {
                     drop(input);
-                    let until = deadline.min(Instant::now() + Duration::from_millis(220));
+                    let until = observer_shutdown_deadline(Instant::now(), deadline);
                     while Instant::now() < until && matches!(child.try_wait(), Ok(None)) {
                         std::thread::sleep(
                             Duration::from_millis(5)
@@ -196,6 +204,23 @@ fn capture_inner(
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn observer_cleanup_fits_a_late_join_but_never_extends_the_capture_deadline() {
+        let start = Instant::now();
+        let deadline = start + Duration::from_secs(2);
+        let early = start + Duration::from_millis(120);
+        let until = observer_shutdown_deadline(early, deadline);
+        // A real Humble participant needed 332 ms after cancellation.
+        assert!(until >= early + Duration::from_millis(332));
+        assert!(until <= early + Duration::from_millis(500));
+        assert_eq!(
+            observer_shutdown_deadline(start + Duration::from_millis(1900), deadline),
+            deadline
+        );
+        assert_eq!(observer_shutdown_deadline(deadline, deadline), deadline);
+    }
+
     #[test]
     fn cancelled_observer_can_release_resources_but_cannot_return_a_result() {
         for cooperative in [true, false] {

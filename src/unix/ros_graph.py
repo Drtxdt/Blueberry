@@ -166,11 +166,10 @@ def observe(node, kind, *, started=None, include_related=False):
     # No additional process, subscription or extension of the original
     # observation budget. The parent also bounds imports and shutdown.
     start = changed = time.monotonic()
-    # With a slow first participant a late join can consume the time left
-    # for the second handshake, stabilization and process shutdown. Move
-    # only the backup topic handshake, never either observation deadline.
-    slow_topic = kind == "topic" and started is not None and start - started >= .60
-    backup_after = .20 if slow_topic else .50
+    # Seeing only system topics after one stability window is not evidence
+    # that discovery is complete, even when the first participant started
+    # quickly. Leave time for a late endpoint on the second participant.
+    backup_after = .20 if kind == "topic" else .50
     previous = set()
     nodes = [node]
     attempted = False
