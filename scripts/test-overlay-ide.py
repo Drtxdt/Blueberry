@@ -316,6 +316,17 @@ bind \e\[20~ _bb_geometry
             editor.select("cd ./blueberry_or", "blueberry_orchard")
             editor.send(TAB)
             editor.check("cd ./blueberry_orchard/")
+            # Insert in the middle, not just move to an existing prefix.
+            # Both the cursor and the whole original buffer must survive
+            # the fast insert hook, including the non-ASCII suffix.
+            editor.send(b"\025")
+            prefix, suffix = "grep ", " 中文🫐"
+            editor.send(prefix + suffix)
+            editor.send(b"\033[D" * len(suffix))
+            editor.check(prefix + suffix, len(prefix))
+            editor.select("--ig", "--ignore-case")
+            editor.send(TAB)
+            editor.check("grep --ignore-case" + suffix, len("grep --ignore-case"))
         finally:
             editor.close()
 

@@ -1,6 +1,21 @@
 # 第七阶段 Next 试用与证据
 
-## 当前试用版 `0f0ecdb5`
+## 试用版 `12255d20`
+
+Windows 和 WSL 的独立 Next 均从 `0f0ecdb5` 更新到 [`12255d20`](https://github.com/Drtxdt/Blueberry/commit/12255d202f48f105bc8609cb95fa446d292c8da5)。沿用[已有入口](#试用和回退)，未签名的开发包仍显示 Beta 3。可查 `doctor --json` 中的 `build.commit`。[复测与未通过项](p7-12255d20.md) · [逐组数据](p7-12255d20.json)
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `6AC1C281EE68D6F5FA1D7F0416482178E0CB12B8511513182722B65647337E16` |
+| Windows EXE | `A6A2E7EA26E7C1FB45545ABF6BFE0CE854B9514B89765D8857AE96BB7EB42BB5` |
+| Linux GNU 压缩包 | `9ce2883178a010036ebaef2b707c650b00bb0b80c1c915a5647fb9625675641e` |
+| Linux 程序 | `8216b287997eeefbb591073432338ec620359a5ae1e555f18237cf685e100dd8` |
+
+- 在 Windows Next 输入 `git sw`，连续按下方向键，再反向移动后按 Tab。核对填入的是最后高亮的候选。按 Ctrl+C 清行。
+- 在 WSL Fish 输入 `cargo build --features `，试试继续编辑和撤销。手动模式保留原生灰字，按 F6 打开菜单，Esc 关闭后可用原生 Tab 和历史键。
+- 两端只替换独立 Next 程序，配置和启动器摘要不变。Windows 上一版为 Next 目录内 `previous-725101f.exe.bak`，WSL 为 `~/.cache/blueberry-cross/saved-next/a7c7b26ba4320e3b4f2906dd81594a42edba8bdf57d156d5d91704a6bd7a0a9d`，均已核对。保留 Beta、Dev 和自动启动选择。
+
+## 试用版 `0f0ecdb5`
 
 Windows 和 WSL 独立 Next 已从 `a5cadb12` 更新到 [`0f0ecdb5`](https://github.com/Drtxdt/Blueberry/commit/0f0ecdb5ec823ad81a278cea79fa9fa38b3c3714)。沿用[已有启动器](#试用和回退)。本机未签名的开发包仍显示 Beta 3，请用 `doctor --json` 的 `build.commit` 核对。[本轮复测](p7-0f0ecdb5.md) · [分组数据](p7-0f0ecdb5.json)
 

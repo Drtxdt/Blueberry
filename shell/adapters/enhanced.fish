@@ -338,7 +338,15 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
                 set -g __blueberry_geometry fish\t$fish_pid\t$COLUMNS\t$LINES
             end
             __blueberry_measure
-            set insert 'test -p "$__blueberry_in"; and begin; commandline -C; and commandline -b; printf "%s\t%s\0" "$__blueberry_geometry" "$PWD"; end >"$__blueberry_in"'
+            # Fish parses a binding's script on every key. Parse the packet
+            # body once, and redirect the whole function only after checking
+            # the live FIFO. A nested reader must never open this stream.
+            function __blueberry_send
+                commandline -C
+                and commandline
+                printf "%s\t%s\0" "$__blueberry_geometry" "$PWD"
+            end
+            set insert 'test -p "$__blueberry_in"; and __blueberry_send >"$__blueberry_in"'
             # The automatic list already offers completions. Keep an
             # explicit preference and leave the parent Fish unchanged.
             if not set -q fish_autosuggestion_enabled
