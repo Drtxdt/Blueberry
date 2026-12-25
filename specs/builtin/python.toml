@@ -309,17 +309,11 @@ examples = ["pip show requests"]
 
 [[nodes]]
 path = "pip freeze"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_LIST"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_FREEZE_OPTIONS", "PIP_LIST", "PIP_GENERAL"]
 description = "按 requirements 格式列出已安装包"
 detail = "按 requirements 格式列出已安装包。"
 positional = "none"
 examples = ["pip freeze"]
-options = [
-  { name = "--requirement", names = ["-r"], description = "参考已有清单的顺序和注释", detail = "参考已有清单的顺序和注释。", value_kind = "path", value_name = "FILE", repeatable = true },
-  { name = "--all", description = "包含引导安装工具", detail = "包含引导安装工具。", value_kind = "none" },
-  { name = "--local", description = "只列出当前虚拟环境中的包", detail = "只列出当前虚拟环境中的包。", value_kind = "none" },
-  { name = "--exclude", description = "忽略指定的包", detail = "忽略指定的包。", value_kind = "text", value_name = "VALUE" },
-]
 
 [[nodes]]
 path = "pip check"
@@ -331,40 +325,28 @@ examples = ["pip check"]
 
 [[nodes]]
 path = "pip download"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_INDEX", "PIP_PLATFORM", "PIP_FILES", "PIP_BINARY"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_FILES", "PIP_DOWNLOAD_OPTIONS", "PIP_INDEX", "PIP_PLATFORM", "PIP_BINARY", "PIP_GENERAL"]
 description = "下载包到本地目录"
 detail = "下载包到本地目录。"
 positional = "value"
 examples = ["pip download requests"]
-options = [
-  { name = "--dest", names = ["-d"], description = "指定软件包下载目录", detail = "指定软件包下载目录。", value_kind = "directory", value_name = "DIRECTORY" },
-]
 
 [[nodes]]
 path = "pip wheel"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_INDEX", "PIP_FILES", "PIP_BINARY"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_FILES", "PIP_WHEEL_OPTIONS", "PIP_INDEX", "PIP_BINARY", "PIP_GENERAL"]
 description = "构建可安装的 wheel 包"
 detail = "构建可安装的 wheel 包。"
 positional = "path"
 provider = "powershell.paths"
 examples = ["pip wheel ."]
-options = [
-  { name = "--wheel-dir", names = ["-w"], description = "选择生成 wheel 的目录", detail = "选择生成 wheel 的目录。", value_kind = "directory", value_name = "DIRECTORY" },
-  { name = "--editable", names = ["-e"], description = "构建本地可编辑项目", detail = "构建本地可编辑项目。", value_kind = "path", value_name = "PATH", repeatable = true },
-]
 
 [[nodes]]
 path = "pip inspect"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_INSPECT_OPTIONS", "PIP_GENERAL"]
 description = "以 JSON 格式查看环境信息"
 detail = "以 JSON 格式查看环境信息。"
 positional = "none"
 examples = ["pip inspect"]
-options = [
-  { name = "--local", names = ["-l"], description = "只列出当前虚拟环境中的包", detail = "只列出当前虚拟环境中的包。", value_kind = "none" },
-  { name = "--user", description = "只列出当前用户安装的包", detail = "只列出当前用户安装的包。", value_kind = "none" },
-  { name = "--path", description = "仅检查指定目录中的软件包", detail = "仅检查指定目录中的软件包。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
-]
 
 [[nodes]]
 path = "pip cache"
@@ -417,7 +399,7 @@ examples = ["pip cache purge --help"]
 
 [[nodes]]
 path = "pip config"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_CONFIG"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_CONFIG", "PIP_GENERAL"]
 description = "查看或修改 pip 配置"
 detail = "查看或修改 pip 配置。"
 positional = "none"
@@ -426,7 +408,7 @@ children = ["list", "get", "set", "unset", "debug"]
 
 [[nodes]]
 path = "pip config list"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_CONFIG"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_CONFIG", "PIP_GENERAL"]
 description = "列出当前生效的配置"
 detail = "列出当前生效的配置。"
 positional = "none"
@@ -434,7 +416,7 @@ examples = ["pip config list --help"]
 
 [[nodes]]
 path = "pip config get"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_CONFIG"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_CONFIG", "PIP_GENERAL"]
 description = "读取配置值"
 detail = "读取配置值。"
 positional = "value"
@@ -442,7 +424,7 @@ examples = ["pip config get --help"]
 
 [[nodes]]
 path = "pip config set"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_CONFIG"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_CONFIG", "PIP_GENERAL"]
 description = "写入配置值"
 detail = "写入配置值。"
 positional = "value"
@@ -450,7 +432,7 @@ examples = ["pip config set --help"]
 
 [[nodes]]
 path = "pip config unset"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_CONFIG"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_CONFIG", "PIP_GENERAL"]
 description = "移除指定配置项"
 detail = "移除指定配置项。"
 positional = "value"
@@ -458,7 +440,7 @@ examples = ["pip config unset --help"]
 
 [[nodes]]
 path = "pip config debug"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_CONFIG"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_CONFIG", "PIP_GENERAL"]
 description = "列出配置文件及加载顺序"
 detail = "列出配置文件及加载顺序。"
 positional = "none"
@@ -466,7 +448,7 @@ examples = ["pip config debug --help"]
 
 [[nodes]]
 path = "pip index"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_INDEX", "PIP_PLATFORM", "PIP_BINARY"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_INDEX", "PIP_PLATFORM", "PIP_BINARY", "PIP_GENERAL"]
 description = "查询软件包索引"
 detail = "查询软件包索引。"
 positional = "none"
@@ -475,7 +457,7 @@ children = ["versions"]
 
 [[nodes]]
 path = "pip index versions"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_INDEX", "PIP_PLATFORM", "PIP_BINARY"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_INDEX", "PIP_PLATFORM", "PIP_BINARY", "PIP_GENERAL"]
 description = "列出可用的包版本"
 detail = "列出可用的包版本。"
 positional = "value"
@@ -483,7 +465,7 @@ examples = ["pip index versions --help"]
 
 [[nodes]]
 path = "pip debug"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_PLATFORM"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_PLATFORM", "PIP_GENERAL"]
 description = "输出 Python 和 pip 兼容性信息"
 detail = "输出 Python 和 pip 兼容性信息。"
 positional = "none"
@@ -491,35 +473,16 @@ examples = ["pip debug"]
 
 [[nodes]]
 path = "pip install"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_INDEX", "PIP_PLATFORM", "PIP_FILES", "PIP_BINARY"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_FILES", "PIP_INSTALL_OPTIONS", "PIP_INDEX", "PIP_PLATFORM", "PIP_BINARY", "PIP_GENERAL"]
 description = "安装 Python 包"
 detail = "从索引或本地路径安装 Python 包。"
 positional = "path"
 provider = "powershell.paths"
 examples = ["pip install -r requirements.txt"]
-options = [
-  { name = "--upgrade-strategy", description = "控制间接依赖的升级范围", detail = "控制间接依赖的升级范围。", value_kind = "text", value_name = "STRATEGY", values = [{ name = "only-if-needed", description = "仅在已有版本不兼容时升级" }, { name = "eager", description = "同时升级所有可更新的依赖" }] },
-  { name = "--target", names = ["-t"], description = "安装到指定目录", detail = "安装到指定目录。", value_kind = "directory", value_name = "DIRECTORY", conflicts = ["--user","--prefix"] },
-  { name = "--prefix", description = "设置安装路径的前缀", detail = "设置安装路径的前缀。", value_kind = "directory", value_name = "DIRECTORY", conflicts = ["--user","--target"] },
-  { name = "--root", description = "以指定目录为安装根目录", detail = "以指定目录为安装根目录。", value_kind = "directory", value_name = "DIRECTORY" },
-  { name = "--force-reinstall", description = "即使版本相同也重新安装", detail = "即使版本相同也重新安装。", value_kind = "none" },
-  { name = "--compile", description = "安装后编译 Python 字节码", detail = "安装后编译 Python 字节码。", value_kind = "none", conflicts = ["--no-compile"] },
-  { name = "--no-compile", description = "安装后跳过字节码编译", detail = "安装后跳过字节码编译。", value_kind = "none", conflicts = ["--compile"] },
-  { name = "--no-warn-script-location", description = "隐藏脚本目录不在 PATH 的警告", detail = "隐藏脚本目录不在 PATH 的警告。", value_kind = "none" },
-  { name = "--report", description = "把安装报告写入 JSON 文件", detail = "把安装报告写入 JSON 文件。", value_kind = "path", value_name = "FILE" },
-  { name = "--upgrade", description = "升级指定包", detail = "升级指定包。", value_kind = "none", names = ["-U"] },
-  { name = "--editable", description = "以可编辑方式安装项目", detail = "以可编辑方式安装项目。", value_kind = "path", names = ["-e"], value_name = "FILE" },
-  { name = "--dry-run", description = "只显示安装计划", detail = "只显示安装计划。", value_kind = "none" },
-  { name = "--user", conflicts = ["--prefix", "--target"], description = "仅为当前用户安装", detail = "仅为当前用户安装。", value_kind = "none" },
-]
 
 [[nodes]]
 path = "pip uninstall"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL"]
-options = [
-  { name = "--yes", names = ["-y"], description = "跳过卸载确认", detail = "直接移除选定的包，不再询问。", value_kind = "none" },
-  { name = "--requirement", names = ["-r"], description = "按清单卸载软件包", detail = "按清单卸载软件包。", value_kind = "path", value_name = "FILE", repeatable = true },
-]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_UNINSTALL_OPTIONS", "PIP_GENERAL"]
 description = "移除已安装的 Python 包"
 detail = "从当前 Python 环境移除一个或多个包。"
 positional = "value"
@@ -538,17 +501,8 @@ examples = ["pip show requests"]
 
 [[nodes]]
 path = "pip list"
-option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_GENERAL", "PIP_INDEX", "PIP_LIST"]
+option_sets = ["BLUEBERRY_COMMON_HELP", "PIP_LIST_OPTIONS", "PIP_INDEX", "PIP_LIST", "PIP_GENERAL"]
 description = "列出已安装的 Python 包"
-options = [
-  { name = "--local", names = ["-l"], description = "只列出当前虚拟环境中的包", detail = "只列出当前虚拟环境中的包。", value_kind = "none" },
-  { name = "--not-required", description = "显示未被其他包依赖的包", detail = "显示未被其他包依赖的包。", value_kind = "none" },
-  { name = "--editable", names = ["-e"], description = "仅查看以可编辑方式安装的包", detail = "仅查看以可编辑方式安装的包。", value_kind = "none", conflicts = ["--exclude-editable"] },
-  { name = "--exclude", description = "从列表中排除指定包", detail = "从列表中排除指定包。", value_kind = "text", value_name = "NAME", repeatable = true },
-  { name = "--outdated", names = ["-o"], description = "只显示有更新的包", detail = "只显示有更新的包。", value_kind = "none", conflicts = ["--uptodate"] },
-  { name = "--uptodate", names = ["-u"], description = "只显示已是最新的包", detail = "只显示已是最新的包。", value_kind = "none", conflicts = ["--outdated"] },
-  { name = "--format", description = "选择包列表输出格式", detail = "选择包列表输出格式。", value_kind = "text", value_name = "FORMAT", values = [{ name = "columns", description = "按列显示" }, { name = "freeze", description = "显示精确版本" }, { name = "json", description = "输出 JSON" }] },
-]
 detail = "列出当前 Python 环境已经安装的包。"
 positional = "none"
 examples = ["pip list"]
@@ -1337,6 +1291,75 @@ options = [
 ]
 
 # Shared pip flags, including commands invoked as python -m pip.
+# Tied prefix matches follow the order of each command’s groups. List
+# file inputs and command-specific settings before global pip switches.
+
+[[option_sets]]
+id = "PIP_FREEZE_OPTIONS"
+options = [
+  { name = "--requirement", names = ["-r"], description = "参考已有清单的顺序和注释", detail = "参考已有清单的顺序和注释。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--all", description = "包含引导安装工具", detail = "包含引导安装工具。", value_kind = "none" },
+  { name = "--local", description = "只列出当前虚拟环境中的包", detail = "只列出当前虚拟环境中的包。", value_kind = "none" },
+  { name = "--exclude", description = "忽略指定的包", detail = "忽略指定的包。", value_kind = "text", value_name = "VALUE" },
+]
+
+[[option_sets]]
+id = "PIP_DOWNLOAD_OPTIONS"
+options = [
+  { name = "--dest", names = ["-d"], description = "指定软件包下载目录", detail = "指定软件包下载目录。", value_kind = "directory", value_name = "DIRECTORY" },
+]
+
+[[option_sets]]
+id = "PIP_WHEEL_OPTIONS"
+options = [
+  { name = "--wheel-dir", names = ["-w"], description = "选择生成 wheel 的目录", detail = "选择生成 wheel 的目录。", value_kind = "directory", value_name = "DIRECTORY" },
+  { name = "--editable", names = ["-e"], description = "构建本地可编辑项目", detail = "构建本地可编辑项目。", value_kind = "path", value_name = "PATH", repeatable = true },
+]
+
+[[option_sets]]
+id = "PIP_INSPECT_OPTIONS"
+options = [
+  { name = "--local", names = ["-l"], description = "只列出当前虚拟环境中的包", detail = "只列出当前虚拟环境中的包。", value_kind = "none" },
+  { name = "--user", description = "只列出当前用户安装的包", detail = "只列出当前用户安装的包。", value_kind = "none" },
+  { name = "--path", description = "仅检查指定目录中的软件包", detail = "仅检查指定目录中的软件包。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
+]
+
+[[option_sets]]
+id = "PIP_INSTALL_OPTIONS"
+options = [
+  { name = "--upgrade", description = "升级指定包", detail = "升级指定包。", value_kind = "none", names = ["-U"] },
+  { name = "--upgrade-strategy", description = "控制间接依赖的升级范围", detail = "控制间接依赖的升级范围。", value_kind = "text", value_name = "STRATEGY", values = [{ name = "only-if-needed", description = "仅在已有版本不兼容时升级" }, { name = "eager", description = "同时升级所有可更新的依赖" }] },
+  { name = "--target", names = ["-t"], description = "安装到指定目录", detail = "安装到指定目录。", value_kind = "directory", value_name = "DIRECTORY", conflicts = ["--user","--prefix"] },
+  { name = "--prefix", description = "设置安装路径的前缀", detail = "设置安装路径的前缀。", value_kind = "directory", value_name = "DIRECTORY", conflicts = ["--user","--target"] },
+  { name = "--root", description = "以指定目录为安装根目录", detail = "以指定目录为安装根目录。", value_kind = "directory", value_name = "DIRECTORY" },
+  { name = "--force-reinstall", description = "即使版本相同也重新安装", detail = "即使版本相同也重新安装。", value_kind = "none" },
+  { name = "--compile", description = "安装后编译 Python 字节码", detail = "安装后编译 Python 字节码。", value_kind = "none", conflicts = ["--no-compile"] },
+  { name = "--no-compile", description = "安装后跳过字节码编译", detail = "安装后跳过字节码编译。", value_kind = "none", conflicts = ["--compile"] },
+  { name = "--no-warn-script-location", description = "隐藏脚本目录不在 PATH 的警告", detail = "隐藏脚本目录不在 PATH 的警告。", value_kind = "none" },
+  { name = "--report", description = "把安装报告写入 JSON 文件", detail = "把安装报告写入 JSON 文件。", value_kind = "path", value_name = "FILE" },
+  { name = "--editable", description = "以可编辑方式安装项目", detail = "以可编辑方式安装项目。", value_kind = "path", names = ["-e"], value_name = "FILE" },
+  { name = "--dry-run", description = "只显示安装计划", detail = "只显示安装计划。", value_kind = "none" },
+  { name = "--user", conflicts = ["--prefix", "--target"], description = "仅为当前用户安装", detail = "仅为当前用户安装。", value_kind = "none" },
+]
+
+[[option_sets]]
+id = "PIP_UNINSTALL_OPTIONS"
+options = [
+  { name = "--yes", names = ["-y"], description = "跳过卸载确认", detail = "直接移除选定的包，不再询问。", value_kind = "none" },
+  { name = "--requirement", names = ["-r"], description = "按清单卸载软件包", detail = "按清单卸载软件包。", value_kind = "path", value_name = "FILE", repeatable = true },
+]
+
+[[option_sets]]
+id = "PIP_LIST_OPTIONS"
+options = [
+  { name = "--local", names = ["-l"], description = "只列出当前虚拟环境中的包", detail = "只列出当前虚拟环境中的包。", value_kind = "none" },
+  { name = "--not-required", description = "显示未被其他包依赖的包", detail = "显示未被其他包依赖的包。", value_kind = "none" },
+  { name = "--editable", names = ["-e"], description = "仅查看以可编辑方式安装的包", detail = "仅查看以可编辑方式安装的包。", value_kind = "none", conflicts = ["--exclude-editable"] },
+  { name = "--exclude", description = "从列表中排除指定包", detail = "从列表中排除指定包。", value_kind = "text", value_name = "NAME", repeatable = true },
+  { name = "--outdated", names = ["-o"], description = "只显示有更新的包", detail = "只显示有更新的包。", value_kind = "none", conflicts = ["--uptodate"] },
+  { name = "--uptodate", names = ["-u"], description = "只显示已是最新的包", detail = "只显示已是最新的包。", value_kind = "none", conflicts = ["--outdated"] },
+  { name = "--format", description = "选择包列表输出格式", detail = "选择包列表输出格式。", value_kind = "text", value_name = "FORMAT", values = [{ name = "columns", description = "按列显示" }, { name = "freeze", description = "显示精确版本" }, { name = "json", description = "输出 JSON" }] },
+]
 
 [[option_sets]]
 id = "PIP_GENERAL"

@@ -216,6 +216,7 @@ pub(crate) fn extend(
     ctx: &InputContext,
     catalog: &Catalog,
     current: Option<SpecResult>,
+    fuzzy: bool,
 ) -> Option<SpecResult> {
     if (!ctx.prefix.starts_with('-') && !ctx.arguments.last().is_some_and(|s| s.starts_with('-')))
         || ctx.prefix.starts_with("--")
@@ -314,7 +315,8 @@ pub(crate) fn extend(
     for p in params {
         if active & p.sets == 0
             || used.contains(&p.name)
-            || (alias != Some(p.name) && !starts(p.name, prefix))
+            || (alias != Some(p.name)
+                && crate::ranking::match_class(p.name, prefix, fuzzy).is_none())
             || node.is_some_and(|n| {
                 n.options.iter().any(|opt| {
                     opt.names
@@ -573,6 +575,30 @@ mod tests {
             assert_eq!(rows.len(), 1, "{line}");
             assert_eq!(rows[0].name, alias);
             assert!(rows[0].detail.contains(name), "{line}");
+        }
+    }
+
+    #[test]
+    fn aliases_and_fuzzy_matches_are_distinct_between_editions() {
+        let index = CommandIndex::default();
+        let candidates = |shell, line: &str, fuzzy| {
+            let ctx = index.input_context(line, line.len());
+            index
+                .resolve_spec(&ctx, Catalog::builtin(), fuzzy, shell)
+                .unwrap_or_default()
+                .candidates
+                .into_iter()
+                .filter(|c| c.key.ends_with(" -LiteralPath"))
+                .map(|c| c.name)
+                .collect::<Vec<_>>()
+        };
+        for line in ["Get-Item -LP", "Get-Content -LP", "Get-ChildItem -LP"] {
+            assert_eq!(candidates(Shell::Pwsh, line, true), ["-LP"]);
+            assert_eq!(candidates(Shell::Powershell, line, true), ["-LiteralPath"]);
+        }
+        assert!(candidates(Shell::Powershell, "Get-Item -LP", false).is_empty());
+        for shell in [Shell::Powershell, Shell::Pwsh] {
+            assert_eq!(candidates(shell, "Get-Item -PSPath", false), ["-PSPath"]);
         }
     }
 

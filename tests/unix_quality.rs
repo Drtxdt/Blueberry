@@ -374,6 +374,30 @@ fn python_modules_and_package_managers_preserve_the_pipeline() {
 }
 
 #[test]
+fn pip_prefers_the_current_subcommand_before_global_options() {
+    let root = tempfile::tempdir().unwrap();
+    for shell in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+        for (line, first) in [
+            ("python -m pip install --req", "--requirement"),
+            ("pip3 download --req", "--requirement"),
+            ("pip wheel --req", "--requirement"),
+            ("pip freeze --req", "--requirement"),
+            ("pip uninstall --req", "--requirement"),
+            ("pip install --up", "--upgrade"),
+            ("pip install --require-v", "--require-virtualenv"),
+            ("pip show --req", "--require-virtualenv"),
+        ] {
+            let out = complete(line, line.len(), shell, root.path());
+            assert_eq!(
+                out.candidates.first().map(|c| c.label.as_str()),
+                Some(first),
+                "{shell:?} {line}"
+            );
+        }
+    }
+}
+
+#[test]
 fn blocked_flag_explains_its_prerequisite_only_after_the_name_is_clear() {
     let cat = Catalog::builtin();
     let args = ["restore".into()];

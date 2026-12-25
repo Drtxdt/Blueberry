@@ -25,6 +25,10 @@ def exercise(exe, shell, lang, mode):
             ("cd ./项", "项目 文件", "", ['cd "./项目 文件/"']),
             ("Get-Ch", "Get-ChildItem", "", ["Get-ChildItem"]),
             ("Get-Date | Get-Ch", "Get-ChildItem", "", ["Get-Date | Get-ChildItem"]),
+            # Send the prefix and enough Ctrl+B keys in one write to
+            # exercise a deferred render ending in a cursor movement.
+            ("Get-Item -ea:Si", "-ea:SilentlyContinue", " | Out-String",
+             ["Get-Item -ea:SilentlyContinue | Out-String"]),
         ]
     tasks = [dict(id=n, typed=typed, labels=[label], suffix=suffix, buffers=buffers,
                   path=typed.startswith("cd "))

@@ -12,7 +12,7 @@
 | `python -m pip show --iso` | 在 pip 的 show 参数里找 `--isolated` |
 | `conda run --li` | 显示输入的拼法 `--live-stream`，选中后不重复推荐别名 |
 | `Sort-Object -Top 5 -Bot` | PowerShell 7 已选 Top 时排除冲突的 Bottom |
-| `Get-Item -lp` | 保留输入的 `-lp`，详情显示 `-LiteralPath` 的用法 |
+| `Get-Item -lp` | PowerShell 7 保留 `-lp`。5.1 开启模糊匹配时提供 `-LiteralPath`，两版都可用 `-PSPath` |
 | `Get-Item -ea:Si` | 保留别名和冒号，补成 `-ea:SilentlyContinue` |
 | `git restore --pathspec-file` | 提示先指定路径文件，在条件满足后才提供 `--pathspec-file-nul` |
 

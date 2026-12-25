@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.14"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.15"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -592,7 +592,14 @@ namespace Microsoft.PowerShell
             var registration = _editorIntegration;
             if (registration != null && registration.Active && !_inputAccepted &&
                 _queuedKeys.Count == 0 && !InViCommandMode())
+            {
+                // A text burst can end with movement rather than insertion.
+                // MoveCursor updates the buffer offset without repainting when
+                // PSReadLine deferred a frame. Finish that frame before the
+                // menu takes its cursor anchor, even when no more keys arrive.
+                if (_waitingToRender) Render();
                 EditorCall(registration, registration.After);
+            }
         }
     }
 }

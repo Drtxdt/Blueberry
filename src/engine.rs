@@ -921,7 +921,9 @@ impl CommandIndex {
                 .session_commands
                 .get(&command_key(&command))
                 .map(|c| c.kind);
-            crate::powershell_parameters::extend(shell, &command, kind, context, catalog, spec)
+            crate::powershell_parameters::extend(
+                shell, &command, kind, context, catalog, spec, fuzzy,
+            )
         } else {
             spec
         }

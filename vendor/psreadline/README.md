@@ -186,3 +186,10 @@ for a changed queue follows the [Desktop CLR](https://github.com/microsoft/refer
 and [modern .NET](https://github.com/dotnet/runtime/blob/v10.0.0/src/libraries/System.Console/src/System/ConsolePal.Windows.cs#L179-L238)
 key filters. Each key still passes through the editor's usual bindings,
 undo and dispatch. The temporary record array is cleared on every exit.
+
+Patch v1.15 finishes a pending PSReadLine render before the editor's
+after-key callback when the outer input queue drains. A burst of text
+followed by more than ten cursor movements could leave just the first
+character visible until the next edit. The final frame uses PSReadLine's
+usual renderer, cursor and accessibility settings. The integration leaves
+already painted frames, inactive sessions and accepted lines alone.

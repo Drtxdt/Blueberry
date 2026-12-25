@@ -1,5 +1,9 @@
 # 第七阶段 Next 试用与证据
 
+## 并行试用版 `3dd97eec`
+
+[Windows 与 WSL 入口、程序摘要和已知问题](p7-3dd97eec.md) · [参数表与命令用法](p7-catalog.md)。原 Next 继续用于独立对照。这份试用版使用带提交号的单独目录，退出后可直接回到原入口。后续源码已修复 PowerShell 连续移动后未绘完的输入行和 pip 子命令的参数排序，仍需在新包复测。
+
 ## 试用版 `57070c66`
 
 Windows 和 WSL 的独立 Next 已从 `638639e1` 更新到 [`57070c66`](https://github.com/Drtxdt/Blueberry/commit/57070c66073e912639610808916bce06a305c1f7)。这一轮固定用下表的两个本地原包做独立对照。开发包未签名，仍显示 Beta 3，运行 `doctor --json` 查看 `build.commit`。[试用和回退](#试用和回退) · [本机矩阵与中断记录](p7-57070c66.md) · [分组数据](p7-57070c66.json)

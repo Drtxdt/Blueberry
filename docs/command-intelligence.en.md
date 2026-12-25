@@ -12,7 +12,7 @@ Try these fragments in the Next development build. You can also place the cursor
 | `python -m pip show --iso` | Find `--isolated` among the options for pip show |
 | `conda run --li` | Show the matching spelling `--live-stream` and suppress duplicate aliases after selection |
 | `Sort-Object -Top 5 -Bot` | Hide the conflicting Bottom parameter once Top is set on PowerShell 7 |
-| `Get-Item -lp` | Keep the typed `-lp` spelling and show usage for `-LiteralPath` in the details |
+| `Get-Item -lp` | PowerShell 7 keeps `-lp`. In 5.1 fuzzy matching offers `-LiteralPath`. Both support `-PSPath` |
 | `Get-Item -ea:Si` | Complete `-ea:SilentlyContinue`, preserving the alias and colon |
 | `git restore --pathspec-file` | Show the required file argument before offering `--pathspec-file-nul` |
 
