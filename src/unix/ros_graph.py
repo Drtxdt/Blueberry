@@ -216,9 +216,11 @@ def observe(node, kind, *, started=None, include_related=False):
             # (topic) or a fresh application topic (node). As in settled(),
             # one external node can be just a listener. Its presence must
             # not prevent a final attempt to discover the publisher.
+            # The listener can advertise /rosout without any application
+            # topic. Use the same evidence here as for the second join.
             elif (recovery and len(nodes) == 2 and .60 <= now - start < .80
                   and started is not None and now - started < 1.10
-                  and ((kind == "topic" and current <= {"/parameter_events"})
+                  and ((kind == "topic" and not has_application(kind, current))
                        or (kind == "node" and len(current) <= 1))):
                 recovery = False
                 if cancelled():

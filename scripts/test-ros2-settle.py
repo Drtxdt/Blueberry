@@ -236,7 +236,15 @@ system = {"/parameter_events"}
 assert rejoin_graph() == (two, system | {"/camera", "node\t/orchard"})
 assert rejoin_graph(enabled=False) == (one, system)
 assert rejoin_graph(startup=.66) == (one, system)
-assert rejoin_graph(known="/rosout") == (one, system | {"/rosout"})
+# The listener's /rosout is not evidence of an application publisher.
+# The same predicate should control the second and the recovery join.
+both_system_topics = system | {"/rosout"}
+assert rejoin_graph(known="/rosout") == (two, both_system_topics | {"/camera", "node\t/orchard"})
+for limits in (dict(enabled=False), dict(startup=.66)):
+    assert rejoin_graph(known="/rosout", **limits) == (one, both_system_topics)
+for limits in (dict(recovery_visible=False), dict(failed_peer=2)):
+    assert rejoin_graph(known="/rosout", **limits) == (two, both_system_topics)
+assert rejoin_graph(known="/rosout", cancelled_at=.96) == (two, set())
 assert rejoin_graph(known="/fruit") == (one, system | {"/fruit", "node\t/orchard"})
 assert rejoin_graph(failed_peer=1) == (one, system)
 assert rejoin_graph(failed_peer=2) == (two, system)
