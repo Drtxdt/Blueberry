@@ -20,6 +20,7 @@ class Console:
         self.frames = self.frame_ns = self.received = 0
         self.lastview = []
         self.keys = []
+        self.waits = []
 
     def drain(self, seconds):
         pass
@@ -33,6 +34,7 @@ class Console:
         return self.lastview
 
     def wait(self, test, seconds=2):
+        self.waits.append(seconds)
         if test():
             return True
         for rows in self.pending:
@@ -131,6 +133,18 @@ class WindowsHoldoutTests(unittest.TestCase):
         ])
         self.assertEqual(keys, ["git s", "w", "\t"])
         self.assertEqual((score["direct"], score["correct"], score["trigger_buffer"]), (0, 0, None))
+
+    def test_extra_wait_is_only_for_cancellation(self):
+        t = Console(True, [["TARGET> git s"], ["TARGET> git sw"], None,
+                           ["TARGET> git sw", "▍> switch"], ["TARGET> git sw"]])
+        task = dict(id=1, typed="git sw", suffix="", labels=["switch"], buffers=["git switch"])
+        with patch.object(windows, "capture", return_value=("git sw", 6_000_000_000)):
+            row = windows.observe(t, "psc-tab", task, 1)
+        self.assertEqual(t.waits, [2, 2, 1.5, 12, 2])
+        self.assertTrue(row["timed_out"])
+        self.assertEqual(row["labels"], [])
+        self.assertNotIn("accept_ns", row)
+        self.assertEqual(t.keys[-1], "\x1b")
 
     def test_do_not_capture_into_a_stuck_menu(self):
         with self.assertRaisesRegex(ValueError, "did not close"):

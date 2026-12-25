@@ -39,6 +39,20 @@ class Replay:
 
 
 class CollectorTests(unittest.TestCase):
+    def test_slow_prefix_wait_is_outside_the_final_keystroke(self):
+        term = Replay([b"git"], [b" s --"], [], [ECHO + OLD], [CAPTURE], [])
+        row = CHECK["observe"](term, "auto", TASK)
+        self.assertEqual(row["visible_ns"], 1)
+        self.assertEqual(row["after_input_ns"], 0)
+        self.assertEqual(row["buffer"], "git switch --")
+
+    def test_incomplete_or_replaced_prefix_cannot_trigger_a_trial(self):
+        for frames in [([b"gi"], []), ([b"gi"], [b"t s --"], [b"x"])]:
+            with self.subTest(frames=frames), self.assertRaisesRegex(ValueError, "Prefix not visible"):
+                term = Replay(*frames)
+                CHECK["observe"](term, "auto", TASK)
+            self.assertEqual(term.sent, [PREFIX + b"\x02" * 3])
+
     def test_compinit_drops_unsafe_directory_and_keeps_system_completion(self):
         import shutil
         import subprocess
@@ -92,6 +106,17 @@ class CollectorTests(unittest.TestCase):
                      ("bash", "x; exit", "psc-tab"), ("fish -c foo", "plain", "psc-tab")):
             with self.assertRaises(ValueError):
                 CHECK["fixture_script"](*args)
+
+    def test_python_fixture_preserves_conda_and_ros_for_both_sides(self):
+        fixture = CHECK["fixture_script"]
+        for shell in ("fish", "zsh", "bash", "pwsh"):
+            setup = fixture(shell, "jammy-humble-py310", "psc-f6")
+            self.assertEqual(setup, fixture(shell, "jammy-humble-py310", "auto"))
+            for part in (b"/candidate/venv/bin/python3", b"/candidate/venv/bin/pip3",
+                         b"conda activate base", b"ros2 --help"):
+                self.assertIn(part, setup)
+            self.assertEqual(shell == "bash", b"bash_completion" in setup)
+            self.assertEqual(shell == "bash", b"_completion_loader" in setup)
 
     def test_each_shell_uses_its_own_editor_capture(self):
         from types import SimpleNamespace

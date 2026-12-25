@@ -35,6 +35,29 @@ def fixture_script(shell, fixture, peer):
     # an individual task into an executable setup command.
     require(shell in TRIAL["paired"]["BRIDGES"] or shell == "pwsh", "Unknown editor")
     require(peer != "rfig" or shell == "zsh", "This rfig bridge requires Zsh")
+    if fixture == "jammy-humble-py310":
+        # Conda 23.11 base ships Python 3.8 here. Keep its CLI active, but
+        # use the same Jammy Python and pip for every editor and every tool.
+        if shell == "pwsh":
+            return pwsh_observer.HUMBLE_PY310.encode()
+        setup = fixture_script(shell, "jammy-humble", peer)
+        if shell == "fish":
+            return (setup + b"set -gx VIRTUAL_ENV /candidate/venv && set -gx PATH $VIRTUAL_ENV/bin $PATH && "
+                    b"test (command -s python3) = /candidate/venv/bin/python3 && "
+                    b"test (command -s pip3) = /candidate/venv/bin/pip3 && pip3 --version >/dev/null && ")
+        extra = b'export VIRTUAL_ENV=/candidate/venv && export PATH="$VIRTUAL_ENV/bin:$PATH" && '
+        if shell == "bash":
+            # The peer reads complete -p directly. Register the stock lazy
+            # handlers on both sides without asking for any task candidates.
+            extra += (
+                b"source /usr/share/bash-completion/bash_completion && "
+                b"for prog in git make curl gcc diff cat cut date grep head ln mv sort tail uniq xargs "
+                b"readlink python3 pip3 conda ros2; do complete -p \"$prog\" >/dev/null 2>&1 || "
+                b"_completion_loader \"$prog\" >/dev/null 2>&1 || :; done && unset prog && "
+                b"complete -p git >/dev/null && "
+            )
+        return (setup + extra + b'test "$(command -v python3)" = /candidate/venv/bin/python3 && '
+                b'test "$(command -v pip3)" = /candidate/venv/bin/pip3 && pip3 --version >/dev/null && ')
     require(fixture in INITIALIZE, "Unknown fixture")
     if fixture == "plain":
         return b""
@@ -89,7 +112,7 @@ def observe(term, mode, task):
     overlay = mode == "auto" and shell in ("bash", "fish", "pwsh")
     row = dict(id=task["id"], typed=typed, suffix=suffix, labels=[])
 
-    def wait(predicate, seconds):
+    def wait(predicate, seconds, *, need_frame=True):
         offset = 0
         matched = False
 
@@ -98,7 +121,7 @@ def observe(term, mode, task):
             chunk = raw[offset:]
             offset = len(raw)
             screen.feed(chunk)
-            if overlay:
+            if overlay and need_frame:
                 # Unlike ZLE, the overlay clears and redraws the list on
                 # every edit. A shell echo can arrive before its clear. Wait
                 # for a newly painted selection, even for a unique hit.
@@ -124,8 +147,17 @@ def observe(term, mode, task):
             require(all(ord(c) <= 0xffff for c in suffix), "Unsupported PowerShell suffix")
         term.write(before.encode() + b"\x02" * len(suffix))
         wait(lambda: False, .18)
-        require(screen.primary is None and edit_visible(screen.screen, shell, typed[:-1], suffix),
-                "Prefix not visible")
+
+        def prefix_visible():
+            return screen.primary is None and edit_visible(screen.screen, shell, typed[:-1], suffix)
+
+        if not prefix_visible():
+            # Some synchronous widgets are still handling earlier keys.
+            # Finish setup before sending the timed key, even for a prefix
+            # with no matches (hence no new overlay frame).
+            require(wait(prefix_visible, 2, need_frame=False), "Prefix not visible")
+            wait(lambda: False, .18)
+        require(prefix_visible(), "Prefix not visible")
     path = task.get("path", False)
     # Incremental renderers may keep a single selected match entirely
     # unchanged. Mark that case separately from a menu painted after input.
@@ -260,6 +292,9 @@ def collect(args):
     shell = Path(shutil.which(editor))
     result = dict(plan_sha256=args.plan_sha256, started_utc=datetime.now(timezone.utc).isoformat(),
                   packages=packages, fixture=plan["fixture"], commit=plan["commit"], runs=[])
+    if "package_manifest" in plan:
+        AUDIT["check_packages"](args.peer / "data", plan)
+        result["package_manifest"] = plan["package_manifest"]
     with tempfile.TemporaryDirectory(prefix="bb-observe-") as root:
         args.exe = Path(root) / "blueberry"
         args.exe.write_bytes(binary)

@@ -51,6 +51,15 @@ ros2 --help >$null 2>"$HOME/.ros-cli-errors"
 if ($LASTEXITCODE -or (Get-Item -Force -LiteralPath "$HOME/.ros-cli-errors").Length) { throw 'ROS plugin error' }
 """
 
+HUMBLE_PY310 = HUMBLE + r"""
+$env:VIRTUAL_ENV = '/candidate/venv'
+$env:PATH = "$env:VIRTUAL_ENV/bin:$env:PATH"
+if ((Get-Command python3).Source -cne '/candidate/venv/bin/python3' -or
+    (Get-Command pip3).Source -cne '/candidate/venv/bin/pip3') { throw 'Wrong Python or pip' }
+pip3 --version >$null
+if ($LASTEXITCODE) { throw 'pip3 unavailable' }
+"""
+
 IMPORT = r"""
 $env:PSCOMPLETIONS_DATA_DIR = "$HOME/psc/data"
 # ScriptsToProcess also registers a version-0.0 .ps1 under the same name.
@@ -118,7 +127,7 @@ def session(args, mode, lang, tasks, *, observe, prepare, rows=None, trial, init
     with tempfile.TemporaryDirectory(prefix="bb-pwsh-") as home:
         root = Path(home)
         prepare(root)
-        if initialize not in (b"", HUMBLE.encode()):
+        if initialize not in (b"", HUMBLE.encode(), HUMBLE_PY310.encode()):
             raise ValueError("Unsupported PowerShell fixture")
         profile = PROFILE + initialize.decode()
         if peer:

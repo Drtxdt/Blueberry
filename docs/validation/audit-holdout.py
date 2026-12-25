@@ -27,6 +27,31 @@ def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def check_packages(root, plan):
+    """Validate the expanded offline command set on both platforms before loading hooks."""
+    source = (BASE / "holdout-packages.json").read_bytes().replace(b"\r\n", b"\n")
+    require(digest(source) == plan["package_manifest"], "Different command manifest")
+    manifest = read(source)
+    require(plan["setup"] == "configured" and plan["peer_version"] == manifest["version"]
+            and plan["pair"][1] in ("psc-tab", "psc-f6"), "Wrong configured peer")
+    raw = (root / "settings.json").read_bytes()
+    require(digest(raw) == plan["settings"] == manifest["settings"], "Different settings")
+    settings = read(raw)
+    require(settings["config"]["enable_native_completion"] == 1
+            and settings["config"]["trigger_key"] == "Tab", "Expected native completion and Tab")
+    files = {p.relative_to(root).as_posix(): digest(p.read_bytes())
+             for p in (root / "completions").rglob("*") if p.is_file()}
+    require(files == manifest["files"], "Command files changed")
+    require(plan["mappings"], "Missing command mappings")
+    packages = {}
+    for name, package in plan["mappings"].items():
+        require(package in manifest["updates"] and name in settings["alias"][package],
+                "Missing command or alias")
+        packages[package] = manifest["updates"][package]
+    require(plan["packages"] == packages, "Command versions changed")
+    return packages
+
+
 def validate(plan, registration):
     deck = next((d for d in registration["decks"] if d["sha256"] == plan["deck_sha256"]), None)
     require(deck is not None, "Unregistered deck")
@@ -158,7 +183,7 @@ def audit(plan_bytes, expected, report, registration):
     require("failed" not in report, "Interrupted collection")
     plan = read(plan_bytes)
     tasks = validate(plan, registration)
-    for key in ("packages", "fixture", "commit", "psreadline", "relay"):
+    for key in ("packages", "fixture", "commit", "psreadline", "relay", "package_manifest"):
         if key in plan:
             require(report.get(key) == plan[key], "Changed trial " + key)
     modes = plan["pair"]
@@ -187,6 +212,7 @@ def audit(plan_bytes, expected, report, registration):
     # comparison on the reviewed subset, never a release approval.
     context = {k: plan[k] for k in ("deck_sha256", "shell", "terminal", "setup", "cache",
                                     "pair", "peer_version", "package", "blueberry", "peer", "editor")}
+    context.update({k: plan[k] for k in ("fixture", "commit", "psreadline", "package_manifest") if k in plan})
     return dict(plan_sha256=expected, context=context,
                 scopes=dict(Counter(t["scope"] for t in plan["tasks"])), results=output,
                 repeatability={lang: repeatability(rounds) for lang, rounds in output.items()})

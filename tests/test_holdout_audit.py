@@ -3,7 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
+from unittest.mock import patch
 
 BASE = Path(__file__).resolve().parents[1] / "docs" / "validation"
 CHECK = runpy.run_path(str(BASE / "audit-holdout.py"))
@@ -19,6 +21,32 @@ def example():
 
 
 class HoldoutScoringTests(unittest.TestCase):
+    def test_configured_alias_and_hook_are_pinned_before_loading(self):
+        check = CHECK["check_packages"]
+        digest = CHECK["digest"]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(check.__globals__, BASE=Path(tmp)):
+            root = Path(tmp)
+            hook = root / "completions/pip/hooks.lua"
+            hook.parent.mkdir(parents=True)
+            hook.write_bytes(b"return {}")
+            settings = json.dumps(dict(config=dict(enable_native_completion=1, trigger_key="Tab"),
+                                       alias=dict(pip=["pip", "pip3"]))).encode()
+            (root / "settings.json").write_bytes(settings)
+            raw = json.dumps(dict(version="8.0.6", settings=digest(settings), updates={"pip": "pinned"},
+                                  files={"completions/pip/hooks.lua": digest(hook.read_bytes())})).encode()
+            (root / "holdout-packages.json").write_bytes(raw)
+            plan = dict(package_manifest=digest(raw), pair=["auto", "psc-tab"], setup="configured",
+                        peer_version="8.0.6", settings=digest(settings),
+                        mappings={"pip3": "pip"}, packages={"pip": "pinned"})
+            self.assertEqual(check(root, plan), plan["packages"])
+            for update in (dict(setup="fresh"), dict(mappings={"pip9": "pip"}),
+                           dict(settings="0" * 64), dict(package_manifest="a" * 64), dict(packages={})):
+                with self.assertRaises(ValueError):
+                    check(root, dict(plan, **update))
+            hook.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "files changed"):
+                check(root, plan)
+
     def test_recompute_from_visible_labels_and_full_buffer(self):
         task, row = example()
         self.assertEqual(OBSERVE(task, "manual", row), dict(

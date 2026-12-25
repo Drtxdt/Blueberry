@@ -29,6 +29,9 @@ PROMPT = "TARGET> "
 F6 = "\x1b[17~"
 F10 = "\x1b[21~"
 TRIGGER = {"manual": F6, "psc-f6": F6, "psc-tab": "\t"}
+# A provider can still own the console for several seconds after a miss.
+# This budget applies only to cancellation, never to finding a match.
+LATE_PICKER_SECONDS = 12
 STOCK = r"""
 $ErrorActionPreference = 'Stop'
 if (!(Get-Module PSReadLine)) { Import-Module -Name $env:STOCK }
@@ -184,7 +187,8 @@ def observe(term, mode, task, frequency):
             # A late picker can swallow F10. Wait only to cancel it, without
             # calling check again or giving a delayed edit any credit.
             term.wait(lambda: visible(term.view(), True) or
-                      (prompt(term.view()) is not None and not echoed(term.view(), edit)), 2)
+                      (prompt(term.view()) is not None and not echoed(term.view(), edit)),
+                      LATE_PICKER_SECONDS)
     if selected:
         row["accept_ns"] = term.send("\r" if term.peer else "\t") - trigger
         # Allow the external picker to return control before submitting F10.
@@ -333,8 +337,12 @@ def verify_tools(args, plan):
             "Changed PSReadLine distribution")
     require([[p.name, digest(p)] for p in args.tool] == plan.get("tools", []), "Changed tool fixture")
     data = args.module if args.setup == "fresh" else args.data
-    require(data is not None and verify_fixture(data, args.setup, plan["mappings"], plan.get("settings"))
-            == plan["packages"], "Different package mapping")
+    require(data is not None, "Missing command fixture")
+    if "package_manifest" in plan:
+        AUDIT["check_packages"](data, plan)
+    else:
+        require(verify_fixture(data, args.setup, plan["mappings"], plan.get("settings"))
+                == plan["packages"], "Different package mapping")
 
 
 def collect(args):
@@ -353,6 +361,8 @@ def collect(args):
     report = dict(plan_sha256=args.plan_sha256, started_utc=datetime.now(timezone.utc).isoformat(),
                   packages=plan["packages"], fixture=plan["fixture"], commit=plan["commit"],
                   psreadline=args.version, relay=plan["relay"], runs=[])
+    if "package_manifest" in plan:
+        report["package_manifest"] = plan["package_manifest"]
     with tempfile.TemporaryDirectory(prefix="bb-archive-", ignore_cleanup_errors=True) as folder:
         args.exe = Path(folder) / "blueberry.exe"
         args.exe.write_bytes(payload(args.bundle, plan))
