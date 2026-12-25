@@ -42,6 +42,38 @@ class UnixBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Incomplete git"):
             diagnostic["summarize"]([None, None, ("git", None, None)], 1)
 
+    @unittest.skipUnless(find_spec("pyte"), "pwsh PTY fixture needs pyte")
+    def test_pwsh_hangup_does_not_determine_exit_status(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            cls = runpy.run_path(str(scripts / "test-pwsh-ide.py"))["Session"]
+        session = cls.__new__(cls)
+        session.pid = 42
+        session.send = mock.Mock()
+        with mock.patch("time.monotonic", side_effect=[10., 10.1]), \
+                mock.patch("time.sleep") as sleep, \
+                mock.patch("os.waitpid", side_effect=[(0, 0), (42, 47 << 8)]):
+            session.expect_exit(b"exit 47\r", 47, timeout=2)
+        session.send.assert_called_once_with(b"exit 47\r", timeout=2)
+        sleep.assert_called_once()
+        self.assertIsNone(session.pid)
+
+        # A wrong status still fails and must not prompt a second reap.
+        session.pid = 42
+        with mock.patch("os.waitpid", return_value=(42, 0)), self.assertRaises(AssertionError):
+            session.expect_exit(b"exit 47\r", 47, timeout=2)
+        self.assertIsNone(session.pid)
+
+        # Reading output already exhausted the deadline. No extra grace
+        # period and leave the live child to the existing cleanup path.
+        session.pid = 42
+        with mock.patch("time.monotonic", side_effect=[10., 12.]), \
+                mock.patch("time.sleep") as sleep, mock.patch("os.waitpid", return_value=(0, 0)), \
+                self.assertRaisesRegex(AssertionError, "did not exit"):
+            session.expect_exit(b"exit 47\r", 47, timeout=2)
+        sleep.assert_not_called()
+        self.assertEqual(session.pid, 42)
+
     def test_f6_diagnostic_distinguishes_colour_digits_from_git_text(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         receipt = runpy.run_path(str(scripts / "diagnose-fish-f6.py"))["git_receipt"]

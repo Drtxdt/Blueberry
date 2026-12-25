@@ -4,6 +4,7 @@ Requires pwsh 7.6, pyte and a Linux build with BLUEBERRY_LINUX_EDITOR=1.
 F10 inspects PSReadLine's own UTF-16 cursor and buffer, never submits them.
 """
 import argparse
+import errno
 import fcntl
 import hashlib
 import json
@@ -99,7 +100,9 @@ class Session:
         while (remain := end - time.monotonic()) > 0 and select.select([self.fd], [], [], remain)[0]:
             try:
                 part = os.read(self.fd, 65536)
-            except OSError:
+            except OSError as error:
+                if error.errno != errno.EIO:
+                    raise
                 break
             if not part:
                 break
@@ -134,6 +137,23 @@ class Session:
     def cancel(self):
         self.send(b"\003", b"bb> ")
         self.send()
+
+    def expect_exit(self, keys, code, timeout):
+        # PTY hangup can precede a waitable exit. Submit once and share
+        # the original budget between draining output and reaping the host.
+        deadline = time.monotonic() + timeout
+        self.send(keys, timeout=timeout)
+        while True:
+            pid, status = os.waitpid(self.pid, os.WNOHANG)
+            if pid:
+                self.pid = None
+                actual = os.waitstatus_to_exitcode(status)
+                assert actual == code, (actual, code)
+                return
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise AssertionError(f"pwsh host did not exit with code {code} within {timeout}s")
+            time.sleep(min(.005, remaining))
 
     def close(self):
         if self.pid:
@@ -244,11 +264,7 @@ class Session:
         self.send(b"\x03", b"\x1b[?1049l")
         self.check("git sw")
         self.cancel()
-        self.send(b"exit 23\r", timeout=1)
-        pid, status = os.waitpid(self.pid, os.WNOHANG)
-        assert pid, "pwsh has not exited"
-        self.pid = None
-        assert os.waitstatus_to_exitcode(status) == 23, status
+        self.expect_exit(b"exit 23\r", 23, timeout=1)
         assert (self.root / "started").read_text().splitlines() == ["started"]
         assert not list(self.root.rglob("PSReadLine.psd1"))
 
@@ -260,21 +276,14 @@ class Session:
         self.send(b"git sw")
         self.check("git sw")
         self.cancel()
-        self.send(b"exit 0\r", timeout=2)
-        pid, status = os.waitpid(self.pid, os.WNOHANG)
-        assert pid, "native fallback has not exited"
-        self.pid = None
-        assert os.waitstatus_to_exitcode(status) == 0, status
+        self.expect_exit(b"exit 0\r", 0, timeout=2)
 
     def abrupt_exit(self):
         self.send(marker=b"bb> ", timeout=12)
         self.show("git sw", "switch")
         self.cancel()
-        self.send(b"[IO.File]::AppendAllText('once','1'); [Environment]::Exit(47)\r", timeout=2)
-        pid, status = os.waitpid(self.pid, os.WNOHANG)
-        assert pid, "aborted session should not restart"
-        self.pid = None
-        assert os.waitstatus_to_exitcode(status) == 47, status
+        self.expect_exit(b"[IO.File]::AppendAllText('once','1'); [Environment]::Exit(47)\r",
+                         47, timeout=2)
         assert (self.root / "once").read_text() == "1"
 
 
