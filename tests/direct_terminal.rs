@@ -801,6 +801,29 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
     }
 }
 
+// Only inspect the current input. The TabExpansion2 fixture itself and
+// older prompts can contain every expected string. Follow terminal soft
+// wraps back from the cursor without joining separate output lines.
+fn history_at_cursor(screen: &vt100::Screen) -> String {
+    let (row, col) = screen.cursor_position();
+    let mut start = row;
+    while start > 0 && screen.row_wrapped(start - 1) {
+        start -= 1;
+    }
+    screen.contents_between(start, 0, row, col)
+}
+
+#[test]
+fn history_probe_follows_soft_wraps_but_not_old_lines_or_predictions() {
+    let mut terminal = vt100::Parser::new(6, 12, 0);
+    terminal.process(b"12345> git status");
+    assert!(history_at_cursor(terminal.screen()).ends_with("git status"));
+    terminal.process(b"\r\nBB> git st\r\natus");
+    assert_eq!(history_at_cursor(terminal.screen()), "atus");
+    terminal.process(b"\r\n> git status\x1b[4D");
+    assert!(!history_at_cursor(terminal.screen()).contains("git status"));
+}
+
 #[test]
 fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
     for delay in [0, 40] {
@@ -818,12 +841,7 @@ fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
                 let deadline = std::time::Instant::now() + TIMEOUT;
                 loop {
                     let _ = h.pump(Duration::from_millis(10));
-                    let screen = h.screen_snapshot();
-                    let row = screen
-                        .rows(0, screen.size().1)
-                        .nth(screen.cursor_position().0 as usize)
-                        .unwrap_or_default();
-                    if row.contains(expected) {
+                    if history_at_cursor(&h.screen_snapshot()).ends_with(expected) {
                         break;
                     }
                     ensure!(
@@ -852,12 +870,7 @@ fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
                 if key == b"\t" {
                     let until = std::time::Instant::now() + TIMEOUT;
                     loop {
-                        let screen = h.screen_snapshot();
-                        let row = screen
-                            .rows(0, screen.size().1)
-                            .nth(screen.cursor_position().0 as usize)
-                            .unwrap_or_default();
-                        if row.contains("git status") {
+                        if history_at_cursor(&h.screen_snapshot()).ends_with("git status") {
                             break;
                         }
                         ensure!(

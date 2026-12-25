@@ -1,5 +1,27 @@
 # 第七阶段 Next 试用与证据
 
+## 试用版 `638639e1`
+
+Windows 和 WSL 已从 `4398a304` 更新到独立 [Next `638639e1`](https://github.com/Drtxdt/Blueberry/commit/638639e1e3f2133f0703c0577118993c15a5c15a)。开发包未签名，版本号仍为 Beta 3。用 `doctor --json` 核对 `build.commit`。[试用和回退](#试用和回退) · [Fish 交接与原生中断时序](p7-0f4a8299.md)
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `ABE429BD156297BB31E164C8EF809D7B3D0B6566B0C4268692E16C3AAA680F9C` |
+| Windows EXE | `7AD72E53CAE2EC21D2863EEC844C55D737FD111ECFB47CE0F975CB13286165B5` |
+| Linux GNU 包 | `d9e687cdfc88306339f7f162ee0120009777efee519f139163f9fe8442a296a3` |
+| Linux 程序 | `fac1725ae1af40cd7ba68547c96d301dfbfdd869044342ba328cf3a0c9d8180f` |
+
+1. WSL 运行 `~/.local/opt/blueberry-next/launch-fish`。手动模式保留原生灰字、Tab、历史和显式偏好。输入 `git sw`，按 F6 再按 Esc，原文应保留。再按 Ctrl+C，确认已清行再继续。另试自己设定的中断绑定。Fish 4 返回原生编辑器的极短时间内仍有丢中断风险。
+2. Windows 在空行按 ↑ 回到历史，接着按 Tab 应沿用原生补全。再修改正文，检查菜单是否恢复，尤其要看长路径导致命令折行的情况。
+3. 配置、启动器、Beta、Dev 和自动启动设置保留。Windows 备份为 Next 目录的 `previous-cd1133f.exe.bak`，WSL 备份为 `~/.cache/blueberry-cross/saved-next/8479354b741a83367e00acc73c0db60cf4c16769d87218bcd0008ee7d6b8479f`。回退来源的两个程序摘要见下方 `4398a304` 一节。
+
+### 本机验证
+
+- Windows 原包三种组合各通过 25 项 ConPTY 回归，更新后三种组合各复核 3 项。PowerShell 7.7.0、PSReadLine 2.4.5 的外部进程中断、缩放断开、挂起工具恢复均为 60/60。120 份中断跟踪各有 9 次读取开始，编辑器退出码均为 0。
+- 空行历史长测首次在第 1 轮报告 Tab 超时。屏幕保留了行末 `git st` 和下行 `atus`，旧断言只查单行。修正测试读取光标前的软折行，排除旧行和未接受的预测。使用同一 EXE、等长目录重新执行全部 60 轮，每轮的两种延迟均通过。另在两套 PowerShell 5.1 中复核。原失败保留。
+- WSL 的 Bash 5.1、Zsh 5.8.1、Fish 3.3.1 和 4.9.3 各通过 60 轮 PTY、60 轮 tmux。Fish 3.7.0 另测交接。安装前后复核干净和日常 Zsh、Bash、两版 Fish、Linux pwsh 与双语菜单。两端均已在隔离目录演练安装回退。
+- ROS 2 Humble、Jazzy、Lyrical 分别通过 12、11、11 个发现事件。GNOME Terminal、Konsole 和 kitty 在独立 Xvfb 显示器上各通过七项检查。实机输入法、桌面快捷键和作者验收仍待完成。
+
 ## 试用版 `4398a304`
 
 Windows 和 WSL 的独立 Next 已从 `c5f25b1b` 更新到 [`4398a304`](https://github.com/Drtxdt/Blueberry/commit/4398a304a68e3e9d6c45406f90bb055adcc4e2a8)。本机未签名开发包仍显示 Beta 3。用 `doctor --json` 核对 `build.commit`。[试用和回退](#试用和回退) · [本机与云端结果](p7-4398a304.md) · [分组与摘要](p7-4398a304.json)
