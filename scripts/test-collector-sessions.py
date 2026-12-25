@@ -6,7 +6,6 @@ from pathlib import Path
 import runpy
 import shutil
 import sys
-import traceback
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,57 +84,14 @@ def editors(opts):
                                         version=version, shell=Path(shell), tool=[])
 
 
-def explain_startup(error):
-    # The registered comparison runner is frozen. On a public test failure
-    # inspect its last screen without wrapping or retrying a timed operation.
-    # Never log paths, commands, terminal output or the child environment.
-    for frame, _ in traceback.walk_tb(error.__traceback__):
-        if frame.f_code is not holdout_windows.session.__code__:
-            continue
-        term = frame.f_locals.get("term")
-        if term is None:
-            break
-        rows = term.view()
-        screen = " ".join(rows).casefold()
-        markers = {
-            "prompt": "ps ",
-            "setup": "init.ps1",
-            "target": "target>",
-            "policy": "running scripts is disabled",
-            "denied": "unauthorizedaccess",
-            "missing": "commandnotfound",
-            "module": "psreadline",
-            "editor-option": "set-psreadlineoption",
-            "editor-key": "set-psreadlinekeyhandler",
-            "write": "writealltext",
-            "command": "not recognized",
-            "language": "constrainedlanguage",
-            "unsigned": "not digitally signed",
-            "bootstrap": "direct.ps1",
-            "history": "history.txt",
-            "parser": "parsererror",
-            "continuation": ">>",
-            "error": "fullyqualifiederrorid",
-        }
-        flags = [key for key, marker in markers.items() if marker in screen]
-        print("ConPTY setup", len(rows), "rows", term.frames, "frames", flags, flush=True)
-        break
-
-
 def exercise(args, shell, lang, mode):
     tasks = [dict(id=n, typed=typed, labels=[label], suffix=suffix, buffers=buffers,
                   path=typed.startswith("cd "))
              for n, (typed, label, suffix, buffers) in enumerate(public_cases(shell), 1)]
     if WINDOWS:
         rows = []
+        holdout_windows.session(args, lang, mode, tasks, rows, [])
         shell += "/" + args.version
-        try:
-            holdout_windows.session(args, lang, mode, tasks, rows, [])
-        except ValueError as error:
-            if str(error) in ("No console", "No fixture prompt"):
-                print(shell, mode, lang, "setup failed", flush=True)
-                explain_startup(error)
-            raise
     else:
         rows = CHECK["session"](args, mode, lang, tasks, shell=shell, directories=["项目 文件"])
     if len(rows) != len(tasks):

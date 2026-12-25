@@ -20,6 +20,7 @@ class Replay:
         self.reads = iter(reads)
         self.received = 0
         self.sent = []
+        self.waits = []
 
     def write(self, data):
         self.sent.append(data)
@@ -27,6 +28,7 @@ class Replay:
         return self.received
 
     def read(self, expected, timeout=5, partial=False):
+        self.waits.append(timeout)
         data = b""
         for part in next(self.reads):
             self.received += 1
@@ -42,9 +44,18 @@ class CollectorTests(unittest.TestCase):
     def test_slow_prefix_wait_is_outside_the_final_keystroke(self):
         term = Replay([b"git"], [b" s --"], [], [ECHO + OLD], [CAPTURE], [])
         row = CHECK["observe"](term, "auto", TASK)
+        self.assertEqual(term.waits[:4], [.18, 20, .18, 1.5])
         self.assertEqual(row["visible_ns"], 1)
         self.assertEqual(row["after_input_ns"], 0)
         self.assertEqual(row["buffer"], "git switch --")
+
+    def test_synchronous_provider_still_times_out_after_prefix_recovery(self):
+        term = Replay([b"gi"], [b"t", b" s --"], [], [ECHO], [CAPTURE], [])
+        row = CHECK["observe"](term, "rfig", TASK)
+        self.assertEqual(term.waits[:4], [.18, 20, .18, 1.5])
+        self.assertEqual(term.sent, [PREFIX + b"\x02" * 3, b"w", TRIAL["CAPTURE"]])
+        self.assertTrue(row["timed_out"])
+        self.assertEqual(AUDIT["observation"](TASK, "rfig", row)["correct"], 0)
 
     def test_incomplete_or_replaced_prefix_cannot_trigger_a_trial(self):
         for frames in [([b"gi"], []), ([b"gi"], [b"t s --"], [b"x"])]:

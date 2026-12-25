@@ -261,6 +261,39 @@ def require_fresh(data):
             "Unexpected packages in fresh installation")
 
 
+def start_fixture(term, ready):
+    # Wait for the direct host's prompt, then its exact bootstrap echo.
+    # A single write containing both text and CR can leave the first line
+    # pending on Windows Server. Never send another CR to recover.
+    setup = r". .\init.ps1"
+
+    def wait(predicate, seconds, reason):
+        if term.wait(predicate, seconds):
+            return
+        # Report only fixed flags and counts, never the prompt or paths.
+        view = term.view()
+        text = " ".join(view).casefold()
+        flags = [name for name, marker in (
+            ("setup", "init.ps1"), ("target", "target>"), ("editor", "psreadline"),
+            ("denied", "unauthorizedaccess"), ("error", "fullyqualifiederrorid"),
+            ("continuation", ">>"),
+        ) if marker in text]
+        raise ValueError(f"{reason} (ready={ready.is_file()}, rows={len(view)}, "
+                         f"frames={term.frames}, flags={flags})")
+
+    if not term.peer:
+        wait(lambda: any(row.startswith("PS ") and row.endswith(">") for row in term.view()),
+             15, "No console prompt")
+    deadline = time.monotonic() + 15
+    if not term.peer:
+        term.send(setup)
+        wait(lambda: any(row.endswith("> " + setup) for row in term.view()),
+             deadline - time.monotonic(), "No setup echo")
+        term.send("\r")
+    wait(lambda: ready.is_file() and "TARGET>" in term.view(),
+         deadline - time.monotonic(), "No fixture prompt")
+
+
 def session(args, lang, mode, tasks, rows, directories):
     from wcwidth import wcswidth
 
@@ -290,11 +323,8 @@ def session(args, lang, mode, tasks, rows, directories):
         start = time.perf_counter_ns()
         term = ConPTY(home, peer, args.relay, cmd, env)
         try:
-            if not peer:
-                require(term.wait(lambda: any(">" in line for line in term.view()), 15), "No console")
-                term.send(". .\\init.ps1\r")
             ready = home / "ok"
-            require(term.wait(lambda: ready.is_file() and "TARGET>" in term.view(), 15), "No fixture prompt")
+            start_fixture(term, ready)
             term.drain(.22)
             version, freq, ticks = ready.read_text(encoding="utf-8").split(">")
             require(version == args.version, "Different PSReadLine version")

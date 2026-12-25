@@ -15,6 +15,10 @@ AUDIT = runpy.run_path(str(SCRIPTS.parent / "docs/validation/audit-holdout.py"))
 UNIX = runpy.run_path(str(SCRIPTS / "verify-unix-benchmarks.py"))
 require = AUDIT["require"]
 digest = TRIAL["digest"]
+# Some synchronous widgets run a provider on each byte of a queued
+# prefix. This limit is solely for proving that the prefix was entered.
+# The final key, navigation and cancellation keep their own clocks.
+PREFIX_SETUP_SECONDS = 20
 
 # Fixed, trusted setup in an offline Jammy container only. The plan must
 # never provide a shell program, paths to source or arbitrary variables.
@@ -155,7 +159,7 @@ def observe(term, mode, task):
             # Some synchronous widgets are still handling earlier keys.
             # Finish setup before sending the timed key, even for a prefix
             # with no matches (hence no new overlay frame).
-            require(wait(prefix_visible, 2, need_frame=False), "Prefix not visible")
+            require(wait(prefix_visible, PREFIX_SETUP_SECONDS, need_frame=False), "Prefix not visible")
             wait(lambda: False, .18)
         require(prefix_visible(), "Prefix not visible")
     path = task.get("path", False)

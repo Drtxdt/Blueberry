@@ -49,6 +49,44 @@ class Console:
 
 
 class WindowsHoldoutTests(unittest.TestCase):
+    def test_setup_submits_once_after_echo_and_checks_the_ready_file(self):
+        with tempfile.TemporaryDirectory() as home:
+            ready = Path(home) / "ok"
+            ready.touch()
+            t = Console(False, [[r"PS C:\test> . .\init"], [r"PS C:\test> . .\init.ps1"], ["TARGET>"]])
+            t.lastview = [r"PS C:\test>"]
+            windows.start_fixture(t, ready)
+            self.assertEqual(t.keys, [r". .\init.ps1", "\r"])
+            self.assertEqual(t.frames, 3)
+            self.assertTrue(all(0 < seconds <= 15 for seconds in t.waits))
+            t = Console(True, [])
+            t.lastview = ["TARGET>"]
+            windows.start_fixture(t, ready)
+            self.assertEqual(t.keys, [])
+            ready.unlink()
+            with self.assertRaisesRegex(ValueError, "No fixture prompt"):
+                windows.start_fixture(t, ready)
+            self.assertEqual(t.keys, [])
+
+    def test_setup_does_not_submit_an_unconfirmed_line_or_log_it(self):
+        with tempfile.TemporaryDirectory() as home:
+            ready = Path(home) / "ok"
+            for pending, expected, reason in (
+                ([[r"PS C:\private> . .\init"], None], [r". .\init.ps1"], "No setup echo"),
+                ([[r"PS C:\private> . .\init.ps1"], None], [r". .\init.ps1", "\r"], "No fixture prompt"),
+            ):
+                t = Console(False, pending)
+                t.lastview = [r"PS C:\private>"]
+                with self.assertRaisesRegex(ValueError, reason) as exc:
+                    windows.start_fixture(t, ready)
+                self.assertNotIn("private", str(exc.exception))
+                self.assertEqual(t.keys, expected)
+            t = Console(False, [None])
+            t.lastview = ["<unrelated message>"]
+            with self.assertRaisesRegex(ValueError, "No console prompt"):
+                windows.start_fixture(t, ready)
+            self.assertEqual(t.keys, [])
+
     def test_only_selectable_rows(self):
         rows = ["TARGET> git sw", "│›  ⎇ switch  │ git switch", "│   ⎇ show  │ switch",
                 "│             │ 示例：git", "1/2 · F1 详情"]
