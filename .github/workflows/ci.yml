@@ -993,6 +993,18 @@ jobs:
           $manifest = Get-Content (Join-Path $destination 'release.json') -Raw | ConvertFrom-Json
           $expected = @($manifest.files | Where-Object path -eq 'blueberry.exe')[0].sha256
           if ($before -ine $expected) { throw 'Packaged executable identity mismatch' }
+          # Check the visible selection and actual editor buffer on the unpacked EXE.
+          # The reader and relay stay outside the package and child environments.
+          $testEnv = Join-Path $env:RUNNER_TEMP ('blueberry-pty-' + [Guid]::NewGuid().ToString('N'))
+          python -m venv $testEnv
+          if ($LASTEXITCODE) { throw 'Could not isolate the ConPTY reader' }
+          $reader = Join-Path $testEnv 'Scripts/python.exe'
+          & $reader -I -m pip --disable-pip-version-check install --only-binary=:all: --require-hashes -r scripts/requirements-conpty.txt
+          if ($LASTEXITCODE) { throw 'Could not verify the ConPTY reader dependencies' }
+          cargo build --locked --example paired_conpty
+          if ($LASTEXITCODE) { throw 'Could not build the ConPTY relay' }
+          & $reader -I -B scripts/test-collector-sessions.py $env:BLUEBERRY_TEST_PRODUCT_EXE
+          if ($LASTEXITCODE) { throw 'Packaged bilingual completion or buffer check failed' }
           $records = @()
           try {
             foreach ($combination in @(@('powershell.exe','2.0.0'), @('powershell.exe','2.4.5'), @('pwsh.exe','2.4.5'))) {

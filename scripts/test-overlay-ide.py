@@ -432,20 +432,26 @@ bind \e\[24~ _bb_two_lines
 def check_fish_history_suggestion(editor, enabled):
     # The tail exists only in the temporary Fish history. The screen may
     # show it, but the read-only widget must still see just the typed prefix.
-    prefix = "echo bb-private-"
-    suffix = b"orchard-trail"
     editor.send(wait=.05)
     editor.send(b"\003", wait=.2)
     editor.check("")
-    if enabled:
-        editor.send(prefix, suffix)
-    else:
-        assert suffix not in ANSI.sub(b"", editor.send(prefix, wait=.3))
-    editor.check(prefix)
-    editor.send(b"\033[C", wait=.1)
-    editor.check(prefix + suffix.decode() if enabled else prefix)
-    editor.send(b"\003", wait=.2)
-    editor.check("")
+    for prefix, tail, menu in (("echo bb-private-", "orchard-trail", None),
+                               ("git sw", "itch bb-private-orchard", b"switch")):
+        if enabled:
+            editor.send(prefix, tail.encode())
+        else:
+            assert tail.encode() not in ANSI.sub(b"", editor.send(prefix, wait=.3))
+        if menu:
+            # Dismissing F6 must neither insert the prediction early nor
+            # prevent Fish from accepting it with its native Right arrow.
+            editor.send(F6, menu)
+            editor.send(ESC, END)
+            editor.send(wait=.1)
+        editor.check(prefix)
+        editor.send(b"\033[C", wait=.1)
+        editor.check(prefix + tail if enabled else prefix)
+        editor.send(b"\003", wait=.2)
+        editor.check("")
     editor.send("bbnative blue-n")
     editor.send(TAB, wait=.15)
     editor.check("bbnative blue-native-option")
@@ -473,7 +479,8 @@ bind \e\[23~ _bb_options
             if not automatic:
                 history = root/".local/share/fish/bb_fixture_history"
                 history.parent.mkdir(parents=True, exist_ok=True)
-                history.write_text("- cmd: echo bb-private-orchard-trail\n  when: 1609459200\n")
+                history.write_text("- cmd: echo bb-private-orchard-trail\n  when: 1609459200\n"
+                                   "- cmd: git switch bb-private-orchard\n  when: 1609459201\n")
                 setup += """
 if string match -q '4.*' -- "$version"
     set -g fish_history bb_fixture

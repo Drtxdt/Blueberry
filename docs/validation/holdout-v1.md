@@ -89,6 +89,17 @@ python -B docs/validation/powershell/holdout_windows.py $review $deck $zip $modu
 
 ### Windows 公开输入检查
 
+要单独验证 Blueberry，可以使用[公开用例](../../scripts/test-collector-sessions.py)。只需要本地构建的程序、上述 Python 依赖和中转程序，无需对照包或题集。默认检查两种 Windows PowerShell 5.1 编辑器和 PowerShell 7 的中英文自动及 F6 菜单。可通过 `--shell powershell` 或 `--shell pwsh` 单独选择。程序从编辑器读回整行，检查目标在前三、成功回填、后文完整。
+
+```powershell
+cargo build --locked --example paired_conpty
+$venv = Join-Path ([IO.Path]::GetTempPath()) ("blueberry-pty-" + [Guid]::NewGuid().ToString('N'))
+python -m venv $venv
+$reader = Join-Path $venv 'Scripts/python.exe'
+& $reader -I -m pip install --only-binary=:all: --require-hashes -r scripts/requirements-conpty.txt
+& $reader -I -B scripts/test-collector-sessions.py $exe --relay target/debug/examples/paired_conpty.exe
+```
+
 用 `83bbaa47` 的 Windows 核心包（ZIP SHA-256 为 `F1EEC83477AC4F7C34D8A7BDFA70AB4643B7DBD32E2928998CE0348810EB01DF`）和 PSCompletions 8.0.6 的 13 份固定命令包检查读屏、触发和撤销。编辑器组合为 5.1.26100.10248 配 PSReadLine 2.0.0 或 2.4.5、7.7.0 配 2.4.5。每种组合依次检查中文和英文，使用 Blueberry 自动、Blueberry F6、PSCompletions Tab、PSCompletions F6 四种触发方式。六项均在前三项并正确回填，合计 144 次。这里没有交换工具顺序，只检查采集器与实际编辑状态，不作速度或覆盖率比较。
 
 | 输入（光标在末尾） | 保留后文 | 允许的标签 | 预期编辑行 |
