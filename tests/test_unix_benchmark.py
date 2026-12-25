@@ -42,6 +42,17 @@ class UnixBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Incomplete git"):
             diagnostic["summarize"]([None, None, ("git", None, None)], 1)
 
+    def test_f6_diagnostic_distinguishes_colour_digits_from_git_text(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        receipt = runpy.run_path(str(scripts / "diagnose-fish-f6.py"))["git_receipt"]
+        missing = {"digit_in_text": False, "target_in_text": False}
+        for data in (b"git \r\x1b[29C", b"\x1b[92mgi", b"git\x1b[?2", b"\x1b]0;2\x07git"):
+            self.assertEqual(receipt(data, 2), missing)
+        self.assertEqual(receipt(b"git switch ssbeta-git-2", 3), missing)
+        self.assertEqual(receipt(b"git \r\x1b[29Cswitch \r\x1b[36Cssbeta-git-2\r\x1b[48C", 2),
+                         {"digit_in_text": True, "target_in_text": True})
+        self.assertEqual(receipt(b"2", 2), {"digit_in_text": True, "target_in_text": False})
+
     def test_manual_fish_probe_timestamps_split_markers_at_first_full_receipt(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         probe = runpy.run_path(str(scripts / "diagnose-fish-f6.py"))

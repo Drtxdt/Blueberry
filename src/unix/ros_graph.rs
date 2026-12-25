@@ -285,6 +285,21 @@ impl State {
         self.environment = None;
     }
 
+    // A new participant can see an empty node graph just after a topic
+    // lookup saw a publisher. Authorize another join, never reuse names
+    // past their own TTL or after this environment was invalidated.
+    fn node_after_topic(&self, kind: Resource, now: Instant) -> bool {
+        kind == Resource::Node
+            && self.last.as_ref().is_some_and(|last| {
+                last.resource == Resource::Topic
+                    && now.duration_since(last.at) < TTL
+                    && last
+                        .result
+                        .as_ref()
+                        .is_ok_and(|names| names.iter().any(|name| application_topic(name)))
+            })
+    }
+
     fn record(&mut self, kind: Resource, result: Result<Observation, &'static str>, at: Instant) {
         // A new lookup may use matching peers from the previous view, but
         // must never refresh their clock or carry other resource types over.
@@ -576,7 +591,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
     let mut discarded_at = None;
     while changes.recv().is_ok() {
         let Some(state) = weak.upgrade() else { return };
-        let (kind, stop, vars) = {
+        let (kind, stop, vars, node_after_topic) = {
             let mut s = state.lock().unwrap();
             let Some((kind, stop)) = s.running.clone() else {
                 continue;
@@ -585,11 +600,12 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                 s.invalidate();
                 continue;
             };
-            (kind, stop, vars)
+            (kind, stop, vars, s.node_after_topic(kind, Instant::now()))
         };
         let start = Instant::now();
         let mut timeout_stage = None;
-        let rejoin = should_rejoin(kind, discarded_at.take(), start);
+        let after_cancel = should_rejoin(kind, discarded_at.take(), start);
+        let rejoin = after_cancel || node_after_topic;
         let result = collect(kind, &vars, &stop, rejoin, &mut timeout_stage);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;
@@ -669,6 +685,33 @@ mod tests {
             Some(at),
             at + REJOIN_WINDOW
         ));
+    }
+
+    #[test]
+    fn node_rejoin_needs_a_current_application_topic_in_the_same_environment() {
+        let at = Instant::now();
+        let mut state = State::default();
+        let topic = Resource::Topic;
+        let node = Resource::Node;
+        let record = |text| Ok(Observation::decode(topic, text));
+        for result in [
+            Err("timeout"),
+            record(""),
+            record("/rosout\n/parameter_events"),
+        ] {
+            state.record(topic, result, at);
+            assert!(!state.node_after_topic(node, at));
+        }
+        state.record(topic, record("/camera"), at);
+        assert!(state.node_after_topic(node, at));
+        assert!(!state.node_after_topic(node, at + TTL));
+        for other in [topic, Resource::Service, Resource::Action] {
+            assert!(!state.node_after_topic(other, at));
+        }
+        state.invalidate();
+        assert!(!state.node_after_topic(node, at));
+        state.record(Resource::Service, Ok(Observation::default()), at);
+        assert!(!state.node_after_topic(node, at));
     }
 
     #[test]

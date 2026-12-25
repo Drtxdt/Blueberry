@@ -125,7 +125,18 @@ def dispatch_by_session(sessions):
     return counts
 
 
+def git_receipt(data, index):
+    # A one-digit match in the benchmark may be part of a colour or
+    # cursor escape. Record what we actually received without delaying
+    # F6 or moving its clock. Never save the terminal data. A redraw
+    # can split the line, so these flags do not prove cursor position.
+    target, _ = BENCH["task_input"]("git", index)
+    text = BENCH["ansi"].sub(b"", data).partition(b"\x1b")[0]
+    return {"digit_in_text": str(index).encode() in text, "target_in_text": target.encode() in text}
+
+
 class ManualTerminal(BENCH["Terminal"]):
+    before_f6 = b""
     triggered = None
     loads = None
     profile_loads = None
@@ -141,7 +152,10 @@ class ManualTerminal(BENCH["Terminal"]):
 
     def read(self, expected, *args, **kwargs):
         if self.triggered is None:
-            return super().read(expected, *args, **kwargs)
+            result = super().read(expected, *args, **kwargs)
+            if isinstance(expected, bytes) and len(expected) == 1 and expected.isdigit():
+                self.before_f6 = result[1]
+            return result
 
         def observe(data):
             for key, marker in (("key", KEY), ("alternate", ALT)):
@@ -163,9 +177,10 @@ class ManualTerminal(BENCH["Terminal"]):
             self.loads = self.profile_loads if kind == "git" else None
             if self.loads:
                 self.loads.mark()
+            self.before_f6 = b""
             first, _, _ = self.measure(kind, index)
             if kind == "git":
-                sample = dict(self.stages, first=first)
+                sample = dict(self.stages, first=first, **git_receipt(self.before_f6, index))
                 if not 0 <= sample["key"] <= sample["alternate"] <= first:
                     raise RuntimeError("Disordered or missing Fish clock")
         return sample
@@ -182,7 +197,7 @@ class NativeTerminal(BENCH["Terminal"]):
             if loads:
                 loads.mark()
             self.write(line)
-            self.read(str(index).encode())
+            _, before_f6 = self.read(str(index).encode())
             if loads:
                 loads.mark()
             start = self.write(BENCH["F6"])
@@ -190,7 +205,7 @@ class NativeTerminal(BENCH["Terminal"]):
             if loads:
                 loads.mark()
             if kind == "git":
-                sample = {"key": (end - start) / 1e6}
+                sample = {"key": (end - start) / 1e6, **git_receipt(before_f6, index)}
             self.cancel()
         return sample
 

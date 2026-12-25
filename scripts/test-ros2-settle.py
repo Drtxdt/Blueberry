@@ -187,10 +187,11 @@ with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/s
     assert probe["snapshot"]([first, peer], "node") == {"/real"}
 
 
-def rejoin_after_cancel(*, enabled=True, startup=.32, known=None,
-                        cancelled_at=5., failed_peer=0, recovery_visible=True):
+def rejoin_graph(kind="topic", *, enabled=True, startup=.32, known=None,
+                 cancelled_at=5., failed_peer=0, recovery_visible=True):
     clock.now = 0.0
     joins, closes = [], []
+    active = [first]
     observers = [first, peer, SimpleNamespace(get_fully_qualified_name=lambda: "/third")]
     output = StringIO()
 
@@ -199,13 +200,18 @@ def rejoin_after_cancel(*, enabled=True, startup=.32, known=None,
         if len(joins) == failed_peer:
             raise RuntimeError("context unavailable")
         stack.callback(closes.append, suffix)
-        return observers[len(joins)]
+        active.append(observers[len(joins)])
+        return active[-1]
 
     def sample(node, resource):
         if resource == "node":
-            seen = {"/first", "/second", "/orchard"}
-            if len(joins) == 2:
-                seen.add("/third")
+            # Observers can see one another before any other participant.
+            seen = {other.get_fully_qualified_name()
+                    for other in active if other is not node}
+            if kind == "topic" or (node is observers[2] and recovery_visible and clock.now >= .92):
+                seen.add("/orchard")
+            if known and kind == "node" and clock.now >= .46:
+                seen.add(known)
             return seen
         assert resource == "topic"
         values = {"/parameter_events"}
@@ -219,7 +225,7 @@ def rejoin_after_cancel(*, enabled=True, startup=.32, known=None,
     with patch.dict(observe.__globals__, time=clock, names=sample,
                     cancelled=lambda: clock.now >= cancelled_at,
                     rejoining=enabled, add_observer=join), redirect_stdout(output):
-        observe(first, "topic", started=-startup, include_related=True)
+        observe(first, kind, started=-startup, include_related=kind == "topic")
     assert closes == [s for i, (s, _) in reversed(list(enumerate(joins, 1))) if i != failed_peer]
     assert clock.now < 1.21
     return [s for s, _ in joins], set(output.getvalue().splitlines())
@@ -227,16 +233,28 @@ def rejoin_after_cancel(*, enabled=True, startup=.32, known=None,
 
 one, two = ["_peer"], ["_peer", "_rejoin"]
 system = {"/parameter_events"}
-assert rejoin_after_cancel() == (two, system | {"/camera", "node\t/orchard"})
-assert rejoin_after_cancel(enabled=False) == (one, system)
-assert rejoin_after_cancel(startup=.66) == (one, system)
-assert rejoin_after_cancel(known="/rosout") == (one, system | {"/rosout"})
-assert rejoin_after_cancel(known="/fruit") == (one, system | {"/fruit", "node\t/orchard"})
-assert rejoin_after_cancel(failed_peer=1) == (one, system)
-assert rejoin_after_cancel(failed_peer=2) == (two, system)
-assert rejoin_after_cancel(recovery_visible=False) == (two, system)
-assert rejoin_after_cancel(cancelled_at=.56) == (one, set())
-assert rejoin_after_cancel(cancelled_at=.96) == (two, set())
+assert rejoin_graph() == (two, system | {"/camera", "node\t/orchard"})
+assert rejoin_graph(enabled=False) == (one, system)
+assert rejoin_graph(startup=.66) == (one, system)
+assert rejoin_graph(known="/rosout") == (one, system | {"/rosout"})
+assert rejoin_graph(known="/fruit") == (one, system | {"/fruit", "node\t/orchard"})
+assert rejoin_graph(failed_peer=1) == (one, system)
+assert rejoin_graph(failed_peer=2) == (two, system)
+assert rejoin_graph(recovery_visible=False) == (two, system)
+assert rejoin_graph(cancelled_at=.56) == (one, set())
+assert rejoin_graph(cancelled_at=.96) == (two, set())
+
+# The previous topic view can authorize a join, but only a newly observed
+# node can become a result. No third participant if another node is visible.
+assert rejoin_graph("node") == (two, {"/orchard"})
+assert rejoin_graph("node", recovery_visible=False) == (two, set())
+assert rejoin_graph("node", enabled=False) == (one, set())
+assert rejoin_graph("node", known="/listener") == (one, {"/listener"})
+assert rejoin_graph("node", startup=.66) == (one, set())
+assert rejoin_graph("node", failed_peer=1) == (one, set())
+assert rejoin_graph("node", failed_peer=2) == (two, set())
+assert rejoin_graph("node", cancelled_at=.56) == (one, set())
+assert rejoin_graph("node", cancelled_at=.96) == (two, set())
 
 
 def emitted(kind, current, sample):

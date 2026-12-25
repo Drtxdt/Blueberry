@@ -174,7 +174,7 @@ def observe(node, kind, *, started=None, include_related=False):
     previous = set()
     nodes = [node]
     attempted = False
-    recovery = rejoining and kind == "topic"
+    recovery = rejoining
     with ExitStack() as stack:
         while not cancelled():
             current = snapshot(nodes, kind)
@@ -212,12 +212,13 @@ def observe(node, kind, *, started=None, include_related=False):
                     # the original observer if a second one is unavailable.
                     pass
                 mark("resumed")
-            # After cancellation, both participants can see only their own
-            # parameter events. Try a staggered join only in that case, with
-            # time left for discovery and teardown under the original cap.
+            # The parent permits one staggered join after a cancellation
+            # (topic) or a fresh application topic (node). Use it only if
+            # both views lack external evidence and teardown still fits.
             elif (recovery and len(nodes) == 2 and .60 <= now - start < .80
                   and started is not None and now - started < 1.10
-                  and current <= {"/parameter_events"}):
+                  and ((kind == "topic" and current <= {"/parameter_events"})
+                       or (kind == "node" and not current))):
                 recovery = False
                 if cancelled():
                     return
