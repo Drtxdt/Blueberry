@@ -277,6 +277,14 @@ class Shell:
                     if expected == "ready" and obj["resource"] == "service":
                         keys.add("additional_services")
                         assert 0 <= obj["additional_services"] <= 4096 - obj["observed"]
+                    if expected == "discarded" and "last_stage" in obj:
+                        keys |= {"last_stage", "stage_started_ms"}
+                        assert obj["last_stage"] in {
+                            "imports", "init", "participant", "observation", "second",
+                            "rejoin", "resumed", "snapshot", "teardown", "exit",
+                        }
+                        assert type(obj["stage_started_ms"]) is int
+                        assert 0 <= obj["stage_started_ms"] <= 2000
                     assert set(obj) == keys
                     if expected == "ready":
                         assert 0 <= obj["observed"] <= 4096

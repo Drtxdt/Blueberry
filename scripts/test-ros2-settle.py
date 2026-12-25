@@ -211,7 +211,7 @@ def rejoin_graph(kind="topic", *, enabled=True, startup=.32, known=None,
             if kind == "topic" or (node is observers[2] and recovery_visible and clock.now >= .92):
                 seen.add("/orchard")
             if known and kind == "node" and clock.now >= .46:
-                seen.add(known)
+                seen.update({known} if isinstance(known, str) else known)
             return seen
         assert resource == "topic"
         values = {"/parameter_events"}
@@ -245,11 +245,19 @@ assert rejoin_graph(cancelled_at=.56) == (one, set())
 assert rejoin_graph(cancelled_at=.96) == (two, set())
 
 # The previous topic view can authorize a join, but only a newly observed
-# node can become a result. No third participant if another node is visible.
+# node can become a result. A lone listener cannot prove the publisher
+# has arrived. Seeing two nodes does not warrant another participant.
 assert rejoin_graph("node") == (two, {"/orchard"})
 assert rejoin_graph("node", recovery_visible=False) == (two, set())
 assert rejoin_graph("node", enabled=False) == (one, set())
-assert rejoin_graph("node", known="/listener") == (one, {"/listener"})
+pair = {"/listener", "/orchard"}
+assert rejoin_graph("node", known="/listener") == (two, pair)
+assert rejoin_graph("node", known=pair) == (one, pair)
+for limits in (dict(enabled=False), dict(startup=.66)):
+    assert rejoin_graph("node", known="/listener", **limits) == (one, {"/listener"})
+for limits in (dict(recovery_visible=False), dict(failed_peer=2)):
+    assert rejoin_graph("node", known="/listener", **limits) == (two, {"/listener"})
+assert rejoin_graph("node", known="/listener", cancelled_at=.96) == (two, set())
 assert rejoin_graph("node", startup=.66) == (one, set())
 assert rejoin_graph("node", failed_peer=1) == (one, set())
 assert rejoin_graph("node", failed_peer=2) == (two, set())

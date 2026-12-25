@@ -227,7 +227,7 @@ fn collect(
     vars: &BTreeMap<String, String>,
     stop: &AtomicBool,
     rejoin: bool,
-    timeout_stage: &mut Option<(&'static str, u16)>,
+    interrupted_stage: &mut Option<(&'static str, u16)>,
 ) -> Result<Observation, &'static str> {
     let dir = tempfile::tempdir().map_err(|_| "unavailable")?;
     let mut cmd = command(kind, vars).ok_or("not-sourced")?;
@@ -241,9 +241,12 @@ fn collect(
     }
     let out = crate::bounded_process::capture_observer(cmd, stop).map_err(|e| {
         if stop.load(Ordering::Relaxed) {
+            // The process has stopped. Distinguish reaching the exit marker
+            // from cancellation during participant creation or teardown.
+            *interrupted_stage = last_stage(&progress);
             "cancelled"
         } else if e.contains("2 秒") {
-            *timeout_stage = last_stage(&progress);
+            *interrupted_stage = last_stage(&progress);
             "timeout"
         } else {
             "unavailable"
@@ -603,10 +606,10 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             (kind, stop, vars, s.node_after_topic(kind, Instant::now()))
         };
         let start = Instant::now();
-        let mut timeout_stage = None;
+        let mut interrupted_stage = None;
         let after_cancel = should_rejoin(kind, discarded_at.take(), start);
         let rejoin = after_cancel || node_after_topic;
-        let result = collect(kind, &vars, &stop, rejoin, &mut timeout_stage);
+        let result = collect(kind, &vars, &stop, rejoin, &mut interrupted_stage);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;
         let mut additional_services = None;
@@ -658,8 +661,8 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         if let Some(additional) = additional_services {
             event["additional_services"] = additional.into();
         }
-        if status == "timeout"
-            && let Some((phase, ms)) = timeout_stage
+        if matches!(status, "timeout" | "discarded")
+            && let Some((phase, ms)) = interrupted_stage
         {
             event["last_stage"] = phase.into();
             event["stage_started_ms"] = ms.into();
@@ -715,7 +718,7 @@ mod tests {
     }
 
     #[test]
-    fn timed_out_observer_only_reports_a_complete_known_phase() {
+    fn interrupted_observer_only_reports_a_complete_known_phase() {
         let dir = tempfile::tempdir().unwrap();
         let progress = dir.path().join("progress");
         assert_eq!(last_stage(&progress), None);
@@ -725,6 +728,11 @@ mod tests {
                 Some(("participant", 91)),
             ),
             ("rejoin 903\n", Some(("rejoin", 903))),
+            (
+                "participant 26\nteardown 507\nexit ",
+                Some(("teardown", 507)),
+            ),
+            ("imports 0\nexit 404\n", Some(("exit", 404))),
             ("exit 1892\n", Some(("exit", 1892))),
             ("private 1000\n", None),
             ("participant 1000 private\n", None),

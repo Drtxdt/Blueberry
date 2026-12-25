@@ -213,12 +213,13 @@ def observe(node, kind, *, started=None, include_related=False):
                     pass
                 mark("resumed")
             # The parent permits one staggered join after a cancellation
-            # (topic) or a fresh application topic (node). Use it only if
-            # both views lack external evidence and teardown still fits.
+            # (topic) or a fresh application topic (node). As in settled(),
+            # one external node can be just a listener. Its presence must
+            # not prevent a final attempt to discover the publisher.
             elif (recovery and len(nodes) == 2 and .60 <= now - start < .80
                   and started is not None and now - started < 1.10
                   and ((kind == "topic" and current <= {"/parameter_events"})
-                       or (kind == "node" and not current))):
+                       or (kind == "node" and len(current) <= 1))):
                 recovery = False
                 if cancelled():
                     return
