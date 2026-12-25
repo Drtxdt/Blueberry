@@ -894,7 +894,7 @@ impl CommandIndex {
                 .unwrap_or_else(|| self.input_context(line, cursor)),
         );
         let catalog_ref = catalog.unwrap_or_else(|| crate::spec_catalog::Catalog::builtin());
-        let spec = self.resolve_spec(&context, catalog_ref, fuzzy);
+        let spec = self.resolve_spec(&context, catalog_ref, fuzzy, blueberry_cli::Shell::Pwsh);
         self.complete_resolved(
             line, cursor, cwd, limit, overrides, &context, fuzzy, paths, catalog, spec, None,
         )
@@ -905,15 +905,25 @@ impl CommandIndex {
         context: &InputContext,
         catalog: &crate::spec_catalog::Catalog,
         fuzzy: bool,
+        shell: blueberry_cli::Shell,
     ) -> Option<crate::specs::SpecResult> {
         if context.command_position || context.suppressed {
             return None;
         }
         let command = self.resolve_command(&context.command);
-        if fuzzy {
+        let spec = if fuzzy {
             catalog.lookup_unfiltered(&command, &context.arguments, &context.prefix)
         } else {
             catalog.lookup(&command, &context.arguments, &context.prefix)
+        };
+        if shell.powershell() && command.contains('-') && !context.prefix.starts_with("--") {
+            let kind = self
+                .session_commands
+                .get(&command_key(&command))
+                .map(|c| c.kind);
+            crate::powershell_parameters::extend(shell, &command, kind, context, catalog, spec)
+        } else {
+            spec
         }
     }
 

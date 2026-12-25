@@ -523,7 +523,7 @@ fn complete_line(
         }
     }
     let environment = Arc::new(env::vars().collect::<BTreeMap<_, _>>());
-    let (mut base, mut request) = completion::plan_for(
+    let (mut base, mut request) = completion::plan_for_shell(
         &index,
         &catalog,
         line,
@@ -535,7 +535,7 @@ fn complete_line(
         settings.completion.fuzzy,
         settings.completion.dynamic,
         &settings.descriptions,
-        posix,
+        shell,
     );
     completion::apply_dialect(shell, &mut base, &mut request);
     let updates = sources::collect_once(&request);

@@ -7,14 +7,14 @@ type Table = HashMap<&'static str, &'static str>;
 fn table(raw: &'static str) -> Table {
     raw.lines().filter_map(|l| l.split_once('\t')).collect()
 }
-static UI: LazyLock<Table> = LazyLock::new(|| table(include_str!("../../../specs/ui.en.tsv")));
+static UI: LazyLock<Table> = LazyLock::new(|| table(include_str!("../locales/ui.en.tsv")));
 static COMMANDS: LazyLock<Table> =
-    LazyLock::new(|| table(include_str!("../../../specs/commands.en.tsv")));
+    LazyLock::new(|| table(include_str!("../locales/commands.en.tsv")));
 
 static PHRASES: LazyLock<Table> =
-    LazyLock::new(|| table(include_str!("../../../specs/phrases.en.tsv")));
+    LazyLock::new(|| table(include_str!("../locales/phrases.en.tsv")));
 static DETAILS: LazyLock<Table> =
-    LazyLock::new(|| table(include_str!("../../../specs/details.en.tsv")));
+    LazyLock::new(|| table(include_str!("../locales/details.en.tsv")));
 
 pub fn description(id: &str) -> Option<&'static str> {
     COMMANDS.get(id).copied()
@@ -245,10 +245,10 @@ mod tests {
         assert_eq!(c.insert_text, "原文 x");
         assert_eq!(c.label, "工作台");
         for (src, dict) in [
-            (include_str!("../../../specs/phrases.en.tsv"), &*PHRASES),
-            (include_str!("../../../specs/details.en.tsv"), &*DETAILS),
-            (include_str!("../../../specs/ui.en.tsv"), &*UI),
-            (include_str!("../../../specs/commands.en.tsv"), &*COMMANDS),
+            (include_str!("../locales/phrases.en.tsv"), &*PHRASES),
+            (include_str!("../locales/details.en.tsv"), &*DETAILS),
+            (include_str!("../locales/ui.en.tsv"), &*UI),
+            (include_str!("../locales/commands.en.tsv"), &*COMMANDS),
         ] {
             assert_eq!(src.lines().count(), dict.len());
             assert!(

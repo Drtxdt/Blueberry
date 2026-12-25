@@ -536,6 +536,36 @@ option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["make --help"]
 keywords = ["执行 Makefile 构建目标", "开发工具"]
 provider = "make.targets"
+options = [
+  { name = "--directory", names = ["-C"], description = "进入指定目录后再读取构建文件", detail = "进入指定目录后再读取构建文件。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
+  { name = "--file", names = ["--makefile","-f"], description = "读取指定的 Makefile", detail = "读取指定的 Makefile。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--jobs", names = ["-j"], description = "并行执行构建任务，省略数量时不限制并发", detail = "并行执行构建任务，省略数量时不限制并发。", value_kind = "text", value_name = "COUNT", optional = true },
+  { name = "--keep-going", names = ["-k"], description = "出错后继续构建无关目标", detail = "出错后继续构建无关目标。", value_kind = "none", conflicts = ["--no-keep-going"] },
+  { name = "--dry-run", names = ["--just-print","--recon","-n"], description = "打印将运行的配方，递归 make 仍可能执行", detail = "打印将运行的配方，递归 make 仍可能执行。", value_kind = "none" },
+  { name = "--always-make", names = ["-B"], description = "即使目标已是最新也重新构建", detail = "即使目标已是最新也重新构建。", value_kind = "none" },
+  { name = "--ignore-errors", names = ["-i"], description = "忽略配方命令的错误状态", detail = "忽略配方命令的错误状态。", value_kind = "none" },
+  { name = "--include-dir", names = ["-I"], description = "添加查找被包含文件的目录", detail = "添加查找被包含文件的目录。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
+  { name = "--output-sync", names = ["-O"], description = "按构建目标或行分组显示并发输出", detail = "按构建目标或行分组显示并发输出。", value_kind = "text", value_name = "MODE", optional = true, values = [{ name = "target", description = "按构建目标分组" }, { name = "line", description = "按配方行分组" }, { name = "recurse", description = "按递归调用分组" }, { name = "none", description = "保持并行输出交错" }] },
+  { name = "--load-average", names = ["--max-load","-l"], description = "负载达到上限时暂停启动新任务", detail = "负载达到上限时暂停启动新任务。", value_kind = "text", value_name = "LOAD", optional = true },
+  { name = "--silent", names = ["--quiet","-s"], description = "隐藏配方命令的回显", detail = "隐藏配方命令的回显。", value_kind = "none", conflicts = ["--no-silent"] },
+  { name = "--no-silent", description = "恢复配方命令的回显", detail = "恢复配方命令的回显。", value_kind = "none", conflicts = ["--silent"] },
+  { name = "--no-keep-going", names = ["--stop","-S"], description = "遇到第一个错误就停止构建", detail = "遇到第一个错误就停止构建。", value_kind = "none", conflicts = ["--keep-going"] },
+  { name = "--trace", description = "显示目标需要更新的原因", detail = "显示目标需要更新的原因。", value_kind = "none" },
+  { name = "--debug", description = "选择 make 调试信息的类别", detail = "选择 make 调试信息的类别。", value_kind = "text", value_name = "FLAGS", optional = true },
+  { name = "--print-data-base", names = ["-p"], description = "打印 make 已解析的规则和变量", detail = "打印 make 已解析的规则和变量。", value_kind = "none" },
+  { name = "--print-directory", names = ["-w"], description = "在进出构建目录时打印路径", detail = "在进出构建目录时打印路径。", value_kind = "none", conflicts = ["--no-print-directory"] },
+  { name = "--no-print-directory", description = "隐藏进出构建目录的消息", detail = "隐藏进出构建目录的消息。", value_kind = "none", conflicts = ["--print-directory"] },
+  { name = "--question", names = ["-q"], description = "用退出状态表示是否需要重新构建", detail = "用退出状态表示是否需要重新构建。", value_kind = "none" },
+  { name = "--no-builtin-rules", names = ["-r"], description = "禁用内置隐式规则", detail = "禁用内置隐式规则。", value_kind = "none" },
+  { name = "--no-builtin-variables", names = ["-R"], description = "禁用内置变量和规则", detail = "禁用内置变量和规则。", value_kind = "none" },
+  { name = "--warn-undefined-variables", description = "引用未定义变量时发出警告", detail = "引用未定义变量时发出警告。", value_kind = "none" },
+  { name = "--touch", names = ["-t"], description = "通过修改时间戳将目标标为最新", detail = "通过修改时间戳将目标标为最新。", value_kind = "none" },
+  { name = "--old-file", names = ["--assume-old","-o"], description = "跳过对指定文件的重新构建", detail = "跳过对指定文件的重新构建。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--what-if", names = ["--new-file","--assume-new","-W"], description = "假设指定文件刚刚更新", detail = "假设指定文件刚刚更新。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--check-symlink-times", names = ["-L"], description = "判断是否重建时检查符号链接的时间戳", detail = "判断是否重建时检查符号链接的时间戳。", value_kind = "none" },
+  { name = "--environment-overrides", names = ["-e"], description = "让环境变量优先于构建文件中的定义", detail = "让环境变量优先于构建文件中的定义。", value_kind = "none" },
+  { name = "--eval", description = "读取构建文件前解析给定的 make 语句", detail = "读取构建文件前解析给定的 make 语句。", value_kind = "text", value_name = "EXPRESSION", repeatable = true },
+]
 
 [[nodes]]
 path = "ninja"

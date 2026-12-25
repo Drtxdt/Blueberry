@@ -1875,3 +1875,677 @@ TypeScript 文件	TypeScript files
 验证单元文件	Verify unit files
 默认提交格式	Default commit format
 默认算法，适合核对发布包	Default algorithm for checking release packages
+指定警告过滤规则	Set a warning filter
+设置解释器专用选项	Configure an interpreter option
+控制字节码哈希校验	Control hash-based bytecode validation
+按缓存标记校验	Follow the cache flag
+始终校验源文件	Always validate against the source
+跳过源文件校验	Skip source validation
+警告字节串与文本的混用	Warn about mixing bytes and text
+把字节串混用警告当成错误	Treat bytes warnings as errors
+输出解析器调试信息	Show parser debugging information
+显示导入模块的过程	Trace module imports
+跳过脚本的第一行	Skip the first line of the script
+查看模块帮助	Show help for this module
+显示每个测试的结果	Report individual test results
+只显示失败和错误摘要	Report test failures and errors briefly
+首次测试失败后停止	Stop on the first test failure
+收到中断后等待当前测试结束	Finish the current test on interrupt
+只在测试失败时显示捕获的输出	Show captured output on failure
+在回溯中列出局部变量	Show local variables in tracebacks
+按名称或通配模式筛选测试	Select tests by name or pattern
+列出归档中的成员	List archive members
+将归档解压到指定目录	Extract the archive into a directory
+由文件或目录创建归档	Create an archive from files or directories
+校验归档是否可以读取	Check archive integrity
+启动临时 HTTP 文件服务器	Start a temporary HTTP file server
+指定监听地址，留空时监听所有接口	Bind to an address. The default listens on all interfaces
+选择要提供的文件目录	Choose the directory to serve
+选择 HTTP 协议版本，需 Python 3.11 或更新版	Choose the HTTP protocol version on Python 3.11 or later
+使用 HTTP 1.0	Use HTTP 1.0
+使用 HTTP 1.1	Use HTTP 1.1
+验证并排版 JSON 数据	Validate and format JSON data
+按键名排序 JSON 对象	Sort JSON object keys
+保留中文等非 ASCII 字符	Keep non-ASCII characters unescaped
+逐行读取独立的 JSON 值	Read one JSON value per line
+设置每层缩进的空格数	Set spaces per indentation level
+用制表符缩进	Indent with tabs
+取消换行缩进并保留分隔空格	Disable indentation and keep separator spaces
+移除 JSON 分隔符旁的空格	Remove spaces around JSON separators
+从目录自动发现测试	Discover tests in a directory
+指定搜索测试的起点	Choose where test discovery starts
+设置可导入的项目根目录	Set the importable project root
+按文件名模式发现测试	Discover tests by file pattern
+每轮执行的次数	Set executions per timing run
+设置测量轮数	Set how many timing runs to perform
+计时前执行准备语句	Run setup statements before timing
+测量进程 CPU 时间	Measure process CPU time
+选择计时结果的单位	Select a time unit
+以纳秒显示	Use nanoseconds
+以微秒显示	Use microseconds
+以毫秒显示	Use milliseconds
+以秒显示	Use seconds
+显示每轮测量结果	Show the results of each timing run
+设置并行编译的进程数	Choose the number of compilation workers
+选择字节码缓存失效条件	Choose when cached bytecode becomes invalid
+按修改时间校验	Validate by modification time
+导入时校验哈希	Validate the hash on import
+由外部工具管理哈希	Leave hash validation to external tools
+用硬链接合并相同的字节码	Hard-link duplicate bytecode files
+即使缓存有效也重新编译	Recompile even when the cache is current
+减少编译过程输出	Reduce compilation output
+限制递归编译的目录深度	Limit recursive compilation depth
+跳过正则表达式匹配的文件	Skip files matching a regular expression
+查看和创建 tar 归档	Inspect and create tar archives
+显示归档成员的详细信息	Show detailed archive member information
+压缩或解压 gzip 文件	Compress or decompress gzip files
+解压 gzip 文件	Decompress gzip files
+优先压缩速度	Favor compression speed
+优先压缩率	Favor compression ratio
+分析 Python 程序的运行耗时	Profile Python execution time
+将性能分析数据写入文件	Save profiling data to a file
+按指定统计字段排序	Sort by profiling statistic
+按累计耗时排序	Sort by cumulative time
+按函数自身耗时排序	Sort by internal time
+按调用次数排序	Sort by call count
+按模块名选择被分析的程序	Profile an importable module
+参考已有清单的顺序和注释	Preserve ordering and comments from a requirements file
+指定软件包下载目录	Choose the download directory
+选择生成 wheel 的目录	Choose the directory for built wheels
+构建本地可编辑项目	Build an editable project
+只列出当前虚拟环境中的包	List only local packages
+只列出当前用户安装的包	List only packages installed for the current user
+仅检查指定目录中的软件包	Inspect packages in a specific directory
+控制间接依赖的升级范围	Choose when to upgrade indirect dependencies
+仅在已有版本不兼容时升级	Upgrade only when needed
+同时升级所有可更新的依赖	Upgrade dependencies eagerly
+安装到指定目录	Install into a target directory
+设置安装路径的前缀	Set the installation prefix
+以指定目录为安装根目录	Install relative to a root directory
+即使版本相同也重新安装	Reinstall packages even at the same version
+安装后编译 Python 字节码	Compile bytecode after installation
+安装后跳过字节码编译	Skip bytecode compilation
+隐藏脚本目录不在 PATH 的警告	Hide script directory warnings
+把安装报告写入 JSON 文件	Write a JSON installation report
+显示未被其他包依赖的包	Show packages not required by others
+仅查看以可编辑方式安装的包	List only editable installs
+从列表中排除指定包	Exclude a named package from the list
+忽略环境变量和用户配置	Ignore environment variables and user configuration
+仅允许在虚拟环境内运行 pip	Only run pip in a virtual environment
+显示更多 pip 运行信息	Increase pip verbosity
+减少 pip 的提示输出	Reduce pip output
+禁止交互式询问	Disable interactive prompts
+将详细日志追加到文件	Append a verbose log to a file
+保留未处理的异常信息	Show unhandled exceptions for debugging
+本次操作使用的代理地址	Set a proxy for this operation
+设置连接重试次数	Set the number of connection retries
+设置网络超时秒数	Set the network timeout in seconds
+指定目标路径已存在时的处理方式	Select how to handle existing paths
+切换到指定版本	Switch to the requested revision
+保留并忽略现有路径	Ignore the existing path
+删除并替换现有路径	Wipe the existing path
+备份现有路径	Back up the existing path
+遇到已有路径时退出	Abort on an existing path
+即使 HTTPS 校验失败也信任此主机，谨慎使用	Trust a host even if HTTPS validation fails. Use with care
+选择用于验证服务器的 CA 证书包	Use a CA bundle to verify the server
+指定 PEM 格式的客户端证书和密钥文件	Set the PEM file containing the client certificate and key
+选择 pip 缓存目录	Choose the pip cache directory
+本次操作禁用 pip 缓存	Disable the pip cache for this invocation
+不检查 pip 自身的更新	Skip checking for a new version of pip
+关闭 pip 输出着色	Disable color in pip output
+启用指定的 pip 实验特性	Enable an experimental pip feature
+临时使用当前版本仍保留的旧行为	Opt into a deprecated behavior still available in this pip version
+指定主软件包索引	Choose the primary package index
+添加额外的软件包索引	Search an additional package index
+跳过在线软件包索引	Ignore package indexes
+从目录或页面收集发行包	Search a directory or page for distributions
+允许选择预发布版本	Allow prerelease versions
+按目标平台筛选 wheel 文件	Filter wheels by target platform
+按目标 Python 版本选择发行包	Select distributions for a Python version
+指定目标 Python 实现	Set the target Python implementation
+按目标解释器的 ABI 筛选	Filter by target interpreter ABI
+从文件读取依赖	Read requirements from a file
+用约束文件限制版本	Constrain versions using a file
+跳过依赖解析和安装	Skip package dependencies
+要求清单中的依赖都带有哈希值	Require hashes for all requirements
+优先使用预编译的发行包	Prefer binary distributions
+使用当前环境中的构建依赖	Build using dependencies in the current environment
+选择存放可编辑项目的目录	Choose the source directory for editable projects
+设置下载进度条的显示方式	Set download progress display
+启用进度条	Show the progress bar
+关闭进度条	Hide the progress bar
+保留构建目录用于检查	Keep build directories for inspection
+对指定包禁用二进制发行文件	Disallow binary distributions for selected packages
+对指定包仅使用二进制发行文件	Require binary distributions for selected packages
+忽略软件包声明的 Python 版本范围	Ignore the package Python version requirement
+排除以可编辑方式安装的包	Exclude editable installs
+仅使用系统级 pip 配置	Use only the system pip configuration
+仅使用用户级 pip 配置	Use only the user pip configuration
+仅使用当前虚拟环境的 pip 配置	Use only the current virtual environment pip configuration
+选择编辑 pip 配置的程序	Choose the editor for pip configuration
+编辑系统级 Conda 配置	Edit the system Conda configuration
+编辑活动环境的 Conda 配置	Edit the active environment configuration
+选择要编辑的 Conda 配置文件	Select the Conda configuration file to edit
+读取指定配置项，省略键名时读取全部	Read a setting or all settings if no key is supplied
+为配置键设置一个值	Set a configuration key to a value
+把值添加到列表末尾	Append a value to a list setting
+把值添加到列表开头	Prepend a value to a list setting
+移除列表中的指定值	Remove a value from a list setting
+从配置文件删除整个键	Remove a key from the configuration file
+从标准输入读取 YAML 配置	Read YAML configuration from standard input
+将默认配置写入空白配置文件	Write defaults into an empty configuration file
+删除 Conda 日志文件	Remove Conda log files
+清理指定环境的临时文件	Remove temporary files from an environment
+显示 Conda 的系统与环境信息	Show system and environment information for Conda
+只匹配完整的软件包名称	Match full package names only
+不列出仅通过 pip 安装的包	Exclude packages installed only with pip
+显示 Conda 的规范包标识	Show canonical Conda package identifiers
+反向显示软件包列表	Reverse the package list
+在显式包地址中显示 MD5 校验值	Show MD5 checksums in explicit package URLs
+兼容旧版 Conda 的目录创建选项，已弃用	Legacy directory creation option, deprecated in Conda
+从文件读取待更新的软件包	Read package specifications to update from a file
+尝试更新环境中的全部软件包	Try updating every package in the environment
+仅强制移除所选包，可能破坏依赖关系	Force removal of selected packages. Dependencies may break
+按特性名称移除	Remove by feature name
+在已知的本地环境中查找包	Search known local environments
+导出包名时省略渠道信息	Omit channels from exported package names
+不安装配置中的默认软件包	Skip configured default packages
+允许复用过期的渠道索引	Allow reuse of an expired channel index
+显示运行包装脚本的调试信息	Show diagnostic output from wrapper scripts
+增加 Conda 输出的详细程度	Increase Conda verbosity
+忽略环境中固定的软件包版本	Ignore pinned packages for this environment
+隐藏 Conda 进度条	Hide Conda progress bars
+选择依赖求解器	Select the dependency solver
+使用 Conda 经典求解器	Use the classic Conda solver
+使用 libmamba 求解器	Use the libmamba solver
+仅供 Conda 自身的开发测试使用	Use Conda development mode for testing Conda itself
+指定目标平台的渠道子目录	Set the channel subdirectory for the target platform
+面向 Linux x86_64	Target Linux x86_64
+面向 Linux ARM64	Target Linux ARM64
+面向 Intel Mac	Target Intel Macs
+面向 Apple 芯片 Mac	Target Apple silicon Macs
+面向 Windows x64	Target Windows x64
+指定渠道元数据文件名	Select a channel metadata filename
+搜索本地构建的 Conda 包	Search locally built Conda packages
+禁用索引缓存锁，并发访问需谨慎	Disable locking on the index cache. Avoid concurrent use
+同名包只考虑优先级最高的渠道	Restrict each package to its highest-priority channel
+选择版本时忽略渠道优先级	Prefer package versions over channel priority
+跳过依赖安装，可能造成环境不一致	Skip dependencies. The environment may become inconsistent
+仅安装所请求包的依赖	Install only the requested packages' dependencies
+只下载软件包，不修改目标环境	Download packages without changing the target environment
+复制软件包文件而非创建链接	Copy package files instead of linking them
+在操作计划中显示包来源地址	Show package channel URLs in the plan
+跳过菜单快捷方式的创建	Skip creating menu shortcuts
+即使已经安装也重新安装所选包	Reinstall selected packages even when already installed
+同时更新依赖包	Update dependencies too
+按给定约束更新包版本	Update packages according to the supplied specifications
+请求已满足时跳过依赖求解	Skip solving when requirements are satisfied
+允许覆盖冲突文件，可能丢失原文件	Allow overwriting conflicting files. Existing files may be lost
+按名称指定目标	Specify the target by name
+指定路径，可使用通配符	Specify a path that can contain wildcards
+按原样使用路径，不展开通配符	Use an exact path without expanding wildcards
+指定文件路径	Specify a file path
+按 PowerShell 提供程序名称筛选	Filter by PowerShell provider name
+指定 PowerShell 驱动器	Specify a PowerShell drive
+强制处理通常受限制的项目	Force the operation on normally restricted items
+预览操作而不更改目标	Preview the operation without applying changes
+在更改目标前请求确认	Prompt before applying changes
+在操作后返回结果对象	Return an object after the operation
+指定用于身份验证的凭据对象	Supply a credential for authentication
+指定要处理的输入对象	Specify the input object to process
+选择对象属性或属性表达式	Select object properties or expressions
+设置提供程序使用的筛选条件	Set a provider filter
+仅包含匹配指定模式的项目	Include items matching these patterns
+排除匹配指定模式的项目	Exclude items matching these patterns
+递归处理子项	Process child items recursively
+限制处理的嵌套层数	Limit nesting depth
+指定目标位置	Specify the destination
+指定目标路径	Choose the destination path
+设置进程的工作目录	Choose the process working directory
+将输出保存到文件	Save output to a file
+避免覆盖现有文件	Avoid overwriting an existing file
+追加到已有内容末尾	Append to existing content
+选择文本编码	Choose a text encoding
+指定数据的分隔符	Specify the data delimiter
+使用当前区域设置的列表分隔符	Use the current culture's list separator
+指定区域设置	Choose the culture
+比较时区分大小写	Use case-sensitive comparisons
+按降序排列	Sort in descending order
+只保留排序后的前几项	Keep the first items after sorting
+只保留排序后的最后几项	Keep the last items after sorting
+只保留不同的结果	Keep distinct results
+保留排序键相同的项目的原顺序	Preserve the original order of equal keys
+选择开头的若干项	Select items from the beginning
+选择末尾的若干项	Select items from the end
+跳过开头的若干项	Skip items at the beginning
+返回上级路径	Return the parent path
+只返回路径的最后一段	Return only the last path component
+先解析输入路径	Resolve the input path first
+按原始格式返回内容	Return raw content
+将结果转换为字符串	Return the result as a string
+按字节流处理内容	Process content as a byte stream
+在格式化输出中显示表达式错误	Show expression errors in formatted output
+指定输出或窗口宽度	Set the output or window width
+选择格式化视图	Choose a formatting view
+返回带有终端样式的文本	Return text with VT100 formatting
+返回全零 GUID	Return the empty GUID
+允许导入超过默认键数限制的数据文件	Allow a data file with more keys than the default limit
+随机打乱输入对象的顺序	Shuffle the input objects
+按命令动词筛选	Filter by command verb
+按命令名词筛选	Filter by command noun
+按命令类别筛选	Filter by command type
+指定模块名称	Specify the module name
+指定带有版本信息的模块	Specify a module with its version
+只在当前会话已导入的命令中查找	Search imported commands only
+显示命令语法	Display command syntax
+指定要处理的命令	Specify a command
+指定脚本块	Specify a script block
+指定要传递的参数列表	Specify the arguments to pass
+指定生效的作用域	Set the scope
+指定变量名	Specify the variable name
+按标识符选择目标	Select the target by identifier
+指定实例标识符	Specify the instance identifier
+指定或筛选描述信息	Specify or filter a description
+指定名称前缀	Set the name prefix
+设置要使用的值	Supply a value
+指定项目或操作的数量	Set the number of items or operations
+指定类型名称	Specify the type name
+指定目标计算机名	Specify a target computer
+指定目标名称或地址	Specify the target name or address
+设置连接端口	Set the connection port
+指定超时时间，单位为秒	Set the timeout in seconds
+等待操作结束	Wait for the operation to finish
+限制并发操作数量	Limit concurrent operations
+指定 PowerShell 会话	Select a PowerShell session
+设置进度条的状态文本	Set the progress status text
+设置进度条的任务标题	Set the progress activity title
+设置完成百分比	Set the completion percentage
+标记进度已完成	Mark progress as complete
+指定消息文本	Supply message text
+显示详细的运行信息	Show verbose messages
+显示调试消息	Show debug messages
+设置非终止错误的处理方式	Set how non-terminating errors are handled
+设置警告消息的处理方式	Set how warnings are handled
+设置信息消息的处理方式	Set how information messages are handled
+设置进度消息的处理方式	Set how progress messages are handled
+将错误保存到指定变量	Store errors in a variable
+将警告保存到指定变量	Store warnings in a variable
+将信息消息保存到指定变量	Store information messages in a variable
+将输出另存到指定变量	Also save output in a variable
+设置管道输出的缓冲区大小	Set the pipeline output buffer size
+将当前管道对象保存到变量	Store the current pipeline object in a variable
+启用此 PowerShell 开关	Enable this PowerShell switch
+指定文本参数	Supply a text value
+指定整数参数	Supply an integer value
+提供脚本块参数	Supply a script block argument
+设置布尔参数	Supply a Boolean value
+提供凭据对象	Supply a credential object
+提供多个参数值	Supply a collection of values
+设置 PowerShell 参数值	Set a PowerShell parameter value
+进入指定目录后再读取构建文件	Change directory before reading makefiles
+读取指定的 Makefile	Read the specified makefile
+并行执行构建任务，省略数量时不限制并发	Run build jobs in parallel. Omit the count for unlimited jobs
+出错后继续构建无关目标	Keep building independent targets after an error
+打印将运行的配方，递归 make 仍可能执行	Print recipes. Recursive make invocations may still run
+即使目标已是最新也重新构建	Rebuild even up-to-date targets
+忽略配方命令的错误状态	Ignore errors in recipe commands
+添加查找被包含文件的目录	Add a search directory for included makefiles
+按构建目标或行分组显示并发输出	Group output from parallel builds
+按构建目标分组	Group by target
+按配方行分组	Group by recipe line
+按递归调用分组	Group by recursive invocation
+保持并行输出交错	Leave output interleaved
+负载达到上限时暂停启动新任务	Limit job starts by system load
+隐藏配方命令的回显	Do not echo recipe commands
+恢复配方命令的回显	Resume echoing recipe commands
+遇到第一个错误就停止构建	Stop the build at the first error
+显示目标需要更新的原因	Show why targets need rebuilding
+选择 make 调试信息的类别	Select make debugging categories
+打印 make 已解析的规则和变量	Print parsed make rules and variables
+在进出构建目录时打印路径	Print the path when entering and leaving a directory
+隐藏进出构建目录的消息	Suppress directory change messages
+用退出状态表示是否需要重新构建	Report whether a rebuild is needed through exit status
+禁用内置隐式规则	Disable built-in implicit rules
+禁用内置变量和规则	Disable built-in variables and rules
+引用未定义变量时发出警告	Warn on undefined variable references
+通过修改时间戳将目标标为最新	Mark targets up to date by touching them
+跳过对指定文件的重新构建	Treat a file as too old to trigger a rebuild
+假设指定文件刚刚更新	Assume a file has just changed
+判断是否重建时检查符号链接的时间戳	Check symlink timestamps when deciding to rebuild
+让环境变量优先于构建文件中的定义	Give environment variables precedence over makefile definitions
+读取构建文件前解析给定的 make 语句	Evaluate make syntax before reading makefiles
+把制表符显示为 ^I	Display tabs as ^I
+在每行末尾显示美元符号	Mark line endings with a dollar sign
+以可见形式显示非打印字符	Show nonprinting characters visibly
+忽略不含分隔符的行	Omit lines without the delimiter
+用指定字符串分隔输出字段	Separate output fields with this string
+解释时间字符串的解析过程	Explain how the date string was parsed
+逐行读取时间字符串并分别输出	Read one date string per line from a file
+以 RFC 3339 格式显示时间	Format the date using RFC 3339
+只显示年月日	Show just the date
+精确到秒	Use second precision
+精确到纳秒	Use nanosecond precision
+输出适用于邮件头的日期	Format a date for an email header
+修改系统时钟，需要相应权限	Set the system clock with appropriate privileges
+解析路径并允许目录或文件不存在	Resolve a path even if its components do not exist
+用 NUL 字符结束每个输出路径	End each output path with NUL
+显示解析链接时的错误信息	Show errors when resolving links
+不显示解析链接的错误	Suppress errors when resolving links
+为符号链接本身创建硬链接	Make a hard link to the symlink itself
+为符号链接指向的文件创建硬链接	Hard-link the symlink target
+覆盖前备份已存在的目标	Back up existing destinations before replacement
+设置备份文件的后缀	Choose the suffix for backup files
+将指向目录的目标链接视为普通文件	Treat a destination symlink to a directory as a file
+替换已存在的目标文件	Replace existing destinations
+将最后一个参数视为普通目标文件	Treat the last argument as a normal destination file
+在指定目录中创建链接	Create links inside this directory
+移除源路径末尾的斜杠	Strip trailing slashes from source paths
+覆盖已有目标时不询问	Overwrite existing destinations without prompting
+只移动较新或目标中缺少的文件	Move only newer files or missing destinations
+按目标位置设置默认安全上下文	Set the default security context for the destination
+始终显示文件名标题	Always print file name headers
+按名称跟踪时设置重新打开文件前的检查次数	Set how often to reopen an unchanged file when following by name
+设置跟踪文件时的轮询间隔秒数	Set the polling interval in seconds
+隐藏文件名标题	Suppress file name headers
+输出重复组中的所有行	Print every line in duplicate groups
+不插入分隔空行	Do not add blank lines
+在组前插入空行	Insert a blank line before each group
+在组间插入空行	Separate groups with blank lines
+限制参与比较的字符数	Limit characters compared in each line
+比较前跳过指定数量的字符	Skip characters before comparing lines
+比较前跳过指定数量的字段	Skip fields before comparing lines
+分组显示相邻的相同行	Group adjacent identical lines
+显示命令行长度和缓冲区限制	Show command length and buffer limits
+从文件逐项读取参数	Read arguments from a file
+指定输入项之间的分隔字符	Choose the input item delimiter
+限制每次调用读取的非空输入行数	Limit nonempty input lines per invocation
+限制生成的命令行长度	Limit the length of the generated command line
+在命令中替换指定占位符	Replace a placeholder in command arguments
+运行命令前将标准输入接回终端	Reopen standard input from the terminal for each command
+若命令行超出限制就退出	Exit if a command line exceeds its limit
+向子进程传递标识并发槽位的变量	Set a variable with the process slot number
+遇到指定的行时停止读取	Stop reading at a logical end-of-file marker
+指定查找系统头文件和库的根目录	Set the root for system headers and libraries
+显示目标架构专用的编译选项	Show compiler options for the target architecture
+设置编译器内部的调优参数	Set a compiler tuning parameter
+显示 GCC 版本	Show the GCC version
+查看可用的编译选项	Show available compiler options
+仅运行 C 预处理器	Stop after preprocessing
+生成汇编文件后停止	Stop after compiling to assembly
+定义预处理器宏	Define a preprocessor macro
+取消预处理器宏的定义	Undefine a preprocessor macro
+添加链接库搜索路径	Add a library search directory
+按名称链接库	Link a library by name
+诊断与标准不一致的扩展	Diagnose language extensions outside the selected standard
+将编译器警告视为错误	Treat compiler warnings as errors
+生成适合共享库的位置无关代码	Generate position-independent code for a shared library
+链接生成共享库	Link a shared library
+启用 POSIX 线程支持	Enable POSIX thread support
+显示匹配位置的字节偏移量	Show the byte offset of each match
+递归搜索并跟随符号链接	Search recursively and follow symlinks
+自定义上下文组之间的分隔行	Choose the line separating context groups
+省略上下文组之间的分隔行	Omit the line separating context groups
+让匹配内容从制表位开始	Align matches at a tab stop
+为标准输入指定显示名称	Label standard input with a file name
+恢复大小写敏感匹配	Restore case-sensitive matching
+隐藏文件访问错误消息	Suppress file access errors
+按 NUL 分隔的记录进行匹配	Match NUL-separated input records
+将二进制文件按文本处理	Treat binary files as text
+以二进制模式读取文件	Read files in binary mode
+让排序键相同的行保留原顺序	Keep equal keys in their original order
+将排序结果写入指定文件	Write sorted output to a file
+设置并行排序的线程数	Set the number of sorting threads
+选择存放排序中间文件的目录	Choose where to store temporary sort files
+设置主排序缓冲区的大小	Set the main sort buffer size
+仅检查输入是否有序	Check whether input is already sorted
+仅返回检查状态	Only report the check status
+报告首个乱序位置	Report the first out-of-order line
+标记参与排序的字段并解释排序规则	Highlight sort keys and diagnose ordering rules
+合并多个已经排好序的文件	Merge already sorted inputs
+限制一次合并的输入文件数	Limit the number of files in a merge pass
+指定临时文件的压缩程序	Select a compressor for temporary sort files
+从文件读取 NUL 分隔的输入路径	Read NUL-separated input paths from a file
+只比较空格、字母和数字	Compare only blanks and alphanumeric characters
+按浮点数值排序	Sort by general numeric value
+按月份顺序排序	Sort by month name
+按随机顺序排列并分组相同键	Shuffle the order of distinct sort keys
+从指定文件读取随机数据	Read random bytes from a file
+忽略行首空白字符	Ignore leading blanks
+忽略不可打印字符	Ignore nonprinting characters
+选择排序依据	Choose the sort method
+按数值排序	Sort numerically
+识别带单位的文件大小	Sort human-readable sizes
+按版本号大小排列	Sort by version number
+使用带前后文的差异格式	Show a context diff
+使用传统的逐行差异格式	Use normal diff output
+选择何时为差异着色	Choose when to color differences
+仅在终端中着色	Color terminal output only
+始终启用着色	Always use color
+从不启用着色	Never use color
+忽略内容的大小写差异	Ignore differences in letter case
+忽略仅含空行的变化	Ignore changes consisting of blank lines
+忽略匹配指定正则的行所产生的变化	Ignore changes matching a regular expression
+忽略连续空白的数量变化	Ignore changes in the amount of whitespace
+忽略行尾空格差异	Ignore changes in trailing whitespace
+忽略由制表符展开产生的差异	Ignore differences in tab expansion
+比较前移除行尾回车符	Strip trailing carriage returns before comparison
+比较目录时忽略文件名大小写	Compare file names without regard to case
+比较目录时区分文件名大小写	Use case-sensitive file name comparisons
+报告两个文件内容相同	Report identical files
+比较符号链接本身	Compare symbolic links themselves
+忽略名称匹配模式的文件	Exclude files matching a pattern
+将不存在的文件视为空文件	Treat absent files as empty
+仅将左侧缺失的文件视为空文件	Treat only missing files on the left as empty
+比较目录时从指定文件开始	Start a directory comparison at this name
+将指定文件作为每次比较的左侧	Use a fixed left side for multiple comparisons
+将指定文件作为每次比较的右侧	Use a fixed right side for multiple comparisons
+寻找更小的差异集，可能耗时更长	Spend more time looking for a smaller diff
+在差异标题中显示 C 函数名	Show the C function name in hunk headers
+按正则选择差异标题的函数行	Match function headers with a regular expression
+为差异标题设置文件标签	Set a file label for diff headers
+设置并排比较的输出宽度	Set side-by-side output width
+隐藏并排输出中的相同行	Suppress common lines in side-by-side output
+公共行只显示左列	Show only the left copy of common lines
+将制表符展开为空格	Expand tabs to spaces
+设置制表位宽度	Set the tab stop width
+保留公共前后缀中的若干行	Keep lines of the common prefix and suffix
+针对少量分散修改的大文件优化	Optimize for large files with scattered small changes
+用 NUL 字符分隔记录	Separate records with NUL characters
+指定新仓库的初始分支名	Set the initial branch name
+初始化不含工作目录的仓库	Initialize a bare repository
+只显示初始化错误和警告	Suppress routine initialization messages
+从指定模板目录复制初始文件	Copy initial files from a template directory
+将 Git 元数据放到独立目录	Keep repository metadata in a separate directory
+设置共享仓库的访问权限	Configure shared repository permissions
+选择仓库的对象格式，需确认协作工具兼容	Choose the repository object format after checking tool compatibility
+克隆后检出指定分支或标签	Check out a branch or tag after cloning
+限制克隆的提交历史深度	Limit the depth of the cloned history
+只获取一个分支的历史	Fetch history for a single branch
+克隆后初始化并更新子模块	Initialize and update submodules after cloning
+只克隆子模块的最新一层历史	Fetch just the latest commit for cloned submodules
+子模块跟随其远端跟踪分支	Use remote-tracking branches for cloned submodules
+并行获取子模块的数量	Set the number of submodule fetch jobs
+按对象过滤条件执行部分克隆	Limit objects downloaded in a partial clone
+延后下载文件内容	Fetch file contents on demand
+延后下载目录树和文件内容	Fetch trees and file contents on demand
+用稀疏检出初始化工作目录	Initialize a sparse working tree
+克隆后暂不检出文件	Leave the working tree unpopulated after cloning
+创建不含工作目录的裸仓库	Create a bare clone
+镜像远端全部引用并创建裸仓库	Mirror all remote refs in a bare repository
+自定义克隆后的远端名称	Choose the remote name for the clone
+在首次获取前写入仓库配置项	Set a repository option before the first fetch
+不自动获取远端标签	Do not automatically fetch remote tags
+只获取指定日期以后的提交历史	Fetch history since this date
+排除指定引用可达的历史	Exclude history reachable from a named ref
+当源仓库为浅仓库时停止	Reject a shallow source repository
+从本地仓库直接复制对象	Use local clone optimizations
+本地克隆时复制对象文件	Copy object files instead of hard-linking them
+借用本地源仓库的对象，源仓库清理可能影响副本	Borrow local source objects. Pruning the source can damage the clone
+从其他本地仓库借用对象	Borrow objects from another local repository
+尽可能从其他本地仓库借用对象	Borrow objects when a reference repository is available
+克隆后解除对参考仓库的依赖	Copy borrowed objects after cloning
+指定远端的上传服务程序	Choose the remote upload-pack program
+向协议版本二的服务端传递选项	Send an option to a protocol v2 server
+强制显示传输进度	Force progress reporting
+减少克隆过程的消息	Reduce clone messages
+显示克隆过程的详细信息	Show detailed clone messages
+仅通过 IPv4 连接	Connect using IPv4 only
+仅通过 IPv6 连接	Connect using IPv6 only
+读写当前用户的 Git 配置	Read or write the current user's Git configuration
+读写当前仓库的 Git 配置	Read or write repository-local configuration
+读写系统范围的 Git 配置	Read or write system Git configuration
+读写当前工作树的配置	Use worktree-specific configuration
+使用指定文件作为 Git 配置	Use the named Git configuration file
+从仓库的文件对象读取配置	Read configuration from a Git blob
+列出此范围内的所有配置项	List configuration entries in this scope
+读取单个配置键的值	Read a configuration key
+读取同一个键的所有值	Read every value for one configuration key
+按正则表达式查找配置键	Find configuration keys by regular expression
+按网址查找最匹配的配置	Find the configuration matching a URL
+读取配置中的终端颜色	Read a configured terminal color
+检查对应的颜色设置是否启用	Check whether configured color output is enabled
+配置键不存在时返回此值	Return this value for a missing key
+为可多值的配置键追加一个值	Add another value for a configuration key
+替换一个配置键的所有匹配值	Replace all matching values of a key
+移除一条配置记录	Remove one configuration entry
+移除一个配置键的所有匹配值	Remove all matching values for a key
+重命名整个配置节	Rename a configuration section
+删除指定配置节及其内容	Remove a configuration section and its contents
+在编辑器里打开选定的配置文件	Edit the selected configuration file
+显示每项配置来自哪个文件或来源	Show the origin of each setting
+显示配置的生效范围	Show the scope of each setting
+只列出配置键名	List only configuration key names
+用 NUL 分隔配置记录	Separate configuration entries with NUL
+按字面值而非正则表达式匹配配置值	Match configuration values literally
+读取配置文件引用的其他配置	Read included configuration files
+校验并规范化配置值的类型	Validate and normalize a configuration value
+按布尔值解释	Interpret as a Boolean
+按整数解释	Interpret as an integer
+允许布尔值或整数	Allow a Boolean or integer
+允许布尔值或字符串	Allow a Boolean or string
+按路径展开	Expand as a path
+解析为过期时间	Parse as an expiration date
+将配置值规范化为布尔值	Normalize the setting as a Boolean
+将配置值规范化为整数	Normalize the setting as an integer
+按路径展开配置值	Expand the setting as a path
+中止本次合并并尝试还原合并前状态	Abort the merge and try to restore the previous state
+冲突解决并暂存后继续合并	Continue the merge after staging conflict resolutions
+结束合并流程并保留当前工作树和暂存区	Forget the merge state while keeping the worktree and index
+设置合并提交的说明	Set the merge commit message
+从文件读取合并提交说明	Read the merge commit message from a file
+选择合并提交说明的清理方式	Choose how to clean up the merge message
+在合并说明中添加签署行	Add a sign-off to the merge message
+跳过合并前和提交信息钩子，谨慎使用	Skip pre-merge and commit-message hooks. Use with care
+显示合并后各文件的改动统计	Show a diffstat after merging
+将复用的冲突解决结果写入暂存区	Stage reused conflict resolutions
+合并时允许覆盖被忽略的文件	Allow overwriting ignored files during the merge
+显示合并进度	Show merge progress
+减少合并过程的输出	Reduce merge output
+显示合并的详细过程	Show verbose merge output
+从当前浅克隆边界向前扩展提交历史	Extend history from the current shallow boundary
+预览要获取的引用	Preview the refs to fetch
+允许获取会覆盖本地引用的更新	Allow fetching updates that overwrite local refs
+设置并行获取的任务数	Set the number of concurrent fetch jobs
+保留获取到的对象包	Keep the downloaded pack
+指定远端引用到本地引用的映射	Map remote refs to local refs
+检查并显示被强制更新的分支	Check for forced branch updates
+按对象过滤条件执行部分获取	Limit the objects fetched
+从标准输入逐行读取引用规格	Read refspecs from standard input
+获取后更新提交图索引	Write the commit graph after fetching
+允许更新当前检出的分支，通常由 pull 使用	Allow updating the checked out branch, normally used by pull
+在未合并路径中使用我方版本	Use our version for unmerged paths
+在未合并路径中使用对方版本	Use their version for unmerged paths
+重新生成未解决的合并冲突	Recreate unresolved merge conflicts
+允许恢复稀疏检出范围之外的路径	Allow restoring paths outside the sparse checkout
+隐藏文件恢复过程的消息	Suppress restore progress messages
+强制显示文件恢复进度	Force progress reporting during restore
+创建分支并设置上游跟踪关系	Set up upstream tracking for a new branch
+直接跟踪起点分支	Track the start point directly
+继承起点分支的上游	Inherit upstream configuration
+允许切换到其他工作树正在使用的分支	Allow a branch already checked out in another worktree
+切换时允许覆盖被忽略的文件	Allow switching to overwrite ignored files
+把完全重写的文件显示为删除后新增	Split complete rewrites into deletion and creation
+检查空白错误和遗留的冲突标记	Check whitespace errors and leftover conflict markers
+指定每段差异的上下文行数	Set the number of context lines per hunk
+显示包含改动的完整函数	Include whole functions around changes
+允许调用外部差异比较程序	Allow external diff programs
+允许用文本转换器比较二进制文件	Use text conversions to compare binary files
+显示搜索条件命中提交的所有变化	Show every change in a matching changeset
+将字符串搜索条件作为正则表达式	Treat the pickaxe search string as a regular expression
+查找改变指定对象出现次数的差异	Find changes in the number of occurrences of an object
+忽略行尾的回车符	Ignore carriage returns at line endings
+将标记为准备添加的文件视为未跟踪	Treat intent-to-add entries as untracked
+在暂存区展示标记为准备添加的文件	Show intent-to-add entries in the index
+允许将空文件作为重命名的来源	Allow empty files as rename sources
+限制差异统计显示的文件数量	Limit the number of paths in a diffstat
+限制差异统计的总宽度	Limit total diffstat width
+限制差异统计中文件名的宽度	Limit file name width in the diffstat
+限制差异统计中图形部分的宽度	Limit graph width in the diffstat
+选择需要标出空白错误的行	Choose which lines highlight whitespace errors
+逐项交互式选择要暂存的变更	Choose changes to stage interactively
+从文件读取附注标签的说明	Read the tag annotation from a file
+编辑标签说明	Edit the tag annotation
+忽略标签名称的大小写	Match tag names case-insensitively
+只显示已合并到指定提交的标签	Show tags merged into a commit
+只显示尚未合并到指定提交的标签	Show tags not merged into a commit
+选择何时为标签着色	Control color in tag output
+打开提交列表，逐项安排变基操作	Edit the rebase todo list interactively
+解决当前冲突后继续变基	Continue a rebase after resolving conflicts
+中止变基并回到原分支状态	Abort the rebase and restore the original branch
+退出变基，保留工作树和暂存区	Quit rebasing without resetting the worktree or index
+跳过当前补丁并继续变基	Skip the current patch and continue rebasing
+显示正在变基的补丁	Show the patch currently being rebased
+编辑余下的变基步骤	Edit the remaining rebase steps
+按 fixup 和 squash 标记排列提交	Arrange commits marked for fixup or squash
+使用补丁应用方式变基	Use the patch application backend
+使用合并方式重放提交	Use the merge backend for replay
+应用提交时忽略空白变化	Ignore whitespace changes while replaying
+选择补丁中空白错误的处理方式	Choose how to handle whitespace errors
+将提交者日期设为作者日期	Use the author date for the committer date
+用当前时间更新作者日期	Reset the author date to the current time
+为重放的提交添加签署行	Add sign-offs to replayed commits
+使用指定密钥为重放的提交签名	Sign replayed commits with a key
+省略变基的文件改动统计	Suppress rebase diffstat
+隐藏常规变基消息	Suppress routine rebase messages
+显示变基操作与文件统计	Show rebase actions and diffstat
+显示命中行的行号	Show matching line numbers
+忽略匹配内容的大小写	Ignore case while matching
+搜索暂存区的内容	Search the index instead of the worktree
+同时搜索未跟踪文件	Also search untracked files
+直接搜索当前目录中的文件	Search files in the current directory without using the index
+遵循标准的忽略规则	Honor standard ignore rules
+同时搜索已检出的子模块	Search checked-out submodules
+显示相对于仓库根目录的路径	Show paths relative to the repository root
+限制搜索子目录的深度	Limit directory search depth
+指定搜索线程数	Select a search thread count
+按固定字符串搜索	Search for literal strings
+按扩展正则表达式搜索	Use extended regular expressions
+按 Perl 兼容正则表达式搜索	Search with Perl-compatible regular expressions
+选取不匹配的行	Select lines that do not match
+只匹配完整的单词	Match whole words only
+显示命中位置的列号	Show the first matching column
+只列出有匹配的文件名	List only files containing matches
+只列出没有匹配的文件名	List only files without matches
+显示每个文件的匹配行数	Show the matching line count per file
+用 NUL 分隔输出文件名	Separate file names with NUL
+显示匹配行之前的上下文	Show lines before each match
+显示匹配行之后的上下文	Show lines after each match
+显示匹配行前后的上下文	Show lines around each match
+显示匹配行所在的整个函数	Show the entire function containing a match
+显示匹配行所在的函数名	Show the function name for each match
+在不同文件的结果之间加入空行	Separate results for different files with blank lines
+将文件名显示在每组结果上方	Print a file heading above each set of matches
+选择何时为匹配内容着色	Choose when to color matched text
+仅用退出状态表示是否命中	Report matches through the exit status only
+要求文件包含全部指定模式	Require all patterns to match in a file
+组合必须同时匹配的模式	Combine patterns with logical AND
+组合任选其一的匹配模式	Combine patterns with logical OR
+对下一个匹配模式取反	Negate the next pattern
+添加一个搜索模式	Add a search pattern
+从文件逐行读取匹配模式	Read patterns from a file
+按文本转换规则搜索二进制文件	Search binary files using text conversion
+显示指向提交的分支和标签	Show branch and tag names pointing to commits
+仅装饰匹配指定模式的引用	Decorate refs matching this pattern
+排除不需要装饰的引用	Exclude refs from decoration
+按 mailmap 规范作者和提交者名称	Use mailmap to normalize author and committer identities
+省略提交差异输出	Suppress commit diff output

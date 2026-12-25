@@ -1137,6 +1137,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
         directory.join("data-sources.json"),
         tx.clone(),
         trace.clone(),
+        crate::powershell_parameters::editor(&options.shell),
     );
     let changed = tx.clone();
     crate::hub::on_commands_change(move || {

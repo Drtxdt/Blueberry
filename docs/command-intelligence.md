@@ -2,6 +2,22 @@
 
 本页适用于命令智能开发分支。[English](command-intelligence.en.md) · [规格贡献指南](spec-sdk.md) · [验收记录](validation/command-intelligence.md)
 
+## 看懂参数和回填范围
+
+在 Next 开发版输入以下片段，停在末尾看候选和参数格式。把光标放到管道前也能试，回填只替换编辑中的词。
+
+| 输入 | 预期效果 |
+| --- | --- |
+| `python -X dev -m http.server --dir` | 补成 `--directory`，随后可选目录 |
+| `python -m pip show --iso` | 在 pip 的 show 参数里找 `--isolated` |
+| `conda run --li` | 显示输入的拼法 `--live-stream`，选中后不重复推荐别名 |
+| `Sort-Object -Top 5 -Bot` | PowerShell 7 已选 Top 时排除冲突的 Bottom |
+| `Get-Item -lp` | 保留输入的 `-lp`，详情显示 `-LiteralPath` 的用法 |
+| `Get-Item -ea:Si` | 保留别名和冒号，补成 `-ea:SilentlyContinue` |
+| `git restore --pathspec-file` | 提示先指定路径文件，在条件满足后才提供 `--pathspec-file-nul` |
+
+PowerShell 根据所用的 5.1 或 7 及平台选择内置参数表。逐键查询只读随程序打包的数据，不导入用户模块或调用动态参数脚本。自定义规格优先。表中没有的第三方模块、特定驱动器提供的动态参数和其他小版本的差异，请以当前会话的帮助为准。[数据来源与验证范围](validation/p7-catalog.md)。
+
 ## 并行试用
 
 在已准备好私有编辑器和 ConPTY 构建资源的源码目录运行以下命令。脚本只接受未占用的目标目录，重新安装请给 `-Destination` 指定新位置。

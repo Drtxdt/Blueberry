@@ -38,6 +38,7 @@ impl Worker {
         source_status_path: PathBuf,
         output: SyncSender<HostEvent>,
         trace: Trace,
+        shell: blueberry_cli::Shell,
     ) -> Self {
         let shared = Arc::new((Mutex::new(Work::default()), Condvar::new()));
         let thread_shared = shared.clone();
@@ -587,7 +588,7 @@ impl Worker {
                             q.fuzzy,
                             q.dynamic,
                             &q.descriptions,
-                            false,
+                            shell,
                             crate::completion::MenuWindow {
                                 usage: q.usage.as_deref(),
                                 limit: Some(q.limit),
@@ -816,6 +817,7 @@ mod environment_tests {
             root.path().join("sources.json"),
             tx,
             Trace::default(),
+            blueberry_cli::Shell::Pwsh,
         );
         for (revision, path, ext, wanted, unwanted) in [
             (1, &a, ".EXE", "custom-old", "custom-new"),

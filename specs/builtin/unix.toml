@@ -873,10 +873,13 @@ positional = "path"
 examples = ["cat README.md"]
 keywords = ["unix", "Concatenate files"]
 options = [
-  {name="--number", description="显示行号", detail="显示行号。", value_kind="none"},
-  {name="--number-nonblank", description="给非空行编号", detail="给非空行编号。", value_kind="none"},
-  {name="--show-all", description="显示不可见字符", detail="显示不可见字符。", value_kind="none"},
-  {name="--squeeze-blank", description="合并连续空行", detail="合并连续空行。", value_kind="none"},
+  { name = "--show-tabs", names = ["-T"], description = "把制表符显示为 ^I", detail = "把制表符显示为 ^I。", value_kind = "none" },
+  { name = "--show-ends", names = ["-E"], description = "在每行末尾显示美元符号", detail = "在每行末尾显示美元符号。", value_kind = "none" },
+  { name = "--show-nonprinting", names = ["-v"], description = "以可见形式显示非打印字符", detail = "以可见形式显示非打印字符。", value_kind = "none" },
+  {name="--number", names=["-n"], description="显示行号", detail="显示行号。", value_kind="none"},
+  {name="--number-nonblank", names=["-b"], description="给非空行编号", detail="给非空行编号。", value_kind="none"},
+  {name="--show-all", names=["-A"], description="显示不可见字符", detail="显示不可见字符。", value_kind="none"},
+  {name="--squeeze-blank", names=["-s"], description="合并连续空行", detail="合并连续空行。", value_kind="none"},
 ]
 
 [[nodes]]
@@ -1044,16 +1047,19 @@ options = [
 
 [[nodes]]
 path = "cut"
+option_sets = ["GNU_RECORDS"]
 description = "提取指定列"
 detail = "提取指定列。"
 positional = "path"
 examples = ["cut -d, -f1 data.csv"]
 keywords = ["unix", "Select text columns"]
 options = [
-  {name="--delimiter", description="设置列分隔符", detail="设置列分隔符。", value_kind="text"},
-  {name="--fields", description="选择字段范围", detail="选择字段范围。", value_kind="text"},
-  {name="--characters", description="选择字符范围", detail="选择字符范围。", value_kind="text"},
-  {name="--bytes", description="选择字节范围", detail="选择字节范围。", value_kind="text"},
+  { name = "--only-delimited", names = ["-s"], description = "忽略不含分隔符的行", detail = "忽略不含分隔符的行。", value_kind = "none" },
+  { name = "--output-delimiter", description = "用指定字符串分隔输出字段", detail = "用指定字符串分隔输出字段。", value_kind = "text", value_name = "STRING" },
+  {name="--delimiter", names=["-d"], description="设置列分隔符", detail="设置列分隔符。", value_kind="text"},
+  {name="--fields", names=["-f"], description="选择字段范围", detail="选择字段范围。", value_kind="text"},
+  {name="--characters", names=["-c"], description="选择字符范围", detail="选择字符范围。", value_kind="text"},
+  {name="--bytes", names=["-b"], description="选择字节范围", detail="选择字节范围。", value_kind="text"},
   {name="--complement", description="输出未选列", detail="输出未选列。", value_kind="none"},
 ]
 
@@ -1065,10 +1071,15 @@ positional = "value"
 examples = ["date -u"]
 keywords = ["unix", "Display date and time"]
 options = [
-  {name="--utc", description="显示协调世界时", detail="显示协调世界时。", value_kind="none"},
-  {name="--date", description="解析时间字符串", detail="解析时间字符串。", value_kind="text"},
+  { name = "--debug", description = "解释时间字符串的解析过程", detail = "解释时间字符串的解析过程。", value_kind = "none" },
+  { name = "--file", names = ["-f"], description = "逐行读取时间字符串并分别输出", detail = "逐行读取时间字符串并分别输出。", value_kind = "path", value_name = "FILE", conflicts = ["--date","--reference","--set"] },
+  { name = "--rfc-3339", description = "以 RFC 3339 格式显示时间", detail = "以 RFC 3339 格式显示时间。", value_kind = "text", value_name = "PRECISION", values = [{ name = "date", description = "只显示年月日" }, { name = "seconds", description = "精确到秒" }, { name = "ns", description = "精确到纳秒" }] },
+  { name = "--rfc-email", names = ["-R"], description = "输出适用于邮件头的日期", detail = "输出适用于邮件头的日期。", value_kind = "none" },
+  { name = "--set", names = ["-s"], description = "修改系统时钟，需要相应权限", detail = "修改系统时钟，需要相应权限。", value_kind = "text", value_name = "DATE", conflicts = ["--date","--reference","--file"] },
+  {name="--utc", names=["--universal","-u"], description="显示协调世界时", detail="显示协调世界时。", value_kind="none"},
+  {name="--date", conflicts=["--reference","--set","--file"], names=["-d"], description="解析时间字符串", detail="解析时间字符串。", value_kind="text"},
   {name="--iso-8601", description="使用标准日期格式", detail="使用标准日期格式。", value_kind="none"},
-  {name="--reference", description="显示文件修改时间", detail="显示文件修改时间。", value_kind="path"},
+  {name="--reference", conflicts=["--date","--set","--file"], names=["-r"], description="显示文件修改时间", detail="显示文件修改时间。", value_kind="path"},
 ]
 
 [[nodes]]
@@ -1108,6 +1119,39 @@ positional = "path"
 examples = ["diff -u a b"]
 keywords = ["unix", "Compare files"]
 options = [
+  { name = "--text", names = ["-a"], description = "将二进制文件按文本处理", detail = "将二进制文件按文本处理。", value_kind = "none" },
+  { name = "--context", names = ["-c"], description = "使用带前后文的差异格式", detail = "使用带前后文的差异格式。", value_kind = "text", value_name = "LINES", optional = true },
+  { name = "--normal", description = "使用传统的逐行差异格式", detail = "使用传统的逐行差异格式。", value_kind = "none" },
+  { name = "--color", description = "选择何时为差异着色", detail = "选择何时为差异着色。", value_kind = "text", value_name = "WHEN", optional = true, values = [{ name = "auto", description = "仅在终端中着色" }, { name = "always", description = "始终启用着色" }, { name = "never", description = "从不启用着色" }] },
+  { name = "--ignore-case", names = ["-i"], description = "忽略内容的大小写差异", detail = "忽略内容的大小写差异。", value_kind = "none" },
+  { name = "--ignore-blank-lines", names = ["-B"], description = "忽略仅含空行的变化", detail = "忽略仅含空行的变化。", value_kind = "none" },
+  { name = "--ignore-matching-lines", names = ["-I"], description = "忽略匹配指定正则的行所产生的变化", detail = "忽略匹配指定正则的行所产生的变化。", value_kind = "text", value_name = "REGEX", repeatable = true },
+  { name = "--ignore-space-change", names = ["-b"], description = "忽略连续空白的数量变化", detail = "忽略连续空白的数量变化。", value_kind = "none" },
+  { name = "--ignore-trailing-space", names = ["-Z"], description = "忽略行尾空格差异", detail = "忽略行尾空格差异。", value_kind = "none" },
+  { name = "--ignore-tab-expansion", names = ["-E"], description = "忽略由制表符展开产生的差异", detail = "忽略由制表符展开产生的差异。", value_kind = "none" },
+  { name = "--strip-trailing-cr", description = "比较前移除行尾回车符", detail = "比较前移除行尾回车符。", value_kind = "none" },
+  { name = "--ignore-file-name-case", description = "比较目录时忽略文件名大小写", detail = "比较目录时忽略文件名大小写。", value_kind = "none" },
+  { name = "--no-ignore-file-name-case", description = "比较目录时区分文件名大小写", detail = "比较目录时区分文件名大小写。", value_kind = "none" },
+  { name = "--report-identical-files", names = ["-s"], description = "报告两个文件内容相同", detail = "报告两个文件内容相同。", value_kind = "none" },
+  { name = "--no-dereference", description = "比较符号链接本身", detail = "比较符号链接本身。", value_kind = "none" },
+  { name = "--exclude", names = ["-x"], description = "忽略名称匹配模式的文件", detail = "忽略名称匹配模式的文件。", value_kind = "text", value_name = "PATTERN", repeatable = true },
+  { name = "--exclude-from", names = ["-X"], description = "从文件读取排除模式", detail = "从文件读取排除模式。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--new-file", names = ["-N"], description = "将不存在的文件视为空文件", detail = "将不存在的文件视为空文件。", value_kind = "none" },
+  { name = "--unidirectional-new-file", description = "仅将左侧缺失的文件视为空文件", detail = "仅将左侧缺失的文件视为空文件。", value_kind = "none" },
+  { name = "--starting-file", names = ["-S"], description = "比较目录时从指定文件开始", detail = "比较目录时从指定文件开始。", value_kind = "text", value_name = "NAME" },
+  { name = "--from-file", description = "将指定文件作为每次比较的左侧", detail = "将指定文件作为每次比较的左侧。", value_kind = "path", value_name = "FILE", conflicts = ["--to-file"] },
+  { name = "--to-file", description = "将指定文件作为每次比较的右侧", detail = "将指定文件作为每次比较的右侧。", value_kind = "path", value_name = "FILE", conflicts = ["--from-file"] },
+  { name = "--minimal", names = ["-d"], description = "寻找更小的差异集，可能耗时更长", detail = "寻找更小的差异集，可能耗时更长。", value_kind = "none" },
+  { name = "--show-c-function", names = ["-p"], description = "在差异标题中显示 C 函数名", detail = "在差异标题中显示 C 函数名。", value_kind = "none" },
+  { name = "--show-function-line", names = ["-F"], description = "按正则选择差异标题的函数行", detail = "按正则选择差异标题的函数行。", value_kind = "text", value_name = "REGEX" },
+  { name = "--label", names = ["-L"], description = "为差异标题设置文件标签", detail = "为差异标题设置文件标签。", value_kind = "text", value_name = "LABEL", repeatable = true },
+  { name = "--width", names = ["-W"], description = "设置并排比较的输出宽度", detail = "设置并排比较的输出宽度。", value_kind = "text", value_name = "COLUMNS" },
+  { name = "--suppress-common-lines", description = "隐藏并排输出中的相同行", detail = "隐藏并排输出中的相同行。", value_kind = "none" },
+  { name = "--left-column", description = "公共行只显示左列", detail = "公共行只显示左列。", value_kind = "none" },
+  { name = "--expand-tabs", names = ["-t"], description = "将制表符展开为空格", detail = "将制表符展开为空格。", value_kind = "none" },
+  { name = "--tabsize", description = "设置制表位宽度", detail = "设置制表位宽度。", value_kind = "text", value_name = "COLUMNS" },
+  { name = "--horizon-lines", description = "保留公共前后缀中的若干行", detail = "保留公共前后缀中的若干行。", value_kind = "text", value_name = "COUNT" },
+  { name = "--speed-large-files", names = ["-H"], description = "针对少量分散修改的大文件优化", detail = "针对少量分散修改的大文件优化。", value_kind = "none" },
   {name="--unified", description="显示统一差异", detail="显示统一差异。", value_kind="none"},
   {name="--recursive", description="递归比较目录", detail="递归比较目录。", value_kind="none"},
   {name="--brief", description="仅报告文件是否不同", detail="仅报告文件是否不同。", value_kind="none"},
@@ -1975,6 +2019,22 @@ positional = "path"
 examples = ["gcc -Wall -c main.c"]
 keywords = ["unix", "Compile C sources"]
 options = [
+  { name = "--sysroot", description = "指定查找系统头文件和库的根目录", detail = "指定查找系统头文件和库的根目录。", value_kind = "directory", value_name = "DIRECTORY" },
+  { name = "--target-help", description = "显示目标架构专用的编译选项", detail = "显示目标架构专用的编译选项。", value_kind = "none" },
+  { name = "--param", description = "设置编译器内部的调优参数", detail = "设置编译器内部的调优参数。", value_kind = "text", value_name = "NAME=VALUE", repeatable = true },
+  { name = "--version", description = "显示 GCC 版本", detail = "显示 GCC 版本。", value_kind = "none" },
+  { name = "--help", description = "查看可用的编译选项", detail = "查看可用的编译选项。", value_kind = "text", value_name = "CLASS", optional = true },
+  { name = "-E", description = "仅运行 C 预处理器", detail = "仅运行 C 预处理器。", value_kind = "none" },
+  { name = "-S", description = "生成汇编文件后停止", detail = "生成汇编文件后停止。", value_kind = "none" },
+  { name = "-D", description = "定义预处理器宏", detail = "定义预处理器宏。", value_kind = "text", value_name = "NAME", repeatable = true },
+  { name = "-U", description = "取消预处理器宏的定义", detail = "取消预处理器宏的定义。", value_kind = "text", value_name = "NAME", repeatable = true },
+  { name = "-L", description = "添加链接库搜索路径", detail = "添加链接库搜索路径。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
+  { name = "-l", description = "按名称链接库", detail = "按名称链接库。", value_kind = "text", value_name = "LIBRARY", repeatable = true },
+  { name = "-pedantic", description = "诊断与标准不一致的扩展", detail = "诊断与标准不一致的扩展。", value_kind = "none" },
+  { name = "-Werror", description = "将编译器警告视为错误", detail = "将编译器警告视为错误。", value_kind = "none" },
+  { name = "-fPIC", description = "生成适合共享库的位置无关代码", detail = "生成适合共享库的位置无关代码。", value_kind = "none" },
+  { name = "-shared", description = "链接生成共享库", detail = "链接生成共享库。", value_kind = "none" },
+  { name = "-pthread", description = "启用 POSIX 线程支持", detail = "启用 POSIX 线程支持。", value_kind = "none" },
   {name="-Wall", description="启用常见警告", detail="启用常见警告。", value_kind="none"},
   {name="-Wextra", description="启用额外警告", detail="启用额外警告。", value_kind="none"},
   {name="-O2", description="启用二级优化", detail="启用二级优化。", value_kind="none"},
@@ -1994,15 +2054,27 @@ positional = "path"
 examples = ["grep -n TODO README.md"]
 keywords = ["unix", "Search text by pattern"]
 options = [
+  { name = "--basic-regexp", names = ["-G"], description = "使用基本正则表达式", detail = "使用基本正则表达式。", value_kind = "none", conflicts = ["--fixed-strings","--extended-regexp","--perl-regexp"] },
+  { name = "--byte-offset", names = ["-b"], description = "显示匹配位置的字节偏移量", detail = "显示匹配位置的字节偏移量。", value_kind = "none" },
+  { name = "--dereference-recursive", names = ["-R"], description = "递归搜索并跟随符号链接", detail = "递归搜索并跟随符号链接。", value_kind = "none" },
+  { name = "--group-separator", description = "自定义上下文组之间的分隔行", detail = "自定义上下文组之间的分隔行。", value_kind = "text", value_name = "STRING", conflicts = ["--no-group-separator"] },
+  { name = "--no-group-separator", description = "省略上下文组之间的分隔行", detail = "省略上下文组之间的分隔行。", value_kind = "none", conflicts = ["--group-separator"] },
+  { name = "--initial-tab", names = ["-T"], description = "让匹配内容从制表位开始", detail = "让匹配内容从制表位开始。", value_kind = "none" },
+  { name = "--label", description = "为标准输入指定显示名称", detail = "为标准输入指定显示名称。", value_kind = "text", value_name = "NAME" },
+  { name = "--no-ignore-case", description = "恢复大小写敏感匹配", detail = "恢复大小写敏感匹配。", value_kind = "none" },
+  { name = "--no-messages", names = ["-s"], description = "隐藏文件访问错误消息", detail = "隐藏文件访问错误消息。", value_kind = "none" },
+  { name = "--null-data", names = ["-z"], description = "按 NUL 分隔的记录进行匹配", detail = "按 NUL 分隔的记录进行匹配。", value_kind = "none" },
+  { name = "--text", names = ["-a"], description = "将二进制文件按文本处理", detail = "将二进制文件按文本处理。", value_kind = "none" },
+  { name = "--binary", names = ["-U"], description = "以二进制模式读取文件", detail = "以二进制模式读取文件。", value_kind = "none" },
   {name="--regexp", repeatable=true, names=["-e"], description="指定匹配模式", detail="支持重复指定多个匹配模式。", value_kind="text"},
   {name="--file", repeatable=true, names=["-f"], description="从文件读取匹配模式", detail="文件每行包含一个匹配模式。", value_kind="path"},
   {name="--ignore-case", description="忽略大小写", detail="忽略大小写。", value_kind="none"},
   {name="--line-number", description="显示匹配行号", detail="显示匹配行号。", value_kind="none"},
   {name="--recursive", description="递归搜索", detail="递归搜索。", value_kind="none"},
-  {name="--fixed-strings", description="按字面匹配", detail="按字面匹配。", value_kind="none"},
-  {name="--extended-regexp", description="使用扩展正则", detail="使用扩展正则。", value_kind="none"},
-  {name="--invert-match", description="反向匹配", detail="反向匹配。", value_kind="none"},
-  {name="--word-regexp", description="匹配完整单词", detail="匹配完整单词。", value_kind="none"},
+  {name="--fixed-strings", names=["-F"], description="按字面匹配", detail="按字面匹配。", value_kind="none"},
+  {name="--extended-regexp", names=["-E"], description="使用扩展正则", detail="使用扩展正则。", value_kind="none"},
+  {name="--invert-match", names=["-v"], description="反向匹配", detail="反向匹配。", value_kind="none"},
+  {name="--word-regexp", names=["-w"], description="匹配完整单词", detail="匹配完整单词。", value_kind="none"},
   {name="--include", repeatable=true, description="限定文件名", detail="限定文件名。", value_kind="text"},
   {name="--exclude-dir", repeatable=true, description="排除目录", detail="排除目录。", value_kind="text"},
   {name="--color", names=["--colour"], description="选择彩色输出", detail="选择彩色输出。", value_kind="text", optional=true, values=[{name="always", description="始终使用颜色"}, {name="auto", description="在适当时使用颜色"}, {name="never", description="禁用颜色"}]},
@@ -2022,10 +2094,10 @@ options = [
   {name="--no-filename", names=["-h"], description="省略结果中的文件名", detail="省略结果中的文件名。", value_kind="none"},
   {name="--files-without-match", names=["-L"], description="列出没有匹配项的文件", detail="列出没有匹配项的文件。", value_kind="none"},
   {name="--null", names=["-Z"], description="文件名后输出空字符", detail="文件名后输出空字符。", value_kind="none"},
-  {name="--quiet", names=["-q"], description="仅返回匹配状态", detail="仅返回匹配状态。", value_kind="none"},
+  {name="--quiet", names=["-q","--silent"], description="仅返回匹配状态", detail="仅返回匹配状态。", value_kind="none"},
   {name="--perl-regexp", names=["-P"], description="使用 Perl 兼容正则表达式", detail="使用 Perl 兼容正则表达式。", value_kind="none"},
   {name="--context", names=["-C"], description="显示匹配上下文", detail="显示匹配上下文。", value_kind="text"},
-  {name="--files-with-matches", description="仅输出匹配文件名", detail="仅输出匹配文件名。", value_kind="none"},
+  {name="--files-with-matches", names=["-l"], description="仅输出匹配文件名", detail="仅输出匹配文件名。", value_kind="none"},
   {name="-n", description="显示行号", detail="显示行号。", value_kind="none"},
   {name="-i", description="忽略大小写", detail="忽略大小写。", value_kind="none"},
   {name="-r", description="递归搜索", detail="递归搜索。", value_kind="none"},
@@ -2061,15 +2133,17 @@ options = [
 
 [[nodes]]
 path = "head"
+option_sets = ["GNU_RECORDS"]
 description = "查看文件开头"
 detail = "查看文件开头。"
 positional = "path"
 examples = ["head -n 10 README.md"]
 keywords = ["unix", "Read first lines"]
 options = [
+  { name = "--verbose", names = ["-v"], description = "始终显示文件名标题", detail = "始终显示文件名标题。", value_kind = "none", conflicts = ["--quiet"] },
   {name="--lines", description="读取指定行数", detail="读取指定行数。", value_kind="text"},
-  {name="--bytes", description="读取指定字节数", detail="读取指定字节数。", value_kind="text"},
-  {name="--quiet", description="隐藏文件名", detail="隐藏文件名。", value_kind="none"},
+  {name="--bytes", names=["-c"], description="读取指定字节数", detail="读取指定字节数。", value_kind="text"},
+  {name="--quiet", conflicts=["--verbose"], names=["--silent","-q"], description="隐藏文件名", detail="隐藏文件名。", value_kind="none"},
   {name="-n", description="指定行数", detail="指定行数。", value_kind="text"},
 ]
 
@@ -2633,10 +2707,18 @@ positional = "path"
 examples = ["ln -s file link"]
 keywords = ["unix", "Create links"]
 options = [
-  {name="--symbolic", description="创建符号链接", detail="创建符号链接。", value_kind="none"},
-  {name="--relative", description="使用相对路径", detail="使用相对路径。", value_kind="none"},
-  {name="--interactive", description="替换前确认", detail="替换前确认。", value_kind="none"},
-  {name="--verbose", description="显示创建过程", detail="显示创建过程。", value_kind="none"},
+  { name = "--physical", names = ["-P"], description = "为符号链接本身创建硬链接", detail = "为符号链接本身创建硬链接。", value_kind = "none", conflicts = ["--logical"] },
+  { name = "--logical", names = ["-L"], description = "为符号链接指向的文件创建硬链接", detail = "为符号链接指向的文件创建硬链接。", value_kind = "none", conflicts = ["--physical"] },
+  { name = "--backup", description = "覆盖前备份已存在的目标", detail = "覆盖前备份已存在的目标。", value_kind = "text", value_name = "MODE", optional = true },
+  { name = "--suffix", names = ["-S"], description = "设置备份文件的后缀", detail = "设置备份文件的后缀。", value_kind = "text", value_name = "SUFFIX" },
+  { name = "--no-dereference", names = ["-n"], description = "将指向目录的目标链接视为普通文件", detail = "将指向目录的目标链接视为普通文件。", value_kind = "none" },
+  { name = "--force", names = ["-f"], description = "替换已存在的目标文件", detail = "替换已存在的目标文件。", value_kind = "none", conflicts = ["--interactive"] },
+  { name = "--no-target-directory", names = ["-T"], description = "将最后一个参数视为普通目标文件", detail = "将最后一个参数视为普通目标文件。", value_kind = "none", conflicts = ["--target-directory"] },
+  { name = "--target-directory", names = ["-t"], description = "在指定目录中创建链接", detail = "在指定目录中创建链接。", value_kind = "directory", value_name = "DIRECTORY", conflicts = ["--no-target-directory"] },
+  {name="--symbolic", names=["-s"], description="创建符号链接", detail="创建符号链接。", value_kind="none"},
+  {name="--relative", names=["-r"], description="使用相对路径", detail="使用相对路径。", value_kind="none"},
+  {name="--interactive", conflicts=["--force"], names=["-i"], description="替换前确认", detail="替换前确认。", value_kind="none"},
+  {name="--verbose", names=["-v"], description="显示创建过程", detail="显示创建过程。", value_kind="none"},
 ]
 
 [[nodes]]
@@ -3007,10 +3089,16 @@ positional = "path"
 examples = ["mv -i a b"]
 keywords = ["unix", "Move or rename files"]
 options = [
-  {name="--interactive", description="覆盖前确认", detail="覆盖前确认。", value_kind="none"},
-  {name="--no-clobber", description="不覆盖已有文件", detail="不覆盖已有文件。", value_kind="none"},
-  {name="--verbose", description="显示移动过程", detail="显示移动过程。", value_kind="none"},
-  {name="--target-directory", description="指定目标目录", detail="指定目标目录。", value_kind="directory"},
+  { name = "--suffix", names = ["-S"], description = "设置备份文件的后缀", detail = "设置备份文件的后缀。", value_kind = "text", value_name = "SUFFIX" },
+  { name = "--strip-trailing-slashes", description = "移除源路径末尾的斜杠", detail = "移除源路径末尾的斜杠。", value_kind = "none" },
+  { name = "--force", names = ["-f"], description = "覆盖已有目标时不询问", detail = "覆盖已有目标时不询问。", value_kind = "none", conflicts = ["--interactive","--no-clobber"] },
+  { name = "--no-target-directory", names = ["-T"], description = "将最后一个参数视为普通目标文件", detail = "将最后一个参数视为普通目标文件。", value_kind = "none", conflicts = ["--target-directory"] },
+  { name = "--update", names = ["-u"], description = "只移动较新或目标中缺少的文件", detail = "只移动较新或目标中缺少的文件。", value_kind = "none" },
+  { name = "--context", names = ["-Z"], description = "按目标位置设置默认安全上下文", detail = "按目标位置设置默认安全上下文。", value_kind = "none" },
+  {name="--interactive", conflicts=["--force","--no-clobber"], names=["-i"], description="覆盖前确认", detail="覆盖前确认。", value_kind="none"},
+  {name="--no-clobber", conflicts=["--interactive","--force"], names=["-n"], description="不覆盖已有文件", detail="不覆盖已有文件。", value_kind="none"},
+  {name="--verbose", names=["-v"], description="显示移动过程", detail="显示移动过程。", value_kind="none"},
+  {name="--target-directory", conflicts=["--no-target-directory"], names=["-t"], description="指定目标目录", detail="指定目标目录。", value_kind="directory"},
   {name="--backup", description="备份目标文件", detail="备份目标文件。", value_kind="none"},
 ]
 
@@ -5546,9 +5634,13 @@ positional = "path"
 examples = ["readlink -f ."]
 keywords = ["unix", "Read symbolic link target"]
 options = [
-  {name="--canonicalize", description="解析规范路径", detail="解析规范路径。", value_kind="none"},
-  {name="--canonicalize-existing", description="只解析存在的路径", detail="只解析存在的路径。", value_kind="none"},
-  {name="--no-newline", description="不输出末尾换行", detail="不输出末尾换行。", value_kind="none"},
+  { name = "--canonicalize-missing", names = ["-m"], description = "解析路径并允许目录或文件不存在", detail = "解析路径并允许目录或文件不存在。", value_kind = "none", conflicts = ["--canonicalize","--canonicalize-existing"] },
+  { name = "--zero", names = ["-z"], description = "用 NUL 字符结束每个输出路径", detail = "用 NUL 字符结束每个输出路径。", value_kind = "none", conflicts = ["--no-newline"] },
+  { name = "--verbose", names = ["-v"], description = "显示解析链接时的错误信息", detail = "显示解析链接时的错误信息。", value_kind = "none", conflicts = ["--quiet"] },
+  { name = "--quiet", names = ["--silent","-q","-s"], description = "不显示解析链接的错误", detail = "不显示解析链接的错误。", value_kind = "none", conflicts = ["--verbose"] },
+  {name="--canonicalize", conflicts=["--canonicalize-existing","--canonicalize-missing"], names=["-f"], description="解析规范路径", detail="解析规范路径。", value_kind="none"},
+  {name="--canonicalize-existing", conflicts=["--canonicalize","--canonicalize-missing"], names=["-e"], description="只解析存在的路径", detail="只解析存在的路径。", value_kind="none"},
+  {name="--no-newline", conflicts=["--zero"], names=["-n"], description="不输出末尾换行", detail="不输出末尾换行。", value_kind="none"},
 ]
 
 [[nodes]]
@@ -6014,20 +6106,40 @@ options = [
 
 [[nodes]]
 path = "sort"
+option_sets = ["GNU_RECORDS"]
 description = "对文本行排序"
 detail = "对文本行排序。"
 positional = "path"
 examples = ["sort -n numbers.txt"]
 keywords = ["unix", "Sort text lines"]
 options = [
-  {name="--numeric-sort", description="按数字排序", detail="按数字排序。", value_kind="none"},
-  {name="--reverse", description="逆序排列", detail="逆序排列。", value_kind="none"},
-  {name="--unique", description="去除相同排序键", detail="去除相同排序键。", value_kind="none"},
-  {name="--key", description="指定排序字段", detail="指定排序字段。", value_kind="text"},
-  {name="--field-separator", description="指定分隔符", detail="指定分隔符。", value_kind="text"},
-  {name="--human-numeric-sort", description="识别容量后缀", detail="识别容量后缀。", value_kind="none"},
-  {name="--version-sort", description="按版本号排序", detail="按版本号排序。", value_kind="none"},
-  {name="--ignore-case", description="忽略大小写", detail="忽略大小写。", value_kind="none"},
+  { name = "--stable", names = ["-s"], description = "让排序键相同的行保留原顺序", detail = "让排序键相同的行保留原顺序。", value_kind = "none" },
+  { name = "--output", names = ["-o"], description = "将排序结果写入指定文件", detail = "将排序结果写入指定文件。", value_kind = "path", value_name = "FILE" },
+  { name = "--parallel", description = "设置并行排序的线程数", detail = "设置并行排序的线程数。", value_kind = "text", value_name = "COUNT" },
+  { name = "--temporary-directory", names = ["-T"], description = "选择存放排序中间文件的目录", detail = "选择存放排序中间文件的目录。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
+  { name = "--buffer-size", names = ["-S"], description = "设置主排序缓冲区的大小", detail = "设置主排序缓冲区的大小。", value_kind = "text", value_name = "SIZE" },
+  { name = "--check", names = ["-c"], description = "仅检查输入是否有序", detail = "仅检查输入是否有序。", value_kind = "text", value_name = "MODE", optional = true, values = [{ name = "quiet", description = "仅返回检查状态" }, { name = "diagnose-first", description = "报告首个乱序位置" }] },
+  { name = "--debug", description = "标记参与排序的字段并解释排序规则", detail = "标记参与排序的字段并解释排序规则。", value_kind = "none" },
+  { name = "--merge", names = ["-m"], description = "合并多个已经排好序的文件", detail = "合并多个已经排好序的文件。", value_kind = "none" },
+  { name = "--batch-size", description = "限制一次合并的输入文件数", detail = "限制一次合并的输入文件数。", value_kind = "text", value_name = "COUNT" },
+  { name = "--compress-program", description = "指定临时文件的压缩程序", detail = "指定临时文件的压缩程序。", value_kind = "text", value_name = "PROGRAM" },
+  { name = "--files0-from", description = "从文件读取 NUL 分隔的输入路径", detail = "从文件读取 NUL 分隔的输入路径。", value_kind = "path", value_name = "FILE" },
+  { name = "--dictionary-order", names = ["-d"], description = "只比较空格、字母和数字", detail = "只比较空格、字母和数字。", value_kind = "none" },
+  { name = "--general-numeric-sort", names = ["-g"], description = "按浮点数值排序", detail = "按浮点数值排序。", value_kind = "none" },
+  { name = "--month-sort", names = ["-M"], description = "按月份顺序排序", detail = "按月份顺序排序。", value_kind = "none" },
+  { name = "--random-sort", names = ["-R"], description = "按随机顺序排列并分组相同键", detail = "按随机顺序排列并分组相同键。", value_kind = "none" },
+  { name = "--random-source", description = "从指定文件读取随机数据", detail = "从指定文件读取随机数据。", value_kind = "path", value_name = "FILE" },
+  { name = "--ignore-leading-blanks", names = ["-b"], description = "忽略行首空白字符", detail = "忽略行首空白字符。", value_kind = "none" },
+  { name = "--ignore-nonprinting", names = ["-i"], description = "忽略不可打印字符", detail = "忽略不可打印字符。", value_kind = "none" },
+  { name = "--sort", description = "选择排序依据", detail = "选择排序依据。", value_kind = "text", value_name = "TYPE", values = [{ name = "numeric", description = "按数值排序" }, { name = "human-numeric", description = "识别带单位的文件大小" }, { name = "version", description = "按版本号大小排列" }, { name = "month", description = "按月份顺序排序" }, { name = "random", description = "按随机顺序排列并分组相同键" }, { name = "general-numeric", description = "按浮点数值排序" }] },
+  {name="--numeric-sort", names=["-n"], description="按数字排序", detail="按数字排序。", value_kind="none"},
+  {name="--reverse", names=["-r"], description="逆序排列", detail="逆序排列。", value_kind="none"},
+  {name="--unique", names=["-u"], description="去除相同排序键", detail="去除相同排序键。", value_kind="none"},
+  {name="--key", names=["-k"], description="指定排序字段", detail="指定排序字段。", value_kind="text"},
+  {name="--field-separator", names=["-t"], description="指定分隔符", detail="指定分隔符。", value_kind="text"},
+  {name="--human-numeric-sort", names=["-h"], description="识别容量后缀", detail="识别容量后缀。", value_kind="none"},
+  {name="--version-sort", names=["-V"], description="按版本号排序", detail="按版本号排序。", value_kind="none"},
+  {name="--ignore-case", names=["-f"], description="忽略大小写", detail="忽略大小写。", value_kind="none"},
 ]
 
 [[nodes]]
@@ -6617,15 +6729,20 @@ options = [
 
 [[nodes]]
 path = "tail"
+option_sets = ["GNU_RECORDS"]
 description = "查看文件末尾"
 detail = "查看文件末尾。"
 positional = "path"
 examples = ["tail -n 50 app.log"]
 keywords = ["unix", "Read last lines"]
 options = [
+  { name = "--max-unchanged-stats", description = "按名称跟踪时设置重新打开文件前的检查次数", detail = "按名称跟踪时设置重新打开文件前的检查次数。", value_kind = "text", value_name = "COUNT" },
+  { name = "--sleep-interval", names = ["-s"], description = "设置跟踪文件时的轮询间隔秒数", detail = "设置跟踪文件时的轮询间隔秒数。", value_kind = "text", value_name = "SECONDS" },
+  { name = "--quiet", names = ["--silent","-q"], description = "隐藏文件名标题", detail = "隐藏文件名标题。", value_kind = "none", conflicts = ["--verbose"] },
+  { name = "--verbose", names = ["-v"], description = "始终显示文件名标题", detail = "始终显示文件名标题。", value_kind = "none", conflicts = ["--quiet"] },
   {name="--follow", description="持续读取追加内容", detail="持续读取追加内容。", value_kind="none"},
-  {name="--lines", description="指定末尾行数", detail="指定末尾行数。", value_kind="text"},
-  {name="--bytes", description="指定末尾字节数", detail="指定末尾字节数。", value_kind="text"},
+  {name="--lines", names=["-n"], description="指定末尾行数", detail="指定末尾行数。", value_kind="text"},
+  {name="--bytes", names=["-c"], description="指定末尾字节数", detail="指定末尾字节数。", value_kind="text"},
   {name="--retry", description="不可访问时继续重试", detail="不可访问时继续重试。", value_kind="none"},
   {name="--pid", description="进程结束时退出", detail="进程结束时退出。", value_kind="text"},
   {name="-f", description="跟踪新增日志", detail="跟踪新增日志。", value_kind="none"},
@@ -7486,16 +7603,22 @@ options = [
 
 [[nodes]]
 path = "uniq"
+option_sets = ["GNU_RECORDS"]
 description = "处理相邻重复行"
 detail = "处理相邻重复行。"
 positional = "path"
 examples = ["uniq -c sorted.txt"]
 keywords = ["unix", "Filter adjacent duplicate lines"]
 options = [
-  {name="--count", description="显示重复数量", detail="显示重复数量。", value_kind="none"},
-  {name="--repeated", description="只列出重复行", detail="只列出重复行。", value_kind="none"},
-  {name="--unique", description="只列出唯一行", detail="只列出唯一行。", value_kind="none"},
-  {name="--ignore-case", description="忽略大小写", detail="忽略大小写。", value_kind="none"},
+  { name = "--all-repeated", names = ["-D"], description = "输出重复组中的所有行", detail = "输出重复组中的所有行。", value_kind = "text", value_name = "METHOD", optional = true, values = [{ name = "none", description = "不插入分隔空行" }, { name = "prepend", description = "在组前插入空行" }, { name = "separate", description = "在组间插入空行" }] },
+  { name = "--check-chars", names = ["-w"], description = "限制参与比较的字符数", detail = "限制参与比较的字符数。", value_kind = "text", value_name = "COUNT" },
+  { name = "--skip-chars", names = ["-s"], description = "比较前跳过指定数量的字符", detail = "比较前跳过指定数量的字符。", value_kind = "text", value_name = "COUNT" },
+  { name = "--skip-fields", names = ["-f"], description = "比较前跳过指定数量的字段", detail = "比较前跳过指定数量的字段。", value_kind = "text", value_name = "COUNT" },
+  { name = "--group", description = "分组显示相邻的相同行", detail = "分组显示相邻的相同行。", value_kind = "text", value_name = "METHOD", optional = true },
+  {name="--count", names=["-c"], description="显示重复数量", detail="显示重复数量。", value_kind="none"},
+  {name="--repeated", names=["-d"], description="只列出重复行", detail="只列出重复行。", value_kind="none"},
+  {name="--unique", names=["-u"], description="只列出唯一行", detail="只列出唯一行。", value_kind="none"},
+  {name="--ignore-case", names=["-i"], description="忽略大小写", detail="忽略大小写。", value_kind="none"},
 ]
 
 [[nodes]]
@@ -7629,12 +7752,22 @@ positional = "path"
 examples = ["xargs -0 echo"]
 keywords = ["unix", "Build argument lists"]
 options = [
-  {name="--null", description="读取空字符分隔项", detail="读取空字符分隔项。", value_kind="none"},
-  {name="--max-args", description="限制每次参数数目", detail="限制每次参数数目。", value_kind="text"},
-  {name="--max-procs", description="限制并行进程数", detail="限制并行进程数。", value_kind="text"},
-  {name="--no-run-if-empty", description="无输入时跳过", detail="无输入时跳过。", value_kind="none"},
-  {name="--interactive", description="执行前确认", detail="执行前确认。", value_kind="none"},
-  {name="--verbose", description="显示待执行命令", detail="显示待执行命令。", value_kind="none"},
+  { name = "--show-limits", description = "显示命令行长度和缓冲区限制", detail = "显示命令行长度和缓冲区限制。", value_kind = "none" },
+  { name = "--arg-file", names = ["-a"], description = "从文件逐项读取参数", detail = "从文件逐项读取参数。", value_kind = "path", value_name = "FILE" },
+  { name = "--delimiter", names = ["-d"], description = "指定输入项之间的分隔字符", detail = "指定输入项之间的分隔字符。", value_kind = "text", value_name = "CHAR", conflicts = ["--null"] },
+  { name = "--max-lines", names = ["-L"], description = "限制每次调用读取的非空输入行数", detail = "限制每次调用读取的非空输入行数。", value_kind = "text", value_name = "COUNT" },
+  { name = "--max-chars", names = ["-s"], description = "限制生成的命令行长度", detail = "限制生成的命令行长度。", value_kind = "text", value_name = "BYTES" },
+  { name = "--replace", description = "在命令中替换指定占位符", detail = "在命令中替换指定占位符。", value_kind = "text", value_name = "STRING", optional = true },
+  { name = "--open-tty", names = ["-o"], description = "运行命令前将标准输入接回终端", detail = "运行命令前将标准输入接回终端。", value_kind = "none" },
+  { name = "--exit", names = ["-x"], description = "若命令行超出限制就退出", detail = "若命令行超出限制就退出。", value_kind = "none" },
+  { name = "--process-slot-var", description = "向子进程传递标识并发槽位的变量", detail = "向子进程传递标识并发槽位的变量。", value_kind = "text", value_name = "NAME" },
+  { name = "--eof", description = "遇到指定的行时停止读取", detail = "遇到指定的行时停止读取。", value_kind = "text", value_name = "STRING", optional = true },
+  {name="--null", conflicts=["--delimiter"], names=["-0"], description="读取空字符分隔项", detail="读取空字符分隔项。", value_kind="none"},
+  {name="--max-args", names=["-n"], description="限制每次参数数目", detail="限制每次参数数目。", value_kind="text"},
+  {name="--max-procs", names=["-P"], description="限制并行进程数", detail="限制并行进程数。", value_kind="text"},
+  {name="--no-run-if-empty", names=["-r"], description="无输入时跳过", detail="无输入时跳过。", value_kind="none"},
+  {name="--interactive", names=["-p"], description="执行前确认", detail="执行前确认。", value_kind="none"},
+  {name="--verbose", names=["-t"], description="显示待执行命令", detail="显示待执行命令。", value_kind="none"},
 ]
 
 [[nodes]]
@@ -7692,4 +7825,10 @@ options = [
   {name="-n", description="只检查语法", detail="只检查语法。", value_kind="none"},
   {name="-i", description="交互模式", detail="交互模式。", value_kind="none"},
   {name="--version", description="显示版本", detail="显示版本。", value_kind="none"},
+]
+
+[[option_sets]]
+id = "GNU_RECORDS"
+options = [
+  { name = "--zero-terminated", names = ["-z"], description = "用 NUL 字符分隔记录", detail = "用 NUL 字符分隔记录。", value_kind = "none" },
 ]

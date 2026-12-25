@@ -58,6 +58,41 @@ pub fn plan_for(
     descriptions: &BTreeMap<String, String>,
     posix: bool,
 ) -> (Completion, SourceRequest) {
+    plan_for_shell(
+        index,
+        catalog,
+        line,
+        cursor,
+        cwd,
+        context,
+        revision,
+        environment,
+        fuzzy,
+        dynamic,
+        descriptions,
+        if posix {
+            blueberry_cli::Shell::Bash
+        } else {
+            blueberry_cli::Shell::Pwsh
+        },
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn plan_for_shell(
+    index: &CommandIndex,
+    catalog: &Catalog,
+    line: &str,
+    cursor: usize,
+    cwd: &Path,
+    context: Option<&InputContext>,
+    revision: u64,
+    environment: Arc<BTreeMap<String, String>>,
+    fuzzy: bool,
+    dynamic: bool,
+    descriptions: &BTreeMap<String, String>,
+    shell: blueberry_cli::Shell,
+) -> (Completion, SourceRequest) {
     plan_window(
         index,
         catalog,
@@ -70,7 +105,7 @@ pub fn plan_for(
         fuzzy,
         dynamic,
         descriptions,
-        posix,
+        shell,
         MenuWindow::default(),
     )
 }
@@ -95,9 +130,10 @@ pub(crate) fn plan_window(
     fuzzy: bool,
     dynamic: bool,
     descriptions: &BTreeMap<String, String>,
-    posix: bool,
+    shell: blueberry_cli::Shell,
     window: MenuWindow<'_>,
 ) -> (Completion, SourceRequest) {
+    let posix = !shell.powershell() && shell != blueberry_cli::Shell::Cmd;
     let mut context = blueberry_parser::nested(
         context
             .cloned()
@@ -152,7 +188,7 @@ pub(crate) fn plan_window(
     {
         crate::spec_catalog::imported(&context.command, &context.arguments, &context.prefix)
     } else {
-        index.resolve_spec(&context, catalog, true)
+        index.resolve_spec(&context, catalog, true, shell)
     };
     let provider = spec.as_ref().and_then(|s| s.provider.clone());
     let folded_prefix = context.prefix.to_ascii_lowercase();
@@ -264,7 +300,7 @@ fn grep_path_slot(args: &[String]) -> bool {
                 }
                 "--after-context" | "--before-context" | "--context" | "--max-count"
                 | "--exclude" | "--exclude-dir" | "--include" | "--devices" | "--directories"
-                | "--label" | "--binary-files" | "--exclude-from"
+                | "--label" | "--group-separator" | "--binary-files" | "--exclude-from"
                     if !attached =>
                 {
                     pending = Some(key == "--exclude-from")

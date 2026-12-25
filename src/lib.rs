@@ -34,6 +34,7 @@ pub mod overlay;
 pub mod packs;
 pub mod paths;
 pub mod pipe;
+mod powershell_parameters;
 pub mod probe;
 #[cfg(windows)]
 pub mod product_probe;

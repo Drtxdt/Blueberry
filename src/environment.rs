@@ -403,7 +403,7 @@ mod tests {
             true,
             true,
             &BTreeMap::new(),
-            false,
+            blueberry_cli::Shell::Pwsh,
             MenuWindow {
                 environment_history: names,
                 ..Default::default()

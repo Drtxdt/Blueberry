@@ -2758,6 +2758,7 @@ pub fn run(options: RunOptions) -> Result<u32> {
         session_directory.join("data-sources.json"),
         tx.clone(),
         trace.clone(),
+        crate::powershell_parameters::editor(&options.shell),
     );
     let mut state = State {
         pipe,

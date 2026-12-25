@@ -14,7 +14,7 @@ use std::{
     error::Error,
     fmt, fs,
     path::{Path, PathBuf},
-    sync::OnceLock,
+    sync::{Arc, OnceLock},
 };
 
 const SCHEMA_VERSION: u32 = 1;
@@ -69,6 +69,15 @@ impl OptionDef {
         self.names.first().map(String::as_str).unwrap_or("")
     }
 
+    /// Keep one row per logical option. An alias is useful when the user
+    /// started typing that spelling and the primary name would not match.
+    fn spelling(&self, prefix: &str, insensitive: bool) -> &str {
+        self.names
+            .iter()
+            .find(|name| starts_with(name, prefix, insensitive))
+            .map_or_else(|| self.name(), String::as_str)
+    }
+
     pub(crate) fn matches_name(&self, token: &str, insensitive: bool) -> bool {
         self.names
             .iter()
@@ -112,7 +121,10 @@ pub(crate) struct Node {
     pub(crate) detail: String,
     pub(crate) positional: ValueKind,
     pub(crate) children: Vec<String>,
-    pub(crate) options: Vec<OptionDef>,
+    // Shared sets (pip, Git, Conda, ...) and catalog snapshots reuse the
+    // same immutable definitions. Learning local help only detaches the
+    // definition on the node whose help was inspected.
+    pub(crate) options: Vec<Arc<OptionDef>>,
     pub(crate) examples: Vec<String>,
     pub(crate) keywords: Vec<String>,
     pub(crate) provider: Option<String>,
@@ -435,6 +447,7 @@ impl Catalog {
                 .find(|o| raw.names.iter().any(|n| o.names.contains(n)))
             {
                 if old.source == "builtin" || old.source.starts_with("help:") {
+                    let old = Arc::make_mut(old);
                     if record.page.options_complete && !record.page.truncated {
                         old.names = raw.names.clone();
                         old.names.sort_by_key(|name| std::cmp::Reverse(name.len()));
@@ -476,7 +489,7 @@ impl Catalog {
             }
             let mut names = raw.names.clone();
             names.sort_by_key(|n| std::cmp::Reverse(n.len()));
-            node.options.push(OptionDef {
+            node.options.push(Arc::new(OptionDef {
                 names,
                 description: raw.description.clone(),
                 detail: raw.detail.clone(),
@@ -505,7 +518,7 @@ impl Catalog {
                 short_cluster: false,
                 value_name: raw.value_name.clone(),
                 source: source.clone(),
-            });
+            }));
         }
         for (name, description) in &record.page.commands {
             let child = format!("{path} {name}");
@@ -542,15 +555,15 @@ impl Catalog {
 
     fn from_builtin() -> Self {
         let mut nodes = BTreeMap::new();
-        let sets: BTreeMap<&str, &'static [StaticOption]> = BUILTIN_OPTION_SETS
+        let sets: BTreeMap<_, Vec<_>> = BUILTIN_OPTION_SETS
             .iter()
-            .map(|set| (set.id, set.options))
+            .map(|set| (set.id, set.options.iter().map(option_from_static).collect()))
             .collect();
         for node in BUILTIN_NODES {
             let mut options = Vec::new();
             for set_name in node.option_sets {
                 if let Some(set) = sets.get(set_name) {
-                    options.extend(set.iter().map(option_from_static));
+                    options.extend(set.iter().cloned());
                 }
             }
             options.extend(node.options.iter().map(option_from_static));
@@ -790,31 +803,38 @@ impl Catalog {
     /// Only delegate an actual interpreter module invocation. A script's
     /// own -m, code after -c and arguments after -- belong to that program.
     pub(crate) fn python_module<'a>(
-        &self,
+        &'a self,
         root: &str,
-        args: &'a [String],
+        mut args: &'a [String],
     ) -> Option<(&'a [String], &'a str)> {
         if root != "python" || self.nodes.get(root)?.source != "builtin" {
             return None;
         }
-        let index = args.iter().position(|s| {
-            !matches!(
-                s.as_str(),
-                "-B" | "-E" | "-I" | "-O" | "-OO" | "-P" | "-S" | "-i" | "-s" | "-u" | "-q"
-            )
-        })?;
-        let [flag, module, rest @ ..] = &args[index..] else {
-            return None;
+        let module = loop {
+            let (arg, rest) = args.split_first()?;
+            args = rest;
+            match arg.as_str() {
+                "-m" => {
+                    let (name, rest) = args.split_first()?;
+                    args = rest;
+                    break name.as_str();
+                }
+                "-W" | "-X" | "--check-hash-based-pycs" => args = args.get(1..)?,
+                flag if flag.starts_with("-W") || flag.starts_with("-X") => {}
+                flag if flag.starts_with("-m") => break &flag[2..],
+                "-b" | "-bb" | "-B" | "-d" | "-E" | "-I" | "-O" | "-OO" | "-P" | "-R" | "-S"
+                | "-i" | "-s" | "-u" | "-q" | "-v" | "-vv" | "-x" => {}
+                _ => return None,
+            }
         };
-        if flag != "-m" {
+        if module.is_empty() || module.contains(char::is_whitespace) {
             return None;
         }
-        let target = match module.as_str() {
-            "venv" => "python -m venv",
-            "pip" | "pytest" | "ruff" => module.as_str(),
-            _ => return None,
+        let target = match module {
+            "pip" | "pytest" | "ruff" => self.nodes.get(module)?,
+            _ => self.nodes.get(&format!("python -m {module}"))?,
         };
-        self.nodes.contains_key(target).then_some((rest, target))
+        Some((args, &target.path))
     }
 
     pub(crate) fn complete_root(
@@ -890,7 +910,7 @@ impl Catalog {
             add_values(
                 &mut result.candidates,
                 &parsed.path,
-                &option,
+                option,
                 prefix,
                 Some(inline_prefix),
             );
@@ -902,20 +922,22 @@ impl Catalog {
         if !parsed.options_ended && options_requested {
             // A node provider describes positional values, not flag names.
             result.provider = None;
+            let mut blocked = None;
             for option in &parsed.node.options {
                 if !option_allowed(option, &parsed.seen_options) {
+                    if prefix.len() > 2
+                        && !option.requires.is_empty()
+                        && starts_with(option.spelling(prefix, insensitive), prefix, insensitive)
+                    {
+                        blocked = Some(option.as_ref());
+                    }
                     continue;
                 }
-                let name = option.name().to_owned();
+                let name = option.spelling(prefix, insensitive);
                 result.candidates.push(SpecCandidate {
-                    name,
+                    name: name.to_owned(),
                     description: option.description.clone(),
-                    detail: format!(
-                        "{}\n格式：{} {}",
-                        option.detail,
-                        option.name(),
-                        option.value_name
-                    ),
+                    detail: format!("{}\n格式：{} {}", option.detail, name, option.value_name),
                     key: format!("{} {}", result.context, option.name()),
                     kind: CandidateKind::Option,
                     source: option.source.clone(),
@@ -925,6 +947,10 @@ impl Catalog {
                     ),
                     append_space: option.append_space,
                 });
+            }
+            if let Some(option) = blocked {
+                result.argument_hint =
+                    prerequisite_hint(&parsed, option, prefix, insensitive).unwrap_or_default();
             }
         }
         if !parsed.options_ended && parsed.allow_subcommands {
@@ -1077,16 +1103,16 @@ impl Catalog {
         })
     }
 
-    fn find_inline_option<'a>(
+    fn find_inline_option<'a, 'n>(
         &self,
-        node: &Node,
+        node: &'n Node,
         prefix: &'a str,
         insensitive: bool,
-    ) -> Option<(OptionDef, &'a str)> {
+    ) -> Option<(&'n OptionDef, &'a str)> {
         node.options.iter().find_map(|option| {
             option
                 .matches_inline(prefix, insensitive)
-                .map(|suffix| (option.clone(), suffix))
+                .map(|suffix| (option.as_ref(), suffix))
         })
     }
 
@@ -1115,7 +1141,7 @@ impl Catalog {
         for set in &file.option_sets {
             let mut options = Vec::new();
             for raw in &set.options {
-                options.push(option_from_raw(raw, path)?);
+                options.push(Arc::new(option_from_raw(raw, path)?));
             }
             resolved_sets.insert(set.id.clone(), options);
         }
@@ -1190,7 +1216,7 @@ impl Catalog {
                 node.options = raw_node
                     .options
                     .iter()
-                    .map(|option| option_from_raw(option, path))
+                    .map(|option| option_from_raw(option, path).map(Arc::new))
                     .collect::<Result<Vec<_>, _>>()?;
             }
             if let Some(examples) = &raw_node.examples {
@@ -1427,8 +1453,8 @@ fn validate_raw_option(option: &RawOptionSpec, file: &CatalogFile) -> Result<(),
     Ok(())
 }
 
-fn option_from_static(option: &StaticOption) -> OptionDef {
-    OptionDef {
+fn option_from_static(option: &StaticOption) -> Arc<OptionDef> {
+    Arc::new(OptionDef {
         names: option.names.iter().map(|name| (*name).to_owned()).collect(),
         description: option.description.to_owned(),
         detail: option.detail.to_owned(),
@@ -1461,7 +1487,7 @@ fn option_from_static(option: &StaticOption) -> OptionDef {
         value_name: option.value_name.to_owned(),
         short_cluster: option.short_cluster,
         source: "builtin".to_owned(),
-    }
+    })
 }
 
 fn option_from_raw(option: &RawOptionSpec, path: &Path) -> Result<OptionDef, String> {
@@ -1556,6 +1582,49 @@ fn add_values(
     }
 }
 
+/// Explain a unique, blocked spelling without offering an invalid edit.
+/// Don't guess when a different option also matches the typed prefix.
+fn prerequisite_hint(
+    parsed: &Parsed<'_>,
+    option: &OptionDef,
+    prefix: &str,
+    insensitive: bool,
+) -> Option<String> {
+    let seen = &parsed.seen_options;
+    let options = &parsed.node.options;
+    if (!option.repeatable && seen.contains(option.name()))
+        || option.conflicts.iter().any(|s| seen.contains(s))
+        || options.iter().any(|o| {
+            o.name() != option.name()
+                && starts_with(o.spelling(prefix, insensitive), prefix, insensitive)
+        })
+    {
+        return None;
+    }
+    let mut hint = parsed.node.path.clone();
+    for name in option.requires.iter().filter(|name| !seen.contains(*name)) {
+        let required = find_option(options, name, insensitive)?;
+        if !option_allowed(required, seen) {
+            return None;
+        }
+        hint.push(' ');
+        hint.push_str(required.name());
+        if required.value != ValueKind::None && !required.optional_value {
+            hint.push(' ');
+            hint.push_str(if !required.value_name.is_empty() {
+                &required.value_name
+            } else if required.value.is_path() {
+                "<PATH>"
+            } else {
+                "<VALUE>"
+            });
+        }
+    }
+    hint.push(' ');
+    hint.push_str(option.spelling(prefix, insensitive));
+    Some(hint)
+}
+
 fn option_allowed(option: &OptionDef, seen: &BTreeSet<String>) -> bool {
     if !option.repeatable && seen.contains(option.name()) {
         return false;
@@ -1574,18 +1643,18 @@ fn option_allowed(option: &OptionDef, seen: &BTreeSet<String>) -> bool {
 }
 
 fn find_option<'a>(
-    options: &'a [OptionDef],
+    options: &'a [Arc<OptionDef>],
     token: &str,
     insensitive: bool,
 ) -> Option<&'a OptionDef> {
-    options.iter().find(|option| {
+    options.iter().map(AsRef::as_ref).find(|option| {
         option.matches_name(token, insensitive)
             || option.matches_inline(token, insensitive).is_some()
     })
 }
 
 fn find_short_cluster<'a>(
-    options: &'a [OptionDef],
+    options: &'a [Arc<OptionDef>],
     token: &str,
 ) -> Option<(Vec<&'a OptionDef>, bool)> {
     if token.len() <= 2 || !token.starts_with('-') || token.starts_with("--") {
@@ -1599,7 +1668,7 @@ fn find_short_cluster<'a>(
             (option.short_cluster || (option.name().len() == 2 && option.name().starts_with('-')))
                 && option.names.iter().any(|candidate| candidate == &name)
         })?;
-        found.push(option);
+        found.push(option.as_ref());
         if option.value != ValueKind::None {
             let end = 1 + offset + character.len_utf8();
             return Some((found, token.len() > end));
@@ -1802,6 +1871,38 @@ pub fn sdk_check(path: &Path, run: bool) -> anyhow::Result<usize> {
 #[cfg(test)]
 mod translation_tests {
     use super::*;
+
+    #[test]
+    fn editing_a_shared_option_detaches_only_the_affected_node() {
+        let builtin = Catalog::builtin();
+        let mut snapshot = builtin.clone();
+        let get = |name: &str| {
+            builtin.nodes[name]
+                .options
+                .iter()
+                .find(|p| p.name() == "--trusted-host")
+                .unwrap()
+        };
+        let common = get("pip list");
+        assert!(Arc::ptr_eq(common, get("pip install")));
+        let changed = snapshot
+            .nodes
+            .get_mut("pip list")
+            .unwrap()
+            .options
+            .iter_mut()
+            .find(|p| p.name() == "--trusted-host")
+            .unwrap();
+        assert!(Arc::ptr_eq(changed, common));
+        Arc::make_mut(changed).names.push("--local-name".into());
+        assert!(!Arc::ptr_eq(changed, common));
+        assert!(
+            snapshot
+                .complete("pip", &["list".into()], "--local-name")
+                .is_some_and(|s| s.candidates.len() == 1)
+        );
+        assert!(!common.matches_name("--local-name", false));
+    }
 
     #[test]
     fn built_in_details_read_in_english_without_rewriting_values() {

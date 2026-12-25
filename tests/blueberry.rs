@@ -62,6 +62,56 @@ fn localized_builtin_values_and_options_work_offline() {
 }
 
 #[test]
+fn cli_keeps_the_selected_powershell_edition_and_the_rest_of_the_pipeline() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(
+        dir.path().join("config.toml"),
+        "[completion]\ndynamic = false\n",
+    )
+    .unwrap();
+    let complete = |shell: &str, input: &str| {
+        let line = format!("{input} | Out-String");
+        let output = cli(dir.path())
+            .env("BLUEBERRY_LANG", "en-US")
+            .args(["complete", "--shell", shell, "--line", &line, "--cursor"])
+            .arg(input.len().to_string())
+            .arg("--json")
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{shell} {line}");
+        serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()
+    };
+    for shell in ["pwsh", "powershell"] {
+        let result = complete(shell, "Sort-Object -To");
+        assert_eq!(
+            result["candidates"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c["label"] == "-Top"),
+            shell == "pwsh",
+            "{shell}"
+        );
+        let input = "Get-Item -ea:Si";
+        let result = complete(shell, input);
+        let candidate = result["candidates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["label"] == "-ea:SilentlyContinue")
+            .unwrap();
+        assert!(candidate["description"].as_str().unwrap().contains("error"));
+        let mut line = format!("{input} | Out-String");
+        line.replace_range(
+            result["replace_start"].as_u64().unwrap() as usize
+                ..result["replace_end"].as_u64().unwrap() as usize,
+            candidate["insert_text"].as_str().unwrap(),
+        );
+        assert_eq!(line, "Get-Item -ea:SilentlyContinue | Out-String");
+    }
+}
+
+#[test]
 fn offline_context_regressions() {
     let index = CommandIndex::default();
     let config = Config::default();

@@ -2,6 +2,22 @@
 
 This candidate is built from the local development branch. The public Beta 3 package predates these features. See the [Chinese guide](command-intelligence.md), [spec SDK](spec-sdk.md) and [validation notes](validation/command-intelligence.md).
 
+## Parameter suggestions and edits
+
+Try these fragments in the Next development build. You can also place the cursor before a pipeline. Accepting a suggestion replaces the word being edited and preserves the rest of the line.
+
+| Input | Expected behavior |
+| --- | --- |
+| `python -X dev -m http.server --dir` | Complete `--directory` and offer directories for its value |
+| `python -m pip show --iso` | Find `--isolated` among the options for pip show |
+| `conda run --li` | Show the matching spelling `--live-stream` and suppress duplicate aliases after selection |
+| `Sort-Object -Top 5 -Bot` | Hide the conflicting Bottom parameter once Top is set on PowerShell 7 |
+| `Get-Item -lp` | Keep the typed `-lp` spelling and show usage for `-LiteralPath` in the details |
+| `Get-Item -ea:Si` | Complete `-ea:SilentlyContinue`, preserving the alias and colon |
+| `git restore --pathspec-file` | Show the required file argument before offering `--pathspec-file-nul` |
+
+PowerShell suggestions use a bundled parameter table for the platform and edition. Keystrokes never import user modules or run dynamic parameter blocks for these lookups. Local specifications take priority. Consult session help for third-party modules, provider-specific parameters and version differences. See [data sources and scope](validation/p7-catalog.md).
+
 ## Run alongside Beta 3
 
 From a source checkout with the build prerequisites installed, use PowerShell.

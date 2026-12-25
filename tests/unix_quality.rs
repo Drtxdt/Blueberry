@@ -42,6 +42,25 @@ fn gnu_choices_replace_only_the_active_value_and_allow_multiple_patterns() {
             ("git diff-", "git diff-files"),
             ("git diff-i", "git diff-index"),
             ("git diff-t", "git diff-tree"),
+            ("git clone --remote-s", "git clone --remote-submodules"),
+            ("git config --gl", "git config --global"),
+            ("git config --type=bo", "git config --type=bool"),
+            ("git pull --dee", "git pull --deepen"),
+            ("git diff --break-r", "git diff --break-rewrites"),
+            ("git switch --tra", "git switch --track"),
+            ("git rebase --ed", "git rebase --edit-todo"),
+            ("git grep --function-c", "git grep --function-context"),
+            ("git merge --fi", "git merge --file"),
+            ("make --output-sync=tar", "make --output-sync=target"),
+            ("make --kee", "make --keep-going"),
+            ("gcc --sysr", "gcc --sysroot"),
+            ("cat --show-t", "cat --show-tabs"),
+            ("grep --dere", "grep --dereference-recursive"),
+            ("sort --para", "sort --parallel"),
+            ("xargs --sho", "xargs --show-limits"),
+            ("ln --phy", "ln --physical"),
+            ("head --sile", "head --silent"),
+            ("date --univ", "date --universal"),
             ("git diff-files --name-o", "git diff-files --name-only"),
             ("git diff-index --ca", "git diff-index --cached"),
             ("git diff-tree --no-comm", "git diff-tree --no-commit-id"),
@@ -109,6 +128,8 @@ fn grep_only_scans_files_after_the_pattern_or_at_a_file_argument() {
             ("--regexp=错误", true),
             ("-C 2", false),
             ("-C 2 错误", true),
+            ("--group-separator divider", false),
+            ("--group-separator divider 错误", true),
             ("-- -n", true),
             ("-f patterns", true),
         ] {
@@ -309,6 +330,127 @@ fn interpreter_dispatch_respects_arguments_and_option_groups() {
             .iter()
             .any(|c| c.name == "--symlinks")
     );
+}
+
+#[test]
+fn python_modules_and_package_managers_preserve_the_pipeline() {
+    let root = tempfile::tempdir().unwrap();
+    for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+        for (typed, insert) in [
+            ("python3 -m http.s", "http.server"),
+            ("python -X dev -m http.server --di", "--directory"),
+            ("python3 -Wignore -m json.tool --no-en", "--no-ensure-ascii"),
+            ("python -munittest discover --pat", "--pattern"),
+            ("python3 -I -m unittest --qui", "--quiet"),
+            ("python -m zipfile --extr", "--extract"),
+            ("python -m pip show --iso", "--isolated"),
+            ("pip3 freeze --requ", "--requirement"),
+            ("pip download --cach", "--cache-dir"),
+            ("pip3 uninstall --trus", "--trusted-host"),
+            ("conda run --li", "--live-stream"),
+            ("conda config --app", "--append"),
+            ("conda env create --sol", "--solver"),
+            ("conda list --full", "--full-name"),
+            ("mamba update --force-r", "--force-reinstall"),
+        ] {
+            let line = format!("{typed} | cat");
+            let out = complete(&line, typed.len(), sh, root.path());
+            let labels: Vec<_> = out
+                .candidates
+                .iter()
+                .take(3)
+                .map(|c| c.label.as_str())
+                .collect();
+            assert!(labels.contains(&insert), "{sh:?} {typed} {labels:?}");
+            let choice = out.candidates.iter().find(|c| c.label == insert).unwrap();
+            let mut actual = line.clone();
+            actual.replace_range(out.replace_start..out.replace_end, &choice.insert_text);
+            assert_eq!(
+                actual,
+                format!("{} {insert} | cat", typed.rsplit_once(' ').unwrap().0)
+            );
+        }
+    }
+}
+
+#[test]
+fn blocked_flag_explains_its_prerequisite_only_after_the_name_is_clear() {
+    let cat = Catalog::builtin();
+    let args = ["restore".into()];
+    let ambiguous = cat.complete("git", &args, "--pathspec-f").unwrap();
+    assert!(ambiguous.argument_hint.is_empty());
+    let blocked = cat.complete("git", &args, "--pathspec-file").unwrap();
+    assert!(blocked.candidates.is_empty());
+    assert_eq!(
+        blocked.argument_hint,
+        "git restore --pathspec-from-file <PATH> --pathspec-file-nul"
+    );
+    let supplied = ["restore".into(), "--pathspec-from-file=paths.txt".into()];
+    let ready = cat.complete("git", &supplied, "--pathspec-file").unwrap();
+    assert_eq!(ready.candidates[0].name, "--pathspec-file-nul");
+    assert!(ready.argument_hint.is_empty());
+}
+
+#[test]
+fn module_options_are_scoped_and_aliases_share_one_identity() {
+    let catalog = Catalog::builtin();
+    let options = |name: &str, args: &str, prefix: &str| {
+        let args: Vec<_> = args.split_whitespace().map(String::from).collect();
+        catalog.complete(name, &args, prefix).unwrap()
+    };
+    let live = options("conda", "run", "--li");
+    let canonical = options("conda", "run", "--no-ca");
+    assert_eq!(live.candidates[0].key, canonical.candidates[0].key);
+    assert_eq!(live.candidates[0].name, "--live-stream");
+    assert!(live.candidates[0].detail.contains("--live-stream"));
+    assert_eq!(
+        options("conda", "run", "--")
+            .candidates
+            .iter()
+            .filter(|c| c.key == live.candidates[0].key)
+            .count(),
+        1
+    );
+    for alias in ["-s", "--live-stream", "--no-capture-output"] {
+        assert!(
+            options("conda", &format!("run {alias}"), "--li")
+                .candidates
+                .is_empty()
+        );
+    }
+    for (cmd, args, blocked) in [
+        ("python", "-c code -m unittest", "--failfast"),
+        ("python", "-W -m unittest", "--failfast"),
+        ("python", "test.py -m http.server", "--directory"),
+        ("python", "-m json.tool --compact", "--indent"),
+        ("python", "-m pip list", "--target"),
+        ("pip", "download --no-cache-dir", "--cache-dir"),
+        ("pip3", "show -q", "--verbose"),
+        ("conda", "create --only-deps", "--no-deps"),
+        ("conda", "install --no-update-deps", "--update-deps"),
+        ("conda", "env export --", "--ignore-channels"),
+    ] {
+        assert!(
+            options(cmd, args, blocked).candidates.is_empty(),
+            "{cmd} {args} {blocked}"
+        );
+    }
+    let path = options("python", "-m http.server --directory", "");
+    assert!(path.path_values && path.directories_only);
+    assert!(options("pip", "download --cache-dir", "").directories_only);
+    let mode = options("conda", "install", "--solver=li");
+    assert_eq!(mode.candidates[0].name, "--solver=libmamba");
+    let line = "python3 -X dev -m unittest discover --pattern '*.py'";
+    for shell in [Shell::Bash, Shell::Zsh, Shell::Fish, Shell::Pwsh] {
+        let parsed = CommandModel::parse_for(line, line.len(), catalog, shell).unwrap();
+        assert_eq!(parsed.context, "python -m unittest discover");
+        assert!(
+            parsed
+                .fields
+                .iter()
+                .any(|f| f.option == "--pattern" && f.editable)
+        );
+    }
 }
 
 #[test]

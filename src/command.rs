@@ -272,7 +272,7 @@ fn option<'a>(node: &'a Node, token: &str, ps: bool) -> Option<(&'a OptionDef, u
             if offset == 2 && !o.names.iter().any(|s| s.len() == 2) {
                 return None;
             }
-            Some((o, offset))
+            Some((o.as_ref(), offset))
         })
         .max_by_key(|(o, offset)| (*offset, o.provider.is_some()))
 }

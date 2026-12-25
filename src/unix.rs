@@ -105,7 +105,7 @@ impl Engine {
             self.settings.completion.fuzzy,
             self.settings.dynamic_for(&context.command),
             &self.settings.descriptions,
-            posix,
+            s.shell,
             completion::MenuWindow {
                 usage: usage.as_deref(),
                 limit: Some(self.settings.completion.max_results),
