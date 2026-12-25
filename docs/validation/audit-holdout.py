@@ -12,6 +12,7 @@ SCORE = runpy.run_path(str(BASE / "score-typing.py"))
 require = SCORE["require"]
 nanos = SCORE["AUDIT"]["nanos"]
 percentiles = SCORE["AUDIT"]["percentiles"]
+MENU_NS = 1_500_000_000
 
 
 def digest(b):
@@ -72,6 +73,17 @@ def matches(task, actual):
     return False
 
 
+def selection_offset(entries, labels):
+    """Return a signed row offset only when one selectable row is highlighted."""
+    selected = [i for i, (_, active) in enumerate(entries) if active]
+    if len(selected) != 1:
+        return None
+    current = selected[0]
+    if entries[current][0] in labels:
+        return 0
+    return next((i - current for i, (name, _) in enumerate(entries) if name in labels), None)
+
+
 def observation(task, mode, row):
     require(row["typed"] == task["typed"] and row["suffix"] == task["suffix"], "Wrong edit")
     delay = row["after_input_ns"]
@@ -87,8 +99,11 @@ def observation(task, mode, row):
         mode in ("auto", "rfig") and len(menu) == 1 and rank == 1
     )), "A retained selection must be a sole visible automatic match")
     visible, accepted, finish = (row.get(k) for k in ("visible_ns", "accept_ns", "buffer_ns"))
+    timed_out = row.get("timed_out", False)
+    require(type(timed_out) is bool and not (timed_out and accepted is not None),
+            "Invalid timeout or confirmation after timeout")
     if rank:
-        nanos(visible)
+        require(nanos(visible) <= MENU_NS, "Target appeared after timeout")
     else:
         require(visible is None and accepted is None, "Missing target cannot be timed as visible")
     if accepted is not None:
@@ -98,7 +113,7 @@ def observation(task, mode, row):
     if finish is not None:
         require(isinstance(actual, str) and nanos(finish) >= (accepted or visible or 0), "Bad buffer clock")
     direct = mode.startswith("psc-") and not menu and actual is not None and actual != task["typed"] + task["suffix"]
-    correct = (direct or accepted is not None) and matches(task, actual)
+    correct = not timed_out and (direct or accepted is not None) and matches(task, actual)
     return dict(top3=int(bool(rank and rank <= 3)), correct=int(correct), direct=int(direct and correct),
                 input_visible=delay + visible if visible else None, trigger_visible=visible,
                 trigger_buffer=finish if correct else None)
@@ -163,6 +178,7 @@ def audit(plan_bytes, expected, report, registration):
                 require(run["executable"] == expected_exe and run["editor"] == plan["editor"], "Changed build")
                 groups[mode] = summarize(tasks, mode, run["rows"])
                 groups[mode]["retained"] = sum(r.get("retained", False) for r in run["rows"])
+                groups[mode]["timeouts"] = sum(r.get("timed_out", False) for r in run["rows"])
             left, right = (groups[mode]["shared"] for mode in modes)
             delta = SCORE["difference"](left, right) if left["timed"] else None
             rounds.append(dict(groups=groups, difference=delta))

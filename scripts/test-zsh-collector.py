@@ -157,6 +157,40 @@ class CollectorTests(unittest.TestCase):
             screen.feed(("\r\n" + row).encode())
             self.assertEqual(TRIAL["labels"](screen.screen, mode, path=True), [("项目 文件", True)])
 
+    def test_trailing_space_needs_a_cursor_witness(self):
+        task = dict(TASK, typed="git ", suffix="", buffers=["git switch"])
+        for shell in ("zsh", "bash", "fish", "pwsh"):
+            with self.subTest(shell=shell):
+                term = Replay([b"git"], [b"\x1b[0m", b" "],
+                              ["\x1b[?1049h\r\n▍> switch".encode()],
+                              [TRIAL["bench"]["END"]], [b"\x1dgit switch\x1e"], [])
+                term.shell = shell
+                row = CHECK["observe"](term, "psc-f6", task)
+                self.assertEqual(row["after_input_ns"], 3)
+
+    def test_observe_moves_from_selection_and_keeps_first_visibility(self):
+        for initial, moved, key in [
+            ("▍  switch\r\n▍> sweep", "▍> switch\r\n▍  sweep", b"\x1b[A"),
+            ("▍  swap\r\n▍> sweep\r\n▍  switch", "▍  swap\r\n▍  sweep\r\n▍> switch", b"\x1b[B"),
+        ]:
+            with self.subTest(key=key):
+                menu = b"\x1b[?1049h\r\n" + initial.encode()
+                term = Replay([PREFIX], [ECHO], [menu], [b"\x1b[2;1H" + moved.encode()],
+                              [TRIAL["bench"]["END"]], [CAPTURE], [])
+                row = CHECK["observe"](term, "psc-f6", TASK)
+                self.assertEqual(term.sent[-3:], [key, b"\r", TRIAL["CAPTURE"]])
+                self.assertEqual(row["visible_ns"], 1)
+                self.assertEqual(AUDIT["observation"](TASK, "psc-f6", row)["correct"], 1)
+
+    def test_ambiguous_highlight_cannot_confirm_a_peer_selection(self):
+        menu = "\x1b[?1049h\r\n▍> switch\r\n▍> sweep".encode()
+        term = Replay([PREFIX], [ECHO], [menu], [TRIAL["bench"]["END"]],
+                      [b"\x1dgit sw --\x1e"], [])
+        row = CHECK["observe"](term, "psc-tab", TASK)
+        self.assertEqual(term.sent[-2:], [b"\x03", TRIAL["CAPTURE"]])
+        self.assertEqual(row["visible_ns"], 1)
+        self.assertNotIn("accept_ns", row)
+
     def test_differential_repaint_and_exact_suffix(self):
         old = OLD + "\r\n│  icon show      │".encode()
         term = Replay([PREFIX + old], [ECHO, b"\x1b[3;1H\x1b[2K"], [CAPTURE], [])
@@ -168,11 +202,25 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(AUDIT["observation"](TASK, "auto", dict(row, buffer="git switch"))["correct"], 0)
 
     def test_partial_menu_cannot_send_enter_on_the_primary_screen(self):
-        term = Replay([PREFIX], [ECHO], ["\r\n▍> switch".encode()], [b"\x1dgit sw --\x1e"], [])
+        term = Replay([PREFIX], [ECHO], ["\r\n▍> switch".encode()], [], [b"\x1dgit sw --\x1e"], [])
         row = CHECK["observe"](term, "psc-tab", TASK)
         self.assertNotIn(b"\r", term.sent)
         self.assertNotIn("accept_ns", row)
         self.assertEqual(AUDIT["observation"](TASK, "psc-tab", row)["correct"], 0)
+
+    def test_late_picker_is_cancelled_and_late_insertion_cannot_score(self):
+        menu = "\x1b[?1049h\r\n▍> switch".encode()
+        term = Replay([PREFIX], [ECHO], [], [menu], [TRIAL["bench"]["END"]],
+                      [b"\x1dgit sw --\x1e"], [])
+        row = CHECK["observe"](term, "psc-tab", TASK)
+        self.assertEqual(term.sent[-2:], [b"\x03", TRIAL["CAPTURE"]])
+        self.assertTrue(row["timed_out"])
+        self.assertNotIn("visible_ns", row)
+        self.assertEqual(row["labels"], [])
+        term = Replay([PREFIX], [ECHO], [], [b"\rBB> git switch --"], [CAPTURE], [])
+        row = CHECK["observe"](term, "psc-f6", TASK)
+        self.assertEqual(row["buffer"], "git switch --")
+        self.assertIsNone(AUDIT["observation"](TASK, "psc-f6", row)["trigger_buffer"])
 
     def test_fish_ghost_does_not_trigger_capture_inside_peer(self):
         task = dict(TASK, typed="grep --ig", suffix="", buffers=["grep --ignore-case"], labels=["--ignore-case"])

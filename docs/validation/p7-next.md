@@ -1,5 +1,24 @@
 # 第七阶段 Next 试用与证据
 
+## 试用版 `57070c66`
+
+Windows 和 WSL 的独立 Next 已从 `638639e1` 更新到 [`57070c66`](https://github.com/Drtxdt/Blueberry/commit/57070c66073e912639610808916bce06a305c1f7)。这一轮固定用下表的两个本地原包做独立对照。开发包未签名，仍显示 Beta 3，运行 `doctor --json` 查看 `build.commit`。[试用和回退](#试用和回退) · [本机矩阵与中断记录](p7-57070c66.md) · [分组数据](p7-57070c66.json)
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `C314C019255CCD991F12078A04E2A64EB010F2973BFEE7EC34FB62F922136596` |
+| Windows EXE | `39939EBEA88D818C091B4C68D0314560636BDBE98E50F271065721CC1B3BBB47` |
+| Linux GNU 包 | `2c26f9746835acd1a675b4342eccc7e227e357fa490d55b7e30ecb8ac35722fd` |
+| Linux 程序 | `5f775e185262151ed0bb23872fc9b96cadefcbb2ad74a82ee090e44bdd0f0c7b` |
+
+1. WSL 用 `~/.local/opt/blueberry-next/launch-zsh`，在已加载相应环境时依次试 `py`、`cond`、`ros`、`cd ./` 和 `grep --ig`。在 Fish 手动模式下输入 `git sw`，按 F6、Esc 检查原行、灰字和 Tab。按 Ctrl+C 后确认清行再输入下一条。[Fish 4 原生按键交接仍有极短的中断风险](p7-0f4a8299.md)。
+2. Windows 在 PowerShell 中运行 `& "$env:LOCALAPPDATA\Blueberry-Next\Blueberry-Next.cmd"`。输入 `git sw` 后检查方向键、分栏、Tab 和取消。另试中文输入法组词、窄窗、选区和历史折行。
+3. 已核验上版的两个程序摘要，见下方 `638639e1`。Windows 备份在 Next 目录的 `previous-7ad72e5.exe.bak`。WSL 在 `~/.cache/blueberry-cross/saved-next/fac1725ae1af40cd7ba68547c96d301dfbfdd869044342ba328cf3a0c9d8180f`。保留原配置、启动器、Beta、Dev 和自动启动选择。
+
+### 本次结论
+
+本机完整的 Windows 和 WSL 性能分组通过，三轮未完成的 Windows 采集分别保留。Fish 手动入口保留原生灰字与显式设置。真实桌面、输入法、作者验收和独立对照分开记录，P7 仍在进行。
+
 ## 试用版 `638639e1`
 
 Windows 和 WSL 已从 `4398a304` 更新到独立 [Next `638639e1`](https://github.com/Drtxdt/Blueberry/commit/638639e1e3f2133f0703c0577118993c15a5c15a)。开发包未签名，版本号仍为 Beta 3。用 `doctor --json` 核对 `build.commit`。[试用和回退](#试用和回退) · [Fish 交接与原生中断时序](p7-0f4a8299.md)

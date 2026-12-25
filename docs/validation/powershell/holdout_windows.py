@@ -142,13 +142,15 @@ def observe(term, mode, task, frequency):
         trigger = term.send(TRIGGER[mode])
     row["after_input_ns"] = trigger - written
     selected = False
-    step = 0
+    step = None
 
     def check():
         nonlocal step, selected
         view = term.view() if term.peer else term.lastview
         stamp = term.received if term.peer else term.frame_ns
         if stamp <= trigger or not term.peer and term.frames <= previous:
+            return False
+        if step is None and stamp - trigger > AUDIT["MENU_NS"]:
             return False
         entries = visible(view, term.peer, task.get("path", False))
         if not echoed(view, edit):
@@ -160,22 +162,29 @@ def observe(term, mode, task, frequency):
             return False
         if "visible_ns" not in row:
             row["labels"] = [name for name, _ in entries]
-        for index, (name, active) in enumerate(entries):
-            if name in task["labels"]:
-                if "visible_ns" not in row:
-                    row["visible_ns"] = stamp - trigger
-                    step = index
-                    selected = active
-                    return True
-                if active:
-                    selected = True
-                    return True
-        return False
+            if not any(name in task["labels"] for name in row["labels"]):
+                return False
+            row["visible_ns"] = stamp - trigger
+        offset = AUDIT["selection_offset"](entries, task["labels"])
+        if offset is None:
+            return False
+        selected = offset == 0
+        if step is None:
+            step = offset
+            return True
+        return selected
 
-    term.wait(check, 1.5)
+    matched = term.wait(check, AUDIT["MENU_NS"] / 1e9)
     if step and not selected:
-        term.send("\x1b[B" * step)
-        term.wait(check, .5)
+        term.send(("\x1b[B" if step > 0 else "\x1b[A") * abs(step))
+        matched = term.wait(check, .5)
+    if not matched:
+        row["timed_out"] = True
+        if term.peer and not visible(term.view(), True) and echoed(term.view(), edit):
+            # A late picker can swallow F10. Wait only to cancel it, without
+            # calling check again or giving a delayed edit any credit.
+            term.wait(lambda: visible(term.view(), True) or
+                      (prompt(term.view()) is not None and not echoed(term.view(), edit)), 2)
     if selected:
         row["accept_ns"] = term.send("\r" if term.peer else "\t") - trigger
         # Allow the external picker to return control before submitting F10.
@@ -185,6 +194,9 @@ def observe(term, mode, task, frequency):
                   and not echoed(term.view(), edit), .5)
     elif visible(term.view(), term.peer):
         term.send("\x1b")
+        if term.peer:
+            require(term.wait(lambda: not visible(term.view(), True) and prompt(term.view()) is not None),
+                    "Picker did not close after cancellation")
         term.drain(.18)
     row["buffer"], row["buffer_ns"] = capture(term, frequency, trigger)
     term.drain(.04)

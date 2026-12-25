@@ -76,6 +76,7 @@ class WindowsHoldoutTests(unittest.TestCase):
     def test_no_enter_if_no_selection_or_direct_edit(self):
         keys, row, score = self.exercise("psc-tab", "git sw", [
             ["TARGET> git sw"], ["TARGET> git sw", "▍> sweep", "▍  switch"], None,
+            ["TARGET> git sw"],
         ])
         self.assertNotIn("\r", keys)
         self.assertNotIn("accept_ns", row)
@@ -86,6 +87,56 @@ class WindowsHoldoutTests(unittest.TestCase):
         self.assertNotIn("\r", keys)
         self.assertNotIn("visible_ns", row)
         self.assertEqual((score["correct"], score["top3"], score["direct"]), (1, 0, 1))
+
+    def test_navigate_from_the_visible_selection_in_both_directions(self):
+        for rows, key, rank in [
+            (["▍  switch", "▍> sweep"], "\x1b[A", 1),
+            (["▍  swap", "▍> sweep", "▍  switch"], "\x1b[B", 3),
+        ]:
+            with self.subTest(key=key):
+                final = ["▍> switch" if "switch" in r else r.replace(">", " ") for r in rows]
+                keys, row, score = self.exercise("psc-f6", "git switch", [
+                    ["TARGET> git sw"], ["TARGET> git sw", *rows],
+                    ["TARGET> git sw", *final], ["TARGET> git switch"],
+                ])
+                self.assertEqual(keys[-2:], [key, "\r"])
+                self.assertEqual(row["labels"].index("switch") + 1, rank)
+                self.assertEqual((row["visible_ns"], score["correct"]), (10, 1))
+
+    def test_wait_for_one_selection_without_retiming_the_first_match(self):
+        keys, row, score = self.exercise("auto", "git switch", [
+            ["TARGET> git sw", "│   ⎇ switch", "│   ⎇ sweep"],
+            ["TARGET> git sw", "│›  ⎇ switch", "│›  ⎇ sweep"],
+            ["TARGET> git sw", "│›  ⎇ switch", "│   ⎇ sweep"],
+            ["TARGET> git switch"],
+        ])
+        self.assertEqual(keys, ["git s", "w", "\t"])
+        self.assertEqual((row["visible_ns"], score["correct"]), (10, 1))
+        keys, row, score = self.exercise("psc-tab", "git sw", [
+            ["TARGET> git sw"], ["TARGET> git sw", "▍> sweep", "▍> switch"], None,
+            ["TARGET> git sw"],
+        ])
+        self.assertNotIn("\r", keys)
+        self.assertEqual((score["top3"], score["correct"]), (1, 0))
+
+    def test_late_picker_is_cancelled_before_capture_without_credit(self):
+        keys, row, score = self.exercise("psc-tab", "git sw", [
+            ["TARGET> git sw"], None, ["TARGET> git sw", "▍> switch"], ["TARGET> git sw"],
+        ])
+        self.assertEqual(keys, ["git s", "w", "\t", "\x1b"])
+        self.assertTrue(row["timed_out"])
+        self.assertEqual((score["top3"], score["correct"], score["trigger_visible"]), (0, 0, None))
+        keys, row, score = self.exercise("psc-tab", "git switch", [
+            ["TARGET> git sw"], None, ["TARGET> git switch"],
+        ])
+        self.assertEqual(keys, ["git s", "w", "\t"])
+        self.assertEqual((score["direct"], score["correct"], score["trigger_buffer"]), (0, 0, None))
+
+    def test_do_not_capture_into_a_stuck_menu(self):
+        with self.assertRaisesRegex(ValueError, "did not close"):
+            self.exercise("psc-tab", "git sw", [
+                ["TARGET> git sw"], None, ["TARGET> git sw", "▍> switch"], None,
+            ])
 
     def test_stale_frame_does_not_count(self):
         keys, row, score = self.exercise("auto", "git sw", [

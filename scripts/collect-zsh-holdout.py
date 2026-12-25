@@ -63,7 +63,14 @@ def edit_visible(screen, shell, text, suffix):
     expected = "BB> " + text + suffix
     line = TRIAL["line_at"](screen, 0)
     if shell != "fish":
-        return line.rstrip(" ") == expected.rstrip(" ")
+        if line.rstrip(" ") != expected.rstrip(" "):
+            return False
+        if not text.endswith(" "):
+            return True
+        # A control-only response looks identical to a trailing space on a
+        # padded terminal row. Wait for the cursor to cross the new column.
+        from wcwidth import wcswidth
+        return screen.cursor.y == 0 and screen.cursor.x == wcswidth("BB> " + text)
     # Fish can suggest a path in dim text after the editable buffer. Do not
     # count the ghost text as a typed key. The real cursor must have moved
     # to the matching column, including when the suffix or a glyph is wide.
@@ -84,9 +91,10 @@ def observe(term, mode, task):
 
     def wait(predicate, seconds):
         offset = 0
+        matched = False
 
         def receive(raw):
-            nonlocal offset
+            nonlocal offset, matched
             chunk = raw[offset:]
             offset = len(raw)
             screen.feed(chunk)
@@ -97,9 +105,11 @@ def observe(term, mode, task):
                 _, marker, frame = raw.rpartition(b"\x1b7")
                 if not marker or "›".encode() not in frame or b"\x1b[0m\x1b8" not in frame:
                     return False
-            return predicate()
+            matched = predicate()
+            return matched
 
         term.read(receive, seconds, partial=True)
+        return matched
 
     def line():
         return TRIAL["line_at"](screen.screen, 0).rstrip(" ")
@@ -132,10 +142,12 @@ def observe(term, mode, task):
     row["after_input_ns"] = trigger - written
 
     selected = False
-    step = 0
+    step = None
 
     def check():
         nonlocal selected, step
+        if step is None and term.received - trigger > AUDIT["MENU_NS"]:
+            return False
         if manual != (screen.primary is not None):
             # Credit a unique insertion only after reading the real buffer.
             if not (mode.startswith("psc-") and line() != target
@@ -159,24 +171,29 @@ def observe(term, mode, task):
         if "visible_ns" not in row:
             row["labels"] = [name for name, _ in entries]
             row["retained"] = retained
-        for pos, (name, active) in enumerate(entries):
-            if name not in task["labels"]:
-                continue
-            if "visible_ns" not in row:
-                row["visible_ns"] = term.received - trigger
-                step = pos
-                selected = active
-                return True
-            if active:
-                selected = True
-                return True
-        return False
+            if not any(name in task["labels"] for name in row["labels"]):
+                return False
+            row["visible_ns"] = term.received - trigger
+        offset = AUDIT["selection_offset"](entries, task["labels"])
+        if offset is None:
+            return False
+        selected = offset == 0
+        if step is None:
+            step = offset
+            return True
+        return selected
 
-    wait(check, 1.5)
+    matched = wait(check, AUDIT["MENU_NS"] / 1e9)
     if step and not selected:
-        for _ in range(step):
-            term.write(TRIAL["DOWN"])
-        wait(check, .5)
+        for _ in range(abs(step)):
+            term.write(TRIAL["DOWN"] if step > 0 else b"\x1b[A")
+        matched = wait(check, .5)
+    if not matched:
+        row["timed_out"] = True
+        if manual and screen.primary is None:
+            # Preserve the miss. A late alternate screen must receive cancel
+            # before the editor can read F10. Never accept during cleanup.
+            wait(lambda: screen.primary is not None, 2)
     if selected and (screen.primary is not None) == manual:
         # The peer's Enter key must only reach a confirmed alternate screen.
         row["accept_ns"] = term.write(TRIAL["ACCEPT"][mode]) - trigger

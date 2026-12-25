@@ -54,6 +54,22 @@ class HoldoutScoringTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 OBSERVE(task, mode, dict(row, **patch))
 
+    def test_timeout_keeps_the_miss_in_the_denominator(self):
+        row = self.runs[1]["rows"][0]
+        for patch in (dict(timed_out=1), dict(timed_out=True),
+                      dict(visible_ns=CHECK["MENU_NS"] + 1, accept_ns=None, buffer_ns=2_000_000_000)):
+            with self.assertRaises(ValueError):
+                OBSERVE(example()[0], "psc-tab", dict(row, **patch))
+        row.update(labels=[], visible_ns=None, accept_ns=None, timed_out=True, buffer_ns=2_000_000_000)
+        rounds = self.audit()["results"]["zh-CN"]
+        self.assertEqual([[r["groups"][mode]["timeouts"] for mode in ("manual", "psc-tab")] for r in rounds],
+                         [[0, 1], [0, 0]])
+        result = rounds[0]["groups"]["psc-tab"]
+        self.assertEqual(result["timeouts"], 1)
+        self.assertEqual(result["shared"]["timed"], 1)
+        self.assertEqual(result["shared"]["correct"], 0)
+        self.assertIsNone(result["shared"]["trigger_buffer"]["p95_ns"])
+
     def setUp(self):
         task, row = example()
         plan = dict(deck_sha256="a"*64, shell="zsh", editor="b"*64, blueberry="c"*64, peer="d"*64,
