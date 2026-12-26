@@ -70,6 +70,26 @@ fn signatures(shell: Shell) -> Option<&'static Table> {
     }
 }
 
+/// Provisional command names for the Windows direct host. Only stock cmdlets
+/// from the matching edition qualify. Real functions and aliases come from
+/// the runspace, never from a reference machine's parameter table.
+pub(crate) fn stock_cmdlets(shell: Shell) -> Vec<crate::model::ShellCommand> {
+    let Some(table) = signatures(shell) else {
+        return Vec::new();
+    };
+    let mut commands: Vec<_> = table
+        .values()
+        .filter(|sig| sig.kind == CandidateKind::Cmdlet)
+        .map(|sig| crate::model::ShellCommand {
+            name: sig.command.into(),
+            kind: "Cmdlet".into(),
+            definition: String::new(),
+        })
+        .collect();
+    commands.sort_unstable_by(|a, b| a.name.cmp(&b.name));
+    commands
+}
+
 const COMMON: &str = "Verbose:SwitchParameter::vb Debug:SwitchParameter::db ErrorAction:ActionPreference::ea WarningAction:ActionPreference::wa InformationAction:ActionPreference::infa ErrorVariable:String::ev WarningVariable:String::wv InformationVariable:String::iv OutVariable:String::ov OutBuffer:Int32::ob PipelineVariable:String::pv";
 const PROGRESS: &str = "ProgressAction:ActionPreference::proga";
 
@@ -459,6 +479,28 @@ mod tests {
             .into_iter()
             .map(|c| c.name)
             .collect()
+    }
+
+    #[test]
+    fn cold_command_names_are_stable_and_edition_scoped() {
+        assert!(stock_cmdlets(Shell::Bash).is_empty());
+        for shell in [Shell::Powershell, Shell::Pwsh] {
+            let names = stock_cmdlets(shell);
+            assert!(names.windows(2).all(|w| w[0].name < w[1].name));
+            assert!(
+                names
+                    .iter()
+                    .all(|c| c.kind == "Cmdlet" && c.definition.is_empty())
+            );
+            let has = |s: &str| names.iter().any(|c| c.name == s);
+            assert!(has("Get-ChildItem") && has("Get-Date") && has("Sort-Object"));
+            assert!(!has("Compress-Archive"));
+            assert_eq!(
+                has("Get-HotFix"),
+                shell == Shell::Powershell || cfg!(windows)
+            );
+            assert_eq!(has("Get-WmiObject"), shell == Shell::Powershell);
+        }
     }
 
     #[test]

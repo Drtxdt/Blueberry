@@ -9,6 +9,7 @@ pub(super) struct Work {
     pub(super) refresh: bool,
     pub(super) stop: bool,
     pub(super) commands: Option<Vec<ShellCommand>>,
+    pub(super) seed_stock_cmdlets: bool,
     pub(super) system_commands: Option<Vec<ShellCommand>>,
     pub(super) query: Option<Query>,
     pub(super) environment: Option<(String, String)>,
@@ -119,6 +120,7 @@ impl Worker {
                     && (!work.started
                         || (!work.refresh
                             && work.commands.is_none()
+                            && !work.seed_stock_cmdlets
                             && work.system_commands.is_none()
                             && work.query.is_none()
                             && work.environment.is_none()
@@ -159,10 +161,8 @@ impl Worker {
                 let reload_catalog = work.catalog_path.take();
                 let commands = work.commands.take();
                 let declarations = work.system_commands.take();
-                let commands_changed = commands.is_some() || declarations.is_some();
-                if let Some(commands) = declarations {
-                    system_commands = commands;
-                }
+                let seed = std::mem::take(&mut work.seed_stock_cmdlets);
+                let commands_changed = commands.is_some() || declarations.is_some() || seed;
                 let query = work.query.take();
                 let query_changed = query.is_some();
                 if let Some(query) = query.as_ref() {
@@ -191,6 +191,14 @@ impl Worker {
                     environment = Some(env);
                 }
                 drop(work);
+                // A cached snapshot can arrive before the first prompt. Even an
+                // empty inventory is authoritative. Build the fallback off the
+                // input thread and outside the mailbox lock.
+                if let Some(commands) = declarations {
+                    system_commands = commands;
+                } else if seed {
+                    system_commands = crate::powershell_parameters::stock_cmdlets(shell);
+                }
                 if environment_changed {
                     cache_writer.invalidate();
                 }
@@ -801,6 +809,59 @@ mod environment_tests {
             queued_at: Instant::now(),
         }
     }
+    #[test]
+    fn cold_cmdlets_yield_to_session_and_to_even_empty_metadata() {
+        use crate::model::CandidateKind::{Cmdlet, Function};
+
+        let root = tempfile::tempdir().unwrap();
+        let (tx, rx) = mpsc::sync_channel(256);
+        let worker = Worker::new(
+            root.path().join("commands.json"),
+            root.path().join("specs"),
+            root.path().join("sources.json"),
+            tx,
+            Trace::default(),
+            blueberry_cli::Shell::Powershell,
+        );
+        worker.update(|w| w.seed_stock_cmdlets = true);
+        for (revision, wanted) in [(1, Some(Cmdlet)), (2, Some(Function)), (3, None)] {
+            let mut q = query(root.path(), revision);
+            q.line = "Get-Date | Get-Ch".into();
+            q.cursor = q.line.len();
+            worker.update(|w| {
+                w.started = true;
+                w.environment = Some((root.path().to_string_lossy().into_owned(), ".EXE".into()));
+                w.query = Some(q);
+                if revision == 2 {
+                    w.commands = Some(vec![ShellCommand {
+                        name: "Get-ChildItem".into(),
+                        kind: "Function".into(),
+                        definition: String::new(),
+                    }]);
+                } else if revision == 3 {
+                    w.commands = Some(Vec::new());
+                    w.system_commands = Some(Vec::new());
+                }
+            });
+            loop {
+                if let HostEvent::Completion(r, completion, _) =
+                    rx.recv_timeout(std::time::Duration::from_secs(10)).unwrap()
+                    && r == revision
+                    && !completion.pending
+                {
+                    let kinds: Vec<_> = completion
+                        .candidates
+                        .iter()
+                        .filter(|c| c.label == "Get-ChildItem")
+                        .map(|c| c.kind)
+                        .collect();
+                    assert_eq!(kinds.as_slice(), wanted.as_slice());
+                    break;
+                }
+            }
+        }
+    }
+
     #[test]
     fn environment_updates_wake_idle_worker_and_replace_commands() {
         let root = tempfile::tempdir().unwrap();

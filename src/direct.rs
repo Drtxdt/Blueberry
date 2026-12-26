@@ -1139,6 +1139,9 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
         trace.clone(),
         crate::powershell_parameters::editor(&options.shell),
     );
+    // System-module enumeration may outlive the first edits on a cold
+    // machine. Never wait for it or mark the metadata snapshot complete.
+    worker.update(|w| w.seed_stock_cmdlets = true);
     let changed = tx.clone();
     crate::hub::on_commands_change(move || {
         let _ = changed.try_send(HostEvent::CommandsChanged);

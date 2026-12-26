@@ -20,6 +20,14 @@ class Stream(pyte.ByteStream):
     csi = dict(pyte.ByteStream.csi, S="scroll_up")
 
 
+# Fish 4.0 switches keyboard protocols around bindings. These CSI controls
+# set kitty flags and xterm modifyOtherKeys, without printing any cells.
+# pyte otherwise draws the digits from CSI = 5 u as ordinary input.
+_KEYBOARD_MODES = (b"\033[=0u", b"\033[=5u", b"\033[>4;0m", b"\033[>4;1m")
+_PENDING = {code[:i] for code in (*_KEYBOARD_MODES, b"\033[?1049h", b"\033[?1049l")
+            for i in range(1, len(code))}
+
+
 class TerminalScreen:
     def __init__(self, width, height):
         self.screen = Screen(width, height)
@@ -30,10 +38,12 @@ class TerminalScreen:
     def feed(self, chunk):
         data = self.partial + chunk
         start = data.rfind(b"\033")
-        if start >= 0 and b"\033[?1049".startswith(data[start:]):
+        if start >= 0 and data[start:] in _PENDING:
             self.partial, data = data[start:], data[:start]
         else:
             self.partial = b""
+        for code in _KEYBOARD_MODES:
+            data = data.replace(code, b"")
         for part in re.split(rb"(\033\[\?1049[hl])", data):
             if part == b"\033[?1049h":
                 assert self.primary is None

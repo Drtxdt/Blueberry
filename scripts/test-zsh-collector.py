@@ -156,6 +156,22 @@ class CollectorTests(unittest.TestCase):
         self.assertNotIn("accept_ns", row)
         self.assertEqual(term.sent, [PREFIX + b"\x02" * 3, b"w", TRIAL["CAPTURE"]])
 
+    def test_fish_keyboard_modes_never_become_edit_text(self):
+        off = b"\x1b[?2004l\x1b[>4;0m\x1b[=0u\x1b>"
+        on = b"\x1b[?2004h\x1b[>4;1m\x1b[=5u\x1b="
+        edit = b"BB> " + off + b"0" + on + b"5" + off + b"u" + on
+        for i in range(len(edit) + 1):
+            screen = TRIAL["TerminalScreen"](120, 30)
+            screen.feed(edit[:i])
+            screen.feed(edit[i:])
+            self.assertTrue(CHECK["edit_visible"](screen.screen, "fish", "05u", ""), i)
+            self.assertEqual(TRIAL["line_at"](screen.screen, 0).rstrip(), "BB> 05u")
+        for byte in b"\x1b[?1049h" + on + b"x" + off + b"\x1b[?1049l\x1b[1D":
+            screen.feed(bytes([byte]))
+        self.assertIsNone(screen.primary)
+        self.assertFalse(CHECK["edit_visible"](screen.screen, "fish", "05u", ""))
+        self.assertTrue(CHECK["edit_visible"](screen.screen, "fish", "05", "u"))
+
     def test_fish_ghost_text_requires_the_actual_cursor(self):
         screen = TRIAL["TerminalScreen"](120, 30)
         screen.feed("BB> git settings.toml\r\x1b[9C".encode())

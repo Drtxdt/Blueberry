@@ -316,11 +316,17 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
         if functions -q fish_mode_prompt
             functions -c fish_mode_prompt __blueberry_mode
         end
+        # Fish 3.3–3.6 can emit CR without restoring the edit column when
+        # repaint-mode sees an unchanged mode prompt. Alternate two SGR
+        # resets with identical appearance, so Fish paints the new cursor
+        # from its cached prompt without running the user's prompt again.
+        set -g __blueberry_reset \e\[0m \e\[m
         function fish_mode_prompt
             if functions -q __blueberry_mode
                 __blueberry_mode
             end
-            printf '\e[0m'
+            printf '%s' "$__blueberry_reset[1]"
+            set -g __blueberry_reset $__blueberry_reset[2..1]
             __blueberry_update
         end
     end
@@ -338,15 +344,19 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
                 set -g __blueberry_geometry fish\t$fish_pid\t$COLUMNS\t$LINES
             end
             __blueberry_measure
-            # Fish parses a binding's script on every key. Parse the packet
-            # body once, and redirect the whole function only after checking
-            # the live FIFO. A nested reader must never open this stream.
+            # Fish parses the binding on every key. Keep the guard and
+            # redirection in the already parsed function. A nested reader
+            # must never open the FIFO, even for an empty edit.
             function __blueberry_send
-                commandline -C
-                and commandline
-                printf "%s\t%s\0" "$__blueberry_geometry" "$PWD"
+                if test -p "$__blueberry_in"
+                    begin
+                        commandline -C
+                        and commandline
+                        printf "%s\t%s\0" "$__blueberry_geometry" "$PWD"
+                    end >"$__blueberry_in"
+                end
             end
-            set insert 'test -p "$__blueberry_in"; and __blueberry_send >"$__blueberry_in"'
+            set insert __blueberry_send
             # The automatic list already offers completions. Keep an
             # explicit preference and leave the parent Fish unchanged.
             if not set -q fish_autosuggestion_enabled
