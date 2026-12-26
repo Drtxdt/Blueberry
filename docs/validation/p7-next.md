@@ -4,6 +4,24 @@
 
 [Windows 系统索引加载期间的补全](p7-windows-cold.md) · [Fish 光标、灰字及输入延迟](p7-fish-62e050e3.md) · [第一套独立对照](p7-holdout-57070c66.md)。这些检查保留了原始失败与中断记录。
 
+## 试用版 `f33e7776`
+
+Windows 和 WSL 的独立 Next 已从 `57070c66` 更新到 [`f33e7776`](https://github.com/Drtxdt/Blueberry/commit/f33e7776c1d4469334171a760b0d15cd1829d588)。原有配置、启动器、Beta、Dev 和自动启动设置保留。版本号仍显示 Beta 3，运行 `doctor --json` 核对 `build.commit`。开发包未签名。[试用和回退](#试用和回退) · [本机与 CI 分开复算](p7-f33e7776.md) · [本机分组](p7-f33e7776.json)
+
+| 文件 | SHA-256 |
+| --- | --- |
+| Windows 核心 ZIP | `55273C403982CBBD3DF269656D267701C198719F107DEF5FE16372A6F2505E80` |
+| Windows EXE | `C194F4841FEA1424E6DC64C1A42CEF1196891D514040160DF90510442E9CBE47` |
+| Linux GNU 包 | `817ceb8cc5a230612c0e45fdff701cecb3720b7a27bdf9b194b9be23e7a73061` |
+| Linux 程序 | `8aa9e9fc2ebb9330aae1bf7d2da26d26b1e9b247234b834d489c4c239a43387b` |
+
+1. Windows 在 PowerShell 中运行 `& "$env:LOCALAPPDATA\Blueberry-Next\Blueberry-Next.cmd"`。启动后立即输入 `Get-Ch`，检查系统索引就绪前后的下拉菜单。关闭说明后另试 `cargo build --features `。
+2. 在 WSL 运行 `~/.local/opt/blueberry-next/launch-zsh`。试用 `py`、`cond`、`ros`、`cd ./`、`grep --ig`。Fish 另测 `grep --i` 后继续输入 `g`，确认光标和 Tab 回填。手动入口保留原生灰字、Tab、历史键与显式偏好。
+3. Linux PowerShell 使用 `~/.local/opt/blueberry-next/launch-pwsh`，要求当前会话能找到 `pwsh`。本机只有独立测试版时，可用 `PATH="$HOME/.cache/blueberry-cross/pwsh-7.6.6/files:$PATH" ~/.local/opt/blueberry-next/launch-pwsh`。该写法用于 Bash 和 Zsh，不修改启动文件。
+4. Windows 备份位于 Next 目录下的 `previous-39939eb.exe.bak`，WSL 备份位于 `~/.cache/blueberry-cross/saved-next/5f775e185262151ed0bb23872fc9b96cadefcbb2ad74a82ee090e44bdd0f0c7b`。使用下方 `57070c66` 的程序摘要作为恢复来源摘要，使用本表的程序摘要作为当前安装摘要。
+
+**P7 仍在进行。** Windows 5.1 配 PSReadLine 2.4.5 关闭说明时，以及 Fish 4.9.3 的自动入口，Cargo 首项仍有超限。第一套独立对照已全量完成，冻结版未达标，第二套保持封存。
+
 ## 并行试用版 `55f3ddc4`
 
 [独立试用入口、原包摘要与复测说明](p7-55f3ddc4.md) · [后续开发包与 Fish 按键复查](p7-c9337d9b.md)。这版修复了连续按键后的 PowerShell 重绘、pip 参数顺序和 Windows PowerShell 5.1 参数模糊匹配。公开回填测试在 Windows 上通过 144 项，WSL 上通过 224 项。保留旧入口和独立对照的冻结包。新版本仍需完成性能和桌面验收。

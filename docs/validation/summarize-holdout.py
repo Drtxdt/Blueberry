@@ -36,7 +36,11 @@ def public_rounds(score, pair):
 
 
 def trial(directory, position, plan, expected, registration, index):
-    receipt = read((directory / "status.json").read_bytes())
+    status = directory / "status.json"
+    lost = directory / "interrupted.json"
+    require(not (status.exists() and lost.exists()), "Conflicting collector receipts")
+    raw_receipt = (lost if lost.exists() else status).read_bytes()
+    receipt = read(raw_receipt)
     require(receipt["plan_digest"] == expected and type(receipt["position"]) is int
             and receipt["position"] == position,
             "Run assigned to a different plan")
@@ -53,6 +57,17 @@ def trial(directory, position, plan, expected, registration, index):
     if data is not None:
         result["observations"] = digest(data)
     require(receipt.get("observations_hash") == result.get("observations"), "Observation bytes changed")
+    if lost.exists():
+        # The runner vanished before it could record a return code. Never
+        # discard populated observations or reinterpret an in-flight directory.
+        require(data == b"" and "exit_code" not in receipt and "counts" not in receipt
+                and not (directory / "score.json").exists()
+                and receipt.get("reason") == "runner_lost_before_write",
+                "Expected an empty interrupted run")
+        log = (directory / "output.log").read_bytes()
+        require(log and digest(log) == receipt.get("output_hash"), "Changed interruption log")
+        result.update(interrupted=True, counts=[], interruption=digest(raw_receipt))
+        return result
     require(type(receipt["exit_code"]) is int, "Missing collector status")
     report = read(data) if data is not None else None
     counts = receipt.get("counts", [])
@@ -112,7 +127,12 @@ def summarize(root, deck, expected, registration):
                 continue
             require(not any(not r.get("interrupted") for r in result["attempts"]),
                     "Run follows a finished or pending attempt")
-            if (directory / "status.json").exists():
+            if result["attempts"] and "interruption" in result["attempts"][-1]:
+                version = int(batch.name.split("-")[1])
+                restart = read((root / f"collector-v{version}.json").read_bytes())
+                require(restart.get("interruption") == result["attempts"][-1]["interruption"]
+                        and restart.get("registry") == expected, "Unregistered restart")
+            if (directory / "status.json").exists() or (directory / "interrupted.json").exists():
                 result["attempts"].append(trial(directory, position, plan, plans[tag], registration, expected))
             else:
                 result["attempts"].append(dict(pending=True))

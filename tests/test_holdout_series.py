@@ -82,6 +82,42 @@ class SeriesTests(unittest.TestCase):
         self.assertEqual((result["completed"], result["completed_edits"], result["total_edits"]), (0, 0, 8))
         self.assertEqual(result["interrupted"], 1)
 
+    def lost_runner(self, raw=b""):
+        path = self.root / "trial-01/fake"
+        path.mkdir(parents=True)
+        log = b"private session started"
+        (path / "output.log").write_bytes(log)
+        (path / "observations.json").write_bytes(raw)
+        put(path / "interrupted.json", dict(plan_digest=self.signature, position=1,
+            observations_hash=digest(raw), output_hash=digest(log), reason="runner_lost_before_write"))
+        return path
+
+    def test_lost_runner_requires_registration_before_retry(self):
+        path = self.lost_runner()
+        result = self.summary()
+        self.assertEqual((result["completed_edits"], result["interrupted"]), (0, 1))
+        self.assertNotIn("private", json.dumps(result))
+        retry = self.record(2)
+        with self.assertRaisesRegex(ValueError, "Unregistered restart"):
+            self.summary()
+        collector = put(self.root / "collector-v2.json", dict(registry=self.index,
+                        interruption=digest((path / "interrupted.json").read_bytes())))
+        status = retry / "status.json"
+        put(status, dict(json.loads(status.read_bytes()), collector=collector))
+        result = self.summary()
+        self.assertEqual((result["completed_edits"], result["interrupted"]), (8, 1))
+        (path / "output.log").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "interruption log"):
+            self.summary()
+
+    def test_cannot_discard_observations_or_override_an_exit_code(self):
+        path = self.lost_runner(b"{}")
+        with self.assertRaisesRegex(ValueError, "empty interrupted run"):
+            self.summary()
+        put(path / "status.json", {"exit_code": 0})
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            self.summary()
+
     def test_no_retry_after_success(self):
         self.record()
         self.record(2)
