@@ -140,6 +140,7 @@ function __blueberry_stop --on-event fish_preexec --on-event fish_exit
     end
     set -e __blueberry_previous
     set -e __blueberry_skip
+    set -e __blueberry_reflow
     __blueberry_clear
     set -g __blueberry_in ''
 end
@@ -154,6 +155,7 @@ function __blueberry_cancel --on-event fish_cancel
     end
     set -e __blueberry_previous
     set -e __blueberry_skip
+    set -e __blueberry_reflow
     # A signal can interrupt read -z before it drains a reply, leaving a
     # control packet for the next edit. Cancellation needs no acknowledgement.
     if test @AUTO@ = 1; and test -p "$__blueberry_in"
@@ -255,7 +257,12 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
         if test -p "$__blueberry_in"; and not set -q __blueberry_conflict
             set -l line (commandline -b)
             set -l point (commandline -C)
-            if set -q line[2]
+            if set -q __blueberry_reflow
+                set -e __blueberry_reflow
+                if not set -q line[2]
+                    printf 'resize\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
+                end
+            else if set -q line[2]
                 printf 'clear\0' >"$__blueberry_in"
             else if set -q __blueberry_geometry; or test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
                 set -g __blueberry_point -1
@@ -275,8 +282,20 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
     end
     # Keep interrupt processing inside Fish. A signal-driven snapshot can
     # swallow a simultaneous Ctrl+C, leaving the command in the buffer.
-    function __blueberry_resize --on-variable COLUMNS
+    function __blueberry_resize --on-variable COLUMNS --on-variable LINES
+        test -p "$__blueberry_in"; or return
+        set -q __blueberry_conflict; and return
         set -g __blueberry_resized 1
+        # Older Fish can run this handler before both dimensions have
+        # changed. Queue one mode repaint so the editor finishes reflowing
+        # the input before we reformat the selected row.
+        set -q __blueberry_reflow; and return
+        set -g __blueberry_reflow 1
+        if set -q __blueberry_reset
+            commandline -f repaint-mode
+        else
+            __blueberry_update
+        end
     end
     set -l update __blueberry_update
     # Fish 4.0.2 loops on a catch-all binding that combines self-insert
@@ -369,13 +388,12 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             # Fish 4 lets the binding observe the completed native delete.
             # Running a second prompt here can consume a pending Ctrl+C.
             __blueberry_map $mode \x7f backward-delete-char __blueberry_update
-        else if set -q __blueberry_refresh_mode
-            # Avoid invoking the user's full prompt (including VCS jobs)
-            # just as a subsequent Ctrl+C is delivered after Backspace.
+        else if string match -q '3.*' -- "$version"
+            # The alternating mode reset also restores the cursor across a
+            # soft wrap on 3.3. A full prompt here can give the next Ctrl+C
+            # to a VCS job instead of clearing the editor.
             __blueberry_map $mode \x7f backward-delete-char $flush repaint-mode
         else
-            # In particular Fish 3.3 must reflow the physical cursor row
-            # after deleting a character on the second line of a soft wrap.
             __blueberry_map $mode \x7f backward-delete-char $flush repaint
         end
         __blueberry_map $mode \cu backward-kill-line $flush $update

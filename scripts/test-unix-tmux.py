@@ -46,7 +46,8 @@ def isolated_server(tmp, env):
                         server.wait()
 
 
-def exercise(exe, shell, automatic=False):
+def exercise(exe, shell, automatic=False, *, second=False):
+    accepted = "git show" if second else "git switch"
     with TemporaryDirectory(prefix="blueberry-tmux-") as tmp:
         env = {
             "PATH": os.environ["PATH"], "HOME": tmp, "USER": "tester",
@@ -59,7 +60,7 @@ def exercise(exe, shell, automatic=False):
         # Only an actual attempt to run the line under test is a submission.
         stub.write_text("""#!/bin/sh
 case "$1" in
-    sw|switch) echo UNEXPECTED_SUBMISSION; touch "$HOME/submitted" ;;
+    sw|switch|show) echo UNEXPECTED_SUBMISSION; touch "$HOME/submitted" ;;
     *) exit 1 ;;
 esac
 """)
@@ -117,20 +118,36 @@ esac
                 wait_for("switch")
                 tmux("send-keys", "Down")
                 wait_for("2/2")
-                tmux("send-keys", "Up")
-                wait_for("1/2")
+                if not second:
+                    tmux("send-keys", "Up")
+                    wait_for("1/2")
             else:
                 tmux("send-keys", "F6")
             wait_for("switch")
             tmux("resize-window", "-x", "55", "-y", "16")
             wait_for("switch")
+            if second:
+                # Reflowed remnants of a wide frame may still say "switch".
+                # Require the second row in the new one-column menu, then
+                # verify that Tab really inserts the highlighted command.
+                until = time.monotonic()+7
+                while time.monotonic()<until:
+                    view = tmux("capture-pane", "-p")
+                    if "2/2" in view and any(
+                        "›" in line and "show" in line and line.endswith("│")
+                        for line in view.splitlines()
+                    ):
+                        break
+                    time.sleep(.04)
+                else:
+                    raise AssertionError((shell, "selection after resize", view[-1300:]))
             tmux("send-keys", "Tab")
             # The menu header itself previews "git switch". Require the
             # shell view after the alternate screen has actually closed.
             until = time.monotonic()+7
             while time.monotonic()<until:
                 active, current, view = editor_row()
-                if not active and current.endswith("git switch") and "Blueberry" not in view:
+                if not active and current.endswith(accepted) and "Blueberry" not in view:
                     break
                 time.sleep(.04)
             else:
@@ -140,8 +157,8 @@ esac
                 # resize. SIGINT at that point can interrupt the prompt job
                 # instead of the editor. Verify a reversible native edit first.
                 # Fish --no-config doesn't guarantee Home/End bindings.
-                for key, expected in (("x", ("git switchx", "git switch x")),
-                                      ("BSpace", ("git switch",))):
+                for key, expected in (("x", (accepted + "x", accepted + " x")),
+                                      ("BSpace", (accepted,))):
                     tmux("send-keys", key)
                     until = time.monotonic()+7
                     while time.monotonic()<until:
@@ -157,10 +174,10 @@ esac
                 active, current, view = editor_row()
                 if "UNEXPECTED_SUBMISSION" in view:
                     raise AssertionError((shell, "submitted buffer", view))
-                if not active and current and not current.endswith("git switch"):
+                if not active and current and not current.endswith(accepted):
                     break
                 time.sleep(.04)
-            cancelled = not active and current and not current.endswith("git switch")
+            cancelled = not active and current and not current.endswith(accepted)
             if shell == "fish":
                 tmux("send-keys", "F10")
                 evidence = Path(tmp)/"line"
@@ -189,7 +206,8 @@ esac
                 raise AssertionError((shell, "exit status", status, state))
             if (Path(tmp)/"submitted").exists():
                 raise AssertionError((shell, "submitted buffer"))
-    print("PASS tmux", shell, "automatic" if automatic else "manual", "resize / accept / interrupt / exit", flush=True)
+    print("PASS tmux", shell, "automatic" if automatic else "manual", accepted,
+          "resize / accept / interrupt / exit", flush=True)
 
 
 if __name__ == "__main__":
@@ -205,3 +223,5 @@ if __name__ == "__main__":
         for i in range(args.repeat):
             exercise(str(args.exe.resolve()), name)
             exercise(str(args.exe.resolve()), name, automatic=True)
+        if name == "fish":
+            exercise(str(args.exe.resolve()), name, automatic=True, second=True)

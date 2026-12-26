@@ -45,6 +45,13 @@ impl Overlay {
         self.owner > 0 && tcgetpgrp(tty).is_ok_and(|p| p.as_raw() == self.owner)
     }
 
+    fn needs_reflow(&self, edit: &Edit<'_>) -> bool {
+        self.rows > 0
+            && self.owner == edit.owner
+            && self.snapshot == edit.snapshot
+            && self.size != edit.size
+    }
+
     fn draw(&mut self, tty: &mut File, frame: &str) -> Result<()> {
         let previous = std::mem::take(&mut self.rows);
         self.edit.clear();
@@ -289,6 +296,34 @@ impl Link {
                 line.split_once('\t').unwrap_or((line, ""))
             };
             let polled = std::mem::take(&mut burst_end);
+            // A resize is a request to lay out the current selection again.
+            // It must not reopen a dismissed list, reset the highlighted row
+            // or supersede an initial completion that hasn't arrived yet.
+            if action == "resize" {
+                if let Some(edit) = parse_edit(data, false, &mut normalized)
+                    && view.needs_reflow(&edit)
+                    && view.foreground(&tty)
+                {
+                    // Fish runs its mode prompt *before* clearing to the end
+                    // of the screen. Give that native repaint one frame.
+                    // An editor packet wakes us immediately, including Tab,
+                    // cancellation or a second change of dimensions.
+                    if self.reader.buffer().is_empty() {
+                        edit_pending(self.reader.get_ref(), Duration::from_millis(16))?;
+                    }
+                    revision += 1;
+                    let (cols, rows) = edit.size;
+                    view.size = edit.size;
+                    request.clear();
+                    writeln!(
+                        request,
+                        "size\t{cols}\t{rows}\nresize\t{revision}\t{}",
+                        edit.snapshot
+                    )?;
+                    send.write_all(&request)?;
+                }
+                continue;
+            }
             revision += 1;
             match action {
                 "env" | "shell" if !data.chars().any(|c| c.is_control() && c != '\t') => {
@@ -372,8 +407,35 @@ impl Link {
 
 #[cfg(test)]
 mod tests {
-    use super::{Edit, PACKET_LIMIT, parse_edit, read_packet};
+    use super::{Edit, Overlay, PACKET_LIMIT, parse_edit, read_packet};
     use std::io::BufReader;
+
+    #[test]
+    fn resizing_needs_the_same_visible_edit_and_a_new_geometry() {
+        let mut view = Overlay {
+            owner: 7,
+            rows: 6,
+            size: (110, 26),
+            snapshot: "6\t/tmp\tgit sw".to_owned(),
+            ..Default::default()
+        };
+        let mut scratch = String::new();
+        for (packet, expected) in [
+            ("7\t55\t16\t6\t/tmp\tgit sw", true),
+            ("7\t110\t16\t6\t/tmp\tgit sw", true),
+            ("7\t110\t26\t6\t/tmp\tgit sw", false),
+            ("8\t55\t16\t6\t/tmp\tgit sw", false),
+            ("7\t55\t16\t5\t/tmp\tgit sw", false),
+            ("7\t55\t16\t6\t/var\tgit sw", false),
+            ("7\t55\t16\t6\t/tmp\tgit sh", false),
+        ] {
+            let edit = parse_edit(packet, false, &mut scratch).unwrap();
+            assert_eq!(view.needs_reflow(&edit), expected, "{packet}");
+        }
+        view.rows = 0;
+        let edit = parse_edit("7\t55\t16\t6\t/tmp\tgit sw", false, &mut scratch).unwrap();
+        assert!(!view.needs_reflow(&edit));
+    }
 
     #[test]
     fn oversized_input_discards_one_delimited_record_without_losing_the_next_key() {

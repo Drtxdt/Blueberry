@@ -286,7 +286,7 @@ impl Engine {
                         .drive(&mut input, &mut out)?;
                     return Ok(());
                 }
-                "auto" | "next" | "prev" | "take" | "accepted" => {
+                "auto" | "next" | "prev" | "take" | "accepted" | "resize" => {
                     let mut response = String::new();
                     let mut watch = None;
                     if kind == "auto" {
