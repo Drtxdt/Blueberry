@@ -149,6 +149,10 @@ fn send_unicode_input(h: &mut Harness, input: &str) -> Result<()> {
     if input.is_ascii() {
         return h.send(input.as_bytes());
     }
+    send_native_input(h, input, 1)
+}
+
+fn send_native_input(h: &mut Harness, input: &str, first_repeat: u16) -> Result<()> {
     // Compare exact UTF-16 native editor input. Old ConPTY clamps CSI values
     // to 32767 (terminal#12977); raw UTF-8 synthesis instead depends on the
     // code page temporarily restored by PSReadLine. Wire decoding retains its
@@ -161,6 +165,7 @@ fn send_unicode_input(h: &mut Harness, input: &str) -> Result<()> {
             h.process_id().context("missing console owner")?.to_string(),
         )
         .env("BLUEBERRY_UNICODE_INPUT", input)
+        .env("BLUEBERRY_FIRST_REPEAT", first_repeat.to_string())
         .creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW)
         .output()?;
     ensure!(
@@ -184,6 +189,7 @@ fn native_unicode_input_helper() -> Result<()> {
     };
     let pid: u32 = std::env::var("BLUEBERRY_UNICODE_CONSOLE_PID")?.parse()?;
     let text = std::env::var("BLUEBERRY_UNICODE_INPUT")?;
+    let first_repeat: u16 = std::env::var("BLUEBERRY_FIRST_REPEAT")?.parse()?;
     unsafe {
         FreeConsole();
     }
@@ -211,7 +217,7 @@ fn native_unicode_input_helper() -> Result<()> {
             let mut record: INPUT_RECORD = unsafe { std::mem::zeroed() };
             record.EventType = KEY_EVENT as u16;
             record.Event.KeyEvent.bKeyDown = down;
-            record.Event.KeyEvent.wRepeatCount = 1;
+            record.Event.KeyEvent.wRepeatCount = if records.is_empty() { first_repeat } else { 1 };
             record.Event.KeyEvent.wVirtualKeyCode = if unit == 13 { 13 } else { 0 };
             record.Event.KeyEvent.uChar.UnicodeChar = unit;
             records.push(record);
@@ -384,14 +390,20 @@ fn plain_psreadline_preserves_the_same_unicode_input() -> Result<()> {
     harness.finish(TIMEOUT)
 }
 
+// Package acceptance must exercise the selected executable even for fixtures
+// with their own profile, editor selection, or module search path.
+fn product_executable() -> std::path::PathBuf {
+    std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into())
+}
+
 fn start(directory: &std::path::Path) -> Result<Harness> {
     start_with_delay(directory, 0)
 }
 
 fn start_with_delay(directory: &std::path::Path, delay: u32) -> Result<Harness> {
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     start_delayed_executable(directory, delay, &executable)
 }
 
@@ -654,6 +666,43 @@ fn direct_wake_latency_qualification() -> Result<()> {
     Ok(())
 }
 
+// 0xE0434352 alone identifies neither the exception nor its owner. Match
+// the observed frames in order, even when ConPTY wraps a long type name.
+fn interrupt_stack_matches_28299(exit: Option<u64>, screen: &str) -> bool {
+    if exit != Some(0xe0434352) {
+        return false;
+    }
+    let unwrapped = screen.split_whitespace().collect::<String>();
+    let mut tail = unwrapped.as_str();
+    for frame in [
+        "System.ObjectDisposedException",
+        "System.Threading.CancellationTokenSource.Cancel()",
+        "System.Management.Automation.Internal.PipelineProcessor.Stop()",
+        "Microsoft.PowerShell.ConsoleHost.HandleBreak()",
+    ] {
+        let Some((_, rest)) = tail.split_once(frame) else {
+            return false;
+        };
+        tail = rest;
+    }
+    true
+}
+
+#[test]
+fn interrupt_stack_requires_the_exit_code_and_all_frames() {
+    let stack = "System.ObjectDisposedException: disposed\n at System.Threading.CancellationTokenSource.Cancel()\n at System.Management.Automation.Internal.Pipeline\r\nProcessor.Stop()\n at Microsoft.PowerShell.ConsoleHost.HandleBreak()";
+    assert!(interrupt_stack_matches_28299(Some(0xe0434352), stack));
+    assert!(!interrupt_stack_matches_28299(Some(1), stack));
+    assert!(!interrupt_stack_matches_28299(
+        Some(0xe0434352),
+        "System.ObjectDisposedException"
+    ));
+    assert!(!interrupt_stack_matches_28299(
+        Some(0xe0434352),
+        &stack.replace("Stop()", "Dispose()")
+    ));
+}
+
 fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize) -> Result<()> {
     let deadline = std::time::Instant::now() + TIMEOUT;
     let path = directory.join("trace.jsonl");
@@ -688,13 +737,22 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 .iter()
                 .rev()
                 .find(|e| e["event"] == "editor_menu_written");
-            let classification = if disabled.is_some() {
+            let exit = events
+                .iter()
+                .rev()
+                .find(|e| e["event"] == "direct_editor_exit")
+                .and_then(|e| e["count"].as_u64())
+                .or_else(|| adapter.as_ref()?.get("editor_exit_code")?.as_u64());
+            let classification = if exit.is_some() {
+                "editor_exited"
+            } else if disabled.is_some() {
                 "service_disabled"
             } else if hello.is_none() {
                 "handshake_not_observed"
             } else {
                 "readline_begin_not_observed"
             };
+            let interrupt_stack = interrupt_stack_matches_28299(exit, &h.viewport_contents());
             let _ = h.save_evidence(directory);
             let native_capture =
                 console_snapshot::capture(h, &directory.join("readline-timeout-native.json"))
@@ -704,6 +762,8 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                 directory.join("readline-timeout.json"),
                 serde_json::to_vec_pretty(&serde_json::json!({
                     "classification": classification,
+                    "editor_exit_code": exit,
+                    "matches_powershell_28299_stack": interrupt_stack,
                     "expected_begin_count": count,
                     "observed_begin_count": events.iter().filter(|e| e["event"] == "direct_readline_begin").count(),
                     "timeout_seconds": TIMEOUT.as_secs(),
@@ -715,6 +775,17 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
                     "native_capture_error": native_capture,
                 }))?,
             )?;
+            if let Some(code) = exit {
+                if interrupt_stack {
+                    eprintln!(
+                        "Observed the Ctrl+C exception stack from https://github.com/PowerShell/PowerShell/issues/28299"
+                    );
+                }
+                anyhow::bail!(
+                    "PowerShell exited with 0x{code:08X} before ReadLine {count}; evidence: {}",
+                    directory.display()
+                );
+            }
             anyhow::bail!(
                 "expected ReadLine trace not observed within 20 seconds ({classification}); evidence: {}",
                 directory.display()
@@ -728,6 +799,29 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
             }
         }
     }
+}
+
+// Only inspect the current input. The TabExpansion2 fixture itself and
+// older prompts can contain every expected string. Follow terminal soft
+// wraps back from the cursor without joining separate output lines.
+fn history_at_cursor(screen: &vt100::Screen) -> String {
+    let (row, col) = screen.cursor_position();
+    let mut start = row;
+    while start > 0 && screen.row_wrapped(start - 1) {
+        start -= 1;
+    }
+    screen.contents_between(start, 0, row, col)
+}
+
+#[test]
+fn history_probe_follows_soft_wraps_but_not_old_lines_or_predictions() {
+    let mut terminal = vt100::Parser::new(6, 12, 0);
+    terminal.process(b"12345> git status");
+    assert!(history_at_cursor(terminal.screen()).ends_with("git status"));
+    terminal.process(b"\r\nBB> git st\r\natus");
+    assert_eq!(history_at_cursor(terminal.screen()), "atus");
+    terminal.process(b"\r\n> git status\x1b[4D");
+    assert!(!history_at_cursor(terminal.screen()).contains("git status"));
 }
 
 #[test]
@@ -747,12 +841,7 @@ fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
                 let deadline = std::time::Instant::now() + TIMEOUT;
                 loop {
                     let _ = h.pump(Duration::from_millis(10));
-                    let screen = h.screen_snapshot();
-                    let row = screen
-                        .rows(0, screen.size().1)
-                        .nth(screen.cursor_position().0 as usize)
-                        .unwrap_or_default();
-                    if row.contains(expected) {
+                    if history_at_cursor(&h.screen_snapshot()).ends_with(expected) {
                         break;
                     }
                     ensure!(
@@ -781,12 +870,7 @@ fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
                 if key == b"\t" {
                     let until = std::time::Instant::now() + TIMEOUT;
                     loop {
-                        let screen = h.screen_snapshot();
-                        let row = screen
-                            .rows(0, screen.size().1)
-                            .nth(screen.cursor_position().0 as usize)
-                            .unwrap_or_default();
-                        if row.contains("git status") {
+                        if history_at_cursor(&h.screen_snapshot()).ends_with("git status") {
                             break;
                         }
                         ensure!(
@@ -855,6 +939,117 @@ fn direct_history_respects_disabled_policy_and_custom_up_binding() -> Result<()>
                 format!("history policy/custom binding: {}", dir.keep().display())
             });
         }
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
+    if trace_disabled() {
+        return Ok(());
+    }
+    let dir = tempfile::tempdir()?;
+    let mut shell = start(dir.path())?;
+    // Options are still constructed on the shell thread with the actual host.
+    // Check the filename only, without reading or writing any history.
+    shell.send_text(concat!(
+        "$o=Get-PSReadLineOption; if ($o.CommandColor -and $o.HistorySaveStyle -eq 'SaveNothing' ",
+        "-and [IO.Path]::GetFileName($o.HistorySavePath) -ceq ($Host.Name + '_history.txt')) ",
+        "{ [Console]::WriteLine('OPTIONS-'+'OK') }\r"
+    ))?;
+    wait_output_line(&mut shell, "OPTIONS-OK")?;
+    wait_editor_begin(&mut shell, dir.path(), 2)?;
+    shell.send(b"git sw")?;
+    shell.wait_text("switch", TIMEOUT)?;
+    shell.finish(TIMEOUT)?;
+    let status = std::fs::read_dir(dir.path())?
+        .filter_map(Result::ok)
+        .find_map(|entry| std::fs::read(entry.path().join("adapter.json")).ok())
+        .context("missing editor identity")?;
+    let status: serde_json::Value = serde_json::from_slice(&status)?;
+    ensure!(status["editor_mode"] == "editor_hooks_v1");
+    let version = status["shell_version"]
+        .as_str()
+        .context("missing shell version")?;
+    let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+    let events: Vec<serde_json::Value> = trace
+        .lines()
+        .map(serde_json::from_str)
+        .collect::<Result<_, _>>()?;
+    // The script publishes its timestamps after negotiation. Compare QPC
+    // values across the actual shell and supervisor, not trace file order.
+    let mut previous = 0;
+    for stage in [
+        "direct_module_loaded",
+        "direct_bridge_enter",
+        "direct_hello",
+        "direct_bridge_ready",
+    ] {
+        let tick = events
+            .iter()
+            .find(|e| e["event"] == stage)
+            .and_then(|e| e["qpc"].as_u64())
+            .with_context(|| format!("missing {stage} timestamp"))?;
+        ensure!(tick >= previous, "out-of-order timestamp for {stage}");
+        previous = tick;
+    }
+    if std::env::var("BLUEBERRY_TEST_DISABLE_PREJIT").as_deref() == Ok("1") {
+        ensure!(
+            !events.iter().any(|e| matches!(
+                e["event"].as_str(),
+                Some(
+                    "direct_bridge_jit"
+                        | "direct_background_jit"
+                        | "direct_desktop_input_jit"
+                        | "direct_desktop_color_jit"
+                        | "direct_desktop_key_table"
+                )
+            )),
+            "disabled precompilation still ran"
+        );
+        return Ok(());
+    }
+    ensure!(events.iter().any(|e| e["event"] == "direct_background_jit"));
+    let helpers: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_input_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    let key_tables: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_key_table")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    let colors: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_desktop_color_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    if version.starts_with("5.1.") {
+        // Four editing methods, two global PlatformWindows methods, two
+        // PSKeyInfo methods, and the bridge's command pump, exactly once.
+        ensure!(
+            helpers == [Some(9)],
+            "missing first-key helpers: {helpers:?}"
+        );
+        ensure!(
+            key_tables == [Some(1)],
+            "expected one default key table: {key_tables:?}"
+        );
+        let expected = match status["psreadline_version"].as_str() {
+            Some("2.0.0") => 20,
+            Some("2.4.5") => 24,
+            other => anyhow::bail!("unexpected Desktop editor {other:?}"),
+        };
+        ensure!(
+            colors == [Some(expected)],
+            "incomplete color preparation: {colors:?}"
+        );
+    } else {
+        ensure!(
+            helpers.is_empty() && colors.is_empty() && key_tables.is_empty(),
+            "extra preparation on PowerShell {version}"
+        );
     }
     Ok(())
 }
@@ -1042,6 +1237,33 @@ fn direct_runtime_custom_binding_is_preserved() -> Result<()> {
 }
 
 #[test]
+fn direct_trigger_suppression_preserves_manual_menu() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[trigger]\nmin_chars=5\ndelay_ms=200\n[tools.git.trigger]\nsubcommand=false\n[keys]\ntrigger='q'\n",
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git sw")?;
+    h.wait_text("git sw", TIMEOUT)?;
+    let deadline = std::time::Instant::now() + Duration::from_millis(500);
+    while std::time::Instant::now() < deadline {
+        let _ = h.pump(Duration::from_millis(40));
+        ensure!(
+            !h.viewport_contents().contains("switch"),
+            "hidden automatic request was rendered"
+        );
+    }
+    h.send(b"q")?;
+    h.wait_text("switch", TIMEOUT)?;
+    h.send(b"\t")?;
+    h.wait_text("git switch", TIMEOUT)?;
+    h.send(b"\x01\x7f")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_unmodified_shortcut_sees_the_last_printable_edit() -> Result<()> {
     let dir = direct_fixture()?;
     std::fs::write(
@@ -1101,6 +1323,13 @@ $env:PATH = $env:BLUEBERRY_PROFILE_TOOL_PATH + ";" + $env:PATH
 function global:bb-profile-function { 'PROFILE-FUNCTION' }
 Set-Alias -Name bb-profile-alias -Value bb-profile-function -Scope Global
 Set-PSReadLineKeyHandler -Chord Ctrl+g -ScriptBlock { [Microsoft.PowerShell.PSConsoleReadLine]::Insert('PROFILE_BINDING') }
+# Loading the standalone module may compile bridge code, but must not
+# connect to the supervisor or take control before the profile returns.
+$bbEditorRoot = (Get-Command Get-PSReadLineOption -CommandType Cmdlet).Module.ModuleBase
+$bbBridge = 'Blueberry.Direct.Bridge' -as [type]
+$global:BlueberryProfileBridgeReady = $bbBridge -and
+    ([IO.Path]::GetDirectoryName($bbBridge.Assembly.Location) -eq $bbEditorRoot) -and
+    (-not $bbBridge::ServiceAvailable) -and (-not $bbBridge::AutomaticMenu)
 # A second manifest record must not replace the actual cmdlet/assembly identity.
 New-Module -Name PSReadLine -ScriptBlock {} | Import-Module -Global
 $global:BlueberryProfileModuleCount = @(Get-Module PSReadLine).Count
@@ -1111,7 +1340,7 @@ $global:LASTEXITCODE = 37
     let data = dir.path().join("data");
     std::fs::create_dir_all(&data)?;
     let mut h = Harness::start(
-        std::path::Path::new(env!("CARGO_BIN_EXE_blueberry")),
+        &product_executable(),
         &[
             "run".into(),
             "--host-mode".into(),
@@ -1152,6 +1381,8 @@ $global:LASTEXITCODE = 37
     h.send(b"\x01\x7f")?;
     h.send(b"[Console]::WriteLine(('PROFILE:{0}:{1}' -f $global:BlueberryProfileCount, $LASTEXITCODE))\r")?;
     wait_output_line(&mut h, "PROFILE:1:37")?;
+    h.send_text("if ($global:BlueberryProfileBridgeReady -and [Blueberry.Direct.Bridge]::AutomaticMenu) { [Console]::WriteLine('BRIDGE-'+'AFTER-PROFILE') }\r")?;
+    wait_output_line(&mut h, "BRIDGE-AFTER-PROFILE")?;
     h.send_text("if ($global:BlueberryProfileModuleCount -ge 2) { Write-Output 'MULTIPLE-MODULE-RECORDS' }\r")?;
     wait_output_line(&mut h, "MULTIPLE-MODULE-RECORDS")?;
     h.send(b"\x07")?;
@@ -1191,9 +1422,7 @@ fn direct_autoloads_a_module_under_a_sql_style_powershell_directory() -> Result<
         module.join("BlueberrySqlRootFixture.psm1"),
         "function Get-BlueberrySqlRootFixture { 'SQL-MODULE-AUTOLOAD-OK' }; Export-ModuleMember -Function Get-BlueberrySqlRootFixture",
     )?;
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     let mut paths = vec![modules];
     if let Some(inherited) = std::env::var_os("PSModulePath") {
         paths.extend(std::env::split_paths(&inherited));
@@ -1231,7 +1460,7 @@ fn direct_autoloads_a_module_under_a_sql_style_powershell_directory() -> Result<
 fn direct_without_inherited_module_path_keeps_editor_and_menu_above_input() -> Result<()> {
     let dir = direct_fixture()?;
     let mut h = Harness::start(
-        std::path::Path::new(env!("CARGO_BIN_EXE_blueberry")),
+        &product_executable(),
         &[
             "run".into(),
             "--host-mode".into(),
@@ -1517,6 +1746,21 @@ fn direct_tracks_imported_and_removed_module_exports() -> Result<()> {
 }
 
 #[test]
+fn direct_burst_reader_respects_original_modifiers_and_text_boundaries() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    std::fs::write(
+        dir.path().join("burst.ps1"),
+        include_str!("editor-burst.ps1"),
+    )?;
+    h.send(b"& .\\burst.ps1\r")?;
+    wait_output_line(&mut h, "BURST-BOUNDARIES-OK")?;
+    h.finish(TIMEOUT)?;
+    Ok(())
+}
+
+#[test]
 fn direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys() -> Result<()> {
     editor_equivalence(false)
 }
@@ -1527,6 +1771,15 @@ fn direct_and_original_editor_agree_on_vi_command_and_insert_transitions() -> Re
 }
 
 fn editor_equivalence(vi: bool) -> Result<()> {
+    // Cross several read budgets and a terminal wrap. Every following
+    // editing action must still see the complete preceding text.
+    let long = "alpha-bravo-charlie-".repeat(9);
+    let move_tail = format!("{long}xy\x1b[D7");
+    let chord_tail = format!("{long}\x18\x01done\x1a\x19");
+    let replace_all = format!("{long}\x01\x7frestored");
+    let after_idle = "idle-paste-end";
+    let edit_after_idle = "idle-prefix-end\x1b[D\x1b[D\x1b[Dnew-";
+    let held_key = "aabcde-after-repeat";
     let cases: &[&str] = if vi {
         &["abc\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_hxiZ"]
     } else {
@@ -1540,6 +1793,25 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "abcdefghij\x1b[D\x1b[D7",
             "abcde\x18\x01fghij",
             "typing\x1a\x19done",
+            "cargo build --features bloom,berry,next\x1a\x19",
+            "cargo build --features 中文路径\x1b[D\x1b[Dnew-",
+            "git switch topic\x18\x01branch-suffix",
+            "cargo build --features long-prefix\x1b[D\x1b[D!tail",
+            "git status --short\x01\x7fgit switch branch-a",
+            "echo text\x18\x01more\x1a\x19",
+            "git switch 主题分支😀-topic",
+            "Write-Output 'A!B+{中}😀?z'",
+            "echo A!B+{C}?z\x1b[D_",
+            &move_tail,
+            &chord_tail,
+            &replace_all,
+            &long,
+            after_idle,
+            edit_after_idle,
+            "abcdefghijklmnopqrstuvwxyz\x1b[D\x1b[D7",
+            "abcdefghijklmnopqrstuvwxyz\x1a\x19",
+            "long-ordinary-prefix-1234567890中文😀e\u{301}tail\x1b[D!",
+            held_key,
         ]
     };
     let mut results = Vec::new();
@@ -1615,7 +1887,37 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             if snapshot.exists() {
                 std::fs::remove_file(&snapshot)?;
             }
-            send_unicode_input(&mut h, input)?;
+            // Arrive after the previous render window, with a resize and
+            // with an editing key splitting an otherwise ordinary paste.
+            // The complete edit must be visible before F12 can force a paint.
+            let expected = if *input == after_idle {
+                h.resize(12, 92)?;
+                Some(after_idle)
+            } else if *input == edit_after_idle {
+                Some("idle-prefix-new-end")
+            } else {
+                None
+            };
+            if expected.is_some() {
+                std::thread::sleep(Duration::from_millis(80));
+            }
+            if *input == held_key {
+                // The native reader can cache a repeated key with the same
+                // value as the next press still present on the console.
+                send_native_input(&mut h, input, 5)?;
+            } else if let Some((text, tail)) = input.split_once('\x1b')
+                && !text.is_ascii()
+            {
+                // Inject Unicode through the native records, but send the
+                // cursor keys via ConPTY. A literal Escape clears the line.
+                send_unicode_input(&mut h, text)?;
+                h.send(format!("\x1b{tail}").as_bytes())?;
+            } else {
+                send_unicode_input(&mut h, input)?;
+            }
+            if let Some(text) = expected {
+                h.wait_text(text, TIMEOUT)?;
+            }
             h.send(b"\x1b[24~")?;
             let deadline = std::time::Instant::now() + TIMEOUT;
             loop {
@@ -1663,6 +1965,31 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         "queued text must stop at navigation, a chord or undo/redo: {:?}",
         &results[1][6..]
     );
+    ensure!(
+        results[1][10].ends_with("cargo build --features 中文new-路径")
+            && results[1][12].ends_with("cargo build --features long-pref!tailix")
+            && results[1][13].ends_with("git switch branch-a")
+            && results[1][14].ends_with("echo textCHORDmore")
+            && results[1][15].ends_with("git switch 主题分支😀-topic")
+            && results[1][16].ends_with("Write-Output 'A!B+{中}😀?z'")
+            && results[1][17].ends_with("echo A!B+{C}?_z"),
+        "a burst crossing an editing key must retain its suffix: {:?}",
+        &results[1][10..18]
+    );
+    ensure!(
+        results[1][18].ends_with(&format!("{long}x7y"))
+            && results[1][19].ends_with(&format!("{long}CHORDdone"))
+            && results[1][20].ends_with("restored")
+            && results[1][21].ends_with(&long)
+            && results[1][22].ends_with(after_idle)
+            && results[1][23].ends_with("idle-prefix-new-end")
+            && results[1][24].ends_with("abcdefghijklmnopBOUNDrstuvwx7yz")
+            && results[1][25].ends_with("abcdefghijklmnopBOUNDrstuvwxyz")
+            && results[1][26].ends_with("long-ordinary-prefix-1234567890中文😀e\u{301}tai!l")
+            && results[1][27].ends_with("aaaaaabcde-after-repeat"),
+        "a bounded console refill changed the native edit: {:?}",
+        &results[1][18..]
+    );
     Ok(())
 }
 
@@ -1703,6 +2030,37 @@ $global:BlueberryTestRegistration=[Microsoft.PowerShell.PSConsoleReadLine]::Regi
 }
 
 #[test]
+fn editor_key_callback_consumption_and_failure_stay_local_to_one_key() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("key-callback.ps1"),
+        r#"$field=[Blueberry.Direct.Bridge].GetField('editorRegistration',[Reflection.BindingFlags]'NonPublic,Static')
+$field.GetValue($null).Dispose()
+$keyCallback = [Func[Nullable[ConsoleKeyInfo],object,bool,bool]] {
+    param($key, $handler, $builtin)
+    if ($key.KeyChar -ceq 'q') { return $true }
+    if ($key.KeyChar -ceq 'z') { throw 'injected key callback fault' }
+    return $false
+}
+$global:BlueberryTestRegistration=[Microsoft.PowerShell.PSConsoleReadLine]::RegisterEditorIntegration(
+    1,$null,$null,$keyCallback,$null,$null,$null,
+    [Action[string]]{param($message) $global:BlueberryKeyFault=$message})
+[Console]::WriteLine('KEY-CALLBACK-READY')
+"#,
+    )?;
+    let mut h = start(dir.path())?;
+    h.send(b"& .\\key-callback.ps1\r")?;
+    wait_output_line(&mut h, "KEY-CALLBACK-READY")?;
+    // Consume only the first q. The faulting z itself must go to the editor,
+    // as must the second q after the callback has been unregistered.
+    h.send(b"Write-Output 'KEYS-q1zq2'\r")?;
+    wait_output_line(&mut h, "KEYS-1zq2")?;
+    h.send(b"if ($global:BlueberryKeyFault -like '*injected key callback fault*') { 'KEY-FAULT-OK' }\r")?;
+    wait_output_line(&mut h, "KEY-FAULT-OK")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 #[ignore = "native foreground child for the Ctrl+C lifecycle regression"]
 fn external_interrupt_helper() {
     println!(
@@ -1713,17 +2071,144 @@ fn external_interrupt_helper() {
 }
 
 #[test]
+fn direct_preserves_clr_exit_even_when_the_pipe_closes_first() -> Result<()> {
+    // Simulate only the exception code in the private child. Do not intentionally
+    // cause a native crash or create a dump. Real Ctrl+C has a separate test.
+    let code = 0xe0434352u32;
+    let dir = check_direct_exit_code(code)?;
+    let bytes = std::fs::read_dir(dir.path())?
+        .filter_map(Result::ok)
+        .find_map(|entry| std::fs::read(entry.path().join("adapter.json")).ok())
+        .context("missing final editor status")?;
+    let status: serde_json::Value = serde_json::from_slice(&bytes)?;
+    ensure!(status["automatic_menu"] == false && status["editor_exit_code"] == code);
+    ensure!(
+        status["disabled_reason"]
+            .as_str()
+            .is_some_and(|s| s.contains("0xE0434352"))
+    );
+    if !trace_disabled() {
+        let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+        let exits: Vec<serde_json::Value> = trace
+            .lines()
+            .filter_map(|s| serde_json::from_str(s).ok())
+            .filter(|event: &serde_json::Value| event["event"] == "direct_editor_exit")
+            .collect();
+        ensure!(exits.len() == 1 && exits[0]["count"] == code);
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_preserves_wide_exit_codes_from_native_windows_processes() -> Result<()> {
+    check_direct_exit_code(513)?;
+    Ok(())
+}
+
+fn check_direct_exit_code(code: u32) -> Result<tempfile::TempDir> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.send_text(&format!("[Environment]::Exit({})\r", code as i32))?;
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    loop {
+        let status = h.process_status();
+        if status["state"] == "exited" {
+            ensure!(status["exit_code"] == code, "unexpected exit: {status}");
+            break;
+        }
+        ensure!(
+            std::time::Instant::now() < deadline,
+            "supervisor did not exit"
+        );
+        let _ = h.pump(Duration::from_millis(25));
+    }
+    Ok(dir)
+}
+
+#[test]
 fn direct_ctrl_c_during_native_process_preserves_session_and_prompt() -> Result<()> {
     check_native_interrupt(false)?;
     check_native_interrupt(true)
 }
 
+// Independent control for upstream #28299. Run only on demand, after the
+// product result is final. No Blueberry host, profile, bridge or private DLL.
+#[test]
+#[ignore = "diagnostic control for a native Ctrl+C exit, not a product retry"]
+fn plain_powershell_native_interrupt_control() -> Result<()> {
+    let shell = blueberry::pty::default_shell();
+    let helper = std::env::current_exe()?
+        .to_string_lossy()
+        .replace('\'', "''");
+    let setup = r#"
+$ErrorActionPreference = 'Stop'
+Set-PSReadLineOption -HistorySaveStyle SaveNothing
+$expected = Join-Path (Split-Path $env:BLUEBERRY_TEST_PSREADLINE_MODULE) 'Microsoft.PowerShell.PSReadLine.dll'
+if ([Microsoft.PowerShell.PSConsoleReadLine].Assembly.Location -ne $expected) { throw 'Wrong editor in native control' }
+$global:originalPid = $PID
+$env:BLUEBERRY_INTERRUPT_ROUND = 'start'
+function global:prompt {
+    if ($PID -eq $global:originalPid) { "BB-PLAIN-$env:BLUEBERRY_INTERRUPT_ROUND> " }
+}
+Write-Output "BB-CONTROL $($PSVersionTable.PSVersion) $((Get-Module PSReadLine).Version)"
+"#;
+    for sample in 1..=60 {
+        let dir = direct_fixture()?;
+        let mut h = Harness::start(
+            &shell,
+            &[
+                "-NoLogo".into(),
+                "-NoProfile".into(),
+                "-NoExit".into(),
+                "-Command".into(),
+                setup.into(),
+            ],
+            dir.path(),
+            &BTreeMap::from([("BLUEBERRY_NO_HISTORY".into(), "1".into())]),
+            String::new(),
+        )?;
+        let trial = (|| -> Result<()> {
+            h.wait_text("BB-PLAIN-start>", TIMEOUT)?;
+            if sample == 1 {
+                let screen = h.contents();
+                let versions = screen.lines().find(|s| s.starts_with("BB-CONTROL "));
+                println!("{}", versions.context("missing native editor versions")?);
+            }
+            for iteration in 0..3 {
+                h.send_text(&format!("$env:BLUEBERRY_INTERRUPT_ROUND='{iteration}'; & '{helper}' external_interrupt_helper --exact --ignored --nocapture\r"))?;
+                h.wait_text(&format!("BB-EXTERNAL-INTERRUPT-READY-{iteration}"), TIMEOUT)?;
+                h.send(b"\x03")?;
+                h.wait_text(&format!("BB-PLAIN-{iteration}>"), TIMEOUT)?;
+            }
+            h.send_text("exit 0\r")?;
+            h.wait_exit(TIMEOUT)
+        })();
+        if let Err(error) = trial {
+            let status = h.process_status();
+            let code = status["exit_code"].as_u64();
+            let matches = interrupt_stack_matches_28299(code, &h.viewport_contents());
+            let _ = h.save_evidence(dir.path());
+            std::fs::write(
+                dir.path().join("plain-interrupt.json"),
+                serde_json::to_vec_pretty(&serde_json::json!({
+                    "sample": sample,
+                    "exit": status,
+                    "matches_powershell_28299_stack": matches,
+                }))?,
+            )?;
+            return Err(error.context(format!(
+                "plain PowerShell control {sample}/60, exit {code:?}, #28299 stack {matches}"
+            )));
+        }
+    }
+    println!("Plain PowerShell control completed 60 sessions of three native interruptions");
+    Ok(())
+}
+
 fn check_native_interrupt(parent_shell: bool) -> Result<()> {
     let dir = direct_fixture()?;
     let mut h = if parent_shell {
-        let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-            .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+        let executable = product_executable();
         let shell = blueberry::pty::default_shell();
         let quote = |path: &std::path::Path| path.to_string_lossy().replace('\'', "''");
         let command = format!(
@@ -1881,8 +2366,48 @@ fn path_fixture(root: &std::path::Path) -> Result<()> {
 }
 
 #[test]
+fn direct_quoted_directory_accepts_a_child_and_enter() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::create_dir_all(dir.path().join("quoted 项目").join("child folder"))?;
+    let mut h = start(dir.path())?;
+    h.send_text("cd .\\quot")?;
+    wait_selected_path(&mut h, "quoted 项目")?;
+    h.send(b"\t")?;
+    h.wait_text("cd \".\\quoted 项目\\\"", TIMEOUT)?;
+    h.send_text("chi")?;
+    h.wait_text("cd \".\\quoted 项目\\chi\"", TIMEOUT)?;
+    wait_selected_path(&mut h, "child folder")?;
+    h.send(b"\t")?;
+    h.wait_text("cd \".\\quoted 项目\\child folder\\\"", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.send_text("Write-Output ('DIR-' + (Split-Path -Leaf $pwd.Path))\r")?;
+    wait_output_line(&mut h, "DIR-child folder")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_queued_arrows_stop_at_each_change_of_direction() -> Result<()> {
+    let dir = direct_fixture()?;
+    path_fixture(dir.path())?;
+    let mut h = start_with_delay(dir.path(), 40)?;
+    h.send_text("Get-ChildItem .\\nav-")?;
+    wait_selected_path(&mut h, "nav-00.txt")?;
+    // There are 16 entries. Cross the top edge, reverse twice, then
+    // accept in the same write. No intermediate command is submitted.
+    let mut burst = b"\x1b[A".repeat(4);
+    burst.extend(b"\x1b[B".repeat(9));
+    burst.extend(b"\x1b[A".repeat(3));
+    burst.push(b'\t');
+    h.send(&burst)?;
+    h.wait_text("Get-ChildItem .\\nav-02.txt", TIMEOUT)?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
 fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result<()> {
-    for delay in [0, 40] {
+    // At 70 ms per frame, ten serial round trips cannot finish within
+    // the editor's 500 ms acceptance deadline.
+    for delay in [0, 40, 70] {
         let dir = direct_fixture()?;
         path_fixture(dir.path())?;
         let mut h = start_with_delay(dir.path(), delay)?;
@@ -1904,7 +2429,7 @@ fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result
             );
             h.send(b"\x1b[A")?;
             wait_selected_path(&mut h, "nav-00.txt")?;
-            let steps = if delay == 0 { 10 } else { 3 };
+            let steps = if delay == 40 { 3 } else { 10 };
             let mut burst = b"\x1b[B".repeat(steps);
             burst.push(b'\t');
             let begin = blueberry::trace::qpc_now().context("missing burst clock")?;
@@ -2139,6 +2664,27 @@ fn exercise_multiline_resize(omit_capture: bool, resize_after_clear: bool) -> Re
     let script = format!(
         r#"
 function global:prompt {{ 'BB> ' }}
+$global:boundsChecks = 0
+function global:Assert-BlueberryBounds {{
+    $editor = [Microsoft.PowerShell.PSConsoleReadLine]
+    $width = [Console]::BufferWidth
+    $row = [Console]::CursorTop
+    $expected = $editor::GetEditorBufferBounds()
+    $actual = $editor::GetEditorBufferBoundsForViewport($width,$row)
+    if ($actual.Count -ne 4 -or ($expected -join ',') -ne ($actual -join ',')) {{
+        throw 'The viewport and editor disagree about the input rows'
+    }}
+    # A supplied row must move all three rows together. At double width
+    # the CJK line fits, so the continuation starts one row earlier.
+    $shifted = $editor::GetEditorBufferBoundsForViewport($width,($row+1))
+    $wide = $editor::GetEditorBufferBoundsForViewport(($width*2),$row)
+    if ($shifted[0] -ne ($actual[0]+1) -or $shifted[1] -ne ($actual[1]+1) -or
+        $shifted[2] -ne ($actual[2]+1) -or $shifted[3] -ne $actual[3] -or
+        ($actual[1]-$actual[2]) -ne ($wide[1]-$wide[2]+1)) {{
+        throw 'The editor ignored the supplied console geometry'
+    }}
+    $global:boundsChecks++
+}}
 Set-PSReadLineKeyHandler -Chord F7 -ScriptBlock {{
     # The editor's Before callback has already cleared the visible menu.
     [IO.File]::WriteAllText('{cleared}', 'ready')
@@ -2150,9 +2696,13 @@ Set-PSReadLineKeyHandler -Chord F7 -ScriptBlock {{
 }}
 Set-PSReadLineKeyHandler -Chord F6 -ScriptBlock {{
     [Microsoft.PowerShell.PSConsoleReadLine]::Insert([IO.File]::ReadAllText('{input}'))
+    Assert-BlueberryBounds
     [Microsoft.PowerShell.PSConsoleReadLine]::BackwardChar($null,{back})
+    Assert-BlueberryBounds
 }}
 Set-PSReadLineKeyHandler -Chord F12 -ScriptBlock {{
+    Assert-BlueberryBounds
+    if ($global:boundsChecks -ne 3) {{ throw 'Missing buffer bounds check' }}
     $line=''; $cursor=0
     [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line,[ref]$cursor)
     [IO.File]::WriteAllText('{snapshot}.pending',$line)
@@ -2274,9 +2824,7 @@ fn direct_above_menu_preserves_truecolor_prompt_cells() -> Result<()> {
         &setup,
         "\u{feff}1..40 | ForEach-Object { 'COLOR-SENTINEL' }; [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); $e=[char]27; [Console]::Write(\"${e}[38;2;123;45;67m${e}[48;2;23;89;145mRGB-PROMPT-中🚀é${e}[0m`r`n\"); function global:prompt { 'BB> ' }\r\n",
     )?;
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     let mut h = start_delayed_executable_with_pages(dir.path(), 0, &executable, true)?;
     let result = (|| -> Result<()> {
         h.send_text(&format!(
@@ -2362,9 +2910,7 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
             "x".repeat(55)
         ),
     )?;
-    let executable = std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| env!("CARGO_BIN_EXE_blueberry").into());
+    let executable = product_executable();
     let mut h = start_delayed_executable_with_pages(dir.path(), 0, &executable, true)?;
     let result = (|| -> Result<()> {
         h.send_text(&format!(
@@ -2445,6 +2991,155 @@ fn check_above_menu_resized_history(check_rgb: bool) -> Result<()> {
             .with_context(|| format!("resize prompt colors: {}", dir.keep().display()));
     }
     Ok(())
+}
+
+#[test]
+fn direct_quick_fix_tab_only_inserts_reviewed_text() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git push")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("修复命令", TIMEOUT)?;
+    workflow_text(&mut h, "xf")?;
+    wait_workflow_screen(&mut h, "repair action", |s| {
+        s.contains("搜索：xf") && s.lines().any(|r| r.contains('›') && r.contains("修复命令"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("粘贴一行错误信息", TIMEOUT)?;
+    workflow_text(&mut h, "has no upstream branch")?;
+    h.wait_text("git branch -vv", TIMEOUT)?;
+    h.send(b"\t")?;
+    wait_workflow_screen(&mut h, "only inserted", |s| {
+        !s.contains("修复")
+            && s.lines()
+                .any(|r| r.contains("PS ") && r.contains("git branch -vv"))
+    })?;
+    h.send(b"\x03")?;
+    wait_workflow_screen(&mut h, "cancelled", |s| s.matches("PS ").count() >= 2)?;
+    h.finish(TIMEOUT)?;
+    if let Ok(trace) = std::fs::read_to_string(dir.path().join("trace.jsonl")) {
+        assert!(!trace.contains("upstream branch"));
+    }
+    Ok(())
+}
+
+#[test]
+fn direct_inspect_keeps_the_line_read_only() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git log --one --graph")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("解释当前命令", TIMEOUT)?;
+    h.send(b"\x1b[B")?;
+    wait_workflow_screen(&mut h, "inspection action", |s| {
+        s.lines()
+            .any(|r| r.contains('›') && r.contains("解释当前命令"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("当前规格未识别 --one", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.wait_text("当前规格未识别 --one", TIMEOUT)?;
+    h.send(b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_")?;
+    wait_workflow_screen(&mut h, "inspection closed", |s| {
+        s.contains("git log --one --graph")
+            && !s.contains("当前规格未识别")
+            && !s.contains("命令解释")
+    })?;
+    h.send(b"\x03")?;
+    wait_workflow_screen(&mut h, "line cancelled", |s| s.matches("PS ").count() >= 2)?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_semantic_editor_changes_only_the_published_port() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"docker run -p 8080:80 --name 'demo' nginx:latest")?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    wait_workflow_screen(&mut h, "edit action", |s| {
+        s.lines()
+            .any(|r| r.contains('›') && r.contains("编辑当前命令"))
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "list of fields", |s| {
+        s.contains("容器端口") && s.lines().any(|r| r.contains('›') && r.contains("主机端口"))
+    })?;
+    h.send(b"\r")?;
+    h.wait_text("填写参数：主机端口", TIMEOUT)?;
+    h.send(b"3000")?;
+    h.wait_text("当前值：3000", TIMEOUT)?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "only selected port changed", |s| {
+        !s.contains("填写参数")
+            && s.replace('\n', "")
+                .contains("docker run -p 3000:80 --name 'demo' nginx:latest")
+    })?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_dropdown_tracks_the_visible_project_script_and_only_edits_the_line() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("package.json"),
+        r#"{"scripts":{"alpha-build":"echo unused","beta-check":"echo unused","gamma-test":"echo unused"}}"#,
+    )?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("工作台", TIMEOUT)?;
+    workflow_text(&mut h, "yxxmjb")?;
+    let focused = |screen: &str, name: &str| {
+        screen
+            .lines()
+            .any(|line| line.contains('›') && line.contains(name))
+    };
+    wait_workflow_screen(&mut h, "npm template", |screen| {
+        screen.contains("搜索：yxxmjb") && focused(screen, "运行 npm 项目脚本")
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "one script per row", |screen| {
+        screen.contains("填写参数：项目脚本")
+            && screen.contains("参数 1/1")
+            && screen.contains("1/3")
+            && focused(screen, "alpha-build")
+            && screen
+                .lines()
+                .any(|line| line.contains("beta-check") && !line.contains("alpha-build"))
+            && screen.contains("gamma-test")
+    })?;
+    h.send(b"\x1b[B")?;
+    wait_workflow_screen(&mut h, "highlight and preview after Down", |screen| {
+        focused(screen, "beta-check")
+            && screen.contains("2/3")
+            && screen.contains("当前值：beta-check")
+            && screen.contains("npm run beta-check")
+    })?;
+    workflow_text(&mut h, "gamm")?;
+    wait_workflow_screen(&mut h, "filter without losing the input", |screen| {
+        screen.contains("当前值：gamm")
+            && screen.contains("gamma-test")
+            && !screen.contains("alpha-build")
+    })?;
+    h.send(b"\t")?;
+    wait_workflow_screen(&mut h, "Tab fills only this field", |screen| {
+        screen.contains("填写参数")
+            && focused(screen, "gamma-test")
+            && screen.contains("当前值：gamma-test")
+    })?;
+    h.send(b"\r")?;
+    wait_workflow_screen(&mut h, "Enter only returns text", |screen| {
+        !screen.contains("填写参数")
+            && screen
+                .lines()
+                .any(|line| line.contains("PS ") && line.contains("npm run gamma-test"))
+    })?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
 }
 
 #[test]
@@ -2588,7 +3283,7 @@ fn unmatched_editor_manual_completion_preserves_native_editing() -> Result<()> {
         "[keys]\ntrigger = 'F6'\nhub = 'F7'\nsearch = 'F8'\n",
     )?;
     let mut h = Harness::start(
-        std::path::Path::new(env!("CARGO_BIN_EXE_blueberry")),
+        &product_executable(),
         &[
             "run".into(),
             "--host-mode".into(),
@@ -2877,7 +3572,7 @@ fn exercise_builtin_workflow_cases_untraced(
         };
         let mut previous = h.completed_frame().map_or(0, |(sequence, _)| sequence);
         h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
-        // Search text is not echoed in the hub. A matching row can therefore
+        // A matching row during incremental search can still
         // belong to an earlier search revision. With tracing disabled, select
         // through observable native navigation instead of guessing readiness
         // from that unchanged row or adding a fixed delay.
@@ -2998,6 +3693,31 @@ fn direct_path_changes_are_visible_without_manual_refresh() -> Result<()> {
 }
 
 #[test]
+fn direct_quick_fix_memory_is_independent_of_history() -> Result<()> {
+    let dir = direct_fixture()?;
+    std::fs::write(
+        dir.path().join("config.toml"),
+        "[quick_fix]\nobserve=true\n[history]\nrecord=false\nignore_psreadline=true\n[learning]\nenabled=false\n",
+    )?;
+    std::fs::write(dir.path().join("isolated-journal"), "")?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"cmd.exe /d /c exit 7\r")?;
+    wait_workflow_screen(&mut h, "failed command returned", |s| {
+        s.matches("PS ").count() >= 2
+    })?;
+    h.send(b"\x1b[80;25;16;1;10;1_\x1b[80;25;16;0;10;1_")?;
+    h.wait_text("修复上条失败命令", TIMEOUT)?;
+    h.send(b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_")?;
+    wait_workflow_screen(&mut h, "fix closed", |s| !s.contains("修复上条失败命令"))?;
+    h.send(b"if ($null -eq $env:BLUEBERRY_OBSERVE) {Write-Output 'OBSERVE_CLEARED'}\r")?;
+    h.wait_line("OBSERVE_CLEARED", TIMEOUT)?;
+    h.finish(TIMEOUT)?;
+    ensure!(!dir.path().join("config.history.json").exists());
+    Ok(())
+}
+
+#[test]
 fn direct_confirmed_history_records_status_and_filters_secrets() -> Result<()> {
     let dir = direct_fixture()?;
     std::fs::write(
@@ -3055,6 +3775,23 @@ fn direct_unmatched_status_dismisses_until_next_edit() -> Result<()> {
     );
     h.send(b"z")?;
     h.wait_text("没有匹配", TIMEOUT)?;
+    h.send(b"\x03")?;
+    h.finish(TIMEOUT)
+}
+
+#[test]
+fn direct_filter_only_patches_the_seen_candidate() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git s")?;
+    h.wait_text("switch", TIMEOUT)?;
+    h.send(b"\x06")?;
+    h.wait_text("筛选", TIMEOUT)?;
+    h.send(b"^sw*ch")?;
+    h.wait_text("^sw*ch", TIMEOUT)?;
+    h.send(b"\r")?;
+    h.wait_text("git switch", TIMEOUT)?;
     h.send(b"\x03")?;
     h.finish(TIMEOUT)
 }

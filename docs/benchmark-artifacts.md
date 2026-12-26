@@ -36,9 +36,11 @@ Git 中保留报告摘要、统计口径和 SHA-256。发布证据 schema 2 可�
 协调器先将等待输入的工作进程加入 Windows Job，再允许它启动探针；协调器退出、
 任务超时或失败时清理该任务子进程树。JSON 状态以临时文件原子替换，记录当前组、
 日志、报告、退出码、协调器／工作进程 PID 和创建时间，避免把复用 PID 当成原任务。
-突然断电或外部终止留下的 running 状态使用
-`python scripts/run-benchmark-batch.py --inspect <批次目录>` 核对：原协调器已不在时
-记录 interrupted，保留原始报告；不能续写正式批次或自动宣称数据完整。
+突然断电或外部终止后，可用 `python scripts/run-benchmark-batch.py --inspect <批次目录>`
+核对遗留的 running 状态。原协调器已退出时，脚本记录 interrupted 并保留原始报告。
+若权限不足或无法读取进程身份，检查返回错误，批次文件保持原样。可用启动测试的账户
+和权限重新核对。若协调器在检查期间已经写入最终结果，检查会返回新记录。
+不可续写正式批次，也不能据此宣称数据完整。
 批次完成只表示计划内所有任务有效完成，性能通过仍以各正式报告为准。
 
 四方对照 `scripts/run-comparison.py` 的 `measurement_complete` 只表示采集有效且完整，
@@ -58,6 +60,22 @@ Git 中保留报告摘要、统计口径和 SHA-256。发布证据 schema 2 可�
 新增、PID 复用、计数失败或区间不足均保留原始记录并使采集失败，不能算成零 CPU。
 `resource-statistics.py` 从全部数组复算内存、峰值和单核 CPU，发布检查重复复算并
 拒绝重复进程会话或重复原始报告。schema 1 历史记录保留，但不代替本轮正式资源证据。
+
+### Windows 中文主机的控制台编码
+
+`powercfg.exe /GETACTIVESCHEME` 按当前控制台编码输出。采集器会对原始字节计算摘要。中文电源方案名在 CP936 和 UTF-8 下的摘要不同。核对机器、配置、终端尺寸和电源方案时，保留这种差异。即使解码后文字相同也不能修改报告或混用批次。
+
+热编辑使用 PowerShell 7 的 UTF-8 控制台时，也让资源采集任务在同样的控制台里执行。可将以下内容保存为一次性工作脚本，把脚本和解释器列入批次的冻结依赖。只在协调器新建的隐藏控制台内执行。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+$python, $rest = $args
+& $python @rest
+exit $LASTEXITCODE
+```
+
+将资源任务 `argv` 的原始 Python 命令作为独立参数，接在 `pwsh.exe -NoProfile -NonInteractive -File <工作脚本>` 后。使用已核验的绝对路径。开始长批次前，先在相同隔离用户和隐藏控制台内读取电源方案、模块版本和四个 Profile 路径，与热编辑环境比对。冻结后如果发生变化，保留失败并重新采集。
 
 Rust 分配诊断使用独立 `--features allocation-diagnostics` 构建及 trace 批次。
 `direct_menu_allocations` 记录渲染及候选快照复制的当前线程申请次数和申请字节数；

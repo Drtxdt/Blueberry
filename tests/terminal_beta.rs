@@ -73,7 +73,7 @@ fn terminal_guided_package_form_fills_without_execution_and_cancel_preserves_lin
         Some("cargo test -p".len() as u64),
     )?;
     host.harness.send(b"\x1b[112;7u")?;
-    wait_for_presented_hub_candidate(&mut host.harness, "继续填写 Cargo 包")?;
+    wait_for_presented_hub_candidate(&mut host.harness, "编辑当前命令 · 继续填写 Cargo 包")?;
     // Drain late ordinary completion/history replies before accepting. They
     // must not replace the selected hub operation with a normal -p menu.
     let until = Instant::now() + Duration::from_millis(400);
@@ -86,7 +86,7 @@ fn terminal_guided_package_form_fills_without_execution_and_cancel_preserves_lin
         }
         ensure!(
             selected_candidate_line(&host.harness.viewport_contents())
-                .is_some_and(|line| candidate_line_has(line, "继续填写 Cargo 包")),
+                .is_some_and(|line| candidate_line_has(line, "编辑当前命令 · 继续填写 Cargo 包")),
             "late ordinary completion replaced the displayed hub operation"
         );
     }
@@ -134,7 +134,7 @@ fn terminal_guided_form_cancel_preserves_original_line() -> Result<()> {
         Some("cargo test -p".len() as u64),
     )?;
     host.harness.send(b"\x1b[112;7u")?;
-    wait_for_presented_hub_candidate(&mut host.harness, "继续填写 Cargo 包")?;
+    wait_for_presented_hub_candidate(&mut host.harness, "编辑当前命令 · 继续填写 Cargo 包")?;
     host.harness.send_text("\r")?;
     wait_until(
         &mut host.harness,
@@ -167,7 +167,7 @@ fn malformed_cargo_form_keeps_completion_and_native_history_alive() -> Result<()
         Some(13),
     )?;
     host.harness.send(b"\x1b[112;7u")?;
-    wait_for_presented_hub_candidate(&mut host.harness, "继续填写 Cargo 包")?;
+    wait_for_presented_hub_candidate(&mut host.harness, "编辑当前命令 · 继续填写 Cargo 包")?;
     host.harness.send(b"\r")?;
     host.harness.wait_text("填写参数：工作区包", PTY_TIMEOUT)?;
     host.harness.wait_text("Cargo.toml", PTY_TIMEOUT)?;

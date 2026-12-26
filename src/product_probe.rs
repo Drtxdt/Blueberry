@@ -137,7 +137,7 @@ fn wait(harness: &mut Harness, description: &str, predicate: impl Fn(&str) -> bo
         );
     }
 }
-fn adapter(directory: &Path) -> Result<Value> {
+fn adapter(directory: &Path, mut service: impl FnMut(Duration)) -> Result<Value> {
     // StatusWriter publishes asynchronously. The visible menu timestamps have
     // already been captured; wait for its atomic rename outside timed stages.
     let deadline = Instant::now() + Duration::from_secs(5);
@@ -158,9 +158,60 @@ fn adapter(directory: &Path) -> Result<Value> {
             "actual product did not publish adapter status in {}",
             directory.display()
         );
-        std::thread::sleep(Duration::from_millis(10));
+        // Continue answering cursor queries while the status writer catches
+        // up. A late ConPTY reply can otherwise become literal editor input.
+        service(Duration::from_millis(10));
     }
 }
+fn live_adapter(harness: &mut Harness, directory: &Path) -> Result<Value> {
+    adapter(directory, |timeout| {
+        let _ = harness.pump(timeout);
+    })
+}
+
+// After the last timestamp ConPTY can still be repainting the menu. A
+// synchronous process inventory can starve its cursor queries long enough
+// for the response to reach PSReadLine as keystrokes during teardown.
+fn post_timing_snapshot(
+    pid: Option<u32>,
+    snapshot: impl FnOnce(u32) -> Option<Value> + Send,
+    mut service: impl FnMut(Duration),
+) -> Result<Value> {
+    let Some(pid) = pid else {
+        return Ok(Value::Null);
+    };
+    std::thread::scope(|scope| {
+        let worker = scope.spawn(|| snapshot(pid));
+        while !worker.is_finished() {
+            service(Duration::from_millis(5));
+        }
+        Ok(worker
+            .join()
+            .map_err(|_| anyhow::anyhow!("process snapshot worker panicked"))?
+            .unwrap_or(Value::Null))
+    })
+}
+
+fn finish_measurement(harness: &mut Harness, status: &mut Value) -> Result<()> {
+    status["process_tree_after_timing"] = post_timing_snapshot(
+        harness.process_id(),
+        crate::process_metrics::snapshot_tree,
+        |timeout| {
+            let _ = harness.pump(timeout);
+        },
+    )?;
+    harness.finish(TIMEOUT)
+}
+
+fn metadata_ready(metadata: &Value) -> Result<bool> {
+    // Older hosts may report a launch error without setting 'complete'.
+    ensure!(
+        metadata["error"].is_null(),
+        "system metadata failed: {metadata}"
+    );
+    Ok(metadata["complete"] == true)
+}
+
 struct Sample {
     first_prompt: f64,
     first_input: f64,
@@ -345,7 +396,7 @@ fn measure(
         if let Some(points) = &mut observations {
             points.complete_static = harness.last_output_qpc();
         }
-        let mut status = adapter(&directory.join("data"))?;
+        let mut status = live_adapter(&mut harness, &directory.join("data"))?;
         ensure!(
             status["transport"] == "pipe",
             "actual product transport degraded"
@@ -391,25 +442,19 @@ fn measure(
             // Do not silently call an unavailable or still-pending cache warm.
             let deadline = Instant::now() + TIMEOUT;
             loop {
-                status = adapter(&directory.join("data"))?;
-                if status["system_commands"]["complete"] == true {
-                    ensure!(
-                        status["system_commands"]["error"].is_null(),
-                        "system metadata failed: {}",
-                        status["system_commands"]
-                    );
+                status = live_adapter(&mut harness, &directory.join("data"))?;
+                let metadata = &status["system_commands"];
+                if metadata_ready(metadata)? {
                     break;
                 }
-                ensure!(Instant::now() < deadline, "system metadata did not finish");
+                ensure!(
+                    Instant::now() < deadline,
+                    "system metadata did not finish: {metadata}"
+                );
                 let _ = harness.pump(Duration::from_millis(5));
             }
         }
-        status["process_tree_after_timing"] = json!(
-            harness
-                .process_id()
-                .and_then(crate::process_metrics::snapshot_tree)
-        );
-        harness.finish(TIMEOUT)?;
+        finish_measurement(&mut harness, &mut status)?;
         (Some(first_static), Some(first_dynamic), status)
     } else {
         harness.send(b"\x01\x7f")?;
@@ -448,12 +493,7 @@ fn measure(
             "invalid plain DLL identity"
         );
         status["editor"] = json!({"module_path":fields[0],"dll_path":fields[1],"assembly":fields[2],"dll_sha256":fields[3]});
-        status["process_tree_after_timing"] = json!(
-            harness
-                .process_id()
-                .and_then(crate::process_metrics::snapshot_tree)
-        );
-        harness.finish(TIMEOUT)?;
+        finish_measurement(&mut harness, &mut status)?;
         (None, None, status)
     };
     status["native_observer"] = json!(harness.native_observer_identity());
@@ -839,6 +879,48 @@ pub fn run_with_options(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn process_inventory_keeps_servicing_terminal_queries() -> Result<()> {
+        let (reply, received) = std::sync::mpsc::sync_channel(1);
+        let status = post_timing_snapshot(
+            Some(123),
+            move |pid| {
+                received.recv_timeout(Duration::from_secs(2)).ok()?;
+                Some(json!({"pid": pid, "complete": true}))
+            },
+            |timeout| {
+                assert!(timeout <= Duration::from_millis(5));
+                let _ = reply.try_send(());
+                std::thread::yield_now();
+            },
+        )?;
+        assert_eq!(status, json!({"pid": 123, "complete": true}));
+        assert_eq!(
+            post_timing_snapshot(None, |_| unreachable!(), |_| unreachable!())?,
+            Value::Null
+        );
+        assert_eq!(
+            post_timing_snapshot(Some(123), |_| None, |_| {})?,
+            Value::Null
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn metadata_errors_never_wait_for_a_completion_event() {
+        assert!(!metadata_ready(&json!({"complete":false,"error":null})).unwrap());
+        assert!(metadata_ready(&json!({"complete":true,"error":null})).unwrap());
+        for status in [
+            json!({"error":"launch failed"}),
+            json!({"complete":false,"error":"launch failed"}),
+            json!({"complete":true,"error":"launch failed"}),
+        ] {
+            let error = metadata_ready(&status).unwrap_err();
+            assert!(error.to_string().contains("launch failed"));
+        }
+    }
+
     #[test]
     fn reads_status_published_after_the_first_menu() -> Result<()> {
         let dir = tempfile::tempdir()?;
@@ -849,7 +931,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(40));
             std::fs::rename(session.join("adapter.tmp"), session.join("adapter.json"))
         });
-        let status = adapter(dir.path())?;
+        let status = adapter(dir.path(), std::thread::sleep)?;
         writer.join().unwrap()?;
         assert_eq!(status["automatic_menu"], true);
         Ok(())

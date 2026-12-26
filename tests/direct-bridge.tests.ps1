@@ -29,8 +29,16 @@ $value.Add('revision',[long]9223372036854775807)
 $value.Add('enabled',$true)
 $roundtrip = [Blueberry.Direct.Json]::Parse([Blueberry.Direct.Json]::Encode($value))
 if ($roundtrip['text'] -cne $value['text'] -or $roundtrip['revision'] -ne $value['revision'] -or $roundtrip['enabled'] -ne $true) { throw 'JSON roundtrip changed Unicode or revision' }
+$nested = [Collections.Generic.Dictionary[string,object]]::new()
+$nested.Add('rows', [object[]]@($value, $null, $false, [object[]]@(), [long]-14))
+$wire = [Blueberry.Direct.Json]::Encode($nested)
+$decoded = [Blueberry.Direct.Json]::Parse($wire)['rows']
+if ($decoded.Count -ne 5 -or $decoded[0]['text'] -cne $value['text'] -or $null -ne $decoded[1] -or $decoded[2] -ne $false -or $decoded[3].Count -ne 0 -or $decoded[4] -ne -14) { throw 'Nested records changed during encoding' }
+if ($wire -match '[\x00-\x1f]' -or $wire -cnotmatch '\\u000a') { throw 'Unescaped frame delimiter' }
 foreach ($invalid in @('{"id":1,"id":2}', '01', '-01', '1 trailing', '{"id":}', '"\q"', '[1,]', '9223372036854775808')) { Assert-Rejected $invalid }
 Assert-Rejected (('[' * 34) + '0' + (']' * 34))
+foreach ($invalid in @('"\u0x1B"', '"\u+041"', '"\u00g0"', '"\u004"')) { Assert-Rejected $invalid }
+if ([Blueberry.Direct.Json]::Parse('"\u001B[0m\u4e2D\uD83D\ude00"') -cne ([string][char]27+'[0m中😀')) { throw 'ANSI or UTF-16 escape changed' }
 # Dictionary overwrites on .NET Core can keep _version unchanged. The audit
 # must still detect a custom handler replacing an existing key at equal count.
 $modulePath = $env:BLUEBERRY_TEST_PSREADLINE_MODULE

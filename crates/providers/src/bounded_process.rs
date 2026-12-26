@@ -8,6 +8,14 @@ use std::{
 };
 
 pub const OUTPUT_LIMIT: usize = 256 * 1024;
+
+// A ROS participant can still be inside a synchronous middleware constructor
+// when it receives EOF. Let it reach its shutdown hooks within the existing
+// process budget. This applies only to cooperating, private-stdin observers.
+fn observer_shutdown_deadline(cancelled_at: Instant, deadline: Instant) -> Instant {
+    deadline.min(cancelled_at + Duration::from_millis(500))
+}
+
 #[derive(Debug)]
 pub struct Output {
     pub stdout: Vec<u8>,
@@ -20,15 +28,37 @@ pub fn capture(
     cwd: &Path,
     cancelled: &AtomicBool,
 ) -> Result<Output, String> {
+    let mut command = Command::new(target);
+    command.args(args).current_dir(cwd);
+    capture_inner(command, cancelled, false, Stdio::null())
+}
+
+/// Preserve the caller's explicit working directory and environment policy.
+/// The same deadline, byte budget and cancellation apply to all adapters.
+pub fn capture_command(command: Command, cancelled: &AtomicBool) -> Result<Output, String> {
+    capture_inner(command, cancelled, true, Stdio::null())
+}
+
+/// A cooperating observer owns resources which need an explicit shutdown.
+/// The parent writes no data. Closing its private stdin notifies the child
+/// of cancellation, including when the parent itself exits.
+#[cfg(unix)]
+pub fn capture_observer(command: Command, cancelled: &AtomicBool) -> Result<Output, String> {
+    capture_inner(command, cancelled, true, Stdio::piped())
+}
+
+fn capture_inner(
+    mut command: Command,
+    cancelled: &AtomicBool,
+    check_status: bool,
+    stdin: Stdio,
+) -> Result<Output, String> {
     if cancelled.load(Ordering::Relaxed) {
         return Err("查询已取消".into());
     }
     let deadline = Instant::now() + Duration::from_secs(2);
-    let mut command = Command::new(target);
     command
-        .args(args)
-        .current_dir(cwd)
-        .stdin(Stdio::null())
+        .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .env("NO_COLOR", "1")
@@ -109,6 +139,19 @@ pub fn capture(
         let mut closed = 0;
         loop {
             if cancelled.load(Ordering::Relaxed) {
+                // Only an observer has a piped stdin. Never wait on the
+                // editor thread or extend the original two-second bound.
+                // Ignore all output as soon as cancellation is requested.
+                if let Some(input) = child.stdin.take() {
+                    drop(input);
+                    let until = observer_shutdown_deadline(Instant::now(), deadline);
+                    while Instant::now() < until && matches!(child.try_wait(), Ok(None)) {
+                        std::thread::sleep(
+                            Duration::from_millis(5)
+                                .min(until.saturating_duration_since(Instant::now())),
+                        );
+                    }
+                }
                 return Err("查询已取消".into());
             }
             if Instant::now() >= deadline {
@@ -135,7 +178,12 @@ pub fn capture(
                 }
                 Err(_) => std::thread::sleep(Duration::from_millis(5)),
             }
-            if child.try_wait().map_err(|e| e.to_string())?.is_some() && closed == 2 {
+            if closed == 2
+                && let Some(status) = child.try_wait().map_err(|e| e.to_string())?
+            {
+                if check_status && !status.success() {
+                    return Err("查询退出异常".into());
+                }
                 return Ok(output);
             }
         }
@@ -151,6 +199,81 @@ pub fn capture(
         let _ = reader.join();
     }
     result
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn observer_cleanup_fits_a_late_join_but_never_extends_the_capture_deadline() {
+        let start = Instant::now();
+        let deadline = start + Duration::from_secs(2);
+        let early = start + Duration::from_millis(120);
+        let until = observer_shutdown_deadline(early, deadline);
+        // A real Humble participant needed 332 ms after cancellation.
+        assert!(until >= early + Duration::from_millis(332));
+        assert!(until <= early + Duration::from_millis(500));
+        assert_eq!(
+            observer_shutdown_deadline(start + Duration::from_millis(1900), deadline),
+            deadline
+        );
+        assert_eq!(observer_shutdown_deadline(deadline, deadline), deadline);
+    }
+
+    #[test]
+    fn cancelled_observer_can_release_resources_but_cannot_return_a_result() {
+        for cooperative in [true, false] {
+            let dir = tempfile::tempdir().unwrap();
+            let mut command = Command::new("/bin/sh");
+            // No subprocess can outlive this fixture. The second command
+            // deliberately ignores EOF and must be stopped by the parent.
+            command
+                .current_dir(dir.path())
+                .arg("-c")
+                .arg(if cooperative {
+                    ": > ready; read -r line || { echo stale; : > cleaned; }"
+                } else {
+                    ": > ready; exec /bin/sleep 12"
+                });
+            let stop = AtomicBool::new(false);
+            std::thread::scope(|scope| {
+                let worker = scope.spawn(|| capture_observer(command, &stop));
+                let deadline = Instant::now() + Duration::from_secs(1);
+                while !dir.path().join("ready").exists() {
+                    assert!(Instant::now() < deadline, "observer did not start");
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                let now = Instant::now();
+                stop.store(true, Ordering::Release);
+                assert_eq!(worker.join().unwrap().unwrap_err(), "查询已取消");
+                assert!(now.elapsed() < Duration::from_secs(1));
+                assert_eq!(dir.path().join("cleaned").exists(), cooperative);
+            });
+        }
+    }
+
+    #[test]
+    fn live_query_stops_on_cancel_timeout_and_unsuccessful_exit() {
+        let sleep = || {
+            let mut child = Command::new("/bin/sleep");
+            child.arg("12");
+            child
+        };
+        let stop = AtomicBool::new(false);
+        assert!(capture_command(Command::new("/bin/false"), &stop).is_err());
+        assert_eq!(
+            capture_command(sleep(), &stop).unwrap_err(),
+            "查询超过 2 秒"
+        );
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(60));
+                stop.store(true, Ordering::Release);
+            });
+            assert_eq!(capture_command(sleep(), &stop).unwrap_err(), "查询已取消");
+        });
+    }
 }
 
 #[cfg(windows)]

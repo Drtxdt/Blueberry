@@ -137,6 +137,56 @@ fn shell_commands_enable_static_specs_and_alias_mapping() {
 }
 
 #[test]
+fn a_program_extension_disambiguates_a_shadowing_session_alias() {
+    let dir = tempdir().unwrap();
+    for name in ["curl.exe", "git.exe"] {
+        fs::write(dir.path().join(name), b"").unwrap();
+    }
+    let path = std::env::join_paths([dir.path()]).unwrap();
+    let mut index = CommandIndex::discover_with_env(&path, &OsString::from(".EXE"));
+    index.replace_shell_commands(vec![
+        shell_command("curl", "Alias", "Invoke-WebRequest"),
+        shell_command("iwr", "Alias", "Invoke-WebRequest"),
+        shell_command("geturl", "Alias", "curl.exe"),
+        shell_command("git", "Alias", "Get-Item"),
+    ]);
+    let has = |line: &str, expected: &str| {
+        index
+            .complete(line, line.len(), dir.path(), 30)
+            .candidates
+            .iter()
+            .any(|c| c.label == expected)
+    };
+    assert!(!has("curl --hea", "--header"));
+    assert!(has("curl.e", "curl.exe"));
+    assert!(has("curl.exe --hea", "--header"));
+    assert!(has("geturl --hea", "--header"));
+    assert!(has("CURL.EXE --out", "--output"));
+    assert!(has("git.exe sw", "switch"));
+    assert!(!has("git sw", "switch"));
+    assert!(has("curl -Hea", "-Headers"));
+    assert!(has("iwr -Out", "-OutFile"));
+    assert!(has("irm -Method P", "POST"));
+    // An exact alias with a dot in its own name is still authoritative.
+    index.merge_shell_commands(vec![shell_command("curl.exe", "Alias", "Get-Item")]);
+    assert!(
+        !index
+            .complete("curl.exe --hea", 14, dir.path(), 30)
+            .candidates
+            .iter()
+            .any(|c| c.label == "--header")
+    );
+    index.replace_shell_commands(Vec::new());
+    assert!(
+        index
+            .complete("curl --hea", 10, dir.path(), 30)
+            .candidates
+            .iter()
+            .any(|c| c.label == "--header")
+    );
+}
+
+#[test]
 fn session_command_priority_prefers_alias_then_function_then_cmdlet() {
     let mut index = CommandIndex::default();
     index.merge_shell_commands(vec![

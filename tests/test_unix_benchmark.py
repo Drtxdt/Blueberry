@@ -1,0 +1,190 @@
+"""Regression checks for the PTY collector, independent of product timing."""
+
+from importlib.util import find_spec
+from pathlib import Path
+import runpy
+import shutil
+import socket
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+
+@unittest.skipUnless(sys.platform == "linux", "Linux PTY collector")
+class UnixBenchmarkTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        script = Path(__file__).resolve().parents[1] / "scripts/benchmark-unix.py"
+        collector = runpy.run_path(str(script))
+        cls.terminal = collector["Terminal"]
+        cls.child_pids = staticmethod(collector["child_pids"])
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_echo_needs_the_full_line_before_the_edit_cursor(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diagnostic = runpy.run_path(str(scripts / "diagnose-fish-input.py"))
+        cls = diagnostic["RecordingTerminal"]
+        terminal = cls.__new__(cls)
+        line = "git switch ssbeta-git-0"
+        terminal.chunks = [
+            (0, b"> "),
+            (100_000, line.encode() + b"\x1b[D"),  # predicted suffix
+            (200_000, b"\x1b7\r\n" + line.encode() + b"\x1b8"),  # preview
+            (300_000, b"\x1b["),
+            (400_000, b"C"),
+            (600_000, b"\r\x1b[K> cargo"),
+        ]
+        terminal.edits = [(line, 0, 1, 5, None),
+                          ("cargo build", 500_000, 5, 6, None)]
+        self.assertEqual(list(terminal.replay()), [("git", 0.4, None), ("cargo", None, None)])
+        with self.assertRaisesRegex(RuntimeError, "Incomplete git"):
+            diagnostic["summarize"]([None, None, ("git", None, None)], 1)
+
+    @unittest.skipUnless(find_spec("pyte"), "pwsh PTY fixture needs pyte")
+    def test_pwsh_hangup_does_not_determine_exit_status(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            cls = runpy.run_path(str(scripts / "test-pwsh-ide.py"))["Session"]
+        session = cls.__new__(cls)
+        session.pid = 42
+        session.send = mock.Mock()
+        with mock.patch("time.monotonic", side_effect=[10., 10.1]), \
+                mock.patch("time.sleep") as sleep, \
+                mock.patch("os.waitpid", side_effect=[(0, 0), (42, 47 << 8)]):
+            session.expect_exit(b"exit 47\r", 47, timeout=2)
+        session.send.assert_called_once_with(b"exit 47\r", timeout=2)
+        sleep.assert_called_once()
+        self.assertIsNone(session.pid)
+
+        # A wrong status still fails and must not prompt a second reap.
+        session.pid = 42
+        with mock.patch("os.waitpid", return_value=(42, 0)), self.assertRaises(AssertionError):
+            session.expect_exit(b"exit 47\r", 47, timeout=2)
+        self.assertIsNone(session.pid)
+
+        # Reading output already exhausted the deadline. No extra grace
+        # period and leave the live child to the existing cleanup path.
+        session.pid = 42
+        with mock.patch("time.monotonic", side_effect=[10., 12.]), \
+                mock.patch("time.sleep") as sleep, mock.patch("os.waitpid", return_value=(0, 0)), \
+                self.assertRaisesRegex(AssertionError, "did not exit"):
+            session.expect_exit(b"exit 47\r", 47, timeout=2)
+        sleep.assert_not_called()
+        self.assertEqual(session.pid, 42)
+
+    def test_f6_diagnostic_distinguishes_colour_digits_from_git_text(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        receipt = runpy.run_path(str(scripts / "diagnose-fish-f6.py"))["git_receipt"]
+        missing = {"digit_in_text": False, "target_in_text": False}
+        for data in (b"git \r\x1b[29C", b"\x1b[92mgi", b"git\x1b[?2", b"\x1b]0;2\x07git"):
+            self.assertEqual(receipt(data, 2), missing)
+        self.assertEqual(receipt(b"git switch ssbeta-git-2", 3), missing)
+        self.assertEqual(receipt(b"git \r\x1b[29Cswitch \r\x1b[36Cssbeta-git-2\r\x1b[48C", 2),
+                         {"digit_in_text": True, "target_in_text": True})
+        self.assertEqual(receipt(b"2", 2), {"digit_in_text": True, "target_in_text": False})
+
+    def test_manual_fish_probe_timestamps_split_markers_at_first_full_receipt(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        probe = runpy.run_path(str(scripts / "diagnose-fish-f6.py"))
+        cls = probe["ManualTerminal"]
+        term = cls.__new__(cls)
+        term.shell = "fish"
+        term.fd = 7
+        term.device_query_tail = b""
+        chunks = [probe["KEY"][:-1], probe["KEY"][-1:] + probe["ALT"][:3],
+                  probe["ALT"][3:], b"done"]
+        clocks = [0, 1, 2_000_000, 4_000_000, 6_000_000, 7_000_000]
+        with mock.patch.dict(probe["BENCH"]["Terminal"].read.__globals__,
+                             now=mock.Mock(side_effect=clocks)), \
+                mock.patch("os.write", return_value=len(probe["BENCH"]["F6"])), \
+                mock.patch("os.read", side_effect=chunks), \
+                mock.patch("select.select", return_value=([7], [], [])):
+            term.write(probe["BENCH"]["F6"])
+            term.read(b"done")
+        self.assertIsNone(term.triggered)
+        self.assertEqual(term.stages, {"key": 4, "alternate": 6})
+
+    def test_fish_answers_a_split_query_once_and_handles_repaints(self):
+        term = self.terminal.__new__(self.terminal)
+        term.shell = "fish"
+        term.device_query_tail = b""
+        master, fish = socket.socketpair()
+        with master, fish:
+            term.fd = master.fileno()
+            fish.settimeout(1)
+            fish.sendall(b"\x1b[0")
+            term.read(b"0")
+            fish.sendall(b"c>")
+            term.read(b">")
+            fish.sendall(b"\x1b[0c>")
+            term.read(b">")
+            master.shutdown(socket.SHUT_WR)
+            with fish.makefile("rb") as replies:
+                self.assertEqual(replies.read(), b"\x1b[?1;2c" * 2)
+
+    def test_rechecks_every_thread_if_a_worker_exits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tasks = Path(tmp)/"100/task"
+            main = tasks/"100"
+            worker = tasks/"101"
+            main.mkdir(parents=True)
+            worker.mkdir()
+            (main/"children").write_text("102 ")
+            original = Path.read_text
+
+            def read(path):
+                if path.parent == worker:
+                    worker.rmdir()
+                    (main/"children").write_text("102 103 ")
+                return original(path)
+
+            with mock.patch.object(Path, "read_text", read):
+                self.assertEqual(self.child_pids(tasks.parent), [102, 103])
+
+    def test_missing_process_and_unreadable_child_lists_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            process = Path(tmp)/"100"
+            with self.assertRaises(FileNotFoundError):
+                self.child_pids(process)
+            main = process/"task/100"
+            main.mkdir(parents=True)
+            with self.assertRaises(FileNotFoundError):
+                self.child_pids(process)
+            (main/"children").write_text("")
+            worker = process/"task/101"
+            worker.mkdir()
+            with self.assertRaises(FileNotFoundError):
+                self.child_pids(process)
+            with mock.patch.object(Path, "read_text", side_effect=PermissionError):
+                with self.assertRaises(PermissionError):
+                    self.child_pids(process)
+
+    def run_exit(self, trap):
+        if not shutil.which("bash"):
+            self.skipTest("needs Bash")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            term = self.terminal(None, "bash", root, root/"cache", enhanced=False)
+            try:
+                term.cancel()
+                term.write(b"trap '" + trap + b"' EXIT; printf 'BB%s\\n' ARMED\r")
+                term.read(b"BBARMED")
+                (term.session/"blueberry-shell-test").mkdir()
+            finally:
+                term.close()
+
+    def test_waits_for_the_owner_to_remove_its_index(self):
+        # Longer than the previous grace period. This must finish naturally.
+        self.run_exit(b'sleep .5; rmdir "$TMPDIR/blueberry-shell-test"')
+
+    def test_exit_failure_and_stale_index_each_invalidate_a_run(self):
+        with self.assertRaisesRegex(RuntimeError, "exited abnormally"):
+            self.run_exit(b"exit 17")
+        with self.assertRaisesRegex(RuntimeError, "left a session behind"):
+            self.run_exit(b"true")
+
+
+if __name__ == "__main__":
+    unittest.main()

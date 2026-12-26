@@ -1,0 +1,692 @@
+{
+  "scope": "WSL Linux pwsh 7.6.6, warm, diagnostic only. Ten alternating pairs per group with a temporary launcher in both arms. No edits to the private editor assembly.",
+  "program": "100be7c410d5ff8210f444060c7e76a4c7004b583048eb72a9769409b934ef60",
+  "pwsh": "3c6e4d629571429cf6cc86db94278e2ce17349edbbfe0a0de007bb6bccdbc208",
+  "p50_columns": [
+    "plain",
+    "enhanced",
+    "paired_delta"
+  ],
+  "variants": {
+    "default": "0 ms, threshold 128, tiered PGO off",
+    "d5": "delay=5 ms",
+    "d10": "delay=10 ms",
+    "d20": "delay=20 ms",
+    "d100": "delay=100 ms",
+    "d300": "delay=300 ms",
+    "d500": "delay=500 ms",
+    "stock": "runtime PGO, delay and threshold defaults",
+    "delay": "runtime delay default",
+    "threshold": "0 ms, threshold 512"
+  },
+  "runs": [
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "default",
+      "p50_ms": [458.4372085,596.9443200000001,136.86370349999996],
+      "first_git_p95_ms": 24.786248,
+      "over_50_ms": 10
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "d20",
+      "p50_ms": [452.1911775,474.98299699999995,28.641910999999993],
+      "first_git_p95_ms": 5.421764,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "d100",
+      "p50_ms": [468.0742295,468.436669,14.841357500000015],
+      "first_git_p95_ms": 5.057527,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "d300",
+      "p50_ms": [428.240234,436.7154115,18.181857500000035],
+      "first_git_p95_ms": 4.742374,
+      "over_50_ms": 3
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "d500",
+      "p50_ms": [458.2940905,438.9166765,-9.418382999999977],
+      "first_git_p95_ms": 4.504765,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "stock",
+      "p50_ms": [455.7459445,455.978381,-4.399595000000005],
+      "first_git_p95_ms": 4.060625,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "delay",
+      "p50_ms": [423.295439,448.28056349999997,14.589778499999966],
+      "first_git_p95_ms": 4.078174,
+      "over_50_ms": 2
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "threshold",
+      "p50_ms": [417.36068850000004,509.424156,102.36260399999995],
+      "first_git_p95_ms": 6.59062,
+      "over_50_ms": 7
+    },
+    {
+      "trial": "del1",
+      "cpus": 1,
+      "variant": "default",
+      "p50_ms": [446.2497455,544.5157395,102.80297400000003],
+      "first_git_p95_ms": 23.285204,
+      "over_50_ms": 9
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "default",
+      "p50_ms": [420.076091,551.7783455,153.56806500000002],
+      "first_git_p95_ms": 25.270462,
+      "over_50_ms": 10
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "d5",
+      "p50_ms": [456.9662115,443.0530645,-0.6748369999999682],
+      "first_git_p95_ms": 5.51794,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "d10",
+      "p50_ms": [431.12404000000004,434.6098235,6.7675275],
+      "first_git_p95_ms": 4.9562,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "d20",
+      "p50_ms": [434.6200635,432.70599,-4.53126850000001],
+      "first_git_p95_ms": 4.279634,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "d20",
+      "p50_ms": [426.976055,439.028822,11.492492499999969],
+      "first_git_p95_ms": 3.903501,
+      "over_50_ms": 2
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "d10",
+      "p50_ms": [437.13474799999995,431.208864,0.4853610000000117],
+      "first_git_p95_ms": 3.913526,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "d5",
+      "p50_ms": [436.053169,444.7953245,4.770206000000002],
+      "first_git_p95_ms": 3.912956,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-one",
+      "cpus": 1,
+      "variant": "default",
+      "p50_ms": [438.5552515,521.3182294999999,86.78650400000001],
+      "first_git_p95_ms": 25.393214,
+      "over_50_ms": 7
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "d20",
+      "p50_ms": [391.31882399999995,352.7549515,-32.047049999999984],
+      "first_git_p95_ms": 5.040091,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "d10",
+      "p50_ms": [368.1848225,338.747956,-23.981642499999992],
+      "first_git_p95_ms": 4.233379,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "d5",
+      "p50_ms": [393.84432100000004,351.62922149999997,-17.659292499999992],
+      "first_git_p95_ms": 6.561684,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "default",
+      "p50_ms": [389.39367400000003,369.1628515,-23.804735499999992],
+      "first_git_p95_ms": 4.106507,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "default",
+      "p50_ms": [378.707941,387.77581,1.1548455000000217],
+      "first_git_p95_ms": 4.676624,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "d5",
+      "p50_ms": [382.6537095,339.767198,-40.84210299999998],
+      "first_git_p95_ms": 4.880027,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "d10",
+      "p50_ms": [371.2801405,339.508127,-34.77472849999998],
+      "first_git_p95_ms": 4.472284,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-four",
+      "cpus": 4,
+      "variant": "d20",
+      "p50_ms": [389.62916199999995,360.0025185,-36.292066000000005],
+      "first_git_p95_ms": 4.014105,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "default",
+      "p50_ms": [370.42637,379.7583765,1.620342500000021],
+      "first_git_p95_ms": 4.430921,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "d5",
+      "p50_ms": [381.5020935,372.1506735,-15.163526500000017],
+      "first_git_p95_ms": 4.754779,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "d10",
+      "p50_ms": [398.929478,352.20467399999995,-46.48283600000002],
+      "first_git_p95_ms": 4.325464,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "d20",
+      "p50_ms": [406.39081250000004,368.39499750000004,-29.712267499999967],
+      "first_git_p95_ms": 4.442282,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "d20",
+      "p50_ms": [395.4929555,370.281789,-33.1519485],
+      "first_git_p95_ms": 4.855756,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "d10",
+      "p50_ms": [387.8207415,363.4855515,-41.85483099999996],
+      "first_git_p95_ms": 4.314221,
+      "over_50_ms": 0
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "d5",
+      "p50_ms": [379.93676400000004,360.87001899999996,-22.65379900000002],
+      "first_git_p95_ms": 4.20318,
+      "over_50_ms": 1
+    },
+    {
+      "trial": "short-all",
+      "cpus": 32,
+      "variant": "default",
+      "p50_ms": [391.2277835,366.92854650000004,-18.63726700000001],
+      "first_git_p95_ms": 4.048174,
+      "over_50_ms": 1
+    }
+  ],
+  "edits_scope": "Independent checks in other sessions. Each 300 after warmup, or 60 then 240 in the same session. Mixed six scenarios. Idle tree tick windows at 1/5/30s, 100 Hz.",
+  "edits_columns": [
+    "first",
+    "complete",
+    "navigation"
+  ],
+  "edits": [
+    {
+      "trial": "idle-del1",
+      "cpus": 1,
+      "shell": "pwsh-auto",
+      "variant": "default",
+      "edits": 300,
+      "p95_ms": [2.174522,2.174522,0.969232],
+      "seconds": 30.027419768999998,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.033302894743969635
+    },
+    {
+      "trial": "idle-del1",
+      "cpus": 1,
+      "shell": "pwsh",
+      "variant": "d20",
+      "edits": 300,
+      "p95_ms": [8.839823,8.839823,0.593289],
+      "seconds": 30.028034780000006,
+      "tree_ticks": [0,1,1],
+      "cpu_one_core_pct": 0.06660442531963791
+    },
+    {
+      "trial": "idle-del1",
+      "cpus": 1,
+      "shell": "pwsh-auto",
+      "variant": "d20",
+      "edits": 300,
+      "p95_ms": [2.345386,2.345386,1.031207],
+      "seconds": 30.006588590000007,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03332601428518468
+    },
+    {
+      "trial": "idle-del1",
+      "cpus": 1,
+      "shell": "pwsh",
+      "variant": "default",
+      "edits": 300,
+      "p95_ms": [8.030974,8.030974,0.519989],
+      "seconds": 30.005779452000013,
+      "tree_ticks": [0,1,0],
+      "cpu_one_core_pct": 0.03332691295687524
+    },
+    {
+      "trial": "idle-del1",
+      "cpus": 1,
+      "shell": "pwsh-auto",
+      "variant": "d100",
+      "edits": 300,
+      "p95_ms": [1.859384,1.859384,0.834159],
+      "seconds": 30.003634178999988,
+      "tree_ticks": [5,5,1],
+      "cpu_one_core_pct": 0.36662225430341605
+    },
+    {
+      "trial": "idle-del1",
+      "cpus": 1,
+      "shell": "pwsh",
+      "variant": "d100",
+      "edits": 300,
+      "p95_ms": [3.820369,3.820369,0.520354],
+      "seconds": 30.028670038,
+      "tree_ticks": [4,28,2],
+      "cpu_one_core_pct": 1.1322512770953375
+    },
+    {
+      "trial": "idle-del32",
+      "cpus": 32,
+      "shell": "pwsh-auto",
+      "variant": "d20",
+      "edits": 300,
+      "p95_ms": [2.904679,2.904679,1.008958],
+      "seconds": 30.025536009000007,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03330498412085816
+    },
+    {
+      "trial": "idle-del32",
+      "cpus": 32,
+      "shell": "pwsh",
+      "variant": "default",
+      "edits": 300,
+      "p95_ms": [3.831625,3.831625,0.616061],
+      "seconds": 30.01450360199999,
+      "tree_ticks": [0,1,1],
+      "cpu_one_core_pct": 0.06663445201428325
+    },
+    {
+      "trial": "idle-del32",
+      "cpus": 32,
+      "shell": "pwsh-auto",
+      "variant": "default",
+      "edits": 300,
+      "p95_ms": [2.565072,2.565072,1.008517],
+      "seconds": 30.020180342000003,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.06662185160832902
+    },
+    {
+      "trial": "idle-del32",
+      "cpus": 32,
+      "shell": "pwsh",
+      "variant": "d20",
+      "edits": 300,
+      "p95_ms": [3.932625,3.932625,0.591983],
+      "seconds": 30.015549617999966,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03331606493056892
+    },
+    {
+      "trial": "idle-del32",
+      "cpus": 32,
+      "shell": "pwsh-auto",
+      "variant": "d100",
+      "edits": 300,
+      "p95_ms": [2.958909,2.958909,1.039396],
+      "seconds": 30.018869144999996,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.066624761590432
+    },
+    {
+      "trial": "idle-del32",
+      "cpus": 32,
+      "shell": "pwsh",
+      "variant": "d100",
+      "edits": 300,
+      "p95_ms": [3.972828,3.972828,0.70448],
+      "seconds": 30.015906427000004,
+      "tree_ticks": [0,1,1],
+      "cpu_one_core_pct": 0.06663133778298808
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh-auto",
+      "variant": "d5",
+      "edits": 60,
+      "p95_ms": [2.120624,2.120624,0.876696],
+      "seconds": 30.027799942,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03330247310597324
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh-auto",
+      "variant": "d5",
+      "edits": 240,
+      "p95_ms": [2.314699,2.314699,0.992552],
+      "seconds": 30.021092979999935,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.06661982631120063
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh",
+      "variant": "d5",
+      "edits": 60,
+      "p95_ms": [2.750365,2.750365,0.416948],
+      "seconds": 30.00849731200003,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03332389454903202
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh",
+      "variant": "d5",
+      "edits": 240,
+      "p95_ms": [3.881541,3.881541,0.64324],
+      "seconds": 30.02072366499999,
+      "tree_ticks": [0,0,0],
+      "cpu_one_core_pct": 0
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh-auto",
+      "variant": "d10",
+      "edits": 60,
+      "p95_ms": [1.801583,1.801583,0.709561],
+      "seconds": 30.025395028999924,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03330514049970545
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh-auto",
+      "variant": "d10",
+      "edits": 240,
+      "p95_ms": [3.739006,3.739006,1.033437],
+      "seconds": 30.02483172999996,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03330576534092041
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh",
+      "variant": "d10",
+      "edits": 60,
+      "p95_ms": [3.230785,3.230785,0.475298],
+      "seconds": 30.02456638299998,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.06661211937210215
+    },
+    {
+      "trial": "short-idle-four",
+      "cpus": 4,
+      "shell": "pwsh",
+      "variant": "d10",
+      "edits": 240,
+      "p95_ms": [4.044976,4.044976,0.670522],
+      "seconds": 30.025868826000078,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.033304614957022576
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh-auto",
+      "variant": "d10",
+      "edits": 60,
+      "p95_ms": [2.337152,2.337152,0.986631],
+      "seconds": 30.006151761999945,
+      "tree_ticks": [4,0,2],
+      "cpu_one_core_pct": 0.19995899666142636
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh-auto",
+      "variant": "d10",
+      "edits": 240,
+      "p95_ms": [1.985937,1.985937,0.912865],
+      "seconds": 30.00532033400009,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.06665484579858758
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh",
+      "variant": "d10",
+      "edits": 60,
+      "p95_ms": [9.320942,9.320942,1.389687],
+      "seconds": 30.004487874000006,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03332834755251853
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh",
+      "variant": "d10",
+      "edits": 240,
+      "p95_ms": [4.165066,4.165066,0.53424],
+      "seconds": 30.00481000500008,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03332798974009025
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh-auto",
+      "variant": "d5",
+      "edits": 60,
+      "p95_ms": [2.333662,2.333662,1.216284],
+      "seconds": 30.005542232999915,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.0333271764340991
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh-auto",
+      "variant": "d5",
+      "edits": 240,
+      "p95_ms": [2.190874,2.190874,0.90075],
+      "seconds": 30.004948657999876,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03332783573130299
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh",
+      "variant": "d5",
+      "edits": 60,
+      "p95_ms": [11.630647,11.630647,1.2805],
+      "seconds": 30.006043938999937,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.06665323839643279
+    },
+    {
+      "trial": "short-idle-one",
+      "cpus": 1,
+      "shell": "pwsh",
+      "variant": "d5",
+      "edits": 240,
+      "p95_ms": [4.154421,4.154421,0.548509],
+      "seconds": 30.014136280000002,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03331763375334417
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh-auto",
+      "variant": "d5",
+      "edits": 60,
+      "p95_ms": [2.533816,2.533816,0.816508],
+      "seconds": 30.022102507,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.03330879307226529
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh-auto",
+      "variant": "d5",
+      "edits": 240,
+      "p95_ms": [3.918288,3.918288,1.028511],
+      "seconds": 30.026161899000044,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.033304289884392546
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh",
+      "variant": "d5",
+      "edits": 60,
+      "p95_ms": [3.368312,3.368312,0.492266],
+      "seconds": 30.021269904000064,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.033309716850677226
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh",
+      "variant": "d5",
+      "edits": 240,
+      "p95_ms": [3.990195,3.990195,0.632713],
+      "seconds": 30.013148162000107,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.033318730664386224
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh-auto",
+      "variant": "d10",
+      "edits": 60,
+      "p95_ms": [2.299613,2.299613,0.99229],
+      "seconds": 30.02301890800004,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.06661555275732357
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh-auto",
+      "variant": "d10",
+      "edits": 240,
+      "p95_ms": [3.332182,3.332182,0.951008],
+      "seconds": 30.009894622000047,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.033322342933750485
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh",
+      "variant": "d10",
+      "edits": 60,
+      "p95_ms": [3.793632,3.793632,0.505546],
+      "seconds": 30.01622730300005,
+      "tree_ticks": [0,0,2],
+      "cpu_one_core_pct": 0.06663062548837058
+    },
+    {
+      "trial": "short-idle-all",
+      "cpus": 32,
+      "shell": "pwsh",
+      "variant": "d10",
+      "edits": 240,
+      "p95_ms": [4.025536,4.025536,0.652754],
+      "seconds": 30.01001300200005,
+      "tree_ticks": [0,0,1],
+      "cpu_one_core_pct": 0.0333222114876576
+    }
+  ]
+}

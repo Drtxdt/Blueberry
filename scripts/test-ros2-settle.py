@@ -1,0 +1,333 @@
+"""Reproduce out-of-order endpoint discovery without a ROS installation."""
+from contextlib import redirect_stdout
+from io import BytesIO, StringIO
+from pathlib import Path
+import runpy
+import sys
+from types import SimpleNamespace
+from unittest.mock import patch
+
+clock = SimpleNamespace(now=0.0)
+clock.monotonic = lambda: clock.now
+
+
+def advance(node, timeout_sec):
+    clock.now += timeout_sec
+    assert clock.now <= 1.21, "graph query did not finish"
+
+
+with patch.dict(sys.modules, rclpy=SimpleNamespace(spin_once=advance)):
+    probe = runpy.run_path(str(Path(__file__).resolve().parents[1]/"src/unix/ros_graph.py"))
+
+
+progress = BytesIO()
+mark = probe["mark"]
+with patch.dict(mark.__globals__, time=clock, STARTED=-.25, progress=progress):
+    mark("observation")
+    assert progress.getvalue() == b"observation 250\n"
+
+
+def unavailable_progress(_):
+    raise OSError("unavailable diagnostics")
+
+
+with patch.dict(mark.__globals__, progress=SimpleNamespace(write=unavailable_progress)):
+    mark("teardown")
+
+
+# A cancelled observer releases its own participant. No call to the
+# snapshot or publishing path may use data from the previous domain.
+for stop_at in range(3):
+    events = []
+    lifecycle = SimpleNamespace(
+        init=lambda **kw: events.append("init"),
+        try_shutdown=lambda: events.append("shutdown"),
+    )
+    def create():
+        events.append("create")
+        return SimpleNamespace(destroy_node=lambda: events.append("destroy"))
+
+    run = probe["run"]
+    with patch.dict(run.__globals__, rclpy=lifecycle, discovery_node=create,
+                    cancelled=lambda: len(events) >= stop_at):
+        run("topic")
+    assert events == ([], ["init", "shutdown"],
+                      ["init", "create", "destroy", "shutdown"])[stop_at], events
+
+
+def simulate(kind, events, startup=None):
+    clock.now = 0.0
+    observe = probe["observe"]
+    output = StringIO()
+    with patch.dict(observe.__globals__, time=clock, names=lambda n, k: {
+        name for at, name in events if clock.now >= at
+    }), redirect_stdout(output):
+        observe(None, kind, started=-startup if startup is not None else None)
+    return set(output.getvalue().splitlines())
+
+
+management = "/listener/list_parameters"
+actual = "/plant/start"
+assert simulate("service", [(.01, management), (.85, actual)]) == {management, actual}
+assert clock.now >= 1.05
+assert simulate("node", [(.1, "/plant")], startup=.95) == {"/plant"}
+assert .65 <= clock.now < .75
+assert simulate("service", [(.01, management)], startup=1.25) == {management}
+assert clock.now >= 1.15
+assert simulate("service", [(.01, management)]) == {management}
+assert clock.now >= 1.15
+assert simulate("node", [(.1, "/listener"), (.81, "/plant")]) == {"/listener", "/plant"}
+assert simulate("node", [(.01, "/listener"), (1.10, "/plant")]) == {"/listener", "/plant"}
+assert 1.15 <= clock.now < 1.21
+assert simulate("node", [(.01, "/listener"), (1.21, "/plant")]) == {"/listener"}
+assert 1.15 <= clock.now < 1.21
+assert simulate("node", [(.01, "/listener"), (.02, "/plant")]) == {"/listener", "/plant"}
+assert 1.0 <= clock.now < 1.05
+assert simulate("topic", [(.01, "/rosout"), (.9, "/camera")]) == {"/rosout", "/camera"}
+assert simulate("topic", [(.01, "/rosout")], startup=.95) == {"/rosout"}
+assert clock.now >= 1.15, "a system-only graph cannot finish early"
+assert simulate("action", []) == set()
+assert clock.now >= 1.15
+# One participant never receives an application endpoint. Its peer sees
+# both the application and the observer. Hide both observers' own entries.
+first = SimpleNamespace(get_fully_qualified_name=lambda: "/first")
+peer = SimpleNamespace(get_fully_qualified_name=lambda: "/second")
+
+
+def delayed_topic(*, remote_log):
+    # The first participant only learns about infrastructure topics.
+    # Measure the delay from the second participant's *own* join, not from
+    # when the first one started. A later handshake cannot fit this delay.
+    joined = []
+    infra = {"/parameter_events", "/rosout"} if remote_log else {"/parameter_events"}
+    clock.now = 0
+    output = StringIO()
+    observe = probe["observe"]
+
+    def secondary(stack, suffix):
+        if suffix == "_rejoin":
+            # Even a failed last attempt must leave the second observer
+            # running long enough to deliver its delayed endpoint.
+            assert remote_log and .60 <= clock.now < .80
+            joined.append(clock.now)
+            raise RuntimeError("only two contexts")
+        assert suffix == "_peer"
+        joined.append(clock.now)
+        return peer
+
+    def sample(node, resource):
+        assert resource == "topic"
+        visible = set(infra)
+        if node is peer and clock.now - joined[0] >= .80:
+            visible.add("/camera")
+        return visible
+
+    with patch.dict(observe.__globals__, time=clock, names=sample,
+                    add_observer=secondary), redirect_stdout(output):
+        observe(first, "topic", started=-.35)
+    assert set(output.getvalue().splitlines()) == infra | {"/camera"}
+    assert len(joined) == (2 if remote_log else 1) and .20 <= joined[0] < .30
+    assert 1.15 <= clock.now < 1.21
+
+
+delayed_topic(remote_log=False)
+delayed_topic(remote_log=True)
+
+
+def split_graph(kind, early=False, unsupported=False, slow_topic=False):
+    observed = []
+    clock.now = 0
+    output = StringIO()
+    observe = probe["observe"]
+
+    def secondary(stack, suffix):
+        assert suffix == "_peer"
+        if kind == "node":
+            assert .08 <= clock.now < .2, "node discovery handshakes should overlap but be staggered"
+        elif kind == "topic":
+            assert .20 <= clock.now < .30, "reserve time for the second participant"
+        else:
+            assert clock.now >= .5
+        observed.append("started")
+        if slow_topic:
+            clock.now += .16
+        stack.callback(observed.append, "closed")
+        if unsupported:
+            raise RuntimeError("only one context")
+        return peer
+
+    def sample(node, resource):
+        assert resource == kind
+        rows = set()
+        if kind == "node":
+            # A long-running listener is already visible. The publisher's
+            # node is announced only to a different participant.
+            rows.add("/listener")
+            if observed and not unsupported:
+                rows.add("/second" if node is first else "/first")
+        if kind == "service":
+            rows.add(("/second" if node is first else "/first") + "/get_parameters")
+        if early or (node is peer and (slow_topic or clock.now >= .80)):
+            rows.add("/plant")
+        return rows
+
+    with patch.dict(observe.__globals__, time=clock, names=sample,
+                    add_observer=secondary), redirect_stdout(output):
+        observe(first, kind, started=-1.05 if slow_topic else None)
+    return observed, set(output.getvalue().splitlines())
+
+
+for kind in ("topic", "service", "action"):
+    assert split_graph(kind) == (["started", "closed"], {"/plant"})
+    assert 1.0 <= clock.now < 1.21
+assert split_graph("topic", early=True) == ([], {"/plant"})
+assert split_graph("topic", early=True, slow_topic=True) == ([], {"/plant"})
+assert split_graph("topic", slow_topic=True) == (["started", "closed"], {"/plant"})
+# Creation took 1.05 s, the second handshake took .16 s. Require at least
+# .20 s stable and leave room for middleware and interpreter teardown.
+assert .56 <= clock.now < .70
+assert split_graph("node") == (["started", "closed"], {"/listener", "/plant"})
+assert 1.0 <= clock.now < 1.21
+assert split_graph("node", unsupported=True) == (["started", "closed"], {"/listener"})
+assert split_graph("topic", unsupported=True) == (["started", "closed"], set())
+assert 1.15 <= clock.now < 1.21
+with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/second", "/real"}):
+    assert probe["snapshot"]([first, peer], "node") == {"/real"}
+
+
+def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
+                 cancelled_at=5., failed_peer=0, recovery_visible=True):
+    clock.now = 0.0
+    joins, closes = [], []
+    active = [first]
+    observers = [first, peer, SimpleNamespace(get_fully_qualified_name=lambda: "/third")]
+    output = StringIO()
+
+    def join(stack, suffix):
+        joins.append((suffix, clock.now))
+        if len(joins) == failed_peer:
+            raise RuntimeError("context unavailable")
+        stack.callback(closes.append, suffix)
+        active.append(observers[len(joins)])
+        return active[-1]
+
+    def sample(node, resource):
+        if resource == "node":
+            # Observers can see one another before any other participant.
+            seen = {other.get_fully_qualified_name()
+                    for other in active if other is not node}
+            if kind == "topic" or (node is observers[2] and recovery_visible and clock.now >= .92):
+                seen.add("/orchard")
+            if known and kind == "node" and clock.now >= .46:
+                seen.update({known} if isinstance(known, str) else known)
+            return seen
+        assert resource == "topic"
+        values = {"/parameter_events"}
+        if known and clock.now >= .46:
+            values.update({known} if isinstance(known, str) else known)
+        if node is observers[2] and recovery_visible and clock.now >= .92:
+            values.add("/camera")
+        return values
+
+    observe = probe["observe"]
+    with patch.dict(observe.__globals__, time=clock, names=sample,
+                    cancelled=lambda: clock.now >= cancelled_at,
+                    rejoining=hint, add_observer=join), redirect_stdout(output):
+        observe(first, kind, started=-startup, include_related=kind == "topic")
+    assert closes == [s for i, (s, _) in reversed(list(enumerate(joins, 1))) if i != failed_peer]
+    assert clock.now < 1.21
+    return [s for s, _ in joins], set(output.getvalue().splitlines())
+
+
+one, two = ["_peer"], ["_peer", "_rejoin"]
+system = {"/parameter_events"}
+assert rejoin_graph() == (two, system | {"/camera", "node\t/orchard"})
+assert rejoin_graph(hint=False) == (one, system)
+assert rejoin_graph(startup=.66) == (one, system)
+# With no hint after a domain change, /rosout still signals a
+# participant other than our observers, not an application publisher.
+both_system_topics = system | {"/rosout"}
+for hint in (False, True):
+    logged = dict(known="/rosout", hint=hint)
+    assert rejoin_graph(**logged) == (two, both_system_topics | {"/camera", "node\t/orchard"})
+    assert rejoin_graph(**logged, startup=.66) == (one, both_system_topics)
+    assert rejoin_graph(**logged, failed_peer=1) == (one, both_system_topics)
+    for limits in (dict(recovery_visible=False), dict(failed_peer=2)):
+        assert rejoin_graph(**logged, **limits) == (two, both_system_topics)
+    assert rejoin_graph(**logged, cancelled_at=.96) == (two, set())
+    assert rejoin_graph(known={"/rosout", "/fruit"}, hint=hint) == (
+        one, both_system_topics | {"/fruit", "node\t/orchard"})
+assert rejoin_graph(known="/fruit") == (one, system | {"/fruit", "node\t/orchard"})
+assert rejoin_graph(failed_peer=1) == (one, system)
+assert rejoin_graph(failed_peer=2) == (two, system)
+assert rejoin_graph(recovery_visible=False) == (two, system)
+assert rejoin_graph(cancelled_at=.56) == (one, set())
+assert rejoin_graph(cancelled_at=.96) == (two, set())
+
+# The previous topic view can authorize a join, but only a newly observed
+# node can become a result. A lone listener cannot prove the publisher
+# has arrived. Seeing two nodes does not warrant another participant.
+assert rejoin_graph("node") == (two, {"/orchard"})
+assert rejoin_graph("node", recovery_visible=False) == (two, set())
+assert rejoin_graph("node", hint=False) == (one, set())
+pair = {"/listener", "/orchard"}
+assert rejoin_graph("node", known="/listener") == (two, pair)
+assert rejoin_graph("node", known=pair) == (one, pair)
+for limits in (dict(hint=False), dict(startup=.66)):
+    assert rejoin_graph("node", known="/listener", **limits) == (one, {"/listener"})
+for limits in (dict(recovery_visible=False), dict(failed_peer=2)):
+    assert rejoin_graph("node", known="/listener", **limits) == (two, {"/listener"})
+assert rejoin_graph("node", known="/listener", cancelled_at=.96) == (two, set())
+assert rejoin_graph("node", startup=.66) == (one, set())
+assert rejoin_graph("node", failed_peer=1) == (one, set())
+assert rejoin_graph("node", failed_peer=2) == (two, set())
+assert rejoin_graph("node", cancelled_at=.56) == (one, set())
+assert rejoin_graph("node", cancelled_at=.96) == (two, set())
+
+
+def emitted(kind, current, sample):
+    output = StringIO()
+    with patch.dict(probe["emit"].__globals__, names=sample), redirect_stdout(output):
+        probe["emit"]([first, peer], kind, current, True)
+    return output.getvalue().splitlines()
+
+
+def related(node, kind):
+    assert kind == "node"
+    return {"/first", "/second", "/grower", "/bad\n/name", "/bad\t/name"}
+
+
+def unavailable(node, kind):
+    raise RuntimeError("graph unavailable")
+
+
+def endpoints(node, kind):
+    if kind == "service":
+        return {"/first/manage", "/second/log", "/grower/describe_parameters",
+                "/grower/water", "/bad\t/service"}
+    assert kind == "topic"
+    return {"/rosout", "/parameter_events", "/fruit", "/bad\t/topic"}
+
+
+def no_topics(node, kind):
+    if kind == "topic":
+        raise RuntimeError("topics unavailable")
+    return endpoints(node, kind)
+
+
+assert emitted("topic", {"/fruit"}, related) == ["/fruit", "node\t/grower"]
+assert emitted("service", {actual}, unavailable) == [actual]
+assert emitted("node", {"/plant"}, endpoints) == [
+    "/plant", "topic\t/fruit", "service\t/grower/water"]
+assert emitted("node", {"/plant"}, no_topics) == ["/plant", "service\t/grower/water"]
+assert emitted("node", {"/plant"}, unavailable) == ["/plant"]
+assert emitted("node", set(), endpoints) == []
+assert emitted("service", {management}, related) == [management]
+assert emitted("topic", set(), related) == []
+full = {f"/topic_{i}" for i in range(4096)}
+assert emitted("topic", full, related) == sorted(full)
+assert emitted("node", full, endpoints) == sorted(full)
+# Related resources share the remaining space, in topic then service order.
+one_slot = set(sorted(full)[:-1])
+assert emitted("node", one_slot, endpoints) == sorted(one_slot) + ["topic\t/fruit"]
+print("ROS 2 delayed, missing, management-only, split and empty graph observations passed")

@@ -1,0 +1,311 @@
+{
+  "scope": "Diagnostic sessions only. PSReadLine 2.0.0 descriptions off and 2.4.5 on. Native echo 60 separate controls P50 and P95 ms. Cargo spans list matched count of 100, P50 and P95 ms. Late counts over 8, 8, 20 and 8 ms among all 600 items. Echo has no release gate.",
+  "previous": [
+    {
+      "name": "200-1-k",
+      "commit": "e6c0d89fc9af99282d8996fdbb3b557c77ff0355",
+      "control_echo": [12.77,81.583],
+      "cargo_tail": {
+        "input__editor_key_received": [100,14.093,27.866],
+        "editor_native_dispatch__editor_native_complete": [100,0.921,1.431],
+        "editor_confirmed__direct_frame_ready": [100,1.848,3.404],
+        "direct_frame_ready__editor_frame_received": [100,0.097,0.183],
+        "editor_frame_received__editor_refresh_enter": [100,0.03,0.284],
+        "editor_refresh_enter__editor_menu_written": [100,1.133,1.714]
+      },
+      "late": {
+        "input_echo": 221,
+        "first_candidate_menu": 372,
+        "complete_candidate_menu": 36,
+        "navigation": 3
+      }
+    },
+    {
+      "name": "200-2-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [13.284,80.512],
+      "cargo_tail": {
+        "input__editor_key_received": [100,8.137,9.892],
+        "editor_native_dispatch__editor_native_complete": [100,0.909,1.135],
+        "editor_confirmed__direct_frame_ready": [100,1.85,3.112],
+        "direct_frame_ready__editor_frame_received": [100,0.096,0.146],
+        "editor_frame_received__editor_refresh_enter": [100,0.024,0.226],
+        "editor_refresh_enter__editor_menu_written": [100,1.119,1.364]
+      },
+      "late": {
+        "input_echo": 75,
+        "first_candidate_menu": 375,
+        "complete_candidate_menu": 10,
+        "navigation": 7
+      }
+    },
+    {
+      "name": "200-3-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [12.387,79.464],
+      "cargo_tail": {
+        "input__editor_key_received": [100,7.813,10.13],
+        "editor_native_dispatch__editor_native_complete": [100,0.86,1.233],
+        "editor_confirmed__direct_frame_ready": [100,1.834,3.041],
+        "direct_frame_ready__editor_frame_received": [100,0.102,0.149],
+        "editor_frame_received__editor_refresh_enter": [100,0.035,0.467],
+        "editor_refresh_enter__editor_menu_written": [100,1.071,1.47]
+      },
+      "late": {
+        "input_echo": 69,
+        "first_candidate_menu": 344,
+        "complete_candidate_menu": 10,
+        "navigation": 8
+      }
+    },
+    {
+      "name": "200-4-k",
+      "commit": "e6c0d89fc9af99282d8996fdbb3b557c77ff0355",
+      "control_echo": [11.501,73.36],
+      "cargo_tail": {
+        "input__editor_key_received": [100,12.561,21.201],
+        "editor_native_dispatch__editor_native_complete": [100,0.855,1.194],
+        "editor_confirmed__direct_frame_ready": [100,1.827,2.89],
+        "direct_frame_ready__editor_frame_received": [100,0.098,0.28],
+        "editor_frame_received__editor_refresh_enter": [100,0.035,0.328],
+        "editor_refresh_enter__editor_menu_written": [100,1.097,1.799]
+      },
+      "late": {
+        "input_echo": 188,
+        "first_candidate_menu": 313,
+        "complete_candidate_menu": 42,
+        "navigation": 0
+      }
+    },
+    {
+      "name": "245-1-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [9.882,92.837],
+      "cargo_tail": {
+        "input__editor_key_received": [100,7.097,10.086],
+        "editor_native_dispatch__editor_native_complete": [100,0.674,1.164],
+        "editor_confirmed__direct_frame_ready": [100,1.731,3.149],
+        "direct_frame_ready__editor_frame_received": [100,0.095,0.182],
+        "editor_frame_received__editor_refresh_enter": [100,0.027,0.554],
+        "editor_refresh_enter__editor_menu_written": [100,1.068,2.009]
+      },
+      "late": {
+        "input_echo": 40,
+        "first_candidate_menu": 273,
+        "complete_candidate_menu": 12,
+        "navigation": 13
+      }
+    },
+    {
+      "name": "245-2-k",
+      "commit": "e6c0d89fc9af99282d8996fdbb3b557c77ff0355",
+      "control_echo": [10.358,91.892],
+      "cargo_tail": {
+        "input__editor_key_received": [100,12.624,15.744],
+        "editor_native_dispatch__editor_native_complete": [100,0.671,0.901],
+        "editor_confirmed__direct_frame_ready": [100,1.829,2.97],
+        "direct_frame_ready__editor_frame_received": [100,0.098,0.153],
+        "editor_frame_received__editor_refresh_enter": [100,0.028,0.376],
+        "editor_refresh_enter__editor_menu_written": [100,1.109,1.486]
+      },
+      "late": {
+        "input_echo": 174,
+        "first_candidate_menu": 255,
+        "complete_candidate_menu": 25,
+        "navigation": 9
+      }
+    },
+    {
+      "name": "245-3-k",
+      "commit": "e6c0d89fc9af99282d8996fdbb3b557c77ff0355",
+      "control_echo": [10.746,89.397],
+      "cargo_tail": {
+        "input__editor_key_received": [100,12.735,17.08],
+        "editor_native_dispatch__editor_native_complete": [100,0.645,0.984],
+        "editor_confirmed__direct_frame_ready": [100,1.725,2.81],
+        "direct_frame_ready__editor_frame_received": [100,0.093,0.135],
+        "editor_frame_received__editor_refresh_enter": [100,0.026,0.374],
+        "editor_refresh_enter__editor_menu_written": [100,1.083,1.427]
+      },
+      "late": {
+        "input_echo": 193,
+        "first_candidate_menu": 262,
+        "complete_candidate_menu": 17,
+        "navigation": 11
+      }
+    },
+    {
+      "name": "245-4-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [10.488,94.025],
+      "cargo_tail": {
+        "input__editor_key_received": [100,7.704,9.036],
+        "editor_native_dispatch__editor_native_complete": [100,0.688,1.186],
+        "editor_confirmed__direct_frame_ready": [100,1.811,2.981],
+        "direct_frame_ready__editor_frame_received": [100,0.106,2.331],
+        "editor_frame_received__editor_refresh_enter": [100,0.026,0.14],
+        "editor_refresh_enter__editor_menu_written": [100,1.129,2.042]
+      },
+      "late": {
+        "input_echo": 68,
+        "first_candidate_menu": 280,
+        "complete_candidate_menu": 11,
+        "navigation": 12
+      }
+    }
+  ],
+  "readiness": [
+    {
+      "name": "200-1-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [9.932,88.288],
+      "cargo_tail": {
+        "input__editor_key_received": [100,6.579,25.065],
+        "editor_native_dispatch__editor_native_complete": [100,0.733,4.943],
+        "editor_confirmed__direct_frame_ready": [100,2.105,4.719],
+        "direct_frame_ready__editor_frame_received": [100,0.124,1.454],
+        "editor_frame_received__editor_refresh_enter": [100,0.18,3.366],
+        "editor_refresh_enter__editor_menu_written": [100,1.13,3.87]
+      },
+      "late": {
+        "input_echo": 149,
+        "first_candidate_menu": 344,
+        "complete_candidate_menu": 85,
+        "navigation": 69
+      }
+    },
+    {
+      "name": "200-2-n",
+      "commit": "faa7758a7b7cd454e86743d750a10d29ff1ff2f7",
+      "control_echo": [11.94,77.23],
+      "cargo_tail": {
+        "input__editor_key_received": [100,5.217,13.045],
+        "editor_native_dispatch__editor_native_complete": [100,0.597,2.427],
+        "editor_confirmed__direct_frame_ready": [100,1.766,9.641],
+        "direct_frame_ready__editor_frame_received": [100,0.094,2.199],
+        "editor_frame_received__editor_refresh_enter": [100,0.096,3.697],
+        "editor_refresh_enter__editor_menu_written": [100,1.04,2.789]
+      },
+      "late": {
+        "input_echo": 112,
+        "first_candidate_menu": 283,
+        "complete_candidate_menu": 72,
+        "navigation": 46
+      }
+    },
+    {
+      "name": "200-3-n",
+      "commit": "faa7758a7b7cd454e86743d750a10d29ff1ff2f7",
+      "control_echo": [8.473,96.411],
+      "cargo_tail": {
+        "input__editor_key_received": [100,5.912,15.425],
+        "editor_native_dispatch__editor_native_complete": [100,0.683,3.328],
+        "editor_confirmed__direct_frame_ready": [100,1.881,5.061],
+        "direct_frame_ready__editor_frame_received": [100,0.111,2.059],
+        "editor_frame_received__editor_refresh_enter": [100,0.082,1.773],
+        "editor_refresh_enter__editor_menu_written": [100,1.199,3.807]
+      },
+      "late": {
+        "input_echo": 136,
+        "first_candidate_menu": 347,
+        "complete_candidate_menu": 67,
+        "navigation": 67
+      }
+    },
+    {
+      "name": "200-4-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [12.792,75.056],
+      "cargo_tail": {
+        "input__editor_key_received": [100,6.811,27.395],
+        "editor_native_dispatch__editor_native_complete": [100,0.676,4.72],
+        "editor_confirmed__direct_frame_ready": [100,1.576,3.281],
+        "direct_frame_ready__editor_frame_received": [100,0.082,0.513],
+        "editor_frame_received__editor_refresh_enter": [100,0.064,1.284],
+        "editor_refresh_enter__editor_menu_written": [100,1.07,3.966]
+      },
+      "late": {
+        "input_echo": 160,
+        "first_candidate_menu": 328,
+        "complete_candidate_menu": 78,
+        "navigation": 65
+      }
+    },
+    {
+      "name": "245-1-n",
+      "commit": "faa7758a7b7cd454e86743d750a10d29ff1ff2f7",
+      "control_echo": [3.244,38.048],
+      "cargo_tail": {
+        "input__editor_key_received": [100,2.485,3.891],
+        "editor_native_dispatch__editor_native_complete": [100,0.223,0.271],
+        "editor_confirmed__direct_frame_ready": [100,0.625,1.122],
+        "direct_frame_ready__editor_frame_received": [100,0.039,0.049],
+        "editor_frame_received__editor_refresh_enter": [100,0.009,0.018],
+        "editor_refresh_enter__editor_menu_written": [100,0.37,0.458]
+      },
+      "late": {
+        "input_echo": 43,
+        "first_candidate_menu": 92,
+        "complete_candidate_menu": 21,
+        "navigation": 21
+      }
+    },
+    {
+      "name": "245-2-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [3.082,37.155],
+      "cargo_tail": {
+        "input__editor_key_received": [100,2.568,3.857],
+        "editor_native_dispatch__editor_native_complete": [100,0.221,0.338],
+        "editor_confirmed__direct_frame_ready": [100,0.618,1.019],
+        "direct_frame_ready__editor_frame_received": [100,0.038,0.052],
+        "editor_frame_received__editor_refresh_enter": [100,0.009,0.041],
+        "editor_refresh_enter__editor_menu_written": [100,0.363,0.492]
+      },
+      "late": {
+        "input_echo": 3,
+        "first_candidate_menu": 15,
+        "complete_candidate_menu": 2,
+        "navigation": 1
+      }
+    },
+    {
+      "name": "245-3-l",
+      "commit": "ef2aca31a492ef0624a018a52b664e08db27e66c",
+      "control_echo": [2.936,37.42],
+      "cargo_tail": {
+        "input__editor_key_received": [100,2.815,3.874],
+        "editor_native_dispatch__editor_native_complete": [100,0.204,0.271],
+        "editor_confirmed__direct_frame_ready": [100,0.546,1.091],
+        "direct_frame_ready__editor_frame_received": [100,0.034,0.054],
+        "editor_frame_received__editor_refresh_enter": [100,0.009,0.022],
+        "editor_refresh_enter__editor_menu_written": [100,0.317,0.459]
+      },
+      "late": {
+        "input_echo": 6,
+        "first_candidate_menu": 14,
+        "complete_candidate_menu": 0,
+        "navigation": 1
+      }
+    },
+    {
+      "name": "245-4-n",
+      "commit": "faa7758a7b7cd454e86743d750a10d29ff1ff2f7",
+      "control_echo": [3.11,36.99],
+      "cargo_tail": {
+        "input__editor_key_received": [100,2.569,3.925],
+        "editor_native_dispatch__editor_native_complete": [100,0.213,0.256],
+        "editor_confirmed__direct_frame_ready": [100,0.61,0.976],
+        "direct_frame_ready__editor_frame_received": [100,0.037,0.048],
+        "editor_frame_received__editor_refresh_enter": [100,0.009,0.016],
+        "editor_refresh_enter__editor_menu_written": [100,0.359,0.441]
+      },
+      "late": {
+        "input_echo": 0,
+        "first_candidate_menu": 11,
+        "complete_candidate_menu": 0,
+        "navigation": 2
+      }
+    }
+  ]
+}

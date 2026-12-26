@@ -9,6 +9,7 @@ pub(super) struct Work {
     pub(super) refresh: bool,
     pub(super) stop: bool,
     pub(super) commands: Option<Vec<ShellCommand>>,
+    pub(super) seed_stock_cmdlets: bool,
     pub(super) system_commands: Option<Vec<ShellCommand>>,
     pub(super) query: Option<Query>,
     pub(super) environment: Option<(String, String)>,
@@ -26,7 +27,10 @@ pub(super) struct Work {
     pub(super) catalog_snapshot: Option<Arc<crate::spec_catalog::Catalog>>,
 }
 
-pub(super) struct Worker(pub(super) Arc<(Mutex<Work>, Condvar)>);
+pub(super) struct Worker(
+    pub(super) Arc<(Mutex<Work>, Condvar)>,
+    std::sync::mpsc::Receiver<()>,
+);
 
 impl Worker {
     pub(super) fn new(
@@ -35,10 +39,15 @@ impl Worker {
         source_status_path: PathBuf,
         output: SyncSender<HostEvent>,
         trace: Trace,
+        shell: blueberry_cli::Shell,
     ) -> Self {
         let shared = Arc::new((Mutex::new(Work::default()), Condvar::new()));
         let thread_shared = shared.clone();
+        let (closing, closed) = std::sync::mpsc::channel::<()>();
         thread::spawn(move || {
+            // Drop the sender last, after the source-status and cache writers.
+            // This also signals completion on an early return or unwind.
+            let _closing = closing;
             let help_shared = thread_shared.clone();
             let learner = crate::knowledge::Learner::new(
                 cache
@@ -111,6 +120,7 @@ impl Worker {
                     && (!work.started
                         || (!work.refresh
                             && work.commands.is_none()
+                            && !work.seed_stock_cmdlets
                             && work.system_commands.is_none()
                             && work.query.is_none()
                             && work.environment.is_none()
@@ -124,6 +134,18 @@ impl Worker {
                             && discovery.is_none()))
                 {
                     work = condition.wait(work).unwrap();
+                }
+                // A newer revision replaces the delayed query and wakes the worker.
+                // Never sleep the input/editor thread, even for a long debounce.
+                while !work.stop
+                    && let Some(q) = work.query.as_ref()
+                    && !q.delay.is_zero()
+                {
+                    let remaining = q.delay.saturating_sub(q.queued_at.elapsed());
+                    if remaining.is_zero() {
+                        break;
+                    }
+                    work = condition.wait_timeout(work, remaining).unwrap().0;
                 }
                 if work.stop {
                     break;
@@ -139,10 +161,8 @@ impl Worker {
                 let reload_catalog = work.catalog_path.take();
                 let commands = work.commands.take();
                 let declarations = work.system_commands.take();
-                let commands_changed = commands.is_some() || declarations.is_some();
-                if let Some(commands) = declarations {
-                    system_commands = commands;
-                }
+                let seed = std::mem::take(&mut work.seed_stock_cmdlets);
+                let commands_changed = commands.is_some() || declarations.is_some() || seed;
                 let query = work.query.take();
                 let query_changed = query.is_some();
                 if let Some(query) = query.as_ref() {
@@ -171,6 +191,14 @@ impl Worker {
                     environment = Some(env);
                 }
                 drop(work);
+                // A cached snapshot can arrive before the first prompt. Even an
+                // empty inventory is authoritative. Build the fallback off the
+                // input thread and outside the mailbox lock.
+                if let Some(commands) = declarations {
+                    system_commands = commands;
+                } else if seed {
+                    system_commands = crate::powershell_parameters::stock_cmdlets(shell);
+                }
                 if environment_changed {
                     cache_writer.invalidate();
                 }
@@ -568,7 +596,7 @@ impl Worker {
                             q.fuzzy,
                             q.dynamic,
                             &q.descriptions,
-                            false,
+                            shell,
                             crate::completion::MenuWindow {
                                 usage: q.usage.as_deref(),
                                 limit: Some(q.limit),
@@ -651,24 +679,6 @@ impl Worker {
                             .collect::<Vec<_>>();
                         sources.set_provider_watches(root, &watch_paths, &recursive_watch_paths);
                     }
-                    // Report the most recently returned provider snapshots.
-                    // Unchanged hot queries do not cause another disk write.
-                    let provider_state = json!({
-                        "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
-                        "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
-                        "lanes": parts.iter().enumerate().map(|(slot, part)| {
-                            part.as_ref().map(|p| json!({
-                                "kind": if slot == 0 { "project" } else { "paths" },
-                                "complete": !p.incomplete,
-                                "candidates": p.candidates.len(),
-                                "diagnostics": p.diagnostics,
-                            }))
-                        }).collect::<Vec<_>>()
-                    });
-                    if parts.iter().all(Option::is_some) && provider_state != last_source_status {
-                        source_status.update(provider_state.clone());
-                        last_source_status = provider_state;
-                    }
                     let merging = Instant::now();
                     let mut result = crate::completion::merge(
                         base,
@@ -723,6 +733,27 @@ impl Worker {
                     {
                         break;
                     }
+                    // Status telemetry belongs after first paint has been queued.
+                    if parts.iter().all(Option::is_some) {
+                        // Report the most recently returned provider snapshots.
+                        // Unchanged hot queries do not cause another disk write.
+                        let provider_state = json!({
+                            "command_index": { "complete":index.is_complete(), "excluded_by_acl":index.excluded_directories().count(), "pending":discovery.is_some(), "diagnostics":index_diagnostics, "cache_hit":cache_hit, "reused_directories":reused_directories },
+                            "provider": request.as_ref().and_then(|r| r.provider.as_deref()),
+                            "lanes": parts.iter().enumerate().map(|(slot, part)| {
+                                part.as_ref().map(|p| json!({
+                                    "kind": if slot == 0 { "project" } else { "paths" },
+                                    "complete": !p.incomplete,
+                                    "candidates": p.candidates.len(),
+                                    "diagnostics": p.diagnostics,
+                                }))
+                            }).collect::<Vec<_>>()
+                        });
+                        if provider_state != last_source_status {
+                            source_status.update(provider_state.clone());
+                            last_source_status = provider_state;
+                        }
+                    }
                 }
                 // A partial index is never published as a complete cache.
                 if finished {
@@ -735,7 +766,7 @@ impl Worker {
                 }
             }
         });
-        Self(shared)
+        Self(shared, closed)
     }
     pub(super) fn update(&self, change: impl FnOnce(&mut Work)) {
         let (lock, condition) = &*self.0;
@@ -747,6 +778,11 @@ impl Worker {
 impl Drop for Worker {
     fn drop(&mut self) {
         self.update(|w| w.stop = true);
+        // Give the worker's file owners a chance to drain and close before
+        // returning control to the shell. A blocked provider or full event
+        // queue must never prevent exit. CacheWriter bounds its own drain
+        // at 250 ms. A disconnected channel returns immediately in normal use.
+        let _ = self.1.recv_timeout(std::time::Duration::from_millis(350));
     }
 }
 
@@ -769,9 +805,63 @@ mod environment_tests {
             dynamic: false,
             searching: false,
             help_enabled: false,
+            delay: std::time::Duration::ZERO,
             queued_at: Instant::now(),
         }
     }
+    #[test]
+    fn cold_cmdlets_yield_to_session_and_to_even_empty_metadata() {
+        use crate::model::CandidateKind::{Cmdlet, Function};
+
+        let root = tempfile::tempdir().unwrap();
+        let (tx, rx) = mpsc::sync_channel(256);
+        let worker = Worker::new(
+            root.path().join("commands.json"),
+            root.path().join("specs"),
+            root.path().join("sources.json"),
+            tx,
+            Trace::default(),
+            blueberry_cli::Shell::Powershell,
+        );
+        worker.update(|w| w.seed_stock_cmdlets = true);
+        for (revision, wanted) in [(1, Some(Cmdlet)), (2, Some(Function)), (3, None)] {
+            let mut q = query(root.path(), revision);
+            q.line = "Get-Date | Get-Ch".into();
+            q.cursor = q.line.len();
+            worker.update(|w| {
+                w.started = true;
+                w.environment = Some((root.path().to_string_lossy().into_owned(), ".EXE".into()));
+                w.query = Some(q);
+                if revision == 2 {
+                    w.commands = Some(vec![ShellCommand {
+                        name: "Get-ChildItem".into(),
+                        kind: "Function".into(),
+                        definition: String::new(),
+                    }]);
+                } else if revision == 3 {
+                    w.commands = Some(Vec::new());
+                    w.system_commands = Some(Vec::new());
+                }
+            });
+            loop {
+                if let HostEvent::Completion(r, completion, _) =
+                    rx.recv_timeout(std::time::Duration::from_secs(10)).unwrap()
+                    && r == revision
+                    && !completion.pending
+                {
+                    let kinds: Vec<_> = completion
+                        .candidates
+                        .iter()
+                        .filter(|c| c.label == "Get-ChildItem")
+                        .map(|c| c.kind)
+                        .collect();
+                    assert_eq!(kinds.as_slice(), wanted.as_slice());
+                    break;
+                }
+            }
+        }
+    }
+
     #[test]
     fn environment_updates_wake_idle_worker_and_replace_commands() {
         let root = tempfile::tempdir().unwrap();
@@ -788,6 +878,7 @@ mod environment_tests {
             root.path().join("sources.json"),
             tx,
             Trace::default(),
+            blueberry_cli::Shell::Pwsh,
         );
         for (revision, path, ext, wanted, unwanted) in [
             (1, &a, ".EXE", "custom-old", "custom-new"),

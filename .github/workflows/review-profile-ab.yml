@@ -85,6 +85,7 @@ jobs:
           name: blueberry-windows-x64
           path: artifacts/candidate
       - name: Prepare verified baseline and editor
+        id: prepare
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -127,3 +128,20 @@ jobs:
           retention-days: 90
           path: ${{ runner.temp }}/review-entries
           if-no-files-found: warn
+      - name: Observe editor latency on the same Windows package (diagnostics only)
+        # A failed profile probe still fails this job. Keep the independent
+        # no-profile observations if the package and editor were prepared.
+        id: hot
+        if: "!cancelled() && github.event_name == 'pull_request' && steps.prepare.outcome == 'success'"
+        shell: pwsh
+        run: |
+          $shell=(Get-Command '${{ matrix.shell }}' -CommandType Application | Select-Object -First 1).Source
+          $profileName='${{ matrix.name }}'.Split('-')[0] + '-${{ matrix.editor }}'
+          python -B scripts/diagnose-windows-hot.py --profile $profileName --commit $env:GITHUB_SHA --shell $shell --exe "$env:RUNNER_TEMP/candidate/blueberry.exe" --output "$env:RUNNER_TEMP/hot-diagnostics.json"
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.hot.outcome == 'success'"
+        with:
+          name: hot-diagnostics-${{ matrix.name }}-${{ github.sha }}
+          retention-days: 30
+          path: ${{ runner.temp }}/hot-diagnostics.json
+          if-no-files-found: error

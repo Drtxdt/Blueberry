@@ -7,10 +7,12 @@ license.workspace = true
 publish = false
 
 [dependencies]
+miniz_oxide.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
 [build-dependencies]
+miniz_oxide.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

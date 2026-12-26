@@ -15,6 +15,7 @@ const SCAN_TIME_BUDGET: Duration = Duration::from_millis(4);
 pub struct PathCache {
     directories: HashMap<PathBuf, Directory>,
     clock: u64,
+    final_only: bool,
 }
 struct Directory {
     modified: Option<SystemTime>,
@@ -34,6 +35,14 @@ pub struct PathResult {
 }
 
 impl PathCache {
+    /// Synchronous callers drain every slice before returning one result.
+    pub(crate) fn final_only() -> Self {
+        Self {
+            final_only: true,
+            ..Self::default()
+        }
+    }
+
     pub fn invalidate(&mut self) {
         self.directories.clear();
     }
@@ -134,15 +143,42 @@ impl PathCache {
         }
 
         let single_quoted = quote == Some('\'');
-        let expanded = (!single_quoted)
-            .then(|| expand(prefix, environment))
-            .flatten();
+        let unix = matches!(
+            mode,
+            crate::invocation::ArgumentMode::Posix | crate::invocation::ArgumentMode::Fish
+        );
+        let home = if unix && !single_quoted {
+            let bare = raw_value.trim_start_matches('"');
+            ["~/", "$HOME/", "${HOME}/"].into_iter().find(|start| {
+                (prefix.starts_with(start) && bare.starts_with(start)
+                    || *start == "~/" && prefix == "~" && bare == "~")
+                    && (!start.starts_with('~') || quote.is_none())
+                    && (mode != crate::invocation::ArgumentMode::Fish || !start.starts_with("${"))
+            })
+        } else {
+            None
+        };
+        let expanded = if unix {
+            home.and_then(|start| {
+                let root = environment.get("HOME").filter(|v| !v.is_empty())?;
+                Some(format!(
+                    "{}/{}",
+                    root.trim_end_matches('/'),
+                    prefix.strip_prefix(start).unwrap_or("")
+                ))
+            })
+        } else {
+            (!single_quoted)
+                .then(|| expand(prefix, environment))
+                .flatten()
+        };
         let scan_value = expanded.as_deref().unwrap_or(prefix);
         // PowerShell expands `~` for cmdlets and directory navigation. Native
         // commands on pwsh 7.4 do not consistently receive that expansion, so
         // keep the spelling for known PowerShell path commands and use the
         // absolute scan value for native commands.
-        let display_value = if !single_quoted
+        let display_value = if !unix
+            && !single_quoted
             && expanded.is_some()
             && starts_with_tilde(prefix)
             && !preserves_tilde(context, directories_only)
@@ -264,10 +300,18 @@ impl PathCache {
         }
         result.scan_pending = snapshot.reader.is_some();
         result.incomplete = result.scan_pending || snapshot.had_error;
+        // Keep the same budgets, cancellation and directory stamp checks.
+        // Rebuilding every matching candidate after each slice is quadratic
+        // when the caller discards all but the last set.
+        if self.final_only && result.scan_pending {
+            return result;
+        }
         let entries = &snapshot.entries;
         let needle = scan_needle.to_lowercase();
-        let separator = if mode == crate::invocation::ArgumentMode::Posix
-            || display_value.contains('/') && !display_value.contains('\\')
+        let separator = if matches!(
+            mode,
+            crate::invocation::ArgumentMode::Posix | crate::invocation::ArgumentMode::Fish
+        ) || display_value.contains('/') && !display_value.contains('\\')
         {
             '/'
         } else if display_value.contains('\\') {
@@ -300,8 +344,34 @@ impl PathCache {
                     String::new()
                 }
             );
-            let formatted = if mode == crate::invocation::ArgumentMode::Posix
-                || mode == crate::invocation::ArgumentMode::NativeLegacy && !preserves_expression
+            let formatted = if unix {
+                let start = home.unwrap_or("");
+                let tail = insert.strip_prefix(start).unwrap_or(&insert);
+                let quoted = match quote {
+                    Some('"') => {
+                        let mut value = String::from("\"");
+                        value.push_str(start);
+                        for ch in tail.chars() {
+                            if matches!(ch, '"' | '$' | '\\' | '\x60') {
+                                value.push('\\');
+                            }
+                            value.push(ch);
+                        }
+                        value.push('"');
+                        value
+                    }
+                    Some('\'') if !tail.contains(['\'', '\\']) => format!("'{tail}'"),
+                    _ => format!("{start}{}", crate::invocation::literal(tail, mode)),
+                };
+                format!(
+                    "{}{quoted}",
+                    if head.is_empty() {
+                        String::new()
+                    } else {
+                        crate::invocation::literal(head, mode)
+                    }
+                )
+            } else if mode == crate::invocation::ArgumentMode::NativeLegacy && !preserves_expression
             {
                 crate::invocation::literal(&format!("{head}{insert}"), mode)
             } else {
@@ -355,6 +425,47 @@ fn decode_legacy_path(value: &str) -> Option<String> {
 
 fn raw_value_part(raw: &str) -> &str {
     raw.find('=').map(|index| &raw[index + 1..]).unwrap_or(raw)
+}
+
+/// Finish the directory token on acceptance, leaving completion prefixes
+/// unchanged. Return true when the editor should move one UTF-16 unit (or
+/// one UTF-8 byte) back inside the ASCII closing quote.
+pub(crate) fn close_directory_quote(
+    kind: CandidateKind,
+    insert: &mut String,
+    suffix: &str,
+) -> bool {
+    if kind != CandidateKind::Directory {
+        return false;
+    }
+    let body = if insert.starts_with('-') {
+        raw_value_part(insert)
+    } else {
+        insert.as_str()
+    };
+    let (Some(quote), closed) = quote_state(body) else {
+        return false;
+    };
+    let path = if closed {
+        body.strip_suffix(quote).unwrap_or_default()
+    } else {
+        body
+    };
+    if !path.ends_with(['/', '\\']) {
+        return false;
+    }
+    // Some native completions replace only up to the existing delimiter.
+    // Leave that delimiter and all following arguments outside the edit.
+    if suffix.starts_with(quote) {
+        if closed {
+            insert.pop();
+        }
+        return false;
+    }
+    if !closed {
+        insert.push(quote);
+    }
+    true
 }
 
 /// Return the first quote on a token and whether that quote is closed. The
@@ -983,7 +1094,7 @@ mod tests {
     }
 
     #[test]
-    fn files_close_open_quotes_while_directories_stay_open() {
+    fn provider_keeps_a_directory_prefix_open_until_acceptance() {
         let root = tempfile::tempdir().unwrap();
         fs::write(root.path().join("中文😀 file.txt"), "").unwrap();
         fs::create_dir(root.path().join("中文😀 folder")).unwrap();
@@ -1019,6 +1130,41 @@ mod tests {
             directory.insert_text,
             format!("\"中文😀 folder{}", std::path::MAIN_SEPARATOR)
         );
+    }
+
+    #[test]
+    fn directory_acceptance_keeps_exactly_one_closer_and_an_interior_caret() {
+        let dir = CandidateKind::Directory;
+        for (prefix, expected) in [
+            ("\".\\项目 文件\\", "\".\\项目 文件\\\""),
+            ("\".\\项目 文件\\\"", "\".\\项目 文件\\\""),
+            ("'it''s 😀/", "'it''s 😀/'"),
+            ("--out=\"$env:HOME/a b/", "--out=\"$env:HOME/a b/\""),
+        ] {
+            let mut text = prefix.to_string();
+            assert!(close_directory_quote(dir, &mut text, " --help"));
+            assert_eq!(text, expected);
+            let quote = expected.chars().last().unwrap();
+            for with_closer in [prefix, expected] {
+                let mut text = with_closer.to_string();
+                assert!(!close_directory_quote(
+                    dir,
+                    &mut text,
+                    &format!("{quote} --help")
+                ));
+                assert_eq!(text, expected.strip_suffix(quote).unwrap());
+            }
+        }
+        for (kind, token) in [
+            (dir, ".\\src\\"),
+            (dir, "'\"legacy path\\\\\"'"),
+            (CandidateKind::File, "'not a folder/'"),
+            (CandidateKind::Option, "--out='dir/"),
+        ] {
+            let mut text = token.to_string();
+            assert!(!close_directory_quote(kind, &mut text, ""));
+            assert_eq!(text, token);
+        }
     }
 
     #[test]

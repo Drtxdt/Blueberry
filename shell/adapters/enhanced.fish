@@ -1,0 +1,406 @@
+# The result is data. Never evaluate returned text as a shell command.
+function __blueberry_edit
+    test -n "$__blueberry_in"; or return
+    # Stream Fish's own cursor and buffer into the foreground client.
+    # The reply echoes the original snapshot only when a row was accepted.
+    set -l response
+    if test @AUTO@ = 1
+        __blueberry_clear
+    end
+    if set -q __blueberry_env
+        set response (begin; commandline -C; commandline -b; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish live "$fish_pid")
+    else
+        set response (begin; commandline -C; commandline -b; printf '\0\0'; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish snapshot "$fish_pid")
+    end
+    set -l redraw 0
+    if set -q response[1]; and not set -q response[2]
+        set -l reply (string split \t -- "$response[1]")
+        if test (count $reply) = 4; and string match -qr '^[0-9]+$' -- "$reply[3]"
+            set -l before (commandline -C; commandline -b)
+            if not set -q before[3]; and test "$before[1]" = "$reply[1]"; and test "$before[2]" = "$reply[2]"
+                commandline -r -- "$reply[4]"
+                commandline -C "$reply[3]"
+                set redraw 1
+            end
+        end
+    end
+    if test @AUTO@ = 1
+        set -g __blueberry_skip (commandline -b | string collect)
+        set -g __blueberry_point (commandline -C)
+    end
+    # The alternate screen has already restored an unchanged command line.
+    # Running a VCS prompt here can consume the next Ctrl+C after Esc/F6.
+    if test $redraw = 1
+        commandline -f repaint
+    end
+end
+function __blueberry_bind
+    if bind "$argv[1]" >/dev/null 2>&1
+        printf 'Blueberry: key already bound. Change [unix] in config.toml.\n' >&2
+    else
+        bind "$argv[1]" "__blueberry_edit $argv[2]"
+    end
+end
+__blueberry_bind \e\[@TRIGGER@~ menu
+__blueberry_bind \e\[@HUB@~ hub
+functions -e __blueberry_bind
+
+# All drawing is confined to the active command line. A prompt hook runs
+# after Fish's own editing functions, including Unicode insertion and undo.
+function __blueberry_clear
+    if test @AUTO@ = 1; and test -p "$__blueberry_in"
+        printf '\0close\0' >"$__blueberry_in"
+        read -lz reply <"$__blueberry_out"
+    end
+end
+
+# Fish 3.6/3.7's repaint callback sees the previous commandline snapshot.
+# The native abbreviation check flushes it but is safe for per-key use only
+# with an empty abbreviation table. Check again after every command. Never
+# expand a user's abbreviation until the user's own binding would do so.
+function __blueberry_refresh_bindings
+    if not set -q __blueberry_refresh_mode
+        return
+    end
+    set -l names (abbr --list)
+    if set -q names[1]
+        if not set -q __blueberry_conflict
+            printf 'Blueberry: Fish %s with abbreviations needs manual completion. Use the configured manual menu key or Fish 4.\n' "$version" >&2
+        end
+        set -g __blueberry_conflict 1
+        set -l i 0
+        for key in $__blueberry_refresh_keys
+            set i (math $i + 1)
+            set -l current (bind --user -M "$__blueberry_refresh_mode" "$key" 2>/dev/null | string collect)
+            if test "$current" = "$__blueberry_refresh_maps[$i]"
+                bind --erase --user -M "$__blueberry_refresh_mode" "$key"
+            end
+        end
+        set -e __blueberry_refresh_mode
+    end
+end
+
+function __blueberry_sync --on-event fish_prompt
+    # Fish 3.3 also emits fish_prompt for a nested read, including read -s.
+    # Never arm that editor. Check before touching its command line.
+    set -g __blueberry_in ''
+    set -q __blueberry_running; and return
+    test (status current-command) = fish; or return
+    set -g __blueberry_in "$__blueberry_request"
+    test @AUTO@ = 1; or return
+    if set -q __blueberry_rearm; and not set -q __blueberry_conflict
+        for key in $__blueberry_rearm
+            # Commands may have installed a user's own binding since preexec.
+            if contains -- "$fish_key_bindings" '' fish_default_key_bindings; and not bind --user -M default "$key" >/dev/null 2>&1
+                __blueberry_bind_batch "$key"
+            end
+        end
+        set -e __blueberry_rearm
+    end
+    set -g __blueberry_point -1
+    __blueberry_refresh_bindings
+    test -p "$__blueberry_in"; or return
+    set -l values
+    for key in @SESSION_KEYS@
+        set -l value (string join : -- $$key | string collect)
+        if test (count $value) -gt 1; or string match -qr '[[:cntrl:]]' -- "$value"
+            set value ''
+        end
+        set -a values "$value"
+    end
+    set -l env (string join \t -- $values)
+    if test "$env" != "$__blueberry_env"
+        set -g __blueberry_env "$env"
+        printf 'env\t%s\0' "$env" >"$__blueberry_in"
+    end
+    set -l funcs (functions --names | string match -r '^[[:alnum:]_+.@:-]+$' | string join ' ')
+    set -l builtins (builtin -n | string join ' ')
+    set -l names (set --names --export | string join ' ')
+    set -l packet (string join \t -- '' "$funcs" "$builtins" "$names")
+    if test "$packet" != "$__blueberry_names"
+        set -g __blueberry_names "$packet"
+        printf 'shell\t%s\0' "$packet" >"$__blueberry_in"
+    end
+end
+
+function __blueberry_stop --on-event fish_preexec --on-event fish_exit
+    set -g __blueberry_running 1
+    # A nested read can suppress variable handlers. It must start in
+    # Fish's own mode and cannot see the transient mode or our probe.
+    if set -q __blueberry_batch_maps
+        set -l i 0
+        for key in $__blueberry_batch_keys
+            set i (math $i + 1)
+            set -l current (bind --user -M default "$key" 2>/dev/null | string collect)
+            if test "$current" = "$__blueberry_batch_maps[$i]"
+                bind --erase --user -M default "$key"
+                set -ga __blueberry_rearm "$key"
+            end
+        end
+    end
+    set -e __blueberry_previous
+    set -e __blueberry_skip
+    __blueberry_clear
+    set -g __blueberry_in ''
+end
+
+function __blueberry_resume --on-event fish_postexec
+    set -e __blueberry_running
+end
+
+function __blueberry_cancel --on-event fish_cancel
+    if set -q __blueberry_pending; and test "$fish_bind_mode" = __blueberry_batch
+        set -g fish_bind_mode default
+    end
+    set -e __blueberry_previous
+    set -e __blueberry_skip
+    # A signal can interrupt read -z before it drains a reply, leaving a
+    # control packet for the next edit. Cancellation needs no acknowledgement.
+    if test @AUTO@ = 1; and test -p "$__blueberry_in"
+        # Terminate an interrupted snapshot before cancelling its preview.
+        printf '\0clear\0' >"$__blueberry_in"
+    end
+    set -g __blueberry_point -1
+end
+
+function __blueberry_dispatch
+    __blueberry_action $argv
+end
+
+function __blueberry_action
+    if test -p "$__blueberry_in"
+        set -l line (commandline -b | string collect)
+        set -l point (commandline -C)
+        printf '\0%s\t%s\t%s\t%s\0' "$argv[1]" "$point" "$PWD" "$line" >"$__blueberry_in"
+        read -lz reply <"$__blueberry_out"
+        if test "$reply" = handled
+            set -g __blueberry_skip "$line"
+            set -g __blueberry_point "$point"
+            return
+        end
+        set -l fields (string split \t -- "$reply")
+        if test (count $fields) = 3; and test "$fields[1]" = edit; and string match -qr '^[0-9]+$' -- "$fields[2]"
+            if test (commandline -C) = "$point"; and test (commandline -b | string collect) = "$line"
+                set -g __blueberry_previous "$line"
+                set -g __blueberry_previous_point "$point"
+                commandline -r -- "$fields[3]"
+                commandline -C "$fields[2]"
+                set -g __blueberry_skip "$fields[3]"
+                set -g __blueberry_point "$fields[2]"
+                if set -q __blueberry_resized
+                    # The previous overlay can wrap onto another physical row
+                    # during a resize. Recompute Fish's prompt and soft wraps.
+                    set -e __blueberry_resized
+                    commandline -f repaint
+                end
+            end
+            return
+        end
+    end
+    if functions -q "$argv[2]"
+        "$argv[2]"
+    else
+        commandline -f "$argv[2]"
+    end
+end
+
+# In Fish 3 an external commandline replacement can reset native undo.
+# Retain just one inverse edit for the unchanged, freshly inserted result.
+function __blueberry_undo
+    if test -n "$__blueberry_in"; and set -q __blueberry_previous; and test "$__blueberry_point" = (commandline -C); and test "$__blueberry_skip" = (commandline -b | string collect)
+        commandline -r -- "$__blueberry_previous"
+        commandline -C "$__blueberry_previous_point"
+        set -e __blueberry_previous
+        set -g __blueberry_point -1
+        commandline -f repaint
+    else
+        commandline -f undo repaint-mode
+    end
+end
+
+function __blueberry_bind_batch
+    if test -z "$argv[1]"
+        bind -M default -m __blueberry_batch '' self-insert
+    else
+        bind -M default -m __blueberry_batch ' ' self-insert expand-abbr
+    end
+end
+
+function __blueberry_map
+    if not bind --user -M "$argv[1]" "$argv[2]" >/dev/null 2>&1
+        if set -q __blueberry_pending; and contains -- "$argv[2]" '' ' '
+            __blueberry_bind_batch "$argv[2]"
+            set -ga __blueberry_batch_keys "$argv[2]"
+            set -ga __blueberry_batch_maps (bind --user -M default "$argv[2]" | string collect)
+        else
+            bind -M "$argv[1]" "$argv[2]" $argv[3..]
+        end
+        if set -q __blueberry_refresh_mode
+            set -ga __blueberry_refresh_keys "$argv[2]"
+            set -ga __blueberry_refresh_maps (bind --user -M "$argv[1]" "$argv[2]" | string collect)
+        end
+    else
+        printf 'Blueberry: custom key preserved in %s. Use the manual menu or change [unix] in config.toml.\n' "$argv[1]" >&2
+    end
+end
+
+# The active path is empty outside the main prompt, including during a
+# masked read. Manual bindings only need an active editor. A writer also
+# needs a live FIFO, so one -p check covers both conditions on each insert.
+set -g __blueberry_in ''
+set -g __blueberry_request (string replace -r 'editor\.sock$' overlay.in -- "$BLUEBERRY_EDITOR_SOCKET")
+set -g __blueberry_out (string replace -r 'editor\.sock$' overlay.out -- "$BLUEBERRY_EDITOR_SOCKET")
+if test @AUTO@ = 1; and test -p "$__blueberry_request"
+    function __blueberry_update
+        if test -p "$__blueberry_in"; and not set -q __blueberry_conflict
+            set -l line (commandline -b)
+            set -l point (commandline -C)
+            if set -q line[2]
+                printf 'clear\0' >"$__blueberry_in"
+            else if set -q __blueberry_geometry; or test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
+                set -g __blueberry_point -1
+                printf 'auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
+            end
+        end
+    end
+    set -l mode default
+    if string match -q '*vi*' -- "$fish_key_bindings"
+        set mode insert
+    end
+    set -l flush
+    if string match -qr '^3\.[67]\.' -- "$version"
+        set -g __blueberry_refresh_mode "$mode"
+        set flush expand-abbr
+        __blueberry_refresh_bindings
+    end
+    # Keep interrupt processing inside Fish. A signal-driven snapshot can
+    # swallow a simultaneous Ctrl+C, leaving the command in the buffer.
+    function __blueberry_resize --on-variable COLUMNS
+        set -g __blueberry_resized 1
+    end
+    set -l update __blueberry_update
+    # Fish 4.0.2 loops on a catch-all binding that combines self-insert
+    # with a script. Keep input inside Fish and observe its mode repaint,
+    # as on Fish 3. Newer versions can run the update in the binding.
+    if string match -qr '^(3\.|4\.0\.)' -- "$version"
+        set update repaint-mode
+    end
+    # Fish can merge a run of native self-insert events into one undo
+    # group. Queue a mode repaint only at the end of such a burst. Preserve
+    # vi/custom modes and avoid changing mode under existing observers.
+    if test "$update" = repaint-mode; and test "$mode" = default; and contains -- "$fish_key_bindings" '' fish_default_key_bindings
+        set -l gate (string replace -r 'editor\.sock$' overlay.pending -- "$BLUEBERRY_EDITOR_SOCKET")
+        if test -p "$gate"; and not functions --handlers 2>/dev/null | string match -q '*fish_bind_mode*'
+            set -g __blueberry_pending "$gate"
+            set -g __blueberry_flush $flush
+            if string match -q '4.*' -- "$version"
+                set -g -- __blueberry_silent --no-event
+            end
+            function __blueberry_batch --on-variable fish_bind_mode
+                switch "$fish_bind_mode"
+                    case __blueberry_batch
+                        set -g $__blueberry_silent fish_bind_mode default
+                        test -p "$__blueberry_in"; or return
+                        test -p "$__blueberry_pending"; or return
+                        printf 'pending\0' >"$__blueberry_in"; or return
+                        read -ln1 more <"$__blueberry_pending"; or return
+                        switch "$more"
+                            case 0
+                                commandline -f $__blueberry_flush repaint-mode
+                        end
+                end
+            end
+        end
+    end
+    if test "$update" = repaint-mode
+        if functions -q fish_mode_prompt
+            functions -c fish_mode_prompt __blueberry_mode
+        end
+        # Fish 3.3–3.6 can emit CR without restoring the edit column when
+        # repaint-mode sees an unchanged mode prompt. Alternate two SGR
+        # resets with identical appearance, so Fish paints the new cursor
+        # from its cached prompt without running the user's prompt again.
+        set -g __blueberry_reset \e\[0m \e\[m
+        function fish_mode_prompt
+            if functions -q __blueberry_mode
+                __blueberry_mode
+            end
+            printf '%s' "$__blueberry_reset[1]"
+            set -g __blueberry_reset $__blueberry_reset[2..1]
+            __blueberry_update
+        end
+    end
+    if not set -q __blueberry_conflict
+        set -l insert $update
+        if test "$update" = __blueberry_update; and test "$mode" = default
+            and contains -- "$fish_key_bindings" '' fish_default_key_bindings
+            and not bind --user -M default '' >/dev/null 2>&1
+            # Fish 4.1+ sees the edit after native self-insert. Keep the
+            # binding literal, so PWD, the active FIFO and editor state are
+            # read at dispatch, never interpolated into executable code.
+            # Only the geometry is shared across insertions. Fish can
+            # change the height without changing the width.
+            function __blueberry_measure --on-variable COLUMNS --on-variable LINES
+                set -g __blueberry_geometry fish\t$fish_pid\t$COLUMNS\t$LINES
+            end
+            __blueberry_measure
+            # Fish parses the binding on every key. Keep the guard and
+            # redirection in the already parsed function. A nested reader
+            # must never open the FIFO, even for an empty edit.
+            function __blueberry_send
+                if test -p "$__blueberry_in"
+                    begin
+                        commandline -C
+                        and commandline
+                        printf "%s\t%s\0" "$__blueberry_geometry" "$PWD"
+                    end >"$__blueberry_in"
+                end
+            end
+            set insert __blueberry_send
+            # The automatic list already offers completions. Keep an
+            # explicit preference and leave the parent Fish unchanged.
+            if not set -q fish_autosuggestion_enabled
+                set -g fish_autosuggestion_enabled 0
+            end
+        end
+        __blueberry_map $mode '' self-insert $flush $insert
+        __blueberry_map $mode ' ' self-insert expand-abbr $insert
+        if test "$update" = __blueberry_update
+            # Fish 4 lets the binding observe the completed native delete.
+            # Running a second prompt here can consume a pending Ctrl+C.
+            __blueberry_map $mode \x7f backward-delete-char __blueberry_update
+        else if set -q __blueberry_refresh_mode
+            # Avoid invoking the user's full prompt (including VCS jobs)
+            # just as a subsequent Ctrl+C is delivered after Backspace.
+            __blueberry_map $mode \x7f backward-delete-char $flush repaint-mode
+        else
+            # In particular Fish 3.3 must reflow the physical cursor row
+            # after deleting a character on the second line of a soft wrap.
+            __blueberry_map $mode \x7f backward-delete-char $flush repaint
+        end
+        __blueberry_map $mode \cu backward-kill-line $flush $update
+        __blueberry_map $mode \e\[D backward-char $flush $update
+        __blueberry_map $mode \e\[C forward-char $flush $update
+        if string match -q '3.3.*' -- "$version"
+            __blueberry_map $mode \eOD backward-char $flush repaint-mode
+            __blueberry_map $mode \eOC forward-char $flush repaint-mode
+        end
+        if string match -q '3.*' -- "$version"
+            __blueberry_map $mode \x1f __blueberry_undo
+        else
+            __blueberry_map $mode \x1f undo $update
+        end
+        __blueberry_map $mode \t '__blueberry_dispatch take complete'
+        __blueberry_map $mode \e\[A '__blueberry_dispatch prev up-or-search'
+        __blueberry_map $mode \e\[B '__blueberry_dispatch next down-or-search'
+        if test $mode = default
+            __blueberry_map $mode \e '__blueberry_dispatch cancel cancel'
+        end
+    end
+end
+
+if string match -q '*/blueberry-next' -- "$BLUEBERRY_BIN"; and not type -q blueberry-next
+    function blueberry-next
+        "$BLUEBERRY_BIN" $argv
+    end
+end

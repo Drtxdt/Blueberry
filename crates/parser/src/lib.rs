@@ -92,3 +92,5 @@ mod tests {
         assert_eq!(ctx(&["--unknown", "git"]).command, "sudo");
     }
 }
+
+pub mod unix_line;

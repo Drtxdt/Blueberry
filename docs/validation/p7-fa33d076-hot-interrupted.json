@@ -1,0 +1,121 @@
+{
+  "commit": "fa33d076335403cba04bdc9044a33395eb30c5d9",
+  "exe": "D34F2009025A929E566A81B2C5666408677D18F0553922CAFC6F9870B531813F",
+  "scope": "development, 30 pairs per startup, 300 observations per hot row",
+  "columns": [
+    "first",
+    "complete",
+    "navigation"
+  ],
+  "completed": 18000,
+  "editors": {
+    "ps51-2.0.0": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": 15.165499999999952,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [7.0958000000000006,7.4547,1.6892],
+            "root/cache_miss": [6.8515,7.1452,1.6261999999999999],
+            "git/cache_hit": [10.594299999999999,10.9314,2.0875],
+            "git/cache_miss": [9.2852,9.619900000000001,1.9712000000000003],
+            "cargo/cache_hit": [10.3117,10.5047,1.7511],
+            "cargo/cache_miss": [10.9444,11.2623,1.7423],
+            "js/cache_hit": [8.2899,8.893699999999999,2.1811000000000003],
+            "js/cache_miss": [8.217500000000001,8.5994,2.2206],
+            "path/cache_hit": [6.5764,6.6736,1.5695999999999999],
+            "path/cache_miss": [6.455500000000001,6.6558,1.5425],
+            "fuzzy/cache_hit": [5.0792,5.2856,1.916],
+            "fuzzy/cache_miss": [5.0823,5.3328999999999995,2.0784000000000002]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [5.5738,5.9733,1.408],
+            "root/cache_miss": [5.585500000000001,5.7874,1.5134],
+            "git/cache_hit": [7.093,7.3118,1.5767000000000002],
+            "git/cache_miss": [7.1735,7.339499999999999,1.6174],
+            "cargo/cache_hit": [8.6981,8.9818,1.5804],
+            "cargo/cache_miss": [9.144,9.4203,1.4954],
+            "js/cache_hit": [6.6876,7.0237,1.5962],
+            "js/cache_miss": [6.7317,7.085400000000001,1.5913],
+            "path/cache_hit": [12.7575,12.931700000000001,2.9234999999999998],
+            "path/cache_miss": [9.2247,9.2433,3.7098],
+            "fuzzy/cache_hit": [9.6653,9.812299999999999,3.985],
+            "fuzzy/cache_miss": [7.1315,7.3271999999999995,2.9537]
+          }
+        }
+      }
+    },
+    "ps51-2.4.5": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": -14.687850000000026,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [11.6906,12.6361,5.0782],
+            "root/cache_miss": [11.318,12.0077,5.7875000000000005],
+            "git/cache_hit": [18.7681,19.0378,5.5107],
+            "git/cache_miss": [17.137800000000002,19.1922,5.1386],
+            "cargo/cache_hit": [20.6342,20.8823,4.2094000000000005],
+            "cargo/cache_miss": [18.121399999999998,18.666900000000002,7.4482],
+            "js/cache_hit": [10.9463,11.7252,3.3731],
+            "js/cache_miss": [12.4339,12.7628,4.8764],
+            "path/cache_hit": [11.7803,12.1429,4.2199],
+            "path/cache_miss": [11.6851,11.949,3.6774],
+            "fuzzy/cache_hit": [7.9941,8.5371,3.7150999999999996],
+            "fuzzy/cache_miss": [6.6495,6.8031999999999995,3.4431000000000003]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [8.004199999999999,8.382900000000001,3.3931],
+            "root/cache_miss": [8.6562,9.312199999999999,3.5243],
+            "git/cache_hit": [3.2934,3.4393000000000002,0.641],
+            "git/cache_miss": [3.1749,3.2908999999999997,0.6467],
+            "cargo/cache_hit": [9.614799999999999,10.1312,1.8606],
+            "cargo/cache_miss": [8.7154,8.936,1.6287999999999998],
+            "js/cache_hit": [7.908099999999999,8.5288,1.8113000000000001],
+            "js/cache_miss": [7.989599999999999,8.4438,1.7573],
+            "path/cache_hit": [9.5289,9.6101,2.8302],
+            "path/cache_miss": [8.4191,8.546899999999999,2.1505],
+            "fuzzy/cache_hit": [6.8418,7.0223,2.7624],
+            "fuzzy/cache_miss": [5.685,5.7129,2.2512]
+          }
+        }
+      }
+    },
+    "ps7-2.4.5": {
+      "ps": "7.7.0",
+      "delta_p50_ms": 37.96924999999999,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": false,
+          "p95_ms": {
+            "root/cache_hit": [5.575,5.897600000000001,2.146],
+            "root/cache_miss": [5.9477,6.1796999999999995,2.2479],
+            "git/cache_hit": [7.115200000000001,7.4244,2.0452],
+            "git/cache_miss": [7.1876,7.6406,2.0902],
+            "cargo/cache_hit": [9.2225,9.4654,2.1685],
+            "cargo/cache_miss": [9.1423,9.3749,2.0822000000000003],
+            "js/cache_hit": [7.4497,7.7079,2.4922999999999997],
+            "js/cache_miss": [7.3044,7.6006,2.1871],
+            "path/cache_hit": [6.3069,6.4838,2.4631000000000003],
+            "path/cache_miss": [6.172300000000001,6.405799999999999,2.312],
+            "fuzzy/cache_hit": [4.336399999999999,4.6431,2.2552000000000003],
+            "fuzzy/cache_miss": [4.2,4.3751,2.3169000000000004]
+          }
+        }
+      }
+    }
+  },
+  "measurement_complete": false,
+  "interruption": "Coordinator and worker exited during ps7-245-hot-descriptions-false. Last recorded Git cache pair 15/30. No partial group counted."
+}

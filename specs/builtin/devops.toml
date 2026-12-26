@@ -30,234 +30,234 @@ keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "开发工具"]
 [[nodes]]
 path = "deno add"
 name = "add"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：add"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：add。"
+description = "添加项目依赖"
+detail = "添加项目依赖。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno add --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "add"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "add", "添加项目依赖"]
 
 [[nodes]]
 path = "deno bench"
 name = "bench"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：bench"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：bench。"
+description = "运行基准测试"
+detail = "运行基准测试。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno bench --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "bench"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "bench", "运行基准测试"]
 
 [[nodes]]
 path = "deno cache"
 name = "cache"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：cache"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：cache。"
+description = "缓存模块及其依赖"
+detail = "缓存模块及其依赖。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno cache --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "cache"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "cache", "缓存模块及其依赖"]
 
 [[nodes]]
 path = "deno check"
 name = "check"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：check"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：check。"
+description = "检查代码类型"
+detail = "检查代码类型。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno check --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "check"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "check", "检查代码类型"]
 
 [[nodes]]
 path = "deno compile"
 name = "compile"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：compile"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：compile。"
+description = "编译为独立可执行文件"
+detail = "编译为独立可执行文件。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno compile --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "compile"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "compile", "编译为独立可执行文件"]
 
 [[nodes]]
 path = "deno coverage"
 name = "coverage"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：coverage"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：coverage。"
+description = "查看测试覆盖率"
+detail = "查看测试覆盖率。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno coverage --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "coverage"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "coverage", "查看测试覆盖率"]
 
 [[nodes]]
 path = "deno doc"
 name = "doc"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：doc"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：doc。"
+description = "生成或查看模块文档"
+detail = "生成或查看模块文档。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno doc --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "doc"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "doc", "生成或查看模块文档"]
 
 [[nodes]]
 path = "deno eval"
 name = "eval"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：eval"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：eval。"
+description = "执行一段代码"
+detail = "执行一段代码。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno eval --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "eval"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "eval", "执行一段代码"]
 
 [[nodes]]
 path = "deno fmt"
 name = "fmt"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：fmt"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：fmt。"
+description = "格式化源文件"
+detail = "格式化源文件。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno fmt --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "fmt"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "fmt", "格式化源文件"]
 
 [[nodes]]
 path = "deno info"
 name = "info"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：info"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：info。"
+description = "查看模块信息和依赖关系"
+detail = "查看模块信息和依赖关系。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno info --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "info"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "info", "查看模块信息和依赖关系"]
 
 [[nodes]]
 path = "deno install"
 name = "install"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：install"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：install。"
+description = "安装依赖或命令行工具"
+detail = "安装依赖或命令行工具。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno install --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "install"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "install", "安装依赖或命令行工具"]
 
 [[nodes]]
 path = "deno jupyter"
 name = "jupyter"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：jupyter"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：jupyter。"
+description = "管理 Jupyter 内核"
+detail = "管理 Jupyter 内核。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno jupyter --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "jupyter"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "jupyter", "管理 Jupyter 内核"]
 
 [[nodes]]
 path = "deno lint"
 name = "lint"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：lint"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：lint。"
+description = "检查代码中的常见问题"
+detail = "检查代码中的常见问题。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno lint --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "lint"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "lint", "检查代码中的常见问题"]
 
 [[nodes]]
 path = "deno publish"
 name = "publish"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：publish"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：publish。"
+description = "发布软件包"
+detail = "发布软件包。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno publish --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "publish"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "publish", "发布软件包"]
 
 [[nodes]]
 path = "deno repl"
 name = "repl"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：repl"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：repl。"
+description = "打开交互式解释器"
+detail = "打开交互式解释器。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno repl --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "repl"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "repl", "打开交互式解释器"]
 
 [[nodes]]
 path = "deno run"
 name = "run"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：run"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：run。"
+description = "运行脚本或模块"
+detail = "运行脚本或模块。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno run --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "run"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "run", "运行脚本或模块"]
 
 [[nodes]]
 path = "deno serve"
 name = "serve"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：serve"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：serve。"
+description = "启动 HTTP 服务"
+detail = "启动 HTTP 服务。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno serve --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "serve"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "serve", "启动 HTTP 服务"]
 
 [[nodes]]
 path = "deno task"
 name = "task"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：task"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：task。"
+description = "列出或执行项目任务"
+detail = "列出或执行项目任务。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno task --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "task"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "task", "列出或执行项目任务"]
 provider = "deno.tasks"
 
 [[nodes]]
 path = "deno test"
 name = "test"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：test"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：test。"
+description = "运行测试"
+detail = "运行测试。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno test --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "test"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "test", "运行测试"]
 
 [[nodes]]
 path = "deno uninstall"
 name = "uninstall"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：uninstall"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：uninstall。"
+description = "移除依赖或已安装的工具"
+detail = "移除依赖或已安装的工具。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno uninstall --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "uninstall"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "uninstall", "移除依赖或已安装的工具"]
 
 [[nodes]]
 path = "deno upgrade"
 name = "upgrade"
-description = "运行 Deno JavaScript 与 TypeScript 工具链：upgrade"
-detail = "运行 Deno JavaScript 与 TypeScript 工具链：upgrade。"
+description = "更新 Deno"
+detail = "更新 Deno。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["deno upgrade --help"]
-keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "upgrade"]
+keywords = ["运行 Deno JavaScript 与 TypeScript 工具链", "upgrade", "更新 Deno"]
 
 [[nodes]]
 path = "corepack"
@@ -273,101 +273,101 @@ keywords = ["管理 Node.js 包管理器版本", "开发工具"]
 [[nodes]]
 path = "corepack cache"
 name = "cache"
-description = "管理 Node.js 包管理器版本：cache"
-detail = "管理 Node.js 包管理器版本：cache。"
+description = "管理包管理器缓存"
+detail = "管理包管理器缓存。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack cache --help"]
-keywords = ["管理 Node.js 包管理器版本", "cache"]
+keywords = ["管理 Node.js 包管理器版本", "cache", "管理包管理器缓存"]
 
 [[nodes]]
 path = "corepack disable"
 name = "disable"
-description = "管理 Node.js 包管理器版本：disable"
-detail = "管理 Node.js 包管理器版本：disable。"
+description = "禁用包管理器入口"
+detail = "禁用包管理器入口。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack disable --help"]
-keywords = ["管理 Node.js 包管理器版本", "disable"]
+keywords = ["管理 Node.js 包管理器版本", "disable", "禁用包管理器入口"]
 
 [[nodes]]
 path = "corepack enable"
 name = "enable"
-description = "管理 Node.js 包管理器版本：enable"
-detail = "管理 Node.js 包管理器版本：enable。"
+description = "启用包管理器入口"
+detail = "启用包管理器入口。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack enable --help"]
-keywords = ["管理 Node.js 包管理器版本", "enable"]
+keywords = ["管理 Node.js 包管理器版本", "enable", "启用包管理器入口"]
 
 [[nodes]]
 path = "corepack install"
 name = "install"
-description = "管理 Node.js 包管理器版本：install"
-detail = "管理 Node.js 包管理器版本：install。"
+description = "安装指定版本的包管理器"
+detail = "安装指定版本的包管理器。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack install --help"]
-keywords = ["管理 Node.js 包管理器版本", "install"]
+keywords = ["管理 Node.js 包管理器版本", "install", "安装指定版本的包管理器"]
 
 [[nodes]]
 path = "corepack pack"
 name = "pack"
-description = "管理 Node.js 包管理器版本：pack"
-detail = "管理 Node.js 包管理器版本：pack。"
+description = "将包管理器打包供离线使用"
+detail = "将包管理器打包供离线使用。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack pack --help"]
-keywords = ["管理 Node.js 包管理器版本", "pack"]
+keywords = ["管理 Node.js 包管理器版本", "pack", "将包管理器打包供离线使用"]
 
 [[nodes]]
 path = "corepack up"
 name = "up"
-description = "管理 Node.js 包管理器版本：up"
-detail = "管理 Node.js 包管理器版本：up。"
+description = "更新项目使用的包管理器版本"
+detail = "更新项目使用的包管理器版本。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack up --help"]
-keywords = ["管理 Node.js 包管理器版本", "up"]
+keywords = ["管理 Node.js 包管理器版本", "up", "更新项目使用的包管理器版本"]
 
 [[nodes]]
 path = "corepack use"
 name = "use"
-description = "管理 Node.js 包管理器版本：use"
-detail = "管理 Node.js 包管理器版本：use。"
+description = "为当前项目选择包管理器及版本"
+detail = "为当前项目选择包管理器及版本。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack use --help"]
-keywords = ["管理 Node.js 包管理器版本", "use"]
+keywords = ["管理 Node.js 包管理器版本", "use", "为当前项目选择包管理器及版本"]
 
 [[nodes]]
 path = "corepack hydrate"
 name = "hydrate"
-description = "管理 Node.js 包管理器版本：hydrate"
-detail = "管理 Node.js 包管理器版本：hydrate。"
+description = "从离线归档恢复包管理器"
+detail = "从离线归档恢复包管理器。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack hydrate --help"]
-keywords = ["管理 Node.js 包管理器版本", "hydrate"]
+keywords = ["管理 Node.js 包管理器版本", "hydrate", "从离线归档恢复包管理器"]
 
 [[nodes]]
 path = "corepack prepare"
 name = "prepare"
-description = "管理 Node.js 包管理器版本：prepare"
-detail = "管理 Node.js 包管理器版本：prepare。"
+description = "预先下载指定版本的包管理器"
+detail = "预先下载指定版本的包管理器。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["corepack prepare --help"]
-keywords = ["管理 Node.js 包管理器版本", "prepare"]
+keywords = ["管理 Node.js 包管理器版本", "prepare", "预先下载指定版本的包管理器"]
 
 [[nodes]]
 path = "java"
@@ -418,112 +418,112 @@ provider = "gradle.tasks"
 [[nodes]]
 path = "gradle build"
 name = "build"
-description = "构建和管理 Gradle 项目：build"
-detail = "构建和管理 Gradle 项目：build。"
+description = "编译、测试并打包项目"
+detail = "编译、测试并打包项目。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle build --help"]
-keywords = ["构建和管理 Gradle 项目", "build"]
+keywords = ["构建和管理 Gradle 项目", "build", "编译、测试并打包项目"]
 
 [[nodes]]
 path = "gradle clean"
 name = "clean"
-description = "构建和管理 Gradle 项目：clean"
-detail = "构建和管理 Gradle 项目：clean。"
+description = "清理构建产物"
+detail = "清理构建产物。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle clean --help"]
-keywords = ["构建和管理 Gradle 项目", "clean"]
+keywords = ["构建和管理 Gradle 项目", "clean", "清理构建产物"]
 
 [[nodes]]
 path = "gradle dependencies"
 name = "dependencies"
-description = "构建和管理 Gradle 项目：dependencies"
-detail = "构建和管理 Gradle 项目：dependencies。"
+description = "查看依赖树"
+detail = "查看依赖树。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle dependencies --help"]
-keywords = ["构建和管理 Gradle 项目", "dependencies"]
+keywords = ["构建和管理 Gradle 项目", "dependencies", "查看依赖树"]
 
 [[nodes]]
 path = "gradle help"
 name = "help"
-description = "构建和管理 Gradle 项目：help"
-detail = "构建和管理 Gradle 项目：help。"
+description = "显示项目或任务帮助"
+detail = "显示项目或任务帮助。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle help --help"]
-keywords = ["构建和管理 Gradle 项目", "help"]
+keywords = ["构建和管理 Gradle 项目", "help", "显示项目或任务帮助"]
 
 [[nodes]]
 path = "gradle projects"
 name = "projects"
-description = "构建和管理 Gradle 项目：projects"
-detail = "构建和管理 Gradle 项目：projects。"
+description = "列出子项目"
+detail = "列出子项目。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle projects --help"]
-keywords = ["构建和管理 Gradle 项目", "projects"]
+keywords = ["构建和管理 Gradle 项目", "projects", "列出子项目"]
 
 [[nodes]]
 path = "gradle properties"
 name = "properties"
-description = "构建和管理 Gradle 项目：properties"
-detail = "构建和管理 Gradle 项目：properties。"
+description = "列出项目属性"
+detail = "列出项目属性。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle properties --help"]
-keywords = ["构建和管理 Gradle 项目", "properties"]
+keywords = ["构建和管理 Gradle 项目", "properties", "列出项目属性"]
 
 [[nodes]]
 path = "gradle run"
 name = "run"
-description = "构建和管理 Gradle 项目：run"
-detail = "构建和管理 Gradle 项目：run。"
+description = "启动应用"
+detail = "启动应用。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle run --help"]
-keywords = ["构建和管理 Gradle 项目", "run"]
+keywords = ["构建和管理 Gradle 项目", "run", "启动应用"]
 
 [[nodes]]
 path = "gradle tasks"
 name = "tasks"
-description = "构建和管理 Gradle 项目：tasks"
-detail = "构建和管理 Gradle 项目：tasks。"
+description = "列出可用任务"
+detail = "列出可用任务。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle tasks --help"]
-keywords = ["构建和管理 Gradle 项目", "tasks"]
+keywords = ["构建和管理 Gradle 项目", "tasks", "列出可用任务"]
 
 [[nodes]]
 path = "gradle test"
 name = "test"
-description = "构建和管理 Gradle 项目：test"
-detail = "构建和管理 Gradle 项目：test。"
+description = "运行测试"
+detail = "运行测试。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle test --help"]
-keywords = ["构建和管理 Gradle 项目", "test"]
+keywords = ["构建和管理 Gradle 项目", "test", "运行测试"]
 
 [[nodes]]
 path = "gradle wrapper"
 name = "wrapper"
-description = "构建和管理 Gradle 项目：wrapper"
-detail = "构建和管理 Gradle 项目：wrapper。"
+description = "生成或更新 Gradle Wrapper"
+detail = "生成或更新 Gradle Wrapper。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["gradle wrapper --help"]
-keywords = ["构建和管理 Gradle 项目", "wrapper"]
+keywords = ["构建和管理 Gradle 项目", "wrapper", "生成或更新 Gradle Wrapper"]
 
 [[nodes]]
 path = "make"
@@ -536,6 +536,36 @@ option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["make --help"]
 keywords = ["执行 Makefile 构建目标", "开发工具"]
 provider = "make.targets"
+options = [
+  { name = "--directory", names = ["-C"], description = "进入指定目录后再读取构建文件", detail = "进入指定目录后再读取构建文件。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
+  { name = "--file", names = ["--makefile","-f"], description = "读取指定的 Makefile", detail = "读取指定的 Makefile。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--jobs", names = ["-j"], description = "并行执行构建任务，省略数量时不限制并发", detail = "并行执行构建任务，省略数量时不限制并发。", value_kind = "text", value_name = "COUNT", optional = true },
+  { name = "--keep-going", names = ["-k"], description = "出错后继续构建无关目标", detail = "出错后继续构建无关目标。", value_kind = "none", conflicts = ["--no-keep-going"] },
+  { name = "--dry-run", names = ["--just-print","--recon","-n"], description = "打印将运行的配方，递归 make 仍可能执行", detail = "打印将运行的配方，递归 make 仍可能执行。", value_kind = "none" },
+  { name = "--always-make", names = ["-B"], description = "即使目标已是最新也重新构建", detail = "即使目标已是最新也重新构建。", value_kind = "none" },
+  { name = "--ignore-errors", names = ["-i"], description = "忽略配方命令的错误状态", detail = "忽略配方命令的错误状态。", value_kind = "none" },
+  { name = "--include-dir", names = ["-I"], description = "添加查找被包含文件的目录", detail = "添加查找被包含文件的目录。", value_kind = "directory", value_name = "DIRECTORY", repeatable = true },
+  { name = "--output-sync", names = ["-O"], description = "按构建目标或行分组显示并发输出", detail = "按构建目标或行分组显示并发输出。", value_kind = "text", value_name = "MODE", optional = true, values = [{ name = "target", description = "按构建目标分组" }, { name = "line", description = "按配方行分组" }, { name = "recurse", description = "按递归调用分组" }, { name = "none", description = "保持并行输出交错" }] },
+  { name = "--load-average", names = ["--max-load","-l"], description = "负载达到上限时暂停启动新任务", detail = "负载达到上限时暂停启动新任务。", value_kind = "text", value_name = "LOAD", optional = true },
+  { name = "--silent", names = ["--quiet","-s"], description = "隐藏配方命令的回显", detail = "隐藏配方命令的回显。", value_kind = "none", conflicts = ["--no-silent"] },
+  { name = "--no-silent", description = "恢复配方命令的回显", detail = "恢复配方命令的回显。", value_kind = "none", conflicts = ["--silent"] },
+  { name = "--no-keep-going", names = ["--stop","-S"], description = "遇到第一个错误就停止构建", detail = "遇到第一个错误就停止构建。", value_kind = "none", conflicts = ["--keep-going"] },
+  { name = "--trace", description = "显示目标需要更新的原因", detail = "显示目标需要更新的原因。", value_kind = "none" },
+  { name = "--debug", description = "选择 make 调试信息的类别", detail = "选择 make 调试信息的类别。", value_kind = "text", value_name = "FLAGS", optional = true },
+  { name = "--print-data-base", names = ["-p"], description = "打印 make 已解析的规则和变量", detail = "打印 make 已解析的规则和变量。", value_kind = "none" },
+  { name = "--print-directory", names = ["-w"], description = "在进出构建目录时打印路径", detail = "在进出构建目录时打印路径。", value_kind = "none", conflicts = ["--no-print-directory"] },
+  { name = "--no-print-directory", description = "隐藏进出构建目录的消息", detail = "隐藏进出构建目录的消息。", value_kind = "none", conflicts = ["--print-directory"] },
+  { name = "--question", names = ["-q"], description = "用退出状态表示是否需要重新构建", detail = "用退出状态表示是否需要重新构建。", value_kind = "none" },
+  { name = "--no-builtin-rules", names = ["-r"], description = "禁用内置隐式规则", detail = "禁用内置隐式规则。", value_kind = "none" },
+  { name = "--no-builtin-variables", names = ["-R"], description = "禁用内置变量和规则", detail = "禁用内置变量和规则。", value_kind = "none" },
+  { name = "--warn-undefined-variables", description = "引用未定义变量时发出警告", detail = "引用未定义变量时发出警告。", value_kind = "none" },
+  { name = "--touch", names = ["-t"], description = "通过修改时间戳将目标标为最新", detail = "通过修改时间戳将目标标为最新。", value_kind = "none" },
+  { name = "--old-file", names = ["--assume-old","-o"], description = "跳过对指定文件的重新构建", detail = "跳过对指定文件的重新构建。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--what-if", names = ["--new-file","--assume-new","-W"], description = "假设指定文件刚刚更新", detail = "假设指定文件刚刚更新。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--check-symlink-times", names = ["-L"], description = "判断是否重建时检查符号链接的时间戳", detail = "判断是否重建时检查符号链接的时间戳。", value_kind = "none" },
+  { name = "--environment-overrides", names = ["-e"], description = "让环境变量优先于构建文件中的定义", detail = "让环境变量优先于构建文件中的定义。", value_kind = "none" },
+  { name = "--eval", description = "读取构建文件前解析给定的 make 语句", detail = "读取构建文件前解析给定的 make 语句。", value_kind = "text", value_name = "EXPRESSION", repeatable = true },
+]
 
 [[nodes]]
 path = "ninja"
@@ -576,24 +606,24 @@ provider = "task.tasks"
 [[nodes]]
 path = "task init"
 name = "init"
-description = "执行 Taskfile 任务：init"
-detail = "执行 Taskfile 任务：init。"
+description = "初始化 Taskfile"
+detail = "初始化 Taskfile。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["task init --help"]
-keywords = ["执行 Taskfile 任务", "init"]
+keywords = ["执行 Taskfile 任务", "init", "初始化 Taskfile"]
 
 [[nodes]]
 path = "task list"
 name = "list"
-description = "执行 Taskfile 任务：list"
-detail = "执行 Taskfile 任务：list。"
+description = "列出可用任务"
+detail = "列出可用任务。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["task list --help"]
-keywords = ["执行 Taskfile 任务", "list"]
+keywords = ["执行 Taskfile 任务", "list", "列出可用任务"]
 
 [[nodes]]
 path = "terraform"
@@ -609,280 +639,280 @@ keywords = ["管理 Terraform 基础设施", "开发工具"]
 [[nodes]]
 path = "terraform apply"
 name = "apply"
-description = "管理 Terraform 基础设施：apply"
-detail = "管理 Terraform 基础设施：apply。"
+description = "应用执行计划"
+detail = "应用执行计划。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform apply --help"]
-keywords = ["管理 Terraform 基础设施", "apply"]
+keywords = ["管理 Terraform 基础设施", "apply", "应用执行计划"]
 provider = "terraform.symbols"
 
 [[nodes]]
 path = "terraform console"
 name = "console"
-description = "管理 Terraform 基础设施：console"
-detail = "管理 Terraform 基础设施：console。"
+description = "打开交互式表达式控制台"
+detail = "打开交互式表达式控制台。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform console --help"]
-keywords = ["管理 Terraform 基础设施", "console"]
+keywords = ["管理 Terraform 基础设施", "console", "打开交互式表达式控制台"]
 
 [[nodes]]
 path = "terraform destroy"
 name = "destroy"
-description = "管理 Terraform 基础设施：destroy"
-detail = "管理 Terraform 基础设施：destroy。"
+description = "销毁配置管理的资源"
+detail = "销毁配置管理的资源。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform destroy --help"]
-keywords = ["管理 Terraform 基础设施", "destroy"]
+keywords = ["管理 Terraform 基础设施", "destroy", "销毁配置管理的资源"]
 provider = "terraform.symbols"
 
 [[nodes]]
 path = "terraform fmt"
 name = "fmt"
-description = "管理 Terraform 基础设施：fmt"
-detail = "管理 Terraform 基础设施：fmt。"
+description = "统一配置文件格式"
+detail = "统一配置文件格式。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform fmt --help"]
-keywords = ["管理 Terraform 基础设施", "fmt"]
+keywords = ["管理 Terraform 基础设施", "fmt", "统一配置文件格式"]
 
 [[nodes]]
 path = "terraform force-unlock"
 name = "force-unlock"
-description = "管理 Terraform 基础设施：force-unlock"
-detail = "管理 Terraform 基础设施：force-unlock。"
+description = "解除指定的状态锁"
+detail = "解除指定的状态锁。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform force-unlock --help"]
-keywords = ["管理 Terraform 基础设施", "force-unlock"]
+keywords = ["管理 Terraform 基础设施", "force-unlock", "解除指定的状态锁"]
 
 [[nodes]]
 path = "terraform get"
 name = "get"
-description = "管理 Terraform 基础设施：get"
-detail = "管理 Terraform 基础设施：get。"
+description = "下载或更新模块"
+detail = "下载或更新模块。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform get --help"]
-keywords = ["管理 Terraform 基础设施", "get"]
+keywords = ["管理 Terraform 基础设施", "get", "下载或更新模块"]
 
 [[nodes]]
 path = "terraform graph"
 name = "graph"
-description = "管理 Terraform 基础设施：graph"
-detail = "管理 Terraform 基础设施：graph。"
+description = "生成资源依赖关系图"
+detail = "生成资源依赖关系图。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform graph --help"]
-keywords = ["管理 Terraform 基础设施", "graph"]
+keywords = ["管理 Terraform 基础设施", "graph", "生成资源依赖关系图"]
 
 [[nodes]]
 path = "terraform import"
 name = "import"
-description = "管理 Terraform 基础设施：import"
-detail = "管理 Terraform 基础设施：import。"
+description = "将现有资源导入状态"
+detail = "将现有资源导入状态。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform import --help"]
-keywords = ["管理 Terraform 基础设施", "import"]
+keywords = ["管理 Terraform 基础设施", "import", "将现有资源导入状态"]
 
 [[nodes]]
 path = "terraform init"
 name = "init"
-description = "管理 Terraform 基础设施：init"
-detail = "管理 Terraform 基础设施：init。"
+description = "初始化工作目录"
+detail = "初始化工作目录。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform init --help"]
-keywords = ["管理 Terraform 基础设施", "init"]
+keywords = ["管理 Terraform 基础设施", "init", "初始化工作目录"]
 
 [[nodes]]
 path = "terraform login"
 name = "login"
-description = "管理 Terraform 基础设施：login"
-detail = "管理 Terraform 基础设施：login。"
+description = "登录远程服务"
+detail = "登录远程服务。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform login --help"]
-keywords = ["管理 Terraform 基础设施", "login"]
+keywords = ["管理 Terraform 基础设施", "login", "登录远程服务"]
 
 [[nodes]]
 path = "terraform logout"
 name = "logout"
-description = "管理 Terraform 基础设施：logout"
-detail = "管理 Terraform 基础设施：logout。"
+description = "清除已保存的登录信息"
+detail = "清除已保存的登录信息。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform logout --help"]
-keywords = ["管理 Terraform 基础设施", "logout"]
+keywords = ["管理 Terraform 基础设施", "logout", "清除已保存的登录信息"]
 
 [[nodes]]
 path = "terraform metadata"
 name = "metadata"
-description = "管理 Terraform 基础设施：metadata"
-detail = "管理 Terraform 基础设施：metadata。"
+description = "显示工具元数据"
+detail = "显示工具元数据。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform metadata --help"]
-keywords = ["管理 Terraform 基础设施", "metadata"]
+keywords = ["管理 Terraform 基础设施", "metadata", "显示工具元数据"]
 
 [[nodes]]
 path = "terraform modules"
 name = "modules"
-description = "管理 Terraform 基础设施：modules"
-detail = "管理 Terraform 基础设施：modules。"
+description = "查看模块信息"
+detail = "查看模块信息。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform modules --help"]
-keywords = ["管理 Terraform 基础设施", "modules"]
+keywords = ["管理 Terraform 基础设施", "modules", "查看模块信息"]
 
 [[nodes]]
 path = "terraform output"
 name = "output"
-description = "管理 Terraform 基础设施：output"
-detail = "管理 Terraform 基础设施：output。"
+description = "查看输出值"
+detail = "查看输出值。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform output --help"]
-keywords = ["管理 Terraform 基础设施", "output"]
+keywords = ["管理 Terraform 基础设施", "output", "查看输出值"]
 
 [[nodes]]
 path = "terraform plan"
 name = "plan"
-description = "管理 Terraform 基础设施：plan"
-detail = "管理 Terraform 基础设施：plan。"
+description = "预览资源变更计划"
+detail = "预览资源变更计划。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform plan --help"]
-keywords = ["管理 Terraform 基础设施", "plan"]
+keywords = ["管理 Terraform 基础设施", "plan", "预览资源变更计划"]
 provider = "terraform.symbols"
 
 [[nodes]]
 path = "terraform providers"
 name = "providers"
-description = "管理 Terraform 基础设施：providers"
-detail = "管理 Terraform 基础设施：providers。"
+description = "查看配置依赖的提供程序"
+detail = "查看配置依赖的提供程序。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform providers --help"]
-keywords = ["管理 Terraform 基础设施", "providers"]
+keywords = ["管理 Terraform 基础设施", "providers", "查看配置依赖的提供程序"]
 
 [[nodes]]
 path = "terraform refresh"
 name = "refresh"
-description = "管理 Terraform 基础设施：refresh"
-detail = "管理 Terraform 基础设施：refresh。"
+description = "根据实际资源刷新状态"
+detail = "根据实际资源刷新状态。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform refresh --help"]
-keywords = ["管理 Terraform 基础设施", "refresh"]
+keywords = ["管理 Terraform 基础设施", "refresh", "根据实际资源刷新状态"]
 
 [[nodes]]
 path = "terraform show"
 name = "show"
-description = "管理 Terraform 基础设施：show"
-detail = "管理 Terraform 基础设施：show。"
+description = "查看状态或已保存的执行计划"
+detail = "查看状态或已保存的执行计划。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform show --help"]
-keywords = ["管理 Terraform 基础设施", "show"]
+keywords = ["管理 Terraform 基础设施", "show", "查看状态或已保存的执行计划"]
 
 [[nodes]]
 path = "terraform state"
 name = "state"
-description = "管理 Terraform 基础设施：state"
-detail = "管理 Terraform 基础设施：state。"
+description = "管理状态中的资源"
+detail = "管理状态中的资源。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform state --help"]
-keywords = ["管理 Terraform 基础设施", "state"]
+keywords = ["管理 Terraform 基础设施", "state", "管理状态中的资源"]
 
 [[nodes]]
 path = "terraform taint"
 name = "taint"
-description = "管理 Terraform 基础设施：taint"
-detail = "管理 Terraform 基础设施：taint。"
+description = "标记需要替换的资源"
+detail = "标记需要替换的资源。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform taint --help"]
-keywords = ["管理 Terraform 基础设施", "taint"]
+keywords = ["管理 Terraform 基础设施", "taint", "标记需要替换的资源"]
 
 [[nodes]]
 path = "terraform test"
 name = "test"
-description = "管理 Terraform 基础设施：test"
-detail = "管理 Terraform 基础设施：test。"
+description = "运行配置测试"
+detail = "运行配置测试。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform test --help"]
-keywords = ["管理 Terraform 基础设施", "test"]
+keywords = ["管理 Terraform 基础设施", "test", "运行配置测试"]
 
 [[nodes]]
 path = "terraform untaint"
 name = "untaint"
-description = "管理 Terraform 基础设施：untaint"
-detail = "管理 Terraform 基础设施：untaint。"
+description = "取消资源的替换标记"
+detail = "取消资源的替换标记。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform untaint --help"]
-keywords = ["管理 Terraform 基础设施", "untaint"]
+keywords = ["管理 Terraform 基础设施", "untaint", "取消资源的替换标记"]
 
 [[nodes]]
 path = "terraform validate"
 name = "validate"
-description = "管理 Terraform 基础设施：validate"
-detail = "管理 Terraform 基础设施：validate。"
+description = "检查配置语法及内部一致性"
+detail = "检查配置语法及内部一致性。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform validate --help"]
-keywords = ["管理 Terraform 基础设施", "validate"]
+keywords = ["管理 Terraform 基础设施", "validate", "检查配置语法及内部一致性"]
 
 [[nodes]]
 path = "terraform version"
 name = "version"
-description = "管理 Terraform 基础设施：version"
-detail = "管理 Terraform 基础设施：version。"
+description = "显示版本信息"
+detail = "显示版本信息。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform version --help"]
-keywords = ["管理 Terraform 基础设施", "version"]
+keywords = ["管理 Terraform 基础设施", "version", "显示版本信息"]
 
 [[nodes]]
 path = "terraform workspace"
 name = "workspace"
-description = "管理 Terraform 基础设施：workspace"
-detail = "管理 Terraform 基础设施：workspace。"
+description = "管理工作区"
+detail = "管理工作区。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["terraform workspace --help"]
-keywords = ["管理 Terraform 基础设施", "workspace"]
+keywords = ["管理 Terraform 基础设施", "workspace", "管理工作区"]
 
 [[nodes]]
 path = "tofu"
@@ -898,280 +928,280 @@ keywords = ["管理 OpenTofu 基础设施", "开发工具"]
 [[nodes]]
 path = "tofu apply"
 name = "apply"
-description = "管理 OpenTofu 基础设施：apply"
-detail = "管理 OpenTofu 基础设施：apply。"
+description = "应用执行计划"
+detail = "应用执行计划。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu apply --help"]
-keywords = ["管理 OpenTofu 基础设施", "apply"]
+keywords = ["管理 OpenTofu 基础设施", "apply", "应用执行计划"]
 provider = "tofu.symbols"
 
 [[nodes]]
 path = "tofu console"
 name = "console"
-description = "管理 OpenTofu 基础设施：console"
-detail = "管理 OpenTofu 基础设施：console。"
+description = "打开交互式表达式控制台"
+detail = "打开交互式表达式控制台。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu console --help"]
-keywords = ["管理 OpenTofu 基础设施", "console"]
+keywords = ["管理 OpenTofu 基础设施", "console", "打开交互式表达式控制台"]
 
 [[nodes]]
 path = "tofu destroy"
 name = "destroy"
-description = "管理 OpenTofu 基础设施：destroy"
-detail = "管理 OpenTofu 基础设施：destroy。"
+description = "销毁配置管理的资源"
+detail = "销毁配置管理的资源。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu destroy --help"]
-keywords = ["管理 OpenTofu 基础设施", "destroy"]
+keywords = ["管理 OpenTofu 基础设施", "destroy", "销毁配置管理的资源"]
 provider = "tofu.symbols"
 
 [[nodes]]
 path = "tofu fmt"
 name = "fmt"
-description = "管理 OpenTofu 基础设施：fmt"
-detail = "管理 OpenTofu 基础设施：fmt。"
+description = "统一配置文件格式"
+detail = "统一配置文件格式。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu fmt --help"]
-keywords = ["管理 OpenTofu 基础设施", "fmt"]
+keywords = ["管理 OpenTofu 基础设施", "fmt", "统一配置文件格式"]
 
 [[nodes]]
 path = "tofu force-unlock"
 name = "force-unlock"
-description = "管理 OpenTofu 基础设施：force-unlock"
-detail = "管理 OpenTofu 基础设施：force-unlock。"
+description = "解除指定的状态锁"
+detail = "解除指定的状态锁。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu force-unlock --help"]
-keywords = ["管理 OpenTofu 基础设施", "force-unlock"]
+keywords = ["管理 OpenTofu 基础设施", "force-unlock", "解除指定的状态锁"]
 
 [[nodes]]
 path = "tofu get"
 name = "get"
-description = "管理 OpenTofu 基础设施：get"
-detail = "管理 OpenTofu 基础设施：get。"
+description = "下载或更新模块"
+detail = "下载或更新模块。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu get --help"]
-keywords = ["管理 OpenTofu 基础设施", "get"]
+keywords = ["管理 OpenTofu 基础设施", "get", "下载或更新模块"]
 
 [[nodes]]
 path = "tofu graph"
 name = "graph"
-description = "管理 OpenTofu 基础设施：graph"
-detail = "管理 OpenTofu 基础设施：graph。"
+description = "生成资源依赖关系图"
+detail = "生成资源依赖关系图。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu graph --help"]
-keywords = ["管理 OpenTofu 基础设施", "graph"]
+keywords = ["管理 OpenTofu 基础设施", "graph", "生成资源依赖关系图"]
 
 [[nodes]]
 path = "tofu import"
 name = "import"
-description = "管理 OpenTofu 基础设施：import"
-detail = "管理 OpenTofu 基础设施：import。"
+description = "将现有资源导入状态"
+detail = "将现有资源导入状态。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu import --help"]
-keywords = ["管理 OpenTofu 基础设施", "import"]
+keywords = ["管理 OpenTofu 基础设施", "import", "将现有资源导入状态"]
 
 [[nodes]]
 path = "tofu init"
 name = "init"
-description = "管理 OpenTofu 基础设施：init"
-detail = "管理 OpenTofu 基础设施：init。"
+description = "初始化工作目录"
+detail = "初始化工作目录。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu init --help"]
-keywords = ["管理 OpenTofu 基础设施", "init"]
+keywords = ["管理 OpenTofu 基础设施", "init", "初始化工作目录"]
 
 [[nodes]]
 path = "tofu login"
 name = "login"
-description = "管理 OpenTofu 基础设施：login"
-detail = "管理 OpenTofu 基础设施：login。"
+description = "登录远程服务"
+detail = "登录远程服务。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu login --help"]
-keywords = ["管理 OpenTofu 基础设施", "login"]
+keywords = ["管理 OpenTofu 基础设施", "login", "登录远程服务"]
 
 [[nodes]]
 path = "tofu logout"
 name = "logout"
-description = "管理 OpenTofu 基础设施：logout"
-detail = "管理 OpenTofu 基础设施：logout。"
+description = "清除已保存的登录信息"
+detail = "清除已保存的登录信息。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu logout --help"]
-keywords = ["管理 OpenTofu 基础设施", "logout"]
+keywords = ["管理 OpenTofu 基础设施", "logout", "清除已保存的登录信息"]
 
 [[nodes]]
 path = "tofu metadata"
 name = "metadata"
-description = "管理 OpenTofu 基础设施：metadata"
-detail = "管理 OpenTofu 基础设施：metadata。"
+description = "显示工具元数据"
+detail = "显示工具元数据。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu metadata --help"]
-keywords = ["管理 OpenTofu 基础设施", "metadata"]
+keywords = ["管理 OpenTofu 基础设施", "metadata", "显示工具元数据"]
 
 [[nodes]]
 path = "tofu modules"
 name = "modules"
-description = "管理 OpenTofu 基础设施：modules"
-detail = "管理 OpenTofu 基础设施：modules。"
+description = "查看模块信息"
+detail = "查看模块信息。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu modules --help"]
-keywords = ["管理 OpenTofu 基础设施", "modules"]
+keywords = ["管理 OpenTofu 基础设施", "modules", "查看模块信息"]
 
 [[nodes]]
 path = "tofu output"
 name = "output"
-description = "管理 OpenTofu 基础设施：output"
-detail = "管理 OpenTofu 基础设施：output。"
+description = "查看输出值"
+detail = "查看输出值。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu output --help"]
-keywords = ["管理 OpenTofu 基础设施", "output"]
+keywords = ["管理 OpenTofu 基础设施", "output", "查看输出值"]
 
 [[nodes]]
 path = "tofu plan"
 name = "plan"
-description = "管理 OpenTofu 基础设施：plan"
-detail = "管理 OpenTofu 基础设施：plan。"
+description = "预览资源变更计划"
+detail = "预览资源变更计划。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu plan --help"]
-keywords = ["管理 OpenTofu 基础设施", "plan"]
+keywords = ["管理 OpenTofu 基础设施", "plan", "预览资源变更计划"]
 provider = "tofu.symbols"
 
 [[nodes]]
 path = "tofu providers"
 name = "providers"
-description = "管理 OpenTofu 基础设施：providers"
-detail = "管理 OpenTofu 基础设施：providers。"
+description = "查看配置依赖的提供程序"
+detail = "查看配置依赖的提供程序。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu providers --help"]
-keywords = ["管理 OpenTofu 基础设施", "providers"]
+keywords = ["管理 OpenTofu 基础设施", "providers", "查看配置依赖的提供程序"]
 
 [[nodes]]
 path = "tofu refresh"
 name = "refresh"
-description = "管理 OpenTofu 基础设施：refresh"
-detail = "管理 OpenTofu 基础设施：refresh。"
+description = "根据实际资源刷新状态"
+detail = "根据实际资源刷新状态。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu refresh --help"]
-keywords = ["管理 OpenTofu 基础设施", "refresh"]
+keywords = ["管理 OpenTofu 基础设施", "refresh", "根据实际资源刷新状态"]
 
 [[nodes]]
 path = "tofu show"
 name = "show"
-description = "管理 OpenTofu 基础设施：show"
-detail = "管理 OpenTofu 基础设施：show。"
+description = "查看状态或已保存的执行计划"
+detail = "查看状态或已保存的执行计划。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu show --help"]
-keywords = ["管理 OpenTofu 基础设施", "show"]
+keywords = ["管理 OpenTofu 基础设施", "show", "查看状态或已保存的执行计划"]
 
 [[nodes]]
 path = "tofu state"
 name = "state"
-description = "管理 OpenTofu 基础设施：state"
-detail = "管理 OpenTofu 基础设施：state。"
+description = "管理状态中的资源"
+detail = "管理状态中的资源。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu state --help"]
-keywords = ["管理 OpenTofu 基础设施", "state"]
+keywords = ["管理 OpenTofu 基础设施", "state", "管理状态中的资源"]
 
 [[nodes]]
 path = "tofu taint"
 name = "taint"
-description = "管理 OpenTofu 基础设施：taint"
-detail = "管理 OpenTofu 基础设施：taint。"
+description = "标记需要替换的资源"
+detail = "标记需要替换的资源。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu taint --help"]
-keywords = ["管理 OpenTofu 基础设施", "taint"]
+keywords = ["管理 OpenTofu 基础设施", "taint", "标记需要替换的资源"]
 
 [[nodes]]
 path = "tofu test"
 name = "test"
-description = "管理 OpenTofu 基础设施：test"
-detail = "管理 OpenTofu 基础设施：test。"
+description = "运行配置测试"
+detail = "运行配置测试。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu test --help"]
-keywords = ["管理 OpenTofu 基础设施", "test"]
+keywords = ["管理 OpenTofu 基础设施", "test", "运行配置测试"]
 
 [[nodes]]
 path = "tofu untaint"
 name = "untaint"
-description = "管理 OpenTofu 基础设施：untaint"
-detail = "管理 OpenTofu 基础设施：untaint。"
+description = "取消资源的替换标记"
+detail = "取消资源的替换标记。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu untaint --help"]
-keywords = ["管理 OpenTofu 基础设施", "untaint"]
+keywords = ["管理 OpenTofu 基础设施", "untaint", "取消资源的替换标记"]
 
 [[nodes]]
 path = "tofu validate"
 name = "validate"
-description = "管理 OpenTofu 基础设施：validate"
-detail = "管理 OpenTofu 基础设施：validate。"
+description = "检查配置语法及内部一致性"
+detail = "检查配置语法及内部一致性。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu validate --help"]
-keywords = ["管理 OpenTofu 基础设施", "validate"]
+keywords = ["管理 OpenTofu 基础设施", "validate", "检查配置语法及内部一致性"]
 
 [[nodes]]
 path = "tofu version"
 name = "version"
-description = "管理 OpenTofu 基础设施：version"
-detail = "管理 OpenTofu 基础设施：version。"
+description = "显示版本信息"
+detail = "显示版本信息。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu version --help"]
-keywords = ["管理 OpenTofu 基础设施", "version"]
+keywords = ["管理 OpenTofu 基础设施", "version", "显示版本信息"]
 
 [[nodes]]
 path = "tofu workspace"
 name = "workspace"
-description = "管理 OpenTofu 基础设施：workspace"
-detail = "管理 OpenTofu 基础设施：workspace。"
+description = "管理工作区"
+detail = "管理工作区。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["tofu workspace --help"]
-keywords = ["管理 OpenTofu 基础设施", "workspace"]
+keywords = ["管理 OpenTofu 基础设施", "workspace", "管理工作区"]
 
 [[nodes]]
 path = "ansible"
@@ -1211,24 +1241,24 @@ keywords = ["管理 Ansible collection 与 role", "开发工具"]
 [[nodes]]
 path = "ansible-galaxy collection"
 name = "collection"
-description = "管理 Ansible collection 与 role：collection"
-detail = "管理 Ansible collection 与 role：collection。"
+description = "管理 Ansible 内容集合"
+detail = "管理 Ansible 内容集合。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-galaxy collection --help"]
-keywords = ["管理 Ansible collection 与 role", "collection"]
+keywords = ["管理 Ansible collection 与 role", "collection", "管理 Ansible 内容集合"]
 
 [[nodes]]
 path = "ansible-galaxy role"
 name = "role"
-description = "管理 Ansible collection 与 role：role"
-detail = "管理 Ansible collection 与 role：role。"
+description = "管理 Ansible 角色"
+detail = "管理 Ansible 角色。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-galaxy role --help"]
-keywords = ["管理 Ansible collection 与 role", "role"]
+keywords = ["管理 Ansible collection 与 role", "role", "管理 Ansible 角色"]
 
 [[nodes]]
 path = "ansible-vault"
@@ -1244,78 +1274,78 @@ keywords = ["管理 Ansible Vault 加密数据", "开发工具"]
 [[nodes]]
 path = "ansible-vault create"
 name = "create"
-description = "管理 Ansible Vault 加密数据：create"
-detail = "管理 Ansible Vault 加密数据：create。"
+description = "创建加密文件"
+detail = "创建加密文件。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-vault create --help"]
-keywords = ["管理 Ansible Vault 加密数据", "create"]
+keywords = ["管理 Ansible Vault 加密数据", "create", "创建加密文件"]
 
 [[nodes]]
 path = "ansible-vault decrypt"
 name = "decrypt"
-description = "管理 Ansible Vault 加密数据：decrypt"
-detail = "管理 Ansible Vault 加密数据：decrypt。"
+description = "解密已有文件"
+detail = "解密已有文件。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-vault decrypt --help"]
-keywords = ["管理 Ansible Vault 加密数据", "decrypt"]
+keywords = ["管理 Ansible Vault 加密数据", "decrypt", "解密已有文件"]
 
 [[nodes]]
 path = "ansible-vault edit"
 name = "edit"
-description = "管理 Ansible Vault 加密数据：edit"
-detail = "管理 Ansible Vault 加密数据：edit。"
+description = "编辑加密文件"
+detail = "编辑加密文件。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-vault edit --help"]
-keywords = ["管理 Ansible Vault 加密数据", "edit"]
+keywords = ["管理 Ansible Vault 加密数据", "edit", "编辑加密文件"]
 
 [[nodes]]
 path = "ansible-vault encrypt"
 name = "encrypt"
-description = "管理 Ansible Vault 加密数据：encrypt"
-detail = "管理 Ansible Vault 加密数据：encrypt。"
+description = "加密已有文件"
+detail = "加密已有文件。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-vault encrypt --help"]
-keywords = ["管理 Ansible Vault 加密数据", "encrypt"]
+keywords = ["管理 Ansible Vault 加密数据", "encrypt", "加密已有文件"]
 
 [[nodes]]
 path = "ansible-vault encrypt_string"
 name = "encrypt_string"
-description = "管理 Ansible Vault 加密数据：encrypt_string"
-detail = "管理 Ansible Vault 加密数据：encrypt_string。"
+description = "将文本加密为可用于变量的内容"
+detail = "将文本加密为可用于变量的内容。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-vault encrypt_string --help"]
-keywords = ["管理 Ansible Vault 加密数据", "encrypt_string"]
+keywords = ["管理 Ansible Vault 加密数据", "encrypt_string", "将文本加密为可用于变量的内容"]
 
 [[nodes]]
 path = "ansible-vault rekey"
 name = "rekey"
-description = "管理 Ansible Vault 加密数据：rekey"
-detail = "管理 Ansible Vault 加密数据：rekey。"
+description = "更换加密文件的密码"
+detail = "更换加密文件的密码。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-vault rekey --help"]
-keywords = ["管理 Ansible Vault 加密数据", "rekey"]
+keywords = ["管理 Ansible Vault 加密数据", "rekey", "更换加密文件的密码"]
 
 [[nodes]]
 path = "ansible-vault view"
 name = "view"
-description = "管理 Ansible Vault 加密数据：view"
-detail = "管理 Ansible Vault 加密数据：view。"
+description = "查看加密文件内容"
+detail = "查看加密文件内容。"
 positional = "value"
 children = []
 option_sets = ["DEV_TOOL_HELP_OPTIONS"]
 examples = ["ansible-vault view --help"]
-keywords = ["管理 Ansible Vault 加密数据", "view"]
+keywords = ["管理 Ansible Vault 加密数据", "view", "查看加密文件内容"]
 
 

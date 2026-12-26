@@ -1,0 +1,573 @@
+{
+  "diagnostic_only": true,
+  "package": "e87419049c817f5626d8fd073e3709e8422ff433dd25c6a34ee73679ab8efe09",
+  "commit": "f8a159e3d100051d71ba33c51b1bdb37626c6b98",
+  "ticks_per_second": 100,
+  "runs": [
+    {
+      "profile": "package",
+      "order": 1,
+      "edits": 60,
+      "startup_ms": 345.568547,
+      "p95_ms": [1.788338,1.788338,0.713127],
+      "idle": {
+        "seconds": 30.0015624319999,
+        "cpu_percent": 1.1999375059747595,
+        "windows": [
+          {
+            "seconds": 1.0016615330000604,
+            "tree_ticks": 35,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "tiered_compilation": 34,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.999860938999973,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 25.000039959999867,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 2
+          }
+        ]
+      }
+    },
+    {
+      "profile": "package",
+      "order": 1,
+      "edits": 240,
+      "startup_ms": 345.568547,
+      "p95_ms": [1.682917,1.682917,0.635198],
+      "idle": {
+        "seconds": 30.001423139000053,
+        "cpu_percent": 0,
+        "windows": [
+          {
+            "seconds": 1.0015012509998087,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 4.0000554510002075,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999866437000037,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x80",
+      "order": 1,
+      "edits": 60,
+      "startup_ms": 327.722421,
+      "p95_ms": [1.647442,1.647442,0.663274],
+      "idle": {
+        "seconds": 30.0013640520001,
+        "cpu_percent": 0.09999545336672781,
+        "windows": [
+          {
+            "seconds": 1.0016280479999295,
+            "tree_ticks": 2,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 2
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 4.000035598000068,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999700406000102,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 2,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 2
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x80",
+      "order": 1,
+      "edits": 240,
+      "startup_ms": 327.722421,
+      "p95_ms": [1.660765,1.660765,0.461516],
+      "idle": {
+        "seconds": 30.0015076159998,
+        "cpu_percent": 0.06666331657724428,
+        "windows": [
+          {
+            "seconds": 1.0014256059998843,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.9999912580001364,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 25.000090751999778,
+            "tree_ticks": 2,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 2,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x200",
+      "order": 1,
+      "edits": 60,
+      "startup_ms": 330.096939,
+      "p95_ms": [1.67034,1.67034,0.387536],
+      "idle": {
+        "seconds": 30.00147526899991,
+        "cpu_percent": 0.03333169422615979,
+        "windows": [
+          {
+            "seconds": 1.0016422959997726,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.9999494100002266,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999883562999912,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 2
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x200",
+      "order": 1,
+      "edits": 240,
+      "startup_ms": 330.096939,
+      "p95_ms": [1.698697,1.698697,0.422911],
+      "idle": {
+        "seconds": 30.001392876999944,
+        "cpu_percent": 0.06666357152814947,
+        "windows": [
+          {
+            "seconds": 1.0015470739999728,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.999858108999888,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999987694000083,
+            "tree_ticks": 2,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x200",
+      "order": 2,
+      "edits": 60,
+      "startup_ms": 351.756247,
+      "p95_ms": [1.70217,1.70217,0.447565],
+      "idle": {
+        "seconds": 30.00154772399992,
+        "cpu_percent": 0.03333161372871587,
+        "windows": [
+          {
+            "seconds": 1.001685881999947,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.9999815360001776,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999880305999795,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 2
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x200",
+      "order": 2,
+      "edits": 240,
+      "startup_ms": 351.756247,
+      "p95_ms": [1.690213,1.690213,0.659777],
+      "idle": {
+        "seconds": 30.00144228099998,
+        "cpu_percent": 0.03333173087592871,
+        "windows": [
+          {
+            "seconds": 1.001474194000366,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.9999852279997867,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.99998285899983,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x80",
+      "order": 2,
+      "edits": 60,
+      "startup_ms": 344.716018,
+      "p95_ms": [2.193659,2.193659,0.326679],
+      "idle": {
+        "seconds": 30.001460233000216,
+        "cpu_percent": 0.09999513279357446,
+        "windows": [
+          {
+            "seconds": 1.0016163149998647,
+            "tree_ticks": 2,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 2
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 4.000025793000077,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999818125000274,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 2
+          }
+        ]
+      }
+    },
+    {
+      "profile": "0x80",
+      "order": 2,
+      "edits": 240,
+      "startup_ms": 344.716018,
+      "p95_ms": [1.644902,1.644902,0.640444],
+      "idle": {
+        "seconds": 30.001429612000265,
+        "cpu_percent": 0,
+        "windows": [
+          {
+            "seconds": 1.0015597609999531,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.999877655000091,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.99999219600022,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          }
+        ]
+      }
+    },
+    {
+      "profile": "package",
+      "order": 2,
+      "edits": 60,
+      "startup_ms": 344.217769,
+      "p95_ms": [2.109185,2.109185,0.385928],
+      "idle": {
+        "seconds": 30.00149656800022,
+        "cpu_percent": 1.266603481392026,
+        "windows": [
+          {
+            "seconds": 1.0017053780002243,
+            "tree_ticks": 37,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "tiered_compilation": 36,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.9998888509999233,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999902339000073,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 2
+          }
+        ]
+      }
+    },
+    {
+      "profile": "package",
+      "order": 2,
+      "edits": 240,
+      "startup_ms": 344.217769,
+      "p95_ms": [1.649589,1.649589,0.62595],
+      "idle": {
+        "seconds": 30.001378766000016,
+        "cpu_percent": 0.0333318014415151,
+        "windows": [
+          {
+            "seconds": 1.0014555119996658,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.999968278000324,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 24.999954976000026,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          }
+        ]
+      }
+    }
+  ],
+  "complete": true
+}

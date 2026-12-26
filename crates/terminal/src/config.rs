@@ -16,6 +16,79 @@ const MAX_ROWS: usize = 100;
 const MAX_WIDTH: usize = 512;
 const MAX_RESULTS: usize = 1_000;
 
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct DiagnosticsConfig {
+    pub project: bool,
+}
+impl Default for DiagnosticsConfig {
+    fn default() -> Self {
+        Self { project: true }
+    }
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct QuickFixConfig {
+    pub observe: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TriggerConfig {
+    pub vscode_light: bool,
+    pub command: bool,
+    pub subcommand: bool,
+    pub option: bool,
+    pub path: bool,
+    pub environment: bool,
+    pub history: bool,
+    pub delay_ms: u64,
+    pub min_chars: usize,
+    pub characters: String,
+}
+impl Default for TriggerConfig {
+    fn default() -> Self {
+        Self {
+            vscode_light: false,
+            command: true,
+            subcommand: true,
+            option: true,
+            path: true,
+            environment: true,
+            history: true,
+            delay_ms: 0,
+            min_chars: 0,
+            characters: String::new(),
+        }
+    }
+}
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TriggerOverride {
+    pub command: Option<bool>,
+    pub subcommand: Option<bool>,
+    pub option: Option<bool>,
+    pub path: Option<bool>,
+    pub environment: Option<bool>,
+    pub history: Option<bool>,
+    pub delay_ms: Option<u64>,
+    pub min_chars: Option<usize>,
+    pub characters: Option<String>,
+}
+fn validate_trigger(delay: u64, min: usize, chars: &str) -> Result<()> {
+    if delay > 2000
+        || min > 128
+        || chars.chars().count() > 64
+        || chars.chars().any(char::is_control)
+    {
+        bail!(
+            "trigger requires delay_ms <= 2000, min_chars <= 128 and up to 64 printable characters"
+        )
+    }
+    Ok(())
+}
+
 /// Top-level Blueberry configuration.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -26,6 +99,10 @@ pub struct Config {
     pub history: HistoryConfig,
     pub ui: UiConfig,
     pub completion: CompletionConfig,
+    pub trigger: TriggerConfig,
+    pub unix: UnixConfig,
+    pub diagnostics: DiagnosticsConfig,
+    pub quick_fix: QuickFixConfig,
     /// Offline overrides keyed by the full canonical command context.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub descriptions: BTreeMap<String, String>,
@@ -41,7 +118,12 @@ pub struct Config {
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ToolConfig {
+    pub language: Option<Language>,
+    pub trigger: Option<TriggerOverride>,
     pub dynamic: Option<bool>,
+    /// Explicit consent for live ROS graph discovery. Never implied by dynamic.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live_discovery: Option<bool>,
     pub help: Option<bool>,
     pub resources: Option<String>,
 }
@@ -135,10 +217,67 @@ impl Default for HelpConfig {
     }
 }
 
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, Deserialize, Serialize)]
+pub enum Language {
+    #[default]
+    #[serde(rename = "auto")]
+    Auto,
+    #[serde(rename = "zh-CN")]
+    Chinese,
+    #[serde(rename = "en-US")]
+    English,
+}
+impl Language {
+    pub fn english(self) -> bool {
+        match self {
+            Self::Chinese => false,
+            Self::English => true,
+            Self::Auto => {
+                static LOCALE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+                *LOCALE.get_or_init(|| {
+                    for var in ["BLUEBERRY_LANG", "LC_ALL", "LC_MESSAGES", "LANG"] {
+                        if let Ok(s) = env::var(var)
+                            && !s.is_empty()
+                        {
+                            let lang = s.split(['_', '-', '.']).next().unwrap_or_default();
+                            if matches!(lang, "C" | "POSIX") {
+                                return false;
+                            }
+                            return !lang.eq_ignore_ascii_case("zh");
+                        }
+                    }
+                    #[cfg(windows)]
+                    {
+                        #[link(name = "kernel32")]
+                        unsafe extern "system" {
+                            fn GetUserDefaultUILanguage() -> u16;
+                        }
+                        // The API takes no user-controlled pointers.
+                        unsafe { GetUserDefaultUILanguage() & 0x3ff != 4 }
+                    }
+                    #[cfg(not(windows))]
+                    false
+                })
+            }
+        }
+    }
+}
+impl Config {
+    pub fn english(&self, command: &str) -> bool {
+        let tool = command.split_whitespace().next().unwrap_or_default();
+        self.tools
+            .get(tool)
+            .or_else(|| self.tools.get(&tool.to_ascii_lowercase()))
+            .and_then(|v| v.language)
+            .unwrap_or(self.ui.language)
+            .english()
+    }
+}
 /// Presentation settings for the completion menu.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct UiConfig {
+    pub language: Language,
     pub max_rows: usize,
     pub width: usize,
     pub descriptions: bool,
@@ -165,9 +304,13 @@ pub struct HistoryConfig {
     pub private: bool,
     /// Allow the filtered journal without reading or saving PSReadLine history.
     pub ignore_psreadline: bool,
+    pub native: bool,
     pub inline: bool,
 }
 impl HistoryConfig {
+    pub fn use_native(&self) -> bool {
+        self.native && !self.is_private() && !self.ignore_psreadline
+    }
     pub fn is_private(&self) -> bool {
         self.private || std::env::var_os("BLUEBERRY_NO_HISTORY").is_some_and(|v| v == "1")
     }
@@ -217,6 +360,7 @@ pub struct CompletionConfig {
 impl Default for UiConfig {
     fn default() -> Self {
         Self {
+            language: Language::Auto,
             max_rows: 8,
             width: 0,
             descriptions: true,
@@ -228,9 +372,12 @@ impl Default for UiConfig {
             selected_foreground: "#ffffff".to_owned(),
             selected_background: "#264f78".to_owned(),
             border_color: "#6688aa".to_owned(),
-            description_color: "#8f9baa".to_owned(),
-            match_color: "#ffcc66".to_owned(),
-            theme: "dark".into(),
+            // On Unix the same executable may be started under a white or a
+            // dark terminal. Use its normal foreground without querying the
+            // tty (an OSC reply could otherwise land in the editable line).
+            description_color: if cfg!(unix) { "default" } else { "#8f9baa" }.into(),
+            match_color: if cfg!(unix) { "default" } else { "#ffcc66" }.into(),
+            theme: if cfg!(unix) { "terminal" } else { "dark" }.into(),
             status_bar: true,
         }
     }
@@ -259,6 +406,12 @@ impl Config {
             .to_ascii_lowercase();
         self.tools.get(&name).or_else(|| self.tools.get(command))
     }
+    pub fn ros_discovery(&self) -> bool {
+        self.dynamic_for("ros2")
+            && self.tools.get("ros2").is_some_and(|t| {
+                t.live_discovery == Some(true) && t.resources.as_deref() != Some("off")
+            })
+    }
     pub fn dynamic_for(&self, command: &str) -> bool {
         self.tool_override(command)
             .and_then(|tool| tool.dynamic)
@@ -281,6 +434,11 @@ impl Config {
         }
         validate_ui(&self.ui)?;
         validate_completion(&self.completion)?;
+        validate_trigger(
+            self.trigger.delay_ms,
+            self.trigger.min_chars,
+            &self.trigger.characters,
+        )?;
         let mut seen = std::collections::HashSet::new();
         for (name, chord) in [
             ("trigger", &self.keys.trigger),
@@ -317,8 +475,18 @@ impl Config {
             bail!("workbench.suggestion_limit must be 1 through 50");
         }
         for (name, tool) in &self.tools {
+            if let Some(t) = &tool.trigger {
+                validate_trigger(
+                    t.delay_ms.unwrap_or_default(),
+                    t.min_chars.unwrap_or_default(),
+                    t.characters.as_deref().unwrap_or_default(),
+                )?;
+            }
             if name.trim().is_empty() {
                 bail!("tool names must not be empty")
+            }
+            if tool.live_discovery.is_some() && name != "ros2" {
+                bail!("live_discovery is supported only for tools.ros2")
             }
             if let Some(policy) = tool.resources.as_deref()
                 && !matches!(policy, "inherit" | "automatic" | "manual" | "off")
@@ -419,6 +587,12 @@ pub fn project_packs_path() -> PathBuf {
 impl Config {
     pub fn apply_theme(&mut self, explicit: Option<&toml::Table>) {
         let palette = match self.ui.theme.as_str() {
+            "terminal" => [
+                "default", "default", "#ffffff", "#264f78", "#6688aa", "default", "default",
+            ],
+            "dark" => [
+                "default", "default", "#ffffff", "#264f78", "#6688aa", "#8f9baa", "#ffcc66",
+            ],
             "light" => [
                 "#202020", "#ffffff", "#ffffff", "#005fb8", "#657585", "#505050", "#9c3600",
             ],
@@ -446,8 +620,28 @@ impl Config {
     }
 }
 
+/// The side-by-side candidate keeps all mutable state next to its own executable.
+/// No process-wide APPDATA or PATH overrides are needed by the child shell.
+pub fn development_root() -> Option<&'static Path> {
+    static ROOT: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    ROOT.get_or_init(|| {
+        let path = std::env::current_exe().ok()?;
+        let name = path.file_stem()?;
+        if !name.eq_ignore_ascii_case("blueberry-dev")
+            && !name.eq_ignore_ascii_case("blueberry-next")
+        {
+            return None;
+        }
+        Some(path.parent()?.to_owned())
+    })
+    .as_deref()
+}
+
 /// Return the platform-specific cache directory used by Blueberry.
 pub fn cache_dir() -> PathBuf {
+    if let Some(root) = development_root() {
+        return root.join("cache");
+    }
     #[cfg(windows)]
     {
         if let Some(root) = env::var_os("LOCALAPPDATA") {
@@ -478,6 +672,9 @@ pub fn example() -> &'static str {
 }
 
 fn config_root() -> PathBuf {
+    if let Some(root) = development_root() {
+        return root.join("config");
+    }
     #[cfg(windows)]
     {
         if let Some(root) = env::var_os("APPDATA") {
@@ -532,8 +729,11 @@ fn validate_ui(ui: &UiConfig) -> Result<()> {
         );
     }
 
-    if !matches!(ui.theme.as_str(), "dark" | "light" | "high_contrast") {
-        bail!("ui.theme must be dark, light, or high_contrast");
+    if !matches!(
+        ui.theme.as_str(),
+        "dark" | "light" | "high_contrast" | "terminal"
+    ) {
+        bail!("ui.theme must be dark, light, high_contrast, or terminal");
     }
 
     match ui.border.as_str() {
@@ -589,6 +789,23 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn ros2_requires_a_separate_live_opt_in() {
+        assert!(!Config::default().ros_discovery());
+        for (field, expected) in [
+            ("", true),
+            ("dynamic=false", false),
+            ("resources='off'", false),
+        ] {
+            let c: Config =
+                toml::from_str(&format!("[tools.ros2]\nlive_discovery=true\n{field}")).unwrap();
+            c.validate().unwrap();
+            assert_eq!(c.ros_discovery(), expected);
+        }
+        let c: Config = toml::from_str("[tools.git]\nlive_discovery=true").unwrap();
+        assert!(c.validate().is_err());
+    }
+
+    #[test]
     fn defaults_are_valid_and_example_round_trips() {
         let config = Config::default();
         config.validate().expect("defaults should validate");
@@ -596,6 +813,26 @@ mod tests {
         let parsed: Config = toml::from_str(example()).expect("example should parse");
         assert_eq!(parsed.ui.max_rows, config.ui.max_rows);
         assert_eq!(parsed.completion.max_results, config.completion.max_results);
+    }
+
+    #[test]
+    fn terminal_palette_respects_legacy_themes_and_color_overrides() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("theme.toml");
+        for (theme, muted, accent) in [
+            ("terminal", "default", "default"),
+            ("dark", "#8f9baa", "#ffcc66"),
+            ("light", "#505050", "#9c3600"),
+            ("high_contrast", "#ffffff", "#00ffff"),
+        ] {
+            let contents = format!("[ui]\ntheme = '{theme}'\n");
+            fs::write(&path, &contents).unwrap();
+            let ui = load(Some(&path)).unwrap().ui;
+            assert_eq!(ui.description_color, muted);
+            assert_eq!(ui.match_color, accent);
+            fs::write(&path, contents + "description_color = '#123456'\n").unwrap();
+            assert_eq!(load(Some(&path)).unwrap().ui.description_color, "#123456");
+        }
     }
 
     #[test]
@@ -689,5 +926,22 @@ mod boundary_tests {
             assert_eq!(boundary.step(0, 0, true), None);
         }
         assert_eq!(Boundary::Exit.step(0, 1, true), None)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct UnixConfig {
+    pub trigger: String,
+    pub hub: String,
+    pub automatic: bool,
+}
+impl Default for UnixConfig {
+    fn default() -> Self {
+        Self {
+            trigger: "F6".into(),
+            hub: "F7".into(),
+            automatic: true,
+        }
     }
 }

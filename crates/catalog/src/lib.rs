@@ -1,6 +1,8 @@
-//! Read-only, indexed completion data. Pages are shared by the OS. Decode only
-//! contexts visited by the current worker, never the whole cloud catalog.
-use serde::Deserialize;
+//! Read-only completion data. Search command names in place and only inflate
+//! the metadata pages used by the current worker.
+mod format;
+use format::{MAX_PAGE_BYTES, ROWS_PER_PAGE};
+use serde::{Deserialize, de::DeserializeOwned};
 use std::{
     cell::RefCell,
     collections::{HashSet, VecDeque},
@@ -8,41 +10,77 @@ use std::{
 };
 
 pub const VERSION: &str = "2.675.0";
-struct Rows(&'static str, &'static [u8]);
-impl Rows {
+struct Table(&'static [u8], &'static [u8]);
+impl Table {
     fn len(&self) -> usize {
         self.1.len() / 4 - 1
     }
-    fn at(&self, index: usize) -> Option<&'static str> {
+
+    fn at(&self, index: usize) -> Option<&'static [u8]> {
         let offset =
             |p: usize| u32::from_le_bytes(self.1[p * 4..p * 4 + 4].try_into().unwrap()) as usize;
         if index >= self.len() {
             return None;
         }
-        self.0.get(offset(index)..offset(index + 1) - 1)
+        self.0.get(offset(index)..offset(index + 1))
     }
-    fn find(&self, path: &str) -> Option<&'static str> {
-        let (mut lo, mut hi) = (0, self.len());
-        while lo < hi {
-            let mid = lo + (hi - lo) / 2;
-            let (key, data) = self.at(mid)?.split_once('\t')?;
-            match key.cmp(path) {
-                std::cmp::Ordering::Equal => return Some(data),
-                std::cmp::Ordering::Greater => hi = mid,
-                std::cmp::Ordering::Less => lo = mid + 1,
-            }
-        }
-        None
+
+    fn with_row<T>(&self, index: usize, read: impl FnOnce(&str) -> Option<T>) -> Option<T> {
+        let page = self.at(index / ROWS_PER_PAGE)?;
+        PAGES.with_borrow_mut(|pages| {
+            // The packed slices point into immutable program data. Checking
+            // identity avoids hashing the page contents on each option lookup.
+            let entry = if let Some(i) = pages.iter().position(|(p, _)| std::ptr::eq(*p, page)) {
+                pages.remove(i)?
+            } else {
+                let bytes =
+                    miniz_oxide::inflate::decompress_to_vec_with_limit(page, MAX_PAGE_BYTES)
+                        .ok()?;
+                let text = String::from_utf8(bytes).ok()?;
+                if pages.len() == CACHE_PAGES {
+                    pages.pop_back();
+                }
+                (page, text)
+            };
+            pages.push_front(entry);
+            read(pages.front()?.1.lines().nth(index % ROWS_PER_PAGE)?)
+        })
+    }
+
+    fn decode<T: DeserializeOwned>(&self, index: usize) -> Option<T> {
+        self.with_row(index, |row| serde_json::from_str(row).ok())
     }
 }
-const COMMANDS: Rows = Rows(
-    include_str!(concat!(env!("OUT_DIR"), "/commands.tsv")),
-    include_bytes!(concat!(env!("OUT_DIR"), "/commands.tsv.idx")),
-);
-const OPTIONS: Rows = Rows(
-    include_str!(concat!(env!("OUT_DIR"), "/options.jsonl")),
-    include_bytes!(concat!(env!("OUT_DIR"), "/options.jsonl.idx")),
-);
+
+// The page cache is separate from the existing cache of parsed nodes. It is
+// bounded even when the caller enumerates every command for a catalog export.
+const CACHE_PAGES: usize = 8;
+type Pages = VecDeque<(&'static [u8], String)>;
+thread_local! {static PAGES: RefCell<Pages> = const { RefCell::new(VecDeque::new()) };}
+macro_rules! table {
+    ($file:literal) => {
+        Table(
+            include_bytes!(concat!(env!("OUT_DIR"), "/", $file)),
+            include_bytes!(concat!(env!("OUT_DIR"), "/", $file, ".idx")),
+        )
+    };
+}
+const KEYS: Table = table!("keys");
+const COMMANDS: Table = table!("commands.tsv");
+const OPTIONS: Table = table!("options.jsonl");
+
+fn context_index(path: &str) -> Option<usize> {
+    let (mut lo, mut hi) = (0, KEYS.len());
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        match KEYS.at(mid)?.cmp(path.as_bytes()) {
+            std::cmp::Ordering::Equal => return Some(mid),
+            std::cmp::Ordering::Greater => hi = mid,
+            std::cmp::Ordering::Less => lo = mid + 1,
+        }
+    }
+    None
+}
 const ROOTS: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/roots.rs"));
 pub fn roots() -> impl Iterator<Item = &'static str> {
     ROOTS.iter().map(|(name, _)| *name)
@@ -55,10 +93,10 @@ pub fn root_description(name: &str) -> Option<&'static str> {
         .filter(|s| !s.is_empty())
 }
 pub fn context_count() -> usize {
-    COMMANDS.len()
+    KEYS.len()
 }
 pub fn contains(name: &str) -> bool {
-    COMMANDS.find(name).is_some()
+    context_index(name).is_some()
 }
 #[derive(Default, Deserialize, Debug)]
 #[serde(default)]
@@ -97,11 +135,11 @@ struct Node {
 }
 impl Node {
     fn parse(path: &str) -> Option<Self> {
-        let row: Row = serde_json::from_str(COMMANDS.find(path)?).ok()?;
+        let row: Row = COMMANDS.decode(context_index(path)?)?;
         let flags = row
             .options
             .iter()
-            .map(|i| serde_json::from_str(OPTIONS.at(*i)?).ok())
+            .map(|i| OPTIONS.decode(*i))
             .collect::<Option<Vec<_>>>()?;
         Some(Node { row, flags })
     }
@@ -301,10 +339,50 @@ pub fn lookup(root: &str, args: &[String], prefix: &str) -> Option<ResultSet> {
 mod tests {
     use super::*;
     #[test]
+    fn indexed_pages_preserve_all_rows_and_bound_the_cache() {
+        PAGES.with_borrow_mut(|pages| pages.clear());
+        assert!(contains("git"));
+        assert!(!contains("git invalid command that does not exist"));
+        PAGES.with_borrow(|pages| assert!(pages.is_empty()));
+        for (file, table) in [("commands.tsv", COMMANDS), ("options.jsonl", OPTIONS)] {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../specs/fig")
+                .join(file);
+            let reference = std::fs::read_to_string(path).unwrap();
+            for (index, line) in reference.lines().enumerate() {
+                let payload = if file == "commands.tsv" {
+                    let (key, data) = line.split_once('\t').unwrap();
+                    assert_eq!(KEYS.at(index), Some(key.as_bytes()));
+                    assert_eq!(context_index(key), Some(index));
+                    data
+                } else {
+                    line
+                };
+                table
+                    .with_row(index, |raw| {
+                        assert_eq!(raw, payload, "{file} row {index}");
+                        Some(())
+                    })
+                    .unwrap();
+            }
+            assert!(
+                table
+                    .with_row(reference.lines().count(), |_| Some(()))
+                    .is_none()
+            );
+            assert!(table.with_row(usize::MAX, |_| Some(())).is_none());
+            PAGES.with_borrow(|pages| {
+                assert_eq!(pages.len(), CACHE_PAGES);
+                assert!(pages.iter().all(|(_, text)| text.len() <= MAX_PAGE_BYTES));
+            });
+        }
+    }
+
+    #[test]
     fn all_indexed_records_decode() {
         assert_eq!(roots().count(), 708);
-        for i in 0..COMMANDS.len() {
-            let (key, _) = COMMANDS.at(i).unwrap().split_once('\t').unwrap();
+        for i in 0..KEYS.len() {
+            let key = std::str::from_utf8(KEYS.at(i).unwrap()).unwrap();
             let row = Node::parse(key).unwrap_or_else(|| panic!("invalid catalog row {key}"));
             if !key.contains(' ') {
                 assert!(

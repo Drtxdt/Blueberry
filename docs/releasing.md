@@ -7,6 +7,25 @@
 3. Windows Terminal、VS Code 和安装实测保留完整人工要求。1.0 经维护者明确豁免外部试用，`user_trials` 为空，`user_trial_waiver` 记录实际版本、授权原因、`waived_by_user`、`executed=false`、`passed=false`。另附 `owner_acceptance`，含最终 EXE 的 `executable_sha256` 及逐项实测的 `tasks`，键为 `install`、`explain`、`project_parameters`、`template`、`exit_restore`。
 4. 使用 `scripts/verify-release-evidence.py` 校验冻结证据与包，逐项核对工作流中的来源提交和摘要。旧版的性能和人工豁免均不适用。
 
+## Linux 原包与双平台记录
+
+构建作业输出 Linux GNU 压缩包的 SHA-256。Ubuntu 24.04 的整包作业从同一次 CI 下载原包，在同一台运行器上依次测量 Bash、Zsh、Fish 和 pwsh 的自动与手动入口。任一入口失败都会使作业失败，已生成的逐次记录仍保留。WSL 独立运行[同一采集器](../scripts/measure-linux-package.py)，使用 main 原包、构建作业公布的摘要及完整源码提交。采集机要能找到四个 Shell 及 Python 的 pyte 模块。输出目录必须是新目录。
+
+```bash
+python3 -B scripts/measure-linux-package.py "$bundle" "$reports" \
+  --commit "$commit" --sha256 "$sha256" --rig wsl-01
+```
+
+在冻结的发布证据内增加 `linux` 对象。整理本地证据时只提交脱敏内容，勿提交个人配置或原始控制台录像。
+
+| 字段 | 需要核对的内容 |
+| --- | --- |
+| `package_sha256` | 原始 GNU 压缩包的 SHA-256 |
+| `wsl_reports` | 以 `fish-auto`、`fish`、`bash-auto`、`bash`、`zle`、`zsh`、`pwsh-auto`、`pwsh` 为键。每项含相对证据目录的 `report` 和文件 `sha256` |
+| `desktop` | 经过维护者实测并脱敏的[桌面记录](validation/p7-desktop.md)，绑定同次构建的 Windows 和 Linux 包。内部 `manual_acceptance` 与发布证据顶层一致 |
+
+创建未公开的草稿前，[Linux 检查](../scripts/stage-linux-release.py)按冻结的 main CI 编号和提交核验 Linux 采集结果，独立复算原生与 WSL 的全部原始样本，并核对人工记录。核验完成才向暂存目录复制原始归档、同名 JSON 清单、`manage-linux.py` 和 `SHA256SUMS`。脚本不运行下载的安装器。正式公开仍需作者另行确认。
+
 ## 1.0.0-beta.3 预发布
 
 本次由维护者单独批准。仅限 [v1.0.0-beta.3](v1.0.0-beta.3-validation.md)，使用已合并提交的成功 main CI 原包，核验核心包和独立 Terminal 组件后发布。保留条目级失败和未执行项目。GitHub 标记为预发布，稳定版渠道不变。这次决定不适用于其他版本，不改变上述正式版要求。

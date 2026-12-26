@@ -56,6 +56,126 @@ fn set_provider(query: &mut ProjectQuery, provider: &str) {
 }
 
 #[test]
+fn python_module_search_respects_the_interpreters_path_flags() {
+    let root = tempdir().unwrap();
+    let cwd = root.path().join("cwd");
+    let python = root.path().join("python");
+    let extra = root.path().join("extra");
+    for (dir, module) in [
+        (cwd.clone(), "local_tool"),
+        (extra.clone(), "extra_tool"),
+        (python.join("lib/python3.11"), "standard_tool"),
+        (python.join("lib/python3.11/site-packages"), "site_tool"),
+        (python.join("lib/python3/dist-packages"), "distro_tool"),
+    ] {
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(format!("{module}.py")), "raise Exception()").unwrap();
+    }
+    let names = |flags: &[&str], safe: bool| {
+        let mut q = query("python3", flags, "", &cwd);
+        q.args.push("-m".into());
+        set_provider(&mut q, "python.modules");
+        q.environment
+            .insert("VIRTUAL_ENV".into(), python.display().to_string());
+        q.environment
+            .insert("PYTHONPATH".into(), extra.display().to_string());
+        if safe {
+            q.environment.insert("PYTHONSAFEPATH".into(), "1".into());
+        }
+        let mut names = collect_snapshot(&q, &AtomicBool::new(false))
+            .candidates
+            .into_iter()
+            .map(|v| v.value)
+            .collect::<Vec<_>>();
+        names.sort();
+        names
+    };
+    let normal = names(&[], false);
+    assert_eq!(
+        normal,
+        [
+            "distro_tool",
+            "extra_tool",
+            "local_tool",
+            "site_tool",
+            "standard_tool"
+        ]
+    );
+    assert_eq!(
+        names(&["-I"], false),
+        ["distro_tool", "site_tool", "standard_tool"]
+    );
+    assert_eq!(
+        names(&["-S"], false),
+        ["extra_tool", "local_tool", "standard_tool"]
+    );
+    assert_eq!(
+        names(&["-P"], false),
+        ["distro_tool", "extra_tool", "site_tool", "standard_tool"]
+    );
+    assert_eq!(names(&[], true), names(&["-P"], false));
+    assert_eq!(names(&["-E", "-S"], true), ["local_tool", "standard_tool"]);
+    assert_eq!(names(&["-I", "-S"], false), ["standard_tool"]);
+}
+
+#[test]
+fn conda_package_queries_follow_the_explicit_target_or_return_nothing() {
+    let root = tempdir().unwrap();
+    let base = root.path().join("base");
+    let active = base.join("envs/active");
+    let target = base.join("envs/robot");
+    let preferred = root.path().join("preferred");
+    let other = preferred.join("robot");
+    for (dir, pkg) in [
+        (&base, "only-base"),
+        (&active, "only-active"),
+        (&target, "only-robot"),
+        (&other, "preferred-robot"),
+    ] {
+        let dir = dir.join("conda-meta");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(format!("{pkg}-1.2-py311_0.json")), "{}").unwrap();
+        fs::write(dir.join("state.json"), "{}").unwrap();
+    }
+    let names = |args: &[&str], prefer: bool| {
+        let mut q = query("conda", args, "", root.path());
+        set_provider(&mut q, "conda.packages");
+        q.environment
+            .insert("CONDA_PREFIX".into(), active.display().to_string());
+        q.environment
+            .insert("CONDA_DEFAULT_ENV".into(), "active".into());
+        if prefer {
+            q.environment
+                .insert("CONDA_ENVS_PATH".into(), preferred.display().to_string());
+        }
+        collect_snapshot(&q, &AtomicBool::new(false))
+            .candidates
+            .into_iter()
+            .map(|v| v.value)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(&["list"], false), ["only-active"]);
+    assert_eq!(names(&["list", "-n", "robot"], false), ["only-robot"]);
+    assert_eq!(
+        names(&["remove", "--name=robot"], true),
+        ["preferred-robot"]
+    );
+    assert_eq!(names(&["update", "--name", "base"], false), ["only-base"]);
+    assert_eq!(
+        names(&["list", "--prefix=base/envs/robot"], true),
+        ["only-robot"]
+    );
+    for args in [
+        &["list", "--name", "missing"][..],
+        &["list", "--name", "../active"],
+        &["list", "-p", "unknown"],
+        &["list", "-n", "robot", "-p", "base"],
+    ] {
+        assert!(names(args, false).is_empty(), "{args:?}");
+    }
+}
+
+#[test]
 fn git_provider_reads_branches_tags_remotes_and_status_paths() {
     let root = tempdir().unwrap();
     git(root.path(), &["init"]);
@@ -1298,6 +1418,63 @@ fn npm_nested_workspace_updates_and_invalid_manifests_are_reported() {
             .diagnostics
             .iter()
             .any(|diagnostic| diagnostic.contains("解析 package.json"))
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn git_does_not_wait_for_an_inherited_writer_after_the_command_exits() {
+    let root = tempdir().unwrap();
+    let script = "#!/bin/sh\nsleep 3 &\nprintf 'refs/heads/topic\\n'\n";
+    let request = unix_git_fixture(root.path(), script);
+    let started = std::time::Instant::now();
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(started.elapsed() < std::time::Duration::from_millis(1_800));
+    assert!(!result.incomplete, "{:?}", result.diagnostics);
+    assert!(result.candidates.iter().any(|c| c.value == "topic"));
+}
+
+#[cfg(unix)]
+fn unix_git_fixture(root: &Path, script: &str) -> ProjectQuery {
+    use std::os::unix::fs::PermissionsExt;
+    let git = root.join("git");
+    fs::write(&git, script).unwrap();
+    fs::set_permissions(&git, fs::Permissions::from_mode(0o700)).unwrap();
+    let mut request = query("git", &["merge"], "", root);
+    set_provider(&mut request, "git.refs");
+    request
+        .environment
+        .insert("PATH".into(), format!("{}:/usr/bin:/bin", root.display()));
+    request
+}
+
+#[cfg(unix)]
+#[test]
+fn git_checks_the_deadline_after_eof_and_bounds_large_snapshots() {
+    let root = tempdir().unwrap();
+    let request = unix_git_fixture(root.path(), "#!/bin/sh\nexec 1>&-\nexec sleep 3\n");
+    let started = std::time::Instant::now();
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(started.elapsed() < std::time::Duration::from_millis(1_800));
+    assert!(result.incomplete);
+    assert!(
+        result
+            .diagnostics
+            .iter()
+            .any(|s| s.contains("超过 1 秒截止时间"))
+    );
+
+    let request = unix_git_fixture(
+        root.path(),
+        "#!/bin/sh\nexec dd if=/dev/zero bs=65536 count=34\n",
+    );
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(result.incomplete);
+    assert!(
+        result
+            .diagnostics
+            .iter()
+            .any(|s| s.contains("输出超过预算"))
     );
 }
 

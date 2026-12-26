@@ -182,6 +182,14 @@ $decodedEditPayload = ConvertFrom-BlueberryEditJson -Json $editJson
 $decodedEdit = $null
 Assert-BlueberryTrue -Condition (Test-BlueberryEditPayload -Payload $decodedEditPayload -CurrentLine $unicodeLine -CurrentCursor 3 -Edit ([ref]$decodedEdit)) -Message 'System.Text.Json edit payload preserves UTF-16 values'
 Assert-BlueberryEqual -Actual $decodedEdit.text -Expected 'X' -Message 'decoded edit text'
+$dirJson = '{"expectedLine":"cd x","expectedCursor":4,"start":3,"length":1,"text":"\"one two\\\"","cursorBack":1}'
+$dirPayload = ConvertFrom-BlueberryEditJson -Json $dirJson
+Assert-BlueberryTrue -Condition (Test-BlueberryEditPayload -Payload $dirPayload -CurrentLine 'cd x' -CurrentCursor 4 -Edit ([ref]$decodedEdit)) -Message 'quoted directory edit'
+Assert-BlueberryEqual -Actual $decodedEdit.cursorBack -Expected 1 -Message 'interior caret'
+foreach ($bad in @($dirJson.Replace('Back":1', 'Back":2'), $dirJson.Replace('two\\', 'two'), $dirJson.Replace('Back":1', 'Back":true'))) {
+    $malformed = ConvertFrom-BlueberryEditJson -Json $bad
+    Assert-BlueberryTrue -Condition (-not (Test-BlueberryEditPayload -Payload $malformed -CurrentLine 'cd x' -CurrentCursor 4 -Edit ([ref]$decodedEdit))) -Message 'invalid directory cursor offset'
+}
 Assert-BlueberryTrue -Condition ($null -eq (ConvertFrom-BlueberryEditJson -Json '[1,2,3]')) -Message 'non-object edit payload is rejected'
 
 # Bracketed paste payloads use their own strict, bounded protocol object. The

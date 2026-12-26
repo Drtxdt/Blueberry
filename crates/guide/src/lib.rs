@@ -50,6 +50,54 @@ pub fn terms(id: &str) -> &'static [&'static str] {
         "compose-logs" => &["查看容器日志", "ckrqrz", "跟踪日志", "gzrz"],
         "ps-find" => &["查找文件", "czwj", "chazhaowenjian"],
         "codex-review" => &["审查代码", "检查代码", "scdm", "jcdm", "codex review"],
+        "ps-search" => &[
+            "搜索文件内容",
+            "sswjnr",
+            "sousuowenjianneirong",
+            "search file",
+        ],
+        "rg-search" => &[
+            "搜索项目文本",
+            "ssxmwb",
+            "sousuoxiangmuwenben",
+            "ripgrep search",
+        ],
+        "ros2-run" => &[
+            "运行 ROS 2 节点",
+            "运行节点",
+            "运行ROS2节点",
+            "yxjd",
+            "yxros2jd",
+            "yunxingjiedian",
+            "ros2 run",
+        ],
+        "ros2-launch" => &[
+            "启动 ROS 2 应用",
+            "启动ROS2应用",
+            "运行启动文件",
+            "yxqdwj",
+            "qdros2yy",
+            "yunxingqidongwenjian",
+            "ros2 launch",
+        ],
+        "conda-run" => &[
+            "在 Conda 环境运行",
+            "zcondahjyx",
+            "zaicondahuanjingyunxing",
+            "conda run",
+        ],
+        "compose-exec" => &[
+            "进入 Compose 服务",
+            "jrcomposefw",
+            "jinrucomposefuwu",
+            "docker compose exec",
+        ],
+        "kube-exec" => &[
+            "进入 Kubernetes 容器",
+            "jrk8srq",
+            "jinrukubernetesrongqi",
+            "kubectl exec",
+        ],
         other => PRESETS
             .iter()
             .find(|entry| entry.id == other)
@@ -90,6 +138,13 @@ const IDS: &[&str] = &[
     "compose-logs",
     "ps-find",
     "codex-review",
+    "ps-search",
+    "rg-search",
+    "conda-run",
+    "ros2-run",
+    "ros2-launch",
+    "compose-exec",
+    "kube-exec",
 ];
 
 pub fn assignments(args: &[String]) -> Result<BTreeMap<String, String>, String> {
@@ -112,7 +167,7 @@ pub fn assignments(args: &[String]) -> Result<BTreeMap<String, String>, String> 
 /// Reject option injection in the builtin positional arguments. User
 /// templates have their own schema and do not use this validator.
 pub fn validate(id: &str, field: &str, value: &str) -> Result<(), String> {
-    if !id.starts_with("builtin:") || value.is_empty() {
+    if !(id.starts_with("builtin:") || id.starts_with("guided:")) || value.is_empty() {
         return Ok(());
     }
     if value.chars().any(char::is_control)
