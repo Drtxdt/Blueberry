@@ -2,7 +2,7 @@
 try {
     $null = [Reflection.Assembly]::LoadFrom("$PSScriptRoot/UnixBridge.dll")
     $global:BlueberryUnixEditor = [Blueberry.UnixBridge]::Start(
-        $PSScriptRoot, 'blueberry-editor-v1.15', '@SESSION_KEYS@', '@EXPAND@', '@WORKBENCH@', @AUTO@)
+        $PSScriptRoot, 'blueberry-editor-v1.16', '@SESSION_KEYS@', '@EXPAND@', '@WORKBENCH@', @AUTO@)
 } catch {
     # Also clean up if the assembly or its dependencies could not load.
     if ($env:PSModulePath) {

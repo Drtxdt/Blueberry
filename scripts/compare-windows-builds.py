@@ -34,7 +34,7 @@ def stats(rows):
                 first_over8=sum(v > 8 for v in first))
 
 
-def compare(paths, previous, candidate):
+def compare(paths, previous, candidate, *, descriptions=None):
     require(len(paths) == len(ORDER), "Expected eight diagnostic reports")
     hashes = {"A": previous.upper(), "B": candidate.upper()}
     require(hashes["A"] != hashes["B"] and all(CHECK["HEX64"].fullmatch(h) for h in hashes.values()),
@@ -48,7 +48,7 @@ def compare(paths, previous, candidate):
         _, major, version = CHECK["PROFILES"][profile]
         require(d["diagnostic_only"] is True and d["units"] == "ms"
                 and d["samples_per_cache"] == PROBE["COUNT"]
-                and d["descriptions"] is (version != "2.0.0")
+                and d["descriptions"] is PROBE["description_mode"](version, descriptions)
                 and d["shell"].startswith(major) and set(d["observations"]) == set(GROUPS)
                 and set(d["native_echo_controls"]) == CHECK["SCENARIOS"],
                 "Different observation mode or incomplete scenario matrix")
@@ -84,7 +84,7 @@ def compare(paths, previous, candidate):
                 builds=builds, blocks=blocks, pooled=groups)
 
 
-def collect(root, profile, shell, programs):
+def collect(root, profile, shell, programs, *, descriptions=None):
     # Same shell, original PSReadLine, PATH and probe settings for all blocks.
     # The caller sets BLUEBERRY_TEST_PSREADLINE_MODULE as for the CI diagnostic.
     require(all(CHECK["sha256_file"](exe) == digest.upper() for exe, _, digest in programs.values()),
@@ -97,7 +97,7 @@ def collect(root, profile, shell, programs):
         exe, commit, digest = programs[arm]
         require(CHECK["sha256_file"](exe) == digest.upper(), "Program changed before the next probe")
         PROBE["run"](SimpleNamespace(exe=exe, commit=commit, profile=profile, shell=shell,
-                                     output=root / f"{index}-{arm}.json"))
+                                     output=root / f"{index}-{arm}.json"), descriptions=descriptions)
         require(all(CHECK["sha256_file"](p) == h for p, h in frozen.items()), "Shell or original editor changed")
 
 
@@ -110,6 +110,8 @@ def main():
         parser.add_argument(f"--{side}-commit")
     parser.add_argument("--shell", type=Path)
     parser.add_argument("--profile", choices=CHECK["PROFILES"])
+    parser.add_argument("--descriptions", action=argparse.BooleanOptionalAction, default=None,
+                        help="Pin this setting for all blocks, including offline analysis. Defaults to the CI profile.")
     parser.add_argument("--analyze-only", action="store_true")
     args = parser.parse_args()
     if not args.analyze_only:
@@ -122,9 +124,9 @@ def main():
             parser.error("Use two distinct executables")
         # Keep the probe's local log paths out of the numeric JSON stream.
         with redirect_stdout(sys.stderr):
-            collect(args.directory, args.profile, args.shell, programs)
+            collect(args.directory, args.profile, args.shell, programs, descriptions=args.descriptions)
     paths = [args.directory / f"{i}-{arm}.json" for i, arm in enumerate(ORDER, 1)]
-    result = compare(paths, args.previous_sha256, args.candidate_sha256)
+    result = compare(paths, args.previous_sha256, args.candidate_sha256, descriptions=args.descriptions)
     if args.analyze_only:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:

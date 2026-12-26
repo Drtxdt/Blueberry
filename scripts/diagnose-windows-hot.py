@@ -19,7 +19,14 @@ STAGES = ("input_echo", "first_menu", "first_candidate_menu", "complete_candidat
 COUNT = 30
 
 
-def summarize(report, digest, commit, profile):
+def description_mode(version, requested):
+    # Keep the CI profile pinned unless an A/B series explicitly selects
+    # another setting before the first observation.
+    require(requested is None or type(requested) is bool, "Expected a description setting")
+    return (version != "2.0.0") if requested is None else requested
+
+
+def summarize(report, digest, commit, profile, *, descriptions=None):
     major, version = REVIEW["check_identity"](report, digest, profile)
     require(report["source_commit"] == report["probe_source_commit"] == commit
             and report["source_dirty"] is False and report["probe_source_dirty"] is False
@@ -29,7 +36,7 @@ def summarize(report, digest, commit, profile):
             and report["host_mode"] == "direct" and report["candidate_stage_schema"] == 2
             and report["queries_per_session"] == 10 and report["samples_per_cache_mode"] == COUNT
             and report["acceptance_sample_count_ok"] is False
-            and report["descriptions"] is (version != "2.0.0"), "Unexpected observation mode")
+            and report["descriptions"] is description_mode(version, descriptions), "Unexpected observation mode")
     REVIEW["check_conpty"](report, report["product_conpty"], profile)
     private = report["private_editors"]
     name = "Microsoft.PowerShell.PSReadLine" + ("2" if version == "2.0.0" else "") + ".dll"
@@ -68,7 +75,7 @@ def summarize(report, digest, commit, profile):
     return result
 
 
-def run(args):
+def run(args, *, descriptions=None):
     executable = args.exe.resolve(strict=True)
     digest = hashlib.sha256(executable.read_bytes()).hexdigest().upper()
     shell, _, version = REVIEW["PROFILES"][args.profile]
@@ -80,14 +87,14 @@ def run(args):
     raw = root / "hot.json"
     cmd = [executable, "beta-probe", "--shell", args.shell.resolve(strict=True), "--samples", str(COUNT),
            "--transport", "pipe", "--host-mode", "direct", "--host-executable", executable, "--output", raw]
-    if version == "2.0.0":
+    if not description_mode(version, descriptions):
         cmd.append("--no-descriptions")
     env = dict(os.environ, BLUEBERRY_NO_HISTORY="1", POWERSHELL_UPDATECHECK="Off",
                BLUEBERRY_BENCH_EVIDENCE=str(root / "evidence"))
     require(Path(env["BLUEBERRY_TEST_PSREADLINE_MODULE"]).is_file(), "Missing original module")
     with (root / "probe.log").open("xb") as log:
         subprocess.run(cmd, cwd=root, env=env, stdout=log, check=True, timeout=1200)
-    result = summarize(json.loads(raw.read_bytes()), digest, args.commit, args.profile)
+    result = summarize(json.loads(raw.read_bytes()), digest, args.commit, args.profile, descriptions=descriptions)
     result["raw_sha256"] = hashlib.sha256(raw.read_bytes()).hexdigest()
     with args.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, allow_nan=False)

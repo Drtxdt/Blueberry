@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.15"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.16"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -236,6 +236,10 @@ namespace Microsoft.PowerShell
         private static extern bool EditorRead(IntPtr handle, [Out] EditorInputRecord[] records,
                                              uint length, out uint read);
 
+        // ConPTY normally emits two INPUT_RECORDs for one character. Size
+        // the window in keys so releases don't halve the useful prefix.
+        // Consoles that omit releases still get the same 64-key limit.
+        private const int EditorLookaheadKeys = 64;
         private EditorInputRecord[] _editorLookahead;
 
         private static bool EditorOrdinaryKey(ushort key, ushort text, uint state, ushort repeat)
@@ -253,7 +257,7 @@ namespace Microsoft.PowerShell
         private static int EditorReadyPrefix(EditorInputRecord[] records, uint count)
         {
             int keys = 0;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count && keys < EditorLookaheadKeys; i++)
             {
                 var record = records[i];
                 if (record.Kind != 1) break;
@@ -282,7 +286,7 @@ namespace Microsoft.PowerShell
         private int EditorReadyCount(out EditorInputRecord head)
         {
             head = default;
-            var records = _editorLookahead ?? (_editorLookahead = new EditorInputRecord[64]);
+            var records = _editorLookahead ?? (_editorLookahead = new EditorInputRecord[2 * EditorLookaheadKeys]);
             try
             {
                 uint count;
@@ -408,7 +412,8 @@ namespace Microsoft.PowerShell
                     uint count;
                     if (!EditorPeek(handle, records, (uint)records.Length, out count)) return false;
                     int pairs = EditorPairCount(head, current, records, Math.Min(count, (uint)(1 + 2 * limit)), _boundText);
-                    // One bounded transfer of at most 31 more ordinary keys.
+                    // The verified head was read natively. Transfer at most
+                    // the other 63 keys, inside the original time budget.
                     if (pairs < 3 || !_editorReadBurst || _cancelReadCancellationToken.IsCancellationRequested ||
                         _closingWaitHandle.WaitOne(0) || _readkeyStopwatch.ElapsedMilliseconds > 2 ||
                         !EditorRead(handle, records, (uint)(1 + 2 * pairs), out read))

@@ -76,6 +76,20 @@ class WindowsComparison(unittest.TestCase):
     def compare(self):
         return HOT["compare"](self.paths, "A" * 64, "B" * 64)
 
+    def test_opt_in_setting_is_required_for_every_block(self):
+        for path in self.paths:
+            data = json.loads(path.read_bytes())
+            data["profile"] = "ps51-2.4.5"
+            path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "observation mode"):
+            self.compare()
+        result = HOT["compare"](self.paths, "A" * 64, "B" * 64, descriptions=False)
+        self.assertIs(result["descriptions"], False)
+        data["descriptions"] = True
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "observation mode"):
+            HOT["compare"](self.paths, "A" * 64, "B" * 64, descriptions=False)
+
     def test_pool_edits_and_subtract_paired_timestamps_before_p95(self):
         path = self.paths[0]
         d = json.loads(path.read_bytes())

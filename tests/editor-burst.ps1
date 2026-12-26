@@ -126,6 +126,30 @@ Assert-PairCount 4
 $bound[32]=$false
 Assert-PairCount 31
 
+# A ConPTY press and release share one key slot. The native read
+# consumes the first down, leaving its release and up to 63 pairs.
+$records = [Array]::CreateInstance($recordType, 128)
+for ($i=0; $i -lt 128; $i++) { Set-ProbeRecord $i @{} }
+Assert-ReadyPrefix 64
+for ($i=1; $i -lt 128; $i+=2) { Set-ProbeRecord $i @{Down=0} }
+Assert-ReadyPrefix 64
+for ($i=0; $i -lt 128; $i++) { Set-ProbeRecord $i @{Down=($i % 2)} }
+Assert-PairCount 31 64
+Assert-PairCount 32 65
+Assert-PairCount 62 126
+Assert-PairCount 63 127
+Assert-PairCount 63 128
+Set-ProbeRecord 79 @{Key=81;Text=113}
+Set-ProbeRecord 80 @{Down=0;Key=81;Text=113}
+$bound[113]=$true
+Assert-PairCount 39 128
+$bound[113]=$false
+Assert-PairCount 63 128
+foreach ($changes in @(@{Repeat=2}, @{State=16}, @{Text=0x4e2d}, @{Kind=4})) {
+    Set-ProbeRecord 79 $changes
+    Assert-PairCount 39 128
+}
+
 # If a read completes short or the input changes, use only actual records.
 function Read-ProbeKey([hashtable]$changes) {
     Set-ProbeRecord 0 $changes

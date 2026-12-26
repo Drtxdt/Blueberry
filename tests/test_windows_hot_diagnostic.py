@@ -62,6 +62,15 @@ class Diagnostic(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(self.report)
 
+    def test_uses_requested_description_setting_without_changing_ci_default(self):
+        self.report["descriptions"] = True
+        with self.assertRaisesRegex(ValueError, "observation mode"):
+            summarize(self.report)
+        out = SCRIPT["summarize"](self.report, EXE, COMMIT, "ps51-2.0.0", descriptions=True)
+        self.assertIs(out["descriptions"], True)
+        with self.assertRaisesRegex(ValueError, "description setting"):
+            SCRIPT["description_mode"]("2.4.5", 0)
+
     def test_wrong_mode_blocks_collection(self):
         for attr, value in (("trace", "enabled_diagnostic"), ("probe_source_dirty", True),
                             ("transport_degraded", True), ("source_commit", "a" * 40)):

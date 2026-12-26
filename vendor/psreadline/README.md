@@ -193,3 +193,12 @@ followed by more than ten cursor movements could leave just the first
 character visible until the next edit. The final frame uses PSReadLine's
 usual renderer, cursor and accessibility settings. The integration leaves
 already painted frames, inactive sessions and accepted lines alone.
+
+Patch v1.16 sizes the Windows lookahead for 64 key presses and their
+releases. ConPTY commonly emits both events for each character. A long
+line could fill the old 64-record window halfway through the text, leaving
+the reader to fetch the remaining characters individually. The second
+peek can now validate up to 63 additional pairs after the native read.
+The ordinary key hint is still capped at 64 even if all releases are
+absent. The two-millisecond budget, binding checks and clearing of the
+temporary array on every exit are unchanged.

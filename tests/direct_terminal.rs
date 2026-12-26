@@ -1780,6 +1780,10 @@ fn editor_equivalence(vi: bool) -> Result<()> {
     let after_idle = "idle-paste-end";
     let edit_after_idle = "idle-prefix-end\x1b[D\x1b[D\x1b[Dnew-";
     let held_key = "aabcde-after-repeat";
+    // Exercise a user binding after the old 32-key window and an
+    // editing key just beyond the new 64-key window on the real PTY.
+    let bound_tail = format!("{}qend", "x".repeat(40));
+    let move_after_pair = format!("{}yz\x1b[D7", "x".repeat(64));
     let cases: &[&str] = if vi {
         &["abc\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_hxiZ"]
     } else {
@@ -1812,6 +1816,8 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             "abcdefghijklmnopqrstuvwxyz\x1a\x19",
             "long-ordinary-prefix-1234567890中文😀e\u{301}tail\x1b[D!",
             held_key,
+            &bound_tail,
+            &move_after_pair,
         ]
     };
     let mut results = Vec::new();
@@ -1905,6 +1911,8 @@ fn editor_equivalence(vi: bool) -> Result<()> {
                 // The native reader can cache a repeated key with the same
                 // value as the next press still present on the console.
                 send_native_input(&mut h, input, 5)?;
+            } else if *input == bound_tail || *input == move_after_pair {
+                h.send(input.as_bytes())?;
             } else if let Some((text, tail)) = input.split_once('\x1b')
                 && !text.is_ascii()
             {
@@ -1989,6 +1997,12 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             && results[1][27].ends_with("aaaaaabcde-after-repeat"),
         "a bounded console refill changed the native edit: {:?}",
         &results[1][18..]
+    );
+    ensure!(
+        results[1][28] == format!("48\n{}BOUNDend", "x".repeat(40))
+            && results[1][29] == format!("66\n{}y7z", "x".repeat(64)),
+        "long ConPTY edits lost a binding or cursor movement: {:?}",
+        &results[1][28..]
     );
     Ok(())
 }
