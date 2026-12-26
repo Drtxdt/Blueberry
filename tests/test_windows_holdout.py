@@ -56,7 +56,7 @@ class WindowsHoldoutTests(unittest.TestCase):
             t = Console(False, [[r"PS C:\test> . .\init"], [r"PS C:\test> . .\init.ps1"], ["TARGET>"]])
             t.lastview = [r"PS C:\test>"]
             windows.start_fixture(t, ready)
-            self.assertEqual(t.keys, [r". .\init.ps1", "\r"])
+            self.assertEqual(t.keys, [r". .\init.ps1", windows.SETUP_ENTER])
             self.assertEqual(t.frames, 3)
             self.assertTrue(all(0 < seconds <= 15 for seconds in t.waits))
             t = Console(True, [])
@@ -73,14 +73,22 @@ class WindowsHoldoutTests(unittest.TestCase):
             ready = Path(home) / "ok"
             for pending, expected, reason in (
                 ([[r"PS C:\private> . .\init"], None], [r". .\init.ps1"], "No setup echo"),
-                ([[r"PS C:\private> . .\init.ps1"], None], [r". .\init.ps1", "\r"], "No fixture prompt"),
+                ([[r"PS C:\private> . .\init.ps1"], None], [r". .\init.ps1", windows.SETUP_ENTER], "No fixture prompt"),
             ):
+                ready.with_suffix(".phase").write_bytes(b"private")
                 t = Console(False, pending)
                 t.lastview = [r"PS C:\private>"]
                 with self.assertRaisesRegex(ValueError, reason) as exc:
                     windows.start_fixture(t, ready)
                 self.assertNotIn("private", str(exc.exception))
+                self.assertIn("phase=none", str(exc.exception))
                 self.assertEqual(t.keys, expected)
+            ready.with_suffix(".phase").write_bytes(b"bindings")
+            t = Console(False, [[r"PS C:\private> . .\init.ps1"], None])
+            t.lastview = [r"PS C:\private>"]
+            with self.assertRaisesRegex(ValueError, "phase=bindings"):
+                windows.start_fixture(t, ready)
+            self.assertEqual(t.keys, [r". .\init.ps1", windows.SETUP_ENTER])
             t = Console(False, [None])
             t.lastview = ["<unrelated message>"]
             with self.assertRaisesRegex(ValueError, "No console prompt"):

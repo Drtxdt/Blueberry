@@ -28,6 +28,9 @@ read = AUDIT["read"]
 PROMPT = "TARGET> "
 F6 = "\x1b[17~"
 F10 = "\x1b[21~"
+# VK_RETURN, scan 28. The same down/up pair as tests/input_protocol.rs.
+# Only for the direct host's static setup line, never a measured edit.
+SETUP_ENTER = "\x1b[13;28;13;1;0;1_\x1b[13;28;13;0;0;1_"
 TRIGGER = {"manual": F6, "psc-f6": F6, "psc-tab": "\t"}
 # A provider can still own the console for several seconds after a miss.
 # This budget applies only to cancellation, never to finding a match.
@@ -41,7 +44,9 @@ if ((Get-FileHash -LiteralPath $stockAssembly).Hash -ne $env:STOCK_SHA256) { thr
 """
 PROFILE = r"""
 $ErrorActionPreference = 'Stop'
+[IO.File]::WriteAllText("$env:READY.phase", 'entered')
 Set-PSReadLineOption -HistorySaveStyle SaveNothing -HistorySavePath (Join-Path $pwd 'history.txt')
+[IO.File]::WriteAllText("$env:READY.phase", 'history')
 if ((Get-Command Set-PSReadLineOption).Parameters.ContainsKey('PredictionSource')) {
     Set-PSReadLineOption -PredictionSource None
 }
@@ -52,6 +57,7 @@ if ($env:IS_PEER -eq '1') {
             $_.Key -eq $env:TEST_KEY -and $_.Function -eq 'PSCompletionsMenuComplete'
         })) { throw 'Unexpected peer or trigger' }
 }
+[IO.File]::WriteAllText("$env:READY.phase", 'bindings')
 Set-PSReadLineKeyHandler -Key Enter -ScriptBlock {
     [IO.File]::WriteAllText((Join-Path $pwd 'rejected'), 'CR')
     [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
@@ -263,8 +269,8 @@ def require_fresh(data):
 
 def start_fixture(term, ready):
     # Wait for the direct host's prompt, then its exact bootstrap echo.
-    # A single write containing both text and CR can leave the first line
-    # pending on Windows Server. Never send another CR to recover.
+    # Submit exactly once using the Windows key record. No fallback
+    # keystrokes if the setup script or its prompt cannot be verified.
     setup = r". .\init.ps1"
 
     def wait(predicate, seconds, reason):
@@ -278,7 +284,17 @@ def start_fixture(term, ready):
             ("denied", "unauthorizedaccess"), ("error", "fullyqualifiederrorid"),
             ("continuation", ">>"),
         ) if marker in text]
-        raise ValueError(f"{reason} (ready={ready.is_file()}, rows={len(view)}, "
+        phase = "none"
+        try:
+            with ready.with_suffix(".phase").open("rb") as handle:
+                marker = handle.read(16)
+            if marker in (b"entered", b"history", b"bindings"):
+                phase = marker.decode("ascii")
+        except OSError:
+            pass
+        cursor = getattr(getattr(term, "scr", None), "cursor", None)
+        position = (cursor.x, cursor.y) if cursor else None
+        raise ValueError(f"{reason} (ready={ready.is_file()}, phase={phase}, cursor={position}, rows={len(view)}, "
                          f"frames={term.frames}, flags={flags})")
 
     if not term.peer:
@@ -289,7 +305,7 @@ def start_fixture(term, ready):
         term.send(setup)
         wait(lambda: any(row.endswith("> " + setup) for row in term.view()),
              deadline - time.monotonic(), "No setup echo")
-        term.send("\r")
+        term.send(SETUP_ENTER)
     wait(lambda: ready.is_file() and "TARGET>" in term.view(),
          deadline - time.monotonic(), "No fixture prompt")
 
