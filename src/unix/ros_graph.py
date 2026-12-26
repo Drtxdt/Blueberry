@@ -83,6 +83,18 @@ def settled(kind, current, age, stable):
     return age >= minimum and stable >= .20 and has_application(kind, current)
 
 
+def needs_rejoin(kind, current, hint):
+    if kind == "node":
+        # A recent application topic merits another attempt when only a
+        # listener is visible. Never use another domain's node names.
+        return hint and len(current) <= 1
+    if kind == "topic":
+        # Our observers disable rosout. Seeing it in this domain indicates
+        # another participant, even without a preceding cancelled lookup.
+        return (hint or "/rosout" in current) and not has_application(kind, current)
+    return False
+
+
 def discovery_node(context=None, suffix=""):
     return rclpy.create_node("blueberry_discovery_" + str(os.getpid()) + suffix,
                              context=context, start_parameter_services=False,
@@ -174,7 +186,7 @@ def observe(node, kind, *, started=None, include_related=False):
     previous = set()
     nodes = [node]
     attempted = False
-    recovery = rejoining
+    attempted_rejoin = False
     with ExitStack() as stack:
         while not cancelled():
             current = snapshot(nodes, kind)
@@ -212,17 +224,11 @@ def observe(node, kind, *, started=None, include_related=False):
                     # the original observer if a second one is unavailable.
                     pass
                 mark("resumed")
-            # The parent permits one staggered join after a cancellation
-            # (topic) or a fresh application topic (node). As in settled(),
-            # one external node can be just a listener. Its presence must
-            # not prevent a final attempt to discover the publisher.
-            # The listener can advertise /rosout without any application
-            # topic. Use the same evidence here as for the second join.
-            elif (recovery and len(nodes) == 2 and .60 <= now - start < .80
+            # One final staggered join at most, even if creation fails.
+            elif (not attempted_rejoin and len(nodes) == 2 and .60 <= now - start < .80
                   and started is not None and now - started < 1.10
-                  and ((kind == "topic" and not has_application(kind, current))
-                       or (kind == "node" and len(current) <= 1))):
-                recovery = False
+                  and needs_rejoin(kind, current, rejoining)):
+                attempted_rejoin = True
                 if cancelled():
                     return
                 mark("rejoin")

@@ -45,9 +45,15 @@ if ((Get-FileHash -LiteralPath $stockAssembly).Hash -ne $env:STOCK_SHA256) { thr
 PROFILE = r"""
 $ErrorActionPreference = 'Stop'
 [IO.File]::WriteAllText("$env:READY.phase", 'entered')
-Set-PSReadLineOption -HistorySaveStyle SaveNothing -HistorySavePath (Join-Path $pwd 'history.txt')
+# The fixture script lives in the disposable root. Construct its private
+# history path without first resolving a provider cmdlet in a cold shell.
+$fixtureHistory = [IO.Path]::Combine($PSScriptRoot, 'history.txt')
+Set-PSReadLineOption -HistorySaveStyle SaveNothing -HistorySavePath $fixtureHistory
 [IO.File]::WriteAllText("$env:READY.phase", 'history')
-if ((Get-Command Set-PSReadLineOption).Parameters.ContainsKey('PredictionSource')) {
+$fixtureOptions = Get-PSReadLineOption
+if ($fixtureOptions.HistorySaveStyle -ne 'SaveNothing' -or
+    $fixtureOptions.HistorySavePath -ne $fixtureHistory) { throw 'Unexpected fixture history settings' }
+if ($fixtureOptions.PSObject.Properties['PredictionSource']) {
     Set-PSReadLineOption -PredictionSource None
 }
 function global:prompt { 'TARGET> ' }
@@ -59,7 +65,7 @@ if ($env:IS_PEER -eq '1') {
 }
 [IO.File]::WriteAllText("$env:READY.phase", 'bindings')
 Set-PSReadLineKeyHandler -Key Enter -ScriptBlock {
-    [IO.File]::WriteAllText((Join-Path $pwd 'rejected'), 'CR')
+    [IO.File]::WriteAllText(([IO.Path]::Combine($pwd.Path, 'rejected')), 'CR')
     [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
 }
 Set-PSReadLineKeyHandler -Key F10 -ScriptBlock {

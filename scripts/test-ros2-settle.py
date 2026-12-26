@@ -94,23 +94,30 @@ first = SimpleNamespace(get_fully_qualified_name=lambda: "/first")
 peer = SimpleNamespace(get_fully_qualified_name=lambda: "/second")
 
 
-def delayed_topic():
-    # The first participant only learns about the two infrastructure topics.
+def delayed_topic(*, remote_log):
+    # The first participant only learns about infrastructure topics.
     # Measure the delay from the second participant's *own* join, not from
     # when the first one started. A later handshake cannot fit this delay.
     joined = []
+    infra = {"/parameter_events", "/rosout"} if remote_log else {"/parameter_events"}
     clock.now = 0
     output = StringIO()
     observe = probe["observe"]
 
     def secondary(stack, suffix):
+        if suffix == "_rejoin":
+            # Even a failed last attempt must leave the second observer
+            # running long enough to deliver its delayed endpoint.
+            assert remote_log and .60 <= clock.now < .80
+            joined.append(clock.now)
+            raise RuntimeError("only two contexts")
         assert suffix == "_peer"
         joined.append(clock.now)
         return peer
 
     def sample(node, resource):
         assert resource == "topic"
-        visible = {"/parameter_events", "/rosout"}
+        visible = set(infra)
         if node is peer and clock.now - joined[0] >= .80:
             visible.add("/camera")
         return visible
@@ -118,12 +125,13 @@ def delayed_topic():
     with patch.dict(observe.__globals__, time=clock, names=sample,
                     add_observer=secondary), redirect_stdout(output):
         observe(first, "topic", started=-.35)
-    assert set(output.getvalue().splitlines()) == {"/parameter_events", "/rosout", "/camera"}
-    assert len(joined) == 1 and .20 <= joined[0] < .30
+    assert set(output.getvalue().splitlines()) == infra | {"/camera"}
+    assert len(joined) == (2 if remote_log else 1) and .20 <= joined[0] < .30
     assert 1.15 <= clock.now < 1.21
 
 
-delayed_topic()
+delayed_topic(remote_log=False)
+delayed_topic(remote_log=True)
 
 
 def split_graph(kind, early=False, unsupported=False, slow_topic=False):
@@ -187,7 +195,7 @@ with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/s
     assert probe["snapshot"]([first, peer], "node") == {"/real"}
 
 
-def rejoin_graph(kind="topic", *, enabled=True, startup=.32, known=None,
+def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
                  cancelled_at=5., failed_peer=0, recovery_visible=True):
     clock.now = 0.0
     joins, closes = [], []
@@ -216,7 +224,7 @@ def rejoin_graph(kind="topic", *, enabled=True, startup=.32, known=None,
         assert resource == "topic"
         values = {"/parameter_events"}
         if known and clock.now >= .46:
-            values.add(known)
+            values.update({known} if isinstance(known, str) else known)
         if node is observers[2] and recovery_visible and clock.now >= .92:
             values.add("/camera")
         return values
@@ -224,7 +232,7 @@ def rejoin_graph(kind="topic", *, enabled=True, startup=.32, known=None,
     observe = probe["observe"]
     with patch.dict(observe.__globals__, time=clock, names=sample,
                     cancelled=lambda: clock.now >= cancelled_at,
-                    rejoining=enabled, add_observer=join), redirect_stdout(output):
+                    rejoining=hint, add_observer=join), redirect_stdout(output):
         observe(first, kind, started=-startup, include_related=kind == "topic")
     assert closes == [s for i, (s, _) in reversed(list(enumerate(joins, 1))) if i != failed_peer]
     assert clock.now < 1.21
@@ -234,17 +242,21 @@ def rejoin_graph(kind="topic", *, enabled=True, startup=.32, known=None,
 one, two = ["_peer"], ["_peer", "_rejoin"]
 system = {"/parameter_events"}
 assert rejoin_graph() == (two, system | {"/camera", "node\t/orchard"})
-assert rejoin_graph(enabled=False) == (one, system)
+assert rejoin_graph(hint=False) == (one, system)
 assert rejoin_graph(startup=.66) == (one, system)
-# The listener's /rosout is not evidence of an application publisher.
-# The same predicate should control the second and the recovery join.
+# With no hint after a domain change, /rosout still signals a
+# participant other than our observers, not an application publisher.
 both_system_topics = system | {"/rosout"}
-assert rejoin_graph(known="/rosout") == (two, both_system_topics | {"/camera", "node\t/orchard"})
-for limits in (dict(enabled=False), dict(startup=.66)):
-    assert rejoin_graph(known="/rosout", **limits) == (one, both_system_topics)
-for limits in (dict(recovery_visible=False), dict(failed_peer=2)):
-    assert rejoin_graph(known="/rosout", **limits) == (two, both_system_topics)
-assert rejoin_graph(known="/rosout", cancelled_at=.96) == (two, set())
+for hint in (False, True):
+    logged = dict(known="/rosout", hint=hint)
+    assert rejoin_graph(**logged) == (two, both_system_topics | {"/camera", "node\t/orchard"})
+    assert rejoin_graph(**logged, startup=.66) == (one, both_system_topics)
+    assert rejoin_graph(**logged, failed_peer=1) == (one, both_system_topics)
+    for limits in (dict(recovery_visible=False), dict(failed_peer=2)):
+        assert rejoin_graph(**logged, **limits) == (two, both_system_topics)
+    assert rejoin_graph(**logged, cancelled_at=.96) == (two, set())
+    assert rejoin_graph(known={"/rosout", "/fruit"}, hint=hint) == (
+        one, both_system_topics | {"/fruit", "node\t/orchard"})
 assert rejoin_graph(known="/fruit") == (one, system | {"/fruit", "node\t/orchard"})
 assert rejoin_graph(failed_peer=1) == (one, system)
 assert rejoin_graph(failed_peer=2) == (two, system)
@@ -257,11 +269,11 @@ assert rejoin_graph(cancelled_at=.96) == (two, set())
 # has arrived. Seeing two nodes does not warrant another participant.
 assert rejoin_graph("node") == (two, {"/orchard"})
 assert rejoin_graph("node", recovery_visible=False) == (two, set())
-assert rejoin_graph("node", enabled=False) == (one, set())
+assert rejoin_graph("node", hint=False) == (one, set())
 pair = {"/listener", "/orchard"}
 assert rejoin_graph("node", known="/listener") == (two, pair)
 assert rejoin_graph("node", known=pair) == (one, pair)
-for limits in (dict(enabled=False), dict(startup=.66)):
+for limits in (dict(hint=False), dict(startup=.66)):
     assert rejoin_graph("node", known="/listener", **limits) == (one, {"/listener"})
 for limits in (dict(recovery_visible=False), dict(failed_peer=2)):
     assert rejoin_graph("node", known="/listener", **limits) == (two, {"/listener"})
