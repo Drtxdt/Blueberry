@@ -176,13 +176,16 @@ def cancelled():
 
 
 def observe(node, kind, *, started=None, include_related=False):
-    # No additional process, subscription or extension of the original
-    # observation budget. The parent also bounds imports and shutdown.
+    # The parent bounds the whole process, including imports and shutdown.
     start = changed = time.monotonic()
     # Seeing only system topics after one stability window is not evidence
     # that discovery is complete, even when the first participant started
     # quickly. Leave time for a late endpoint on the second participant.
     backup_after = .20 if kind == "topic" else .50
+    # Start the last node join earlier than the topic join. The node
+    # peer also starts earlier. Neither gets an extra participant.
+    rejoin_after = .48 if kind == "node" else .60
+    node_until = None
     previous = set()
     nodes = [node]
     attempted = False
@@ -198,6 +201,11 @@ def observe(node, kind, *, started=None, include_related=False):
             # application result before teardown hits the parent deadline.
             # Never report an empty or management-only graph early.
             stable = now - changed
+            if node_until is not None and len(current) <= 1 and 1.15 <= now - start and now < node_until:
+                # No publisher yet, or just a listener. Check cancellation
+                # between spins and never wait past the reserved interval.
+                rclpy.spin_once(node, timeout_sec=min(.04, node_until - now))
+                continue
             closing = (started is not None and now - started >= 1.60
                        and now - start >= .40 and stable >= .20 and has_application(kind, current))
             if closing or settled(kind, current, now - start, stable):
@@ -225,7 +233,7 @@ def observe(node, kind, *, started=None, include_related=False):
                     pass
                 mark("resumed")
             # One final staggered join at most, even if creation fails.
-            elif (not attempted_rejoin and len(nodes) == 2 and .60 <= now - start < .80
+            elif (not attempted_rejoin and len(nodes) == 2 and rejoin_after <= now - start < .80
                   and started is not None and now - started < 1.10
                   and needs_rejoin(kind, current, rejoining)):
                 attempted_rejoin = True
@@ -234,6 +242,12 @@ def observe(node, kind, *, started=None, include_related=False):
                 mark("rejoin")
                 try:
                     nodes.append(add_observer(stack, "_rejoin"))
+                    if kind == "node":
+                        # DDS creation itself can take several spins. Give
+                        # this view up to 600 ms *after* joining. Use at
+                        # most 100 ms of slack and keep the teardown reserve.
+                        node_until = min(time.monotonic() + .60, start + 1.25, started + 1.60)
+                    mark("joined")
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     pass
                 mark("resumed")

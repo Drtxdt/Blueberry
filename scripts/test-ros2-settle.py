@@ -196,7 +196,7 @@ with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/s
 
 
 def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
-                 cancelled_at=5., failed_peer=0, recovery_visible=True):
+                 cancelled_at=5., failed_peer=0, recovery_visible=True, recovery_delay=0.):
     clock.now = 0.0
     joins, closes = [], []
     active = [first]
@@ -216,7 +216,8 @@ def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
             # Observers can see one another before any other participant.
             seen = {other.get_fully_qualified_name()
                     for other in active if other is not node}
-            if kind == "topic" or (node is observers[2] and recovery_visible and clock.now >= .92):
+            if kind == "topic" or (node is observers[2] and recovery_visible and clock.now >= .92
+                                   and clock.now - joins[-1][1] >= recovery_delay):
                 seen.add("/orchard")
             if known and kind == "node" and clock.now >= .46:
                 seen.update({known} if isinstance(known, str) else known)
@@ -268,10 +269,15 @@ assert rejoin_graph(cancelled_at=.96) == (two, set())
 # node can become a result. A lone listener cannot prove the publisher
 # has arrived. Seeing two nodes does not warrant another participant.
 assert rejoin_graph("node") == (two, {"/orchard"})
+# The final participant may receive a publisher's announcement 600 ms
+# after joining. Keep both previous views until the original deadline.
+assert rejoin_graph("node", recovery_delay=.60) == (two, {"/orchard"})
+assert rejoin_graph("node", recovery_delay=.80) == (two, set())
 assert rejoin_graph("node", recovery_visible=False) == (two, set())
 assert rejoin_graph("node", hint=False) == (one, set())
 pair = {"/listener", "/orchard"}
 assert rejoin_graph("node", known="/listener") == (two, pair)
+assert rejoin_graph("node", known="/listener", recovery_delay=.60) == (two, pair)
 assert rejoin_graph("node", known=pair) == (one, pair)
 for limits in (dict(hint=False), dict(startup=.66)):
     assert rejoin_graph("node", known="/listener", **limits) == (one, {"/listener"})
@@ -281,8 +287,57 @@ assert rejoin_graph("node", known="/listener", cancelled_at=.96) == (two, set())
 assert rejoin_graph("node", startup=.66) == (one, set())
 assert rejoin_graph("node", failed_peer=1) == (one, set())
 assert rejoin_graph("node", failed_peer=2) == (two, set())
-assert rejoin_graph("node", cancelled_at=.56) == (one, set())
+assert rejoin_graph("node", cancelled_at=.44) == (one, set())
+assert rejoin_graph("node", cancelled_at=.56) == (two, set())
 assert rejoin_graph("node", cancelled_at=.96) == (two, set())
+
+
+def late_node_join(*, delay=.60, cost=.12, startup=.30, cancel=5., listener=False):
+    # A real DDS participant can spend part of the observation window
+    # joining. The 600 ms announcement interval starts after that call.
+    now = SimpleNamespace(seconds=0.)
+    now.monotonic = lambda: now.seconds
+    output = StringIO()
+    joined = []
+    closed = []
+    third = SimpleNamespace(get_fully_qualified_name=lambda: "/third")
+
+    def join(stack, suffix):
+        stack.callback(closed.append, suffix)
+        if suffix == "_peer":
+            return peer
+        assert suffix == "_rejoin"
+        now.seconds += cost
+        joined.append(now.seconds)
+        return third
+
+    def spin(node, timeout_sec):
+        assert 0 < timeout_sec <= .04
+        now.seconds += timeout_sec
+        assert now.seconds <= 1.25
+
+    def sample(node, resource):
+        assert resource == "node"
+        current = {"/listener"} if listener else set()
+        if node is third and now.seconds >= joined[0] + delay:
+            current.add("/orchard")
+        return current
+
+    observe = probe["observe"]
+    with patch.dict(observe.__globals__, time=now, names=sample, rejoining=True,
+                    rclpy=SimpleNamespace(spin_once=spin), add_observer=join,
+                    cancelled=lambda: now.seconds >= cancel), redirect_stdout(output):
+        observe(first, "node", started=-startup)
+    assert len(joined) == 1 and closed == ["_rejoin", "_peer"]
+    return set(output.getvalue().splitlines()), now.seconds
+
+
+assert late_node_join()[0] == {"/orchard"}
+assert late_node_join(listener=True)[0] == {"/listener", "/orchard"}
+assert late_node_join(delay=.80, cost=.17) == (set(), 1.25)
+assert late_node_join(cost=.28)[0] == set()
+assert late_node_join(startup=.55)[1] < 1.21
+assert late_node_join(cancel=1.17)[0] == set()
 
 
 def emitted(kind, current, sample):

@@ -257,6 +257,9 @@ class Shell:
             if self.events[-1]["resource"] == "service":
                 event = self.events[-1]
                 assert event["observed"] + event["additional_services"] > 0, event
+            if self.events[-1]["resource"] == "node":
+                event = self.events[-1]
+                assert event["observed"] + event["additional_nodes"] > 0, event
         os.write(self.fd, b"\t\x1b[21~")
         self.receive(b"\x1b]9009;read\x07")
         point, text = (self.root/"line").read_bytes().split(b"\0")
@@ -277,11 +280,24 @@ class Shell:
                     if expected == "ready" and obj["resource"] == "service":
                         keys.add("additional_services")
                         assert 0 <= obj["additional_services"] <= 4096 - obj["observed"]
+                    if expected == "ready" and obj["resource"] == "node":
+                        keys |= {"additional_nodes", "related_nodes_age_ms", "node_after_topic",
+                                 "rejoin_started_ms", "rejoin_joined_ms"}
+                        assert 0 <= obj["additional_nodes"] <= 4096 - obj["observed"]
+                        age = obj["related_nodes_age_ms"]
+                        assert age is None or (type(age) is int and age >= 0)
+                        assert not obj["additional_nodes"] or (age is not None and age < 2000)
+                        assert type(obj["node_after_topic"]) is bool
+                        start, joined = obj["rejoin_started_ms"], obj["rejoin_joined_ms"]
+                        if start is not None:
+                            assert obj["node_after_topic"] and type(start) is int and 0 <= start <= 2000
+                        if joined is not None:
+                            assert start is not None and type(joined) is int and start <= joined <= 2000
                     if expected == "discarded" and "last_stage" in obj:
                         keys |= {"last_stage", "stage_started_ms"}
                         assert obj["last_stage"] in {
                             "imports", "init", "participant", "observation", "second",
-                            "rejoin", "resumed", "snapshot", "teardown", "exit",
+                            "rejoin", "joined", "resumed", "snapshot", "teardown", "exit",
                         }
                         assert type(obj["stage_started_ms"]) is int
                         assert 0 <= obj["stage_started_ms"] <= 2000
@@ -379,6 +395,7 @@ def exercise(exe, root, *, require_action=False):
             # Cover both a cold node lookup and switching from a topic
             # to its publisher. Neither query may rely on a daemon.
             shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
+            assert not shell.events[-1]["node_after_topic"]
             shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
             shell.explain_missing_topic("请缩短前缀")
             shell.query("ros2 topic echo /bb_orchid_topic std_msgs/msg/Str",

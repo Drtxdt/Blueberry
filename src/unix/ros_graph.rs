@@ -194,32 +194,55 @@ impl Observation {
     }
 }
 
-// Read only complete records. The process can be killed mid-write. Report
-// a fixed phase and its start time, never the child's text or graph names.
-fn last_stage(path: &Path) -> Option<(&'static str, u16)> {
-    use std::io::Read;
-    const PHASES: [&str; 10] = [
+#[derive(Default)]
+struct Progress {
+    last_stage: Option<(&'static str, u16)>,
+    rejoin_started_ms: Option<u16>,
+    rejoin_joined_ms: Option<u16>,
+}
+
+fn stage_record(line: &str) -> Option<(&'static str, u16)> {
+    const PHASES: [&str; 11] = [
         "imports",
         "init",
         "participant",
         "observation",
         "second",
         "rejoin",
+        "joined",
         "resumed",
         "snapshot",
         "teardown",
         "exit",
     ];
-    let mut data = String::new();
-    fs::File::open(path)
-        .ok()?
-        .take(256)
-        .read_to_string(&mut data)
-        .ok()?;
-    let (complete, _) = data.rsplit_once('\n')?;
-    let (name, ms) = complete.lines().next_back()?.split_once(' ')?;
+    let (name, ms) = line.split_once(' ')?;
     let phase = PHASES.into_iter().find(|p| *p == name)?;
     Some((phase, ms.parse::<u16>().ok().filter(|ms| *ms <= 2000)?))
+}
+
+// Read only complete records. The process can be killed mid-write. Report
+// fixed phases and their times, never the child's text or graph names.
+fn read_progress(path: &Path) -> Progress {
+    use std::io::Read;
+    let mut progress = Progress::default();
+    let mut data = String::new();
+    if fs::File::open(path)
+        .and_then(|f| f.take(256).read_to_string(&mut data))
+        .is_ok()
+        && let Some((complete, _)) = data.rsplit_once('\n')
+    {
+        for line in complete.lines() {
+            progress.last_stage = stage_record(line);
+            match progress.last_stage {
+                Some(("rejoin", ms)) => progress.rejoin_started_ms = Some(ms),
+                Some(("joined", ms)) if progress.rejoin_started_ms.is_some_and(|at| at <= ms) => {
+                    progress.rejoin_joined_ms = Some(ms);
+                }
+                _ => {}
+            }
+        }
+    }
+    progress
 }
 
 fn collect(
@@ -227,7 +250,7 @@ fn collect(
     vars: &BTreeMap<String, String>,
     stop: &AtomicBool,
     rejoin: bool,
-    interrupted_stage: &mut Option<(&'static str, u16)>,
+    stages: &mut Progress,
 ) -> Result<Observation, &'static str> {
     let dir = tempfile::tempdir().map_err(|_| "unavailable")?;
     let mut cmd = command(kind, vars).ok_or("not-sourced")?;
@@ -239,14 +262,16 @@ fn collect(
     if rejoin {
         cmd.arg("--rejoin");
     }
-    let out = crate::bounded_process::capture_observer(cmd, stop).map_err(|e| {
+    let capture = crate::bounded_process::capture_observer(cmd, stop);
+    if capture.is_err() || (kind == Resource::Node && rejoin) {
+        *stages = read_progress(&progress);
+    }
+    let out = capture.map_err(|e| {
         if stop.load(Ordering::Relaxed) {
             // The process has stopped. Distinguish reaching the exit marker
             // from cancellation during participant creation or teardown.
-            *interrupted_stage = last_stage(&progress);
             "cancelled"
         } else if e.contains("2 秒") {
-            *interrupted_stage = last_stage(&progress);
             "timeout"
         } else {
             "unavailable"
@@ -606,12 +631,13 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             (kind, stop, vars, s.node_after_topic(kind, Instant::now()))
         };
         let start = Instant::now();
-        let mut interrupted_stage = None;
+        let mut stages = Progress::default();
         let after_cancel = should_rejoin(kind, discarded_at.take(), start);
         let rejoin = after_cancel || node_after_topic;
-        let result = collect(kind, &vars, &stop, rejoin, &mut interrupted_stage);
+        let result = collect(kind, &vars, &stop, rejoin, &mut stages);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;
+        let mut node_counts = None;
         let mut additional_services = None;
         let (status, observed, listener) = {
             let mut state = state.lock().unwrap();
@@ -631,7 +657,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                 let observed = result.as_ref().ok().map(|o| o.names.len());
                 let at = Instant::now();
                 state.record(kind, result, at);
-                if matches!(kind, Resource::Topic | Resource::Service)
+                if matches!(kind, Resource::Topic | Resource::Service | Resource::Node)
                     && let Some(SnapshotData {
                         result: Ok(names), ..
                     }) = &state.last
@@ -640,6 +666,12 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                     if kind == Resource::Topic {
                         let direct = names.iter().filter(|n| application_topic(n)).count();
                         topic_counts = Some((direct, additional));
+                    } else if kind == Resource::Node {
+                        let age = state
+                            .related
+                            .get(&kind)
+                            .map(|(seen, _)| at.duration_since(*seen).as_millis());
+                        node_counts = Some((additional, age));
                     } else {
                         additional_services = Some(additional);
                     }
@@ -661,8 +693,15 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         if let Some(additional) = additional_services {
             event["additional_services"] = additional.into();
         }
+        if let Some((additional, age)) = node_counts {
+            event["additional_nodes"] = additional.into();
+            event["related_nodes_age_ms"] = serde_json::json!(age);
+            event["node_after_topic"] = node_after_topic.into();
+            event["rejoin_started_ms"] = serde_json::json!(stages.rejoin_started_ms);
+            event["rejoin_joined_ms"] = serde_json::json!(stages.rejoin_joined_ms);
+        }
         if matches!(status, "timeout" | "discarded")
-            && let Some((phase, ms)) = interrupted_stage
+            && let Some((phase, ms)) = stages.last_stage
         {
             event["last_stage"] = phase.into();
             event["stage_started_ms"] = ms.into();
@@ -721,7 +760,7 @@ mod tests {
     fn interrupted_observer_only_reports_a_complete_known_phase() {
         let dir = tempfile::tempdir().unwrap();
         let progress = dir.path().join("progress");
-        assert_eq!(last_stage(&progress), None);
+        assert_eq!(read_progress(&progress).last_stage, None);
         for (input, expected) in [
             (
                 "imports 0\nparticipant 91\nobservation 9",
@@ -741,7 +780,32 @@ mod tests {
             ("teardown 1000", None),
         ] {
             fs::write(&progress, input).unwrap();
-            assert_eq!(last_stage(&progress), expected);
+            assert_eq!(read_progress(&progress).last_stage, expected);
+        }
+    }
+
+    #[test]
+    fn node_rejoin_diagnostics_distinguish_attempt_and_created_participant() {
+        let dir = tempfile::tempdir().unwrap();
+        let progress = dir.path().join("progress");
+        for (input, expected) in [
+            (
+                "rejoin 802\njoined 830\nresumed 831\nexit 1600\n",
+                (Some(802), Some(830)),
+            ),
+            ("rejoin 805\nresumed 835\n", (Some(805), None)),
+            ("rejoin 805\njoined 83", (Some(805), None)),
+            ("joined 830\n", (None, None)),
+            ("rejoin 802\njoined 100\n", (Some(802), None)),
+            ("rejoin 802\njoined 2001\n", (Some(802), None)),
+            ("private rejoin 80\njoined 88\n", (None, None)),
+        ] {
+            fs::write(&progress, input).unwrap();
+            let stages = read_progress(&progress);
+            assert_eq!(
+                (stages.rejoin_started_ms, stages.rejoin_joined_ms),
+                expected
+            );
         }
     }
 
