@@ -18,7 +18,27 @@ def identity(report):
               "psreadline_versions", "terminal_rows", "terminal_columns", "actual_transports",
               "actual_host_modes", "executable_sha256", "probe_executable_sha256", "native_observers",
               "probe_conpty", "plain_editors", "editors", "local_cache_state", "trace", "build")
-    return {key: report[key] for key in fields}
+    frozen = {key: report[key] for key in fields}
+    frozen["virtual_da1_reply"] = report.get("virtual_da1_reply")
+    return frozen
+
+
+def parent_spans(pair, frequency):
+    """Split the probe's own work without changing either launch clock."""
+    details = ("conpty_loaded", "pty_opened", "command_ready", "spawn_return")
+    if not any(k in pair.get(side, {}) for side in ("plain", "candidate") for k in details):
+        return {}  # Older reports predate the parent clocks.
+    names = ("launch", *details, "prompt")
+    spans = {}
+    for side, prefix in (("plain", "plain_"), ("candidate", "")):
+        points = pair.get(side, {})
+        if any(type(points.get(k)) is not int or points[k] <= 0 for k in names):
+            raise ValueError(f"incomplete {side} parent startup trace")
+        for a, b in zip(names, names[1:]):
+            if points[a] > points[b]:
+                raise ValueError(f"unordered {side} parent startup trace at {b}")
+            spans[f"{prefix}{a}__{prefix}{b}"] = (points[b] - points[a]) * 1000 / frequency
+    return spans
 
 
 def attribute(report, trace):
@@ -47,7 +67,15 @@ def attribute(report, trace):
             and points["launch"] <= points["prompt"] <= points["key_sent"] <= points["echo"]
             and points["key_sent"] <= points["visible_static"] <= points["complete_static"]):
         raise ValueError(f"host trace does not match this observer's sample: {trace.name}")
-    spans = {}
+    spans = parent_spans(report["startup_qpc"][0], frequency)
+    # The child can enter before spawn_command returns to its parent.
+    # The parent's last pre-spawn clock must still precede the child.
+    if spans:
+        child = points.get("profile_hook_entry", points["blueberry_process_entry"])
+        if points["command_ready"] > child:
+            raise ValueError(f"host precedes its launch: {trace.name}")
+        spans["command_ready__blueberry_process_entry"] = (
+            points["blueberry_process_entry"] - points["command_ready"]) * 1000 / frequency
     for start, end in [
         ("launch", "profile_hook_entry"), ("profile_hook_entry", "blueberry_process_entry"),
         ("profile_hook_entry", "profile_editor_ready"), ("profile_editor_ready", "profile_bridge_loaded"),

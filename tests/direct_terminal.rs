@@ -997,10 +997,21 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         if event["event"] != "direct_frame_ready" {
             return false;
         }
+        if !events.iter().any(|e| {
+            e["revision"] == event["revision"]
+                && e["event"] == "editor_gen0_collections"
+                && e["count"].is_u64()
+        }) {
+            return false;
+        }
         let mut last = 0;
         [
+            "editor_loop_enter",
+            "editor_begin_complete",
             "editor_group_first_key",
             "editor_key_received",
+            "editor_native_dispatch",
+            "editor_native_complete",
             "editor_confirmed",
             "direct_layout_start",
             "direct_layout_end",

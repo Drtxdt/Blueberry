@@ -13,6 +13,25 @@ spec.loader.exec_module(entries)
 
 
 class StartupAttribution(unittest.TestCase):
+    def test_parent_clocks_are_paired_and_cannot_change_the_launch_total(self):
+        fields = ("launch", "conpty_loaded", "pty_opened", "command_ready", "spawn_return", "prompt")
+        plain = dict(zip(fields, [1, 2, 8, 9, 15, 19]))
+        candidate = dict(zip(fields, [30, 34, 40, 41, 47, 60]))
+        pair = dict(plain=plain, candidate=candidate)
+        spans = entries.parent_spans(pair, 2000)
+        self.assertEqual(len(spans), 10)
+        self.assertEqual(spans["plain_conpty_loaded__plain_pty_opened"], 3)
+        self.assertEqual(spans["command_ready__spawn_return"], 3)
+        for prefix, total in [("plain_", 9), ("", 15)]:
+            self.assertEqual(sum(spans[f"{prefix}{a}__{prefix}{b}"]
+                                 for a, b in zip(fields, fields[1:])), total)
+        self.assertEqual(entries.parent_spans({"candidate": {"launch": 1}}, 1000), {})
+        for invalid in ({}, dict(plain, pty_opened=None), dict(plain, command_ready=True)):
+            with self.assertRaisesRegex(ValueError, "incomplete plain"):
+                entries.parent_spans(dict(pair, plain=invalid), 2000)
+        with self.assertRaisesRegex(ValueError, "unordered candidate"):
+            entries.parent_spans(dict(pair, candidate=dict(candidate, pty_opened=42)), 2000)
+
     def test_profile_requires_a_hook_from_this_launch_and_the_file_bootstrap(self):
         stages = ("profile_hook_entry blueberry_process_entry run_maintenance_begin run_maintenance_end "
                   "run_options_ready direct_start direct_resources_ready direct_spawn_begin direct_spawn_return "
@@ -29,9 +48,22 @@ class StartupAttribution(unittest.TestCase):
         spans = entries.attribute(report, trace)
         self.assertEqual(spans["direct_script_enter__direct_module_loaded"], 3)
         self.assertLess(spans["visible_static__worker_index_finished"], 0)
+        self.assertNotIn("launch__conpty_loaded", spans)
         with self.assertRaisesRegex(ValueError, "missing=.*profile_hook_entry"):
             entries.attribute(report, trace)
         with self.assertRaisesRegex(ValueError, "does not match"):
+            entries.attribute(report, trace)
+
+        trace.read_text.side_effect = None
+        trace.read_text.return_value = "\n".join(map(json.dumps, events))
+        pair = report["startup_qpc"][0]
+        pair["candidate"].update(conpty_loaded=6, pty_opened=8, command_ready=9, spawn_return=14)
+        pair["plain"] = dict(pair["candidate"])
+        updated = entries.attribute(report, trace)
+        self.assertEqual(updated["launch__blueberry_process_entry"], spans["launch__blueberry_process_entry"])
+        self.assertEqual(updated["command_ready__blueberry_process_entry"], 2)
+        pair["candidate"]["command_ready"] = 11
+        with self.assertRaisesRegex(ValueError, "host precedes"):
             entries.attribute(report, trace)
 
 

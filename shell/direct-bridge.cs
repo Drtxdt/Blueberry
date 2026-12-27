@@ -1024,10 +1024,20 @@ namespace Blueberry.Direct {
             // low surrogate. Wait for PSReadLine to confirm the complete pair.
             if (SplitsPair(line,cursor) || Unpaired(line)) { displayed=null; return; }
             revision++; displayed = null;
+            long[] dispatchPoints=null;
             if(diagnostic && editorTracePoints!=null) {
                 long[] points=editorTracePoints();
-                string[] stages={"editor_loop_enter","editor_begin_complete","editor_key_received","editor_native_dispatch","editor_native_complete"};
-                for(int i=0;i<points.Length;i++) if(points[i]!=0) TracePoint(stages[i],revision,-1,points[i]);
+                // Complete native edits already have a query to carry these
+                // clocks. Avoid five extra pipe writes before layout. Keep
+                // partial and in-handler observations on the original path.
+                if(!force && operation=="query" && (queuedInput==null || queuedInput.Count==0) &&
+                    points.Length==5 && points[0]>0 && points[0]<=points[1] && points[1]<=firstKey &&
+                    firstKey<=points[2] && points[2]<=points[3] && points[3]<=points[4] && points[4]<=confirmed) {
+                    dispatchPoints=points;
+                } else {
+                    string[] stages={"editor_loop_enter","editor_begin_complete","editor_key_received","editor_native_dispatch","editor_native_complete"};
+                    for(int i=0;i<Math.Min(points.Length,stages.Length);i++) if(points[i]!=0) TracePoint(stages[i],revision,-1,points[i]);
+                }
             }
             // Do not spend a 4 ms response budget for each character already
             // queued in a paste/burst. The final confirmed edit sends a query.
@@ -1039,7 +1049,7 @@ namespace Blueberry.Direct {
             long audited=diagnostic ? Stopwatch.GetTimestamp() : 0;
             if (!EditorHooks && AutomaticMenu) { try { AuditBindings(); } catch(Exception error) { Disable(error.GetBaseException().Message); return; } }
             if(diagnostic) TraceStage("direct_binding_audit",Stopwatch.GetTimestamp()-audited,installed.Count);
-            var query=new Dictionary<string, object>(diagnostic ? 16 : 13) {
+            var query=new Dictionary<string, object>(diagnostic ? 18 : 13) {
                 {"event", operation}, {"manual", manualActive || force || searching}, {"searching",searching}, {"resources",resources}, {"revision", revision}, {"line", line}, {"cursor", cursor},
                 {"cwd", directory}
             };
@@ -1058,6 +1068,9 @@ namespace Blueberry.Direct {
                 query["layout_start_qpc"]=layoutStart;
                 if (firstKey>0 && operation=="query") query["first_key_qpc"]=firstKey;
                 query["confirmed_qpc"]=confirmed;
+                if(dispatchPoints!=null) query["editor_qpc"]=dispatchPoints;
+                // Cumulative, process-wide. It does not measure pause time.
+                query["gen0_collections"]=GC.CollectionCount(0);
             }
             Send(query);
             TracePoint("editor_confirmed",revision,-1,confirmed);

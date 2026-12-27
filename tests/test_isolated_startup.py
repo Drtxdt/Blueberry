@@ -46,7 +46,17 @@ class IsolatedEntryTests(unittest.TestCase):
                 self.assertTrue(check)
                 cmd[-1].write_text("::StartProfile(", encoding="utf-8")
 
-            with patch("subprocess.check_output", return_value=str(profile).encode()), \
+            def query(cmd, env):
+                self.assertEqual(cmd[0], shell)
+                # Already present before even the first profile lookup.
+                for name, variable in (("Local", "LOCALAPPDATA"), ("Roaming", "APPDATA")):
+                    folder = user / "AppData" / name
+                    self.assertTrue(folder.is_dir())
+                    self.assertTrue(Path(env[variable]).is_dir())
+                    self.assertNotEqual(folder.resolve(), Path(env[variable]).resolve())
+                return str(profile).encode()
+
+            with patch("subprocess.check_output", side_effect=query), \
                     patch("subprocess.run", side_effect=install):
                 env, path, record = ENTRY["prepare"](base, shell, exe, stock)
             self.assertEqual(json.loads(path.read_bytes()), record)

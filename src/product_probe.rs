@@ -227,6 +227,8 @@ struct Sample {
 #[derive(Default, serde::Serialize)]
 struct StartupPoints {
     launch: Option<i64>,
+    #[serde(flatten)]
+    spawn: crate::pty::SpawnPoints,
     prompt: Option<i64>,
     key_sent: Option<i64>,
     echo: Option<i64>,
@@ -359,6 +361,7 @@ fn measure(
     beta_metrics::wait_for_prompt(&mut harness, TIMEOUT)?;
     let mut observations = trace_path.map(|_| StartupPoints {
         launch: harness.spawn_qpc,
+        spawn: harness.spawn_points,
         prompt: harness.last_output_qpc(),
         ..Default::default()
     });
@@ -497,6 +500,7 @@ fn measure(
         (None, None, status)
     };
     status["native_observer"] = json!(harness.native_observer_identity());
+    status["virtual_da1_reply"] = json!(harness.answered_opening());
     Ok(Sample {
         first_prompt,
         first_input,
@@ -685,6 +689,7 @@ pub fn run_with_options(
     let mut editors = Vec::new();
     let mut plain_editors = Vec::new();
     let mut observers = Vec::new();
+    let mut virtual_da1_reply = None;
     let mut process_trees = Vec::new();
     let mut orders = Vec::new();
     let mut cache_observations = Vec::new();
@@ -760,6 +765,14 @@ pub fn run_with_options(
             "paired observer identities differ"
         );
         observers.push(product.status["native_observer"].clone());
+        let reply = product.status["virtual_da1_reply"]
+            .as_bool()
+            .context("missing virtual terminal status")?;
+        ensure!(
+            baseline.status["virtual_da1_reply"] == reply
+                && *virtual_da1_reply.get_or_insert(reply) == reply,
+            "virtual terminal handshake changed in pair {index}"
+        );
         process_trees.push(json!({"plain":baseline.status["process_tree_after_timing"], "candidate":product.status["process_tree_after_timing"]}));
         if let Some(first) = plain_editors.first() {
             ensure!(
@@ -868,6 +881,7 @@ pub fn run_with_options(
     report["probe_executable_sha256"] =
         json!(metrics::executable_sha256(&std::env::current_exe()?)?);
     report["native_observers"] = json!(observers);
+    report["virtual_da1_reply"] = json!(virtual_da1_reply);
     report["process_trees_after_timing"] = json!(process_trees);
     report["process_tree_observation"] = json!(
         "untimed snapshot after candidate measurements; transient startup processes are not captured"

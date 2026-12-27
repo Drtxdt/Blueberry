@@ -24,7 +24,11 @@ def checked_profile(user, raw):
 def prepare(base, shell, exe, original):
     base.mkdir()
     user = base / "user"
-    for folder in (user / "Documents", base / "app", base / "local", base / "temp"):
+    # Desktop CLR also resolves known folders under USERPROFILE. A missing
+    # directory can yield an empty path, sending ModuleAnalysisCache into
+    # the working directory. Keep these apart from the per-pair app cache.
+    for folder in (user / "Documents", user / "AppData" / "Local", user / "AppData" / "Roaming",
+                   base / "app", base / "local", base / "temp"):
         folder.mkdir(parents=True)
     env = dict(os.environ, HOME=str(user), USERPROFILE=str(user), APPDATA=str(base / "app"),
                LOCALAPPDATA=str(base / "local"), TEMP=str(base / "temp"), TMP=str(base / "temp"),

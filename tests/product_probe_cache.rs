@@ -48,6 +48,11 @@ fn startup_probe_distinguishes_isolated_cold_and_warm_metadata() -> Result<()> {
             fixture.path().display()
         );
         let value: Value = serde_json::from_slice(&fs::read(report)?)?;
+        let virtual_observer = value["native_observers"][0].is_null();
+        ensure!(
+            value["virtual_da1_reply"] == virtual_observer,
+            "only the virtual observer should reply to the pinned ConPTY opening"
+        );
         if mode == "cold" {
             ensure!(value["diagnostic_only"] == true);
             for (index, pair) in value["startup_qpc"]
@@ -89,12 +94,28 @@ fn startup_probe_distinguishes_isolated_cold_and_warm_metadata() -> Result<()> {
                 );
                 for side in ["plain", "candidate"] {
                     let points = &pair[side];
-                    let observed = ["launch", "prompt", "key_sent", "echo"]
-                        .map(|key| points[key].as_i64().context("missing VT/launch timestamp"))
-                        .into_iter()
-                        .collect::<Result<Vec<_>>>()?;
+                    let observed = [
+                        "launch",
+                        "conpty_loaded",
+                        "pty_opened",
+                        "command_ready",
+                        "spawn_return",
+                        "prompt",
+                        "key_sent",
+                        "echo",
+                    ]
+                    .map(|key| points[key].as_i64().context("missing VT/launch timestamp"))
+                    .into_iter()
+                    .collect::<Result<Vec<_>>>()?;
                     ensure!(observed.windows(2).all(|w| w[0] <= w[1]));
                 }
+                // The host can enter before its parent returns from spawning it.
+                ensure!(
+                    pair["candidate"]["command_ready"]
+                        .as_i64()
+                        .context("command_ready")?
+                        <= ordered[0]
+                );
                 ensure!(
                     pair["candidate"]["complete_static"]
                         .as_i64()

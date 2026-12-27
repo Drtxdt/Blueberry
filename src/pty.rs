@@ -248,8 +248,34 @@ pub fn spawn(
     rows: u16,
     cols: u16,
 ) -> Result<Session> {
+    spawn_observed(program, args, cwd, env, rows, cols, None)
+}
+
+// Parent-side diagnostics only. The new process can already be running
+// when spawn_command returns. Never use that return as the start of a
+// child-side interval, or subtract these spans from the launch metric.
+#[derive(Clone, Copy, Default, serde::Serialize)]
+pub(crate) struct SpawnPoints {
+    conpty_loaded: Option<i64>,
+    pty_opened: Option<i64>,
+    command_ready: Option<i64>,
+    spawn_return: Option<i64>,
+}
+
+pub(crate) fn spawn_observed(
+    program: &Path,
+    args: &[String],
+    cwd: &Path,
+    env: &BTreeMap<String, String>,
+    rows: u16,
+    cols: u16,
+    mut points: Option<&mut SpawnPoints>,
+) -> Result<Session> {
     #[cfg(windows)]
     crate::conpty::ensure_loaded()?;
+    if let Some(p) = &mut points {
+        p.conpty_loaded = crate::trace::qpc_now();
+    }
     let pair = native_pty_system()
         .openpty(PtySize {
             rows,
@@ -258,6 +284,9 @@ pub fn spawn(
             pixel_height: 0,
         })
         .context("Cannot create a pseudoterminal")?;
+    if let Some(p) = &mut points {
+        p.pty_opened = crate::trace::qpc_now();
+    }
     let mut command = CommandBuilder::new(program);
     // portable-pty refreshes registry environment values on Windows. Preserve
     // the actual launching session instead (virtualenvs, PATH edits, etc.).
@@ -293,10 +322,16 @@ pub fn spawn(
             command.env("PSModulePath", std::env::join_paths(paths)?);
         }
     }
+    if let Some(p) = &mut points {
+        p.command_ready = crate::trace::qpc_now();
+    }
     let child = pair
         .slave
         .spawn_command(command)
         .with_context(|| format!("Cannot start {}", program.display()))?;
+    if let Some(p) = points {
+        p.spawn_return = crate::trace::qpc_now();
+    }
     drop(pair.slave);
     let reader = pair.master.try_clone_reader()?;
     let writer = pair.master.take_writer()?;

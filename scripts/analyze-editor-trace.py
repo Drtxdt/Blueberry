@@ -59,6 +59,23 @@ def dispatch_spans(stages, frequency):
     return {a + "__" + b: (stages[b] - stages[a]) * 1000 / frequency for a, b in pairs}
 
 
+def gen0_counts(events):
+    """Same-process snapshots at dispatch. A change does not time a pause."""
+    counts = {}
+    for event in events:
+        if event.get("event") != "editor_gen0_collections":
+            continue
+        revision, count = event.get("revision"), event.get("count")
+        if type(revision) is not int or revision < 0:
+            continue
+        # Ambiguous revisions cannot be attributed to a menu.
+        if revision in counts or type(count) is not int or not 0 <= count <= 2**31 - 1:
+            counts[revision] = None
+        else:
+            counts[revision] = count
+    return counts
+
+
 def analyze(report, traces, frequency):
     rows = []
     last_path = None
@@ -68,6 +85,7 @@ def analyze(report, traces, frequency):
                 trace = traces / f"{scenario['name']}-{label}-{index // 10}.jsonl"
                 if trace != last_path:
                     events = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()]
+                    collections = gen0_counts(events)
                     last_path = trace
                 points = [e for e in events if "qpc" in e]
                 start, end = sample["input_qpc"], sample["menu_arrival_qpc"]
@@ -82,6 +100,12 @@ def analyze(report, traces, frequency):
                     names = ["input", "editor_confirmed", "direct_frame_ready", "editor_frame_received",
                              "editor_refresh_enter", "editor_menu_written", "vt_arrival"]
                     row.update(revision=rev, frame_id=frame, qpc=stages)
+                    current = collections.get(rev)
+                    if current is not None:
+                        row["gen0_collections"] = current
+                        previous = collections.get(rev - 1)
+                        if previous is not None and previous <= current:
+                            row["gen0_since_previous_revision"] = current - previous
                     detail = dispatch_spans(stages, frequency)
                     if detail is not None:
                         row["dispatch_spans_ms"] = detail

@@ -110,6 +110,35 @@ fn query_layout_ticks(
     (confirmed <= start && start <= end && end <= dispatched).then_some((start, end))
 }
 
+// The five slots are the fixed GetEditorTracePoints v1 order. Only accept
+// a complete native edit in the current query. Stage names never come from
+// the request, and a malformed diagnostic cannot block completion.
+fn query_editor_ticks(request: &Value, confirmed: i64) -> Option<[i64; 5]> {
+    if request["event"] != "query" {
+        return None;
+    }
+    let [enter, begin, last, dispatch, complete] = request["editor_qpc"].as_array()?.as_slice()
+    else {
+        return None;
+    };
+    let first = request["first_key_qpc"].as_i64()?;
+    let ticks = [
+        enter.as_i64()?,
+        begin.as_i64()?,
+        last.as_i64()?,
+        dispatch.as_i64()?,
+        complete.as_i64()?,
+    ];
+    (ticks[0] > 0
+        && ticks[0] <= ticks[1]
+        && ticks[1] <= first
+        && first <= ticks[2]
+        && ticks[2] <= ticks[3]
+        && ticks[3] <= ticks[4]
+        && ticks[4] <= confirmed)
+        .then_some(ticks)
+}
+
 // Bound automatic refresh traffic *before* it fills the pipe. The bridge
 // already keeps only the newest pending list, but cannot do that until it
 // has read and decoded every preceding frame. Never hold control messages.
@@ -1294,6 +1323,30 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             query_layout_ticks(&value, confirmed, dispatched)
                         {
                             let revision = value["revision"].as_u64();
+                            if let Some(ticks) = query_editor_ticks(&value, confirmed) {
+                                for (stage, qpc) in [
+                                    "editor_loop_enter",
+                                    "editor_begin_complete",
+                                    "editor_key_received",
+                                    "editor_native_dispatch",
+                                    "editor_native_complete",
+                                ]
+                                .into_iter()
+                                .zip(ticks)
+                                {
+                                    trace.point(stage, revision, None, qpc);
+                                }
+                            }
+                            if let Some(count) = value["gen0_collections"].as_u64()
+                                && count <= i32::MAX as u64
+                            {
+                                trace.event(
+                                    "editor_gen0_collections",
+                                    revision,
+                                    None,
+                                    Some(count as usize),
+                                );
+                            }
                             if let Some(first) = value["first_key_qpc"].as_i64()
                                 && first > 0
                                 && first <= confirmed
@@ -2061,6 +2114,38 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn editor_clock_batch_is_optional_and_bound_to_the_query() {
+        let read = |ticks: Value| {
+            query_editor_ticks(
+                &json!({"event":"query", "first_key_qpc":4, "editor_qpc":ticks}),
+                9,
+            )
+        };
+        assert_eq!(read(json!([1, 2, 5, 6, 7])), Some([1, 2, 5, 6, 7]));
+        assert_eq!(read(json!([2, 4, 4, 9, 9])), Some([2, 4, 4, 9, 9]));
+        for invalid in [
+            Value::Null,
+            json!([]),
+            json!([1, 2, 5, 6]),
+            json!([1, 2, 5, 6, 7, 8]),
+            json!([1, 2, "5", 6, 7]),
+            json!([0, 2, 5, 6, 7]),
+            json!([3, 2, 5, 6, 7]),
+            json!([1, 5, 5, 6, 7]),
+            json!([1, 2, 3, 6, 7]),
+            json!([1, 2, 6, 5, 7]),
+            json!([1, 2, 5, 7, 6]),
+            json!([1, 2, 5, 6, 10]),
+        ] {
+            assert_eq!(read(invalid), None);
+        }
+        let stale = json!({"event":"cancel", "first_key_qpc":4, "editor_qpc":[1, 2, 5, 6, 7]});
+        assert_eq!(query_editor_ticks(&stale, 9), None);
+        let old = json!({"event":"query", "first_key_qpc":4});
+        assert_eq!(query_editor_ticks(&old, 9), None);
+    }
 
     #[test]
     fn query_layout_diagnostics_require_an_ordered_pair_within_the_request() {

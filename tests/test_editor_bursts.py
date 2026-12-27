@@ -16,6 +16,27 @@ def edit(revision, length, stamp):
 
 
 class EditorTraceTests(unittest.TestCase):
+    def test_process_counts_only_compare_adjacent_unambiguous_revisions_in_one_trace(self):
+        def gc(rev, count):
+            return dict(event="editor_gen0_collections", revision=rev, count=count)
+
+        sample = dict(input_qpc=1000, menu_arrival_qpc=4000)
+        observations = dict(observations=[sample])
+        scenario = dict(name="git", cache_miss=observations, cache_hit=observations)
+        menu = edit(4, 2, 2000) + [dict(event="editor_menu_written", revision=4, frame_id=3, qpc=3000)]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            miss = menu + [gc(3, 0), gc(4, 2), gc(5, 8)]
+            (root / "git-miss-0.jsonl").write_text("\n".join(map(json.dumps, miss)), encoding="utf-8")
+            for extra in [[], [gc(4, 3)], [gc(2, 1), gc(4, 4)], [gc(3, 5), gc(4, 4)],
+                          [gc(3, 1), gc(4, 2), gc(4, 2)], [gc(3, False), gc(4, 2)]]:
+                (root / "git-hit-0.jsonl").write_text("\n".join(map(json.dumps, menu + extra)), encoding="utf-8")
+                first, second = TRACE["analyze"](dict(scenarios=[scenario]), root, 1_000_000)
+                self.assertEqual(first["gen0_collections"], 2)
+                self.assertEqual(first["gen0_since_previous_revision"], 2)
+                self.assertNotIn("gen0_since_previous_revision", second)
+                self.assertEqual(first["spans_ms"], second["spans_ms"])
+
     def test_optional_layout_spans_partition_confirmation_to_frame(self):
         stages = dict(editor_confirmed=1000, direct_layout_start=1500, direct_layout_end=2100,
                       direct_query_dispatch=2600, direct_frame_ready=3500)
