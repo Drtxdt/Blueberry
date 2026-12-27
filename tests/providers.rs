@@ -535,6 +535,61 @@ fn git_dynamic_context_does_not_mix_refs_with_paths_or_creation_names() {
 }
 
 #[test]
+fn cargo_manifest_errors_identify_the_file_before_a_long_path_in_both_languages() {
+    use blueberry::config::Config;
+    use blueberry::menu::{FormView, MenuState, render_with_state};
+
+    let base = tempdir().unwrap();
+    let root = base.path().join("long-project-".repeat(8));
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("Cargo.toml"), "[workspace\nbroken").unwrap();
+    for (name, zh, en) in [
+        ("Cargo.toml", "解析 Cargo 清单失败", "Cargo parse error"),
+        ("other.toml", "读取 Cargo 清单失败", "Cargo read error"),
+    ] {
+        let request = query("cargo", &["test", "--manifest-path", name, "-p"], "", &root);
+        let result = collect(&request, &AtomicBool::new(false));
+        assert!(result.incomplete && result.candidates.is_empty());
+        let issue = result.diagnostics.first().expect("missing diagnostic");
+        assert!(issue.contains(root.join(name).to_string_lossy().as_ref()));
+        for (lang, action) in [("zh-CN", zh), ("en-US", en)] {
+            let config: Config = toml::from_str(&format!("[ui]\nlanguage='{lang}'")).unwrap();
+            let form = FormView {
+                preview: "cargo test -p".into(),
+                label: "工作区包".into(),
+                position: 1,
+                count: 1,
+            };
+            for width in [24, 40, 100] {
+                let frame = render_with_state(
+                    &[Default::default()],
+                    0,
+                    "",
+                    width,
+                    &config,
+                    MenuState {
+                        command: "cargo test",
+                        form: Some(&form),
+                        diagnostic: Some(issue),
+                        ..Default::default()
+                    },
+                    12,
+                );
+                assert!(frame.width <= width);
+                assert!(
+                    frame
+                        .lines
+                        .iter()
+                        .any(|line| line.contains(name) && (width < 40 || line.contains(action))),
+                    "missing {name} or {action} at {width} columns: {:?}",
+                    frame.lines
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn cargo_provider_reads_workspace_members_features_and_targets() {
     let root = tempdir().unwrap();
     fs::create_dir(root.path().join("crates")).unwrap();
@@ -1315,7 +1370,7 @@ fn cargo_nested_workspace_updates_and_invalid_manifests_are_reported() {
         invalid
             .diagnostics
             .iter()
-            .any(|diagnostic| diagnostic.contains("解析 Cargo 清单"))
+            .any(|diagnostic| diagnostic.starts_with("Cargo.toml · 解析 Cargo 清单失败"))
     );
 
     fs::write(

@@ -2478,6 +2478,16 @@ fn cargo_excluded(root: &Path, package_root: &Path, patterns: &[String]) -> bool
     })
 }
 
+// A form can show only one clipped line. Keep the failing file and operation
+// visible even when the absolute path alone is wider than the terminal.
+fn cargo_manifest_error(path: &Path, message: &str, error: impl std::fmt::Display) -> String {
+    let name = path
+        .file_name()
+        .unwrap_or(path.as_os_str())
+        .to_string_lossy();
+    format!("{name} · {message} · {} · {error}", path.display())
+}
+
 fn load_cargo_project(
     manifest: &Path,
     cancelled_flag: &AtomicBool,
@@ -2491,20 +2501,14 @@ fn load_cargo_project(
     let text = match read_limited(manifest, MANIFEST_LIMIT) {
         Ok(text) => text,
         Err(error) => {
-            diagnostics.push(format!(
-                "读取 Cargo 清单 {} 失败：{error}",
-                manifest.display()
-            ));
+            diagnostics.push(cargo_manifest_error(manifest, "读取 Cargo 清单失败", error));
             return (CargoProject::default(), diagnostics, true);
         }
     };
     let value: toml::Value = match toml::from_str(&text) {
         Ok(value) => value,
         Err(error) => {
-            diagnostics.push(format!(
-                "解析 Cargo 清单 {} 失败：{error}",
-                manifest.display()
-            ));
+            diagnostics.push(cargo_manifest_error(manifest, "解析 Cargo 清单失败", error));
             return (CargoProject::default(), diagnostics, true);
         }
     };
@@ -2600,9 +2604,10 @@ fn load_cargo_project(
             let text = match read_limited(&child_manifest, MANIFEST_LIMIT) {
                 Ok(text) => text,
                 Err(error) => {
-                    diagnostics.push(format!(
-                        "读取 Cargo 清单 {} 失败：{error}",
-                        child_manifest.display()
+                    diagnostics.push(cargo_manifest_error(
+                        &child_manifest,
+                        "读取 Cargo 清单失败",
+                        error,
                     ));
                     incomplete = true;
                     continue;
@@ -2611,9 +2616,10 @@ fn load_cargo_project(
             let value: toml::Value = match toml::from_str(&text) {
                 Ok(value) => value,
                 Err(error) => {
-                    diagnostics.push(format!(
-                        "解析 Cargo 清单 {} 失败：{error}",
-                        child_manifest.display()
+                    diagnostics.push(cargo_manifest_error(
+                        &child_manifest,
+                        "解析 Cargo 清单失败",
+                        error,
                     ));
                     incomplete = true;
                     continue;

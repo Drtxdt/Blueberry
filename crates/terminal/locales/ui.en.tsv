@@ -14,6 +14,8 @@ Blueberry 工作台/模板	Blueberry / Templates
 Blueberry 工作台/项目	Blueberry / Project
 CMake 构建目录	CMake build directory
 Cargo 特性	Cargo features
+读取 Cargo 清单失败	Cargo read error
+解析 Cargo 清单失败	Cargo parse error
 Git 分支	Git branches
 Git 引用	Git refs
 HTTP 请求使用的代理地址	Proxy for HTTP requests
