@@ -407,12 +407,54 @@ fn doctor_does_not_recommend_continuing_in_a_crashed_shell() {
         assert!(out.status.success());
         let data: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
         assert_eq!(data["recovery"]["editor_exit_code"], 0xe0434352u32);
-        assert!(
-            data["recovery"]["restore"]
-                .as_str()
-                .unwrap()
-                .starts_with(message)
+        assert_eq!(
+            data["recovery"]["reference"],
+            "https://github.com/PowerShell/PowerShell/issues/28299"
         );
+        let hint = if lang == "en-US" {
+            "The exit code alone"
+        } else {
+            "仅凭退出码"
+        };
+        assert!(data["recovery"]["check"].as_str().unwrap().contains(hint));
+        let plain = cli(dir.path())
+            .env("BLUEBERRY_SESSION_DIR", dir.path())
+            .env("BLUEBERRY_LANG", lang)
+            .arg("doctor")
+            .output()
+            .unwrap();
+        assert!(plain.status.success());
+        let notice = String::from_utf8(plain.stdout).unwrap();
+        assert!(notice.contains("0xE0434352") && notice.contains(hint));
+        assert!(notice.contains("Ctrl+C") && notice.contains("#28299"));
+        let restore = data["recovery"]["restore"].as_str().unwrap();
+        let advice = if lang == "en-US" {
+            "Check the last command's effects"
+        } else {
+            "检查上一条命令是否已经生效"
+        };
+        assert!(restore.starts_with(message));
+        assert!(restore.contains(advice) && notice.contains(advice));
+    }
+}
+
+#[test]
+fn doctor_does_not_attribute_other_exit_codes_to_a_ctrl_c_race() {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("config.toml"), "").unwrap();
+    fs::write(
+        dir.path().join("adapter.json"),
+        r#"{"editor_exit_code":513,"disabled_reason":"exit after Ctrl+C"}"#,
+    )
+    .unwrap();
+    for args in [&["doctor"][..], &["doctor", "--json"]] {
+        let out = cli(dir.path())
+            .env("BLUEBERRY_SESSION_DIR", dir.path())
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        assert!(!String::from_utf8(out.stdout).unwrap().contains("28299"));
     }
 }
 

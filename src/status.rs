@@ -5,6 +5,27 @@ use std::{
     sync::{Arc, Condvar, Mutex},
     thread,
 };
+
+// An exit code cannot identify a particular exception or prove that the
+// interrupted command did nothing. Never replay or print the last input.
+pub const CLR_EXCEPTION_EXIT: u32 = 0xe0434352;
+
+pub fn clr_exit_notice(english: bool) -> &'static str {
+    if english {
+        "PowerShell exited with 0xE0434352 (possible .NET exception). No commands were replayed. Open the same launcher again. Check the last command's effects before retrying."
+    } else {
+        "PowerShell 以 0xE0434352 退出，可能遇到了 .NET 异常。未重放命令。请从原入口打开新会话，重试前先检查上一条命令是否已经生效。"
+    }
+}
+
+pub fn interrupt_check(english: bool) -> &'static str {
+    if english {
+        "If this followed Ctrl+C in a native program, compare the ObjectDisposedException stack with PowerShell #28299. The exit code alone cannot identify the cause."
+    } else {
+        "若在按 Ctrl+C 中断外部程序后退出，可将 ObjectDisposedException 异常栈与 PowerShell #28299 对照。仅凭退出码无法确定原因。"
+    }
+}
+
 #[derive(Default)]
 struct Pending {
     value: Option<(Value, bool)>,

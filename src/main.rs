@@ -1159,14 +1159,19 @@ fn run_doctor(
                 let reason = status["disabled_reason"].as_str().filter(|r| !r.is_empty())?;
                 let exited = status["editor_exit_code"].as_u64();
                 let restore = match (exited, english) {
-                    (Some(_), true) => "The shell exited. Start a new session. No commands were replayed.",
-                    (Some(_), false) => "Shell 已退出，请启动新会话。未重放命令。",
+                    (Some(_), true) => "The shell exited. No commands were replayed. Open the same launcher again. Check the last command's effects before retrying.",
+                    (Some(_), false) => "Shell 已退出，未重放命令。请从原入口打开新会话，重试前先检查上一条命令是否已经生效。",
                     (None, true) => "Native editing is still available. Exit this shell before restarting the standalone launcher.",
                     (None, false) => "原生编辑仍可使用。退出当前子会话后可重新启动独立入口。",
                 };
                 let mut recovery = serde_json::json!({"reason":reason,"action":"blueberry run --no-profile","restore":restore});
                 if let Some(code) = exited {
                     recovery["editor_exit_code"] = code.into();
+                    if code == u64::from(blueberry::status::CLR_EXCEPTION_EXIT) {
+                        recovery["check"] = blueberry::status::interrupt_check(english).into();
+                        recovery["reference"] =
+                            "https://github.com/PowerShell/PowerShell/issues/28299".into();
+                    }
                 }
                 Some(recovery)
             })
@@ -1242,6 +1247,15 @@ fn run_doctor(
             return Ok(1);
         }
     };
+    if adapter
+        .as_ref()
+        .and_then(|s| s["editor_exit_code"].as_u64())
+        == Some(u64::from(blueberry::status::CLR_EXCEPTION_EXIT))
+    {
+        let english = settings.ui.language.english();
+        println!("{}", blueberry::status::clr_exit_notice(english));
+        println!("{}", blueberry::status::interrupt_check(english));
+    }
     let specs = catalog_directory(&settings, config_path);
     let catalog = load_catalog(&specs)?;
     let report = match Catalog::check_dir(&specs) {

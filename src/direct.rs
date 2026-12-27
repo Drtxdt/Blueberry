@@ -1956,12 +1956,8 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
     };
     // The pipe can close before the process handle signals. Prefer the
     // observed shell exit over a secondary disconnect. Never replay input.
-    if code == 0xe0434352 {
-        let reason = if settings.ui.language.english() {
-            "PowerShell exited with 0xE0434352 (possible unhandled .NET exception). Check for PowerShell updates or start a new session with blueberry run --no-profile. No commands were replayed."
-        } else {
-            "PowerShell 以 0xE0434352 退出，可能遇到了未处理的 .NET 异常。请检查 PowerShell 更新，或用 blueberry run --no-profile 启动新会话。未重放命令。"
-        };
+    if code == crate::status::CLR_EXCEPTION_EXIT {
+        let reason = crate::status::clr_exit_notice(settings.ui.language.english());
         eprintln!("Blueberry: {reason}");
         adapter_status["automatic_menu"] = json!(false);
         adapter_status["editor_exit_code"] = json!(code);
