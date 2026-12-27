@@ -1,0 +1,360 @@
+{
+  "package": {
+    "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+    "tar": "c9d128737548bb3574a361786c2867bb99aea38738290054356eeae108a4107b",
+    "linux": "a4750c795d1f9312d849ede3e395c36f77c7367cbc64617a9fec049c2c314d45",
+    "win": "A0D9E8A0ED5F5078F4AB1CDAF25716181433726B416B72C178ADE0D55EC122A5",
+    "zip": "99A4D9CAEDED30AA2BC36EAB95087379478EEA954A5DD427E6B7A6B60E31E812"
+  },
+  "stability": {
+    "current": {
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+      "cases": [
+        {
+          "name": "interrupt",
+          "sha256": "2F6CD6E74DE9EA0BCE5010DAF6CA8C42D454E3AE44FA43AA68361142EDED1C49",
+          "count": 60,
+          "target": "direct_terminal",
+          "success": true,
+          "attempted": 60,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "test_binary_sha256": "68DE1005603EDB4237923091FA5495CD5436A0A2968898A361BB1495D4246533"
+        },
+        {
+          "name": "resize",
+          "sha256": "095D4CD4B246B96115697CD29B010CBE0E72A5AA1A15706AE8656F086A1A5B6D",
+          "count": 60,
+          "target": "direct_terminal",
+          "success": true,
+          "attempted": 60,
+          "test": "direct_selected_frame_navigation_survives_resize_and_disconnect",
+          "test_binary_sha256": "BFCF7B92629FBDF0441B5D98D2FAF2BCEAA567B01ED80C6B73331263CFF5E9FA"
+        },
+        {
+          "name": "history",
+          "sha256": "A822677FDF9D960835286F0BA44BED919D581AF779AC1D5F88131DEAA60A8C2E",
+          "count": 60,
+          "target": "direct_terminal",
+          "success": true,
+          "attempted": 60,
+          "test": "direct_empty_up_keeps_native_history_until_a_real_edit",
+          "test_binary_sha256": "0E400B4D574F97FD673AD1A2FAEC9ECF13CDB390F2175F4E76D15565686A9FB6"
+        },
+        {
+          "name": "timeout",
+          "sha256": "89C8D77A46073E772FF5E7F3E4985791687CC0D92074712E247E3BEAB0F41DF8",
+          "count": 60,
+          "target": "tools_terminal",
+          "success": true,
+          "attempted": 60,
+          "test": "hanging_version_and_help_leave_search_resize_and_exit_responsive",
+          "test_binary_sha256": "0F2045224C64DEB8955ECAF803D879340D7006050C74BDF6E9B93F034D472E48"
+        }
+      ],
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "product": "A0D9E8A0ED5F5078F4AB1CDAF25716181433726B416B72C178ADE0D55EC122A5",
+      "pwsh": "7.7.0",
+      "interrupt_traces": 120,
+      "successful_editor_exits": 120,
+      "private_editor": "bd4c7f35f4bb8ee3f16395a5d1d4e58e23602c0800829399a7cdc5e15aa199cd",
+      "failures": []
+    },
+    "lts": {
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "product": "A0D9E8A0ED5F5078F4AB1CDAF25716181433726B416B72C178ADE0D55EC122A5",
+      "pwsh": "7.6.11",
+      "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "cases": [
+        {
+          "success": true,
+          "count": 60,
+          "sha256": "DBBA2B26A3844E65F00BD7FE66D965598E5896EC6A9033A8D2321D83955DB107",
+          "name": "interrupt",
+          "attempted": 60,
+          "target": "direct_terminal",
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "test_binary_sha256": "4CA541E3FFCFAA61F5368536587AA0834A85EDFEE13ED874F07B519D01C8A47C"
+        }
+      ],
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "interrupt_traces": 120,
+      "successful_editor_exits": 120,
+      "private_editor": "bd4c7f35f4bb8ee3f16395a5d1d4e58e23602c0800829399a7cdc5e15aa199cd",
+      "failures": []
+    },
+    "ps51-200": {
+      "product": "A0D9E8A0ED5F5078F4AB1CDAF25716181433726B416B72C178ADE0D55EC122A5",
+      "pwsh": "5.1.26100.10248",
+      "psrl_dll": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+      "psrl": "56B02111F8C59A67AA10A06C6DED3C014FBC4C0BEE485C51AB71D2D6D81C6D26",
+      "cases": [
+        {
+          "target": "direct_terminal",
+          "count": 60,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "success": true,
+          "attempted": 60,
+          "name": "interrupt",
+          "sha256": "9D9161DC1C4444D8F21D34AE4A634F23EEC19D75EABA3850CF227F4E05D2FD4C",
+          "test_binary_sha256": "871A0BA7E21F568BB6F0BA7331CE0DDED627B14F40C0EE166942B5988FBF0819"
+        }
+      ],
+      "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "interrupt_traces": 120,
+      "successful_editor_exits": 120,
+      "private_editor": "c6ec4318a052512f0d83b6d3b8090506f3596d81918a28d36a21e3f489ab32e9",
+      "failures": []
+    },
+    "ps51-245": {
+      "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "pwsh": "5.1.26100.10248",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "product": "A0D9E8A0ED5F5078F4AB1CDAF25716181433726B416B72C178ADE0D55EC122A5",
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "cases": [
+        {
+          "count": 60,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "sha256": "A63FDC59A8186065A3F94ED9B8D6924B703981EE71F758F8567EA72D6467907B",
+          "success": true,
+          "attempted": 60,
+          "name": "interrupt",
+          "target": "direct_terminal",
+          "test_binary_sha256": "081329EABB736B8758430FA7F88C0F5B1695CC8016A2A8C87B6DF072E9CD0725"
+        }
+      ],
+      "interrupt_traces": 120,
+      "successful_editor_exits": 120,
+      "private_editor": "bd4c7f35f4bb8ee3f16395a5d1d4e58e23602c0800829399a7cdc5e15aa199cd",
+      "failures": []
+    }
+  },
+  "bilingual": {
+    "log": "a74516c9288472c95f40ec4473d913846524ea9ebc4d290d1dc58ed44f0ba459",
+    "edits": 144
+  },
+  "terminal": {
+    "powershell.exe-2.0.0-input": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "94684a08458021beb1ea15c4f0b7e72fb8b37f7961fb744e885ad0c30637b721"
+    },
+    "powershell.exe-2.0.0-startup": {
+      "passed": 8,
+      "ignored": 0,
+      "sets": 1,
+      "log": "e91e6d4241738c20ed1b4445a9a68d6e38081fb62dd3d555051168d8abbb8819"
+    },
+    "powershell.exe-2.0.0-workflows": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "5fdaf362e458379668681c220924c303fec5ddc788e8ab4ce4e65856e14f2d3c"
+    },
+    "powershell.exe-2.4.5-input": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "14d47e425a3a768abe1bd94468363eaa4d1d0f96375d0a3eadf3cdddb954b85f"
+    },
+    "powershell.exe-2.4.5-startup": {
+      "passed": 8,
+      "ignored": 0,
+      "sets": 1,
+      "log": "af5513db06e37e479f5c2fa703a941b9a642594c4b82bdecbbbc79891741723c"
+    },
+    "powershell.exe-2.4.5-workflows": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "b019f144200eafb3652dd11e84fd2c569f97de48f791e7f53bb2ba8203cfa812"
+    },
+    "pwsh.exe-2.4.5-input": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "c61847d7309ecf46c03523c093daaebd0a0ab58740d1369071bf0713d1c079fd"
+    },
+    "pwsh.exe-2.4.5-startup": {
+      "passed": 8,
+      "ignored": 0,
+      "sets": 1,
+      "log": "27eb9ed38f2c95b6a1e7ca7c757e948f46c8b9cb4920974590b9e8c3e1f5c942"
+    },
+    "pwsh.exe-2.4.5-workflows": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "f5ccb81b3a9930557e24b2e0ac63049891b482f36774490816776f3a45d610ae"
+    },
+    "ui": {
+      "passed": 3,
+      "ignored": 0,
+      "sets": 2,
+      "log": "663230557d13fc3810c43db8fb8748d0f552cc0404fabe28a416dad4b36b90c6"
+    }
+  },
+  "wsl": {
+    "program": "a4750c795d1f9312d849ede3e395c36f77c7367cbc64617a9fec049c2c314d45",
+    "checks_passed": 13,
+    "checksums": {
+      "bash.log": "4bf37da7ddecbd86b826d7fa5c2c66dde127d2f4455a0504c9c1fab1cffb1f6f",
+      "clean.log": "218ed9f69dcdfa9baa53adacc28835ba363feb530678356256192759f822fd33",
+      "collector.log": "04f17cfbf77232234d91c63a72b51e69b0c6aa60b7340e450dfd96db0ef74db4",
+      "cpwsh.log": "38bfa5538bec7ea379f66efcce093db1e2c524e1e0d6d9a07467ded64371da2d",
+      "daily.log": "10a9f27268d46abafff49a6455be8b9343cca99f0d02f869c192a694c92096b5",
+      "fish3.log": "76b2e534005eba5c25e511147c227015a45048ef0397ec78f8dc2ae7db3e1404",
+      "fish4.log": "23cde4d4fa3fe08e85e9e2dab566e79bfbd5293b4595b761f2dad1e4a456bedf",
+      "locales.log": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb",
+      "mux.log": "bb3f9becb39ae74551ae4e87d223e5c2e83031bb53c6b55a7c6131a00f6eec75",
+      "mux3.log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+      "pwsh.log": "566ad5bf26eef3ca75c9551cc9e4d1e793dbabc9618ebd1c432bb9362f1e0513",
+      "unix.log": "65f880f88b7d376edebf21f87c59b69611cfcd83df6ec6b8d9bc5db6cb91baab",
+      "unix3.log": "8f0fe7ed91d5016a0e299a46c392cc7aa019cbdfc017b2fcefeb362f03b75b23",
+      "checks.txt": "82f7182f7e087ad4b51334e67eb629f14d5a4fa8aced2dc72d6ccfe4054ab20e"
+    },
+    "bilingual": {
+      "bash": 52,
+      "zsh": 52,
+      "fish": 52,
+      "pwsh": 68
+    },
+    "visible": {
+      "clean": 32,
+      "daily": 20,
+      "bash": 30,
+      "fish3": 30,
+      "fish4": 30
+    },
+    "pty": {
+      "bash": 1,
+      "zsh": 1,
+      "fish4": 1,
+      "fish3": 1
+    },
+    "tmux": {
+      "bash": {
+        "manual": 1,
+        "automatic": 1
+      },
+      "zsh": {
+        "manual": 1,
+        "automatic": 1
+      },
+      "fish4": {
+        "manual": 1,
+        "automatic": 2
+      },
+      "fish3": {
+        "manual": 1,
+        "automatic": 2
+      }
+    },
+    "pwsh": "passed",
+    "locales": 16
+  },
+  "isolated_gui": {
+    "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+    "package_sha256": "c9d128737548bb3574a361786c2867bb99aea38738290054356eeae108a4107b",
+    "exe": "a4750c795d1f9312d849ede3e395c36f77c7367cbc64617a9fec049c2c314d45",
+    "image": "021926b96ac61733f1bce2216ba83fb29b007fcc31045c10483ec50a2b7258e7",
+    "runner": "d438c90ee0202cccb9818de14d13c68269f0d20b2229ef6aa3535b6dcfe2e98b",
+    "verifier": "7abff3a48ad1122081f5f06df58ee7eb3fbff8f7abd6954c1f67be3cfc9895ca",
+    "uid": 1000,
+    "display": "Xvfb",
+    "offline": true,
+    "physical_desktop": false,
+    "ime_composition_tested": false,
+    "case": "Zsh",
+    "language": "zh-CN",
+    "checksum_manifest": "95dc83643d1f9497e4668728f875d89a83345c971f6b3876361c88ca621fba2c",
+    "apps": {
+      "gnome-terminal": {
+        "versions": {
+          "fonts-noto-cjk": "1:20230817+repack1-3",
+          "gnome-terminal": "3.52.0-1ubuntu2",
+          "xvfb": "2:21.1.12-1ubuntu1.9",
+          "zsh": "5.9-6ubuntu2"
+        },
+        "checks": [
+          "split",
+          "narrow",
+          "focus",
+          "paste",
+          "insert",
+          "cancel",
+          "exit"
+        ],
+        "screenshots": {
+          "wide": "6072029d285d05b5cd049985036fc4bb05bf1b663f07d19d41917f140e969fe0",
+          "narrow": "3e47776382538a11f169cb01908b88afb5bc1963a164b7a5349c81d77d793948",
+          "paste": "94dd539f0ce27252eb54ef7963344e9a18e4e832e67cd6e573ae545dc7f772b8"
+        },
+        "original": "5013cc86e1e5acc1b7e0bb0b7f0bbc7feb086c0363546132a65a72a05547c6f5",
+        "log": "b8efdb6d2eb14e9115f7f2ba99e324f5bf7c9e0111c9e193f6b268a2cca69761"
+      },
+      "konsole": {
+        "versions": {
+          "fonts-noto-cjk": "1:20230817+repack1-3",
+          "konsole": "4:23.08.5-0ubuntu4",
+          "xvfb": "2:21.1.12-1ubuntu1.9",
+          "zsh": "5.9-6ubuntu2"
+        },
+        "checks": [
+          "split",
+          "narrow",
+          "focus",
+          "paste",
+          "insert",
+          "cancel",
+          "exit"
+        ],
+        "screenshots": {
+          "wide": "596df659763e6ee736823c38ee970dcb5b93a79cc868944eb4f55c6719038a5e",
+          "narrow": "f94c6637b98aaedef2fd577a58dc42fcb865fc2f616af01ad7a1f5ae2055b40c",
+          "paste": "458e8bc146d56f926f2d0e6a966ed69dbd5581cab7cfb04f800d11b4e696e497"
+        },
+        "original": "bd821e754a36d56d9667729830dc2ed0deac440dd8de1d58802e3307a0101a12",
+        "log": "ac8f83472dac9fe798f362ea9dffd5731dea8c9f98ff4935f382728891a9723f"
+      },
+      "kitty": {
+        "versions": {
+          "fonts-noto-cjk": "1:20230817+repack1-3",
+          "kitty": "0.32.2-1ubuntu0.4",
+          "xvfb": "2:21.1.12-1ubuntu1.9",
+          "zsh": "5.9-6ubuntu2"
+        },
+        "checks": [
+          "split",
+          "narrow",
+          "focus",
+          "paste",
+          "insert",
+          "cancel",
+          "exit"
+        ],
+        "screenshots": {
+          "wide": "c9e16023b7487b2aebe38faf17f4c2b58ff1d0d3e5c6b95fd035d6b9269e92c6",
+          "narrow": "71c2123a7c3e37058bd4f25ae9253f7f7532ac1c110ec5f3af791a13aef2ee32",
+          "paste": "c31648af64f5e8b45c426e01907585b27f367af2079603d819c852d4071bcbd9"
+        },
+        "original": "15219fcd7c19326de50d2873db378749f2b130bb124fb04be80d8053aa270efb",
+        "log": "086db8bfac84342ba70e3389b5de3c3c1d8cdb0c13c8cf5dbca017c847177378"
+      }
+    },
+    "tools": {
+      "scripts/test-unix-gui.py": "12a0670f3532280fd2285b005122c48c87ef990d006199dc724ba9988d0e250c",
+      "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b"
+    }
+  },
+  "receipts_for_combination": {
+    "bo-tests.json": "300397471780076416285faf09400e70d653b3c4bb4bc211684323681f6d0475",
+    "bo-gui-reviewed.json": "51a9ada2b390fac71444ba82ce3f179b36697bf18464096553b832d823ff1a7b"
+  }
+}
