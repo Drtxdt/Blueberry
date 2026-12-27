@@ -1,0 +1,947 @@
+{
+  "package": {
+    "commit": "564cf3a64de5fd60328ae3cef8204ea70190999f",
+    "tar": "31e2766441eb92eca9abd5f7033e81317d2c13b838899d6b7a0c9d5f8d8d8462",
+    "linux": "03e8c851e90dd7af5d6790d612380ed8ec6291052595de9339b948678013c555",
+    "win": "ABF4CBE4BCA3AB722AA9FF98C6DD7C481EB288A052F7F6B38BE8F4BEFCFB66CB",
+    "zip": "054CF5521B3EC73C57B3AF1FDCE8156B7A421EC9FB45756BE9CCA0F79B5894E7"
+  },
+  "stability": {
+    "current": {
+      "pwsh": "7.7.0",
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "cases": [
+        {
+          "attempted": 16,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "target": "direct_terminal",
+          "name": "interrupt",
+          "sha256": "039EAF21CA6C0446B592DD2B5282FCFD93AB2D118185C7CABEE60D77AFFA8557",
+          "count": 15,
+          "success": false,
+          "test_binary_sha256": "6CDD39EBA21F588C426FC7543525418ED306E9712422BB604761A674548F64DE"
+        },
+        {
+          "attempted": 60,
+          "test": "direct_selected_frame_navigation_survives_resize_and_disconnect",
+          "target": "direct_terminal",
+          "name": "resize",
+          "sha256": "3539F150AC90BDE02DB14EEADD58BA624704FC2EF4F77C34ECB3AAFE58860408",
+          "count": 60,
+          "success": true,
+          "test_binary_sha256": "373B49FA698E7711D2F1E8FCE64238D9BF9AFBB3270B9247EFDBBFA76C6C6CE3"
+        },
+        {
+          "attempted": 60,
+          "test": "direct_empty_up_keeps_native_history_until_a_real_edit",
+          "target": "direct_terminal",
+          "name": "history",
+          "sha256": "5A90B8BAC6820CCB80D15003E88A0D509EBAB2458B17D66A7CC54D90135E0834",
+          "count": 60,
+          "success": true,
+          "test_binary_sha256": "923B6E97C78E0E5D45BCBB5B704E76FED4381DCFA65BA03602EBA63D777F1381"
+        },
+        {
+          "attempted": 60,
+          "test": "hanging_version_and_help_leave_search_resize_and_exit_responsive",
+          "target": "tools_terminal",
+          "name": "timeout",
+          "sha256": "721048B28A9BE42AF85BC2F96DEC4143053FEC4F86C310EBAAFBB22D16BD3AC7",
+          "count": 60,
+          "success": true,
+          "test_binary_sha256": "6B955F329CA1B694514A8E79BD1FBBED19241FD8531284204C19B4F536AA6B7B"
+        }
+      ],
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "product": "ABF4CBE4BCA3AB722AA9FF98C6DD7C481EB288A052F7F6B38BE8F4BEFCFB66CB",
+      "commit": "564cf3a64de5fd60328ae3cef8204ea70190999f",
+      "interrupt_traces": 32,
+      "successful_editor_exits": 31,
+      "private_editor": "f68e499074144b651cba9575abc986750af303e7529f87746e71bae351053173",
+      "failures": [
+        {
+          "repetition": 16,
+          "adapter": "f7138794d08111983f233d659bccbb8dd7735f3ac8c43c565094bed44fd618d6",
+          "trace": "0004ce8849408a36fd394de93a34ddcafebb5747cece0a63867b3a5daf32db12",
+          "exit_codes": [
+            3762504530
+          ],
+          "readline_begins": 2,
+          "automatic_menu": false,
+          "timeout": "96ad5c7e2cb59496a3a7c1a86cfca0ed274320b58bf29f6dcb3d3b94d530274e",
+          "expected": 3,
+          "matches_powershell_28299_stack": true,
+          "screen": "a19c1e8338da8dbf0adbd3a947411b508dd1df968d6f2a9f22f6a0f46013ce3b",
+          "stack_without_whitespace": "a874f20d1473fa421d41a35e2d2bec352dae113fcdc7e18680ea10f44fdb66a1",
+          "same_as_25bd0735": true
+        }
+      ],
+      "plain": {
+        "log": "443ba2ab5462f44ccb1fa6606af348013087bc304475cfcc30dcdf3302d69e0b",
+        "passed": true,
+        "completed_sessions": 60
+      }
+    },
+    "lts": {
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "commit": "564cf3a64de5fd60328ae3cef8204ea70190999f",
+      "product": "ABF4CBE4BCA3AB722AA9FF98C6DD7C481EB288A052F7F6B38BE8F4BEFCFB66CB",
+      "cases": [
+        {
+          "success": true,
+          "target": "direct_terminal",
+          "attempted": 60,
+          "sha256": "E44C4F5E9C45D38B4A75CEDD3A3643AAFA11CB4A7E1FF4A3B771B92DB08C9C37",
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "name": "interrupt",
+          "count": 60,
+          "test_binary_sha256": "B51BC2F864B55E588E0D1F36BF0E3E1FBBF66AC11E197A70EB19EB8EF0D814E9"
+        }
+      ],
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "pwsh": "7.6.11",
+      "interrupt_traces": 120,
+      "successful_editor_exits": 120,
+      "private_editor": "f68e499074144b651cba9575abc986750af303e7529f87746e71bae351053173",
+      "failures": []
+    },
+    "ps51-200": {
+      "pwsh": "5.1.26100.10248",
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "product": "ABF4CBE4BCA3AB722AA9FF98C6DD7C481EB288A052F7F6B38BE8F4BEFCFB66CB",
+      "commit": "564cf3a64de5fd60328ae3cef8204ea70190999f",
+      "psrl_dll": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+      "cases": [
+        {
+          "name": "interrupt",
+          "target": "direct_terminal",
+          "attempted": 60,
+          "sha256": "E393FF5CA9A1567365036DF9BB02FCE2D35D06998587D4060B992E96D82AF104",
+          "count": 60,
+          "success": true,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "test_binary_sha256": "3DF470A1EA5516B3B53C7FDB66BCEA8FA1072F887D2DFDB99A2C85825BAE157A"
+        }
+      ],
+      "psrl": "56B02111F8C59A67AA10A06C6DED3C014FBC4C0BEE485C51AB71D2D6D81C6D26",
+      "interrupt_traces": 120,
+      "successful_editor_exits": 120,
+      "private_editor": "9e6fc6568964e444565e346231f8855edfc2f308e64ea1d3f5e66df202a5d5ad",
+      "failures": []
+    },
+    "ps51-245": {
+      "cases": [
+        {
+          "sha256": "5E81A13938EE8FB9B79AF505EC64EAC5EAD57F68C46CAE01A3082A1EB450C36F",
+          "count": 60,
+          "success": true,
+          "target": "direct_terminal",
+          "name": "interrupt",
+          "attempted": 60,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "test_binary_sha256": "007058F34005B51F85A8E18090D419D6EF773FBF369BBAA6FAB2717B1D73883B"
+        }
+      ],
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "commit": "564cf3a64de5fd60328ae3cef8204ea70190999f",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "pwsh": "5.1.26100.10248",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "product": "ABF4CBE4BCA3AB722AA9FF98C6DD7C481EB288A052F7F6B38BE8F4BEFCFB66CB",
+      "interrupt_traces": 120,
+      "successful_editor_exits": 120,
+      "private_editor": "f68e499074144b651cba9575abc986750af303e7529f87746e71bae351053173",
+      "failures": []
+    }
+  },
+  "bilingual": {
+    "log": "a74516c9288472c95f40ec4473d913846524ea9ebc4d290d1dc58ed44f0ba459",
+    "edits": 144
+  },
+  "terminal": {
+    "powershell.exe-2.0.0-input": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "d8af8cf7abed1384e949594143d8491c4674135d9795eab53c8d1529a8ca64ba"
+    },
+    "powershell.exe-2.0.0-startup": {
+      "passed": 8,
+      "ignored": 0,
+      "sets": 1,
+      "log": "1b64cf6dcf0c40cfd538cb3f87d788373a25d5431079cfed90870799e8eca912"
+    },
+    "powershell.exe-2.0.0-workflows": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "d0f3e75935797d2bab65e8048453238a13d7ee09250201c4e6e6ab69bc496197"
+    },
+    "powershell.exe-2.4.5-input": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "a445b6ca1d3867527d4aef71dba30a33cae097654163ff5bace6828cb197ddb5"
+    },
+    "powershell.exe-2.4.5-startup": {
+      "passed": 8,
+      "ignored": 0,
+      "sets": 1,
+      "log": "468a1652d63e636f5f5d5929ca57a79a26012c7504a481e03aa963aaabcff609"
+    },
+    "powershell.exe-2.4.5-workflows": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "994ce40b9c71845bd69a594d334b0432edcb2d78cd48f92f0933315ff423807e"
+    },
+    "pwsh.exe-2.4.5-input": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "d13e276877fc34038f8225f64a30d0791235753e099e4e35d405f79a04309ffe"
+    },
+    "pwsh.exe-2.4.5-startup": {
+      "passed": 8,
+      "ignored": 0,
+      "sets": 1,
+      "log": "3ddd79a32077689d3956df160fdfa0ab28e16b14cb838dae6c87bfe27d3fccc7"
+    },
+    "pwsh.exe-2.4.5-workflows": {
+      "passed": 1,
+      "ignored": 0,
+      "sets": 1,
+      "log": "337d1b2babe86b4e24e9bcc82754724cedf8398d406af9004f8dd4f802e4c245"
+    },
+    "ui": {
+      "passed": 3,
+      "ignored": 0,
+      "sets": 2,
+      "log": "c891174a792678246441c285c71951ebe3dc09e5d54e92b7ea417cee58da56bb"
+    }
+  },
+  "wsl": {
+    "program": "03e8c851e90dd7af5d6790d612380ed8ec6291052595de9339b948678013c555",
+    "checks_passed": 13,
+    "checksums": {
+      "bash.log": "e42f9b6905f00a7438a0edef18eb4400340bf5339a4ddbef7a97b7c4cbd075ed",
+      "clean.log": "471b80e1597c273df05e9979f668424b011de0759b1ed5173be0d7eb317f47c1",
+      "collector.log": "04f17cfbf77232234d91c63a72b51e69b0c6aa60b7340e450dfd96db0ef74db4",
+      "cpwsh.log": "38bfa5538bec7ea379f66efcce093db1e2c524e1e0d6d9a07467ded64371da2d",
+      "daily.log": "4f31ba69cddb7a37493141283f5ac12928028379eb025ca2e225c977110c3c90",
+      "fish3.log": "22438a49f26e2991f87b588aca21180faed01704c9d706db12dac7e1b7828f29",
+      "fish4.log": "1f3e0bdba2b1f12c588b3d728b54af9ee9a0af1ae604c67d38af83b934865180",
+      "locales.log": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb",
+      "mux.log": "bb3f9becb39ae74551ae4e87d223e5c2e83031bb53c6b55a7c6131a00f6eec75",
+      "mux3.log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+      "pwsh.log": "362e68dd55a76e08424a200ce7efb0946f580cb93610dbe42c32fd11a17a5ffc",
+      "unix.log": "65f880f88b7d376edebf21f87c59b69611cfcd83df6ec6b8d9bc5db6cb91baab",
+      "unix3.log": "8f0fe7ed91d5016a0e299a46c392cc7aa019cbdfc017b2fcefeb362f03b75b23",
+      "checks.txt": "82f7182f7e087ad4b51334e67eb629f14d5a4fa8aced2dc72d6ccfe4054ab20e"
+    },
+    "bilingual": {
+      "bash": 52,
+      "zsh": 52,
+      "fish": 52,
+      "pwsh": 68
+    },
+    "visible": {
+      "clean": 32,
+      "daily": 20,
+      "bash": 30,
+      "fish3": 30,
+      "fish4": 30
+    },
+    "pty": {
+      "bash": 1,
+      "zsh": 1,
+      "fish4": 1,
+      "fish3": 1
+    },
+    "tmux": {
+      "bash": {
+        "manual": 1,
+        "automatic": 1
+      },
+      "zsh": {
+        "manual": 1,
+        "automatic": 1
+      },
+      "fish4": {
+        "manual": 1,
+        "automatic": 2
+      },
+      "fish3": {
+        "manual": 1,
+        "automatic": 2
+      }
+    },
+    "pwsh": "passed",
+    "locales": 16
+  },
+  "development": {
+    "bm-dev-checks": {
+      "cargo": {
+        "sha256": "2aaad63957852a313146eb2308b175454a64875a7813ef9b6b6652628719aac2",
+        "groups": [
+          [
+            199,
+            0,
+            3
+          ],
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            57,
+            5,
+            8
+          ]
+        ],
+        "failed": [
+          "direct_bottom_menu_reserves_space_and_survives_small_viewport_navigation",
+          "direct_dropdown_tracks_the_visible_project_script_and_only_edits_the_line",
+          "direct_inspect_keeps_the_line_read_only",
+          "direct_malformed_cargo_form_keeps_completion_and_native_history_alive",
+          "direct_pending_path_navigation_yields_to_typing_and_discards_late_frames"
+        ],
+        "focus": [
+          [
+            "direct_malformed_cargo_form_keeps_completion_and_native_history_alive",
+            "FAILED"
+          ],
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "clippy": {
+        "sha256": "16c2f2865bddc9930e8ca27c14325a2919799fd5ecc6b49bed437feda7f901e7",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      },
+      "desktop-2.0.0-disable-0": {
+        "sha256": "42c0480e0a6970066482cd133d2976c2408d9ad2ef8e57c15c587e369bfb01e0",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.0.0-disable-1": {
+        "sha256": "62c2af0daeed6d6dd5c8ca58bb95f274af21d4861025f2f2b5a86edaaaca26c7",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.4.5-disable-0": {
+        "sha256": "89322f6ebb17a2221418324dd5309dc349e2f03ca92b1d1ba47de34af0e5b4ea",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.4.5-disable-1": {
+        "sha256": "d95fc4d7bc2a3c78e902d5785d80ffea62eb7579f2774d729226249c79419245",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      }
+    },
+    "bm-native-checks": {
+      "cargo": {
+        "sha256": "04017bbf71d9a26b9cb111ad5f10b54601ed040c3d2f3d892b1e5476bd0d29fa",
+        "groups": [
+          [
+            199,
+            0,
+            3
+          ],
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            61,
+            1,
+            8
+          ]
+        ],
+        "failed": [
+          "direct_malformed_cargo_form_keeps_completion_and_native_history_alive"
+        ],
+        "focus": [
+          [
+            "direct_malformed_cargo_form_keeps_completion_and_native_history_alive",
+            "FAILED"
+          ],
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "clippy": {
+        "sha256": "b75819465db4c5b6db4a531cf7aff8c336510fb443c78a555efd41dbb747d800",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      },
+      "desktop-2.0.0-disable-0": {
+        "sha256": "58dbd15d9a0446953735eeeabbc7cbfbee1532e235bae19d7b9e8da150d12dcc",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.0.0-disable-1": {
+        "sha256": "2545066d6f13993f529751256fc67e942e577b259001576d2952f2c48fd910bb",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.4.5-disable-0": {
+        "sha256": "38e8afea648be2663d35306343b4895250d666eb1f0c380ab08bfe1f60ad90f7",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.4.5-disable-1": {
+        "sha256": "a84c14269d49873129c9b8dc44699d4103f3c44c3587a73600dface5734a9d0e",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      }
+    },
+    "bm-final-checks": {
+      "cargo": {
+        "sha256": "3f808241750881381d3a1f14dcce8f0597af14200de2000001e2f5a97e8afdb4",
+        "groups": [
+          [
+            199,
+            0,
+            3
+          ],
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            62,
+            0,
+            8
+          ],
+          [
+            26,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0
+          ],
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            28,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_malformed_cargo_form_keeps_completion_and_native_history_alive",
+            "ok"
+          ],
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ],
+          [
+            "cargo_manifest_errors_identify_the_file_before_a_long_path_in_both_languages",
+            "ok"
+          ]
+        ]
+      },
+      "clippy": {
+        "sha256": "200de8c6ddc7ab94c170464634ee557ce40d816c6868dc665c011ca0b6d6fd82",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      },
+      "desktop-2.0.0-disable-0": {
+        "sha256": "921970b8b3b6e3aa720d549d7137e6d64273fec2ec90aa7f5cfb126c1b00399b",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.0.0-disable-1": {
+        "sha256": "5809e3b396742af9af80c439a56424aeece7a16f35f952da26c5781304830838",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.4.5-disable-0": {
+        "sha256": "531e8c3e2e7c70e28e98bf9363c162eafe8a2e39ead358c4879e5569eb8a7b6b",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "desktop-2.4.5-disable-1": {
+        "sha256": "4df58b31532c0a60449589864d4862201d9d6323bbce424875d0ea001c721aa3",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_prepares_first_key_helpers_only_on_desktop_clr",
+            "ok"
+          ]
+        ]
+      },
+      "long-ps51-200": {
+        "sha256": "b24a6ff329a12deffb26843ebbb8b159735e839b3a89b4a9be30f70510f8717c",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_malformed_cargo_form_keeps_completion_and_native_history_alive",
+            "ok"
+          ]
+        ]
+      },
+      "long-ps51-245": {
+        "sha256": "cb32741ddbf21258f1399fe63588cc7887116a2bff2bf0db93e10069ceba0164",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_malformed_cargo_form_keeps_completion_and_native_history_alive",
+            "ok"
+          ]
+        ]
+      },
+      "long-ps7-245": {
+        "sha256": "4fa46db1c3359b4406f10d37b76fcb4df4f5037a42e97fd78f4722cf764467db",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "direct_malformed_cargo_form_keeps_completion_and_native_history_alive",
+            "ok"
+          ]
+        ]
+      }
+    },
+    "bm-static": {
+      "docs": {
+        "sha256": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      },
+      "fmt": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      },
+      "long-manifest-after": {
+        "sha256": "91f264781d0b2bc172a49c09ee41836666ef33e2f675699df22af8c295386d2c",
+        "groups": [
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "failed": [],
+        "focus": [
+          [
+            "cargo_manifest_errors_identify_the_file_before_a_long_path_in_both_languages",
+            "ok"
+          ]
+        ]
+      },
+      "long-manifest-before": {
+        "sha256": "712b101bc7d75695fe9e3942ae6a2d5e04987b144a704a6bc6175c0bba08f7b9",
+        "groups": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "failed": [
+          "cargo_manifest_errors_identify_the_file_before_a_long_path_in_both_languages"
+        ],
+        "focus": [
+          [
+            "cargo_manifest_errors_identify_the_file_before_a_long_path_in_both_languages",
+            "FAILED"
+          ]
+        ]
+      },
+      "python-native": {
+        "sha256": "ba1ef1a44ce18b9cff2ba8e050a6682cdc74b8ff2dbc1c74edfab064cfe472be",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      },
+      "python": {
+        "sha256": "9ff3430ac61da7291bf1fd02fc1de332fa4b76398140999253026a58a51d85c6",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      },
+      "settle": {
+        "sha256": "b497633b21824901001c556aca6ef69f734a1c3bd115f1a56ae74123f413ae9e",
+        "groups": [],
+        "failed": [],
+        "focus": []
+      }
+    }
+  },
+  "offline_pwsh": {
+    "manifest": "e3baec4a7b186318f15ee0e36d64599c1a4d6c418568a4c935154c71de20c472",
+    "script": "4d35eae1441ff46436eb66521f717f849198ccfe2f1fdebd40206ec9896c2201",
+    "offline": true,
+    "uid": 1000,
+    "read_only_root": true,
+    "package": "31e2766441eb92eca9abd5f7033e81317d2c13b838899d6b7a0c9d5f8d8d8462",
+    "exe": "03e8c851e90dd7af5d6790d612380ed8ec6291052595de9339b948678013c555",
+    "powershell": "7.6.6",
+    "host_archive": "ddbc4a2d113bbd46d283cfedcbcd117a70caefd7673f41f2b4e0000badf103bc",
+    "host_program": "3c6e4d629571429cf6cc86db94278e2ce17349edbbfe0a0de007bb6bccdbc208",
+    "results": {
+      "noble": {
+        "system": "ubuntu 24.04",
+        "python": "3.12.3",
+        "image_sha256": "0a520c2f424aa79631969b0ab1baf83b0b769810f5eb810fb0a5890004ba23ee",
+        "log": "17dfae8fec88a896fa54c918fdbd43dd45a207e63b355460a1633e429b797f6e",
+        "native_editing": "passed",
+        "bilingual": 68,
+        "locales": 4
+      },
+      "trixie": {
+        "system": "debian 13",
+        "python": "3.13.5",
+        "image_sha256": "aadbce93fe47d8a7a13e6ee30c8db7e4b7c087824bb3d8d73e67190e89185fad",
+        "log": "ea10991c666a34eb5dcc2ea6baa24b0df35b32b1aae06d83d441cc8efd682c07",
+        "native_editing": "passed",
+        "bilingual": 68,
+        "locales": 4
+      }
+    }
+  },
+  "key_conversion_prototype": {
+    "diagnostic_only": true,
+    "script": "885e9dfe2892e13bdf3f62c85353ac00354c751fc0792d4373d0ef37556a3be7",
+    "patch": "blueberry-editor-v1.16",
+    "initial_desktop_script_error": {
+      "2.0.0": {
+        "error": "UnauthorizedAccess",
+        "log": "7c4fa9019875aff57998af11585977d15fead6633d7a8a1d782fb748250cf351"
+      },
+      "2.4.5": {
+        "error": "UnauthorizedAccess",
+        "log": "7c4fa9019875aff57998af11585977d15fead6633d7a8a1d782fb748250cf351"
+      }
+    },
+    "profiles": {
+      "5.1.26100.10248-2.0.0": {
+        "editor_dll": "9e6fc6568964e444565e346231f8855edfc2f308e64ea1d3f5e66df202a5d5ad",
+        "log": "e207874baca7da35c55dd847b9c87197e97b760e030710acaf0a4e18ad63f425",
+        "synthetic_keys": 69,
+        "ordinary": 690,
+        "fallback": 10710,
+        "unicode": 4,
+        "conversions_per_block": 6900,
+        "blocks": [
+          {
+            "mode": "normal",
+            "bytes": 936800
+          },
+          {
+            "mode": "fixed",
+            "bytes": 0
+          },
+          {
+            "mode": "fixed",
+            "bytes": 0
+          },
+          {
+            "mode": "normal",
+            "bytes": 936800
+          }
+        ]
+      },
+      "5.1.26100.10248-2.4.5": {
+        "editor_dll": "f68e499074144b651cba9575abc986750af303e7529f87746e71bae351053173",
+        "log": "d53b830301d1b28e2ca0102cfa113e50daff238b7ded5575d3482b7c10c34568",
+        "synthetic_keys": 69,
+        "ordinary": 690,
+        "fallback": 10710,
+        "unicode": 4,
+        "conversions_per_block": 6900,
+        "blocks": [
+          {
+            "mode": "normal",
+            "bytes": 936800
+          },
+          {
+            "mode": "fixed",
+            "bytes": 0
+          },
+          {
+            "mode": "fixed",
+            "bytes": 0
+          },
+          {
+            "mode": "normal",
+            "bytes": 936800
+          }
+        ]
+      },
+      "7.7.0-2.4.5": {
+        "editor_dll": "f68e499074144b651cba9575abc986750af303e7529f87746e71bae351053173",
+        "log": "f504f98ad4fcc06763e76ad4b13b781e3824f19754d00877e425e57b71919128",
+        "synthetic_keys": 69,
+        "ordinary": 690,
+        "fallback": 10710,
+        "unicode": 4,
+        "conversions_per_block": 6900,
+        "blocks": [
+          {
+            "mode": "normal",
+            "bytes": 827200
+          },
+          {
+            "mode": "fixed",
+            "bytes": 0
+          },
+          {
+            "mode": "fixed",
+            "bytes": 0
+          },
+          {
+            "mode": "normal",
+            "bytes": 827200
+          }
+        ]
+      }
+    }
+  }
+}
