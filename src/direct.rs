@@ -103,7 +103,19 @@ const MAX_ARROW_STEPS: u64 = 32;
 // has read and decoded every preceding frame. Never hold control messages.
 #[derive(Default)]
 struct RefreshQueue {
-    pending: Option<(u64, Instant, HostEvent)>,
+    pending: Option<PendingRefresh>,
+}
+
+struct PendingRefresh {
+    revision: u64,
+    deadline: Instant,
+    event: HostEvent,
+    reason: RefreshDelay,
+}
+
+enum RefreshDelay {
+    Loading,
+    Acknowledgement,
 }
 
 impl RefreshQueue {
@@ -123,9 +135,45 @@ impl RefreshQueue {
         // the final result. Replacements never extend the original deadline.
         let deadline = self.pending.as_ref().map_or_else(
             || Instant::now() + Duration::from_millis(32),
-            |(_, until, _)| *until,
+            |pending| pending.deadline,
         );
-        self.pending = Some((session.revision, deadline, event));
+        self.pending = Some(PendingRefresh {
+            revision: session.revision,
+            deadline,
+            event,
+            reason: RefreshDelay::Acknowledgement,
+        });
+    }
+
+    // A fast provider can finish while the editor is still drawing the
+    // one-line loading message. Give only that initial, unselectable row a
+    // short deadline. A result, diagnostic or control event wakes recv_timeout
+    // immediately. Repeated progress updates share the original deadline.
+    fn initial_frame(
+        &mut self,
+        session: &Session,
+        revision: u64,
+        completion: Completion,
+        queued: Instant,
+    ) -> Option<Completion> {
+        let previous = self.pending.take();
+        if session.manual
+            || session.searching
+            || session.last_completion.is_some()
+            || !completion.pending
+            || completion.error.is_some()
+            || !completion.candidates.is_empty()
+        {
+            return Some(completion);
+        }
+        let deadline = previous.map_or(queued + Duration::from_millis(2), |p| p.deadline);
+        self.pending = Some(PendingRefresh {
+            revision: session.revision,
+            deadline,
+            event: HostEvent::Completion(revision, completion, queued),
+            reason: RefreshDelay::Loading,
+        });
+        None
     }
 
     fn receive(
@@ -133,19 +181,23 @@ impl RefreshQueue {
         session: &Session,
         rx: &mpsc::Receiver<HostEvent>,
     ) -> (Option<HostEvent>, bool) {
-        if let Some((revision, deadline, _)) = &self.pending {
-            if *revision != session.revision || session.accepting {
+        if let Some(pending) = &self.pending {
+            if pending.revision != session.revision || session.accepting {
                 self.pending = None;
             } else {
-                let remaining = deadline.saturating_duration_since(Instant::now());
-                if !remaining.is_zero() && Self::congested(session) {
+                let remaining = pending.deadline.saturating_duration_since(Instant::now());
+                let wait = match pending.reason {
+                    RefreshDelay::Loading => true,
+                    RefreshDelay::Acknowledgement => Self::congested(session),
+                };
+                if !remaining.is_zero() && wait {
                     match rx.recv_timeout(remaining) {
                         Ok(event) => return (Some(event), false),
                         Err(mpsc::RecvTimeoutError::Disconnected) => return (None, false),
                         Err(mpsc::RecvTimeoutError::Timeout) => {}
                     }
                 }
-                return (self.pending.take().map(|(_, _, event)| event), true);
+                return (self.pending.take().map(|p| p.event), true);
             }
         }
         (rx.recv().ok(), false)
@@ -1806,7 +1858,7 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                     }
                     // Move only after the guarded completion arm is selected;
                     // the other event variants remain available to their arms.
-                    let HostEvent::Completion(_, mut completion, _) = event else {
+                    let HostEvent::Completion(revision, mut completion, queued) = event else {
                         unreachable!("completion event confirmed above")
                     };
                     let rendered = Instant::now();
@@ -1822,6 +1874,17 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                             &session.line,
                             &history,
                         );
+                    }
+                    // Check after local suggestions so even a single saved
+                    // command is selectable immediately. A released frame
+                    // has already exhausted its waiting budget.
+                    if !deferred {
+                        let Some(ready) =
+                            refreshes.initial_frame(&session, revision, completion, queued)
+                        else {
+                            continue;
+                        };
+                        completion = ready;
                     }
                     // Equality includes replacement ranges, insertion policy,
                     // errors and pending state, not just visible row labels.
@@ -2008,12 +2071,12 @@ mod tests {
         paint(&mut session);
         assert!(RefreshQueue::congested(&session));
         queue.defer(&session, update(1));
-        let deadline = queue.pending.as_ref().unwrap().1;
+        let deadline = queue.pending.as_ref().unwrap().deadline;
         queue.defer(&session, update(2));
-        assert_eq!(queue.pending.as_ref().unwrap().1, deadline);
+        assert_eq!(queue.pending.as_ref().unwrap().deadline, deadline);
         // A control message goes straight through. Simulate the editor's
         // acknowledgement without relying on wall-clock scheduling.
-        queue.pending.as_mut().unwrap().1 = Instant::now() + Duration::from_secs(60);
+        queue.pending.as_mut().unwrap().deadline = Instant::now() + Duration::from_secs(60);
         tx.send(HostEvent::DirectMessage(first, Instant::now()))
             .unwrap();
         let (Some(HostEvent::DirectMessage(frame, _)), false) = queue.receive(&session, &rx) else {
@@ -2027,7 +2090,7 @@ mod tests {
         paint(&mut session);
         assert!(RefreshQueue::congested(&session));
         queue.defer(&session, update(3));
-        queue.pending.as_mut().unwrap().1 = Instant::now();
+        queue.pending.as_mut().unwrap().deadline = Instant::now();
         assert!(matches!(queue.receive(&session, &rx),
             (Some(HostEvent::Completion(1, result, _)), true) if result.argument_hint == "revision 3"));
 
@@ -2040,6 +2103,113 @@ mod tests {
         ));
         assert!(queue.pending.is_none());
         assert!(!RefreshQueue::congested(&session));
+    }
+
+    #[test]
+    fn fast_provider_supersedes_loading_without_holding_controls_or_candidates() {
+        let (tx, rx) = mpsc::sync_channel(2);
+        let mut queue = RefreshQueue::default();
+        let mut session = Session::new();
+        session
+            .query(&json!({"revision":1,"line":"cd a","cursor":4}))
+            .unwrap();
+        let loading = Completion {
+            pending: true,
+            incomplete: true,
+            ..Default::default()
+        };
+        let now = Instant::now();
+        assert!(
+            queue
+                .initial_frame(&session, 1, loading.clone(), now)
+                .is_none()
+        );
+        assert_eq!(
+            queue.pending.as_ref().unwrap().deadline,
+            now + Duration::from_millis(2)
+        );
+        // Keep the test independent of scheduler latency.
+        queue.pending.as_mut().unwrap().deadline = now + Duration::from_secs(60);
+        tx.send(HostEvent::CommandsChanged).unwrap();
+        let selectable = Completion {
+            candidates: vec![Candidate {
+                label: "abc".into(),
+                ..Default::default()
+            }],
+            ..loading
+        };
+        tx.send(HostEvent::Completion(1, selectable.clone(), now))
+            .unwrap();
+        assert!(matches!(
+            queue.receive(&session, &rx),
+            (Some(HostEvent::CommandsChanged), false)
+        ));
+        let (Some(HostEvent::Completion(id, result, queued)), false) = queue.receive(&session, &rx)
+        else {
+            panic!("lost selectable result");
+        };
+        assert_eq!(
+            queue.initial_frame(&session, id, result, queued),
+            Some(selectable)
+        );
+        assert!(queue.pending.is_none());
+    }
+
+    #[test]
+    fn loading_deadline_is_bounded_and_stale_status_is_discarded() {
+        let (tx, rx) = mpsc::sync_channel(1);
+        let mut queue = RefreshQueue::default();
+        let mut session = Session::new();
+        let loading = Completion {
+            pending: true,
+            ..Default::default()
+        };
+        let now = Instant::now();
+        let hold = |q: &mut RefreshQueue, s: &Session, time| {
+            q.initial_frame(s, s.revision, loading.clone(), time)
+                .is_none()
+        };
+        session.manual = true;
+        assert!(!hold(&mut queue, &session, now));
+        session.manual = false;
+        session.searching = true;
+        assert!(!hold(&mut queue, &session, now));
+        session.searching = false;
+        assert!(hold(&mut queue, &session, now));
+        assert!(hold(&mut queue, &session, now + Duration::from_millis(1)));
+        assert_eq!(
+            queue.pending.as_ref().unwrap().deadline,
+            now + Duration::from_millis(2)
+        );
+        queue.pending.as_mut().unwrap().deadline = Instant::now();
+        assert!(matches!(queue.receive(&session, &rx),
+            (Some(HostEvent::Completion(_, result, _)), true) if result == loading));
+        for immediate in [
+            Completion::default(),
+            Completion {
+                error: Some("unavailable".into()),
+                ..loading.clone()
+            },
+        ] {
+            assert!(hold(&mut queue, &session, now));
+            assert_eq!(
+                queue.initial_frame(&session, 0, immediate.clone(), now),
+                Some(immediate)
+            );
+            assert!(queue.pending.is_none());
+        }
+        assert!(hold(&mut queue, &session, now));
+        session
+            .query(&json!({"revision":1,"line":"b","cursor":1}))
+            .unwrap();
+        tx.send(HostEvent::Eof).unwrap();
+        assert!(matches!(
+            queue.receive(&session, &rx),
+            (Some(HostEvent::Eof), false)
+        ));
+        assert!(queue.pending.is_none());
+        session.last_completion = Some(Arc::new(Completion::default()));
+        assert!(!hold(&mut queue, &session, now));
     }
 
     #[test]
