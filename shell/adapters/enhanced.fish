@@ -367,13 +367,12 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             # redirection in the already parsed function. A nested reader
             # must never open the FIFO, even for an empty edit.
             function __blueberry_send
-                if test -p "$__blueberry_in"
-                    begin
-                        commandline -C
-                        and commandline
-                        printf "%s\t%s\0" "$__blueberry_geometry" "$PWD"
-                    end >"$__blueberry_in"
-                end
+                test -p "$__blueberry_in"; or return
+                begin
+                    commandline -C
+                    and commandline
+                    string join0 -- "$__blueberry_geometry"\t"$PWD"
+                end >"$__blueberry_in"
             end
             set insert __blueberry_send
             # The automatic list already offers completions. Keep an

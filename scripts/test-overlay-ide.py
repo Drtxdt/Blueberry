@@ -297,7 +297,9 @@ bind \e\[20~ _bb_geometry
     with tempfile.TemporaryDirectory(prefix="bb-fish-context-") as td:
         root = Path(td)
         fixture(root)
-        folder = root / "work 中 '%s; $sample"
+        # The NUL-terminated insert trailer must preserve literal backslashes,
+        # glob characters and a trailing space when the live directory changes.
+        folder = root / r"work 中 '%s; $sample \n*?[abc] "
         (folder / "blueberry_orchard").mkdir(parents=True)
         editor = Editor(str(exe), "fish", root, fish_setup=setup)
         try:

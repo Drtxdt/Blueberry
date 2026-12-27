@@ -177,16 +177,23 @@ fn gather(kind: &str, cwd: &Path) -> Vec<String> {
 
 impl Local {
     pub fn shell(&self, raw: &str) -> Result<()> {
-        let sections: Vec<_> = raw.split('\t').collect();
-        ensure!(sections.len() == 4, "Invalid shell names");
-        // F6 often reports the same names again. Reuse the validated
-        // strings in place, keeping neither the raw packet nor invalid rows.
-        let mut names = self.names.lock().unwrap();
-        let mut count = 0;
-        for (group, section) in ["alias", "function", "builtin", "env"]
+        let sections = raw.split('\t');
+        ensure!(sections.clone().count() == 4, "Invalid shell names");
+        let groups = ["alias", "function", "builtin", "env"]
             .into_iter()
-            .zip(sections)
+            .zip(sections);
+        // F6 sends a fresh snapshot. Only an exact match with every validated
+        // (group, name) can skip validation. Never retain the raw packet.
+        let mut names = self.names.lock().unwrap();
+        if groups
+            .clone()
+            .flat_map(|(group, section)| section.split_ascii_whitespace().map(move |s| (group, s)))
+            .eq(names.iter().map(|(group, name)| (*group, name.as_str())))
         {
+            return Ok(());
+        }
+        let mut count = 0;
+        for (group, section) in groups {
             for name in section
                 .split_ascii_whitespace()
                 .filter(|s| safe(s))
@@ -374,6 +381,20 @@ mod tests {
         );
         local.shell("\t\t\t").unwrap();
         assert!(local.names.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn manual_names_revalidate_a_name_when_its_group_changes() {
+        let local = Local::default();
+        local.shell("\tfoo-bar same\t\tHOME").unwrap();
+        local.shell("\tfoo-bar  same \t\tHOME ").unwrap();
+        local.shell("\t\t\tfoo-bar same HOME").unwrap();
+        assert_eq!(
+            *local.names.lock().unwrap(),
+            [("env", "same".into()), ("env", "HOME".into())]
+        );
+        local.shell("\t\t\tsame").unwrap();
+        assert_eq!(*local.names.lock().unwrap(), [("env", "same".into())]);
     }
 
     #[test]

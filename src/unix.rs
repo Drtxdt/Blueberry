@@ -392,6 +392,31 @@ fn read_line(reader: &mut impl BufRead, line: &mut String) -> Result<bool> {
     Ok(true)
 }
 
+// Each manual menu opens a short-lived connection. Keep at most one idle
+// thread. A zero-capacity handoff never queues a menu behind a long-lived
+// editor or a slow peer.
+fn editor_dispatch<T: Send + 'static>(serve: fn(T)) -> impl FnMut(T) {
+    use std::sync::mpsc::{SyncSender, TrySendError, sync_channel};
+    let mut idle: Option<SyncSender<T>> = None;
+    move |request| {
+        let first = match &idle {
+            None => request,
+            Some(sender) => match sender.try_send(request) {
+                Ok(()) => return,
+                Err(TrySendError::Full(job) | TrySendError::Disconnected(job)) => job,
+            },
+        };
+        let (sender, inbox) = sync_channel(0);
+        idle = Some(sender);
+        std::thread::spawn(move || {
+            serve(first);
+            for next in inbox {
+                serve(next);
+            }
+        });
+    }
+}
+
 pub fn start(
     command: &mut Command,
     dir: &Path,
@@ -466,14 +491,14 @@ pub fn start(
                     }
                 });
             }
+            let mut dispatch = editor_dispatch(|(worker, stream): (Arc<Engine>, UnixStream)| {
+                let _ = worker.serve(stream);
+            });
             for stream in server.incoming().flatten() {
                 if Arc::strong_count(&engine) > 8 {
                     continue;
                 }
-                let worker = engine.clone();
-                std::thread::spawn(move || {
-                    let _ = worker.serve(stream);
-                });
+                dispatch((engine.clone(), stream));
             }
         })?;
     let source = match shell {
@@ -497,6 +522,37 @@ pub fn start(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn manual_dispatch_does_not_wait_for_a_persistent_editor() {
+        use std::io::Read;
+        let mut dispatch = editor_dispatch(|mut socket: UnixStream| {
+            let mut byte = [0];
+            if socket.read_exact(&mut byte).is_ok() {
+                socket.write_all(&byte).unwrap();
+            }
+        });
+        let (mut first, open) = UnixStream::pair().unwrap();
+        dispatch(open);
+        for key in [1, 2, 3] {
+            let (mut peer, menu) = UnixStream::pair().unwrap();
+            dispatch(menu);
+            peer.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+            peer.write_all(&[key]).unwrap();
+            let mut response = [0];
+            peer.read_exact(&mut response).unwrap();
+            assert_eq!(response, [key]);
+        }
+        drop(dispatch);
+        first
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        first.write_all(b"x").unwrap();
+        let mut response = [0];
+        first.read_exact(&mut response).unwrap();
+        assert_eq!(response, *b"x");
+    }
+
     #[test]
     fn cache_seeds_names_only_and_does_not_skip_chmod() {
         use std::os::unix::fs::PermissionsExt;
