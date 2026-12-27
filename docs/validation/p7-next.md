@@ -4,6 +4,12 @@
 
 [Windows 系统索引加载期间的补全](p7-windows-cold.md) · [Fish 光标、灰字及输入延迟](p7-fish-62e050e3.md) · [第一套独立对照](p7-holdout-57070c66.md)。这些检查保留了原始失败与中断记录。
 
+## 并行试用版 `050fe6e6`
+
+[启动命令、复测数据与已知风险](p7-050fe6e6.md) · [本机性能](p7-050fe6e6.json) · [中断对照与交互](p7-050fe6e6-tests.json) · [云端制品](p7-ci-52011627621.json)
+
+这一版在 Windows 和 WSL 各有带提交号的独立目录。退出试用窗口后可直接使用原 Next。Windows 本机性能矩阵通过，但 PowerShell 7 中断原生程序仍有进程退出风险。WSL 的 Fish 4 手动和自动首项均有超限。保留原生灰字和所有硬门槛。
+
 ## 试用版 `f33e7776`
 
 Windows 和 WSL 的独立 Next 已从 `57070c66` 更新到 [`f33e7776`](https://github.com/Drtxdt/Blueberry/commit/f33e7776c1d4469334171a760b0d15cd1829d588)。原有配置、启动器、Beta、Dev 和自动启动设置保留。版本号仍显示 Beta 3，运行 `doctor --json` 核对 `build.commit`。开发包未签名。[试用和回退](#试用和回退) · [本机与 CI 分开复算](p7-f33e7776.md) · [本机分组](p7-f33e7776.json)
