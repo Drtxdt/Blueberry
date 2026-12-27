@@ -18,13 +18,6 @@ use std::{
     sync::Arc,
 };
 
-// Clap eagerly builds the defaults for all diagnostic subcommands. Discover
-// the PowerShell binary only once per invocation, even with an explicit --shell.
-fn probe_shell() -> PathBuf {
-    static DEFAULT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-    DEFAULT.get_or_init(blueberry::pty::default_shell).clone()
-}
-
 #[derive(Parser)]
 #[command(version, about = "Blueberry · 离线终端补全和中文命令向导")]
 struct Cli {
@@ -86,8 +79,9 @@ enum Command {
     /// Paired plain PowerShell vs complete product startup, with the same profiles.
     #[cfg(windows)]
     ProductProbe {
-        #[arg(long, default_value_os_t=probe_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long,default_value_t=10,value_parser=clap::value_parser!(u16).range(1..1001))]
         iterations: u16,
         #[arg(long, value_enum, default_value = "direct")]
@@ -112,8 +106,9 @@ enum Command {
     /// Diagnose visible input latency across plain, nested and complete hosts.
     #[cfg(windows)]
     LayerProbe {
-        #[arg(long, default_value_os_t = probe_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long, default_value_t = 30, value_parser=clap::value_parser!(u16).range(1..1001))]
         samples: u16,
         #[arg(long)]
@@ -137,8 +132,9 @@ enum Command {
     },
     /// Measure six complete-host scenarios with profile and explicit cache states.
     BetaProbe {
-        #[arg(long, default_value_os_t = probe_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long, default_value_t = 300, value_parser=clap::value_parser!(u16).range(1..10001))]
         samples: u16,
         #[arg(long, value_enum, default_value = "osc")]
@@ -159,8 +155,9 @@ enum Command {
     Run {
         #[arg(long, value_enum)]
         integration: Option<blueberry::adapters::Integration>,
-        #[arg(long, default_value_os_t = blueberry::adapters::default_shell())]
-        shell: PathBuf,
+        /// Shell 名称或路径。省略时，Windows 自动查找 PowerShell，Unix 优先使用受支持的 $SHELL。
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long)]
         no_profile: bool,
         #[arg(long)]
@@ -293,8 +290,9 @@ enum Command {
     },
     /// Exercise the real PowerShell adapter over ConPTY and report timings.
     Probe {
-        #[arg(long, default_value_os_t = probe_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long,default_value_t=3,value_parser=clap::value_parser!(u16).range(1..101))]
         iterations: u16,
         #[arg(long)]
@@ -1388,9 +1386,11 @@ fn execute() -> Result<u32> {
     }
     let process_entry = blueberry::trace::qpc_now();
     let cli = Cli::parse();
-    match cli.command.unwrap_or_else(|| Command::Run {
+    // Clap builds the entire command tree. Resolve defaults only for the
+    // selected command so explicit paths and unrelated commands skip PATH I/O.
+    match cli.command.unwrap_or(Command::Run {
         integration: None,
-        shell: blueberry::adapters::default_shell(),
+        shell: None,
         no_profile: false,
         data_dir: None,
         trace: None,
@@ -1469,6 +1469,7 @@ fn execute() -> Result<u32> {
             diagnostic_trace_directory,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report = blueberry::product_probe::run_with_options(
                 &host_executable.unwrap_or(std::env::current_exe()?),
                 &shell,
@@ -1501,7 +1502,9 @@ fn execute() -> Result<u32> {
             host_mode,
             psreadline_version,
         } => {
-            let shell = blueberry::adapters::executable(shell);
+            let shell = blueberry::adapters::executable(
+                shell.unwrap_or_else(blueberry::adapters::default_shell),
+            );
             if let Some(kind) = blueberry::adapters::standalone(&shell) {
                 anyhow::ensure!(
                     host_mode.is_none()
@@ -1893,6 +1896,7 @@ fn execute() -> Result<u32> {
             diagnostic_trace_directory,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report = blueberry::beta_metrics::run_traced(
                 &host_executable.unwrap_or(std::env::current_exe()?),
                 &shell,
@@ -1924,6 +1928,7 @@ fn execute() -> Result<u32> {
             samples,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report =
                 blueberry::latency_layers::run(&std::env::current_exe()?, &shell, samples)?;
             let text = serde_json::to_string_pretty(&report)?;
@@ -1953,6 +1958,7 @@ fn execute() -> Result<u32> {
             adapter_script,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report = if host {
                 blueberry::metrics::host_probe_traced(
                     &host_executable.unwrap_or(std::env::current_exe()?),
@@ -1992,5 +1998,46 @@ fn main() -> std::process::ExitCode {
             eprintln!("blueberry: {error:#}");
             std::process::ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn parsing_does_not_resolve_shell_paths() {
+        let cli = Cli::command();
+        for name in [
+            "run",
+            "probe",
+            "beta-probe",
+            #[cfg(windows)]
+            "product-probe",
+            #[cfg(windows)]
+            "layer-probe",
+        ] {
+            let shell = cli
+                .find_subcommand(name)
+                .unwrap()
+                .get_arguments()
+                .find(|a| a.get_id() == "shell")
+                .unwrap();
+            assert!(
+                !shell.is_required_set() && shell.get_default_values().is_empty(),
+                "{name}"
+            );
+        }
+        let explicit = "tools/试用 shell/pwsh";
+        let parsed = Cli::try_parse_from(["blueberry", "run", "--shell", explicit]).unwrap();
+        assert!(
+            matches!(parsed.command, Some(Command::Run { shell: Some(p), .. }) if p == Path::new(explicit))
+        );
+        let omitted = Cli::try_parse_from(["blueberry", "run"]).unwrap();
+        assert!(matches!(
+            omitted.command,
+            Some(Command::Run { shell: None, .. })
+        ));
     }
 }
