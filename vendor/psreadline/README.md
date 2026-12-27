@@ -202,3 +202,13 @@ peek can now validate up to 63 additional pairs after the native read.
 The ordinary key hint is still capped at 64 even if all releases are
 absent. The two-millisecond budget, binding checks and clearing of the
 temporary array on every exit are unchanged.
+
+Patch v1.17 builds a fixed table for 69 unmodified printable ASCII characters
+in the Windows burst reader. The table uses synthetic keys and the pinned
+editor's own conversions. It never stores user input. Each key still passes
+through the character map, live binding lookup and individual dispatch.
+The resolved value is reused only for an unbound key that came from the
+table. Modifier keys, uppercase letters, non-ASCII input and command keys
+use the original conversion. The ordinary read budget and undo rules are
+unchanged. [Synthetic tests](../../tests/editor-burst.ps1) compare the key
+and its dispatch value with the original editor for both versions.

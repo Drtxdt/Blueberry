@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.16"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.17"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -352,6 +352,48 @@ namespace Microsoft.PowerShell
             return pairs;
         }
 
+        // Both pinned PSKeyInfo implementations reduce ordinary unmodified
+        // ASCII text to its character (or "Spacebar"). Build the entire
+        // fixed set from synthetic values, never from an input record.
+        // PSKeyInfo has no mutators and ConsoleKeyInfo is a value type.
+        private static class EditorTextKeys
+        {
+            internal static readonly PSKeyInfo[] Keys = new PSKeyInfo[127];
+            internal static readonly ConsoleKeyInfo[] Resolved = new ConsoleKeyInfo[127];
+
+            static EditorTextKeys()
+            {
+                for (ushort c = 32; c < Keys.Length; c++)
+                {
+                    if (!EditorOrdinaryKey(0, c, 0, 1)) continue;
+                    var input = new ConsoleKeyInfo((char)c, 0, false, false, false);
+                    Keys[c] = PSKeyInfo.FromConsoleKeyInfo(input);
+                    Resolved[c] = Keys[c].AsConsoleKeyInfo();
+                }
+            }
+        }
+
+        private static PSKeyInfo EditorMapKey(ConsoleKeyInfo input, bool[] bound)
+        {
+            if (bound != null && input.Modifiers == 0 &&
+                EditorOrdinaryKey((ushort)input.Key, input.KeyChar, 0, 1) && !bound[input.KeyChar])
+                return EditorTextKeys.Keys[input.KeyChar];
+            return PSKeyInfo.FromConsoleKeyInfo(input);
+        }
+
+        private static ConsoleKeyInfo EditorResolveKey(PSKeyInfo key, bool[] bound)
+        {
+            if (bound != null)
+            {
+                int c = EditorAscii(key);
+                // A modifier or AltGr can produce the same normalized
+                // spelling. Only reuse objects from our own fixed table.
+                if (c != 0 && !bound[c] && ReferenceEquals(key, EditorTextKeys.Keys[c]))
+                    return EditorTextKeys.Resolved[c];
+            }
+            return key.AsConsoleKeyInfo();
+        }
+
         private bool EditorQueueKey(ConsoleKeyInfo input, bool afterWake)
         {
             // Keep the original character map, including its handling of
@@ -360,7 +402,7 @@ namespace Microsoft.PowerShell
             bool stop = false;
             while (_charMap.KeyAvailable)
             {
-                var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
+                var key = EditorMapKey(_charMap.ReadKey(), _editorReadBurst ? _boundText : null);
                 _lastNKeys.Enqueue(key);
                 _queuedKeys.Enqueue(key);
                 if (afterWake && !EditorPrintable(key)) stop = true;
@@ -495,7 +537,8 @@ namespace Microsoft.PowerShell
             if (!EditorCanReadBurst()) return false;
             if (Environment.OSVersion.Platform == PlatformID.Win32NT)
             {
-                if (_boundText == null) _boundText = new bool[127];
+                // Initialize on the editor thread, outside the bounded read.
+                if (_boundText == null) _boundText = new bool[EditorTextKeys.Keys.Length];
                 else Array.Clear(_boundText, 0, _boundText.Length);
                 _boundText[0] = true;
                 foreach (var key in _dispatchTable.Keys)
@@ -576,13 +619,12 @@ namespace Microsoft.PowerShell
             _dispatchTable.TryGetValue(key, out handler);
             bool builtin = handler == null || (handler.ScriptBlock == null &&
                 handler.Action.Target == null && handler.Action.Method.DeclaringType == typeof(PSConsoleReadLine));
-            // AsConsoleKeyInfo parses the normalized chord and allocates an
-            // array. Share that value only with this iteration's dispatch.
-            // Keep the PSKeyInfo for upstream binding lookup and modifiers.
+            // Always look up the live handler first. Share only the resolved
+            // value with this iteration's dispatch, never a binding or action.
             bool consumed = false;
             try
             {
-                var converted = key.AsConsoleKeyInfo();
+                var converted = EditorResolveKey(key, _editorReadBurst && handler == null ? _boundText : null);
                 consumed = registration.Key(converted, handler == null ? null : (object)handler.Action, builtin);
                 if (!consumed) resolvedKey = converted;
             }

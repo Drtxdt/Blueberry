@@ -29,6 +29,61 @@ Assert-BurstKey ([char]0xd83d) $noKey $false
 Assert-BurstKey ([char]0xde00) $noKey $false
 Assert-BurstKey ([char]13) Enter $false
 Assert-BurstKey ([char]0) LeftArrow $false
+# Only ordinary, unbound input may reuse the fixed synthetic table. Compare
+# both the normalized chord and the value that would reach native dispatch.
+$mapKey = $editor.GetMethod('EditorMapKey', [Reflection.BindingFlags]'NonPublic,Static')
+$resolveKey = $editor.GetMethod('EditorResolveKey', [Reflection.BindingFlags]'NonPublic,Static')
+$originalResolve = $keyType.GetMethod('AsConsoleKeyInfo')
+$lookup = [object[]]::new(2)
+$lookup[1] = [bool[]]::new(127)
+$shared = 0
+foreach ($index in 32..126) {
+    $first = $null
+    foreach ($vk in 0,32,48,57,65,90,186,192,219,222) {
+        $lookup[0] = [ConsoleKeyInfo]::new([char]$index, [Enum]::ToObject([ConsoleKey],$vk), $false, $false, $false)
+        $original = $fromConsole.Invoke($null, @($lookup[0]))
+        $mapped = $mapKey.Invoke($null, $lookup)
+        if (-not $mapped.Equals($original) -or $mapped.Shift -or $mapped.Control -or $mapped.Alt) {
+            throw "Wrong normalized ASCII key $index / $vk"
+        }
+        $lookup[0] = $mapped
+        $resolved = $resolveKey.Invoke($null, $lookup)
+        if (-not $resolved.Equals($originalResolve.Invoke($original, $null))) {
+            throw "Wrong dispatched ASCII key $index / $vk"
+        }
+        if ($vk -eq 0) { $first = $mapped; continue }
+        $eligible = $index -lt 65 -or $index -gt 90
+        if ([object]::ReferenceEquals($first, $mapped) -ne $eligible) {
+            throw "Unexpected key sharing $index / $vk"
+        }
+    }
+    if ($index -ge 65 -and $index -le 90) { continue }
+    $shared++
+    $lookup[0] = [ConsoleKeyInfo]::new([char]$index, $noKey, $false, $false, $false)
+    $lookup[1][$index] = $true
+    if ([object]::ReferenceEquals($first, $mapKey.Invoke($null, $lookup))) { throw "Shared bound key $index" }
+    $lookup[1][$index] = $false
+    if ([object]::ReferenceEquals($first, $mapKey.Invoke($null, @($lookup[0], $null)))) { throw "Shared inactive key $index" }
+}
+if ($shared -ne 69) { throw 'Wrong size of the fixed input set' }
+foreach ($sample in @(
+    [ConsoleKeyInfo]::new('a', 'A', $true, $false, $false)
+    [ConsoleKeyInfo]::new('@', 'D2', $false, $true, $true)
+    [ConsoleKeyInfo]::new('x', 'X', $false, $false, $true)
+    [ConsoleKeyInfo]::new('b', 'B', $false, $true, $false)
+    [ConsoleKeyInfo]::new('x', 'LeftArrow', $false, $false, $false)
+    [ConsoleKeyInfo]::new([char]0x4e2d, $noKey, $false, $false, $false)
+    [ConsoleKeyInfo]::new([char]0xd83d, $noKey, $false, $false, $false)
+    [ConsoleKeyInfo]::new([char]0xde00, $noKey, $false, $false, $false)
+    [ConsoleKeyInfo]::new([char]0x301, $noKey, $false, $false, $false)
+)) {
+    $lookup[0] = $sample
+    $first = $mapKey.Invoke($null, $lookup)
+    $next = $mapKey.Invoke($null, $lookup)
+    if ([object]::ReferenceEquals($first, $next) -or -not $first.Equals($fromConsole.Invoke($null, @($sample)))) {
+        throw 'Special input changed or reused a synthetic key'
+    }
+}
 # These synthetic records exercise the readiness hint. Key-up, resize and
 # chord records must never cause a read that expects an extra printable key.
 $recordType = $editor.GetNestedType('EditorInputRecord', [Reflection.BindingFlags]::NonPublic)
