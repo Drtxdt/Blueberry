@@ -4,6 +4,15 @@ use std::fs;
 
 include!(concat!(env!("OUT_DIR"), "/private_editor.rs"));
 
+#[test]
+fn bridge_expects_the_locked_private_editor() {
+    let lock: serde_json::Value =
+        serde_json::from_str(include_str!("../../vendor/psreadline/upstream.json")).unwrap();
+    let patch = lock["patch"].as_str().unwrap();
+    assert!(ADAPTER.contains(&format!("$PSScriptRoot, '{patch}', '@SESSION_KEYS@'")));
+    assert!(!ADAPTER.contains("@EDITOR_PATCH@"));
+}
+
 pub(crate) fn prepare(command: &mut Command, dir: &Path, exe: &Path) -> Result<()> {
     let modules = dir.join("modules");
     for &(version, relative, bytes, _) in EDITOR_FILES {

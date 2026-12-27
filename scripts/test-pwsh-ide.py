@@ -166,7 +166,9 @@ class Session:
 
     def run(self):
         data = self.send(marker=b"bb> ", timeout=12)
-        assert b"PowerShell 7.6." in data and b"WARNING" not in data
+        assert b"PowerShell 7.6." in data, "Missing the expected pwsh banner"
+        assert b"Another PSReadLine module was loaded first." not in data, "Private editor patch mismatch"
+        assert b"WARNING" not in data, "Unexpected warning before the first prompt"
         self.send()
         self.send(b"/bin/sh -c 'printf %s \"$PSModulePath\" > \"$HOME/child-modules\"'\r", b"bb> ")
         modules = (self.root / "child-modules").read_text().split(":")

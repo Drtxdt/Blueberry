@@ -505,9 +505,8 @@ pub fn start(
         Shell::Bash => include_str!("../shell/adapters/enhanced.bash"),
         Shell::Zsh => include_str!("../shell/adapters/enhanced.zsh"),
         Shell::Fish => include_str!("../shell/adapters/enhanced.fish"),
-        Shell::Pwsh if cfg!(blueberry_linux_editor) => {
-            include_str!("../shell/adapters/enhanced.ps1")
-        }
+        #[cfg(blueberry_linux_editor)]
+        Shell::Pwsh => pwsh::ADAPTER,
         _ => anyhow::bail!("No enhanced adapter for this shell"),
     };
     Ok(source

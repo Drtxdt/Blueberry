@@ -837,6 +837,25 @@ fn embed_private_editor(linux: bool) {
         }
         let dll = root.join("linux/bin/UnixBridge/release/UnixBridge.dll");
         check(&dll, &manifest["bridge"]);
+        // The lock is part of the verified editor source digest above.
+        // Render the expected patch once, without consulting the module
+        // actually loaded by pwsh. A conflicting module must still fail.
+        let lock: serde_json::Value =
+            serde_json::from_str(include_str!("vendor/psreadline/upstream.json"))
+                .expect("private editor lock");
+        let patch = lock["patch"].as_str().expect("private editor patch");
+        assert!(
+            patch.starts_with("blueberry-editor-v")
+                && patch
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.')),
+            "Invalid editor patch for PowerShell"
+        );
+        let template = include_str!("shell/adapters/enhanced.ps1");
+        println!("cargo:rerun-if-changed=shell/adapters/enhanced.ps1");
+        assert_eq!(template.matches("'@EDITOR_PATCH@'").count(), 1);
+        let adapter = template.replace("@EDITOR_PATCH@", patch);
+        writeln!(generated, "pub const ADAPTER: &str = {adapter:?};").unwrap();
         writeln!(
             generated,
             "pub const BRIDGE: &[u8] = include_bytes!({dll:?});"
