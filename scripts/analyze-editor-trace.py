@@ -30,13 +30,20 @@ def menu_write(points, start, end, frequency):
     if confirmed is None:
         return None
     revision = confirmed["revision"]
-    later = {e["frame_id"] for e in points if e["revision"] == revision
-             and e["event"] == "editor_refresh_enter" and e["qpc"] > end}
+    # A loading row and the subsequent candidates share a revision. Select
+    # the refresh before applying the write tolerance. If its write is late
+    # or missing, the earlier loading row cannot stand in for this menu.
+    refreshes = [e for e in points if e["revision"] == revision and e["event"] == "editor_refresh_enter"]
+    entered = max((e for e in refreshes if confirmed["qpc"] <= e["qpc"] <= end),
+                  key=lambda e: e["qpc"], default=None)
+    if refreshes and entered is None:
+        return None
     # WriteConsole may return just after its output reaches the VT observer.
-    # Keep that signed difference, without admitting a later redraw.
+    # Older traces without refresh points have only the write clock.
     return max((e for e in points if e["event"] == "editor_menu_written"
-                and e["revision"] == revision and e["frame_id"] not in later
-                and confirmed["qpc"] <= e["qpc"] <= end + frequency // 1000),
+                and e["revision"] == revision
+                and (entered is None or e["frame_id"] == entered["frame_id"])
+                and (entered or confirmed)["qpc"] <= e["qpc"] <= end + frequency // 1000),
                key=lambda e: e["qpc"], default=None)
 
 
