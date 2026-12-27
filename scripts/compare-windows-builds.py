@@ -4,7 +4,7 @@ Run once per profile. Keep each report, even if a later probe fails. Analysis
 uses the original observations and never substitutes for the 300-sample gate.
 """
 import argparse
-from contextlib import redirect_stdout
+from contextlib import nullcontext, redirect_stdout
 import json
 import math
 import os
@@ -84,7 +84,7 @@ def compare(paths, previous, candidate, *, descriptions=None):
                 builds=builds, blocks=blocks, pooled=groups)
 
 
-def collect(root, profile, shell, programs, *, descriptions=None):
+def collect(root, profile, shell, programs, *, descriptions=None, host_context=False):
     # Same shell, original PSReadLine, PATH and probe settings for all blocks.
     # The caller sets BLUEBERRY_TEST_PSREADLINE_MODULE as for the CI diagnostic.
     require(all(CHECK["sha256_file"](exe) == digest.upper() for exe, _, digest in programs.values()),
@@ -92,12 +92,17 @@ def collect(root, profile, shell, programs, *, descriptions=None):
     module = Path(os.environ["BLUEBERRY_TEST_PSREADLINE_MODULE"])
     name = "Microsoft.PowerShell.PSReadLine" + ("2" if profile == "ps51-2.0.0" else "") + ".dll"
     frozen = {path: CHECK["sha256_file"](path) for path in (shell, module, module.with_name(name))}
+    record = None
+    if host_context:
+        record = runpy.run_path(str(Path(__file__).with_name("windows-host-context.py")))["record"]
     root.mkdir()
     for index, arm in enumerate(ORDER, 1):
         exe, commit, digest = programs[arm]
         require(CHECK["sha256_file"](exe) == digest.upper(), "Program changed before the next probe")
-        PROBE["run"](SimpleNamespace(exe=exe, commit=commit, profile=profile, shell=shell,
-                                     output=root / f"{index}-{arm}.json"), descriptions=descriptions)
+        context = record(root / f"{index}-{arm}.host.json") if record else nullcontext()
+        with context:
+            PROBE["run"](SimpleNamespace(exe=exe, commit=commit, profile=profile, shell=shell,
+                                         output=root / f"{index}-{arm}.json"), descriptions=descriptions)
         require(all(CHECK["sha256_file"](p) == h for p, h in frozen.items()), "Shell or original editor changed")
 
 
@@ -113,7 +118,11 @@ def main():
     parser.add_argument("--descriptions", action=argparse.BooleanOptionalAction, default=None,
                         help="Pin this setting for all blocks, including offline analysis. Defaults to the CI profile.")
     parser.add_argument("--analyze-only", action="store_true")
+    parser.add_argument("--host-context", action="store_true",
+                        help="Record power and aggregate CPU separately, outside the timed probes.")
     args = parser.parse_args()
+    if args.host_context and args.analyze_only:
+        parser.error("Host context can only be recorded during collection")
     if not args.analyze_only:
         programs = dict(A=(args.previous, args.previous_commit, args.previous_sha256),
                         B=(args.candidate, args.candidate_commit, args.candidate_sha256))
@@ -124,7 +133,8 @@ def main():
             parser.error("Use two distinct executables")
         # Keep the probe's local log paths out of the numeric JSON stream.
         with redirect_stdout(sys.stderr):
-            collect(args.directory, args.profile, args.shell, programs, descriptions=args.descriptions)
+            collect(args.directory, args.profile, args.shell, programs, descriptions=args.descriptions,
+                    host_context=args.host_context)
     paths = [args.directory / f"{i}-{arm}.json" for i, arm in enumerate(ORDER, 1)]
     result = compare(paths, args.previous_sha256, args.candidate_sha256, descriptions=args.descriptions)
     if args.analyze_only:

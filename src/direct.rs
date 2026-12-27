@@ -98,6 +98,18 @@ use crate::workbench::Workbench;
 
 const MAX_ARROW_STEPS: u64 = 32;
 
+// Optional clocks from the editor share the supervisor's QPC timebase.
+// Older editors send only confirmed_qpc. Ignore incomplete or stale pairs.
+fn query_layout_ticks(
+    request: &serde_json::Value,
+    confirmed: i64,
+    dispatched: i64,
+) -> Option<(i64, i64)> {
+    let start = request["layout_start_qpc"].as_i64()?;
+    let end = request["layout_end_qpc"].as_i64()?;
+    (confirmed <= start && start <= end && end <= dispatched).then_some((start, end))
+}
+
 // Bound automatic refresh traffic *before* it fills the pipe. The bridge
 // already keeps only the newest pending list, but cannot do that until it
 // has read and decoded every preceding frame. Never hold control messages.
@@ -1273,9 +1285,25 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                     );
                     if trace.enabled()
                         && let Some(confirmed) = value["confirmed_qpc"].as_i64()
+                        && confirmed > 0
                     {
-                        let duration = (crate::latency_layers::qpc()? - confirmed) as f64
+                        let dispatched = crate::latency_layers::qpc()?;
+                        let duration = (dispatched - confirmed) as f64
                             / crate::latency_layers::qpc_frequency()?;
+                        if let Some((start, end)) =
+                            query_layout_ticks(&value, confirmed, dispatched)
+                        {
+                            let revision = value["revision"].as_u64();
+                            if let Some(first) = value["first_key_qpc"].as_i64()
+                                && first > 0
+                                && first <= confirmed
+                            {
+                                trace.point("editor_group_first_key", revision, None, first);
+                            }
+                            trace.point("direct_layout_start", revision, None, start);
+                            trace.point("direct_layout_end", revision, None, end);
+                            trace.point("direct_query_dispatch", revision, None, dispatched);
+                        }
                         if duration >= 0.0 {
                             trace.event(
                                 "direct_confirmed_to_dispatch",
@@ -2033,6 +2061,30 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn query_layout_diagnostics_require_an_ordered_pair_within_the_request() {
+        let read = |v: serde_json::Value| query_layout_ticks(&v, 10, 20);
+        assert_eq!(read(json!({"confirmed_qpc": 10})), None);
+        assert_eq!(read(json!({"layout_start_qpc": 15})), None);
+        assert_eq!(
+            read(json!({"layout_start_qpc": "15", "layout_end_qpc": 16})),
+            None
+        );
+        for (start, end, expected) in [
+            (10, 20, Some((10, 20))),
+            (13, 13, Some((13, 13))),
+            (9, 16, None),
+            (15, 14, None),
+            (15, 21, None),
+        ] {
+            assert_eq!(
+                read(json!({"layout_start_qpc": start, "layout_end_qpc": end})),
+                expected
+            );
+        }
+    }
+
     #[test]
     fn metadata_launch_errors_are_terminal() {
         let status = system_discovery_failure(anyhow::anyhow!("worker unavailable"));

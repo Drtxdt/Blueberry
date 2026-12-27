@@ -47,6 +47,18 @@ def menu_write(points, start, end, frequency):
                key=lambda e: e["qpc"], default=None)
 
 
+def dispatch_spans(stages, frequency):
+    """Optional detail for the existing confirmation-to-frame interval."""
+    path = ("editor_confirmed", "direct_layout_start", "direct_layout_end",
+            "direct_query_dispatch", "direct_frame_ready")
+    if any(key not in stages for key in path):
+        return None
+    pairs = list(zip(path, path[1:]))
+    if any(stages[a] > stages[b] for a, b in pairs):
+        return None
+    return {a + "__" + b: (stages[b] - stages[a]) * 1000 / frequency for a, b in pairs}
+
+
 def analyze(report, traces, frequency):
     rows = []
     last_path = None
@@ -70,12 +82,31 @@ def analyze(report, traces, frequency):
                     names = ["input", "editor_confirmed", "direct_frame_ready", "editor_frame_received",
                              "editor_refresh_enter", "editor_menu_written", "vt_arrival"]
                     row.update(revision=rev, frame_id=frame, qpc=stages)
+                    detail = dispatch_spans(stages, frequency)
+                    if detail is not None:
+                        row["dispatch_spans_ms"] = detail
                     row["spans_ms"] = {a + "__" + b: (stages[b] - stages[a]) * 1000 / frequency
                                        for a, b in zip(names, names[1:]) if a in stages and b in stages}
                     native = ["input", "editor_key_received", "editor_native_dispatch",
                               "editor_native_complete", "editor_confirmed"]
                     row["native_spans_ms"] = {a + "__" + b: (stages[b] - stages[a]) * 1000 / frequency
                                               for a, b in zip(native, native[1:]) if a in stages and b in stages}
+                    sent = sample.get("input_sent_qpc")
+                    if sent is not None and sent >= start:
+                        spans = row["native_spans_ms"]
+                        spans["input__input_sent"] = (sent - start) * 1000 / frequency
+                        if "editor_key_received" in stages:
+                            # Concurrent writer and editor. Keep the signed gap.
+                            spans["input_sent__editor_key_received"] = (
+                                stages["editor_key_received"] - sent) * 1000 / frequency
+                            # A revision can batch many keys. Only split the
+                            # matching revision, and only within this input.
+                            first = stages.get("editor_group_first_key")
+                            last = stages["editor_key_received"]
+                            if first is not None and start <= first <= last:
+                                spans["input_sent__editor_group_first_key"] = (first - sent) * 1000 / frequency
+                                spans["editor_group_first_key__editor_key_received"] = (
+                                    last - first) * 1000 / frequency
                 else:
                     row["correlation_error"] = "No matching confirmed menu write in observation window"
                 rows.append(row)

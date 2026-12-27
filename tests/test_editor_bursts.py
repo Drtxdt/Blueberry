@@ -16,6 +16,18 @@ def edit(revision, length, stamp):
 
 
 class EditorTraceTests(unittest.TestCase):
+    def test_optional_layout_spans_partition_confirmation_to_frame(self):
+        stages = dict(editor_confirmed=1000, direct_layout_start=1500, direct_layout_end=2100,
+                      direct_query_dispatch=2600, direct_frame_ready=3500)
+        split = TRACE["dispatch_spans"]
+        detail = split(stages, 1_000_000)
+        self.assertEqual(detail["direct_layout_start__direct_layout_end"], 0.6)
+        self.assertAlmostEqual(sum(detail.values()), 2.5)
+        self.assertIsNone(split(dict(stages, direct_layout_end=1300), 1_000_000))
+        self.assertIsNone(split(dict(stages, direct_query_dispatch=3501), 1_000_000))
+        del stages["direct_layout_start"]
+        self.assertIsNone(split(stages, 1_000_000))
+
     def test_excludes_prior_edit_and_empty_reset_and_deduplicates(self):
         rows = edit(1, 7, 10) + edit(2, 0, 14) + edit(3, 4, 18) + edit(4, 9, 22) + edit(5, 2, 24)
         rows += edit(4, 9, 22)
@@ -73,6 +85,48 @@ class EditorTraceTests(unittest.TestCase):
         self.assertEqual((miss["nonempty_revisions"], hit["nonempty_revisions"]), (1, 2))
         self.assertIn("correlation_error", miss)
         self.assertEqual(hit["spans_ms"]["editor_menu_written__vt_arrival"], -0.2)
+
+    def test_sender_clock_keeps_overlap_and_preserves_original_interval(self):
+        sample = dict(input_qpc=1000, menu_arrival_qpc=4000)
+        current = dict(sample, input_sent_qpc=2300)
+        scenario = dict(name="git", cache_miss=dict(observations=[sample]),
+                        cache_hit=dict(observations=[current]))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            points = edit(1, 4, 3000) + [
+                dict(event="editor_key_received", revision=1, frame_id=None, qpc=2100),
+                dict(event="editor_group_first_key", revision=1, frame_id=None, qpc=1500),
+                dict(event="editor_menu_written", revision=1, frame_id=3, qpc=3900),
+            ]
+            for mode in ("hit", "miss"):
+                (root / f"git-{mode}-0.jsonl").write_text("\n".join(map(json.dumps, points)), encoding="utf-8")
+            old, new = TRACE["analyze"](dict(scenarios=[scenario]), root, 1_000_000)
+        self.assertNotIn("input__input_sent", old["native_spans_ms"])
+        self.assertEqual(old["spans_ms"], new["spans_ms"])
+        spans = new["native_spans_ms"]
+        self.assertEqual(spans["input__editor_key_received"], 1.1)
+        self.assertEqual(spans["input__input_sent"], 1.3)
+        self.assertEqual(spans["input_sent__editor_key_received"], -0.2)
+        self.assertEqual(spans["input_sent__editor_group_first_key"], -0.8)
+        self.assertEqual(spans["editor_group_first_key__editor_key_received"], 0.6)
+
+    def test_group_clock_does_not_cross_inputs_or_follow_last_key(self):
+        sample = dict(input_qpc=1000, input_sent_qpc=1200, menu_arrival_qpc=4000)
+        scenario = dict(name="git", cache_miss=dict(observations=[sample]),
+                        cache_hit=dict(observations=[sample]))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for mode, tick in (("hit", 900), ("miss", 2101)):
+                points = edit(1, 4, 3000) + [
+                    dict(event="editor_key_received", revision=1, frame_id=None, qpc=2100),
+                    dict(event="editor_group_first_key", revision=1, frame_id=None, qpc=tick),
+                    dict(event="editor_menu_written", revision=1, frame_id=3, qpc=3900),
+                ]
+                (root / f"git-{mode}-0.jsonl").write_text("\n".join(map(json.dumps, points)), encoding="utf-8")
+            rows = TRACE["analyze"](dict(scenarios=[scenario]), root, 1_000_000)
+        for row in rows:
+            self.assertEqual(row["native_spans_ms"]["input_sent__editor_key_received"], 0.9)
+            self.assertNotIn("editor_group_first_key__editor_key_received", row["native_spans_ms"])
 
 
 if __name__ == "__main__":

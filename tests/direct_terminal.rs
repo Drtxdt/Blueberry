@@ -993,6 +993,32 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         ensure!(tick >= previous, "out-of-order timestamp for {stage}");
         previous = tick;
     }
+    let timed_query = events.iter().any(|event| {
+        if event["event"] != "direct_frame_ready" {
+            return false;
+        }
+        let mut last = 0;
+        [
+            "editor_group_first_key",
+            "editor_key_received",
+            "editor_confirmed",
+            "direct_layout_start",
+            "direct_layout_end",
+            "direct_query_dispatch",
+            "direct_frame_ready",
+        ]
+        .iter()
+        .all(|&stage| {
+            let tick = events
+                .iter()
+                .find(|e| e["event"] == stage && e["revision"] == event["revision"])
+                .and_then(|e| e["qpc"].as_u64());
+            let ordered = tick.is_some_and(|t| t > 0 && t >= last);
+            last = tick.unwrap_or_default();
+            ordered
+        })
+    });
+    ensure!(timed_query, "missing ordered query and layout clocks");
     if std::env::var("BLUEBERRY_TEST_DISABLE_PREJIT").as_deref() == Ok("1") {
         ensure!(
             !events.iter().any(|e| matches!(
@@ -1027,10 +1053,11 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         .collect();
     if version.starts_with("5.1.") {
         // Four editing methods, two global PlatformWindows methods, two
-        // PSKeyInfo methods, and the bridge's command pump, exactly once.
+        // PSKeyInfo methods, and the bridge's command pump, navigation
+        // and key sender, exactly once.
         ensure!(
-            helpers == [Some(9)],
-            "missing first-key helpers: {helpers:?}"
+            helpers == [Some(11)],
+            "missing input or navigation helpers: {helpers:?}"
         );
         ensure!(
             key_tables == [Some(1)],

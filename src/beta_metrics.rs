@@ -206,6 +206,8 @@ struct Observation {
     complete_candidate_menu: f64,
     dynamic_complete_menu: Option<f64>,
     input_qpc: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    input_sent_qpc: Option<i64>,
     menu_arrival_qpc: Option<i64>,
 }
 
@@ -1119,6 +1121,9 @@ fn observe_query(
     #[cfg(not(windows))]
     let input_qpc = None;
     harness.send_text(line)?;
+    // Diagnostic only. Keep the timer before encoding and writing the keys.
+    // The reader can dispatch a key before the writer returns from flush.
+    let input_sent_qpc = input_qpc.and_then(|_| crate::trace::qpc_now());
     let deadline = started + WAIT_TIMEOUT;
     let mut input_echo = None;
     let mut first_menu = None;
@@ -1165,6 +1170,7 @@ fn observe_query(
                     .context("complete candidate menu missing")?,
                 dynamic_complete_menu: if dynamic { dynamic_complete_menu } else { None },
                 input_qpc,
+                input_sent_qpc,
                 menu_arrival_qpc: harness.last_output_qpc(),
             });
         }
@@ -2053,6 +2059,7 @@ mod stage_tests {
                 complete_candidate_menu: 25.0,
                 dynamic_complete_menu: None,
                 input_qpc: None,
+                input_sent_qpc: None,
                 menu_arrival_qpc: None,
             },
             false,

@@ -59,6 +59,7 @@ namespace Blueberry.Direct {
         static Dictionary<string, object> acceptingFrame;
         static long expectedUiEditRevision = -1, receivedFrameRevision = -1, receivedFrameId = -1;
         static long revision;
+        static long firstKeyQpc;
         static bool editing, enabled;
         static volatile bool connected, negotiated;
         static IntPtr responseTimer;
@@ -636,7 +637,10 @@ namespace Blueberry.Direct {
                             "Init","SetOurInputMode");
                         PrepareInput(readLine.Assembly.GetType("Microsoft.PowerShell.PSKeyInfo"),ref prepared,ref failed,
                             "KeyInfoAsString","FromConsoleKeyInfo");
-                        PrepareInput(typeof(Bridge),ref prepared,ref failed,"PumpCommands");
+                        // The first arrow reaches both methods for the first
+                        // time, even after the user has typed several queries.
+                        PrepareInput(typeof(Bridge),ref prepared,ref failed,
+                            "PumpCommands","Navigate","SendKey");
                         desktopInputPrepared=prepared-previous;
                         desktopInputTicks=Stopwatch.GetTimestamp()-started;
                     }
@@ -675,6 +679,10 @@ namespace Blueberry.Direct {
         }
         static bool EditorKey(ConsoleKeyInfo? key, object nativeHandler, bool builtin) {
             if (!editing || !AutomaticMenu || !key.HasValue) return false;
+            // One query can follow many separate PSReadLine dispatches.
+            // Keep just the first dispatch clock, never the text or keys.
+            if (diagnostic && firstKeyQpc==0 && editorTracePoints!=null)
+                firstKeyQpc=editorTracePoints()[2];
             ConfirmNativeEdit();
             var k = key.Value;
             if (modifiedShortcuts && builtin && nativeHandler==null && k.Modifiers==0 &&
@@ -874,6 +882,7 @@ namespace Blueberry.Direct {
         }
         public static void Begin(string cwd, string historyPath) {
             long beginning=diagnostic ? Stopwatch.GetTimestamp() : 0;
+            firstKeyQpc=0;
             searching=false;
             Clear(true); displayed = null; acceptingFrame = null; expectedUiEditRevision=-1; interaction = "completion"; directory = cwd; editing = true; editorThread = Thread.CurrentThread.ManagedThreadId;
             // A nested child can temporarily own the same terminal. Its owner
@@ -960,6 +969,7 @@ namespace Blueberry.Direct {
             Query("query");
         }
         static void SendKey(ConsoleKeyInfo key, string operation="ui_key", int steps=1) {
+            firstKeyQpc=0;
             string line; int cursor; buffer(out line, out cursor); revision++;
             expectedUiEditRevision=operation=="ui_key" && (key.Key==ConsoleKey.Enter || key.Key==ConsoleKey.Tab) ? revision : -1;
             var message = new Dictionary<string,object>(13) {
@@ -995,6 +1005,8 @@ namespace Blueberry.Direct {
             WaitFrame();
         }
         static void Query(string operation, bool force=false, bool resources=false) {
+            long firstKey=firstKeyQpc;
+            firstKeyQpc=0;
             if (operation=="cancel" || operation=="hub") searching=false;
             string line; int cursor; buffer(out line, out cursor);
             if (nativeHistory && (operation=="query" || operation=="layout")) return;
@@ -1027,10 +1039,11 @@ namespace Blueberry.Direct {
             long audited=diagnostic ? Stopwatch.GetTimestamp() : 0;
             if (!EditorHooks && AutomaticMenu) { try { AuditBindings(); } catch(Exception error) { Disable(error.GetBaseException().Message); return; } }
             if(diagnostic) TraceStage("direct_binding_audit",Stopwatch.GetTimestamp()-audited,installed.Count);
-            var query=new Dictionary<string, object>(13) {
+            var query=new Dictionary<string, object>(diagnostic ? 16 : 13) {
                 {"event", operation}, {"manual", manualActive || force || searching}, {"searching",searching}, {"resources",resources}, {"revision", revision}, {"line", line}, {"cursor", cursor},
                 {"cwd", directory}
             };
+            long layoutStart=diagnostic ? Stopwatch.GetTimestamp() : 0;
             AddGeometry(query);
             // Reuse the snapshot taken for placement. Only an unavailable
             // console buffer needs the legacy window-size fallback.
@@ -1038,7 +1051,14 @@ namespace Blueberry.Direct {
                 query["width"]=Math.Max(1,Console.WindowWidth);
                 query["rows"]=Math.Max(1,Console.WindowHeight);
             }
-            if(diagnostic) query["confirmed_qpc"]=confirmed;
+            if(diagnostic) {
+                // Attach both clocks to the same request. Sending trace
+                // messages here would include pipe waits in the layout cost.
+                query["layout_end_qpc"]=Stopwatch.GetTimestamp();
+                query["layout_start_qpc"]=layoutStart;
+                if (firstKey>0 && operation=="query") query["first_key_qpc"]=firstKey;
+                query["confirmed_qpc"]=confirmed;
+            }
             Send(query);
             TracePoint("editor_confirmed",revision,-1,confirmed);
             if(diagnostic) TraceStage("direct_confirmed_query_send",Stopwatch.GetTimestamp()-confirmed,line.Length);

@@ -9,6 +9,31 @@ import xml.etree.ElementTree as ET
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 EDITORS = runpy.run_path(str(SCRIPTS / "compare-editor-results.py"))
 HOT = runpy.run_path(str(SCRIPTS / "compare-windows-builds.py"))
+HOST = runpy.run_path(str(SCRIPTS / "windows-host-context.py"))
+
+
+class HostContext(unittest.TestCase):
+    def test_cpu_includes_idle_once_and_rejects_invalid_readings(self):
+        cpu = HOST["cpu_percent"]
+        self.assertEqual(cpu((10, 20, 30), (40, 60, 50)), 50.0)
+        for after in (None, (10, 20, 30), (40, 21, 32), (10, 18, 50), (8, 30, 50)):
+            self.assertIsNone(cpu((10, 20, 30), after))
+
+    def test_boundary_readings_are_separate_and_do_not_swallow_failure(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "1-A.host.json"
+            states = iter([({"overlay": "balanced"}, None), ({"overlay": "efficiency"}, None)])
+            with self.assertRaisesRegex(RuntimeError, "failed probe"):
+                with HOST["record"](path, lambda: next(states)):
+                    raise RuntimeError("failed probe")
+            data = json.loads(path.read_bytes())
+            self.assertTrue(data["diagnostic_only"])
+            self.assertFalse(data["completed"])
+            self.assertEqual(data["start"]["overlay"], "balanced")
+            self.assertEqual(data["end"]["overlay"], "efficiency")
+            self.assertIsNone(data["system_cpu_percent"])
+            with self.assertRaises(FileExistsError), HOST["record"](path):
+                self.fail("existing record reused")
 
 
 class EditorComparison(unittest.TestCase):
