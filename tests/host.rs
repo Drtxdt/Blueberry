@@ -76,6 +76,43 @@ fn active_menu_observation_excludes_history_but_keeps_current_candidates() {
     ));
 }
 
+// Reflowing the text alone can leave the caret on the previous physical
+// row. Check both against the same snapshot, including a wrapped prompt.
+fn has_resized_edit(screen: &str, cursor: &serde_json::Value, prompt: &str, columns: u16) -> bool {
+    let Some(y) = cursor[1].as_u64() else {
+        return false;
+    };
+    let at_end = cursor[0] == prompt.len() % usize::from(columns)
+        && screen
+            .lines()
+            .nth(y as usize)
+            .is_some_and(|s| s.trim_end().ends_with("gi"));
+    let editor: String = screen
+        .lines()
+        .take_while(|s| !s.contains('╭'))
+        .map(str::trim_end)
+        .collect();
+    at_end && editor.ends_with(prompt) && editor.matches(prompt).count() == 1
+}
+
+#[test]
+fn resized_edit_requires_the_original_prompt_and_current_caret() {
+    let prompt = format!("PS {}:\\> gi", "p".repeat(48));
+    let wrapped = format!("{}\n{}\n╭──╮", &prompt[..40], &prompt[40..]);
+    let at = |screen: &str, col, row, width| {
+        has_resized_edit(screen, &serde_json::json!([col, row]), &prompt, width)
+    };
+    assert!(at(&wrapped, 17, 1, 40));
+    assert!(!at(&wrapped, 17, 0, 40));
+    assert!(at(&prompt, 57, 0, 95));
+    assert!(!at(&prompt, 17, 0, 95));
+    assert!(!at(&format!("{prompt}\n{prompt}"), 57, 1, 95));
+    let mut overwritten = prompt.clone();
+    overwritten.replace_range(15..17, "gi");
+    assert!(!at(&overwritten, 17, 0, 95));
+    assert!(!at(&overwritten, 57, 0, 95));
+}
+
 #[test]
 #[ignore = "requires frozen CI EXE and native history observer DLL"]
 fn nested_resize_preserves_native_unicode_and_truecolor_history() -> Result<()> {
@@ -120,44 +157,47 @@ fn nested_resize_preserves_native_unicode_and_truecolor_history() -> Result<()> 
     std::fs::write(host._data_dir.path().join("history-before.txt"), &before)?;
     host.harness.send_text("gi")?;
     host.harness.wait_text("⌘ git ", PTY_TIMEOUT)?;
-    for (rows, columns) in [(12, 40), (28, 95), (18, 60)] {
-        host.harness.resize(rows, columns)?;
-        let prompt = format!("PS {}:\\> gi", "p".repeat(48));
-        let observed = wait_native_frame(
-            &mut host,
-            &format!("resize-{rows}-{columns}.json"),
-            (rows.into(), columns.into()),
-            |screen, cursor| {
-                // This ASCII prompt may wrap. Reflow of the text alone can
-                // leave the caret on the previous physical row.
-                let Some(y) = cursor[1].as_u64() else {
-                    return false;
-                };
-                let at_end = cursor[0] == prompt.len() % usize::from(columns)
-                    && screen
-                        .lines()
-                        .nth(y as usize)
-                        .is_some_and(|s| s.trim_end().ends_with("gi"));
-                let editor: String = screen
-                    .lines()
-                    .take_while(|s| !s.contains('╭'))
-                    .map(str::trim_end)
-                    .collect();
-                at_end
-                    && editor.ends_with(&prompt)
-                    && editor.matches(&prompt).count() == 1
-                    && has_current_menu(screen, "⌘ git ", columns as usize - 1)
-            },
-        );
-        console_snapshot::capture_pid(
-            &mut host.harness,
-            shell_pid,
-            &host
-                ._data_dir
-                .path()
-                .join(format!("shell-{rows}-{columns}.json")),
-        )?;
-        observed?;
+    let prompt = format!("PS {}:\\> gi", "p".repeat(48));
+    // Keep the original rapid sequence. Then repeat it with an independent
+    // assertion on the child console. A reflowed outer frame can look ready
+    // while PSReadLine is still repainting the prompt at the old column.
+    for pass in ["resize", "settled"] {
+        for (rows, columns) in [(12, 40), (28, 95), (18, 60)] {
+            host.harness.resize(rows, columns)?;
+            let size = (rows.into(), columns.into());
+            let child = if pass == "resize" {
+                format!("shell-{rows}-{columns}.json")
+            } else {
+                format!("shell-{pass}-{rows}-{columns}.json")
+            };
+            let observed = wait_native_frame(
+                &mut host,
+                None,
+                &format!("{pass}-{rows}-{columns}.json"),
+                size,
+                |screen, cursor| {
+                    has_resized_edit(screen, cursor, &prompt, columns)
+                        && has_current_menu(screen, "⌘ git ", columns as usize - 1)
+                },
+            );
+            if pass == "resize" || observed.is_err() {
+                console_snapshot::capture_pid(
+                    &mut host.harness,
+                    shell_pid,
+                    &host._data_dir.path().join(&child),
+                )?;
+            }
+            observed?;
+            if pass == "settled" {
+                wait_native_frame(
+                    &mut host,
+                    Some(shell_pid),
+                    &child,
+                    size,
+                    |screen, cursor| has_resized_edit(screen, cursor, &prompt, columns),
+                )?;
+            }
+        }
     }
     host.harness.send_text("\x1b")?;
     wait_until(&mut host.harness, "dismissed native menu", |screen| {
@@ -223,11 +263,12 @@ fn wait_native_screen(
     size: (u64, u64),
     matches: impl Fn(&str) -> bool,
 ) -> Result<serde_json::Value> {
-    wait_native_frame(host, name, size, |screen, _| matches(screen))
+    wait_native_frame(host, None, name, size, |screen, _| matches(screen))
 }
 
 fn wait_native_frame(
     host: &mut RunningHost,
+    child: Option<u32>,
     name: &str,
     size: (u64, u64),
     matches: impl Fn(&str, &serde_json::Value) -> bool,
@@ -235,7 +276,11 @@ fn wait_native_frame(
     let path = host._data_dir.path().join(name);
     let deadline = Instant::now() + Duration::from_secs(5);
     loop {
-        console_snapshot::capture(&mut host.harness, &path)?;
+        if let Some(pid) = child {
+            console_snapshot::capture_pid(&mut host.harness, pid, &path)?;
+        } else {
+            console_snapshot::capture(&mut host.harness, &path)?;
+        }
         let actual: serde_json::Value = serde_json::from_slice(&std::fs::read(&path)?)?;
         if actual["height"] == size.0
             && actual["width"] == size.1

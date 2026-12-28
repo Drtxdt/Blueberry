@@ -64,6 +64,31 @@ try {
     [Console]::SetOut($consoleWriter)
 }
 
+# Widening from 40 to 95 columns while the legacy editor redraws its
+# wrapped input can leave the edit embedded in the middle of the prompt.
+$resizePrompt = 'PS ' + ('p' * 48) + ':\> '
+$damaged = 'PS ' + ('p' * 12) + 'gi' + ('p' * 34) + ':\> '
+foreach ($frame in @($damaged, ($damaged + 'gi'))) {
+    Assert-BlueberryTrue (Test-BlueberryOverwrittenPrompt $resizePrompt 'gi' 2 $frame.PadRight(95) 40 95 17) 'recover the exact overwritten prompt'
+}
+foreach ($case in @(
+    @($resizePrompt, 'gi', 2, $resizePrompt, 40, 95, 17),
+    @($resizePrompt, 'gi', 2, ($damaged + 'git'), 40, 95, 17),
+    @($resizePrompt, 'gi', 2, ('X' + $damaged.Substring(1)), 40, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged, 40, 95, 57),
+    @($resizePrompt, 'gi', 2, $damaged, 41, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged, 40, 57, 17),
+    @($resizePrompt, 'gi', 1, $damaged, 40, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged, 0, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged.Replace('gi', 'GI'), 40, 95, 17),
+    @($resizePrompt, 'K', 1, $resizePrompt.Remove(15,1).Insert(15,'K'), 40, 95, 16),
+    @($resizePrompt.Replace('p','K'), 'gi', 2, $damaged.Replace('p','K'), 40, 95, 17),
+    @($resizePrompt, '中', 1, $resizePrompt.Remove(15,1).Insert(15,'中'), 40, 95, 16),
+    @($resizePrompt.Replace('p','中'), 'gi', 2, $damaged.Replace('p','中'), 40, 95, 17)
+)) {
+    Assert-BlueberryTrue (-not (Test-BlueberryOverwrittenPrompt @case)) 'ambiguous console cells must not trigger a prompt redraw'
+}
+
 Assert-BlueberryTrue -Condition ([string]::IsNullOrEmpty([string]$env:BLUEBERRY_TOKEN)) -Message 'bootstrap token is removed from the process environment'
 $capabilityFrame = $capturedWriter.ToString()
 $framePrefix = [string]([char]27) + ']7776;adapter-test-token;'

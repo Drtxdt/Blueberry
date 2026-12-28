@@ -1090,6 +1090,28 @@ function Get-BlueberryAstBufferContext {
     return $context
 }
 
+function Test-BlueberryOverwrittenPrompt {
+    param(
+        [string]$PromptText, [string]$Line, [int]$Cursor, [string]$Text,
+        [int]$PreviousWidth, [int]$Width, [int]$Column
+    )
+
+    # On widening, PSReadLine 2.0 can echo the edit at its old wrapped
+    # column, overwriting part of the newly unwrapped prompt. Only recover
+    # that exact single-row layout. For non-ASCII cells, indices need not
+    # equal console columns and we cannot prove which cells were replaced.
+    if ($PreviousWidth -lt 1 -or $PromptText.Length -lt $PreviousWidth -or
+        $PromptText.Length + $Line.Length -ge $Width -or
+        $Cursor -ne $Line.Length -or $Line -cnotmatch '^[!-~]+\z' -or
+        $PromptText -cnotmatch '^[ -~]+\z') { return $false }
+    $offset = $PromptText.Length % $PreviousWidth
+    if ($Column -ne $offset + $Line.Length -or $Column -ge $PreviousWidth) { return $false }
+    $overwritten = $PromptText.Remove($offset,$Line.Length).Insert($offset,$Line)
+    $observed = $Text.TrimEnd([char]' ')
+    return $observed.Equals($overwritten.TrimEnd([char]' '), [StringComparison]::Ordinal) -or
+        $observed.Equals(($overwritten + $Line), [StringComparison]::Ordinal)
+}
+
 function Get-BlueberryReservedMenuRow {
     param([string]$Line, [int]$Cursor)
     if ($env:BLUEBERRY_RESERVED_MENU -ne '1') { return $null }
@@ -1108,6 +1130,7 @@ function Get-BlueberryReservedMenuRow {
     $last=$row+$tailRows
     $bounds=$null
     $api=[Microsoft.PowerShell.PSConsoleReadLine]
+    $previousWidth = $script:BlueberryMenuWidth
     $sizeChanged = $script:BlueberryMenuWidth -and (
         $script:BlueberryMenuWidth -ne $width -or $script:BlueberryMenuHeight -ne $height)
     $script:BlueberryMenuWidth = $width
@@ -1126,6 +1149,10 @@ function Get-BlueberryReservedMenuRow {
                 $chars = $raw.GetBufferContents($rect)
                 $text = -join $(foreach ($cell in $chars) { $cell.Character })
                 $intact = $text.StartsWith($activePrefix,[StringComparison]::Ordinal)
+                if (-not $intact -and $y -eq $row) {
+                    $intact = Test-BlueberryOverwrittenPrompt -PromptText $promptText -Line $Line -Cursor $Cursor `
+                        -Text $text -PreviousWidth $previousWidth -Width $width -Column $column
+                }
                 # PSReadLine 2.0 can leave the entire input at its old cursor
                 # on a separate row, even when the prompt itself has reflowed.
                 $detached = $false
