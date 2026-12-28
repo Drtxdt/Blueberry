@@ -242,7 +242,7 @@ jobs:
           export PATH="$RUNNER_TEMP/pwsh:$PATH"
           python3 -B scripts/prepare-linux-editor.py
           export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
-          BLUEBERRY_LINUX_EDITOR=1 cargo build --locked --release --bin blueberry
+          BLUEBERRY_LINUX_EDITOR=1 python3 -B scripts/build-release.py
           pwsh -NoProfile -File scripts/licenses.ps1 -TargetTriple x86_64-unknown-linux-gnu -OutputPath target/linux-notices.txt
           python3 -B scripts/package-linux.py target/release/blueberry target/linux-notices.txt dist/gnu
           python3 -B scripts/package-linux.py target/release/blueberry target/linux-notices.txt target/repack
@@ -932,9 +932,8 @@ jobs:
           python scripts/prepare-conpty.py
       - name: Fetch locked sources for offline license collection
         run: cargo fetch --locked --target x86_64-pc-windows-msvc
-      - run: cargo build --release --locked
-      - name: Build frozen benchmark probes
-        run: cargo build --release --locked --example comparison_probe --example console_attributes_probe
+      - name: Build and check the release executable and frozen benchmark probes
+        run: python -B scripts/build-release.py --probes
       - name: Preserve benchmark probes separately from the install package
         uses: actions/upload-artifact@v4
         with:

@@ -88,7 +88,7 @@ GitHub 仓库存放源码；Release 存放用户下载的程序。CI 为已冻�
 cargo update --offline --package blueberry
 python scripts/prepare-editor.py
 python scripts/prepare-conpty.py
-cargo build --release --locked
+python -B scripts/build-release.py
 ```
 
 将 `Cargo.toml`、`Cargo.lock` 和包含精确标题 `## 0.5.0` 的 `CHANGELOG.md` 一起提交。仅修改 `Cargo.toml` 会让 CI 的 `--locked` 构建失败。候选合并到 main 后，记下源码提交 SHA 和成功的 main CI run ID，下载该 run 的 `blueberry-windows-x64` 工件；只对其中的 EXE 和 ZIP 正式测量。任何代码改动均须重新冻结、构建与测量。
@@ -132,10 +132,14 @@ git push origin v0.5.0
 
 ## 本地打包
 
+Windows 和 Linux GNU 的核心包共用 [发布构建脚本](../scripts/build-release.py)。它为 Rust 设置[源码路径替换](https://doc.rust-lang.org/rustc/remap-source-paths.html)，通过 [Cargo 的目标配置](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerustflags)保留 Windows 静态运行库选项。编译后检查实际程序是否仍含本机构建目录、用户主目录、Cargo 或 rustup 目录。若检查失败，核对自定义编译选项和嵌入模块后重新构建。
+
+私有编辑器、兼容层和 Linux 桥的发布构建关闭调试符号，避免 DLL 记录本机 PDB 位置。Linux GNU 在准备好私有编辑器后运行 `BLUEBERRY_LINUX_EDITOR=1 python3 -B scripts/build-release.py`。Windows 同步构建两个基准工具时加 `--probes`，工具与安装包分开保存。
+
 ```powershell
 python scripts/prepare-editor.py
 python scripts/prepare-conpty.py
-cargo build --release --locked
+python -B scripts/build-release.py
 .\scripts\licenses.ps1 -OutputPath .\THIRD-PARTY-NOTICES.txt
 .\scripts\release.ps1 -ExePath .\target\release\blueberry.exe -Version 0.5.0 -OutputDirectory .\dist\release
 .\scripts\test-release.ps1 -BlueberryExecutable .\target\release\blueberry.exe
