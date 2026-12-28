@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.18"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.19"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }

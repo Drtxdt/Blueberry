@@ -58,7 +58,11 @@
              if (_queuedKeys.Count == 0)
              {
                  while (!_charMap.KeyAvailable)
-@@ -147,6 +149,15 @@
+@@ -144,9 +146,18 @@
+                 while (_charMap.KeyAvailable)
+                 {
+-                    var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
++                    var key = EditorMapKey(_charMap.ReadKey(), _editorReadBurst ? _boundText : null);
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
                  }

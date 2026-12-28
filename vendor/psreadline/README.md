@@ -226,3 +226,10 @@ duplicate and out-of-order read pairs. The input writer and the console reader
 can run concurrently, so the gap from write completion to decoding is signed.
 This interval includes any console and scheduling delays. It cannot identify
 time spent inside the OS by itself.
+
+Patch v1.19 uses the same synthetic table when a blocking read wakes as
+when input was already queued. The character map still resolves any escape
+sequence first. Reuse requires the active Windows burst reader, an ordinary
+unmodified ASCII key and an unbound entry in the binding snapshot. Dispatch
+still checks live bindings. This avoids one key object and its conversion
+on a common path without changing how the worker waits for input.
