@@ -1,0 +1,474 @@
+{
+  "diagnostic_only": true,
+  "release_path_diagnostics": {
+    "release_input_sha256": {
+      ".github/workflows/ci.yml": "eaf64f5bed24cb22dbcbd44b04b6040ebad53e9f93f7329cd6dfe00d9e7c5b21",
+      "docs/releasing.md": "168fbb75a81b044907759e83134d178d1ecd7a4899e6cade2f3f7cbbdfc14830",
+      "scripts/build-release.py": "ef97bbcd0d93c78e4a2cfceef974f637f739ecd2b53cfc7a95dc0f4c1bbb0a51",
+      "tests/test_release_paths.py": "207ec6b1e9b7a8444ed584e3f52af1ff10c654b1ec5cf6fd2d2bc646d3130fd3"
+    },
+    "windows": {
+      "blueberry": {
+        "sha256": "3b5677c82aa07cac959a493a4b544f1520367f23bd4e58869f748f2557228828",
+        "files": 1,
+        "mapping": true,
+        "current_paths": {
+          "workspace": 0,
+          "home": 0,
+          "cargo": 0
+        },
+        "prior_paths": {
+          "workspace": 4,
+          "home": 135,
+          "cargo": 135
+        },
+        "static_crt": true,
+        "import_count": 13
+      },
+      "comparison_probe": {
+        "sha256": "7383921e37327fe01215def029448a1a9cd781f2ecee6208ce2583e961d63632",
+        "files": 1,
+        "mapping": true,
+        "current_paths": {
+          "workspace": 0,
+          "home": 0,
+          "cargo": 0
+        },
+        "static_crt": true,
+        "import_count": 9
+      },
+      "console_attributes_probe": {
+        "sha256": "1d3cb425460b32fd6a3521c7e4e879c73f6064aa93f78402c46feb25202d6087",
+        "files": 1,
+        "mapping": true,
+        "current_paths": {
+          "workspace": 0,
+          "home": 0,
+          "cargo": 0
+        },
+        "static_crt": true,
+        "import_count": 9
+      }
+    },
+    "linux": {
+      "sha256": "36d159cd257e7e6417c4e5746828ec61c850ac2640a090fffcd3fb3848077baa",
+      "files": 1,
+      "mapping": true,
+      "current_paths": {
+        "workspace": 0,
+        "home": 0,
+        "cargo": 0
+      },
+      "prior_paths": {
+        "workspace": 0,
+        "home": 93,
+        "cargo": 93
+      }
+    },
+    "private_modules": {
+      "source": "44d3baaa462b4ab0ea32df971cbb1d436894df834ccd2eb6f6c0af828f9ef652",
+      "build_roots": 3,
+      "files_compared": 19,
+      "sorted_files_sha256": "92b8190fc76bd5662608fdfcc30bdb0d4ce98fec83afbac887fae5448b1da39b",
+      "dll_sha256": {
+        "linux/bin/UnixBridge/release/UnixBridge.dll": "20ef42cc52282f4747cced229f08eee6777d544e0050fd8855289c2fe61fb172",
+        "modules/2.0.0/PSReadLine/2.0.0/Microsoft.PowerShell.PSReadLine2.dll": "f682b26411783a7e77cf82f0b119ca3747781b3a6f9cd95bdc496022451f0957",
+        "modules/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.PSReadLine.dll": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+        "modules/2.4.5/PSReadLine/2.4.5/net6plus/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "716d1668344e82113350ad16add1b36a04592a111f9f0a629a3f825d328f37a0",
+        "modules/2.4.5/PSReadLine/2.4.5/netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "269d33aef4def9fb69ce96836cc8f34838304a5ae51daad2ea9e28e1d66c1c10"
+      },
+      "previous_codeview_paths": 5,
+      "current_codeview_paths": 0
+    }
+  },
+  "parent": "01ec9abab9727b8fa338957159528da7d0341d4d",
+  "staged_sha256": {
+    "tests/direct_terminal.rs": "03cdcb4797ab6b07ed8837ae9c440171684b0ce3eed748bfdb53fb27d90d1057",
+    "vendor/psreadline/EditorIntegration.cs": "9ed03c9f84d54e8b5660ebff4f23c5ac185680d9240dae51566c7494a982598b",
+    "vendor/psreadline/README.md": "57e0ec3487ddd0cac75a0eff1ea7e7a32719ea1f33fc6b8b2b5bd6f6024e7292",
+    "vendor/psreadline/patches/2.0.0.patch": "15460cc1627e0e08f7c1ad36ead77ad688b51cbb3f5227e16d83d9a8083dc8fe",
+    "vendor/psreadline/patches/2.4.5.patch": "c2d13325968c60112296411a944a21023d4ba1a93540fba5a148138dea1906a1",
+    "vendor/psreadline/upstream.json": "16575e5177119458a5c649d26162f94062e620f54d974532267549f5fa52cbef",
+    "tests/editor-equivalence.ps1": "b31a356ec44caed9fa0c6876cce346b540a1814aff785c88d357613b3199143f",
+    "scripts/prepare-editor.py": "ec684737c3b58e8bc023afed21d2eea4d66f3faf626c4466b794a00b7d075d1b",
+    "scripts/prepare-linux-editor.py": "10e7c4ecda8c8490c8de6ed0d1804afaff1af56b19dd11d3bd815cf7346dac6a",
+    "tests/test_private_editor.py": "5ac65a31665d549b9446e9031c0e60c395a4582cc052ae0fa2c157f4b1f29ec0",
+    "scripts/analyze-editor-trace.py": "da2db408c570047701a2ef82fe8f15a94b9170549f90b7d679c6df3a1cb64f87",
+    "tests/test_editor_bursts.py": "3b41ef1ca3cd9630543c864c64fd533de7bed6fe36ad9ad7107b501ad2f57aaf",
+    "src/unix/ros_graph.py": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+    "src/unix/ros_graph.rs": "48b5ba7c42de0606981b1e86b776d2995be5f8b27609acc0df9137f7073402d9",
+    "scripts/test-ros2-settle.py": "4c52498b8f62b4a6e5d87e75278227621badb7517fe63006def73fc0cfd4272d",
+    "src/unix/overlay.rs": "5d9182e5d6e9e24472434028e592a98977f4c7cb2e0b8fc496fac858ca2cab60",
+    "scripts/test-overlay-ide.py": "f9889474e16b9b484da471ff1c6fedea3b8a5d6dc8368d37e44c340d6f68c48e"
+  },
+  "windows": {
+    "selection": {
+      "ps51-200-selected": {
+        "exit_code": 0,
+        "sha256": "bcbb302cd0d8f63b31a43c9cf67db3122d61743a7f921c51f406fb5541848aad",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps51-245-selected": {
+        "exit_code": 0,
+        "sha256": "acb8fb23320d25e938dbfc2f35c06fa866c44539910c6294934429ef2bf27f23",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps7-245-selected": {
+        "exit_code": 0,
+        "sha256": "c59cf62ee1a4abdb32533f2235b49daeba337038667788af4a8d598700fec4d6",
+        "rust_passed": 1,
+        "ignored": 0
+      }
+    },
+    "quality": {
+      "rustfmt": {
+        "exit_code": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "python": {
+        "exit_code": 0,
+        "sha256": "334b27f6330c2422b4814d97996a3fbfa3873b9e7d934eedd8e40af7ef099fab",
+        "python_tests": 257,
+        "skipped": 30
+      },
+      "ros-settle": {
+        "exit_code": 0,
+        "sha256": "b497633b21824901001c556aca6ef69f734a1c3bd115f1a56ae74123f413ae9e"
+      },
+      "docs": {
+        "exit_code": 0,
+        "sha256": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9"
+      },
+      "archives": {
+        "exit_code": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "clippy": {
+        "exit_code": 0,
+        "sha256": "54a6a40bc7c71579c37bb3a50b93d7a0c53fa0ad3334b27a56fe7ab1f13b9600"
+      },
+      "core": {
+        "exit_code": 0,
+        "sha256": "6e89faa2dc96f571f4151c1403df19a4eb03ab107f6ca7a02f93b8d112be060d",
+        "rust_passed": 414,
+        "ignored": 3
+      },
+      "metrics": {
+        "exit_code": 0,
+        "sha256": "e502dc2b0e2c9255fe15d5b16cb043589fff112f1d4135d3e549aed8130ab479",
+        "rust_passed": 5,
+        "ignored": 0
+      },
+      "wrap": {
+        "exit_code": 0,
+        "sha256": "56fce6c7b391cf1d459cadce57ab0a400309184e80bb3552b54546622b71b435",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "prompt": {
+        "exit_code": 0,
+        "sha256": "78e66f5b7dcb070e8408638cc88f63afadf6f2a91de171aa0112acc265c49be6",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps51-200-reader": {
+        "exit_code": 0,
+        "sha256": "120e41fd0b8b74d5bdb0a227c92ab1b0faa9606469b0ed7534c6ddb9a6510b7e",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps51-200-codec": {
+        "exit_code": 0,
+        "sha256": "2587f95d9174ab4bc0394641680648946a214f5ba8e2268dd6fa7a6833ac6b2b",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps51-200-adapter": {
+        "exit_code": 0,
+        "sha256": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb"
+      },
+      "ps51-200-pipe_deadline": {
+        "exit_code": 0,
+        "sha256": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c"
+      },
+      "ps51-200-startup": {
+        "exit_code": 0,
+        "sha256": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594"
+      },
+      "ps51-245-reader": {
+        "exit_code": 0,
+        "sha256": "7924b478c083cda3c9a1c29364a811b81be5ed155d5e8ff6dd97af88d62a24fc",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps51-245-codec": {
+        "exit_code": 0,
+        "sha256": "74ab14d14b6d77deb5c60c04e25d3abbd348025aafc543cc8e730e66ff5e1cbe",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps51-245-adapter": {
+        "exit_code": 0,
+        "sha256": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb"
+      },
+      "ps51-245-pipe_deadline": {
+        "exit_code": 0,
+        "sha256": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c"
+      },
+      "ps51-245-startup": {
+        "exit_code": 0,
+        "sha256": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594"
+      },
+      "ps7-245-reader": {
+        "exit_code": 0,
+        "sha256": "5d8c399e1ff0f99c922293128fc3a7b10716c88040155eb196f5edd336fc1313",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps7-245-codec": {
+        "exit_code": 0,
+        "sha256": "aef48683ea18753d9703e4b9ae0bf22436d349621a0117cc5541610dc0916615",
+        "rust_passed": 1,
+        "ignored": 0
+      },
+      "ps7-245-adapter": {
+        "exit_code": 0,
+        "sha256": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364"
+      },
+      "ps7-245-pipe_deadline": {
+        "exit_code": 0,
+        "sha256": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c"
+      },
+      "ps7-245-startup": {
+        "exit_code": 0,
+        "sha256": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594"
+      }
+    },
+    "sessions": {
+      "ps51-200-host-osc": {
+        "exit_code": 0,
+        "sha256": "d6c3748d6d12ad2e28f990351034d673be9b83288a689d3f9cd9cff5f33699a0",
+        "rust_passed": 37,
+        "ignored": 7
+      },
+      "ps51-200-host-pipe": {
+        "exit_code": 0,
+        "sha256": "dcab4b0c82e308f3cc2b914bcdf2099727dafdc1319b20aff93682dee0347884",
+        "rust_passed": 37,
+        "ignored": 7
+      },
+      "ps51-200-direct": {
+        "exit_code": 0,
+        "sha256": "413ac0d0610c4eec1f11c10ce9ccd25358383cfb9bf98ac51fbdbc291c365373",
+        "rust_passed": 66,
+        "ignored": 8
+      },
+      "ps51-245-host-osc": {
+        "exit_code": 0,
+        "sha256": "72c6d5654b49e4d3322cfa152257b35b34a3e849d186a38f5e158c5cf0ce70d1",
+        "rust_passed": 37,
+        "ignored": 7
+      },
+      "ps51-245-host-pipe": {
+        "exit_code": 0,
+        "sha256": "cf507ad02d15fc0974d10675a7f6d58e8800c0b5934812a27a74bbe5d3270cf6",
+        "rust_passed": 37,
+        "ignored": 7
+      },
+      "ps51-245-direct": {
+        "exit_code": 0,
+        "sha256": "580a57fcdbf296f3760154fbf3a26af17e9d28832199cff2b9171d3efcdca5a5",
+        "rust_passed": 66,
+        "ignored": 8
+      },
+      "ps7-245-host-osc": {
+        "exit_code": 0,
+        "sha256": "24444ea91950e225ad176d3a4d212b24088c1018fb206b70934c235c58dcbebf",
+        "rust_passed": 37,
+        "ignored": 7
+      },
+      "ps7-245-host-pipe": {
+        "exit_code": 0,
+        "sha256": "092474e2b0383005a3adbf9cb1b278598fbddb64b4f55ecd4305394056584469",
+        "rust_passed": 37,
+        "ignored": 7
+      },
+      "ps7-245-direct": {
+        "exit_code": 0,
+        "sha256": "4538165c1086a705a090ba19ecd8b76acb4d2c8486f2641c409a63ab8d7b91c9",
+        "rust_passed": 66,
+        "ignored": 8
+      }
+    }
+  },
+  "linux": {
+    "inputs_sha256": "1347a4bb1d127c850215cd32068cff12a6f59e173ad12ab986383c2edd4e0f53",
+    "diff_sha256": "8cbb7d83824ba1b9fedc1b71c54f4b511293ff379816e7f4bfdc2d56a648ae6c",
+    "executable": "36d159cd257e7e6417c4e5746828ec61c850ac2640a090fffcd3fb3848077baa",
+    "checks": {
+      "smoke": {
+        "settle": {
+          "exit_code": 0,
+          "sha256": "92981f8d92edab50efc9e78e3fd4e002329a51739b573690f7897c82931e6aa0"
+        },
+        "binding3": {
+          "exit_code": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "binding4": {
+          "exit_code": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "units": {
+        "check-lib": {
+          "exit_code": 0,
+          "sha256": "c6e29f95c867ad2ee1a71a16670c09568ca49c5a54636804b27dc95009a58d99",
+          "passed": 36
+        }
+      },
+      "sessions": {
+        "fish3": {
+          "exit_code": 0,
+          "sha256": "b69bca94bf932635264864c2ffa1ce8f681d71bc60daa5fba4864aaf57cd7826",
+          "menu_observations": 30
+        },
+        "fish4": {
+          "exit_code": 0,
+          "sha256": "ae3ad37adf6f4ba60fd4856ea0fe8eafc9745fa547c20ec143d8012ae9b8b6b2",
+          "menu_observations": 30
+        },
+        "bash": {
+          "exit_code": 0,
+          "sha256": "f328e48e71dbaf218da86d8b20591cadced6d943db6ade0518c7511949c5a6b8",
+          "menu_observations": 30
+        },
+        "pwsh": {
+          "exit_code": 0,
+          "sha256": "4caeb30c09527c277b2e44b8dd08f05f7871e8c8e7903aafc34027f4e46962bc"
+        }
+      },
+      "graph": {
+        "graph-1": {
+          "exit_code": 0,
+          "sha256": "d5c07c915f50a2c32ffe08d1b2e514c8f020b5d4ef2741b0f0f0a749b91b509f",
+          "observations": {
+            "humble": 12,
+            "jazzy": 11,
+            "lyrical": 11
+          }
+        },
+        "graph-2": {
+          "exit_code": 0,
+          "sha256": "1a4150b94b9488266cbc3a1230089f84ca31fa388940ccb86fa49ec559c1f779",
+          "observations": {
+            "humble": 12,
+            "jazzy": 11,
+            "lyrical": 11
+          }
+        }
+      }
+    }
+  },
+  "initial_linux": {
+    "inputs_sha256": "bc01c507ab8a6bc1cc50199dd481ded0f55870e6b2dc316922f0ad4051c00c6f",
+    "diff_sha256": "c1a491ef874a49ded6e7c8001e63c0bac8ad8afc955504f7cb6477db8daec28f",
+    "executable": "6dbfb2c67bacedff8a69dde16662bf4317741c9aa40d4be7b289518f55ef0337",
+    "checks": {
+      "smoke": {
+        "settle": {
+          "exit_code": 0,
+          "sha256": "92981f8d92edab50efc9e78e3fd4e002329a51739b573690f7897c82931e6aa0"
+        },
+        "binding3": {
+          "exit_code": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "binding4": {
+          "exit_code": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "units": {
+        "check-lib": {
+          "exit_code": 0,
+          "sha256": "3c31ffb79fa13982931e5b93a342a5869682f5c36c7ed67b9c8c093af6211f42",
+          "passed": 36
+        }
+      },
+      "sessions": {
+        "fish3": {
+          "exit_code": 0,
+          "sha256": "adf054499fac743e569e3e73c26258698d39141576b88611722348e77ad297a4",
+          "menu_observations": 30
+        },
+        "fish4": {
+          "exit_code": 0,
+          "sha256": "f19e098ce6cc1432e3f4f973ae11237b33386abb54fd8457a20e6a3687397624",
+          "menu_observations": 30
+        },
+        "bash": {
+          "exit_code": 0,
+          "sha256": "c039cfa6a7cb39bd8be8ec45ba70eed0fa471d340b96b6329eb4d740f085d6ad",
+          "menu_observations": 30
+        },
+        "pwsh": {
+          "exit_code": 1,
+          "sha256": "ea9c1e2cfffc75611ae2f0eb2ab6b674e40eaa21850734d97dbe960c9cbd4337",
+          "mismatch": "private editor patch"
+        }
+      }
+    }
+  },
+  "version_fix": {
+    "inputs_sha256": "948def6ccd15f09a6ce7713254767814a1eca2bb75c388c3e2a08609d0e4035a",
+    "diff_sha256": "9775f3249d89454186bab07ee5932a93f1066fe0138137ac435ffa9aa9521203",
+    "executable": "99746629eab69ea866bf63c08a41008ca115796496a54c76f828879251370b2f",
+    "checks": {
+      "smoke": {
+        "settle": {
+          "exit_code": 0,
+          "sha256": "92981f8d92edab50efc9e78e3fd4e002329a51739b573690f7897c82931e6aa0"
+        },
+        "binding3": {
+          "exit_code": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "binding4": {
+          "exit_code": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "units": {
+        "check-lib": {
+          "exit_code": 0,
+          "sha256": "702cfc13dbae1b3d3a9d570851ce79a8cd1a4a444cf9615efe5cf12e1ba69220",
+          "passed": 36
+        }
+      },
+      "sessions": {
+        "fish3": {
+          "exit_code": 0,
+          "sha256": "296652557a197da9b35b44e63845286ea8428c3e91e77d946236a29cf3931398",
+          "menu_observations": 30
+        },
+        "fish4": {
+          "exit_code": 0,
+          "sha256": "f3dc004e5d17351391397bc86d318ac40cd22b4f6cfa210b4b6b0cffcd85f4c1",
+          "menu_observations": 30
+        },
+        "bash": {
+          "exit_code": 0,
+          "sha256": "70ffe0b0a5b977d014624afa11e5aaf27438cfdc818dad8d0661ebb28b61fabc",
+          "menu_observations": 30
+        },
+        "pwsh": {
+          "exit_code": 0,
+          "sha256": "ae631925bff0cff5cb83cd879db266e99d4281e0d88cf1bef285a398f923cc07"
+        }
+      }
+    }
+  }
+}

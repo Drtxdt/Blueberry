@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`01ec9aba` 开发包与延迟诊断](p7-01ec9aba.md) · [逐格短测](p7-01ec9aba.json) · [中断与稳定性](p7-01ec9aba-stability.json) · [原生嵌套对照](p7-01ec9aba-native.json) · [CI 制品](p7-ci-52296295366.json)
+
+**P7 未通过。** Windows 热编辑短测 72 格达标。WSL 通过 94/96 格，Fish 自动模式 Cargo 首项冷、暖分别为 10.3563、10.9125 ms。PowerShell 7.7.0 从父 Shell 启动的会话在第 18 轮中断测试时异常退出。保留 `25bd0735` 试用入口与下文回退方案。
+
 [`1814e3a2` 开发包与读键诊断](p7-1814e3a2.md) · [逐格短测](p7-1814e3a2.json) · [清行与新输入](p7-1814e3a2-preceding.json) · [Fish 分段](p7-1814e3a2-fish.json) · [CI 制品](p7-ci-52257467354.json)
 
 **P7 未通过。** Windows 短测中首项、完整菜单、导航分别有 41、4、14 格超限。WSL 的 Fish 自动和手动合计 6 格首项超限。PowerShell 中断退出仍未解决，ROS 2 Jazzy 在 CI 漏报节点。试用版仍为 `25bd0735`，沿用下文回退步骤。
