@@ -752,6 +752,7 @@ fn embed_private_editor(linux: bool) {
     use sha2::{Digest, Sha256};
     let mut digest = Sha256::new();
     for path in [
+        "global.json",
         "scripts/prepare-editor.py",
         "vendor/psreadline/EditorIntegration.cs",
         "vendor/psreadline/patches/2.0.0.patch",

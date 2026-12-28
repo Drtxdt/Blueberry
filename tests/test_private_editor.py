@@ -3,15 +3,38 @@ import json
 from pathlib import Path
 import re
 import runpy
+import tempfile
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "vendor" / "psreadline"
-RENDER = runpy.run_path(str(ROOT / "scripts" / "prepare-editor.py"))["render_integration"]
+PREPARE = runpy.run_path(str(ROOT / "scripts" / "prepare-editor.py"))
+RENDER = PREPARE["render_integration"]
 
 
 class PrivateEditorTests(unittest.TestCase):
+    def test_compiler_pin_matches_bootstrap_and_invalidates_the_cache(self):
+        sdk = json.loads((ROOT / "global.json").read_bytes())["sdk"]
+        self.assertEqual(sdk["rollForward"], "disable")
+        bootstrap = (ROOT / "scripts/bootstrap-windows.ps1").read_text(encoding="utf8")
+        self.assertIn("dotnet-sdk-" + sdk["version"] + "-win-x64.zip", bootstrap)
+        self.assertIn("-p:IncludeSourceRevisionInInformationalVersion=false", PREPARE["RELEASE_FLAGS"])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            script = root / "scripts/prepare-editor.py"
+            for name in ("scripts/prepare-editor.py", "global.json", "vendor/psreadline/upstream.json",
+                         "vendor/psreadline/EditorIntegration.cs", "vendor/psreadline/patches/2.0.0.patch",
+                         "vendor/psreadline/patches/2.4.5.patch"):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / name).read_bytes())
+            digest = runpy.run_path(str(script))["source_digest"]
+            original = PREPARE["source_digest"]()
+            self.assertEqual(digest(), original)
+            (root / "global.json").write_text('{"sdk":{"version":"8.0.100"}}')
+            self.assertNotEqual(digest(), original)
+
     def test_patch_identity(self):
         patch = json.loads((VENDOR / "upstream.json").read_bytes())["patch"]
         self.assertRegex(patch, r"^blueberry-editor-v[0-9]+\.[0-9]+$")

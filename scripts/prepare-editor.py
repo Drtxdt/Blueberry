@@ -16,13 +16,16 @@ VENDOR = ROOT / "vendor" / "psreadline"
 OUTPUT = ROOT / "target" / "private-editor"
 # The released modules ship without PDBs. Avoid embedding an absolute
 # CodeView path that discloses the build directory and changes the DLL.
-RELEASE_FLAGS = ("-p:DebugType=none", "-p:DebugSymbols=false", "-p:Deterministic=true")
+# The cache is keyed by editor sources, not by the enclosing checkout.
+# .NET 8 otherwise appends that checkout's HEAD to InformationalVersion.
+RELEASE_FLAGS = ("-p:DebugType=none", "-p:DebugSymbols=false", "-p:Deterministic=true",
+                 "-p:IncludeSourceRevisionInInformationalVersion=false")
 
 
 def source_digest():
     digest = hashlib.sha256()
-    inputs = [VENDOR / "upstream.json", VENDOR / "EditorIntegration.cs",
-              VENDOR / "patches/2.0.0.patch", VENDOR / "patches/2.4.5.patch", Path(__file__)]
+    inputs = [ROOT / "global.json", VENDOR / "upstream.json", VENDOR / "EditorIntegration.cs",
+              VENDOR / "patches/2.0.0.patch", VENDOR / "patches/2.4.5.patch", Path(__file__).resolve()]
     for path in sorted(inputs):
         digest.update((path.relative_to(ROOT).as_posix() + "\0").encode())
         digest.update(path.read_bytes())

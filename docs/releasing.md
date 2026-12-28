@@ -82,6 +82,8 @@ GitHub 仓库存放源码；Release 存放用户下载的程序。CI 为已冻�
 
 ## 冻结候选与验收
 
+私有编辑器和 Linux pwsh 桥接程序使用 [`global.json`](../global.json) 指定的 .NET SDK 8.0.425。用 `dotnet --version` 在仓库根目录核对。更换 SDK 时同步更新 Windows 引导脚本、CI 和依赖摘要，重新准备两个平台的私有模块。
+
 每次修改 `Cargo.toml` 中的版本号后，先同步锁文件并编译：
 
 ```powershell

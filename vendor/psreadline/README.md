@@ -25,6 +25,9 @@ builds both modules, and records every shipped file digest in
 `target/private-editor/manifest.json`. Cargo rejects a missing or stale manifest
 or any changed asset. Compilation never happens at product startup. Runtime
 assets are installed atomically in a content-addressed session resource cache.
+`global.json` pins the compiler SDK for both platforms and participates in
+the cache key. The SDK must not append the enclosing Git revision to module
+or bridge versions. The release package identifies the Blueberry revision.
 `blueberry doctor --json` includes the embedded module identities under
 `build.private_editors`, and the active module identity under `editor`.
 

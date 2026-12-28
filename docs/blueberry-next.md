@@ -81,7 +81,7 @@ python3 -B scripts/update-next.py "$HOME/.cache/blueberry-cross/saved-next/${ins
 
 ### Linux PowerShell 7.6
 
-如需 Linux pwsh 逐键菜单，先准备 .NET SDK 8、Python 3 和 Git，在项目根目录改用以下完整构建。首次构建需要下载固定版本的 PSReadLine 和 NuGet 依赖。选择一个尚不存在的安装目录，保留原有 Next。
+如需 Linux pwsh 逐键菜单，先准备 [.NET SDK 8.0.425](../global.json)、Python 3 和 Git，在项目根目录改用以下完整构建。首次构建需要下载固定版本的 PSReadLine 和 NuGet 依赖。选择一个尚不存在的安装目录，保留原有 Next。
 
 ```bash
 python3 -B scripts/prepare-linux-editor.py
