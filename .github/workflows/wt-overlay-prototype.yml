@@ -230,3 +230,5 @@ jobs:
             artifacts/native-client/
             target/input-protocol-evidence/
             target/nested-terminal-evidence/
+            !target/nested-terminal-evidence/**/shell-wire.log
+            !target/nested-terminal-evidence/**/child-*.bin

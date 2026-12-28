@@ -57,6 +57,8 @@ jobs:
           path: |
             artifacts/review-hardening/stability
             target/nested-terminal-evidence
+            !target/nested-terminal-evidence/**/shell-wire.log
+            !target/nested-terminal-evidence/**/child-*.bin
             ${{ runner.temp }}/blueberry-direct-evidence
           if-no-files-found: warn
   profile:

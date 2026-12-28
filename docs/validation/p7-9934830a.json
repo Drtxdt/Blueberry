@@ -1,0 +1,2027 @@
+{
+  "diagnostic_only": true,
+  "source": "9934830aad7754869a09401000e9017c3d11366b",
+  "archive": "a552d18b525e838ef2ee3adad1ddd471cc16afac8c92d1328409d5a9b7a1e4c2",
+  "program": "ea0750509d709b580fa4ee54423a7888a9d4a0a73fa8fb33494dc7e722922ea7",
+  "wsl": {
+    "diagnostic_only": true,
+    "commit": "9934830aad7754869a09401000e9017c3d11366b",
+    "package": "f2040b221141347630c881f90a048aa826d901256a344f4abf1ee32cc1cab50b",
+    "editors": {
+      "fish-auto": {
+        "raw_sha256": "636afd5d2619a1c6a2d2267276c7e7f202037159ef50df75db83a4cf53f21fa8",
+        "startup_ms": {
+          "cold": 2.997524500000001,
+          "warm": 1.5116535000000013
+        },
+        "idle_percent": {
+          "cold": 0,
+          "warm": 0
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              5.740393,
+              5.740393,
+              1.877084
+            ],
+            "git": [
+              8.327155,
+              8.327155,
+              1.785021
+            ],
+            "cargo": [
+              11.026377,
+              11.026377,
+              1.262644
+            ],
+            "js": [
+              6.065582,
+              6.065582,
+              1.307065
+            ],
+            "path": [
+              5.990842,
+              5.990842,
+              1.393295
+            ],
+            "fuzzy": [
+              2.874695,
+              2.874695,
+              1.853643
+            ]
+          },
+          "warm": {
+            "root": [
+              5.746938,
+              5.746938,
+              1.990836
+            ],
+            "git": [
+              7.950792,
+              7.950792,
+              1.557467
+            ],
+            "cargo": [
+              11.537756,
+              11.537756,
+              1.367102
+            ],
+            "js": [
+              5.87721,
+              5.87721,
+              1.328156
+            ],
+            "path": [
+              6.574204,
+              6.574204,
+              1.656623
+            ],
+            "fuzzy": [
+              2.781482,
+              2.781482,
+              1.918356
+            ]
+          }
+        },
+        "passed": false,
+        "over": {
+          "cold": [
+            16,
+            0,
+            0
+          ],
+          "warm": [
+            22,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.014650948,
+          "warm": 30.027025184
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 0
+        },
+        "initial_menu_p95": {
+          "cold": [
+            6.919427,
+            6.919427,
+            0.762363
+          ],
+          "warm": [
+            5.390718,
+            5.390718,
+            0.692216
+          ]
+        }
+      },
+      "fish": {
+        "raw_sha256": "fc3d33705cb613d733a4aa0c79d34d679f1e8652a327f2cb4aaba11421627e76",
+        "startup_ms": {
+          "cold": 6.0698064999999986,
+          "warm": -2.233037000000003
+        },
+        "idle_percent": {
+          "cold": 0,
+          "warm": 0
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              4.577328,
+              4.577328,
+              0.716709
+            ],
+            "git": [
+              7.591062,
+              7.591062,
+              0.632542
+            ],
+            "cargo": [
+              4.270156,
+              4.270156,
+              0.686623
+            ],
+            "js": [
+              4.250682,
+              4.250682,
+              0.72564
+            ],
+            "path": [
+              4.204996,
+              4.204996,
+              0.768602
+            ],
+            "fuzzy": [
+              4.764976,
+              4.764976,
+              0.721976
+            ]
+          },
+          "warm": {
+            "root": [
+              4.677518,
+              4.677518,
+              0.785592
+            ],
+            "git": [
+              7.959456,
+              7.959456,
+              0.706469
+            ],
+            "cargo": [
+              4.319648,
+              4.319648,
+              0.577921
+            ],
+            "js": [
+              4.517107,
+              4.517107,
+              0.710196
+            ],
+            "path": [
+              4.513007,
+              4.513007,
+              0.70551
+            ],
+            "fuzzy": [
+              5.043775,
+              5.043775,
+              0.779442
+            ]
+          }
+        },
+        "passed": true,
+        "over": {
+          "cold": [
+            1,
+            0,
+            0
+          ],
+          "warm": [
+            1,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.021824696,
+          "warm": 30.016802165
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 0
+        },
+        "initial_menu_p95": {
+          "cold": [
+            31.091478,
+            31.091478,
+            0.247616
+          ],
+          "warm": [
+            34.7255,
+            34.7255,
+            0.378122
+          ]
+        }
+      },
+      "bash-auto": {
+        "raw_sha256": "83497f2433c1c12bd1b7993470b026f969d0d05b337d99f7e2e4ec50638d79d9",
+        "startup_ms": {
+          "cold": 6.554626,
+          "warm": 11.200381500000002
+        },
+        "idle_percent": {
+          "cold": 0,
+          "warm": 0
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              2.821786,
+              2.821786,
+              1.036873
+            ],
+            "git": [
+              2.628249,
+              2.628249,
+              1.075832
+            ],
+            "cargo": [
+              2.57547,
+              2.57547,
+              1.059777
+            ],
+            "js": [
+              2.646307,
+              2.646307,
+              1.043461
+            ],
+            "path": [
+              2.569456,
+              2.569456,
+              1.088563
+            ],
+            "fuzzy": [
+              2.884464,
+              2.884464,
+              0.96111
+            ]
+          },
+          "warm": {
+            "root": [
+              2.739006,
+              2.739006,
+              0.940563
+            ],
+            "git": [
+              2.655954,
+              2.655954,
+              1.041707
+            ],
+            "cargo": [
+              2.724232,
+              2.724232,
+              0.997078
+            ],
+            "js": [
+              2.56431,
+              2.56431,
+              1.050598
+            ],
+            "path": [
+              2.474422,
+              2.474422,
+              1.067586
+            ],
+            "fuzzy": [
+              2.873048,
+              2.873048,
+              0.97439
+            ]
+          }
+        },
+        "passed": true,
+        "over": {
+          "cold": [
+            0,
+            0,
+            0
+          ],
+          "warm": [
+            0,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.012005898,
+          "warm": 30.023708233
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 0
+        },
+        "initial_menu_p95": {
+          "cold": [
+            4.183414,
+            4.183414,
+            0.525404
+          ],
+          "warm": [
+            4.846863,
+            4.846863,
+            1.028676
+          ]
+        }
+      },
+      "zle": {
+        "raw_sha256": "84c8eae7d5bb6921e43ce721958ab03c7e17b04dc70bdb98650dee4c6d957b74",
+        "startup_ms": {
+          "cold": 14.0909455,
+          "warm": 14.134158500000002
+        },
+        "idle_percent": {
+          "cold": 0,
+          "warm": 0
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              3.074992,
+              3.074992,
+              1.662621
+            ],
+            "git": [
+              3.641775,
+              3.641775,
+              1.648084
+            ],
+            "cargo": [
+              4.54879,
+              4.54879,
+              1.439962
+            ],
+            "js": [
+              3.499301,
+              3.499301,
+              1.73745
+            ],
+            "path": [
+              2.871247,
+              2.871247,
+              1.590319
+            ],
+            "fuzzy": [
+              2.522904,
+              2.522904,
+              1.57311
+            ]
+          },
+          "warm": {
+            "root": [
+              3.019538,
+              3.019538,
+              1.597563
+            ],
+            "git": [
+              4.148051,
+              4.148051,
+              1.849684
+            ],
+            "cargo": [
+              5.053299,
+              5.053299,
+              1.594316
+            ],
+            "js": [
+              3.188067,
+              3.188067,
+              1.536204
+            ],
+            "path": [
+              3.297935,
+              3.297935,
+              1.611252
+            ],
+            "fuzzy": [
+              2.318191,
+              2.318191,
+              1.790679
+            ]
+          }
+        },
+        "passed": true,
+        "over": {
+          "cold": [
+            0,
+            0,
+            0
+          ],
+          "warm": [
+            0,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.027378717,
+          "warm": 30.024919084
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 0
+        },
+        "initial_menu_p95": {
+          "cold": [
+            4.634735,
+            4.634735,
+            1.19695
+          ],
+          "warm": [
+            6.105203,
+            6.105203,
+            1.550402
+          ]
+        }
+      },
+      "bash": {
+        "raw_sha256": "f66bc817651ef3c0ee3a6fbee2c4d64fc0dbc6b38c5f3d2afc3fd53eee93a034",
+        "startup_ms": {
+          "cold": 10.228813500000001,
+          "warm": 6.909586000000001
+        },
+        "idle_percent": {
+          "cold": 0,
+          "warm": 0
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              5.579089,
+              5.579089,
+              0.752809
+            ],
+            "git": [
+              5.72408,
+              5.72408,
+              0.70793
+            ],
+            "cargo": [
+              5.687922,
+              5.687922,
+              0.742235
+            ],
+            "js": [
+              5.428556,
+              5.428556,
+              0.766693
+            ],
+            "path": [
+              5.309224,
+              5.309224,
+              0.733268
+            ],
+            "fuzzy": [
+              5.795656,
+              5.795656,
+              0.683396
+            ]
+          },
+          "warm": {
+            "root": [
+              5.561508,
+              5.561508,
+              0.737529
+            ],
+            "git": [
+              5.639243,
+              5.639243,
+              0.721554
+            ],
+            "cargo": [
+              5.719744,
+              5.719744,
+              0.834941
+            ],
+            "js": [
+              5.744771,
+              5.744771,
+              0.770268
+            ],
+            "path": [
+              5.719708,
+              5.719708,
+              0.877219
+            ],
+            "fuzzy": [
+              5.966718,
+              5.966718,
+              0.846371
+            ]
+          }
+        },
+        "passed": true,
+        "over": {
+          "cold": [
+            0,
+            0,
+            0
+          ],
+          "warm": [
+            0,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.017163386,
+          "warm": 30.009439754
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 0
+        },
+        "initial_menu_p95": {
+          "cold": [
+            4.689351,
+            4.689351,
+            0.478961
+          ],
+          "warm": [
+            4.885207,
+            4.885207,
+            0.423536
+          ]
+        }
+      },
+      "zsh": {
+        "raw_sha256": "5b27bde895ae1d60f21bc6b190b9c461c31096d3d3582629fe3f210107a31f60",
+        "startup_ms": {
+          "cold": 3.6698645,
+          "warm": 4.8922360000000005
+        },
+        "idle_percent": {
+          "cold": 0,
+          "warm": 0
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              5.638883,
+              5.638883,
+              0.870756
+            ],
+            "git": [
+              5.374671,
+              5.374671,
+              0.648665
+            ],
+            "cargo": [
+              5.698851,
+              5.698851,
+              0.78731
+            ],
+            "js": [
+              5.578365,
+              5.578365,
+              0.799121
+            ],
+            "path": [
+              5.311876,
+              5.311876,
+              0.741322
+            ],
+            "fuzzy": [
+              5.726791,
+              5.726791,
+              0.687543
+            ]
+          },
+          "warm": {
+            "root": [
+              5.738184,
+              5.738184,
+              0.881723
+            ],
+            "git": [
+              5.598797,
+              5.598797,
+              0.726529
+            ],
+            "cargo": [
+              5.509087,
+              5.509087,
+              0.749999
+            ],
+            "js": [
+              5.653248,
+              5.653248,
+              0.848311
+            ],
+            "path": [
+              5.640631,
+              5.640631,
+              0.763839
+            ],
+            "fuzzy": [
+              5.706227,
+              5.706227,
+              0.717292
+            ]
+          }
+        },
+        "passed": true,
+        "over": {
+          "cold": [
+            0,
+            0,
+            0
+          ],
+          "warm": [
+            0,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.023868791,
+          "warm": 30.020127946
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 0
+        },
+        "initial_menu_p95": {
+          "cold": [
+            4.595322,
+            4.595322,
+            0.319674
+          ],
+          "warm": [
+            5.047823,
+            5.047823,
+            0.421869
+          ]
+        }
+      },
+      "pwsh-auto": {
+        "raw_sha256": "3a93cdd1a46e2e483ae95c1274bb129fed7aa7250d1ea3eae0774cc7f43ffa0c",
+        "startup_ms": {
+          "cold": -11.139548999999988,
+          "warm": -44.79162149999996
+        },
+        "idle_percent": {
+          "cold": 0.06660299242317001,
+          "warm": 0.0666032631486058
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              2.42299,
+              2.42299,
+              0.724159
+            ],
+            "git": [
+              2.381629,
+              2.381629,
+              0.571088
+            ],
+            "cargo": [
+              2.407445,
+              2.407445,
+              0.615509
+            ],
+            "js": [
+              1.660331,
+              1.660331,
+              0.910026
+            ],
+            "path": [
+              1.637619,
+              1.637619,
+              0.629717
+            ],
+            "fuzzy": [
+              1.864602,
+              1.864602,
+              0.903529
+            ]
+          },
+          "warm": {
+            "root": [
+              4.143643,
+              4.143643,
+              0.727047
+            ],
+            "git": [
+              2.246937,
+              2.246937,
+              0.814851
+            ],
+            "cargo": [
+              2.572677,
+              2.572677,
+              0.98636
+            ],
+            "js": [
+              2.016213,
+              2.016213,
+              1.126683
+            ],
+            "path": [
+              2.69828,
+              2.69828,
+              1.006676
+            ],
+            "fuzzy": [
+              1.778917,
+              1.778917,
+              1.038817
+            ]
+          }
+        },
+        "passed": true,
+        "over": {
+          "cold": [
+            1,
+            0,
+            0
+          ],
+          "warm": [
+            0,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.028680803,
+          "warm": 30.028558744
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 1
+        },
+        "initial_menu_p95": {
+          "cold": [
+            4.957005,
+            4.957005,
+            1.552594
+          ],
+          "warm": [
+            3.923757,
+            3.923757,
+            1.801623
+          ]
+        }
+      },
+      "pwsh": {
+        "raw_sha256": "f71ca73a1fd3c4f5c6aa0c7f3d162dfe48f243d44d4a2534c9a6ecdb2acfcc95",
+        "startup_ms": {
+          "cold": -20.009450000000015,
+          "warm": -35.075455000000005
+        },
+        "idle_percent": {
+          "cold": 0.06662619884403471,
+          "warm": 0.06660756099980916
+        },
+        "p95_ms": {
+          "cold": {
+            "root": [
+              4.114667,
+              4.114667,
+              0.613989
+            ],
+            "git": [
+              3.599355,
+              3.599355,
+              0.620885
+            ],
+            "cargo": [
+              3.617686,
+              3.617686,
+              0.530656
+            ],
+            "js": [
+              3.441914,
+              3.441914,
+              0.430242
+            ],
+            "path": [
+              3.36467,
+              3.36467,
+              0.551453
+            ],
+            "fuzzy": [
+              3.978697,
+              3.978697,
+              0.521868
+            ]
+          },
+          "warm": {
+            "root": [
+              3.892263,
+              3.892263,
+              0.648794
+            ],
+            "git": [
+              4.092628,
+              4.092628,
+              0.645238
+            ],
+            "cargo": [
+              4.813848,
+              4.813848,
+              0.564561
+            ],
+            "js": [
+              4.014938,
+              4.014938,
+              0.54905
+            ],
+            "path": [
+              3.773131,
+              3.773131,
+              0.562736
+            ],
+            "fuzzy": [
+              3.974851,
+              3.974851,
+              0.654869
+            ]
+          }
+        },
+        "passed": true,
+        "over": {
+          "cold": [
+            0,
+            0,
+            0
+          ],
+          "warm": [
+            0,
+            0,
+            0
+          ]
+        },
+        "idle_seconds": {
+          "cold": 30.018221581,
+          "warm": 30.026621152
+        },
+        "startup_over50": {
+          "cold": 0,
+          "warm": 1
+        },
+        "initial_menu_p95": {
+          "cold": [
+            7.120753,
+            7.120753,
+            0.256273
+          ],
+          "warm": [
+            6.372863,
+            6.372863,
+            0.320098
+          ]
+        }
+      }
+    },
+    "passed": false
+  },
+  "public_tests": {
+    "program": "ea0750509d709b580fa4ee54423a7888a9d4a0a73fa8fb33494dc7e722922ea7",
+    "checks_passed": 13,
+    "checksums": {
+      "bash.log": "230e35f4731d02cc25013bd75f5b8b489dd374c01e817e9f25a9b784fb04c70f",
+      "clean.log": "0a75292526385ad7b16c1402bffdba2decc526932b193257aaf6468af6aba14d",
+      "collector.log": "04f17cfbf77232234d91c63a72b51e69b0c6aa60b7340e450dfd96db0ef74db4",
+      "cpwsh.log": "38bfa5538bec7ea379f66efcce093db1e2c524e1e0d6d9a07467ded64371da2d",
+      "daily.log": "8db450d70a81ce8a2838fd4266f8f5715046ad72e8abe870e50d9f5fa27bc53c",
+      "fish3.log": "f812666fbd52aed9aaecd096b5bc7db3206e10758243f50f1d544f5b5f62c929",
+      "fish4.log": "d16d4e0ba6abb7f31c6ad30792fcf5b02fe2f703c7177c1ad5f1d673a0e8c580",
+      "locales.log": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb",
+      "mux.log": "bb3f9becb39ae74551ae4e87d223e5c2e83031bb53c6b55a7c6131a00f6eec75",
+      "mux3.log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+      "pwsh.log": "31ed038f30a6641ce1a88d9b3f656d4d5474b406f9c0e6f7a1952b5d1b076ad4",
+      "unix.log": "54e1825eb8f03cd3d8524659f71922c173755141a7439ee3d62c2cc81a90e683",
+      "unix3.log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+      "checks.txt": "82f7182f7e087ad4b51334e67eb629f14d5a4fa8aced2dc72d6ccfe4054ab20e"
+    },
+    "bilingual": {
+      "bash": 52,
+      "zsh": 52,
+      "fish": 52,
+      "pwsh": 68
+    },
+    "visible": {
+      "clean": 32,
+      "daily": 20,
+      "bash": 30,
+      "fish3": 30,
+      "fish4": 30
+    },
+    "pty": {
+      "bash": 1,
+      "zsh": 1,
+      "fish4": 1,
+      "fish3": 1
+    },
+    "tmux": {
+      "bash": {
+        "manual": 1,
+        "automatic": 1
+      },
+      "zsh": {
+        "manual": 1,
+        "automatic": 1
+      },
+      "fish4": {
+        "manual": 1,
+        "automatic": 2
+      },
+      "fish3": {
+        "manual": 1,
+        "automatic": 2
+      }
+    },
+    "pwsh": "passed",
+    "locales": 16,
+    "abandoned_replies": {
+      "fish4": true,
+      "fish3": true
+    }
+  },
+  "windows_imports_pilot": {
+    "inputs": "4d1b7b7869aef312b00e5445b3fe1b8e10e908dcd99d83817766f11333fdf6c7",
+    "frequency": 10000000,
+    "samples": "2edb624ce441e3b741cc4c8b4025a7fd5cab884d2aeab0ef3119563a3a6264f8",
+    "observation": "diagnostic only, same source, optional static imports",
+    "medians": {
+      "A": {
+        "n": 80,
+        "p50": 5.145300000000001,
+        "p95": 6.5444,
+        "spawn": 1.3141,
+        "modules": [
+          "shell32+combase+user32+win32u+gdi32+rpcrt4+version+ws2_32"
+        ]
+      },
+      "B": {
+        "n": 80,
+        "p50": 4.5484,
+        "p95": 5.4631,
+        "spawn": 1.3039,
+        "modules": [
+          "user32+win32u+gdi32+rpcrt4+version+ws2_32"
+        ]
+      },
+      "C": {
+        "n": 80,
+        "p50": 5.15755,
+        "p95": 6.4568,
+        "spawn": 1.29895,
+        "modules": [
+          "shell32+combase+user32+win32u+gdi32+rpcrt4+version+ws2_32"
+        ]
+      },
+      "D": {
+        "n": 80,
+        "p50": 3.54685,
+        "p95": 4.7175,
+        "spawn": 1.33175,
+        "modules": [
+          "rpcrt4+version+ws2_32"
+        ]
+      }
+    },
+    "paired": {
+      "BA": {
+        "n": 80,
+        "p50": -0.6166499999999999,
+        "less": 75,
+        "by_order": [
+          -0.6262500000000002,
+          -0.6501000000000001,
+          -0.46114999999999995,
+          -0.6515
+        ]
+      },
+      "CD": {
+        "n": 80,
+        "p50": 1.6113,
+        "less": 1,
+        "by_order": [
+          1.5430499999999998,
+          1.5902500000000004,
+          1.5500500000000001,
+          1.6944
+        ]
+      },
+      "CA": {
+        "n": 80,
+        "p50": 0.028099999999999792,
+        "less": 36,
+        "by_order": [
+          -0.1413500000000001,
+          -0.04864999999999986,
+          -0.009300000000000086,
+          0.16169999999999973
+        ]
+      },
+      "DB": {
+        "n": 80,
+        "p50": -0.9655499999999999,
+        "less": 71,
+        "by_order": [
+          -0.9705500000000002,
+          -0.9581000000000002,
+          -1.03545,
+          -0.9430000000000001
+        ]
+      },
+      "DA": {
+        "n": 80,
+        "p50": -1.59405,
+        "less": 79,
+        "by_order": [
+          -1.6291,
+          -1.6604500000000002,
+          -1.5886999999999998,
+          -1.4914500000000002
+        ]
+      }
+    },
+    "orders": [
+      "ABDC",
+      "BCAD",
+      "CDBA",
+      "DACB"
+    ],
+    "warmup_per_program": 4,
+    "optional_static_imports": {
+      "A": [
+        "shell32",
+        "combase",
+        "user32"
+      ],
+      "B": [
+        "user32"
+      ],
+      "C": [
+        "shell32",
+        "combase"
+      ],
+      "D": []
+    }
+  },
+  "original_windows_package": {
+    "zip": "efa56e4260ca3bd4cdc048ed71be88581445f1d12702755e0ad2f07b2a2de6a2",
+    "exe": "bde91c26cc55d84e65cbcbe6a4b8e10b1eb70ee1fe5109710af3cc7113a9ce49"
+  },
+  "osc_reproduction": {
+    "run": 52194879782,
+    "shell": "5.1.20348.6016",
+    "editor": "2.4.5",
+    "conpty": "1.25.260930003",
+    "events": [
+      "capabilities",
+      "prompt_start",
+      "prompt_end",
+      "editor_idle_ready"
+    ],
+    "prompt_end_bytes": {
+      "sent": 15490,
+      "received": 15496
+    },
+    "insert": {
+      "offset": 8916,
+      "hex": "1b5b313b3148"
+    },
+    "other_frames_identical": true,
+    "source_before": "f31dff791ede3c79cec4568ae1d1cf38c8f6217967db249c37beffe61115101f",
+    "source_after": "450db039a1569554c11341bcf24ac902262bba5717e0cbb8a5bf412a8f3cb24d",
+    "replay": {
+      "before": {
+        "chunks": 16,
+        "delivered": 3,
+        "queries": 4,
+        "prompt_end": false,
+        "synthetic_pass": 6,
+        "synthetic_fail": 1
+      },
+      "after": {
+        "chunks": 16,
+        "delivered": 4,
+        "queries": 4,
+        "prompt_end": true,
+        "synthetic_pass": 7,
+        "synthetic_fail": 0
+      }
+    }
+  },
+  "local_debug_verification": {
+    "base": "9934830aad7754869a09401000e9017c3d11366b",
+    "build": "debug, modified sources",
+    "source_sha256": {
+      "crates/session/src/protocol.rs": "450db039a1569554c11341bcf24ac902262bba5717e0cbb8a5bf412a8f3cb24d",
+      "src/host.rs": "89c2dbb02e6d81b7a3f751c2e89146da11a26d2f8172cbe66f1a6e98454c9e23",
+      "src/probe.rs": "b83c1740b050fee679ddf648ed6d2516bd5145e7c4b23d3e9c3567e001968e04"
+    },
+    "editor_version": "2.4.5",
+    "runs": {
+      "initial_osc": {
+        "passed": 100,
+        "manifest_sha256": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+        "host_sha256": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "editor_sha256": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "transport": "osc",
+        "shell": "5.1.26100.10248",
+        "success": true,
+        "log_sha256": "A854E05D8CEDE59EBE6A10E243CC286D96710F15FEF014EE44C0DACDFC89FF47",
+        "attempted": 100,
+        "source_sha256": "450db039a1569554c11341bcf24ac902262bba5717e0cbb8a5bf412a8f3cb24d",
+        "host_test_sha256": "609c14ba736bf6e5a11dfd97a6d15a5862f12dbb5a913aaebb56817119b56f50",
+        "product_sha256": "6b5432312ef890e82a110bd5d9588d0780da01495d452d2279ac892335cc9ead",
+        "distinct_sessions": 100
+      },
+      "pipe": {
+        "passed": 100,
+        "manifest_sha256": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+        "host_sha256": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "editor_sha256": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "transport": "pipe",
+        "shell": "5.1.26100.10248",
+        "success": true,
+        "log_sha256": "E8D6F1640508C13F783D9D4F6F625F3913EEB3335E8BA83009D6938600DFE9B9",
+        "attempted": 100,
+        "source_sha256": "450db039a1569554c11341bcf24ac902262bba5717e0cbb8a5bf412a8f3cb24d",
+        "host_test_sha256": "c8c1f8acc5b2bc3467b3aaee349376ef984e0edaf2aed4f62bd2565d381fbcbe",
+        "product_sha256": "1c716992e402dfca47e2b419910ff4a0af0e42fbb5e30812a1b581fa90257ef1",
+        "distinct_sessions": 100
+      },
+      "osc": {
+        "success": true,
+        "passed": 100,
+        "log_sha256": "8B61A3D83A30F1012D0F6FAA2007E613CE0F7D7E623B1686C5B69DB53379633F",
+        "attempted": 100,
+        "manifest_sha256": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+        "transport": "osc",
+        "host_sha256": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "shell": "5.1.26100.10248",
+        "editor_sha256": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "source_sha256": "450db039a1569554c11341bcf24ac902262bba5717e0cbb8a5bf412a8f3cb24d",
+        "host_test_sha256": "c8c1f8acc5b2bc3467b3aaee349376ef984e0edaf2aed4f62bd2565d381fbcbe",
+        "product_sha256": "1c716992e402dfca47e2b419910ff4a0af0e42fbb5e30812a1b581fa90257ef1",
+        "distinct_sessions": 100
+      }
+    },
+    "diagnostic_runs": {
+      "osc": {
+        "events": 5,
+        "exe": "6b5432312ef890e82a110bd5d9588d0780da01495d452d2279ac892335cc9ead",
+        "wire": false,
+        "synthetic_value_in_evidence": false,
+        "log_sha256": "26b53aa6ff5309da9c29648a173604ff459db70f18af6bfd11a9ff4a34877758"
+      },
+      "pipe": {
+        "events": 5,
+        "exe": "6b5432312ef890e82a110bd5d9588d0780da01495d452d2279ac892335cc9ead",
+        "wire": false,
+        "synthetic_value_in_evidence": false,
+        "log_sha256": "231b0e0f6551ad74f3e4bf5399f6921c289b59a6f20b6165ae444f4ed940c862"
+      }
+    },
+    "negative_runs": {
+      "osc": {
+        "negative_test": "cargo missing after prompt",
+        "saved_on_error": true,
+        "exit_code": 101,
+        "events": 1,
+        "exe": "1c716992e402dfca47e2b419910ff4a0af0e42fbb5e30812a1b581fa90257ef1",
+        "wire": false,
+        "synthetic_value_in_evidence": false,
+        "log_sha256": "a00157a27316e58e8ca816e69c682d64e6c56299d1cee5a1bd0b1787bcdb5045"
+      },
+      "pipe": {
+        "negative_test": "cargo missing after prompt",
+        "saved_on_error": true,
+        "exit_code": 101,
+        "events": 1,
+        "exe": "1c716992e402dfca47e2b419910ff4a0af0e42fbb5e30812a1b581fa90257ef1",
+        "wire": false,
+        "synthetic_value_in_evidence": false,
+        "log_sha256": "22fba072ec27910ba9d64f589877a0d56a225133f232808f7e35f7dcf2134f1d"
+      }
+    }
+  },
+  "windows_attach": {
+    "diagnostic_only": true,
+    "version": "1.25.260930003",
+    "fields_ms": {
+      "first": "command ready to first process entry",
+      "to_child": "command ready to final child entry",
+      "total": "start of preparation to final child entry",
+      "inherited": "second launch to final child entry",
+      "to_open": "command ready to opening request received"
+    },
+    "cases": {
+      "A": "ConPTY, direct",
+      "B": "ConPTY, one launcher",
+      "C": "redirected streams, direct",
+      "D": "redirected streams, one launcher"
+    },
+    "synthetic_launcher": {
+      "synthetic": true,
+      "pins": "6c933ea4978e930638858ceb182404e6b7bb84b4d114a45536f279b94cb49fd8",
+      "frequency": 10000000,
+      "observations": "1a71d1ebb30f062a7484f03f35b94ba563649ace65ee9a7859ccf0d8cd36e8c0",
+      "orders": [
+        "ABDC",
+        "BCAD",
+        "CDBA",
+        "DACB"
+      ],
+      "measurements": {
+        "A": {
+          "prepare": {
+            "n": 40,
+            "p50": 4.310650000000001,
+            "p95": 4.5857,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 11.8253,
+            "p95": 13.5965,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 1.1689,
+            "p95": 1.3513,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 11.8253,
+            "p95": 13.5965,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 16.187150000000003,
+            "p95": 17.9357,
+            "below0": 0
+          },
+          "to_open": {
+            "n": 40,
+            "p50": 8.76585,
+            "p95": 10.4231,
+            "below0": 0
+          },
+          "reply": {
+            "n": 40,
+            "p50": 0.0037,
+            "p95": 0.0075,
+            "below0": 0
+          },
+          "after_reply": {
+            "n": 40,
+            "p50": 3.0641499999999997,
+            "p95": 3.3021,
+            "below0": 0
+          }
+        },
+        "B": {
+          "prepare": {
+            "n": 40,
+            "p50": 4.32255,
+            "p95": 4.9985,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 11.9001,
+            "p95": 13.4417,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 1.2088,
+            "p95": 1.3655,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 20.171,
+            "p95": 23.7406,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 25.41015,
+            "p95": 30.8829,
+            "below0": 0
+          },
+          "to_open": {
+            "n": 40,
+            "p50": 8.7477,
+            "p95": 10.299,
+            "below0": 0
+          },
+          "reply": {
+            "n": 40,
+            "p50": 0.0029,
+            "p95": 0.0067,
+            "below0": 0
+          },
+          "after_reply": {
+            "n": 40,
+            "p50": 3.0925000000000002,
+            "p95": 3.38,
+            "below0": 0
+          },
+          "inherited": {
+            "n": 40,
+            "p50": 8.274149999999999,
+            "p95": 12.0401,
+            "below0": 0
+          },
+          "nested_launch": {
+            "n": 40,
+            "p50": 4.3632,
+            "p95": 8.069,
+            "below0": 0
+          },
+          "setup": {
+            "n": 40,
+            "p50": 0.0078,
+            "p95": 0.0095,
+            "below0": 0
+          }
+        },
+        "C": {
+          "prepare": {
+            "n": 40,
+            "p50": 0.0010500000000000002,
+            "p95": 0.0017,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 4.9824,
+            "p95": 5.4421,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 1.1817,
+            "p95": 1.3439,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 4.9824,
+            "p95": 5.4421,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 4.9834,
+            "p95": 5.4435,
+            "below0": 0
+          }
+        },
+        "D": {
+          "prepare": {
+            "n": 40,
+            "p50": 0.0011,
+            "p95": 0.0016,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 4.96335,
+            "p95": 5.4542,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 1.20945,
+            "p95": 1.3897,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 14.418700000000001,
+            "p95": 17.1938,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 14.4199,
+            "p95": 17.1948,
+            "below0": 0
+          },
+          "inherited": {
+            "n": 40,
+            "p50": 9.45675,
+            "p95": 12.2247,
+            "below0": 0
+          },
+          "nested_launch": {
+            "n": 40,
+            "p50": 5.69055,
+            "p95": 7.9948,
+            "below0": 0
+          },
+          "setup": {
+            "n": 40,
+            "p50": 0.0072,
+            "p95": 0.0081,
+            "below0": 0
+          }
+        }
+      },
+      "pairs": {
+        "BA": {
+          "prepare": {
+            "n": 40,
+            "p50": 0.02210000000000001,
+            "p95": 0.6029,
+            "below0": 19
+          },
+          "first": {
+            "n": 40,
+            "p50": -0.06425000000000036,
+            "p95": 2.2927000000000017,
+            "below0": 20
+          },
+          "launch": {
+            "n": 40,
+            "p50": 0.017850000000000033,
+            "p95": 0.18569999999999998,
+            "below0": 16
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 8.68135,
+            "p95": 12.14,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 9.11305,
+            "p95": 14.786200000000001,
+            "below0": 0
+          },
+          "to_open": {
+            "n": 40,
+            "p50": -0.03960000000000008,
+            "p95": 2.2081999999999997,
+            "below0": 20
+          },
+          "reply": {
+            "n": 40,
+            "p50": -0.0002000000000000001,
+            "p95": 0.0041,
+            "below0": 22
+          },
+          "after_reply": {
+            "n": 40,
+            "p50": 0.015349999999999975,
+            "p95": 0.2487999999999997,
+            "below0": 20
+          }
+        },
+        "DC": {
+          "prepare": {
+            "n": 40,
+            "p50": 0,
+            "p95": 0.0007999999999999999,
+            "below0": 18
+          },
+          "first": {
+            "n": 40,
+            "p50": -0.017499999999999627,
+            "p95": 0.5485000000000007,
+            "below0": 21
+          },
+          "launch": {
+            "n": 40,
+            "p50": 0.015449999999999964,
+            "p95": 0.17480000000000007,
+            "below0": 16
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 9.49605,
+            "p95": 12.285499999999999,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 9.4962,
+            "p95": 12.285800000000002,
+            "below0": 0
+          }
+        },
+        "AC": {
+          "prepare": {
+            "n": 40,
+            "p50": 4.3077000000000005,
+            "p95": 4.5847,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 6.761950000000001,
+            "p95": 8.5515,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": -0.00495000000000001,
+            "p95": 0.16500000000000004,
+            "below0": 21
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 6.761950000000001,
+            "p95": 8.5515,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 11.1136,
+            "p95": 12.889500000000002,
+            "below0": 0
+          }
+        },
+        "BD": {
+          "prepare": {
+            "n": 40,
+            "p50": 4.321299999999999,
+            "p95": 4.9979,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 6.87495,
+            "p95": 8.435500000000001,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": -0.030650000000000066,
+            "p95": 0.20110000000000006,
+            "below0": 23
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 6.371599999999999,
+            "p95": 12.0212,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 11.013399999999999,
+            "p95": 16.5739,
+            "below0": 0
+          },
+          "inherited": {
+            "n": 40,
+            "p50": -0.25290000000000035,
+            "p95": 4.2727,
+            "below0": 21
+          },
+          "nested_launch": {
+            "n": 40,
+            "p50": -0.08804999999999996,
+            "p95": 3.8804000000000003,
+            "below0": 20
+          },
+          "setup": {
+            "n": 40,
+            "p50": 0.0005000000000000004,
+            "p95": 0.002199999999999999,
+            "below0": 5
+          }
+        }
+      },
+      "warmup": 4
+    },
+    "product_launcher": {
+      "synthetic": true,
+      "product": "bde91c26cc55d84e65cbcbe6a4b8e10b1eb70ee1fe5109710af3cc7113a9ce49",
+      "pins": "d8ee1445cf69558024f8bd903762e764650c662ad496bbf5eba5845adac94b35",
+      "frequency": 10000000,
+      "observations": "9552288d0739b1a88d22282b8e3042c0a832dfc0eb60ab942e4a4ba7e3523488",
+      "orders": [
+        "ABDC",
+        "BCAD",
+        "CDBA",
+        "DACB"
+      ],
+      "measurements": {
+        "A": {
+          "prepare": {
+            "n": 40,
+            "p50": 10.17635,
+            "p95": 16.1305,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 16.1732,
+            "p95": 22.0663,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 2.0263,
+            "p95": 3.4905,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 16.1732,
+            "p95": 22.0663,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 26.11825,
+            "p95": 36.1644,
+            "below0": 0
+          },
+          "to_open": {
+            "n": 40,
+            "p50": 12.085550000000001,
+            "p95": 18.0537,
+            "below0": 0
+          },
+          "reply": {
+            "n": 40,
+            "p50": 0.00395,
+            "p95": 0.0159,
+            "below0": 0
+          },
+          "after_reply": {
+            "n": 40,
+            "p50": 3.5208500000000003,
+            "p95": 5.1844,
+            "below0": 0
+          }
+        },
+        "B": {
+          "prepare": {
+            "n": 40,
+            "p50": 8.8337,
+            "p95": 14.1736,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 16.5839,
+            "p95": 24.0407,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 4.30455,
+            "p95": 8.7943,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 30.086199999999998,
+            "p95": 43.3846,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 38.094449999999995,
+            "p95": 52.599,
+            "below0": 0
+          },
+          "to_open": {
+            "n": 40,
+            "p50": 12.835,
+            "p95": 19.2625,
+            "below0": 0
+          },
+          "reply": {
+            "n": 40,
+            "p50": 0.004699999999999999,
+            "p95": 0.015,
+            "below0": 0
+          },
+          "after_reply": {
+            "n": 40,
+            "p50": 3.6544499999999998,
+            "p95": 6.0236,
+            "below0": 0
+          },
+          "inherited": {
+            "n": 40,
+            "p50": 11.41145,
+            "p95": 16.0913,
+            "below0": 0
+          },
+          "nested_launch": {
+            "n": 40,
+            "p50": 5.988099999999999,
+            "p95": 9.3361,
+            "below0": 0
+          },
+          "setup": {
+            "n": 40,
+            "p50": 1.79795,
+            "p95": 2.9333,
+            "below0": 0
+          }
+        },
+        "C": {
+          "prepare": {
+            "n": 40,
+            "p50": 0.001,
+            "p95": 0.0019,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 7.87625,
+            "p95": 13.7806,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 1.4027500000000002,
+            "p95": 3.5904,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 7.87625,
+            "p95": 13.7806,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 7.87735,
+            "p95": 13.782,
+            "below0": 0
+          }
+        },
+        "D": {
+          "prepare": {
+            "n": 40,
+            "p50": 0.003,
+            "p95": 0.0051,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 13.92355,
+            "p95": 20.1213,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 6.557650000000001,
+            "p95": 9.5581,
+            "below0": 0
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 29.241,
+            "p95": 44.465,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 29.243499999999997,
+            "p95": 44.4701,
+            "below0": 0
+          },
+          "inherited": {
+            "n": 40,
+            "p50": 13.2373,
+            "p95": 18.9971,
+            "below0": 0
+          },
+          "nested_launch": {
+            "n": 40,
+            "p50": 7.7099,
+            "p95": 10.2983,
+            "below0": 0
+          },
+          "setup": {
+            "n": 40,
+            "p50": 2.6877500000000003,
+            "p95": 4.5053,
+            "below0": 0
+          }
+        }
+      },
+      "pairs": {
+        "BA": {
+          "prepare": {
+            "n": 40,
+            "p50": -0.44804999999999984,
+            "p95": 6.912400000000001,
+            "below0": 21
+          },
+          "first": {
+            "n": 40,
+            "p50": 1.431449999999999,
+            "p95": 8.532000000000002,
+            "below0": 17
+          },
+          "launch": {
+            "n": 40,
+            "p50": 2.51645,
+            "p95": 7.0013,
+            "below0": 5
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 13.2361,
+            "p95": 27.383699999999997,
+            "below0": 1
+          },
+          "total": {
+            "n": 40,
+            "p50": 11.591849999999999,
+            "p95": 28.2671,
+            "below0": 4
+          },
+          "to_open": {
+            "n": 40,
+            "p50": 1.3393499999999996,
+            "p95": 6.6728000000000005,
+            "below0": 16
+          },
+          "reply": {
+            "n": 40,
+            "p50": 0.0005,
+            "p95": 0.0047,
+            "below0": 18
+          },
+          "after_reply": {
+            "n": 40,
+            "p50": 0.04984999999999995,
+            "p95": 2.6951000000000005,
+            "below0": 18
+          }
+        },
+        "DC": {
+          "prepare": {
+            "n": 40,
+            "p50": 0.00175,
+            "p95": 0.0043,
+            "below0": 1
+          },
+          "first": {
+            "n": 40,
+            "p50": 5.23835,
+            "p95": 13.5441,
+            "below0": 5
+          },
+          "launch": {
+            "n": 40,
+            "p50": 5.0985499999999995,
+            "p95": 8.3931,
+            "below0": 1
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 19.96005,
+            "p95": 35.6105,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 19.9619,
+            "p95": 35.6148,
+            "below0": 0
+          }
+        },
+        "AC": {
+          "prepare": {
+            "n": 40,
+            "p50": 10.1754,
+            "p95": 16.1297,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 7.975900000000001,
+            "p95": 15.092099999999999,
+            "below0": 0
+          },
+          "launch": {
+            "n": 40,
+            "p50": 0.01715,
+            "p95": 2.2065,
+            "below0": 20
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 7.975900000000001,
+            "p95": 15.092099999999999,
+            "below0": 0
+          },
+          "total": {
+            "n": 40,
+            "p50": 17.79645,
+            "p95": 26.5426,
+            "below0": 0
+          }
+        },
+        "BD": {
+          "prepare": {
+            "n": 40,
+            "p50": 8.830200000000001,
+            "p95": 14.1713,
+            "below0": 0
+          },
+          "first": {
+            "n": 40,
+            "p50": 4.852299999999999,
+            "p95": 15.267699999999998,
+            "below0": 12
+          },
+          "launch": {
+            "n": 40,
+            "p50": -1.6057500000000002,
+            "p95": 6.3164,
+            "below0": 28
+          },
+          "to_child": {
+            "n": 40,
+            "p50": 1.6549000000000014,
+            "p95": 16.177899999999998,
+            "below0": 17
+          },
+          "total": {
+            "n": 40,
+            "p50": 10.690999999999997,
+            "p95": 27.81,
+            "below0": 7
+          },
+          "inherited": {
+            "n": 40,
+            "p50": -2.3828,
+            "p95": 7.58,
+            "below0": 27
+          },
+          "nested_launch": {
+            "n": 40,
+            "p50": -0.9600499999999998,
+            "p95": 5.6813,
+            "below0": 26
+          },
+          "setup": {
+            "n": 40,
+            "p50": -0.72185,
+            "p95": 0.6510000000000002,
+            "below0": 31
+          }
+        }
+      },
+      "warmup": 4
+    },
+    "preliminary_runs": [
+      {
+        "rounds": 4,
+        "per_round": 4,
+        "opening_reply": false,
+        "excluded": "no terminal response, handshake timed out",
+        "summary": "f9e316ada36b7c7729c84f5f5a0776ad2e387e109258fe6746420fe425bc0846"
+      },
+      {
+        "rounds": 4,
+        "per_round": 4,
+        "opening_reply": true,
+        "excluded": "synthetic dry run",
+        "summary": "a2869258bb1cc83c9ddb71e74b4c2ad676f9a0b0acff52e734eadc46e7615edb"
+      },
+      {
+        "completed_rows": 1,
+        "excluded": "missing explicit test configuration before first product child"
+      },
+      {
+        "rounds": 4,
+        "per_round": 4,
+        "opening_reply": true,
+        "excluded": "product launcher dry run",
+        "summary": "b1dcc0911dbe3c364ad33e6609aa7902d2df823d50d50d8aece5a6ad7893fb1a"
+      }
+    ]
+  }
+}

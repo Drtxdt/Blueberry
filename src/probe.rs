@@ -69,6 +69,7 @@ pub fn inherit_native_observer_environment(environment: &mut BTreeMap<String, St
     }
 }
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, VecDeque},
     io::{Read, Write},
     path::{Path, PathBuf},
@@ -76,6 +77,21 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+
+// The shell's prompt snapshot can contain the entire process environment.
+// Only the event and numeric process ID belong on the diagnostic channel.
+// Keep the original message intact for the host's session index.
+pub(crate) fn diagnostic_event(value: &Value) -> Cow<'_, Value> {
+    if value["event"] == "prompt_end" {
+        Cow::Owned(json!({"event":"prompt_end","pid":value["pid"].as_u64()}))
+    } else {
+        Cow::Borrowed(value)
+    }
+}
+
+fn event_evidence(events: &VecDeque<Value>) -> serde_json::Result<Vec<u8>> {
+    serde_json::to_vec_pretty(&events.iter().map(diagnostic_event).collect::<Vec<_>>())
+}
 
 pub struct Harness {
     session: pty::Session,
@@ -171,11 +187,11 @@ impl Harness {
         std::fs::write(directory.join("probe-output-tail.bin"), &self.trace)?;
         std::fs::write(
             directory.join("probe-pending-events.json"),
-            serde_json::to_vec_pretty(&self.messages)?,
+            event_evidence(&self.messages)?,
         )?;
         std::fs::write(
             directory.join("probe-interaction-events.json"),
-            serde_json::to_vec_pretty(&self.interaction_events)?,
+            event_evidence(&self.interaction_events)?,
         )?;
         std::fs::write(
             directory.join("probe-capabilities.json"),
@@ -649,6 +665,31 @@ impl Harness {
             );
             let _ = self.pump(Duration::from_millis(50));
         }
+    }
+}
+
+#[cfg(test)]
+mod evidence_tests {
+    use super::*;
+
+    #[test]
+    fn prompt_snapshots_stay_in_the_session() {
+        let prompt = json!({
+            "event":"prompt_end", "pid":42, "cwd":"private", "path":"private",
+            "environment":{"EXAMPLE":"private"}, "extra":"private"
+        });
+        let marker = json!({"event":"prompt_end","pid":42});
+        assert_eq!(diagnostic_event(&prompt).as_ref(), &marker);
+        let buffer = json!({"event":"buffer","line":"git sw","cursor":6});
+        let events = VecDeque::from([prompt, buffer.clone(), marker.clone()]);
+        let saved = event_evidence(&events).unwrap();
+        assert_eq!(
+            serde_json::from_slice::<Value>(&saved).unwrap(),
+            json!([marker, buffer, marker])
+        );
+        assert_eq!(events[0]["environment"]["EXAMPLE"], "private");
+        let invalid = json!({"event":"prompt_end","pid":"private"});
+        assert!(diagnostic_event(&invalid)["pid"].is_null());
     }
 }
 

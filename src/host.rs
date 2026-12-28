@@ -2559,8 +2559,11 @@ pub fn run(options: RunOptions) -> Result<u32> {
     let cwd = std::env::current_dir()?;
     crate::packs::set_cwd(cwd.clone());
     #[cfg(debug_assertions)]
-    let capture_wire =
-        probe_token.is_some() && std::env::var("BLUEBERRY_TEST_HOST_WIRE").as_deref() == Ok("1");
+    // Raw shell traffic contains private prompt snapshots. Only allow
+    // explicitly requested local captures, never on Actions runners.
+    let capture_wire = probe_token.is_some()
+        && std::env::var_os("GITHUB_ACTIONS").is_none()
+        && std::env::var("BLUEBERRY_TEST_HOST_WIRE").as_deref() == Ok("1");
     #[cfg(debug_assertions)]
     if capture_wire {
         env.insert(
@@ -2944,8 +2947,9 @@ pub fn run(options: RunOptions) -> Result<u32> {
                                 }
                                 #[cfg(debug_assertions)]
                                 if let Some(token) = &probe_token {
+                                    let observed = crate::probe::diagnostic_event(&value);
                                     frame.extend_from_slice(
-                                        format!("\x1b]7776;{token};{value}\x07").as_bytes(),
+                                        format!("\x1b]7776;{token};{observed}\x07").as_bytes(),
                                     );
                                 }
                                 let before = (state.revision, state.prompt, state.dismissed);
