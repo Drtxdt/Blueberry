@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.19"; } }
+        public static string EditorIntegrationPatch { get { return "@EDITOR_PATCH@"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -595,6 +595,17 @@ namespace Microsoft.PowerShell
                 && EditorPlainText(_queuedKeys.Peek());
         }
 
+        private bool EditorDeletesSelection(PSKeyInfo key)
+        {
+            if (_visualSelectionCommandCount == 0 || _buffer.Length == 0 ||
+                _editGroupStart != -1 || !EditorCanBatchPaint()) return false;
+            GetRegion(out var start, out var length);
+            if (start != 0 || length != _buffer.Length) return false;
+            KeyHandler handler;
+            return _dispatchTable.TryGetValue(key, out handler) && handler.ScriptBlock == null &&
+                (handler.Action == BackwardDeleteChar || handler.Action == DeleteChar);
+        }
+
         private void EditorDispatchKey(PSKeyInfo key, ConsoleKeyInfo? resolvedKey)
         {
             // The read worker is parked until the next ReadKey. Peek only
@@ -609,8 +620,16 @@ namespace Microsoft.PowerShell
                 _editorBurstStart = _editorDeferTextRender && _editorReadBurst &&
                     Environment.OSVersion.Platform == PlatformID.Win32NT &&
                     _lastRenderTime.ElapsedMilliseconds >= 50 ? Stopwatch.GetTimestamp() : 0;
+            var beforeDelete = EditorDeletesSelection(key) ? _previousRender : null;
             try { ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null, resolvedKey: resolvedKey); }
             finally { _editorDeferTextRender = false; }
+            // A built-in deletion that already painted an empty line also
+            // cleared its highlight. Let InputLoop repaint deferred frames.
+            if (beforeDelete != null && !ReferenceEquals(beforeDelete, _previousRender) &&
+                _buffer.Length == 0 && _current == 0 && !_waitingToRender)
+            {
+                _visualSelectionCommandCount = 0;
+            }
         }
 
         private bool EditorProcessKey(PSKeyInfo key, out ConsoleKeyInfo? resolvedKey)

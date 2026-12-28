@@ -233,3 +233,19 @@ sequence first. Reuse requires the active Windows burst reader, an ordinary
 unmodified ASCII key and an unbound entry in the binding snapshot. Dispatch
 still checks live bindings. This avoids one key object and its conversion
 on a common path without changing how the worker waits for input.
+
+Patch v1.20 groups the rendered text, color changes and trailing spaces
+into one write for a single Windows VT line. It uses the original write
+sequence if clearing a previous line requires a cursor move. This path
+requires the active queued text integration and Windows editing mode.
+
+After a built-in Backspace or Delete of a full selection, the editor can
+clear the selection flag when a fresh render has already erased the line.
+Deferred renders, partial selections and custom actions retain the usual
+cleanup. The ConPTY comparison checks the resulting text and cursor in
+the original and embedded editors, including undo and redo.
+
+The private module builder fills the C# patch marker from upstream.json.
+The Linux adapter uses the same identifier. It still checks the loaded
+module before opening a session. If a different PSReadLine module loads
+first, the adapter will report the mismatch.

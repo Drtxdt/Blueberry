@@ -27,7 +27,7 @@ def main():
     source = base["source_digest"]()
     if args.reuse_windows_editor:
         windows = json.loads((OUTPUT / "manifest.json").read_text())
-        if windows["source_sha256"] != source:
+        if windows["source_sha256"] != source or windows["patch"] != lock["patch"]:
             raise ValueError("Rebuild the Windows private editor first")
         module = next(m for m in windows["modules"] if m["version"] == VERSION)
         directory = OUTPUT / "modules" / VERSION / "PSReadLine" / VERSION
@@ -41,7 +41,7 @@ def main():
     env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_NOLOGO="1",
                DOTNET_CLI_HOME=str(OUTPUT / "dotnet-home"), NUGET_PACKAGES=str(OUTPUT / "nuget"))
     subprocess.run([args.dotnet, "build", str(project), "-c", "Release", "--artifacts-path",
-                    str(OUTPUT / "linux"), "-p:NuGetAudit=false"], cwd=ROOT, env=env, check=True)
+                    str(OUTPUT / "linux"), *base["RELEASE_FLAGS"], "-p:NuGetAudit=false"], cwd=ROOT, env=env, check=True)
     dll = OUTPUT / "linux/bin/UnixBridge/release/UnixBridge.dll"
     module.pop("root", None)
     data = {"source_sha256": source, "modules": [module], "bridge": digest(dll),

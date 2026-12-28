@@ -1825,6 +1825,15 @@ fn editor_equivalence(vi: bool) -> Result<()> {
     // editing key just beyond the new 64-key window on the real PTY.
     let bound_tail = format!("{}qend", "x".repeat(40));
     let move_after_pair = format!("{}yz\x1b[D7", "x".repeat(64));
+    // Send complete ConPTY sequences so Windows handles both directions
+    // of deletion, the partial selection and a user action on a selection.
+    let erase = [
+        ("undo-all\x01\x7f\x1a", "undo-all"),
+        ("redo-all\x01\x7f\x1a\x19again", "again"),
+        ("delete-all\x01\x1b[3~after", "after"),
+        ("abcdef\x1b[1;2D\x1b[1;2D\x7fZ", "abcdZ"),
+        ("replace-all\x01\x1b[23~!", "CUSTOM!"),
+    ];
     let cases: &[&str] = if vi {
         &["abc\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_hxiZ"]
     } else {
@@ -1859,6 +1868,11 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             held_key,
             &bound_tail,
             &move_after_pair,
+            erase[0].0,
+            erase[1].0,
+            erase[2].0,
+            erase[3].0,
+            erase[4].0,
         ]
     };
     let mut results = Vec::new();
@@ -1948,7 +1962,10 @@ fn editor_equivalence(vi: bool) -> Result<()> {
             if expected.is_some() {
                 std::thread::sleep(Duration::from_millis(80));
             }
-            if *input == held_key {
+            if let Some((_, expected)) = erase.iter().find(|(seq, _)| seq == input) {
+                h.send(input.as_bytes())?;
+                h.wait_text(expected, TIMEOUT)?;
+            } else if *input == held_key {
                 // The native reader can cache a repeated key with the same
                 // value as the next press still present on the console.
                 send_native_input(&mut h, input, 5)?;
@@ -2043,8 +2060,15 @@ fn editor_equivalence(vi: bool) -> Result<()> {
         results[1][28] == format!("48\n{}BOUNDend", "x".repeat(40))
             && results[1][29] == format!("66\n{}y7z", "x".repeat(64)),
         "long ConPTY edits lost a binding or cursor movement: {:?}",
-        &results[1][28..]
+        &results[1][28..30]
     );
+    for (index, (_, expected)) in erase.iter().enumerate() {
+        ensure!(
+            results[1][30 + index] == format!("{}\n{expected}", expected.len()),
+            "selection or cursor mismatch after erase {index}: {:?}",
+            results[1][30 + index]
+        );
+    }
     Ok(())
 }
 

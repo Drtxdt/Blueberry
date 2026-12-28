@@ -182,7 +182,74 @@
                  {
                      // We won't render, but most likely the tokens will be different, so make
                      // sure we don't use old tokens, also allow garbage to get collected.
-@@ -1364,11 +1365,15 @@
+@@ -902,6 +903,15 @@
+             lineInfoForRendering.PseudoPhysicalLineOffset = pseudoPhysicalLineOffset;
+         }
+
++        private bool EditorCanBatchPaint()
++        {
++            var registration = _editorIntegration;
++            return registration != null && registration.Active && registration.BatchText &&
++                registration.QueuedBefore != null && _options.EditMode == EditMode.Windows &&
++                Environment.OSVersion.Platform == PlatformID.Win32NT &&
++                _console.GetType() == typeof(Internal.VirtualTerminal) && !Options.ScreenReaderModeEnabled;
++        }
++
+         private void ReallyRender(RenderData renderData, string defaultColor)
+         {
+             string activeColor = "";
+@@ -942,12 +952,19 @@
+             int logicalLineStartIndex = logicalLine;
+             int physicalLineStartCount = physicalLine;
+
++            // A single VT write can include the line, its trailing blanks and
++            // both color changes when no intervening cursor motion is needed.
++            bool batchLine = renderLines.Length == 1 && previousRenderLines.Length <= 1 &&
++                logicalLine == 0 && previousLogicalLine == 0 && physicalLine == 0 &&
++                previousPhysicalLine == 0 && EditorCanBatchPaint();
++            bool resetWritten = false;
++
+             for (; logicalLine < renderLines.Length; logicalLine++)
+             {
+                 if (logicalLine != logicalLineStartIndex) _console.Write("\n");
+
+                 var lineData = renderLines[logicalLine];
+-                _console.Write(lineData.Line);
++                if (!batchLine) _console.Write(lineData.Line);
+
+                 physicalLine += lineData.PhysicalLineCount(bufferWidth, _initialX, out int lenLastLine);
+
+@@ -988,6 +1005,20 @@
+                     }
+                 }
+
++                if (batchLine)
++                {
++                    if (physicalLine == 1 && previousPhysicalLine <= physicalLine &&
++                        previousLogicalLine == previousRenderLines.Length)
++                    {
++                        _console.Write(string.Concat(lineData.Line, defaultColor,
++                            lenToClear > 0 ? Spaces(lenToClear) : string.Empty, VTColorUtils.AnsiReset));
++                        activeColor = defaultColor;
++                        resetWritten = true;
++                        continue;
++                    }
++                    _console.Write(lineData.Line);
++                }
++
+                 if (lenToClear > 0)
+                 {
+                     UpdateColorsIfNecessary(defaultColor);
+@@ -1038,7 +1069,7 @@
+             physicalLine -= pseudoPhysicalLineOffset;
+
+             // Reset the colors after we've finished all our rendering.
+-            _console.Write(VTColorUtils.AnsiReset);
++            if (!resetWritten) _console.Write(VTColorUtils.AnsiReset);
+
+             if (_initialY + physicalLine > bufferHeight)
+             {
+@@ -1364,11 +1395,15 @@
          internal Point ConvertOffsetToPoint(int offset, StringBuilder buffer = null)
          {
 +            return ConvertOffsetToPointForWidth(offset, _console.BufferWidth, buffer);

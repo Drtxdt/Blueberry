@@ -16,6 +16,12 @@ $snapshotHandler = {
 if ($Vi) { Set-PSReadLineKeyHandler -Chord F12 -ViMode Insert -ScriptBlock $snapshotHandler }
 else { Set-PSReadLineKeyHandler -Chord F12 -ScriptBlock $snapshotHandler }
 if (!$Vi) { Set-PSReadLineKeyHandler -Chord q -ScriptBlock { [Microsoft.PowerShell.PSConsoleReadLine]::Insert('BOUND') } }
+if (!$Vi) {
+    Set-PSReadLineKeyHandler -Chord F11 -ScriptBlock {
+        [Microsoft.PowerShell.PSConsoleReadLine]::BackwardDeleteChar()
+        [Microsoft.PowerShell.PSConsoleReadLine]::Insert('CUSTOM')
+    }
+}
 Set-PSReadLineKeyHandler -Chord Ctrl+z -Function Undo
 Set-PSReadLineKeyHandler -Chord Ctrl+y -Function Redo
 Set-PSReadLineKeyHandler -Chord Alt+2 -Function DigitArgument

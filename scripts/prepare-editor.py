@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,6 +14,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 VENDOR = ROOT / "vendor" / "psreadline"
 OUTPUT = ROOT / "target" / "private-editor"
+# The released modules ship without PDBs. Avoid embedding an absolute
+# CodeView path that discloses the build directory and changes the DLL.
+RELEASE_FLAGS = ("-p:DebugType=none", "-p:DebugSymbols=false", "-p:Deterministic=true")
 
 
 def source_digest():
@@ -25,7 +29,19 @@ def source_digest():
     return digest.hexdigest()
 
 
+def render_integration(template, patch_tag):
+    # Share the version in upstream.json with the shell adapter. A compiled
+    # editor with an older literal would be rejected at the first prompt.
+    marker = b'"@EDITOR_PATCH@"'
+    if not re.fullmatch(r"blueberry-editor-v[0-9]+\.[0-9]+", patch_tag):
+        raise ValueError("Invalid private editor patch version")
+    if template.count(marker) != 1:
+        raise ValueError("Expected exactly one editor patch placeholder")
+    return template.replace(marker, b'"' + patch_tag.encode("ascii") + b'"')
+
+
 def prepare(version, spec, dotnet, patch_tag):
+    integration = render_integration((VENDOR / "EditorIntegration.cs").read_bytes(), patch_tag)
     source = OUTPUT / "src" / version
     archive = ROOT / "target" / "psreadline-upstream" / (version + ".zip")
     archive.parent.mkdir(parents=True, exist_ok=True)
@@ -56,7 +72,7 @@ def prepare(version, spec, dotnet, patch_tag):
             path.write_bytes(z.read(entry))
     patch = VENDOR / "patches" / (version + ".patch")
     subprocess.run(["git", "apply", "--ignore-space-change", str(patch)], cwd=source, check=True)
-    shutil.copyfile(VENDOR / "EditorIntegration.cs", source / "PSReadLine" / "EditorIntegration.cs")
+    (source / "PSReadLine" / "EditorIntegration.cs").write_bytes(integration)
     project = source / "PSReadLine" / "PSReadLine.csproj"
     if version == "2.0.0":
         text = project.read_text(encoding="utf-8-sig")
@@ -68,7 +84,7 @@ def prepare(version, spec, dotnet, patch_tag):
                DOTNET_CLI_HOME=str(OUTPUT / "dotnet-home"), NUGET_PACKAGES=str(OUTPUT / "nuget"),
                NUGET_HTTP_CACHE_PATH=str(OUTPUT / "nuget-http"))
     framework = "net461" if version == "2.0.0" else "netstandard2.0"
-    subprocess.run([dotnet, "build", str(project), "-c", "Release", "-f", framework,
+    subprocess.run([dotnet, "build", str(project), "-c", "Release", "-f", framework, *RELEASE_FLAGS,
                     "--source", "https://api.nuget.org/v3/index.json",
                     "-p:TargetFrameworks=" + framework, "-p:RestoreIgnoreFailedSources=false",
                     "-p:InformationalVersion=" + version + "+" + patch_tag.replace("-", ".")],
@@ -95,7 +111,7 @@ def prepare(version, spec, dotnet, patch_tag):
     if version == "2.4.5":
         for framework, dest in [("netstandard2.0", "netstd"), ("net6.0", "net6plus")]:
             subprocess.run([dotnet, "build", str(source / "Polyfill" / "Polyfill.csproj"),
-                            "-c", "Release", "-f", framework,
+                            "-c", "Release", "-f", framework, *RELEASE_FLAGS,
                             "--source", "https://api.nuget.org/v3/index.json"], cwd=ROOT, env=env, check=True)
             target = module / dest
             target.mkdir(exist_ok=True)
