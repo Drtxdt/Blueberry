@@ -804,7 +804,7 @@ fn wait_editor_begin(h: &mut Harness, directory: &std::path::Path, count: usize)
 // Only inspect the current input. The TabExpansion2 fixture itself and
 // older prompts can contain every expected string. Follow terminal soft
 // wraps back from the cursor without joining separate output lines.
-fn history_at_cursor(screen: &vt100::Screen) -> String {
+fn input_at_cursor(screen: &vt100::Screen) -> String {
     let (row, col) = screen.cursor_position();
     let mut start = row;
     while start > 0 && screen.row_wrapped(start - 1) {
@@ -817,11 +817,11 @@ fn history_at_cursor(screen: &vt100::Screen) -> String {
 fn history_probe_follows_soft_wraps_but_not_old_lines_or_predictions() {
     let mut terminal = vt100::Parser::new(6, 12, 0);
     terminal.process(b"12345> git status");
-    assert!(history_at_cursor(terminal.screen()).ends_with("git status"));
+    assert!(input_at_cursor(terminal.screen()).ends_with("git status"));
     terminal.process(b"\r\nBB> git st\r\natus");
-    assert_eq!(history_at_cursor(terminal.screen()), "atus");
+    assert_eq!(input_at_cursor(terminal.screen()), "atus");
     terminal.process(b"\r\n> git status\x1b[4D");
-    assert!(!history_at_cursor(terminal.screen()).contains("git status"));
+    assert!(!input_at_cursor(terminal.screen()).contains("git status"));
 }
 
 #[test]
@@ -841,7 +841,7 @@ fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
                 let deadline = std::time::Instant::now() + TIMEOUT;
                 loop {
                     let _ = h.pump(Duration::from_millis(10));
-                    if history_at_cursor(&h.screen_snapshot()).ends_with(expected) {
+                    if input_at_cursor(&h.screen_snapshot()).ends_with(expected) {
                         break;
                     }
                     ensure!(
@@ -870,7 +870,7 @@ fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
                 if key == b"\t" {
                     let until = std::time::Instant::now() + TIMEOUT;
                     loop {
-                        if history_at_cursor(&h.screen_snapshot()).ends_with("git status") {
+                        if input_at_cursor(&h.screen_snapshot()).ends_with("git status") {
                             break;
                         }
                         ensure!(
@@ -1611,15 +1611,15 @@ fn direct_shows_powershell_commands_before_execution_and_accepts_visible_menu() 
     // The description belongs to the selected candidate, which may be a
     // shorter executable (e.g. getmac). Check actual cmdlet rows instead.
     let wait_for_command = |h: &mut Harness, prefix: &str, expected: Option<&str>| -> Result<()> {
-        let previous = h.completed_frame().map_or(0, |(sequence, _)| sequence);
+        let previous = h.completed_screen().map_or(0, |(sequence, _)| sequence);
         h.send_text(prefix)?;
         let deadline = std::time::Instant::now() + TIMEOUT;
         let input = format!("> {prefix}");
         loop {
-            if let Some((sequence, screen)) = h.completed_frame()
+            if let Some((sequence, screen)) = h.completed_screen()
                 && sequence > previous
-                && screen.lines().any(|row| row.trim_end().ends_with(&input))
-                && screen.lines().any(|row| {
+                && input_at_cursor(screen).ends_with(&input)
+                && screen.rows(0, screen.size().1).any(|row| {
                     // The first cell is the candidate, not the details pane.
                     // Get-FileHash is a function on Windows PowerShell 5.1.
                     let cell = row.split('│').nth(1).unwrap_or("").trim();
@@ -1683,7 +1683,8 @@ fn direct_refreshes_large_runtime_snapshots_and_removals() -> Result<()> {
         let _ = h.pump(Duration::from_millis(20));
     }
     ensure!(
-        h.viewport_contents().matches("bb-session-705").count() == 1,
+        input_at_cursor(&h.screen_snapshot()).ends_with("bb-session-705")
+            && h.contents().matches("bb-session-705").count() == 1,
         "deleted alias still in menu: {}",
         h.viewport_contents()
     );
@@ -2573,14 +2574,14 @@ fn direct_bottom_menu_reserves_space_and_survives_small_viewport_navigation() ->
         // the scroll-reserving paint has arrived. Inspect both in one complete
         // rendered frame, rather than a partially received VT update.
         let deadline = std::time::Instant::now() + TIMEOUT;
-        let screen = loop {
-            if let Some((_, screen)) = h.completed_frame()
-                && screen.contains("Get-ChildItem .\\nav-")
-                && screen
-                    .lines()
-                    .any(|row| row.contains('›') && row.contains("nav-00.txt"))
+        let (input, menu) = loop {
+            if let Some((_, screen)) = h.completed_screen()
+                && input_at_cursor(screen).ends_with("Get-ChildItem .\\nav-")
+                && let Some(menu) = screen
+                    .rows(0, screen.size().1)
+                    .position(|row| row.contains('›') && row.contains("nav-00.txt"))
             {
-                break screen.to_owned();
+                break (usize::from(screen.cursor_position().0), menu);
             }
             ensure!(
                 std::time::Instant::now() < deadline,
@@ -2589,18 +2590,10 @@ fn direct_bottom_menu_reserves_space_and_survives_small_viewport_navigation() ->
             );
             let _ = h.pump(Duration::from_millis(10));
         };
-        let rows: Vec<_> = screen.lines().collect();
-        let input = rows
-            .iter()
-            .position(|row| row.contains("Get-ChildItem .\\nav-"))
-            .context("input missing")?;
-        let menu = rows
-            .iter()
-            .position(|row| row.contains('›'))
-            .context("menu missing")?;
         ensure!(
             menu > input,
-            "bottom menu did not reserve rows below input: {screen}"
+            "bottom menu did not reserve rows below input: {:?}",
+            h.completed_frame()
         );
         h.resize(10, 90)?;
         h.send(b"\x1b[B")?;
@@ -2662,7 +2655,7 @@ fn direct_pending_path_navigation_yields_to_typing_and_discards_late_frames() ->
             "late navigation resurrected the old menu"
         );
         ensure!(
-            h.viewport_contents().contains("Get-ChildItem .\\nav-x"),
+            input_at_cursor(&h.screen_snapshot()).ends_with("Get-ChildItem .\\nav-x"),
             "late navigation overwrote typing"
         );
         h.finish(TIMEOUT)
@@ -3064,10 +3057,8 @@ fn direct_quick_fix_tab_only_inserts_reviewed_text() -> Result<()> {
     workflow_text(&mut h, "has no upstream branch")?;
     h.wait_text("git branch -vv", TIMEOUT)?;
     h.send(b"\t")?;
-    wait_workflow_screen(&mut h, "only inserted", |s| {
+    wait_workflow_input(&mut h, "only inserted", "git branch -vv", |s| {
         !s.contains("修复")
-            && s.lines()
-                .any(|r| r.contains("PS ") && r.contains("git branch -vv"))
     })?;
     h.send(b"\x03")?;
     wait_workflow_screen(&mut h, "cancelled", |s| s.matches("PS ").count() >= 2)?;
@@ -3096,10 +3087,8 @@ fn direct_inspect_keeps_the_line_read_only() -> Result<()> {
     h.send(b"\r")?;
     h.wait_text("当前规格未识别 --one", TIMEOUT)?;
     h.send(b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_")?;
-    wait_workflow_screen(&mut h, "inspection closed", |s| {
-        s.contains("git log --one --graph")
-            && !s.contains("当前规格未识别")
-            && !s.contains("命令解释")
+    wait_workflow_input(&mut h, "inspection closed", "git log --one --graph", |s| {
+        !s.contains("当前规格未识别") && !s.contains("命令解释")
     })?;
     h.send(b"\x03")?;
     wait_workflow_screen(&mut h, "line cancelled", |s| s.matches("PS ").count() >= 2)?;
@@ -3186,12 +3175,12 @@ fn direct_dropdown_tracks_the_visible_project_script_and_only_edits_the_line() -
             && screen.contains("当前值：gamma-test")
     })?;
     h.send(b"\r")?;
-    wait_workflow_screen(&mut h, "Enter only returns text", |screen| {
-        !screen.contains("填写参数")
-            && screen
-                .lines()
-                .any(|line| line.contains("PS ") && line.contains("npm run gamma-test"))
-    })?;
+    wait_workflow_input(
+        &mut h,
+        "Enter only returns text",
+        "npm run gamma-test",
+        |s| !s.contains("填写参数"),
+    )?;
     h.send(b"\x03")?;
     h.finish(TIMEOUT)
 }
@@ -3591,6 +3580,30 @@ fn exercise_builtin_workflows(delay_wake: bool) -> Result<()> {
         return Err(error).with_context(|| format!("workflow evidence: {}", dir.keep().display()));
     }
     Ok(())
+}
+
+// A long fixture path can wrap between the prompt and the last character.
+// Check only the live edit for text and keep overlay checks on physical rows.
+fn wait_workflow_input(
+    h: &mut Harness,
+    description: &str,
+    expected: &str,
+    closed: impl Fn(&str) -> bool,
+) -> Result<()> {
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    let suffix = format!("> {expected}");
+    loop {
+        let screen = h.viewport_contents();
+        let input = input_at_cursor(&h.screen_snapshot());
+        if closed(&screen) && input.starts_with("PS ") && input.trim_end().ends_with(&suffix) {
+            return Ok(());
+        }
+        ensure!(
+            std::time::Instant::now() < deadline,
+            "{description}: {screen}"
+        );
+        let _ = h.pump(Duration::from_millis(5));
+    }
 }
 
 fn wait_workflow_screen(

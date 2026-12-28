@@ -163,11 +163,16 @@ impl Harness {
         self.completed_frames = Some(CompletedFrames::default());
     }
 
-    pub fn completed_frame(&self) -> Option<(u64, String)> {
+    /// Cursor and soft-wrap metadata from the same complete frame as the menu.
+    pub fn completed_screen(&self) -> Option<(u64, &vt100::Screen)> {
         let frames = self.completed_frames.as_ref()?;
-        let screen = frames.screen.as_ref()?;
+        Some((frames.sequence, frames.screen.as_ref()?))
+    }
+
+    pub fn completed_frame(&self) -> Option<(u64, String)> {
+        let (sequence, screen) = self.completed_screen()?;
         Some((
-            frames.sequence,
+            sequence,
             screen
                 .rows(0, screen.size().1)
                 .collect::<Vec<_>>()
