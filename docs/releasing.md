@@ -7,6 +7,14 @@
 3. Windows Terminal、VS Code 和安装实测保留完整人工要求。1.0 经维护者明确豁免外部试用，`user_trials` 为空，`user_trial_waiver` 记录实际版本、授权原因、`waived_by_user`、`executed=false`、`passed=false`。另附 `owner_acceptance`，含最终 EXE 的 `executable_sha256` 及逐项实测的 `tasks`，键为 `install`、`explain`、`project_parameters`、`template`、`exit_restore`。
 4. 使用 `scripts/verify-release-evidence.py` 校验冻结证据与包，逐项核对工作流中的来源提交和摘要。旧版的性能和人工豁免均不适用。
 
+### Windows 嵌套兼容性
+
+在三组编辑器上分别运行同一原包的 `beta-probe --host-mode nested --samples 30`，显式指定 `--shell`、`--host-executable` 和 `--transport osc` 或 `--transport pipe`。同一编辑器沿用启动与热编辑测量时冻结的 `HOME`、`USERPROFILE` 和配置文件路径。即使配置文件不存在，改变路径也会改变 `profile_sha256`。
+
+每组保留 OSC 开说明、OSC 关说明（`--no-descriptions`）和管道开说明的原始 JSON。用 `--output` 写到不同文件。在 `nested_compatibility_reports` 中按 `osc_with_descriptions`、`osc_without_descriptions`、`pipe_with_descriptions` 填入对应的相对路径。
+
+校验器按六场景、缓存未命中与命中逐组复算，每组至少 30 次。逐次记录必须包含输入回显、首帧、目标候选、完整候选和导航。校验还覆盖动态菜单、传输、缓存配对、编辑器和 ConPTY 身份。原始报告中的 `target.status` 反映直接入口的参考门槛，30 次短测会保留 `failed`。嵌套兼容性要求完整观测和如实记录实际延迟。直接入口仍须每组至少 300 次，达到上述全部性能要求。原生缓冲和人工桌面验收单独核对。
+
 ## Linux 原包与双平台记录
 
 构建作业输出 Linux GNU 压缩包的 SHA-256。Ubuntu 24.04 的整包作业从同一次 CI 下载原包，在同一台运行器上依次测量 Bash、Zsh、Fish 和 pwsh 的自动与手动入口。任一入口失败都会使作业失败，已生成的逐次记录仍保留。WSL 独立运行[同一采集器](../scripts/measure-linux-package.py)，使用 main 原包、构建作业公布的摘要及完整源码提交。采集机要能找到四个 Shell 及 Python 的 pyte 模块。输出目录必须是新目录。
