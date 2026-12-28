@@ -69,6 +69,16 @@ foreach ($bad in @([byte[]](0xff,10),[byte[]](65),[Text.Encoding]::UTF8.GetBytes
 }
 $parsed=[Blueberry.Direct.Json]::Parse('["ab\ncd\t字\u4e2d",false,null,true,""]')
 if ($parsed[0] -cne "ab`ncd`t字中" -or $parsed[1] -ne $false -or $null -ne $parsed[2] -or $parsed[3] -ne $true -or $parsed[4] -cne '') { throw 'Escapes or JSON literals changed' }
+# ANSI rows, nested keys and unescaped values share one parser. A later
+# decode must not append a previous row, alias it or leak a prior frame.
+$longRow='?'*2049
+$sequence='["\u001b[31m'+$longRow+'\u001b[0m","ordinary",{"a\u0062":["\t","\uD83D\uDE00"]},"","z\n"]'
+$decodedRows=[Blueberry.Direct.Json]::Parse($sequence)
+if ($decodedRows.Count -ne 5 -or $decodedRows[0] -cne ([string][char]27+'[31m'+$longRow+[char]27+'[0m') -or
+    $decodedRows[1] -cne 'ordinary' -or $decodedRows[2]['ab'][0] -cne "`t" -or $decodedRows[2]['ab'][1] -cne '😀' -or
+    $decodedRows[3] -cne '' -or $decodedRows[4] -cne "z`n") { throw 'Shared JSON escape buffer changed a field' }
+Assert-Rejected '["\u001b[0m","\u00q0"]'
+if ([Blueberry.Direct.Json]::Parse('"\t"') -cne "`t") { throw 'Failed escape affected another frame' }
 $bridge.GetField('api',$flags).SetValue($null,[Microsoft.PowerShell.PSConsoleReadLine])
 $bridge.GetField('moduleVersion',$flags).SetValue($null,(Get-Module PSReadLine).Version)
 # Manual fallback leaves custom handlers and ordinary character bindings intact.

@@ -1178,7 +1178,7 @@ namespace Blueberry.Direct {
                 searching=false;
                 TracePoint("editor_edit_applied",revision,Json.Long(frame,"frame_id"),Stopwatch.GetTimestamp());
                 if (Json.String(frame, "ack") == "applied")
-                    Send(new Dictionary<string,object>{{"event","applied"},{"revision",revision},{"frame_id",Json.Long(frame,"frame_id")}});
+                    Send(new Dictionary<string,object>(7){{"event","applied"},{"revision",revision},{"frame_id",Json.Long(frame,"frame_id")}});
                 nativeHistory=false; nativeEditPending=false; acceptingFrame = null; displayed = null; interaction="completion"; manualActive=false; if(AutomaticMenu) Query("query"); return true;
             }
             if (acceptingFrame != null) return false;
@@ -1254,12 +1254,12 @@ namespace Blueberry.Direct {
         }
         static void TraceStage(string stage,long ticks,int count,long frame=-1) {
             if(!diagnostic || !negotiated) return;
-            var message=new Dictionary<string,object>{{"event","trace"},{"revision",revision},{"stage",stage},{"duration_us",ticks*1000000/Stopwatch.Frequency},{"count",count}};
+            var message=new Dictionary<string,object>(7){{"event","trace"},{"revision",revision},{"stage",stage},{"duration_us",ticks*1000000/Stopwatch.Frequency},{"count",count}};
             if(frame>=0) message["frame_id"]=frame;
             Send(message);
         }
         static void TracePoint(string stage,long rev,long frame,long qpc) {
-            if(diagnostic && negotiated) Send(new Dictionary<string,object>{{"event","trace_point"},{"revision",rev},{"frame_id",frame},{"stage",stage},{"qpc",qpc}});
+            if(diagnostic && negotiated) Send(new Dictionary<string,object>(7){{"event","trace_point"},{"revision",rev},{"frame_id",frame},{"stage",stage},{"qpc",qpc}});
         }
         public static void StartupPoint(string stage,long qpc) { TracePoint(stage,-1,-1,qpc); }
         // Frame boundaries are ASCII, even inside a fragmented UTF-8 scalar.
@@ -1599,7 +1599,9 @@ namespace Blueberry.Direct {
             return output.ToString();
         }
         internal static byte[] Frame(Dictionary<string, object> message) {
-            var output = new StringBuilder(512);
+            // The common acknowledgements have only a handful of fields.
+            // This is an initial capacity, not a limit on encoded input.
+            var output = new StringBuilder(message.Count <= 7 ? 256 : 512);
             AppendValue(output, message);
             return Encoding.UTF8.GetBytes(output.Append('\n').ToString());
         }
@@ -1664,6 +1666,9 @@ namespace Blueberry.Direct {
         public static object Parse(string text) { var parser = new Parser(text); object value = parser.Value(0); parser.Space(); if (parser.At != text.Length) throw new InvalidDataException("trailing JSON"); return value; }
         class Parser {
             readonly string text; internal int At;
+            // ANSI rows in a single frame all need unescaping. Reuse the
+            // builder only inside this parser, never across pipe messages.
+            StringBuilder escaped;
             internal Parser(string source) { text=source; }
             internal void Space() { while (At<text.Length && (text[At]==' ' || text[At]=='\r' || text[At]=='\n' || text[At]=='\t')) At++; }
             void Need(char ch) { Space(); if (At>=text.Length || text[At++]!=ch) throw new InvalidDataException("invalid JSON"); }
@@ -1698,7 +1703,11 @@ namespace Blueberry.Direct {
                     }
                     if(c<32) throw new InvalidDataException("JSON control");
                     if(c!='\\') continue;
-                    if(result==null) result=new StringBuilder();
+                    if(result==null) {
+                        if(escaped==null) escaped=new StringBuilder(Math.Min(text.Length,256));
+                        else escaped.Length=0;
+                        result=escaped;
+                    }
                     result.Append(text,start,At-start-1);
                     if(At>=text.Length) break;
                     c=text[At++];
