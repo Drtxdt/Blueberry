@@ -42,7 +42,7 @@ _bb_read() {
 bind -x '"\e[21~":_bb_read'
 """
 
-FISH = r"""
+FISH_BASE = r"""
 set -g fish_greeting
 set -g fish_history ''
 function fish_prompt
@@ -55,12 +55,14 @@ function _bb_read
     printf '%s\0%s' (commandline -C) (commandline -b | string collect) > "$HOME/line"
     printf '\033]9009;read\007' >/dev/tty
 end
-bind \e\[21~ _bb_read
 """
+FISH_READ = r"bind \e\[21~ _bb_read"
+FISH = FISH_BASE + FISH_READ + "\n"
 
 
 class Editor:
-    def __init__(self, exe, shell, root, vi=False, *, fish_setup="", automatic=True, **ui):
+    def __init__(self, exe, shell, root, vi=False, *, fish_setup="", fish_config=FISH,
+                 automatic=True, **ui):
         self.root, self.shell = root, shell
         (root/".bashrc").write_text(("set -o vi\n" if vi else "")+BASH)
         (root/".config/fish").mkdir(parents=True)
@@ -72,7 +74,7 @@ class Editor:
             for base in (root/".local/share", root/"cache"):
                 (base/"fish/generated_completions").mkdir(parents=True, exist_ok=True)
         (root/".config/fish/config.fish").write_text(
-            ("fish_vi_key_bindings\n" if vi else "")+FISH+fish_setup)
+            ("fish_vi_key_bindings\n" if vi else "")+fish_config+fish_setup)
         cfg = settings(root, **ui)
         if not automatic:
             with cfg.open("a") as stream:
@@ -385,6 +387,15 @@ function _bb_late
     __blueberry_edit menu
     printf '\033]9009;returned\007' >/dev/tty
 end
+function bbfruit_apricot
+end
+function _bb_replace_function
+    functions -e bbfruit_apricot
+    function bbfruit_plum
+    end
+    printf '\033]9009;changed\007' >/dev/tty
+end
+bind \e\[19~ _bb_replace_function
 bind \e\[23~ _bb_late
 bind \e\[24~ _bb_two_lines
 """
@@ -397,6 +408,21 @@ bind \e\[24~ _bb_two_lines
             try:
                 editor.send(b"", b"bb> ", wait=12)
                 editor.send(wait=.12)
+                if not automatic:
+                    # No intervening prompt. F6 must see the new function
+                    # and drop the erased one without running either.
+                    editor.send("bbfruit_")
+                    editor.send(F6, b"bbfruit_apricot")
+                    editor.send(ESC, END)
+                    editor.send(wait=.12)
+                    editor.check("bbfruit_")
+                    editor.send(b"\033[19~", b"\033]9009;changed\007")
+                    frame = editor.send(F6, b"bbfruit_plum")
+                    assert b"bbfruit_apricot" not in ANSI.sub(b"", frame)
+                    editor.send(TAB, END)
+                    editor.send(wait=.12)
+                    editor.check("bbfruit_plum")
+                    editor.send(b"\003", wait=.25)
                 editor.send(F7, "工作台".encode())
                 editor.send(ESC, END)
                 editor.send(wait=.12)
@@ -527,14 +553,23 @@ function _user_mode --on-variable fish_bind_mode
     end
 end
 """
-    for setup in ("", observe):
+    for config, setup in ((FISH, ""), (FISH, observe), (FISH_BASE, "")):
         with tempfile.TemporaryDirectory(prefix="bb-fish-bind-") as td:
             root = Path(td)
             fixture(root)
-            editor = Editor(str(exe), "fish", root, fish_setup=setup)
+            editor = Editor(str(exe), "fish", root, fish_setup=setup, fish_config=config)
             try:
                 editor.send(b"", b"bb> ", wait=12)
                 editor.send(wait=.12)
+                if config == FISH_BASE:
+                    # Start with untouched default keys. A plain command
+                    # re-arms batching, then a user adds a read-only key.
+                    editor.send("true\r", b"bb> ")
+                    editor.send(wait=.22)
+                    editor.select("git sw", "switch")
+                    editor.send(b"\x03", wait=.24)
+                    editor.send(FISH_READ+"\r", b"bb> ")
+                    editor.send(wait=.22)
                 # Send a read-only binding in the same write. Pending tty
                 # input need not produce a replacement edit. The last prefix
                 # must still be selectable and navigation must stay ordered.

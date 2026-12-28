@@ -1,4 +1,18 @@
 # The result is data. Never evaluate returned text as a shell command.
+# Use one named pipeline producer for manual menus. Fetch both editor
+# fields and the live names on every invocation. Keep commandline's final
+# newline intact so the client can reject even a trailing empty line.
+function __blueberry_capture
+    begin
+        commandline -C
+        commandline -b
+        printf '\0\0'
+        functions --names
+        printf '\0'
+        builtin -n
+    end
+end
+
 function __blueberry_edit
     test -n "$__blueberry_in"; or return
     # Stream Fish's own cursor and buffer into the foreground client.
@@ -10,7 +24,7 @@ function __blueberry_edit
     if set -q __blueberry_env
         set response (begin; commandline -C; commandline -b; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish live "$fish_pid")
     else
-        set response (begin; commandline -C; commandline -b; printf '\0\0'; functions --names; printf '\0'; builtin -n; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish snapshot "$fish_pid")
+        set response (__blueberry_capture | "$BLUEBERRY_BIN" __editor "$argv[1]" fish snapshot "$fish_pid")
     end
     set -l redraw 0
     if set -q response[1]; and not set -q response[2]
@@ -41,9 +55,6 @@ function __blueberry_bind
         bind "$argv[1]" "__blueberry_edit $argv[2]"
     end
 end
-__blueberry_bind \e\[@TRIGGER@~ menu
-__blueberry_bind \e\[@HUB@~ hub
-functions -e __blueberry_bind
 
 set -g __blueberry_sequence 0
 function __blueberry_exchange
@@ -108,10 +119,28 @@ function __blueberry_sync --on-event fish_prompt
     set -g __blueberry_in "$__blueberry_request"
     test @AUTO@ = 1; or return
     if set -q __blueberry_rearm; and not set -q __blueberry_conflict
+        # A command can add a read-only widget without replacing either
+        # insert key. In that case the last edit must repaint even if more
+        # input is waiting. Only compare Fish's own descriptions as data.
+        for mapping in (bind --user -M default)
+            if not contains -- "$mapping" $__blueberry_known_maps
+                functions -e __blueberry_batch
+                set -e __blueberry_pending
+                set -e __blueberry_batch_maps
+                set -e __blueberry_known_maps
+                break
+            end
+        end
         for key in $__blueberry_rearm
             # Commands may have installed a user's own binding since preexec.
             if contains -- "$fish_key_bindings" '' fish_default_key_bindings; and not bind --user -M default "$key" >/dev/null 2>&1
-                __blueberry_bind_batch "$key"
+                if set -q __blueberry_pending
+                    __blueberry_bind_batch "$key"
+                else if test -z "$key"
+                    __blueberry_map default '' self-insert $__blueberry_flush repaint-mode
+                else
+                    __blueberry_map default ' ' self-insert expand-abbr repaint-mode
+                end
             end
         end
         set -e __blueberry_rearm
@@ -325,9 +354,12 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
     # Fish can merge a run of native self-insert events into one undo
     # group. Queue a mode repaint only at the end of such a burst. Preserve
     # vi/custom modes and avoid changing mode under existing observers.
+    # A user's next key may only inspect the editor, with no later edit
+    # to publish the final character. Check before installing our own keys.
     if test "$update" = repaint-mode; and test "$mode" = default; and contains -- "$fish_key_bindings" '' fish_default_key_bindings
         set -l gate (string replace -r 'editor\.sock$' overlay.pending -- "$BLUEBERRY_EDITOR_SOCKET")
-        if test -p "$gate"; and not functions --handlers 2>/dev/null | string match -q '*fish_bind_mode*'
+        if test -p "$gate"; and not bind --user -M default | string match -q '*'
+            and not functions --handlers 2>/dev/null | string match -q '*fish_bind_mode*'
             set -g __blueberry_pending "$gate"
             set -g __blueberry_flush $flush
             if string match -q '4.*' -- "$version"
@@ -432,6 +464,13 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             __blueberry_map $mode \e '__blueberry_dispatch cancel cancel'
         end
     end
+end
+
+__blueberry_bind \e\[@TRIGGER@~ menu
+__blueberry_bind \e\[@HUB@~ hub
+functions -e __blueberry_bind
+if set -q __blueberry_pending
+    set -g __blueberry_known_maps (bind --user -M default)
 end
 
 if string match -q '*/blueberry-next' -- "$BLUEBERRY_BIN"; and not type -q blueberry-next
