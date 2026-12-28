@@ -1068,6 +1068,41 @@ pub fn guided_template(line: &str, cursor: usize) -> Option<CommandTemplate> {
     })
 }
 
+#[cfg(windows)]
+fn publish_commands(temporary: &Path, path: &Path, original: Option<&str>) -> io::Result<()> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::{
+        Foundation::GENERIC_READ,
+        Storage::FileSystem::{DELETE, FILE_SHARE_DELETE, FILE_SHARE_READ},
+    };
+
+    let changed = || io::Error::other("保存期间被外部修改，未覆盖原文件");
+    let Some(expected) = original else {
+        return match blueberry_core::install_new_file(temporary, path) {
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Err(changed()),
+            result => result,
+        };
+    };
+
+    // Request DELETE before reading: a reader denying replacement must
+    // release its handle before our final validation. Deny in-place writes
+    // until the rename has finished, even if a retry is descheduled.
+    let mut guard = fs::OpenOptions::new()
+        .access_mode(GENERIC_READ | DELETE)
+        .share_mode(FILE_SHARE_READ | FILE_SHARE_DELETE)
+        .open(path)?;
+    let mut current = Vec::new();
+    guard.read_to_end(&mut current)?;
+    if current != expected.as_bytes() {
+        return Err(changed());
+    }
+    store_trace("guarded", Some(expected));
+    // A plain MoveFileExW cannot replace the open destination. Rust's
+    // Windows rename supports POSIX replacement of a delete-shared file.
+    // If unsupported, fail without dropping the guard and retrying unguarded.
+    fs::rename(temporary, path)
+}
+
 fn edit_commands(path: &Path, edit: impl FnOnce(&mut DocumentMut) -> Result<bool>) -> Result<bool> {
     let parent = path.parent().context("收藏文件没有父目录")?;
     fs::create_dir_all(parent).with_context(|| format!("无法创建 {}", parent.display()))?;
@@ -1128,7 +1163,7 @@ fn edit_commands(path: &Path, edit: impl FnOnce(&mut DocumentMut) -> Result<bool
             loop {
                 // Keep our writer lock, checking external edits after each wait.
                 validate()?;
-                let replacement = crate::engine::replace_file(&temporary, path);
+                let replacement = publish_commands(&temporary, path, original.as_deref());
                 if replacement.as_ref().is_err_and(|error| {
                     matches!(error.raw_os_error(), Some(5 | 32 | 33))
                         && std::time::Instant::now() < retry_until
@@ -2642,6 +2677,55 @@ mod store_tests {
         assert!(text.contains("# preserve me"));
         assert!(text.contains("after-crash"));
         assert!(!text.contains("interrupted"));
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn final_publication_rechecks_after_validation_and_never_clobbers_new_files() -> Result<()> {
+        let directory = tempfile::tempdir()?;
+        let path = directory.path().join("commands.toml");
+        let temporary = directory.path().join("pending.tmp");
+        let original = "schema_version = 2\n# before\n";
+        let external = "schema_version = 2\n# edited\n";
+        let next = "schema_version = 2\n# update\n";
+        fs::write(&temporary, next)?;
+        fs::write(&path, external)?;
+        for stale in [None, Some(original)] {
+            let error = publish_commands(&temporary, &path, stale).unwrap_err();
+            assert!(error.to_string().contains("被外部修改"));
+            assert_eq!(fs::read_to_string(&path)?, external);
+            assert_eq!(fs::read_to_string(&temporary)?, next);
+        }
+        publish_commands(&temporary, &path, Some(external))?;
+        assert_eq!(fs::read_to_string(&path)?, next);
+        assert!(!temporary.exists());
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn open_writer_prevents_publication_even_when_sharing_delete() -> Result<()> {
+        use std::os::windows::fs::OpenOptionsExt;
+        let directory = tempfile::tempdir()?;
+        let path = directory.path().join("commands.toml");
+        let temporary = directory.path().join("pending.tmp");
+        let original = "schema_version = 2\n";
+        fs::write(&temporary, "# pending\n")?;
+        fs::write(&path, original)?;
+        let mut writer = fs::OpenOptions::new()
+            .append(true)
+            .share_mode(7)
+            .open(&path)?;
+        let error = publish_commands(&temporary, &path, Some(original)).unwrap_err();
+        assert_eq!(error.raw_os_error(), Some(32));
+        writer.write_all(b"# external\n")?;
+        drop(writer);
+        assert!(publish_commands(&temporary, &path, Some(original)).is_err());
+        assert_eq!(
+            fs::read_to_string(&path)?,
+            format!("{original}# external\n")
+        );
         Ok(())
     }
 
