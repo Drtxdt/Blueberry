@@ -1,0 +1,124 @@
+{
+  "scope": "isolated trial, unconsumed reply induced before Ctrl+C",
+  "single_and_double": {
+    "plan": {
+      "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+      "sha256": "a4750c795d1f9312d849ede3e395c36f77c7367cbc64617a9fec049c2c314d45",
+      "test": "92ca08fff94c8043d90484073eb6810a0887fceaff19a4f9080f32c6b6f9d3a8",
+      "runner": "74df1a4f0ba9f46d33129a4da882c3f6b003c9831eb289ca1b82f2356cc5bd05",
+      "diagnostic_only": true,
+      "induced_missing_read": true,
+      "synthetic_only": true,
+      "fish": {
+        "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+        "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee"
+      },
+      "trial": "a35bc71b42bb16b3a6977499c41e3a8b91852340175098c0051b93354f84b738",
+      "flavors": [
+        "normal",
+        "orphan",
+        "patched",
+        "double"
+      ]
+    },
+    "results": [
+      {
+        "version": "3.3.1",
+        "kind": "normal",
+        "response": "fresh"
+      },
+      {
+        "version": "3.3.1",
+        "kind": "orphan",
+        "response": "previous"
+      },
+      {
+        "version": "3.3.1",
+        "kind": "patched",
+        "response": "fresh"
+      },
+      {
+        "version": "3.3.1",
+        "kind": "double",
+        "response": "fresh"
+      },
+      {
+        "version": "4.9.3",
+        "kind": "normal",
+        "response": "fresh"
+      },
+      {
+        "version": "4.9.3",
+        "kind": "orphan",
+        "response": "previous"
+      },
+      {
+        "version": "4.9.3",
+        "kind": "patched",
+        "response": "fresh"
+      },
+      {
+        "version": "4.9.3",
+        "kind": "double",
+        "response": "fresh"
+      }
+    ]
+  },
+  "pty_and_tmux": {
+    "plan": {
+      "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+      "sha256": "a4750c795d1f9312d849ede3e395c36f77c7367cbc64617a9fec049c2c314d45",
+      "runner": "8176db3351bb0fc0546d3923212fa14c9881bbcfcd74a6a0bb2d40fce47b379b",
+      "diagnostic_only": true,
+      "versions": {
+        "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+        "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee"
+      },
+      "base": "6a97145c0e7645cef36a2e3757206afa0396e618ddd6afdfb55841128864b398",
+      "adapter": "8cd8d8545f9c03d0278615120351295aa31250f3cae93ee0069277573a206515",
+      "test": "eb076c36fe848d7ad5957dbabf9844748ef19cfa062d4cc7fb311f4380b85f11"
+    },
+    "results": [
+      {
+        "version": "3.3.1",
+        "task": "pty",
+        "exit": 0,
+        "auto": 4,
+        "manual": 3,
+        "log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+        "checks": 7,
+        "regression": true
+      },
+      {
+        "version": "3.3.1",
+        "task": "tmux",
+        "exit": 0,
+        "auto": 2,
+        "manual": 1,
+        "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+        "checks": 3,
+        "regression": false
+      },
+      {
+        "version": "4.9.3",
+        "task": "pty",
+        "exit": 0,
+        "auto": 4,
+        "manual": 3,
+        "log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+        "checks": 7,
+        "regression": true
+      },
+      {
+        "version": "4.9.3",
+        "task": "tmux",
+        "exit": 0,
+        "auto": 2,
+        "manual": 1,
+        "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+        "checks": 3,
+        "regression": false
+      }
+    ]
+  }
+}

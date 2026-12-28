@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`c45a1ce9` Windows 完整矩阵、附加启动与 Fish 旧回复](p7-c45a1ce9-windows.md) · [逐组数据](p7-c45a1ce9-windows.json) · [未读回复对照](p7-c45a1ce9-fish-replies.json) · [开发 CI 制品](p7-ci-52173901545.json)
+
+Windows 720 对启动、21,600 次热编辑与导航、60 个空闲窗口达标。7.7.0 的附加启动 30 对增量中位数为 56.301 ms，该项失败。Fish 3 和 4 旧回复误填已在隔离会话复现，按请求编号核对后通过回归。开发 CI 的独立 Fish 4 自动 Cargo 冷暖均超限。P7 未通过，保留现有 `25bd0735`。
+
 [`c45a1ce9` 私有编辑器、回显与跨平台复查](p7-c45a1ce9.md) · [性能和对照](p7-c45a1ce9.json) · [Linux PowerShell](p7-c45a1ce9-bridge.json) · [交互与中断](p7-c45a1ce9-tests.json) · [开发 CI 制品](p7-ci-52155930593.json)
 
 Linux PowerShell 在 WSL、Ubuntu 24.04 和 Debian 13 确认恢复逐键菜单。Windows 三组合短测通过。7.7.0 加测 7,200 次热编辑与导航，24 格首项、完整菜单、导航的 P95 最大值分别为 1.8338、1.9247、1.1222 ms，超限格数依次为 0、0、0。四种组合中断各通过 60 轮，保留此前异常退出。WSL 八入口短测有三格 Fish 4 自动首项超限，手动模式保留原生灰字、Tab 和历史。P7 未通过，仍可试用下方的 `25bd0735`。

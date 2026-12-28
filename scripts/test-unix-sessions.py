@@ -129,6 +129,59 @@ def fish_line(session, root):
     return witness.read_text(encoding="utf-8")
 
 
+def fish_orphan_reply(exe):
+    # Lose the read side of a real Tab transaction. The normal worker
+    # still sends its accepted edit to the private FIFO. Ctrl+C cancels
+    # this line, then the next Tab must use only its own reply.
+    with tempfile.TemporaryDirectory(prefix="blueberry-fish-reply-") as name:
+        root = Path(name)
+        s = Session(exe, "fish", root, auto=True)
+        try:
+            s.send(r"function __bb_nop; end; "
+                   r"function __bb_orphan; set -l out $__blueberry_out; "
+                   r"set -g __blueberry_out /dev/null; __blueberry_action take __bb_nop; "
+                   r"set -g __blueberry_out $out; printf '\033]9009;orphan\007' >/dev/tty; end; "
+                   r"bind \e\[20~ __bb_orphan; " + FISH_PROBE)
+            s.expect("BBFISHLINE")
+            assert fish_line(s, root) == ""
+
+            def leave_reply():
+                s.send("git sw")
+                s.expect("switch")
+                s.send("\x1b[20~")
+                s.expect("\x1b]9009;orphan\x07", raw=True)
+                assert fish_line(s, root) == "git sw"
+                s.cancel()
+                assert fish_line(s, root) == ""
+
+            leave_reply()
+            s.send("git log --one")
+            s.expect("oneline")
+            s.send("\t")
+            line = fish_line(s, root)
+            assert line.rstrip(" ") == "git log --oneline", f"Tab after cancellation left {line!r}"
+            s.cancel()
+            assert fish_line(s, root) == ""
+
+            # The next request can have the same line and cursor, but a
+            # different action. Retire two stale edits before moving down.
+            leave_reply()
+            leave_reply()
+            s.send("git sw")
+            s.expect("switch")
+            s.send("\x1b[B")
+            s.expect("2/2")
+            assert fish_line(s, root) == "git sw"
+            s.send("\t")
+            line = fish_line(s, root)
+            assert line.rstrip(" ") == "git show", f"Navigation used an abandoned edit: {line!r}"
+            s.cancel()
+            assert fish_line(s, root) == ""
+            print("PASS fish Tab and navigation after abandoned replies and Ctrl+C", flush=True)
+        finally:
+            s.hangup()
+
+
 def fish_cancel(exe, automatic):
     # A prompt that runs an external command can take SIGINT away from
     # the line editor. Exercise the gap immediately after leaving F6.
@@ -443,6 +496,7 @@ if __name__ == "__main__":
     for sh in opts.shells:
         try:
             if sh == "fish":
+                fish_orphan_reply(str(opts.exe.resolve()))
                 for mode in (False, True):
                     fish_cancel(str(opts.exe.resolve()), mode)
                     if sys.platform == "linux":

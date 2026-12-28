@@ -45,12 +45,31 @@ __blueberry_bind \e\[@TRIGGER@~ menu
 __blueberry_bind \e\[@HUB@~ hub
 functions -e __blueberry_bind
 
+set -g __blueberry_sequence 0
+function __blueberry_exchange
+    # Use the same numbered packets as the Readline adapter. A cancelled
+    # read can leave an old edit in the FIFO, even if the next line has
+    # exactly the same text and cursor. Do not apply that reply.
+    set -g __blueberry_sequence (builtin math "$__blueberry_sequence + 1"); or return
+    set -l id "$__blueberry_sequence"
+    printf '\0readline\t%s\t%s\0' "$id" "$argv[1]" >"$__blueberry_in"; or return
+    # With a directly redirected FIFO, Fish 4 can read past the first
+    # NUL and discard the next packet. Use -n with the reader's frame
+    # limit to stop at the first NUL, even with multiple replies queued.
+    while read -lz -n 131072 -d \t got reply <"$__blueberry_out"
+        if test "$got" = "$id"
+            printf '%s' "$reply"
+            return 0
+        end
+    end
+    return 1
+end
+
 # All drawing is confined to the active command line. A prompt hook runs
 # after Fish's own editing functions, including Unicode insertion and undo.
 function __blueberry_clear
     if test @AUTO@ = 1; and test -p "$__blueberry_in"
-        printf '\0close\0' >"$__blueberry_in"
-        read -lz reply <"$__blueberry_out"
+        __blueberry_exchange close >/dev/null
     end
 end
 
@@ -173,8 +192,7 @@ function __blueberry_action
     if test -p "$__blueberry_in"
         set -l line (commandline -b | string collect)
         set -l point (commandline -C)
-        printf '\0%s\t%s\t%s\t%s\0' "$argv[1]" "$point" "$PWD" "$line" >"$__blueberry_in"
-        read -lz reply <"$__blueberry_out"
+        set -l reply (__blueberry_exchange "$argv[1]"\t"$point"\t"$PWD"\t"$line"); or return
         if test "$reply" = handled
             set -g __blueberry_skip "$line"
             set -g __blueberry_point "$point"
