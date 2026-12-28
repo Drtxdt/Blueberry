@@ -1,0 +1,1096 @@
+{
+  "inputs_sha256": "d5ed41067f2964b519608d0dfe26b681c25728e20d0e831a2c811d348df0d5e3",
+  "recorded_sha256": "e69673adc55fe424f56ff4d3c5caab43ff3bc9061fd06bfe3e5da96eb27183aa",
+  "driver_sha256": "6394be1eceb9efcbe12cd007695ad16779e02456da4865d530252954eb2a954b",
+  "diagnostic_only": true,
+  "stats": {
+    "all": {
+      "count": 2160,
+      "paired": 2116,
+      "timing": {
+        "native": 2056,
+        "before_layout": 20,
+        "no_read_clocks": 38,
+        "later": 36,
+        "no_unique_previous_zero_query": 6,
+        "layout": 4
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 2116,
+          "p50": 1.2857,
+          "p95": 4.4526,
+          "worst": 42.8195,
+          "negative": 0,
+          "over2": 402,
+          "over8": 33
+        },
+        "sent_to_read": {
+          "n": 2116,
+          "p50": 1.21375,
+          "p95": 4.2831,
+          "worst": 42.7698,
+          "negative": 7,
+          "over2": 374,
+          "over8": 33
+        },
+        "start_to_end_of_native": {
+          "n": 2116,
+          "p50": 0.65155,
+          "p95": 2.1335,
+          "worst": 42.3727,
+          "negative": 21,
+          "over2": 113,
+          "over8": 14
+        },
+        "start_to_layout_end": {
+          "n": 2116,
+          "p50": 0.812,
+          "p95": 2.722,
+          "worst": 42.5238,
+          "negative": 16,
+          "over2": 157,
+          "over8": 17
+        },
+        "full_layout": {
+          "n": 2116,
+          "p50": 0.0322,
+          "p95": 0.1221,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 11,
+          "over8": 1
+        },
+        "till_end_of_layout_after_send": {
+          "n": 2116,
+          "p50": 0.7483500000000001,
+          "p95": 2.6224,
+          "worst": 42.4741,
+          "negative": 0,
+          "over2": 147,
+          "over8": 17
+        },
+        "after_layout_and_send_to_read": {
+          "n": 2116,
+          "p50": 0.41885,
+          "p95": 1.6446,
+          "worst": 18.6534,
+          "negative": 0,
+          "over2": 80,
+          "over8": 9
+        },
+        "overlap_pre_native": {
+          "n": 2116,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 2116,
+          "p50": 0.59195,
+          "p95": 2.0565,
+          "worst": 42.323,
+          "negative": 0,
+          "over2": 111,
+          "over8": 14
+        },
+        "overlap_confirm": {
+          "n": 2116,
+          "p50": 0.0014,
+          "p95": 0.0034,
+          "worst": 0.5381,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 2116,
+          "p50": 0.0874,
+          "p95": 0.3006,
+          "worst": 8.4064,
+          "negative": 0,
+          "over2": 11,
+          "over8": 1
+        },
+        "overlap_layout": {
+          "n": 2116,
+          "p50": 0.0321,
+          "p95": 0.1212,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 11,
+          "over8": 1
+        }
+      }
+    },
+    "ps51-2.4.5": {
+      "count": 720,
+      "paired": 706,
+      "timing": {
+        "native": 679,
+        "before_layout": 7,
+        "no_read_clocks": 12,
+        "later": 18,
+        "no_unique_previous_zero_query": 2,
+        "layout": 2
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 706,
+          "p50": 1.00095,
+          "p95": 3.3508,
+          "worst": 20.5805,
+          "negative": 0,
+          "over2": 79,
+          "over8": 14
+        },
+        "sent_to_read": {
+          "n": 706,
+          "p50": 0.9297,
+          "p95": 3.2823,
+          "worst": 20.521,
+          "negative": 3,
+          "over2": 69,
+          "over8": 14
+        },
+        "start_to_end_of_native": {
+          "n": 706,
+          "p50": 0.5428999999999999,
+          "p95": 1.5923,
+          "worst": 19.4833,
+          "negative": 10,
+          "over2": 21,
+          "over8": 3
+        },
+        "start_to_layout_end": {
+          "n": 706,
+          "p50": 0.65405,
+          "p95": 1.8592,
+          "worst": 19.8346,
+          "negative": 8,
+          "over2": 29,
+          "over8": 4
+        },
+        "full_layout": {
+          "n": 706,
+          "p50": 0.0279,
+          "p95": 0.1047,
+          "worst": 2.2255,
+          "negative": 0,
+          "over2": 2,
+          "over8": 0
+        },
+        "till_end_of_layout_after_send": {
+          "n": 706,
+          "p50": 0.5895,
+          "p95": 1.7107,
+          "worst": 19.7751,
+          "negative": 0,
+          "over2": 27,
+          "over8": 4
+        },
+        "after_layout_and_send_to_read": {
+          "n": 706,
+          "p50": 0.3063,
+          "p95": 1.2718,
+          "worst": 18.6534,
+          "negative": 0,
+          "over2": 25,
+          "over8": 9
+        },
+        "overlap_pre_native": {
+          "n": 706,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 706,
+          "p50": 0.4776,
+          "p95": 1.485,
+          "worst": 19.4238,
+          "negative": 0,
+          "over2": 21,
+          "over8": 3
+        },
+        "overlap_confirm": {
+          "n": 706,
+          "p50": 0.0011,
+          "p95": 0.0024,
+          "worst": 0.0227,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 706,
+          "p50": 0.057550000000000004,
+          "p95": 0.1907,
+          "worst": 2.5763,
+          "negative": 0,
+          "over2": 1,
+          "over8": 0
+        },
+        "overlap_layout": {
+          "n": 706,
+          "p50": 0.0274,
+          "p95": 0.1047,
+          "worst": 2.2255,
+          "negative": 0,
+          "over2": 2,
+          "over8": 0
+        }
+      }
+    },
+    "slow": {
+      "count": 248,
+      "paired": 225,
+      "timing": {
+        "native": 216,
+        "before_layout": 5,
+        "no_read_clocks": 17,
+        "later": 4,
+        "no_unique_previous_zero_query": 6
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 225,
+          "p50": 3.5323,
+          "p95": 15.7183,
+          "worst": 42.8195,
+          "negative": 0,
+          "over2": 145,
+          "over8": 33
+        },
+        "sent_to_read": {
+          "n": 225,
+          "p50": 3.3471,
+          "p95": 14.5416,
+          "worst": 42.7698,
+          "negative": 1,
+          "over2": 143,
+          "over8": 33
+        },
+        "start_to_end_of_native": {
+          "n": 225,
+          "p50": 1.0342,
+          "p95": 10.0703,
+          "worst": 42.3727,
+          "negative": 4,
+          "over2": 72,
+          "over8": 14
+        },
+        "start_to_layout_end": {
+          "n": 225,
+          "p50": 1.4226,
+          "p95": 10.4381,
+          "worst": 42.5238,
+          "negative": 1,
+          "over2": 89,
+          "over8": 17
+        },
+        "full_layout": {
+          "n": 225,
+          "p50": 0.0367,
+          "p95": 0.9674,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 9,
+          "over8": 1
+        },
+        "till_end_of_layout_after_send": {
+          "n": 225,
+          "p50": 1.3101,
+          "p95": 10.3851,
+          "worst": 42.4741,
+          "negative": 0,
+          "over2": 85,
+          "over8": 17
+        },
+        "after_layout_and_send_to_read": {
+          "n": 225,
+          "p50": 0.7816,
+          "p95": 7.1099,
+          "worst": 18.6534,
+          "negative": 0,
+          "over2": 49,
+          "over8": 9
+        },
+        "overlap_pre_native": {
+          "n": 225,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 225,
+          "p50": 0.9213,
+          "p95": 9.9657,
+          "worst": 42.323,
+          "negative": 0,
+          "over2": 71,
+          "over8": 14
+        },
+        "overlap_confirm": {
+          "n": 225,
+          "p50": 0.0017,
+          "p95": 0.0051,
+          "worst": 0.5381,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 225,
+          "p50": 0.1379,
+          "p95": 0.7377,
+          "worst": 8.4064,
+          "negative": 0,
+          "over2": 10,
+          "over8": 1
+        },
+        "overlap_layout": {
+          "n": 225,
+          "p50": 0.0366,
+          "p95": 0.9674,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 9,
+          "over8": 1
+        }
+      }
+    },
+    "ps51-2.4.5_slow": {
+      "count": 85,
+      "paired": 78,
+      "timing": {
+        "native": 73,
+        "before_layout": 1,
+        "no_read_clocks": 5,
+        "later": 4,
+        "no_unique_previous_zero_query": 2
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 78,
+          "p50": 1.9886499999999998,
+          "p95": 15.7183,
+          "worst": 20.5805,
+          "negative": 0,
+          "over2": 39,
+          "over8": 14
+        },
+        "sent_to_read": {
+          "n": 78,
+          "p50": 1.9377,
+          "p95": 14.5416,
+          "worst": 20.521,
+          "negative": 1,
+          "over2": 39,
+          "over8": 14
+        },
+        "start_to_end_of_native": {
+          "n": 78,
+          "p50": 0.7514,
+          "p95": 7.9881,
+          "worst": 19.4833,
+          "negative": 2,
+          "over2": 17,
+          "over8": 3
+        },
+        "start_to_layout_end": {
+          "n": 78,
+          "p50": 0.9308000000000001,
+          "p95": 8.2551,
+          "worst": 19.8346,
+          "negative": 1,
+          "over2": 20,
+          "over8": 4
+        },
+        "full_layout": {
+          "n": 78,
+          "p50": 0.02935,
+          "p95": 0.4846,
+          "worst": 2.2255,
+          "negative": 0,
+          "over2": 2,
+          "over8": 0
+        },
+        "till_end_of_layout_after_send": {
+          "n": 78,
+          "p50": 0.80735,
+          "p95": 8.1632,
+          "worst": 19.7751,
+          "negative": 0,
+          "over2": 19,
+          "over8": 4
+        },
+        "after_layout_and_send_to_read": {
+          "n": 78,
+          "p50": 0.6003499999999999,
+          "p95": 14.0196,
+          "worst": 18.6534,
+          "negative": 0,
+          "over2": 16,
+          "over8": 9
+        },
+        "overlap_pre_native": {
+          "n": 78,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 78,
+          "p50": 0.645,
+          "p95": 7.8962,
+          "worst": 19.4238,
+          "negative": 0,
+          "over2": 17,
+          "over8": 3
+        },
+        "overlap_confirm": {
+          "n": 78,
+          "p50": 0.0012,
+          "p95": 0.0044,
+          "worst": 0.0227,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 78,
+          "p50": 0.07775,
+          "p95": 0.3305,
+          "worst": 2.5763,
+          "negative": 0,
+          "over2": 1,
+          "over8": 0
+        },
+        "overlap_layout": {
+          "n": 78,
+          "p50": 0.0282,
+          "p95": 0.4846,
+          "worst": 2.2255,
+          "negative": 0,
+          "over2": 2,
+          "over8": 0
+        }
+      }
+    },
+    "slow_read_over8": {
+      "count": 33,
+      "paired": 33,
+      "timing": {
+        "native": 32,
+        "later": 1
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 33,
+          "p50": 13.6722,
+          "p95": 35.5385,
+          "worst": 42.8195,
+          "negative": 0,
+          "over2": 33,
+          "over8": 33
+        },
+        "sent_to_read": {
+          "n": 33,
+          "p50": 13.6179,
+          "p95": 35.4809,
+          "worst": 42.7698,
+          "negative": 0,
+          "over2": 33,
+          "over8": 33
+        },
+        "start_to_end_of_native": {
+          "n": 33,
+          "p50": 6.1428,
+          "p95": 32.2367,
+          "worst": 42.3727,
+          "negative": 0,
+          "over2": 20,
+          "over8": 14
+        },
+        "start_to_layout_end": {
+          "n": 33,
+          "p50": 8.2551,
+          "p95": 32.3386,
+          "worst": 42.5238,
+          "negative": 0,
+          "over2": 25,
+          "over8": 17
+        },
+        "full_layout": {
+          "n": 33,
+          "p50": 0.0366,
+          "p95": 2.7622,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 4,
+          "over8": 1
+        },
+        "till_end_of_layout_after_send": {
+          "n": 33,
+          "p50": 8.1632,
+          "p95": 32.3179,
+          "worst": 42.4741,
+          "negative": 0,
+          "over2": 25,
+          "over8": 17
+        },
+        "after_layout_and_send_to_read": {
+          "n": 33,
+          "p50": 2.8946,
+          "p95": 16.0414,
+          "worst": 18.6534,
+          "negative": 0,
+          "over2": 19,
+          "over8": 9
+        },
+        "overlap_pre_native": {
+          "n": 33,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 33,
+          "p50": 6.0979,
+          "p95": 32.216,
+          "worst": 42.323,
+          "negative": 0,
+          "over2": 20,
+          "over8": 14
+        },
+        "overlap_confirm": {
+          "n": 33,
+          "p50": 0.0021,
+          "p95": 0.006,
+          "worst": 0.0156,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 33,
+          "p50": 0.2383,
+          "p95": 4.1868,
+          "worst": 8.4064,
+          "negative": 0,
+          "over2": 5,
+          "over8": 1
+        },
+        "overlap_layout": {
+          "n": 33,
+          "p50": 0.0366,
+          "p95": 2.7622,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 4,
+          "over8": 1
+        }
+      }
+    },
+    "ps7-2.4.5": {
+      "count": 720,
+      "paired": 704,
+      "timing": {
+        "native": 690,
+        "no_read_clocks": 15,
+        "before_layout": 12,
+        "later": 1,
+        "no_unique_previous_zero_query": 1,
+        "layout": 1
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 704,
+          "p50": 1.41795,
+          "p95": 3.7474,
+          "worst": 35.5385,
+          "negative": 0,
+          "over2": 153,
+          "over8": 8
+        },
+        "sent_to_read": {
+          "n": 704,
+          "p50": 1.35365,
+          "p95": 3.6836,
+          "worst": 35.4809,
+          "negative": 0,
+          "over2": 142,
+          "over8": 8
+        },
+        "start_to_end_of_native": {
+          "n": 704,
+          "p50": 0.64115,
+          "p95": 1.4212,
+          "worst": 24.1708,
+          "negative": 2,
+          "over2": 29,
+          "over8": 4
+        },
+        "start_to_layout_end": {
+          "n": 704,
+          "p50": 0.8525,
+          "p95": 2.4885,
+          "worst": 28.1754,
+          "negative": 0,
+          "over2": 45,
+          "over8": 6
+        },
+        "full_layout": {
+          "n": 704,
+          "p50": 0.0348,
+          "p95": 0.1092,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 6,
+          "over8": 1
+        },
+        "till_end_of_layout_after_send": {
+          "n": 704,
+          "p50": 0.7839499999999999,
+          "p95": 2.4427,
+          "worst": 28.1178,
+          "negative": 0,
+          "over2": 44,
+          "over8": 6
+        },
+        "after_layout_and_send_to_read": {
+          "n": 704,
+          "p50": 0.556,
+          "p95": 1.4003,
+          "worst": 7.3631,
+          "negative": 0,
+          "over2": 16,
+          "over8": 0
+        },
+        "overlap_pre_native": {
+          "n": 704,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 704,
+          "p50": 0.58615,
+          "p95": 1.3776,
+          "worst": 24.1132,
+          "negative": 0,
+          "over2": 28,
+          "over8": 4
+        },
+        "overlap_confirm": {
+          "n": 704,
+          "p50": 0.0021,
+          "p95": 0.005,
+          "worst": 0.5381,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 704,
+          "p50": 0.1414,
+          "p95": 0.4619,
+          "worst": 8.4064,
+          "negative": 0,
+          "over2": 7,
+          "over8": 1
+        },
+        "overlap_layout": {
+          "n": 704,
+          "p50": 0.0348,
+          "p95": 0.1092,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 6,
+          "over8": 1
+        }
+      }
+    },
+    "ps7-2.4.5_slow": {
+      "count": 78,
+      "paired": 70,
+      "timing": {
+        "native": 67,
+        "no_read_clocks": 7,
+        "before_layout": 3,
+        "no_unique_previous_zero_query": 1
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 70,
+          "p50": 2.8706,
+          "p95": 15.8469,
+          "worst": 35.5385,
+          "negative": 0,
+          "over2": 42,
+          "over8": 8
+        },
+        "sent_to_read": {
+          "n": 70,
+          "p50": 2.6568500000000004,
+          "p95": 15.783,
+          "worst": 35.4809,
+          "negative": 0,
+          "over2": 41,
+          "over8": 8
+        },
+        "start_to_end_of_native": {
+          "n": 70,
+          "p50": 0.84085,
+          "p95": 9.8414,
+          "worst": 24.1708,
+          "negative": 1,
+          "over2": 20,
+          "over8": 4
+        },
+        "start_to_layout_end": {
+          "n": 70,
+          "p50": 1.323,
+          "p95": 13.7477,
+          "worst": 28.1754,
+          "negative": 0,
+          "over2": 29,
+          "over8": 6
+        },
+        "full_layout": {
+          "n": 70,
+          "p50": 0.0411,
+          "p95": 2.2381,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 5,
+          "over8": 1
+        },
+        "till_end_of_layout_after_send": {
+          "n": 70,
+          "p50": 1.1869999999999998,
+          "p95": 13.6838,
+          "worst": 28.1178,
+          "negative": 0,
+          "over2": 29,
+          "over8": 6
+        },
+        "after_layout_and_send_to_read": {
+          "n": 70,
+          "p50": 0.8544499999999999,
+          "p95": 4.7211,
+          "worst": 7.3631,
+          "negative": 0,
+          "over2": 11,
+          "over8": 0
+        },
+        "overlap_pre_native": {
+          "n": 70,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 70,
+          "p50": 0.7723500000000001,
+          "p95": 9.7821,
+          "worst": 24.1132,
+          "negative": 0,
+          "over2": 20,
+          "over8": 4
+        },
+        "overlap_confirm": {
+          "n": 70,
+          "p50": 0.0024,
+          "p95": 0.0072,
+          "worst": 0.5381,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 70,
+          "p50": 0.26745,
+          "p95": 3.8157,
+          "worst": 8.4064,
+          "negative": 0,
+          "over2": 7,
+          "over8": 1
+        },
+        "overlap_layout": {
+          "n": 70,
+          "p50": 0.0411,
+          "p95": 2.2381,
+          "worst": 8.0211,
+          "negative": 0,
+          "over2": 5,
+          "over8": 1
+        }
+      }
+    },
+    "ps51-2.0.0": {
+      "count": 720,
+      "paired": 706,
+      "timing": {
+        "native": 687,
+        "no_unique_previous_zero_query": 3,
+        "no_read_clocks": 11,
+        "later": 17,
+        "layout": 1,
+        "before_layout": 1
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 706,
+          "p50": 1.3907,
+          "p95": 4.8883,
+          "worst": 42.8195,
+          "negative": 0,
+          "over2": 170,
+          "over8": 11
+        },
+        "sent_to_read": {
+          "n": 706,
+          "p50": 1.3233000000000001,
+          "p95": 4.7798,
+          "worst": 42.7698,
+          "negative": 4,
+          "over2": 163,
+          "over8": 11
+        },
+        "start_to_end_of_native": {
+          "n": 706,
+          "p50": 0.7825500000000001,
+          "p95": 3.0785,
+          "worst": 42.3727,
+          "negative": 9,
+          "over2": 63,
+          "over8": 7
+        },
+        "start_to_layout_end": {
+          "n": 706,
+          "p50": 0.9442,
+          "p95": 3.5222,
+          "worst": 42.5238,
+          "negative": 8,
+          "over2": 83,
+          "over8": 7
+        },
+        "full_layout": {
+          "n": 706,
+          "p50": 0.0314,
+          "p95": 0.1547,
+          "worst": 2.7477,
+          "negative": 0,
+          "over2": 3,
+          "over8": 0
+        },
+        "till_end_of_layout_after_send": {
+          "n": 706,
+          "p50": 0.87565,
+          "p95": 3.3373,
+          "worst": 42.4741,
+          "negative": 0,
+          "over2": 76,
+          "over8": 7
+        },
+        "after_layout_and_send_to_read": {
+          "n": 706,
+          "p50": 0.3843,
+          "p95": 2.2387,
+          "worst": 5.7274,
+          "negative": 0,
+          "over2": 39,
+          "over8": 0
+        },
+        "overlap_pre_native": {
+          "n": 706,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 706,
+          "p50": 0.7182999999999999,
+          "p95": 2.959,
+          "worst": 42.323,
+          "negative": 0,
+          "over2": 62,
+          "over8": 7
+        },
+        "overlap_confirm": {
+          "n": 706,
+          "p50": 0.0011,
+          "p95": 0.0027,
+          "worst": 0.3579,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 706,
+          "p50": 0.0726,
+          "p95": 0.2443,
+          "worst": 3.1217,
+          "negative": 0,
+          "over2": 3,
+          "over8": 0
+        },
+        "overlap_layout": {
+          "n": 706,
+          "p50": 0.0311,
+          "p95": 0.1547,
+          "worst": 2.7477,
+          "negative": 0,
+          "over2": 3,
+          "over8": 0
+        }
+      }
+    },
+    "ps51-2.0.0_slow": {
+      "count": 85,
+      "paired": 77,
+      "timing": {
+        "native": 76,
+        "no_unique_previous_zero_query": 3,
+        "no_read_clocks": 5,
+        "before_layout": 1
+      },
+      "spans_ms": {
+        "start_to_read": {
+          "n": 77,
+          "p50": 4.5962,
+          "p95": 29.0518,
+          "worst": 42.8195,
+          "negative": 0,
+          "over2": 64,
+          "over8": 11
+        },
+        "sent_to_read": {
+          "n": 77,
+          "p50": 4.2713,
+          "p95": 28.9841,
+          "worst": 42.7698,
+          "negative": 0,
+          "over2": 63,
+          "over8": 11
+        },
+        "start_to_end_of_native": {
+          "n": 77,
+          "p50": 1.6467,
+          "p95": 26.5151,
+          "worst": 42.3727,
+          "negative": 1,
+          "over2": 35,
+          "over8": 7
+        },
+        "start_to_layout_end": {
+          "n": 77,
+          "p50": 2.0346,
+          "p95": 26.6912,
+          "worst": 42.5238,
+          "negative": 0,
+          "over2": 40,
+          "over8": 7
+        },
+        "full_layout": {
+          "n": 77,
+          "p50": 0.0519,
+          "p95": 0.9674,
+          "worst": 2.5847,
+          "negative": 0,
+          "over2": 2,
+          "over8": 0
+        },
+        "till_end_of_layout_after_send": {
+          "n": 77,
+          "p50": 1.89,
+          "p95": 26.6235,
+          "worst": 42.4741,
+          "negative": 0,
+          "over2": 37,
+          "over8": 7
+        },
+        "after_layout_and_send_to_read": {
+          "n": 77,
+          "p50": 0.8019,
+          "p95": 4.8642,
+          "worst": 5.7274,
+          "negative": 0,
+          "over2": 22,
+          "over8": 0
+        },
+        "overlap_pre_native": {
+          "n": 77,
+          "p50": 0.0,
+          "p95": 0.0,
+          "worst": 0.0,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_native": {
+          "n": 77,
+          "p50": 1.533,
+          "p95": 26.4474,
+          "worst": 42.323,
+          "negative": 0,
+          "over2": 34,
+          "over8": 7
+        },
+        "overlap_confirm": {
+          "n": 77,
+          "p50": 0.0015,
+          "p95": 0.0034,
+          "worst": 0.0049,
+          "negative": 0,
+          "over2": 0,
+          "over8": 0
+        },
+        "overlap_before_layout": {
+          "n": 77,
+          "p50": 0.1217,
+          "p95": 0.4561,
+          "worst": 3.1217,
+          "negative": 0,
+          "over2": 2,
+          "over8": 0
+        },
+        "overlap_layout": {
+          "n": 77,
+          "p50": 0.0519,
+          "p95": 0.9674,
+          "worst": 2.5847,
+          "negative": 0,
+          "over2": 2,
+          "over8": 0
+        }
+      }
+    }
+  }
+}

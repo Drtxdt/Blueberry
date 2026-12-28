@@ -1,0 +1,1562 @@
+{
+  "package": {
+    "commit": "1814e3a22e3f7ca40103afd182788af656a2019b",
+    "tar": "1b89efbfec49b84919148b5ff357f0cba481de55b259ff12f3376b6784565f4c",
+    "linux": "044848410ee7ad736c817378b0b8f44dd7d063bc037b2c59c2eb1347f4afb9e7",
+    "win": "2A2B878B610743B7A502C11CC64F0A84F2614FAD9B7D212A624C0851333F4C6D",
+    "zip": "3F6030CFFA7BD85494F34952C9E52D137F2E8E461EB9057BE7C74F2C0184BC8A"
+  },
+  "windows": {
+    "initial": {
+      "reason": "compile_os_error_5",
+      "log_sha256": "216daa5ae7c0e82fc9d521398f60116953ea32a92d93d44f064ec21e20e817fc",
+      "run_sha256": "8c07380ba5633d2a7cb5bf0f4dba0efa61dacd7beaad76b77d82fa9eebbac687",
+      "edits": {
+        "powershell/2.0.0": 48,
+        "powershell/2.4.5": 48,
+        "pwsh/2.4.5": 48
+      },
+      "edits_log_sha256": "a74516c9288472c95f40ec4473d913846524ea9ebc4d290d1dc58ed44f0ba459",
+      "driver": "861e932894c9fc2ece0cbc252e4e5c05c67a0f6e97eab4f6e8f4c84254e1526b"
+    },
+    "isolated": {
+      "powershell.exe-2.0.0-input": {
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "3ae102799c8ef28289b571a24dd673315bba7b438b7a04119c9d7c484ec1fd0a"
+      },
+      "powershell.exe-2.0.0-startup": {
+        "passed": 8,
+        "ignored": 0,
+        "log_sha256": "1d738790146b03352825d530473e9d3f24ae8531982e851c6ff6e4c8d74990eb"
+      },
+      "powershell.exe-2.0.0-workflows": {
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "249914c6dab43b169f953ccddf231492406f14daa503fac32e538a2ec12d0f16"
+      },
+      "powershell.exe-2.4.5-input": {
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "024646d17ca82f694344888b657178ce66b541e1ffcf5ab020668243429dff6b"
+      },
+      "powershell.exe-2.4.5-startup": {
+        "passed": 8,
+        "ignored": 0,
+        "log_sha256": "99db5a402efeee4e78c008eebc5f17e9d579dc54934100bd71e14df68e19d702"
+      },
+      "powershell.exe-2.4.5-workflows": {
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "783c105a4b41445f94f9fba83d40ee79ed0bc0474e4ae57082379671121d8bfa"
+      },
+      "pwsh.exe-2.4.5-input": {
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "b6e3a8b2f4d72d179a6acf1f895e0faf35f187a6c879ae51595324fd3b901006"
+      },
+      "pwsh.exe-2.4.5-startup": {
+        "passed": 8,
+        "ignored": 0,
+        "log_sha256": "a21d3520a03adf14efcec0473505cf645e405c5bed8e14a9dbe7b3fde7c54fad"
+      },
+      "pwsh.exe-2.4.5-workflows": {
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "6accdd28b14750794fa654c529f073dc4cf4534657f43beb12d5ec45b13848f5"
+      },
+      "ui": {
+        "passed": 3,
+        "ignored": 0,
+        "log_sha256": "19aac588040ce5fa215bf0b510e76c1d86c1cb85fa5619145ba21338bb1f8367"
+      }
+    },
+    "driver": "eae9cee09b8fbe2fe18456127a1da8086511630c61a72f76df29bcf0f871553c",
+    "run_sha256": "0993cd9c40fe0da4839f0ace5cd63b75edd419b4b9de174e0dcee77684523a6c"
+  },
+  "linux": {
+    "logs": {
+      "bash.log": "a2459b69352f5fade064f28bf34421dab98ae8175ad01def11bab94610916b7a",
+      "clean.log": "63b3905509ee1d5b161bb48c09da15298860672a1b578e2a9be55aaf088459a5",
+      "collector.log": "04f17cfbf77232234d91c63a72b51e69b0c6aa60b7340e450dfd96db0ef74db4",
+      "cpwsh.log": "38bfa5538bec7ea379f66efcce093db1e2c524e1e0d6d9a07467ded64371da2d",
+      "daily.log": "3ed306f92ada3ea525700d778d1f65376d1b6b49a25d0ffbbd583a2f719dd731",
+      "fish3.log": "e274902715f782fe8f06ccab1761fc0bf7a81e91c295c4916a3ab5fde05640d7",
+      "fish4.log": "2a11342c7bc646881197b9f5756c6f9b41473b8f1d4d63c8bbaa11f6d9458692",
+      "locales.log": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb",
+      "mux.log": "bb3f9becb39ae74551ae4e87d223e5c2e83031bb53c6b55a7c6131a00f6eec75",
+      "mux3.log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+      "pwsh.log": "6904f656f136701d31c87b3778edd8809b1f27c8cacb0f5845d28a1af2e52af8",
+      "unix.log": "54e1825eb8f03cd3d8524659f71922c173755141a7439ee3d62c2cc81a90e683",
+      "unix3.log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+      "checks.txt": "82f7182f7e087ad4b51334e67eb629f14d5a4fa8aced2dc72d6ccfe4054ab20e"
+    },
+    "exit": {
+      "collector": 0,
+      "cpwsh": 0,
+      "clean": 0,
+      "daily": 0,
+      "bash": 0,
+      "fish3": 0,
+      "fish4": 0,
+      "pwsh": 0,
+      "locales": 0,
+      "unix": 0,
+      "unix3": 0,
+      "mux": 0,
+      "mux3": 0
+    },
+    "edits": {
+      "bash": 52,
+      "zsh": 52,
+      "fish": 52,
+      "pwsh": 68
+    },
+    "driver": "0f1fe9dac2b4d3d3074ea730f25173bb4ddd1ee5720c789b2abb34d13622c59f"
+  },
+  "long_prompt": {
+    "commit": "1814e3a22e3f7ca40103afd182788af656a2019b",
+    "development_only": true,
+    "screen_width": 120,
+    "focused_failures": [
+      "direct_bottom_menu_reserves_space_and_survives_small_viewport_navigation",
+      "direct_dropdown_tracks_the_visible_project_script_and_only_edits_the_line",
+      "direct_inspect_keeps_the_line_read_only",
+      "direct_pending_path_navigation_yields_to_typing_and_discards_late_frames",
+      "direct_quick_fix_tab_only_inserts_reviewed_text",
+      "direct_refreshes_large_runtime_snapshots_and_removals",
+      "direct_shows_powershell_commands_before_execution_and_accepts_visible_menu"
+    ],
+    "original_long": {
+      "inputs": {
+        "tests/direct_terminal.rs": "7bef294aede1f527d5bb718785bcc39601f5abea5bbc96e53eff71e41e54b5a0"
+      },
+      "prompt_columns": 109,
+      "fixtures": 189,
+      "runs": [
+        {
+          "label": "ps51-200-host-osc",
+          "passed": 37,
+          "failed": 0,
+          "ignored": 7,
+          "filtered": 0,
+          "log_sha256": "7c1adb8608495d4b8231d3e006803e5a8e16f8ced277c6b7f8136d3ddbace778",
+          "exit": 0
+        },
+        {
+          "label": "ps51-200-host-pipe",
+          "passed": 37,
+          "failed": 0,
+          "ignored": 7,
+          "filtered": 0,
+          "log_sha256": "93818f42f6504dca4e3347ac0819195aef010dc4dd47b05365997da2dfd40dc8",
+          "exit": 0
+        },
+        {
+          "label": "ps51-200-direct",
+          "passed": 55,
+          "failed": 7,
+          "ignored": 8,
+          "filtered": 0,
+          "log_sha256": "7d7c04dd133da7fcac0c9cc329aebdb2d470adb56f191f37b3bb2fb752b68fa1",
+          "exit": 101
+        },
+        {
+          "label": "ps51-245-host-osc",
+          "passed": 37,
+          "failed": 0,
+          "ignored": 7,
+          "filtered": 0,
+          "log_sha256": "89a23fdb39a7147aac32cd0409ad76874bd05d2c1e5e42b67407d183a3399cc1",
+          "exit": 0
+        },
+        {
+          "label": "ps51-245-host-pipe",
+          "passed": 37,
+          "failed": 0,
+          "ignored": 7,
+          "filtered": 0,
+          "log_sha256": "df2a04d1f99eaa821b5c7a7c843982f5688c57094d92eb9a2550c4ab7e47e910",
+          "exit": 0
+        },
+        {
+          "label": "ps51-245-direct",
+          "passed": 55,
+          "failed": 7,
+          "ignored": 8,
+          "filtered": 0,
+          "log_sha256": "fcf756197e880ac63c7d516b71509a05dde264ef8309d017d4a1f3b2181b4218",
+          "exit": 101
+        },
+        {
+          "label": "ps7-245-host-osc",
+          "passed": 37,
+          "failed": 0,
+          "ignored": 7,
+          "filtered": 0,
+          "log_sha256": "1cd3d3bc3d4c6e735554c79eeba7b3a9aba3e12c8b5a5a0f0e0be02bd3392a02",
+          "exit": 0
+        },
+        {
+          "label": "ps7-245-host-pipe",
+          "passed": 37,
+          "failed": 0,
+          "ignored": 7,
+          "filtered": 0,
+          "log_sha256": "9ab7e39bd2548de00e5ce3cf26afab14e0ba04d574ca98fe629b5c9dfb108bac",
+          "exit": 0
+        },
+        {
+          "label": "ps7-245-direct",
+          "passed": 55,
+          "failed": 7,
+          "ignored": 8,
+          "filtered": 0,
+          "log_sha256": "c7d5f9d8442ffd190b7ac05d2c5e750cec6bc28550cd6d684662960a3b67978c",
+          "exit": 101
+        }
+      ]
+    },
+    "original_short": {
+      "inputs": {
+        "target/private-editor/manifest.json": "117f17c447c5e66f23ef340ef12bddc961fdb93626601c21ad7ef8d35c38e4ec",
+        "tests/direct_terminal.rs": "7bef294aede1f527d5bb718785bcc39601f5abea5bbc96e53eff71e41e54b5a0",
+        "src/probe.rs": "b83c1740b050fee679ddf648ed6d2516bd5145e7c4b23d3e9c3567e001968e04"
+      },
+      "prompt_columns": 85,
+      "fixtures": 21,
+      "runs": [
+        {
+          "label": "ps51-200-direct",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 62,
+          "log_sha256": "233f10abe6611aac53eae07ba60db9ac604acf44e59b1b7f0a403a093948e745",
+          "exit": 0
+        },
+        {
+          "label": "ps51-245-direct",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 62,
+          "log_sha256": "60b30aec105f9c39d71c8fce1753c98604c0225e8a9024cd92b42ead3a3498ef",
+          "exit": 0
+        },
+        {
+          "label": "ps7-245-direct",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 62,
+          "log_sha256": "811dc3f90e0c7dfff1d0e1ae8a00c29f61cdb79f63ba5ad288f4fb48b825fe26",
+          "exit": 0
+        }
+      ]
+    },
+    "changed_long": {
+      "inputs": {
+        "src/probe.rs": "ee4c212ae18a64a54ef5e33693550219b12a88c9bfe3c0d96d3da2cc13d553d3",
+        "target/private-editor/manifest.json": "117f17c447c5e66f23ef340ef12bddc961fdb93626601c21ad7ef8d35c38e4ec",
+        "tests/direct_terminal.rs": "0c00b9b8155b24a4cf7f365ab737f6ba66b591505d184c119ee142d07e89fc08"
+      },
+      "prompt_columns": 109,
+      "fixtures": 21,
+      "runs": [
+        {
+          "label": "ps51-200-direct",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 62,
+          "log_sha256": "913d1662f7dd84a6ee46238ff3415ee8d0292e21b5d18caa17d32b4848b11cac",
+          "exit": 0
+        },
+        {
+          "label": "ps51-245-direct",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 62,
+          "log_sha256": "919a6579027c0703bb2113ed3d119502a88fd006fb72ea29b20c4477ad8d0ac8",
+          "exit": 0
+        },
+        {
+          "label": "ps7-245-direct",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0,
+          "filtered": 62,
+          "log_sha256": "49ba74a7feece7545a6b02d796a6fc520820eb0c99379e8f86798d37f16dfa16",
+          "exit": 0
+        }
+      ]
+    },
+    "changed_full": {
+      "inputs": {
+        "tests/direct_terminal.rs": "0c00b9b8155b24a4cf7f365ab737f6ba66b591505d184c119ee142d07e89fc08",
+        "target/private-editor/manifest.json": "117f17c447c5e66f23ef340ef12bddc961fdb93626601c21ad7ef8d35c38e4ec",
+        "src/probe.rs": "ee4c212ae18a64a54ef5e33693550219b12a88c9bfe3c0d96d3da2cc13d553d3"
+      },
+      "prompt_columns": 109,
+      "fixtures": 189,
+      "runs": [
+        {
+          "label": "ps51-200-direct",
+          "passed": 66,
+          "failed": 0,
+          "ignored": 8,
+          "filtered": 0,
+          "log_sha256": "a677a954fcf217f574cb624d14388043bcab0e1f5e5dc1d639ccd81310076b77",
+          "exit": 0
+        },
+        {
+          "label": "ps51-245-direct",
+          "passed": 66,
+          "failed": 0,
+          "ignored": 8,
+          "filtered": 0,
+          "log_sha256": "ab45ed93345dfc4abba83cc3ddea7717e5b6241f9eb7fe1f833a66c9c66f96d6",
+          "exit": 0
+        },
+        {
+          "label": "ps7-245-direct",
+          "passed": 66,
+          "failed": 0,
+          "ignored": 8,
+          "filtered": 0,
+          "log_sha256": "b28b7c66e5182df4471a62788848276e8c12a7bf6bb28bb5f61e8f8bc5e9752e",
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "native_terminal": {
+    "artifact": 18035966880,
+    "workflow": 52257467220,
+    "sha256": "44ffb7ca8c09ccf0450129cd7dc1ff83c704169f982736fe01fdb58b201b9696",
+    "model_sha256": "5fafcb082a12d62c794735d3410a91898d41a25f1041d44c74b99a86b472aa84",
+    "cases": {
+      "7.6.11/2.4.5/osc": {
+        "debug_exe_sha256": "3d6d407720dbc97455c37429a168e27fa802977a3f75b7af7565f42faa78658d",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "5.1.20348.6016/2.4.5/osc": {
+        "debug_exe_sha256": "bb2f1c86dd2fea999412f7f3fb3a23924583de6940ec9847bc5b78525299c9b0",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "7.6.11/2.4.5/pipe": {
+        "debug_exe_sha256": "c9c295fabaad82386e6a1913d004e7f4847507c0ecd7731e4a7e2b3aaccd149d",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "5.1.20348.6016/2.0.0/osc": {
+        "debug_exe_sha256": "818fe95e6855bfa9a31dfa3e0584551db7f8f07441f04eff46792bd22559ec66",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "5.1.20348.6016/2.0.0/pipe": {
+        "debug_exe_sha256": "4e0ee5b4b4b29c691023476d95aa17042d8efb460698f518c1161ecf95eb670a",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "5.1.20348.6016/2.4.5/pipe": {
+        "debug_exe_sha256": "4c09767c9c3e524ec320002178f31a72318b5fb6e5456bb1eea89e655e213a07",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      }
+    },
+    "file_count": 461,
+    "head": "1814e3a22e3f7ca40103afd182788af656a2019b",
+    "merge": "7be9a466a780965b0c3fa5ab59b009b7530b09d9"
+  },
+  "graph": {
+    "commit": "1814e3a22e3f7ca40103afd182788af656a2019b",
+    "order": "ABBABAAB",
+    "pause_ms": 432,
+    "diagnostic_only": true,
+    "current": {
+      "logs": {
+        "graph-1.log": "50661e1535bc7dc4346fed60c87335e1890734483e929ba92a1e8fce0ce9c293",
+        "graph-2.log": "2e0b91170d53c9dfcbd20414af3c0d533cd84bf6bd4b1ff4a9d7d91a78705525",
+        "checks.txt": "d4db32afe729b0e53825daf6056e6d5d2230c20a69bb6c98b5c4f75c3a8bfbac"
+      },
+      "exit": {
+        "1": 1,
+        "2": 0
+      },
+      "rounds": {
+        "1": {
+          "jazzy": {
+            "precondition_ms": 1322,
+            "counts": {
+              "ready": 8,
+              "discarded": 1,
+              "not-sourced": 1
+            },
+            "after_topic_ms": 1456,
+            "after_topic_observed": 2,
+            "discarded_ms": 441,
+            "last_stage": "exit",
+            "max_ready_ms": 1605
+          },
+          "lyrical": {
+            "precondition_ms": 1431,
+            "counts": {
+              "ready": 8,
+              "discarded": 1,
+              "not-sourced": 1
+            },
+            "after_topic_ms": 1503,
+            "after_topic_observed": 2,
+            "discarded_ms": 494,
+            "last_stage": "exit",
+            "max_ready_ms": 1650
+          },
+          "humble": {
+            "failed": true,
+            "cancellation": {
+              "elapsed_ms": 622,
+              "last_stage": "participant",
+              "observed": null,
+              "refresh_sent": false,
+              "resource": "node",
+              "stage_started_ms": 56,
+              "status": "discarded"
+            },
+            "manual_topic": {
+              "elapsed_ms": 2005,
+              "last_stage": "participant",
+              "observed": null,
+              "refresh_sent": false,
+              "resource": "topic",
+              "stage_started_ms": 36,
+              "status": "timeout"
+            }
+          }
+        },
+        "2": {
+          "humble": {
+            "precondition_ms": 1207,
+            "counts": {
+              "ready": 9,
+              "discarded": 1,
+              "not-sourced": 1
+            },
+            "after_topic_ms": 1457,
+            "after_topic_observed": 2,
+            "discarded_ms": 443,
+            "last_stage": "exit",
+            "max_ready_ms": 1580
+          },
+          "jazzy": {
+            "precondition_ms": 1273,
+            "counts": {
+              "ready": 8,
+              "discarded": 1,
+              "not-sourced": 1
+            },
+            "after_topic_ms": 1434,
+            "after_topic_observed": 2,
+            "discarded_ms": 427,
+            "last_stage": "exit",
+            "max_ready_ms": 1591
+          },
+          "lyrical": {
+            "precondition_ms": 1337,
+            "counts": {
+              "ready": 8,
+              "discarded": 1,
+              "not-sourced": 1
+            },
+            "after_topic_ms": 1490,
+            "after_topic_observed": 2,
+            "discarded_ms": 140,
+            "last_stage": "exit",
+            "max_ready_ms": 1760
+          }
+        }
+      },
+      "driver": "1011819b5944a4d0012d28e9c05c131ba88adabdcbd75b7abf9a9875cf643c93"
+    },
+    "trials": [
+      {
+        "harness": "5ad7fb56312d237f8871957b7c098b3d61a2f47f828fd0a1acf17c6a2a086fc1",
+        "new": "d66f6123d05369cba92cc8138cc7bcbf6e19572f2c7f59f92528cd42e140574d",
+        "old": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+        "runner": "de1bb429bbbe2ee9c04d0223ebac36d8bf265732e46b4da33ba67df19498cc91",
+        "results": [
+          {
+            "arm": "A",
+            "pre_ms": 1299,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 1118,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 294,
+                "second": 498,
+                "resumed": 701,
+                "snapshot": 944,
+                "teardown": 948,
+                "exit": 950
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1621,
+              "marks": {
+                "imports": 0,
+                "init": 46,
+                "participant": 49,
+                "observation": 269,
+                "second": 349,
+                "resumed": 844,
+                "rejoin": 760,
+                "joined": 844,
+                "snapshot": 1451,
+                "teardown": 1456,
+                "exit": 1457
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2054,
+            "eligible": false,
+            "sha256": "bd3868b2b0c727b5acea22b58d541f5f4f83f97e1bebf7afbe7aeea69c1f6601"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1210,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 868,
+              "marks": {
+                "imports": 0,
+                "init": 46,
+                "participant": 49,
+                "observation": 278,
+                "snapshot": 683,
+                "teardown": 683,
+                "exit": 685
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1369,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 295,
+                "second": 376,
+                "resumed": 599,
+                "rejoin": 501,
+                "joined": 598,
+                "snapshot": 1205,
+                "teardown": 1209,
+                "exit": 1210
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 1802,
+            "eligible": true,
+            "sha256": "72ea1fea800a471873450d6dad799f85ec9a38724c441fbf6c38e0d50ce7b3bc"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1224,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 868,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 287,
+                "snapshot": 691,
+                "teardown": 691,
+                "exit": 693
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1620,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 280,
+                "second": 361,
+                "resumed": 827,
+                "rejoin": 729,
+                "joined": 827,
+                "snapshot": 1434,
+                "teardown": 1438,
+                "exit": 1439
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2053,
+            "eligible": false,
+            "sha256": "b13a1a33ac1a0fd8d53e198bef605b7ff869db487558a45c40e8d34103c27c2c"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1202,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 867,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 276,
+                "snapshot": 680,
+                "teardown": 680,
+                "exit": 682
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1672,
+              "marks": {
+                "imports": 0,
+                "init": 60,
+                "participant": 64,
+                "observation": 318,
+                "second": 399,
+                "resumed": 895,
+                "rejoin": 800,
+                "joined": 895,
+                "snapshot": 1503,
+                "teardown": 1508,
+                "exit": 1509
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2104,
+            "eligible": false,
+            "sha256": "e0d097e3b68f57e350def89d5be825ba352a17aa88a3b40392e8ea479f179304"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1225,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 817,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 276,
+                "snapshot": 679,
+                "teardown": 679,
+                "exit": 681
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1620,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 281,
+                "second": 363,
+                "resumed": 826,
+                "rejoin": 727,
+                "joined": 826,
+                "snapshot": 1434,
+                "teardown": 1437,
+                "exit": 1439
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2053,
+            "eligible": false,
+            "sha256": "056065bfd9f594da6271651c4d1ae92d06437cf25df4a95571be3f1c61efa9a3"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1208,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 868,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 280,
+                "snapshot": 685,
+                "teardown": 686,
+                "exit": 689
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1620,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 280,
+                "second": 360,
+                "resumed": 868,
+                "rejoin": 771,
+                "joined": 868,
+                "snapshot": 1469,
+                "teardown": 1476,
+                "exit": 1478
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2053,
+            "eligible": false,
+            "sha256": "0510861fce34777aedb4aca70e62f605348433ee6b219f3cb66ae850c9bc6bf9"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1184,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 868,
+              "marks": {
+                "imports": 0,
+                "init": 46,
+                "participant": 48,
+                "observation": 274,
+                "snapshot": 679,
+                "teardown": 680,
+                "exit": 682
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1670,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 297,
+                "second": 378,
+                "resumed": 912,
+                "rejoin": 815,
+                "joined": 912,
+                "snapshot": 1512,
+                "teardown": 1516,
+                "exit": 1517
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2103,
+            "eligible": false,
+            "sha256": "3e59b0e3ec2930e972c22ce45e89d84976dd8d5950bab1ffc66a15851202af1c"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1200,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 868,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 271,
+                "snapshot": 676,
+                "teardown": 676,
+                "exit": 679
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1622,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 280,
+                "second": 361,
+                "resumed": 826,
+                "rejoin": 729,
+                "joined": 826,
+                "snapshot": 1434,
+                "teardown": 1447,
+                "exit": 1455
+              },
+              "status": 0
+            },
+            "age_before": 433,
+            "age_after": 2055,
+            "eligible": false,
+            "sha256": "c941d1b4c8bce47911f693b89e249ddd1e14f0290df8219e63f286094af4e6e1"
+          }
+        ]
+      },
+      {
+        "harness": "5303b53ad8fc62886d53f02e876687f566b4dd8c0ca7682aa2f2cec6e0bffaf0",
+        "new": "e88c11c82c7f1c8d772b035d57b573f1760666085a28c0f10464c165720d4c40",
+        "old": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+        "runner": "4c7fdbb9e56f10a67717068afb76b1443b0cb30eb68d33987ea339d85a509c29",
+        "results": [
+          {
+            "arm": "A",
+            "pre_ms": 1283,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 868,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 273,
+                "snapshot": 678,
+                "teardown": 678,
+                "exit": 680
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1621,
+              "marks": {
+                "imports": 0,
+                "init": 46,
+                "participant": 48,
+                "observation": 275,
+                "second": 356,
+                "resumed_first": 683,
+                "resumed": 858,
+                "rejoin": 764,
+                "joined": 858,
+                "snapshot": 1464,
+                "teardown": 1467,
+                "exit": 1469
+              },
+              "status": 0
+            },
+            "age_before": 433,
+            "age_after": 2054,
+            "eligible": false,
+            "sha256": "27cc1a964913a741dda2e61455e713772ec46aedeb0e52f34ed092d841e53907"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1207,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 868,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 285,
+                "snapshot": 689,
+                "teardown": 689,
+                "exit": 693
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1571,
+              "marks": {
+                "imports": 0,
+                "init": 54,
+                "participant": 57,
+                "observation": 295,
+                "second": 295,
+                "resumed_first": 694,
+                "resumed": 795,
+                "rejoin": 694,
+                "joined": 795,
+                "snapshot": 1403,
+                "teardown": 1407,
+                "exit": 1409
+              },
+              "status": 0
+            },
+            "age_before": 433,
+            "age_after": 2004,
+            "eligible": false,
+            "sha256": "bd47ffef1f725c5ddfa589c8e240ea4360093de0639ba8d5fbfcec4333c5810a"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1200,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 869,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 291,
+                "snapshot": 698,
+                "teardown": 698,
+                "exit": 704
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1569,
+              "marks": {
+                "imports": 0,
+                "init": 45,
+                "participant": 48,
+                "observation": 288,
+                "second": 288,
+                "resumed_first": 682,
+                "resumed": 787,
+                "rejoin": 682,
+                "joined": 787,
+                "snapshot": 1394,
+                "teardown": 1398,
+                "exit": 1399
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2002,
+            "eligible": false,
+            "sha256": "b45923412019708a5133d4e2f6418a2a8f191d7209788cdeb453f96493c044e4"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1221,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 817,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 276,
+                "snapshot": 681,
+                "teardown": 681,
+                "exit": 683
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1621,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 281,
+                "second": 362,
+                "resumed_first": 692,
+                "resumed": 869,
+                "rejoin": 773,
+                "joined": 869,
+                "snapshot": 1470,
+                "teardown": 1473,
+                "exit": 1475
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2053,
+            "eligible": false,
+            "sha256": "d3b20f265b3ec0df706d2b6c5a6498e1ae761a0941e673761d4d56aa209fca0d"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1203,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 867,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 51,
+                "observation": 283,
+                "snapshot": 687,
+                "teardown": 687,
+                "exit": 689
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1519,
+              "marks": {
+                "imports": 0,
+                "init": 46,
+                "participant": 49,
+                "observation": 279,
+                "second": 279,
+                "resumed_first": 660,
+                "resumed": 745,
+                "rejoin": 661,
+                "joined": 745,
+                "snapshot": 1350,
+                "teardown": 1355,
+                "exit": 1357
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 1951,
+            "eligible": true,
+            "sha256": "0daed8526edfae98ca963df76411e4c72c92ed138fe7ae030240ae0cfdd0599f"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1196,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 867,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 285,
+                "snapshot": 688,
+                "teardown": 688,
+                "exit": 691
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1671,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 278,
+                "second": 359,
+                "resumed_first": 686,
+                "resumed": 864,
+                "rejoin": 767,
+                "joined": 864,
+                "snapshot": 1464,
+                "teardown": 1468,
+                "exit": 1469
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2104,
+            "eligible": false,
+            "sha256": "f69eb812b76e000a95eed4727d3802311ff80c0cad338bc2a30ab6e4617d6557"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1175,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 817,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 274,
+                "snapshot": 678,
+                "teardown": 678,
+                "exit": 680
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1722,
+              "marks": {
+                "imports": 0,
+                "init": 51,
+                "participant": 54,
+                "observation": 290,
+                "second": 371,
+                "resumed_first": 884,
+                "resumed": 1029,
+                "rejoin": 925,
+                "joined": 1029,
+                "snapshot": 1541,
+                "teardown": 1550,
+                "exit": 1552
+              },
+              "status": 0
+            },
+            "age_before": 433,
+            "age_after": 2155,
+            "eligible": false,
+            "sha256": "a07025886332e721a28bc86f945e51aa8154d1646e2c16c605fde6397693e83d"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1205,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 817,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 278,
+                "snapshot": 683,
+                "teardown": 683,
+                "exit": 685
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1370,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 288,
+                "second": 288,
+                "resumed_first": 371,
+                "resumed": 582,
+                "rejoin": 493,
+                "joined": 582,
+                "snapshot": 1188,
+                "teardown": 1192,
+                "exit": 1194
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 1802,
+            "eligible": true,
+            "sha256": "5cd96f54ec36c904420d166c9b8f57dd74eb72cb9b04166f284ac8997d582856"
+          }
+        ]
+      },
+      {
+        "harness": "103436eacc660210dd8b37090849a4a3b5f7ceb56eaf438be0f3b350677f6e60",
+        "new": "1948b0ca00887402a827eca4637344cb76e9a89e7aea84b8fc81917332dac72d",
+        "old": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+        "runner": "eb919aa34d60b5238ee83a09b94f67b85944adceb1adde4d6496165bea5fc25b",
+        "results": [
+          {
+            "arm": "A",
+            "pre_ms": 1291,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 829,
+              "marks": {
+                "imports": 0,
+                "init": 46,
+                "participant": 48,
+                "observation": 274,
+                "snapshot": 680,
+                "teardown": 680,
+                "exit": 683
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1612,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 49,
+                "observation": 275,
+                "second": 356,
+                "resumed_first": 690,
+                "resumed": 868,
+                "rejoin": 771,
+                "joined": 867,
+                "snapshot": 1468,
+                "teardown": 1472,
+                "exit": 1473
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2045,
+            "eligible": false,
+            "sha256": "1b226e4a810e0e45f913c21e4f15cd0704afd48d02f9f21bd2a2b8443dfd19a3"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1198,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 821,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 286,
+                "snapshot": 689,
+                "teardown": 689,
+                "exit": 691
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1547,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 274,
+                "second": 355,
+                "resumed_first": 685,
+                "resumed": 788,
+                "rejoin": 685,
+                "joined": 788,
+                "snapshot": 1389,
+                "teardown": 1396,
+                "exit": 1397
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 1980,
+            "eligible": true,
+            "sha256": "103715e65f77ecdd17edbd226126bcab3e5509484dad7446f91a94fe81a93e7f"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1194,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 824,
+              "marks": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 280,
+                "snapshot": 684,
+                "teardown": 684,
+                "exit": 687
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1548,
+              "marks": {
+                "imports": 0,
+                "init": 53,
+                "participant": 56,
+                "observation": 290,
+                "second": 371,
+                "resumed_first": 695,
+                "resumed": 797,
+                "rejoin": 695,
+                "joined": 796,
+                "snapshot": 1397,
+                "teardown": 1406,
+                "exit": 1408
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 1981,
+            "eligible": true,
+            "sha256": "e48c1ca9d635b2a804fad4eb85e938908ce367c095f95fc76fe344c5832ca64b"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1205,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 813,
+              "marks": {
+                "imports": 0,
+                "init": 46,
+                "participant": 49,
+                "observation": 276,
+                "snapshot": 680,
+                "teardown": 680,
+                "exit": 682
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1617,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 283,
+                "second": 364,
+                "resumed_first": 692,
+                "resumed": 867,
+                "rejoin": 772,
+                "joined": 867,
+                "snapshot": 1473,
+                "teardown": 1480,
+                "exit": 1482
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2050,
+            "eligible": false,
+            "sha256": "a3df3d57978fe13f36048c61d85e5b147bf0814bf8f506699c0f56ebb407d932"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1200,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": true,
+            "topic": {
+              "elapsed_ms": 809,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 272,
+                "snapshot": 676,
+                "teardown": 676,
+                "exit": 678
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1677,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 53,
+                "observation": 283,
+                "second": 363,
+                "resumed_first": 872,
+                "resumed": 974,
+                "rejoin": 872,
+                "joined": 974,
+                "snapshot": 1533,
+                "teardown": 1536,
+                "exit": 1538
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2110,
+            "eligible": false,
+            "sha256": "70145dda299741f05d8b5285d2cb31dfa000ac546287204596a08deed4e48a3d"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1210,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 814,
+              "marks": {
+                "imports": 0,
+                "init": 45,
+                "participant": 48,
+                "observation": 263,
+                "snapshot": 667,
+                "teardown": 667,
+                "exit": 670
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1612,
+              "marks": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 288,
+                "second": 369,
+                "resumed_first": 445,
+                "resumed": 866,
+                "rejoin": 770,
+                "joined": 866,
+                "snapshot": 1472,
+                "teardown": 1476,
+                "exit": 1478
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2044,
+            "eligible": false,
+            "sha256": "0383a4db8778d0be400a8e9b8bcba7b45c544d9869a7d46041ce5431b2e19a12"
+          },
+          {
+            "arm": "A",
+            "pre_ms": 1227,
+            "known": true,
+            "peers": 2,
+            "initial": true,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 828,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 278,
+                "snapshot": 683,
+                "teardown": 683,
+                "exit": 685
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1607,
+              "marks": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 280,
+                "second": 361,
+                "resumed_first": 686,
+                "resumed": 861,
+                "rejoin": 767,
+                "joined": 861,
+                "snapshot": 1468,
+                "teardown": 1471,
+                "exit": 1473
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2039,
+            "eligible": false,
+            "sha256": "7b3187811586f1213125a237005b6544023455e89e208ba1850301d9996d6de7"
+          },
+          {
+            "arm": "B",
+            "pre_ms": 1254,
+            "known": false,
+            "peers": 0,
+            "initial": false,
+            "accelerated": false,
+            "topic": {
+              "elapsed_ms": 882,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 286,
+                "snapshot": 692,
+                "teardown": 692,
+                "exit": 738
+              },
+              "status": 0
+            },
+            "node": {
+              "elapsed_ms": 1621,
+              "marks": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 292,
+                "second": 373,
+                "resumed_first": 697,
+                "resumed": 875,
+                "rejoin": 778,
+                "joined": 875,
+                "snapshot": 1476,
+                "teardown": 1480,
+                "exit": 1481
+              },
+              "status": 0
+            },
+            "age_before": 432,
+            "age_after": 2053,
+            "eligible": false,
+            "sha256": "27ceed5bd62f576750dedaa5ad0aa0fe0e94a85632e96cda1f01cb4c71c0e926"
+          }
+        ]
+      }
+    ]
+  }
+}
