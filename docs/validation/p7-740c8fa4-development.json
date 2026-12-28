@@ -1,0 +1,997 @@
+{
+  "base": "740c8fa4060fa705f3210eab31f98e4c97745195",
+  "diagnostic_only": true,
+  "source": {
+    "build.rs": "df3c0b889bc8d88987b0be1bdca7df4e8baebb0fcbc536b42bb4df3c5ef6f447",
+    "global.json": "0a73555a23740b38c70e1275c3a3dfe11ab358ff23aba3dd1e13f8b83d4ece07",
+    "scripts/prepare-editor.py": "9da57bba08dc8d17d79e6da7313e8bda4def865a19c8664c28745ca40cf46c97",
+    "tests/test_private_editor.py": "cd119b3592910a31d2dbd58868be65e0e879bf9548ca0294f8aafede1f7e86c7",
+    "shell/adapters/enhanced.fish": "330cfeae7f07ff98267d28b0b9a0151895470ee88e3f720310a74ba8fb7dd2bd",
+    "scripts/test-overlay-ide.py": "e5daa2f1e342ddf330eb77ba2f8b2c1e5f150091ffeaa0423f66ee055a4ac30f",
+    "docs/blueberry-next.md": "40a465399d0617d50d38c9fc9a0b111061709e10272fe56275d5bde81c39b24d",
+    "docs/releasing.md": "f9c7fd82215e97b47221d68dcec1857ec4f0ab15519b21af340cb4e90dc8666b",
+    "vendor/psreadline/README.md": "54705793f6122dfaadc34e49b261e28cb0af24e2222679667c937965befb0fc6"
+  },
+  "verifier_sha256": "e6710a2741afc9d7aa312ad481b751e8a40c832b88c0a356c03961de65f61f20",
+  "editor": {
+    "rebuild": "20b7594d2983882215a1d4add6ef4d9914bd7a492ca3ecc328b8a2f3b2d79683",
+    "files_checked": 18,
+    "manifest": "41b30b4d30e29ae94aa966be56a174d4b8b38b730c2ca18613ea5cfcf932d195",
+    "linux_manifest": "1da3aabcd97f5b43ca442c2f054bca20769d010d9d72a2b1d0efeb4f86c524fd",
+    "source": "f35919e4e35a087ebfb079d2358e71ed9d1f02ec1031ca1671d54f2b30fe44b5"
+  },
+  "windows_checks": {
+    "entry": "0d4cc470fb4d0fc9398a509fea88a4b04a322e72515050c86acc05482a142f01",
+    "inputs": "9abb95d02c5b78d4ea1ee3ca9875c6504fb1e97b88d6728b0ef5e14e4e9d93b9",
+    "outcomes": "81bbd601047485edc018688af44c0a0404997517adbeef9e03a76f367ad04419",
+    "cases": {
+      "rustfmt": {
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exit_code": 0
+      },
+      "python": {
+        "log": "75d147bbaa6442d6d4e20812204abdcc6201940a48443c8b8f8f3ac958853942",
+        "exit_code": 0,
+        "ran": 258,
+        "skipped": 30
+      },
+      "ros-settle": {
+        "log": "b497633b21824901001c556aca6ef69f734a1c3bd115f1a56ae74123f413ae9e",
+        "exit_code": 0
+      },
+      "docs": {
+        "log": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9",
+        "exit_code": 0
+      },
+      "archives": {
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exit_code": 0
+      },
+      "clippy": {
+        "log": "1232a940ca67c4f031710e68c2c8a46863634ff68314efeeaccd1e7ec2317f8a",
+        "exit_code": 0
+      },
+      "core": {
+        "log": "446d7a8c7078ae13c06c7d69f8855d5d4e09b33db1266f500f1612320dee51ed",
+        "exit_code": 0,
+        "passed": 414,
+        "failed": 0,
+        "ignored": 3
+      },
+      "metrics": {
+        "log": "9f0ae02e3185336beda69d4174a487643052dc0873ee75bf1088169b17cce6b1",
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      "wrap": {
+        "log": "849c1d171cf746f704dae2fc915d35c150873a7f41e5c0bd12d7a781b049008c",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "prompt": {
+        "log": "7a1ba81d6b9311f4eb33861ffa3ffa5271a371c2ceb55bfd4f8d6952299d14e5",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-reader": {
+        "log": "1e157a6c233d686acb5752d9bb5004c6f86eb74446b87eb076064dafd441323f",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-codec": {
+        "log": "ff9eede605443ac5b08d4cb56d016aa04c5df196fd6d4fe3a0d29e73fecc301a",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-adapter": {
+        "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+        "exit_code": 0
+      },
+      "ps51-200-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps51-200-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      },
+      "ps51-245-reader": {
+        "log": "a40d1108ecb4f8ded8a5419c618be418a1d1ca3a429b7406337145c7ea3af2a7",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-245-codec": {
+        "log": "c0a3d11cbc27ba73e36da1f9be7c7bfa5597bf54835d2d77e87dfd33a604cd1e",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-245-adapter": {
+        "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+        "exit_code": 0
+      },
+      "ps51-245-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps51-245-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      },
+      "ps7-245-reader": {
+        "log": "dfe98557988eb0fa9bc419df1b1cfed0f9385079afc193d0c89a1e6f898bc931",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps7-245-codec": {
+        "log": "494651efae174163e1bb498451939369e92c818352adcb362601fd7862807f44",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps7-245-adapter": {
+        "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+        "exit_code": 0
+      },
+      "ps7-245-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps7-245-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      }
+    }
+  },
+  "windows_sessions": {
+    "entry": "b9f43094e89f8f9f8595e522d3bb220ecad9c1fbc86093493ebd7dd30058cc88",
+    "inputs": "1a267235ba6655ab0f74fbd13c0e4fb820c70f821b0f4b3dabc29ab20dcef5bc",
+    "outcomes": "8011e5ba224bf751caa8f9655b9721e6df09d54f480ca4288413970581730cae",
+    "cases": {
+      "ps51-200-host-osc": {
+        "log": "de979ae323b865d43951c4c95e17f0fbb27598eecf5abf455f6ef7f0e31320b7",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-200-host-pipe": {
+        "log": "6f20b64b2a4e4b52969e36efd4af4c4e867d6228bbad250aaf71f21ec834cccf",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-200-direct": {
+        "log": "5b3939b1d3821e291937c9c1d1e2a4a219a1c4d447d2337c0d90ffbd9f01af3a",
+        "exit_code": 0,
+        "passed": 66,
+        "failed": 0,
+        "ignored": 8
+      },
+      "ps51-245-host-osc": {
+        "log": "ac1602e96ceb4b647d4e5125d58eb39b0731daf8259718b9da37334e36941a94",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-245-host-pipe": {
+        "log": "1204aba2a870e968a3f507d2c8f27c6fac047bd9608ee229cc39c99ad9b63b14",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-245-direct": {
+        "log": "7d3885668d0dc081af6d1b8ebe8384ac103e2bd75d74271085ea7c917bef6598",
+        "exit_code": 0,
+        "passed": 66,
+        "failed": 0,
+        "ignored": 8
+      },
+      "ps7-245-host-osc": {
+        "log": "8441e9ee6d0863281e48d7b600ddf0ef62ccf54a34c826200c76ceffdb19ff3f",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps7-245-host-pipe": {
+        "log": "4d15ae1f4eb71bbca3da8ebbd30f8654b626b6811152f000106c41ada1a68c52",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps7-245-direct": {
+        "log": "a0287789b36378c898ffdadfbf267627a54ca3e20d2740e9c89c2d279b855c5f",
+        "exit_code": 0,
+        "passed": 66,
+        "failed": 0,
+        "ignored": 8
+      }
+    }
+  },
+  "gnu": {
+    "initial_run": {
+      "entry": "7ec391a144457f4323c1914100805f790835c9adf4654c2aacfc36a8c75b9296",
+      "checked_hashes": "f8e0d8ff77b30aaeaf213ab6da5fabd851f283d78dae2275c1bae784b004d3da",
+      "changes": "d0deb4e4cf09c826afa9bd3e158b697dc021afd8258e6d1d3dbfcfe42175430b",
+      "initial_debug": "f70e84208e28752388ed45420c7dd92369e2481756e1fd6f6a9a8620af4d67c4",
+      "observed": "7424ff10ac6c7967bef090d82b8af962c9c289228f7dd3c23911a6f63e10b38c",
+      "steps_ok": 10,
+      "overall_exit": 1,
+      "accepted": false
+    },
+    "pinned_run": {
+      "entry": "8132db21c49ad316f0a8c2a46f4ff4cb06be84e9fde64ee3d711ec443d9aa0ca",
+      "checked_hashes": "f0ec1bd5db42ee4bd0ebbb3f8afbe3af9013bc1a3622ad4379d652aa5f4bdd12",
+      "changes": "d0deb4e4cf09c826afa9bd3e158b697dc021afd8258e6d1d3dbfcfe42175430b",
+      "initial_debug": "11d1c3429742db5226f27afe07eea9921cba092a9418edf2423ed402d6a9de85",
+      "observed": "11d1c3429742db5226f27afe07eea9921cba092a9418edf2423ed402d6a9de85",
+      "debug_after_unix_quality": "2fd786aa4f9420313addebdf28f79df8da4ce181753b5383cdaed150fc1fb07d",
+      "steps_ok": 10,
+      "overall_exit": 0,
+      "tests": {
+        "lib": {
+          "passed": 163,
+          "failed": 0,
+          "ignored": 0
+        },
+        "quality": {
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        }
+      },
+      "log_sha256": {
+        "debug": "5daa90c52820b7807e7583b714896850a0a250ef72864791a183ee849f155b44",
+        "lib": "ba63a7592105d85fd9e87ada477851243fd210d6477357f06c769a4520f8874c",
+        "quality": "737b85d74a3955e31f068f2001e7f5959f53dce91382c8c9ac998172c2d19e65",
+        "lint": "1d945a11d8b4bf856d995a323106d6e2f9d546bc7bf4f6e3bc4f9526914c6ddb",
+        "fish4": "90c5b6f761dd8741317c396b0b47509671ab91cd3f4b9d97c6e32785179b5178",
+        "fish3": "013e4964a6521b19c33418ec6796a3e8e554dacdbc97a054970b64cd8127d753",
+        "unix4": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+        "unix3": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+        "pwsh": "fc3838b5d10f15e19d73eaf93860816046addf76372b5454052b858411f75d3f",
+        "locales": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb"
+      },
+      "locale_settings": 16,
+      "fish_overlay_scenarios_each": 30,
+      "fish_sessions_checks_each": 7
+    }
+  },
+  "fish_pilot": {
+    "edits": "d53f8d39701b886283c180426425a69b60f21e8e916e677b2f14b9a70bc6f26e",
+    "plan": "df87c2d5b160f65e0d37696cad78677655e6f439ed6fa63b8a0da342277794ce",
+    "stats": "2a3c6c3c13931819d269a1bf46500cd1bcdde1717103bdfbcbbcc4aca6582c0a",
+    "samples_each": 2
+  },
+  "fish_delay_screen": {
+    "edits": "b29f07429a1f16f9081c38be49625a3c5b107e21b0a5eb009c01b97283725927",
+    "plan": "47da0ab3f4aac06c2f123081bfd848527dfdfc55b03c7c259bd2df9b41956743",
+    "stats": "3f47a5d2b088dccb51fb2c8562c9147b924daea3fbf81e8eebc7b84d3a7b9fa8",
+    "entry": "f20011d53ff8fb57984b6afc50b92f920811a0715f13a7a6dc35f6344f6db155",
+    "fish": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+    "diagnostic": "2c85c91d6a6f20c52ea0c6ee504c4bbb2c88ff9d3b48b369f83c9a1b0f634bb5",
+    "overlay_source": "332eb1950a3a714d74730fcd5d46d1493406ce7e1b21fda5088108880199b61f",
+    "order": "ABDCBCADCDBADACB",
+    "mixed_load": true,
+    "delay_us": {
+      "A": 350,
+      "B": 650,
+      "C": 900,
+      "D": 1250
+    },
+    "metrics_ms": [
+      "echo",
+      "first",
+      "complete",
+      "navigation"
+    ],
+    "summary": {
+      "A": {
+        "git": {
+          "n": 120,
+          "p50": [
+            2.1680205,
+            2.6543595,
+            2.6543595,
+            0.646362
+          ],
+          "p95": [
+            4.955844,
+            5.632995,
+            5.632995,
+            1.258881
+          ],
+          "over8": 0
+        },
+        "cargo": {
+          "n": 120,
+          "p50": [
+            3.362324,
+            3.8771695,
+            3.8771695,
+            0.6499655
+          ],
+          "p95": [
+            7.95522,
+            8.550708,
+            8.550708,
+            1.166477
+          ],
+          "over8": 10
+        }
+      },
+      "B": {
+        "git": {
+          "n": 120,
+          "p50": [
+            2.084428,
+            2.673288,
+            2.673288,
+            0.580201
+          ],
+          "p95": [
+            5.398573,
+            6.217687,
+            6.217687,
+            1.214719
+          ],
+          "over8": 1
+        },
+        "cargo": {
+          "n": 120,
+          "p50": [
+            3.2429275000000004,
+            4.0402755,
+            4.0402755,
+            0.595923
+          ],
+          "p95": [
+            8.869713,
+            9.473297,
+            9.473297,
+            1.170836
+          ],
+          "over8": 10
+        }
+      },
+      "C": {
+        "git": {
+          "n": 120,
+          "p50": [
+            2.1667535,
+            2.534312,
+            2.534312,
+            0.647823
+          ],
+          "p95": [
+            5.46645,
+            6.356589,
+            6.356589,
+            1.293866
+          ],
+          "over8": 0
+        },
+        "cargo": {
+          "n": 120,
+          "p50": [
+            3.337121,
+            4.3747415,
+            4.3747415,
+            0.6440625
+          ],
+          "p95": [
+            8.957601,
+            10.022685,
+            10.022685,
+            1.250877
+          ],
+          "over8": 18
+        }
+      },
+      "D": {
+        "git": {
+          "n": 120,
+          "p50": [
+            2.9737964999999997,
+            4.1053445,
+            4.1053445,
+            0.7583095
+          ],
+          "p95": [
+            5.66278,
+            6.670774,
+            6.670774,
+            1.31897
+          ],
+          "over8": 0
+        },
+        "cargo": {
+          "n": 120,
+          "p50": [
+            4.872825,
+            5.9089115,
+            5.9089115,
+            0.721658
+          ],
+          "p95": [
+            8.844093,
+            10.357291,
+            10.357291,
+            1.438653
+          ],
+          "over8": 24
+        }
+      }
+    }
+  },
+  "startup_trace_sha256": "cb9f949dce0d9d386471f7432af2d000445e494cb4b26adb56fc29ef58718c08",
+  "fish_insert_diagnostic": {
+    "exe": "03ad3ad4e1de37f62a9244f3059600fe857b95549fa564f6021c85da34edcfbf",
+    "fish": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+    "candidate_script_sha256": "1cec94f24200dd72ee0fc2aabb197cf82b1e093e568781df948208d89d4c3e07",
+    "within_process_script_sha256": "9d0929c63401f8b46c2bd6f6268fdc83a49a8cf8a392f85c020c8ba091f9459f",
+    "order_metrics_ms": [
+      "echo",
+      "first",
+      "complete",
+      "navigation"
+    ],
+    "mixed_load": true,
+    "screens": {
+      "scope-1": {
+        "receipt": "04cea1b3f807a6037ed51f999c8744c3c903cb56d0e69aeb36a8f0fafbf52820",
+        "edits": "2db40f2c20e678072e15362a81e06d41ef02cb48a73439f82bd8ebcdf97d9ccc",
+        "plan": "560381a74b2016a8cb21bcde434b56d3252c512ab436bc0b027d1da991db549d",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "samples_each": 2,
+        "summary": {}
+      },
+      "scope-2": {
+        "receipt": "1196b046c34a22d274e69b381c9f79b800f8c4aec8fd10d6f7017a3239855c8e",
+        "edits": "f1c3d1cc804daf2b68df78de9a8e6ab72127a8be43cd7a179dbf19a03b9b131c",
+        "plan": "56adfd4fd20a7fe9995cc8f6695b2c1e51f9ca53f1b7542d91a5e92489fb0c17",
+        "order": [
+          "A",
+          "B",
+          "D",
+          "C",
+          "B",
+          "C",
+          "A",
+          "D",
+          "C",
+          "D",
+          "B",
+          "A",
+          "D",
+          "A",
+          "C",
+          "B"
+        ],
+        "samples_each": 30,
+        "summary": {
+          "A": {
+            "git": {
+              "n": 120,
+              "p50": [
+                2.1017954999999997,
+                2.5812559999999998,
+                2.5812559999999998,
+                0.6083155
+              ],
+              "p95": [
+                2.815971,
+                3.628284,
+                3.628284,
+                1.054334
+              ],
+              "over8": 0
+            },
+            "cargo": {
+              "n": 120,
+              "p50": [
+                3.217089,
+                3.626513,
+                3.626513,
+                0.6109715
+              ],
+              "p95": [
+                4.564404,
+                4.988407,
+                4.988407,
+                0.972098
+              ],
+              "over8": 0
+            }
+          },
+          "B": {
+            "git": {
+              "n": 120,
+              "p50": [
+                2.276598,
+                2.714572,
+                2.714572,
+                0.6025455
+              ],
+              "p95": [
+                5.15577,
+                5.728307,
+                5.728307,
+                1.199798
+              ],
+              "over8": 0
+            },
+            "cargo": {
+              "n": 120,
+              "p50": [
+                3.4491095,
+                3.8969475,
+                3.8969475,
+                0.6387085
+              ],
+              "p95": [
+                8.17408,
+                8.775632,
+                8.775632,
+                1.244739
+              ],
+              "over8": 11
+            }
+          },
+          "D": {
+            "git": {
+              "n": 120,
+              "p50": [
+                2.0186725,
+                2.5484855,
+                2.5484855,
+                0.5951029999999999
+              ],
+              "p95": [
+                2.432121,
+                3.014579,
+                3.014579,
+                0.785857
+              ],
+              "over8": 0
+            },
+            "cargo": {
+              "n": 120,
+              "p50": [
+                3.221243,
+                3.5672360000000003,
+                3.5672360000000003,
+                0.603156
+              ],
+              "p95": [
+                3.768979,
+                4.136965,
+                4.136965,
+                0.758705
+              ],
+              "over8": 0
+            }
+          },
+          "C": {
+            "git": {
+              "n": 120,
+              "p50": [
+                2.496907,
+                3.037172,
+                3.037172,
+                0.615969
+              ],
+              "p95": [
+                5.606438,
+                6.281751,
+                6.281751,
+                1.353185
+              ],
+              "over8": 0
+            },
+            "cargo": {
+              "n": 120,
+              "p50": [
+                4.3988735000000005,
+                4.749629499999999,
+                4.749629499999999,
+                0.6422685
+              ],
+              "p95": [
+                8.742581,
+                9.367006,
+                9.367006,
+                1.27519
+              ],
+              "over8": 16
+            }
+          }
+        }
+      },
+      "inner-1": {
+        "receipt": "ca749b0cd752d0bd48b8aebad41afa2e4cf3eaccd33330a0eed09e24f66657e2",
+        "edits": "ad6d03a241b2e58779fa165d4280c0cdf86262d886ab2781a2f425fc4060cb66",
+        "plan": "2bd7d7ee4bfd8fd8b89080feacfe8801df27a01eab5049bace4881f51e390380",
+        "order": [
+          "ABDC"
+        ],
+        "samples_each": 2,
+        "summary": {}
+      },
+      "inner-2": {
+        "receipt": "dff633d91f69150ec238b5dce8b6a463cf3fc5a1f82a1c0b08bde045b6b9c9ba",
+        "edits": "eb216187c36b291c125334846e5f6113cf42c76f5c7a046f5df28ab52adbf599",
+        "plan": "ca0d133e494ac1e0f77b304ba90e30468189522f8130b399f1723b01d0446c68",
+        "order": [
+          "ABDC",
+          "BCAD",
+          "CDBA",
+          "DACB",
+          "BCAD",
+          "CDBA",
+          "DACB",
+          "ABDC",
+          "CDBA",
+          "DACB",
+          "ABDC",
+          "BCAD",
+          "DACB",
+          "ABDC",
+          "BCAD",
+          "CDBA"
+        ],
+        "samples_each": 10,
+        "summary": {
+          "A": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.307998,
+                2.711305,
+                2.711305,
+                0.648981
+              ],
+              "p95": [
+                5.112218,
+                5.679928,
+                5.679928,
+                1.317187
+              ],
+              "over8": 0
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.5843375,
+                4.0158755,
+                4.0158755,
+                0.674318
+              ],
+              "p95": [
+                8.412489,
+                9.014474,
+                9.014474,
+                1.240941
+              ],
+              "over8": 18
+            }
+          },
+          "B": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.113483,
+                2.580513,
+                2.580513,
+                0.592406
+              ],
+              "p95": [
+                5.32547,
+                5.959022,
+                5.959022,
+                1.26088
+              ],
+              "over8": 0,
+              "sessions_lower_median": 8,
+              "median_paired_change_ms": 0.06241950000000007
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.3911815,
+                3.8637195,
+                3.8637195,
+                0.600695
+              ],
+              "p95": [
+                8.163804,
+                8.824315,
+                8.824315,
+                1.250881
+              ],
+              "over8": 22,
+              "sessions_lower_median": 9,
+              "median_paired_change_ms": -0.23579149999999993
+            }
+          },
+          "D": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.1187185,
+                2.5716145,
+                2.5716145,
+                0.6079865
+              ],
+              "p95": [
+                5.175848,
+                5.778426,
+                5.778426,
+                1.312167
+              ],
+              "over8": 0,
+              "sessions_lower_median": 10,
+              "median_paired_change_ms": -0.41905499999999996
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.2521050000000002,
+                3.772396,
+                3.772396,
+                0.578402
+              ],
+              "p95": [
+                8.172553,
+                8.755761,
+                8.755761,
+                1.179865
+              ],
+              "over8": 12,
+              "sessions_lower_median": 9,
+              "median_paired_change_ms": -0.4129677499999995
+            }
+          },
+          "C": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.099932,
+                2.583686,
+                2.583686,
+                0.640768
+              ],
+              "p95": [
+                5.334518,
+                6.005013,
+                6.005013,
+                1.297686
+              ],
+              "over8": 0,
+              "sessions_lower_median": 11,
+              "median_paired_change_ms": -0.44217475000000017
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.276827,
+                3.7912605,
+                3.7912605,
+                0.6066895000000001
+              ],
+              "p95": [
+                8.19664,
+                8.878718,
+                8.878718,
+                1.236391
+              ],
+              "over8": 17,
+              "sessions_lower_median": 9,
+              "median_paired_change_ms": -0.1601032499999997
+            }
+          }
+        }
+      },
+      "inner-3": {
+        "receipt": "9bd43554aedd8985d2b19f8592a8b879fe56895971619bde0ab24701b7a51bf8",
+        "edits": "75788cfeeaf724d94722706698a914c29c4d20980bb9791705faab7fc349216d",
+        "plan": "5eeb98843395059aa08f521c5a511c1cb443aa6b4ef3e57e1eefe4633efe6ef7",
+        "order": [
+          "ABDC",
+          "DACB",
+          "CDBA",
+          "BCAD",
+          "DACB",
+          "CDBA",
+          "BCAD",
+          "ABDC",
+          "CDBA",
+          "BCAD",
+          "ABDC",
+          "DACB",
+          "BCAD",
+          "ABDC",
+          "DACB",
+          "CDBA"
+        ],
+        "samples_each": 10,
+        "summary": {
+          "A": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.2349135,
+                2.641221,
+                2.641221,
+                0.647695
+              ],
+              "p95": [
+                5.364415,
+                5.966765,
+                5.966765,
+                1.481857
+              ],
+              "over8": 0
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.431069,
+                3.8712395,
+                3.8712395,
+                0.607691
+              ],
+              "p95": [
+                8.428393,
+                9.021819,
+                9.021819,
+                1.232511
+              ],
+              "over8": 18
+            }
+          },
+          "B": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.1340445,
+                2.5919705,
+                2.5919705,
+                0.600314
+              ],
+              "p95": [
+                5.473244,
+                6.064758,
+                6.064758,
+                1.35626
+              ],
+              "over8": 0,
+              "sessions_lower_median": 9,
+              "median_paired_change_ms": -0.0839605000000001
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.378469,
+                3.8400485,
+                3.8400485,
+                0.6074714999999999
+              ],
+              "p95": [
+                8.571604,
+                9.223174,
+                9.223174,
+                1.207578
+              ],
+              "over8": 18,
+              "sessions_lower_median": 8,
+              "median_paired_change_ms": -0.005554249999999872
+            }
+          },
+          "D": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.1404655000000004,
+                2.6235375000000003,
+                2.6235375000000003,
+                0.5940540000000001
+              ],
+              "p95": [
+                4.818872,
+                5.400066,
+                5.400066,
+                1.175798
+              ],
+              "over8": 0,
+              "sessions_lower_median": 10,
+              "median_paired_change_ms": -0.1941170000000001
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.4074400000000002,
+                3.832235,
+                3.832235,
+                0.5950709999999999
+              ],
+              "p95": [
+                6.917612,
+                7.529293,
+                7.529293,
+                1.075275
+              ],
+              "over8": 5,
+              "sessions_lower_median": 9,
+              "median_paired_change_ms": -0.10169675000000011
+            }
+          },
+          "C": {
+            "git": {
+              "n": 160,
+              "p50": [
+                2.161924,
+                2.64182,
+                2.64182,
+                0.6260874999999999
+              ],
+              "p95": [
+                4.763174,
+                5.403298,
+                5.403298,
+                1.228454
+              ],
+              "over8": 0,
+              "sessions_lower_median": 10,
+              "median_paired_change_ms": -0.10644575000000023
+            },
+            "cargo": {
+              "n": 160,
+              "p50": [
+                3.3789594999999997,
+                3.8330815,
+                3.8330815,
+                0.617633
+              ],
+              "p95": [
+                7.755183,
+                8.418531,
+                8.418531,
+                1.173767
+              ],
+              "over8": 12,
+              "sessions_lower_median": 9,
+              "median_paired_change_ms": -0.04049350000000018
+            }
+          }
+        }
+      }
+    }
+  }
+}

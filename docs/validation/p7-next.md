@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`740c8fa4` 开发包、连续输入与程序集](p7-740c8fa4.md) · [逐格短测](p7-740c8fa4.json) · [中断与稳定性](p7-740c8fa4-stability.json) · [六版 Fish 对照](p7-740c8fa4-fish.json) · [CI 制品](p7-ci-52325745715.json)
+
+**P7 未通过。** Windows 热编辑 72/72 格达标，5.1 配 2.0.0 的冷独立启动增量中位数 57.930 ms。WSL 热编辑 92/96 格达标，四个超限首项都在 Fish。本机中断检查通过，CI 的 PowerShell 7.6.11 在第 51 轮退出，Ubuntu 的 Fish 3.7.0 漏刷。临时替换适配器后六版 Fish 的 96 个会话均通过，待新包复查。保留 `25bd0735` 试用入口与下文回退方案。
+
 [`01ec9aba` 开发包与延迟诊断](p7-01ec9aba.md) · [逐格短测](p7-01ec9aba.json) · [中断与稳定性](p7-01ec9aba-stability.json) · [原生嵌套对照](p7-01ec9aba-native.json) · [CI 制品](p7-ci-52296295366.json)
 
 **P7 未通过。** Windows 热编辑短测 72 格达标。WSL 通过 94/96 格，Fish 自动模式 Cargo 首项冷、暖分别为 10.3563、10.9125 ms。PowerShell 7.7.0 从父 Shell 启动的会话在第 18 轮中断测试时异常退出。保留 `25bd0735` 试用入口与下文回退方案。
