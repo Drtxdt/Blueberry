@@ -61,6 +61,17 @@ class EditorTraceTests(unittest.TestCase):
         rows = edit(1, 1, 1) + edit(2, 9, 3)[:1]
         self.assertIsNone(TRACE["nonempty_revisions"](rows, 1, 5))
 
+    def test_invalid_and_conflicting_lengths_are_unknown(self):
+        count = TRACE["nonempty_revisions"]
+        for value in (None, -1, 0.0, True, "1"):
+            rows = edit(1, value, 1)
+            self.assertIsNone(count(rows, 1, 5))
+            self.assertIsNone(count(rows + edit(1, 1, 1), 1, 5))
+        rows = edit(1, 0, 1)
+        del rows[1]["count"]
+        self.assertIsNone(count(rows, 1, 5))
+        self.assertIsNone(count(edit(1, 0, 1) + edit(1, 2, 1), 1, 5))
+
     def test_excludes_next_key_and_later_refresh_inside_write_tolerance(self):
         points = [
             dict(event="editor_confirmed", revision=7, frame_id=None, qpc=2000),
@@ -134,6 +145,31 @@ class EditorTraceTests(unittest.TestCase):
                       [point("editor_menu_written", 2100, 2, 0)],
                       [point("editor_confirmed", 1600, None, 8)]):
             self.assertIsNone(collect(points + extra, 2400))
+
+        clear = edit(0, 0, 1100) + [
+            point("editor_frame_received", 1200, None, 0),
+            point("editor_refresh_enter", 1300, None, 0),
+        ]
+        # Keep both arrival clocks and every millisecond before confirmation.
+        self.assertEqual(collect(clear + points, 2400), collect(points, 2400))
+        self.assertAlmostEqual(collect(clear + points, 2400)["input__editor_confirmed"], 0.6)
+        for idx in (0, 1, 2):
+            self.assertIsNone(collect(clear[:idx] + clear[idx+1:] + points, 2400))
+        for duplicate in clear:
+            self.assertIsNone(collect(clear + [duplicate] + points, 2400))
+        for field in (1, False, None):
+            self.assertIsNone(collect(edit(0, field, 1100) + clear[2:] + points, 2400))
+        for extra in ("direct_frame_ready", "editor_menu_written", "editor_edit_applied"):
+            self.assertIsNone(collect(clear + [point(extra, 1400, 2, 0)] + points, 2400))
+        for idx, field, value in ((2, "frame_id", 2), (3, "frame_id", 2), (0, "qpc", 1250),
+                                  (3, "qpc", 1700), (2, "qpc", 1400)):
+            prior = [dict(p) for p in clear]
+            prior[idx][field] = value
+            self.assertIsNone(collect(prior + points, 2400))
+        self.assertIsNone(collect([dict(e, revision=-1) for e in clear] + points, 2400))
+        self.assertIsNone(collect(clear + points[:1] + points[2:], 2400))
+        self.assertIsNone(collect(clear + points + points[1:2], 2400))
+        self.assertIsNone(collect(clear + edit(1, 0, 1600) + points[2:], 2400))
 
     def test_independent_snapshots_and_signed_arrival(self):
         sample = dict(input_qpc=1000, menu_arrival_qpc=4000)

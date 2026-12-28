@@ -12,11 +12,18 @@ def nonempty_revisions(events, start, end):
     carries its length, whereas the confirmation carries the precise clock.
     Missing witnesses are unknown. Never classify them as single edits.
     """
-    lengths = {e["revision"]: e["count"] for e in events
-               if e.get("event") == "direct_confirmed_query_send"}
+    lengths = {}
+    for e in events:
+        if e.get("event") != "direct_confirmed_query_send":
+            continue
+        rev = e["revision"]
+        count = e.get("count")
+        if type(count) is not int or count < 0 or lengths.get(rev, count) != count:
+            count = None
+        lengths[rev] = count
     confirmed = {e["revision"] for e in events if e.get("event") == "editor_confirmed"
                  and start <= e["qpc"] <= end}
-    if not confirmed or not confirmed.issubset(lengths):
+    if not confirmed or any(lengths.get(r) is None for r in confirmed):
         return None
     return sum(lengths[r] > 0 for r in confirmed)
 
@@ -47,7 +54,41 @@ def menu_write(points, start, end, frequency):
                key=lambda e: e["qpc"], default=None)
 
 
-def first_candidate_spans(points, paint, start, first, end, frequency):
+def preceding_clear(events, revision, confirmed):
+    """Recognize a completed empty query immediately before a nonempty one.
+
+    A clear has no frame ID. Both menu and edit responses have one. A
+    missing write alone cannot prove the previous refresh was a clear.
+    """
+    if revision < 1:
+        return False
+    prior = revision - 1
+    lengths = {prior: [], revision: []}
+    clocks = {}
+    for event in events:
+        rev = event.get("revision")
+        kind = event.get("event")
+        if rev in lengths and kind == "direct_confirmed_query_send":
+            size = event.get("count")
+            if type(size) is not int:
+                return False
+            lengths[rev].append(size)
+        if rev != prior:
+            continue
+        if kind in ("direct_frame_ready", "editor_menu_written", "editor_edit_applied"):
+            return False
+        if kind in ("editor_confirmed", "editor_frame_received", "editor_refresh_enter"):
+            if (kind in clocks or event.get("frame_id", -1) is not None
+                    or type(event.get("qpc")) is not int):
+                return False
+            clocks[kind] = event["qpc"]
+    return (lengths[prior] == [0] and len(lengths[revision]) == 1 and lengths[revision][0] > 0
+            and len(clocks) == 3
+            and clocks["editor_confirmed"] <= clocks["editor_frame_received"]
+            <= clocks["editor_refresh_enter"] < confirmed)
+
+
+def first_candidate_spans(points, paint, start, first, end, frequency, events):
     """Split only a first candidate unambiguously on the completed frame.
 
     The VT reader can see a row before WriteConsole returns. Do not use
@@ -74,6 +115,12 @@ def first_candidate_spans(points, paint, start, first, end, frequency):
             continue
         if p["event"] == "editor_confirmed" and p["revision"] != rev and p["qpc"] >= ticks["editor_confirmed"]:
             return None
+        # The next input can arrive while the empty line is being cleared.
+        # Include the delay in the original input interval. Only a witnessed
+        # clear can be ruled out as a competing candidate frame.
+        if (p["event"] == "editor_refresh_enter" and p["revision"] == rev - 1
+                and p["frame_id"] is None and preceding_clear(events, rev, ticks["editor_confirmed"])):
+            continue
         if p["event"] in ("editor_refresh_enter", "editor_menu_written") and (
                 p["revision"], p["frame_id"]) != (rev, frame):
             return None
@@ -167,7 +214,7 @@ def analyze(report, traces, frequency):
                         if previous is not None and previous <= current:
                             row["gen0_since_previous_revision"] = current - previous
                     candidate = first_candidate_spans(
-                        points, paint, start, sample.get("first_candidate_arrival_qpc"), end, frequency)
+                        points, paint, start, sample.get("first_candidate_arrival_qpc"), end, frequency, events)
                     if candidate is not None:
                         row["first_candidate_spans_ms"] = candidate
                     detail = dispatch_spans(stages, frequency)
