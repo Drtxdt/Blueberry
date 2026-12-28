@@ -11,6 +11,7 @@ STARTED = time.monotonic()
 progress = None
 cancel_on_eof = False
 rejoining = False
+fresh_nodes = False
 
 
 def mark(phase):
@@ -26,7 +27,8 @@ def mark(phase):
 # The parent retained only canonical paths from the active system distro.
 if __name__ == "__main__":
     cancel_on_eof = sys.argv[3:4] == ["--cancel-on-eof"]
-    rejoining = cancel_on_eof and sys.argv[4:] == ["--rejoin"]
+    fresh_nodes = cancel_on_eof and sys.argv[1] == "node" and sys.argv[4:] == ["--fresh-nodes"]
+    rejoining = fresh_nodes or (cancel_on_eof and sys.argv[4:] == ["--rejoin"])
     if len(sys.argv) >= 3:
         try:
             progress = open(sys.argv[2], "xb", buffering=0)
@@ -185,6 +187,11 @@ def observe(node, kind, *, started=None, include_related=False):
     # Start the last node join earlier than the topic join. The node
     # peer also starts earlier. Neither gets an extra participant.
     rejoin_after = .48 if kind == "node" else .60
+    # The topic observer may already have seen multiple nodes. If every
+    # new view is empty, a full wait can outlive that independent snapshot.
+    # Keep normal timing for slow initialization and any visible node.
+    recent = (kind == "node" and rejoining and fresh_nodes and started is not None
+              and start - started <= .40)
     node_until = None
     previous = set()
     nodes = [node]
@@ -194,21 +201,27 @@ def observe(node, kind, *, started=None, include_related=False):
         while not cancelled():
             current = snapshot(nodes, kind)
             now = time.monotonic()
+            if current and recent:
+                recent = False
             if current != previous:
                 previous = current
                 changed = now
             # If import/initialization was slow, return an already stable
             # application result before teardown hits the parent deadline.
-            # Never report an empty or management-only graph early.
+            # Only a recent, independently observed graph and three
+            # successful joins can shorten an entirely silent node lookup.
+            # Allow the last join its usual post-join interval in either case.
             stable = now - changed
-            if node_until is not None and len(current) <= 1 and 1.15 <= now - start and now < node_until:
+            silent = recent and node_until is not None and now - start >= 1.
+            if (node_until is not None and len(current) <= 1
+                    and (silent or now - start >= 1.15) and now < node_until):
                 # No publisher yet, or just a listener. Check cancellation
                 # between spins and never wait past the reserved interval.
                 rclpy.spin_once(node, timeout_sec=min(.04, node_until - now))
                 continue
             closing = (started is not None and now - started >= 1.60
                        and now - start >= .40 and stable >= .20 and has_application(kind, current))
-            if closing or settled(kind, current, now - start, stable):
+            if closing or silent or settled(kind, current, now - start, stable):
                 mark("snapshot")
                 emit(nodes, kind, current, include_related)
                 return
@@ -232,8 +245,12 @@ def observe(node, kind, *, started=None, include_related=False):
                     # the original observer if a second one is unavailable.
                     pass
                 mark("resumed")
+                if recent:
+                    # Participant creation can itself span several spins.
+                    continue
             # One final staggered join at most, even if creation fails.
-            elif (not attempted_rejoin and len(nodes) == 2 and rejoin_after <= now - start < .80
+            elif (not attempted_rejoin and len(nodes) == 2
+                  and (.20 if recent else rejoin_after) <= now - start < .80
                   and started is not None and now - started < 1.10
                   and needs_rejoin(kind, current, rejoining)):
                 attempted_rejoin = True
