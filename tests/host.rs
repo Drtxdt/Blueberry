@@ -123,25 +123,53 @@ fn nested_resize_preserves_native_unicode_and_truecolor_history() -> Result<()> 
     std::fs::write(
         &setup,
         format!(
-            "\u{feff}$d='p'*48; $null=New-PSDrive -Name $d -PSProvider FileSystem -Root $PWD.Path; Set-Location ($d+':'); $e=[char]27; [Console]::Write(\"${{e}}[38;2;123;45;67m${{e}}[48;2;23;89;145m{expected}${{e}}[0m`r`n\"); 1..40 | ForEach-Object {{ 'HISTORY-SENTINEL' }}\r\n"
+            "\u{feff}[IO.File]::WriteAllText(($PSScriptRoot+'\\shell.pid'),[string]$PID); $d='p'*48; $null=New-PSDrive -Name $d -PSProvider FileSystem -Root $PWD.Path; Set-Location ($d+':'); $e=[char]27; [Console]::Write(\"${{e}}[38;2;123;45;67m${{e}}[48;2;23;89;145m{expected}${{e}}[0m`r`n\"); 1..40 | ForEach-Object {{ 'HISTORY-SENTINEL' }}\r\n"
         ),
     )?;
-    let mut host = start_host(cwd.path())?;
+    // Release builds never export buffer or prompt events to the outer
+    // terminal. Keep the stronger wire checks for our own debug build.
+    let probe = cfg!(debug_assertions) && std::env::var_os("BLUEBERRY_TEST_PRODUCT_EXE").is_none();
+    let mut host = start_nested_host(cwd.path(), probe)?;
+    let wait_for_edit = |harness: &mut Harness, expected: &str| {
+        if probe {
+            return wait_for_editor_line(harness, expected);
+        }
+        let suffix = format!("> {expected}");
+        wait_until(harness, "visible editor line", |screen| {
+            current_editor_region(screen).is_some_and(|region| {
+                let edit: String = region
+                    .lines()
+                    .take_while(|line| !line.contains('\u{256d}'))
+                    .map(str::trim_end)
+                    .collect();
+                edit.ends_with(&suffix)
+            })
+        })
+    };
     host.harness.send_text(". .\\history.ps1")?;
-    wait_for_editor_line(&mut host.harness, ". .\\history.ps1")?;
+    wait_for_edit(&mut host.harness, ". .\\history.ps1")?;
     host.harness.send_text("\r")?;
     // The fixture deliberately scrolls the previous prompt out of the viewport.
     // Visible prompt counts cannot be used as a monotonically increasing clock.
-    let shell_pid = u32::try_from(
-        host.harness.event("prompt_end", PTY_TIMEOUT)?["pid"]
-            .as_u64()
-            .context("missing shell PID")?,
-    )?;
+    let event = if probe {
+        Some(host.harness.event("prompt_end", PTY_TIMEOUT)?)
+    } else {
+        None
+    };
+    let prefix = format!("PS {}:\\>", "p".repeat(48));
     wait_until(&mut host.harness, "history fixture prompt", |screen| {
-        screen.lines().last().is_some_and(|line| {
-            line.trim_start().starts_with("PS ") && line.trim_end().ends_with('>')
-        })
+        screen
+            .lines()
+            .last()
+            .is_some_and(|line| line.trim() == prefix)
     })?;
+    let shell_pid: u32 = std::fs::read_to_string(cwd.path().join("shell.pid"))?
+        .trim()
+        .parse()?;
+    ensure!(shell_pid > 0);
+    if let Some(event) = event {
+        ensure!(event["pid"] == shell_pid, "unexpected shell PID");
+    }
     let colors = [
         3,
         123 | (45 << 8) | (67 << 16),
@@ -232,7 +260,7 @@ fn nested_resize_preserves_native_unicode_and_truecolor_history() -> Result<()> 
         "native history Unicode or soft wrapping changed"
     );
     clear_line_and_send(&mut host.harness, b"git st", "completion after resize")?;
-    wait_for_editor_line(&mut host.harness, "git st")?;
+    wait_for_edit(&mut host.harness, "git st")?;
     host.harness.wait_text("status", PTY_TIMEOUT)?;
     wait_native_screen(&mut host, "git-st-status.json", (18, 60), |screen| {
         current_editor_region(screen).is_some_and(|region| {
@@ -394,6 +422,10 @@ fn host_reloads_context_descriptions_and_applies_the_same_real_buffer() -> Resul
 }
 
 fn start_host(cwd: &Path) -> Result<RunningHost> {
+    start_nested_host(cwd, true)
+}
+
+fn start_nested_host(cwd: &Path, probe: bool) -> Result<RunningHost> {
     let evidence = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/nested-terminal-evidence");
     std::fs::create_dir_all(&evidence)?;
     let mut data_dir = tempfile::Builder::new()
@@ -420,6 +452,7 @@ fn start_host(cwd: &Path) -> Result<RunningHost> {
             "shell": std::env::var("BLUEBERRY_TEST_SHELL").ok(),
             "editor": std::env::var("BLUEBERRY_TEST_PSREADLINE_MODULE").ok(),
             "requested_transport": transport,
+            "private_events": probe,
             "trace": std::env::var_os("BLUEBERRY_TEST_HOST_TRACE").is_some(),
         }))?,
     )?;
@@ -460,8 +493,10 @@ fn start_host(cwd: &Path) -> Result<RunningHost> {
         ("TERM".to_owned(), "xterm-256color".to_owned()),
         ("NO_COLOR".to_owned(), "1".to_owned()),
         ("BLUEBERRY_NO_HISTORY".to_owned(), "1".to_owned()),
-        ("BLUEBERRY_PROBE_TOKEN".to_owned(), token.clone()),
     ]);
+    if probe {
+        env.insert("BLUEBERRY_PROBE_TOKEN".to_owned(), token.clone());
+    }
     if std::env::var("BLUEBERRY_TEST_OVERLAY_AUDIT").as_deref() == Ok("1") {
         env.insert(
             "BLUEBERRY_TEST_OVERLAY_AUDIT".into(),
@@ -477,14 +512,16 @@ fn start_host(cwd: &Path) -> Result<RunningHost> {
     harness
         .wait_text("PS ", PTY_TIMEOUT)
         .context("wait for the initial PowerShell prompt")?;
-    harness.event("prompt_end", PTY_TIMEOUT)?;
-    let capabilities = harness
-        .capabilities()
-        .context("missing adapter capabilities")?;
-    ensure!(
-        capabilities["transport"] == transport,
-        "requested {transport} transport was not active: {capabilities}"
-    );
+    if probe {
+        harness.event("prompt_end", PTY_TIMEOUT)?;
+        let capabilities = harness
+            .capabilities()
+            .context("missing adapter capabilities")?;
+        ensure!(
+            capabilities["transport"] == transport,
+            "requested {transport} transport was not active: {capabilities}"
+        );
+    }
     // Status is written asynchronously under the session directory, not on the
     // terminal stream. Wait on that file independently of terminal arrivals.
     let deadline = Instant::now() + PTY_TIMEOUT;
@@ -506,6 +543,13 @@ fn start_host(cwd: &Path) -> Result<RunningHost> {
             && status["conpty"]["sha256"] == blueberry::conpty::build_identity()["sha256"],
         "Nested ConPTY identity mismatch: {status}"
     );
+    ensure!(
+        status["host_mode"] == "nested" && status["transport"] == transport,
+        "unexpected nested transport"
+    );
+    if !probe {
+        ensure!(status["ready"] == true && status["psreadline"] == true);
+    }
     std::fs::write(
         data_dir.path().join("initial-adapter.json"),
         serde_json::to_vec_pretty(&status)?,
