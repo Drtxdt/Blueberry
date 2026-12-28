@@ -117,6 +117,8 @@ class EditorTraceTests(unittest.TestCase):
             points = edit(1, 4, 3000) + [
                 dict(event="editor_key_received", revision=1, frame_id=None, qpc=2100),
                 dict(event="editor_group_first_key", revision=1, frame_id=None, qpc=1500),
+                dict(event="editor_first_decoded", revision=1, frame_id=None, qpc=1200),
+                dict(event="editor_read_drained", revision=1, frame_id=None, qpc=1400),
                 dict(event="editor_menu_written", revision=1, frame_id=3, qpc=3900),
             ]
             for mode in ("hit", "miss"):
@@ -130,6 +132,31 @@ class EditorTraceTests(unittest.TestCase):
         self.assertEqual(spans["input_sent__editor_key_received"], -0.2)
         self.assertEqual(spans["input_sent__editor_group_first_key"], -0.8)
         self.assertEqual(spans["editor_group_first_key__editor_key_received"], 0.6)
+        self.assertEqual(spans["input_sent__editor_first_decoded"], -1.1)
+        self.assertEqual(spans["editor_first_decoded__editor_read_drained"], 0.2)
+        self.assertEqual(spans["editor_read_drained__editor_group_first_key"], 0.1)
+
+    def test_reader_clocks_require_both_unique_ticks_from_the_current_read(self):
+        def tick(name, stamp, rev=1, frame=None):
+            return dict(event="editor_" + name, qpc=stamp, revision=rev, frame_id=frame)
+
+        def split(*points):
+            return TRACE["reader_spans"](points, 1, 1000, 1300, 1700, 1_000_000)
+
+        decoded, drained = tick("first_decoded", 1100), tick("read_drained", 1500)
+        self.assertEqual(split(decoded, drained, tick("read_drained", 1501, 2)), {
+            "input_sent__editor_first_decoded": -0.2,
+            "editor_first_decoded__editor_read_drained": 0.4,
+            "editor_read_drained__editor_group_first_key": 0.2,
+        })
+        for points in ((), (decoded,), (drained,), (decoded, drained, drained),
+                       (decoded, tick("read_drained", 1500, 2)),
+                       (decoded, tick("read_drained", 1500, frame=3)),
+                       (tick("first_decoded", 999), drained),
+                       (tick("first_decoded", 1501), drained),
+                       (decoded, tick("read_drained", 1701)),
+                       (decoded, tick("read_drained", "not a tick"))):
+            self.assertEqual(split(*points), {})
 
     def test_group_clock_does_not_cross_inputs_or_follow_last_key(self):
         sample = dict(input_qpc=1000, input_sent_qpc=1200, menu_arrival_qpc=4000)

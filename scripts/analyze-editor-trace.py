@@ -59,6 +59,26 @@ def dispatch_spans(stages, frequency):
     return {a + "__" + b: (stages[b] - stages[a]) * 1000 / frequency for a, b in pairs}
 
 
+def reader_spans(points, revision, start, sent, first, frequency):
+    # Never reuse clocks from a previous keystroke or a previous revision.
+    # Input writes and the console reader can overlap, so the gap is signed.
+    stamps = []
+    for stage in ("editor_first_decoded", "editor_read_drained"):
+        ticks = [e["qpc"] for e in points if e.get("event") == stage
+                 and e.get("revision") == revision and e.get("frame_id") is None]
+        if len(ticks) != 1 or type(ticks[0]) is not int:
+            return {}
+        stamps.append(ticks[0])
+    decoded, drained = stamps
+    if not start <= decoded <= drained <= first:
+        return {}
+    return {
+        "input_sent__editor_first_decoded": (decoded - sent) * 1000 / frequency,
+        "editor_first_decoded__editor_read_drained": (drained - decoded) * 1000 / frequency,
+        "editor_read_drained__editor_group_first_key": (first - drained) * 1000 / frequency,
+    }
+
+
 def gen0_counts(events):
     """Same-process snapshots at dispatch. A change does not time a pause."""
     counts = {}
@@ -131,6 +151,7 @@ def analyze(report, traces, frequency):
                                 spans["input_sent__editor_group_first_key"] = (first - sent) * 1000 / frequency
                                 spans["editor_group_first_key__editor_key_received"] = (
                                     last - first) * 1000 / frequency
+                                spans.update(reader_spans(points, rev, start, sent, first, frequency))
                 else:
                     row["correlation_error"] = "No matching confirmed menu write in observation window"
                 rows.append(row)

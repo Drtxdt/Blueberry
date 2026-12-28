@@ -212,3 +212,17 @@ table. Modifier keys, uppercase letters, non-ASCII input and command keys
 use the original conversion. The ordinary read budget and undo rules are
 unchanged. [Synthetic tests](../../tests/editor-burst.ps1) compare the key
 and its dispatch value with the original editor for both versions.
+
+Patch v1.18 adds two optional timestamps to the Windows diagnostic trace.
+The worker records the first decoded key entering an empty queue and the end
+of that read. The first dispatch takes the pair through the existing key-ready
+handoff. The bridge attaches it to the existing query alongside the original
+five dispatch clocks. A queued key without a fresh pair has no read interval.
+The timestamps contain no key codes or text. Tracing leaves the read budget,
+queue, bindings and undo handling unchanged.
+
+[Trace analysis](../../scripts/analyze-editor-trace.py) rejects incomplete,
+duplicate and out-of-order read pairs. The input writer and the console reader
+can run concurrently, so the gap from write completion to decoding is signed.
+This interval includes any console and scheduling delays. It cannot identify
+time spent inside the OS by itself.

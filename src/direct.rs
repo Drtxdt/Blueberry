@@ -139,6 +139,18 @@ fn query_editor_ticks(request: &Value, confirmed: i64) -> Option<[i64; 5]> {
         .then_some(ticks)
 }
 
+// Optional worker clocks accompany a complete v1 dispatch. A buffered
+// key without a fresh worker observation has no separate read interval.
+fn query_read_ticks(request: &Value, begin: i64) -> Option<[i64; 2]> {
+    let [decoded, drained] = request["read_qpc"].as_array()?.as_slice() else {
+        return None;
+    };
+    let decoded = decoded.as_i64()?;
+    let drained = drained.as_i64()?;
+    let first = request["first_key_qpc"].as_i64()?;
+    (begin <= decoded && decoded <= drained && drained <= first).then_some([decoded, drained])
+}
+
 // Bound automatic refresh traffic *before* it fills the pipe. The bridge
 // already keeps only the newest pending list, but cannot do that until it
 // has read and decoded every preceding frame. Never hold control messages.
@@ -1324,6 +1336,11 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                         {
                             let revision = value["revision"].as_u64();
                             if let Some(ticks) = query_editor_ticks(&value, confirmed) {
+                                if let Some([decoded, drained]) = query_read_ticks(&value, ticks[1])
+                                {
+                                    trace.point("editor_first_decoded", revision, None, decoded);
+                                    trace.point("editor_read_drained", revision, None, drained);
+                                }
                                 for (stage, qpc) in [
                                     "editor_loop_enter",
                                     "editor_begin_complete",
@@ -2145,6 +2162,27 @@ mod tests {
         assert_eq!(query_editor_ticks(&stale, 9), None);
         let old = json!({"event":"query", "first_key_qpc":4});
         assert_eq!(query_editor_ticks(&old, 9), None);
+    }
+
+    #[test]
+    fn reader_clocks_must_precede_the_first_dispatch_and_follow_begin() {
+        let read =
+            |clocks: Value| query_read_ticks(&json!({"first_key_qpc":6, "read_qpc":clocks}), 2);
+        assert_eq!(read(json!([2, 6])), Some([2, 6]));
+        assert_eq!(read(json!([5, 5])), Some([5, 5]));
+        for invalid in [
+            Value::Null,
+            json!([]),
+            json!([4]),
+            json!([3, 4, 5]),
+            json!(["4", 5]),
+            json!([1, 3]),
+            json!([4, 3]),
+            json!([4, 7]),
+        ] {
+            assert_eq!(read(invalid), None);
+        }
+        assert_eq!(query_read_ticks(&json!({"first_key_qpc":6}), 2), None);
     }
 
     #[test]

@@ -60,13 +60,14 @@ namespace Blueberry.Direct {
         static long expectedUiEditRevision = -1, receivedFrameRevision = -1, receivedFrameId = -1;
         static long revision;
         static long firstKeyQpc;
+        static long[] firstReadQpc;
         static bool editing, enabled;
         static volatile bool connected, negotiated;
         static IntPtr responseTimer;
         static bool waitingForFrame;
         static IDisposable editorRegistration;
         static Action requestEditorRefresh;
-        static Func<long[]> editorTracePoints;
+        static Func<long[]> editorTracePoints, editorReadTracePoints;
         static Func<int[]> editorBufferBounds;
         static Func<int,int,int[]> viewportBufferBounds;
         static Action<int,int> restoreEditorLayout;
@@ -413,7 +414,11 @@ namespace Blueberry.Direct {
                         editorBufferBounds = (Func<int[]>)Public("GetEditorBufferBounds", typeof(Func<int[]>));
                     if (api.GetMethod("RestoreEditorLayout") != null)
                         restoreEditorLayout = (Action<int,int>)Public("RestoreEditorLayout", typeof(Action<int,int>),typeof(int),typeof(int));
-                    if(diagnostic) editorTracePoints=(Func<long[]>)Public("GetEditorTracePoints",typeof(Func<long[]>));
+                    if (diagnostic) {
+                        editorTracePoints=(Func<long[]>)Public("GetEditorTracePoints",typeof(Func<long[]>));
+                        if (api.GetMethod("GetEditorReadTracePoints")!=null)
+                            editorReadTracePoints=(Func<long[]>)Public("GetEditorReadTracePoints",typeof(Func<long[]>));
+                    }
                     editorRegistration = (IDisposable)api.GetMethod("RegisterEditorIntegration").Invoke(null, new object[] {
                         1, (Action<string,string>)Begin, (Action)delegate { ConfirmNativeEdit(); Clear(); },
                         (Func<ConsoleKeyInfo?,object,bool,bool>)EditorKey,
@@ -681,8 +686,10 @@ namespace Blueberry.Direct {
             if (!editing || !AutomaticMenu || !key.HasValue) return false;
             // One query can follow many separate PSReadLine dispatches.
             // Keep just the first dispatch clock, never the text or keys.
-            if (diagnostic && firstKeyQpc==0 && editorTracePoints!=null)
+            if (diagnostic && firstKeyQpc==0 && editorTracePoints!=null) {
                 firstKeyQpc=editorTracePoints()[2];
+                firstReadQpc=editorReadTracePoints==null ? null : editorReadTracePoints();
+            }
             ConfirmNativeEdit();
             var k = key.Value;
             if (modifiedShortcuts && builtin && nativeHandler==null && k.Modifiers==0 &&
@@ -883,6 +890,7 @@ namespace Blueberry.Direct {
         public static void Begin(string cwd, string historyPath) {
             long beginning=diagnostic ? Stopwatch.GetTimestamp() : 0;
             firstKeyQpc=0;
+            firstReadQpc=null;
             searching=false;
             Clear(true); displayed = null; acceptingFrame = null; expectedUiEditRevision=-1; interaction = "completion"; directory = cwd; editing = true; editorThread = Thread.CurrentThread.ManagedThreadId;
             // A nested child can temporarily own the same terminal. Its owner
@@ -970,6 +978,7 @@ namespace Blueberry.Direct {
         }
         static void SendKey(ConsoleKeyInfo key, string operation="ui_key", int steps=1) {
             firstKeyQpc=0;
+            firstReadQpc=null;
             string line; int cursor; buffer(out line, out cursor); revision++;
             expectedUiEditRevision=operation=="ui_key" && (key.Key==ConsoleKey.Enter || key.Key==ConsoleKey.Tab) ? revision : -1;
             var message = new Dictionary<string,object>(13) {
@@ -1006,7 +1015,9 @@ namespace Blueberry.Direct {
         }
         static void Query(string operation, bool force=false, bool resources=false) {
             long firstKey=firstKeyQpc;
+            long[] readPoints=firstReadQpc;
             firstKeyQpc=0;
+            firstReadQpc=null;
             if (operation=="cancel" || operation=="hub") searching=false;
             string line; int cursor; buffer(out line, out cursor);
             if (nativeHistory && (operation=="query" || operation=="layout")) return;
@@ -1068,7 +1079,12 @@ namespace Blueberry.Direct {
                 query["layout_start_qpc"]=layoutStart;
                 if (firstKey>0 && operation=="query") query["first_key_qpc"]=firstKey;
                 query["confirmed_qpc"]=confirmed;
-                if(dispatchPoints!=null) query["editor_qpc"]=dispatchPoints;
+                if (dispatchPoints!=null) {
+                    query["editor_qpc"]=dispatchPoints;
+                    if (readPoints!=null && readPoints.Length==2 && dispatchPoints[1]<=readPoints[0] &&
+                        readPoints[0]<=readPoints[1] && readPoints[1]<=firstKey)
+                        query["read_qpc"]=readPoints;
+                }
                 // Cumulative, process-wide. It does not measure pause time.
                 query["gen0_collections"]=GC.CollectionCount(0);
             }

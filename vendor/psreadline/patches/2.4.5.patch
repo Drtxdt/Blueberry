@@ -11,7 +11,7 @@
          {
 --- a/PSReadLine/ReadLine.cs
 +++ b/PSReadLine/ReadLine.cs
-@@ -91,29 +91,30 @@
+@@ -91,29 +91,31 @@
              return runspace?.ConnectionInfo != null;
          }
 
@@ -53,23 +53,28 @@
 +
 +        private void ReadOneOrMoreKeys()
 +        {
++            if (_editorTraceEnabled) _editorDecodedQpc = _editorDrainQpc = 0;
 +            ReadAvailableKeys(_editorReadBurst && _editorRefillPending && _queuedKeys.Count == 1);
              if (_queuedKeys.Count == 0)
              {
                  while (!_charMap.KeyAvailable)
-@@ -147,6 +148,11 @@
+@@ -147,6 +149,15 @@
                      _lastNKeys.Enqueue(key);
                      _queuedKeys.Enqueue(key);
                  }
++                if (_editorTraceEnabled && _queuedKeys.Count == 1)
++                    _editorDecodedQpc = Stopwatch.GetTimestamp();
 +                // A blocked ReadKey returns just the first character of a
 +                // paste. Collect only keys already available, within the same
 +                // bounded budget as the nonblocking read above.
 +                if (_editorReadBurst && _queuedKeys.Count == 1 && EditorPrintable(_queuedKeys.Peek()))
 +                    ReadAvailableKeys(true);
              }
++            if (_editorTraceEnabled && _editorDecodedQpc != 0)
++                _editorDrainQpc = Stopwatch.GetTimestamp();
          }
 
-@@ -166,8 +172,11 @@
+@@ -166,8 +177,11 @@
              }
          }
  
@@ -83,7 +88,7 @@
              // Reading a key is handled on a different thread.  During process shutdown,
              // PowerShell will wait in it's ConsoleCtrlHandler until the pipeline has completed.
              // If we're running, we're most likely blocked waiting for user input.
-@@ -189,9 +198,11 @@
+@@ -189,9 +203,11 @@
              else
              {
                  // Set an event so the 'readkey thread' actually attempts to read a key.
@@ -95,7 +100,7 @@
              int handleId;
              System.Management.Automation.PowerShell ps = null;
  
-@@ -203,7 +214,12 @@
+@@ -203,7 +219,12 @@
                      //   - a key is pressed
                      //   - the console is exiting
                      //   - 300ms timeout - to process events if we're idle
@@ -109,7 +114,7 @@
                      if (handleId != WaitHandle.WaitTimeout)
                      {
                          break;
-@@ -263,6 +279,7 @@
+@@ -263,6 +284,7 @@
                              int cursorTop = _singleton._console.CursorTop;
  
                              // Start the pipeline to process events.
@@ -117,7 +122,7 @@
                              ps.Invoke();
  
                              // Check if any event handler writes console output to the best of our effort, and adjust the initial coordinates in that case.
-@@ -300,6 +317,7 @@
+@@ -300,6 +322,7 @@
                                  _singleton._lineAcceptedExceptionThrown = true;
                                  throw new LineAcceptedException();
                              }
@@ -125,7 +130,7 @@
                          }
                      }
                  }
-@@ -427,7 +445,7 @@
+@@ -427,7 +450,7 @@
  
                      _singleton._readLineReady = true;
                      _singleton._cancelReadCancellationToken = cancellationToken;
@@ -134,7 +139,7 @@
                  }
                  catch (OperationCanceledException)
                  {
-@@ -556,8 +574,9 @@
+@@ -556,8 +579,9 @@
  
                  try
                  {
@@ -146,7 +151,7 @@
                  }
                  catch (LineAcceptedException)
                  {
-@@ -639,6 +658,7 @@
+@@ -639,6 +663,7 @@
                          _moveToLineDesiredColumn = -1;
                      }
                  }
@@ -154,7 +159,7 @@
              }
          }
  
-@@ -668,5 +688,5 @@
+@@ -668,5 +693,5 @@
 -        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg)
 +        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg, ConsoleKeyInfo? resolvedKey = null)
          {

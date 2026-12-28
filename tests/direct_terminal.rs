@@ -1008,6 +1008,8 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         [
             "editor_loop_enter",
             "editor_begin_complete",
+            "editor_first_decoded",
+            "editor_read_drained",
             "editor_group_first_key",
             "editor_key_received",
             "editor_native_dispatch",

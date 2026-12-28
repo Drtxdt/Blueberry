@@ -11,7 +11,7 @@ namespace Microsoft.PowerShell
     public partial class PSConsoleReadLine
     {
         public static int EditorIntegrationVersion { get { return 1; } }
-        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.17"; } }
+        public static string EditorIntegrationPatch { get { return "blueberry-editor-v1.18"; } }
         public static string EditorNativeArgumentPassing
         {
             get { return Convert.ToString(_singleton._engineIntrinsics.SessionState.PSVariable.GetValue("PSNativeCommandArgumentPassing", "Legacy")); }
@@ -82,6 +82,16 @@ namespace Microsoft.PowerShell
         private static readonly bool _editorTraceEnabled = Environment.GetEnvironmentVariable("BLUEBERRY_DIRECT_TRACE") == "1";
         private readonly long[] _editorTracePoints = new long[5];
         public static long[] GetEditorTracePoints() { return (long[])_singleton._editorTracePoints.Clone(); }
+
+        // Separate from the five v1 dispatch clocks. The input worker publishes
+        // a pair through its normal key-ready event. Only the first dispatch
+        // from that read may claim it. Never collect key codes or editor text.
+        private long _editorDecodedQpc, _editorDrainQpc;
+        private long _editorFirstDecodedQpc, _editorFirstDrainQpc;
+        public static long[] GetEditorReadTracePoints()
+        {
+            return new[] { _singleton._editorFirstDecodedQpc, _singleton._editorFirstDrainQpc };
+        }
 
         // Enumeration is lazy and must be advanced only by editor callbacks.
         // Return CLR records so the bridge need not reference either SMA ABI.
@@ -405,6 +415,8 @@ namespace Microsoft.PowerShell
                 var key = EditorMapKey(_charMap.ReadKey(), _editorReadBurst ? _boundText : null);
                 _lastNKeys.Enqueue(key);
                 _queuedKeys.Enqueue(key);
+                if (_editorTraceEnabled && _queuedKeys.Count == 1)
+                    _editorDecodedQpc = Stopwatch.GetTimestamp();
                 if (afterWake && !EditorPrintable(key)) stop = true;
             }
             return stop;
@@ -604,7 +616,13 @@ namespace Microsoft.PowerShell
         private bool EditorProcessKey(PSKeyInfo key, out ConsoleKeyInfo? resolvedKey)
         {
             resolvedKey = null;
-            if (_editorTraceEnabled) _editorTracePoints[2] = Stopwatch.GetTimestamp();
+            if (_editorTraceEnabled)
+            {
+                _editorTracePoints[2] = Stopwatch.GetTimestamp();
+                _editorFirstDecodedQpc = _editorDecodedQpc;
+                _editorFirstDrainQpc = _editorDrainQpc;
+                _editorDecodedQpc = _editorDrainQpc = 0;
+            }
             var registration = _editorIntegration;
             if (registration == null || !registration.Active) return false;
             var queued = registration.QueuedBefore != null &&
