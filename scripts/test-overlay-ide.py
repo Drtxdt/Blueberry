@@ -535,6 +535,16 @@ end
             try:
                 editor.send(b"", b"bb> ", wait=12)
                 editor.send(wait=.12)
+                # Send a read-only binding in the same write. Pending tty
+                # input need not produce a replacement edit. The last prefix
+                # must still be selectable and navigation must stay ordered.
+                editor.send(b"git sw"+F10, READ, b"switch", b"F7 ", "›".encode())
+                assert (root/"line").read_bytes() == b"6\0git sw"
+                editor.send(wait=.04)
+                editor.send(DOWN+TAB)
+                editor.check("git show")
+                editor.send(b"\x03", wait=.24)
+                editor.check("")
                 # Do not wait for each character to repaint. The hook may
                 # coalesce a burst, but cannot skip the last character.
                 for chunk in ("git ", "s", "w"):

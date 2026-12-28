@@ -358,13 +358,21 @@ impl Link {
                         view.draw(&mut tty, "")?;
                     }
                     snapshot.clone_into(&mut view.snapshot);
-                    // Skip intermediate prefixes of fast input before doing
-                    // provider work. Sleep only when an edit has arrived.
-                    if !self.reader.buffer().is_empty()
-                        || (!polled
-                            && edit_pending(self.reader.get_ref(), Duration::from_millis(1))?)
-                    {
+                    if !self.reader.buffer().is_empty() {
                         continue;
+                    }
+                    if !polled {
+                        if action == "fish" {
+                            // Fish is still reading the tty. Give it a chance
+                            // to queue several prefixes before waking on the
+                            // first one. Never read the tty or delay a lone key.
+                            std::thread::sleep(Duration::from_micros(350));
+                        }
+                        // A shortcut may leave the edit unchanged. Keep the
+                        // current snapshot unless another packet arrives.
+                        if edit_pending(self.reader.get_ref(), Duration::from_millis(1))? {
+                            continue;
+                        }
                     }
                     // Wake the worker once for both records. Formatting
                     // straight to a UnixStream can write each field separately.
