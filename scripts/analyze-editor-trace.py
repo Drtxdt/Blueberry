@@ -47,6 +47,46 @@ def menu_write(points, start, end, frequency):
                key=lambda e: e["qpc"], default=None)
 
 
+def first_candidate_spans(points, paint, start, first, end, frequency):
+    """Split only a first candidate unambiguously on the completed frame.
+
+    The VT reader can see a row before WriteConsole returns. Do not use
+    that return as an earlier boundary or apply the write tolerance twice.
+    """
+    if type(first) is not int or not start <= first <= end:
+        return None
+    rev, frame = paint["revision"], paint["frame_id"]
+    if type(rev) is not int or type(frame) is not int:
+        return None
+    ticks = {"input": start, "first_candidate_arrival": first}
+    for name in ("editor_confirmed", "direct_frame_ready", "editor_frame_received",
+                 "editor_refresh_enter", "editor_menu_written"):
+        matches = [p["qpc"] for p in points if p["event"] == name and p["revision"] == rev
+                   and p["frame_id"] == (None if name == "editor_confirmed" else frame)]
+        if len(matches) != 1 or type(matches[0]) is not int:
+            return None
+        ticks[name] = matches[0]
+    # A second refresh in this revision or an earlier paint from another
+    # edit could already contain the candidate. Keep only the two raw
+    # arrival clocks in ambiguous cases.
+    for p in points:
+        if not start <= p["qpc"] <= end:
+            continue
+        if p["event"] == "editor_confirmed" and p["revision"] != rev and p["qpc"] >= ticks["editor_confirmed"]:
+            return None
+        if p["event"] in ("editor_refresh_enter", "editor_menu_written") and (
+                p["revision"], p["frame_id"]) != (rev, frame):
+            return None
+    if ticks["editor_menu_written"] < ticks["editor_refresh_enter"]:
+        return None
+    path = ("input", "editor_confirmed", "direct_frame_ready", "editor_frame_received",
+            "editor_refresh_enter", "first_candidate_arrival")
+    pairs = list(zip(path, path[1:]))
+    if any(ticks[a] > ticks[b] for a, b in pairs):
+        return None
+    return {a + "__" + b: (ticks[b] - ticks[a]) * 1000 / frequency for a, b in pairs}
+
+
 def dispatch_spans(stages, frequency):
     """Optional detail for the existing confirmation-to-frame interval."""
     path = ("editor_confirmed", "direct_layout_start", "direct_layout_end",
@@ -126,6 +166,10 @@ def analyze(report, traces, frequency):
                         previous = collections.get(rev - 1)
                         if previous is not None and previous <= current:
                             row["gen0_since_previous_revision"] = current - previous
+                    candidate = first_candidate_spans(
+                        points, paint, start, sample.get("first_candidate_arrival_qpc"), end, frequency)
+                    if candidate is not None:
+                        row["first_candidate_spans_ms"] = candidate
                     detail = dispatch_spans(stages, frequency)
                     if detail is not None:
                         row["dispatch_spans_ms"] = detail

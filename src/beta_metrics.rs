@@ -208,6 +208,8 @@ struct Observation {
     input_qpc: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     input_sent_qpc: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    first_candidate_arrival_qpc: Option<i64>,
     menu_arrival_qpc: Option<i64>,
 }
 
@@ -1128,6 +1130,7 @@ fn observe_query(
     let mut input_echo = None;
     let mut first_menu = None;
     let mut first_candidate_menu = None;
+    let mut first_candidate_arrival_qpc = None;
     let mut dynamic_complete_menu = None;
     loop {
         let screen = harness.observed_viewport()?;
@@ -1144,6 +1147,11 @@ fn observe_query(
             }
             if first_candidate_menu.is_none() && has_expected_menu_row(&screen, expected) {
                 first_candidate_menu = observed;
+                // Reuse the reader's packet timestamp. A later packet can
+                // finish the status row even when both belong to one frame.
+                if input_qpc.is_some() && observed.is_some() {
+                    first_candidate_arrival_qpc = harness.last_output_qpc();
+                }
             }
             if dynamic {
                 if dynamic_complete_menu.is_none()
@@ -1171,6 +1179,7 @@ fn observe_query(
                 dynamic_complete_menu: if dynamic { dynamic_complete_menu } else { None },
                 input_qpc,
                 input_sent_qpc,
+                first_candidate_arrival_qpc,
                 menu_arrival_qpc: harness.last_output_qpc(),
             });
         }
@@ -2060,6 +2069,7 @@ mod stage_tests {
                 dynamic_complete_menu: None,
                 input_qpc: None,
                 input_sent_qpc: None,
+                first_candidate_arrival_qpc: None,
                 menu_arrival_qpc: None,
             },
             false,
@@ -2073,6 +2083,12 @@ mod stage_tests {
         let mut merged = Measurements::default();
         append_measurements(&mut merged, values);
         let report = merged.report(1, 1);
+        assert!(report["observations"][0].is_object());
+        assert!(
+            report["observations"][0]
+                .get("first_candidate_arrival_qpc")
+                .is_none()
+        );
         assert_eq!(report["first_candidate_menu"]["samples"], json!([3.0]));
         assert_eq!(report["complete_candidate_menu"]["samples"], json!([25.0]));
         assert_eq!(

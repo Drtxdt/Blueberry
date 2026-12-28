@@ -90,6 +90,51 @@ class EditorTraceTests(unittest.TestCase):
         write = dict(event="editor_menu_written", revision=7, frame_id=13, qpc=5000)
         self.assertEqual(correlate([write, *points], 1000, 4000, 1_000_000), write)
 
+    def test_first_candidate_clock_is_independent_of_the_complete_frame(self):
+        def point(event, qpc, frame=3, rev=1):
+            return dict(event=event, revision=rev, frame_id=frame, qpc=qpc)
+
+        basic = edit(1, 4, 1600) + [
+            point("direct_frame_ready", 2000),
+            point("editor_frame_received", 2100),
+            point("editor_refresh_enter", 2200),
+        ]
+
+        def collect(points, stamp):
+            old = dict(input_qpc=1000, menu_arrival_qpc=4000)
+            new = dict(old, first_candidate_arrival_qpc=stamp)
+            scenario = dict(name="git", cache_miss=dict(observations=[old]),
+                            cache_hit=dict(observations=[new]))
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                for cache in ("hit", "miss"):
+                    (root / f"git-{cache}-0.jsonl").write_text(
+                        "\n".join(map(json.dumps, points)), encoding="utf-8")
+                legacy, current = TRACE["analyze"](dict(scenarios=[scenario]), root, 1_000_000)
+            self.assertNotIn("first_candidate_spans_ms", legacy)
+            self.assertEqual(legacy["spans_ms"], current["spans_ms"])
+            return current.get("first_candidate_spans_ms")
+
+        for written in (2300, 4020):
+            points = basic + [point("editor_menu_written", written)]
+            for arrival in (2400, 4000):
+                detail = collect(points, arrival)
+                self.assertAlmostEqual(sum(detail.values()), (arrival - 1000) / 1000)
+                self.assertEqual(detail["editor_refresh_enter__first_candidate_arrival"],
+                                 (arrival - 2200) / 1000)
+        for arrival in (None, "2400", True, 900, 2100, 4100):
+            self.assertIsNone(collect(points, arrival))
+        for missing in (2, 3, 4):
+            self.assertIsNone(collect(points[:missing] + points[missing+1:], 2400))
+        bad = points.copy()
+        bad[3] = point("editor_frame_received", 1900)
+        self.assertIsNone(collect(bad, 2400))
+        for extra in (points[:1], points[2:3], points[3:4], points[4:5], points[5:],
+                      [point("editor_refresh_enter", 1850, 2)],
+                      [point("editor_menu_written", 2100, 2, 0)],
+                      [point("editor_confirmed", 1600, None, 8)]):
+            self.assertIsNone(collect(points + extra, 2400))
+
     def test_independent_snapshots_and_signed_arrival(self):
         sample = dict(input_qpc=1000, menu_arrival_qpc=4000)
         scenario = dict(name="git", cache_miss=dict(observations=[sample]),
