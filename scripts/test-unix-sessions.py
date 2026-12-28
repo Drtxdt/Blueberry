@@ -112,21 +112,39 @@ class Session:
 
 
 FISH_PROBE = (
-    r"function __bb_native_line; printf '%s' (commandline -b | string collect) >$HOME/native-line; "
-    r"printf '\033]9009;native\007' >/dev/tty; end; "
+    r"function __bb_native_line; commandline -b >$HOME/native-line; "
+    r"and printf '\0' >>$HOME/native-line; end; "
     r"bind \e\[21~ __bb_native_line; and printf 'BB%s\n' FISHLINE" + "\r"
 )
+
+
+def fish_witness(session, root, key, name):
+    # Fish and the asynchronous overlay can write to the same tty in the
+    # middle of an OSC marker. Keep probe replies separate from the screen,
+    # pump real terminal output, and wait for a complete, fresh record.
+    witness = root / name
+    witness.unlink(missing_ok=True)
+    session.send(key)
+    deadline = time.monotonic() + 4
+    while time.monotonic() < deadline:
+        session.poll(.035)
+        try:
+            data = witness.read_bytes()
+        except FileNotFoundError:
+            continue
+        if data.endswith(b"\0"):
+            assert b"\0" not in data[:-1], f"multiple Fish replies for {name}"
+            return data[:-1].decode("utf-8")
+    raise AssertionError(f"missing Fish reply for {name}")
 
 
 def fish_line(session, root):
     # Queue the readback on the same editor after the preceding key. A
     # prediction or the suffix of a partially drawn completion is not proof
     # that Fish has returned from its native completer.
-    witness = root / "native-line"
-    witness.unlink(missing_ok=True)
-    session.send("\x1b[21~")
-    session.expect("\x1b]9009;native\x07", raw=True)
-    return witness.read_text(encoding="utf-8")
+    line = fish_witness(session, root, "\x1b[21~", "native-line")
+    assert line.endswith("\n"), "incomplete commandline output"
+    return line[:-1]
 
 
 def fish_orphan_reply(exe):
@@ -138,9 +156,9 @@ def fish_orphan_reply(exe):
         s = Session(exe, "fish", root, auto=True)
         try:
             s.send(r"function __bb_nop; end; "
-                   r"function __bb_orphan; set -l out $__blueberry_out; "
+                   r"function __bb_orphan; set -l out $__blueberry_out; set -l seq $__blueberry_sequence; "
                    r"set -g __blueberry_out /dev/null; __blueberry_action take __bb_nop; "
-                   r"set -g __blueberry_out $out; printf '\033]9009;orphan\007' >/dev/tty; end; "
+                   r"set -g __blueberry_out $out; printf '%s %s\0' $seq $__blueberry_sequence >$HOME/orphan; end; "
                    r"bind \e\[20~ __bb_orphan; " + FISH_PROBE)
             s.expect("BBFISHLINE")
             assert fish_line(s, root) == ""
@@ -148,8 +166,9 @@ def fish_orphan_reply(exe):
             def leave_reply():
                 s.send("git sw")
                 s.expect("switch")
-                s.send("\x1b[20~")
-                s.expect("\x1b]9009;orphan\x07", raw=True)
+                ids = fish_witness(s, root, "\x1b[20~", "orphan")
+                before, after = map(int, ids.split())
+                assert after == before + 1, "missing abandoned Tab request"
                 assert fish_line(s, root) == "git sw"
                 s.cancel()
                 assert fish_line(s, root) == ""
@@ -236,7 +255,7 @@ def fish_handoff(exe, automatic):
         try:
             s.send(r"functions -c __blueberry_edit __bb_saved; "
                    r"function __blueberry_edit; __bb_saved $argv; "
-                   r"printf '\033]9009;handoff\007' >/dev/tty; read -l resume <$HOME/release; end; "
+                   r"printf 'ready\0' >$HOME/handoff; read -l resume <$HOME/release; end; "
                    r"set -gx BB_TEST_NAME placeholder; " + FISH_PROBE)
             s.expect("BBFISHLINE")
             assert fish_line(s, root) == ""
@@ -248,8 +267,7 @@ def fish_handoff(exe, automatic):
                 s.send("echo $BB_TEST\x1b[17~")
                 s.expect("\x1b[?1049h", raw=True)
                 s.expect("BB_TEST_NAME")
-                s.send(key)
-                s.expect("\x1b]9009;handoff\x07", raw=True)
+                assert fish_witness(s, root, key, "handoff") == "ready"
                 assert b"\x1b[?1049l" in s.data
                 # Leave the binding blocked throughout cancel(), including
                 # PTY delivery. The release must not race the line discipline.
