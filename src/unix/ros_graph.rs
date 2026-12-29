@@ -272,7 +272,7 @@ fn collect(
         });
     }
     let capture = crate::bounded_process::capture_observer(cmd, stop);
-    if capture.is_err() || (kind == Resource::Node && hint.is_some()) {
+    if capture.is_err() || hint.is_some() {
         *stages = read_progress(&progress);
     }
     let out = capture.map_err(|e| {
@@ -726,6 +726,11 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             event["additional_nodes"] = additional.into();
             event["related_nodes_age_ms"] = serde_json::json!(age);
             event["node_after_topic"] = node_after_topic.into();
+        }
+        if kind == Resource::Topic {
+            event["topic_after_cancel"] = after_cancel.into();
+        }
+        if node_counts.is_some() || after_cancel {
             event["rejoin_started_ms"] = serde_json::json!(stages.rejoin_started_ms);
             event["rejoin_joined_ms"] = serde_json::json!(stages.rejoin_joined_ms);
         }
@@ -842,7 +847,7 @@ mod tests {
     }
 
     #[test]
-    fn node_rejoin_diagnostics_distinguish_attempt_and_created_participant() {
+    fn rejoin_diagnostics_distinguish_attempt_and_created_participant() {
         let dir = tempfile::tempdir().unwrap();
         let progress = dir.path().join("progress");
         for (input, expected) in [

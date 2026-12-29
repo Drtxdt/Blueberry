@@ -184,15 +184,15 @@ def observe(node, kind, *, started=None, include_related=False):
     # that discovery is complete, even when the first participant started
     # quickly. Leave time for a late endpoint on the second participant.
     backup_after = .20 if kind == "topic" else .50
-    # Start the last node join earlier than the topic join. The node
-    # peer also starts earlier. Neither gets an extra participant.
-    rejoin_after = .48 if kind == "node" else .60
+    # Stagger the last join earlier for cancelled topic lookups, too.
+    # A fresh participant can spend several spins joining the domain.
+    rejoin_after = .48 if rejoining else .60
     # The topic observer may already have seen multiple nodes. If every
     # new view is empty, a full wait can outlive that independent snapshot.
     # Keep normal timing for slow initialization and any visible node.
     recent = (kind == "node" and rejoining and fresh_nodes and started is not None
               and start - started <= .40)
-    node_until = None
+    rejoin_until = None
     previous = set()
     nodes = [node]
     attempted = False
@@ -212,12 +212,13 @@ def observe(node, kind, *, started=None, include_related=False):
             # successful joins can shorten an entirely silent node lookup.
             # Allow the last join its usual post-join interval in either case.
             stable = now - changed
-            silent = recent and node_until is not None and now - start >= 1.
-            if (node_until is not None and len(current) <= 1
-                    and (silent or now - start >= 1.15) and now < node_until):
-                # No publisher yet, or just a listener. Check cancellation
-                # between spins and never wait past the reserved interval.
-                rclpy.spin_once(node, timeout_sec=min(.04, node_until - now))
+            silent = recent and rejoin_until is not None and now - start >= 1.
+            if (rejoin_until is not None and now < rejoin_until
+                    and (silent or now - start >= 1.15)
+                    and needs_rejoin(kind, current, rejoining)):
+                # A listener or system topic alone is not the publisher.
+                # Check cancellation between spins and keep the teardown reserve.
+                rclpy.spin_once(node, timeout_sec=min(.04, rejoin_until - now))
                 continue
             closing = (started is not None and now - started >= 1.60
                        and now - start >= .40 and stable >= .20 and has_application(kind, current))
@@ -259,11 +260,11 @@ def observe(node, kind, *, started=None, include_related=False):
                 mark("rejoin")
                 try:
                     nodes.append(add_observer(stack, "_rejoin"))
-                    if kind == "node":
-                        # DDS creation itself can take several spins. Give
-                        # this view up to 600 ms *after* joining. Use at
-                        # most 100 ms of slack and keep the teardown reserve.
-                        node_until = min(time.monotonic() + .60, start + 1.25, started + 1.60)
+                    if rejoining:
+                        # A topic lookup after cancellation also needs time for
+                        # announcements after the last DDS participant joins.
+                        # Use at most 100 ms of slack within the process budget.
+                        rejoin_until = min(time.monotonic() + .60, start + 1.25, started + 1.60)
                     mark("joined")
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     pass

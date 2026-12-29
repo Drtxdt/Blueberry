@@ -273,6 +273,9 @@ class Shell:
                 obj = json.loads(self.report.read_bytes())
                 if obj["status"] == expected:
                     keys = {"resource", "elapsed_ms", "status", "observed", "refresh_sent"}
+                    if obj["resource"] == "topic":
+                        keys.add("topic_after_cancel")
+                        assert type(obj["topic_after_cancel"]) is bool
                     if expected == "ready" and obj["resource"] == "topic":
                         keys |= {"application_topics", "additional_topics"}
                         assert 0 <= obj["application_topics"] <= obj["observed"]
@@ -281,16 +284,18 @@ class Shell:
                         keys.add("additional_services")
                         assert 0 <= obj["additional_services"] <= 4096 - obj["observed"]
                     if expected == "ready" and obj["resource"] == "node":
-                        keys |= {"additional_nodes", "related_nodes_age_ms", "node_after_topic",
-                                 "rejoin_started_ms", "rejoin_joined_ms"}
+                        keys |= {"additional_nodes", "related_nodes_age_ms", "node_after_topic"}
                         assert 0 <= obj["additional_nodes"] <= 4096 - obj["observed"]
                         age = obj["related_nodes_age_ms"]
                         assert age is None or (type(age) is int and age >= 0)
                         assert not obj["additional_nodes"] or (age is not None and age < 2000)
                         assert type(obj["node_after_topic"]) is bool
+                    if (expected == "ready" and obj["resource"] == "node") or obj.get("topic_after_cancel"):
+                        keys |= {"rejoin_started_ms", "rejoin_joined_ms"}
                         start, joined = obj["rejoin_started_ms"], obj["rejoin_joined_ms"]
                         if start is not None:
-                            assert obj["node_after_topic"] and type(start) is int and 0 <= start <= 2000
+                            assert obj.get("node_after_topic") or obj.get("topic_after_cancel")
+                            assert type(start) is int and 0 <= start <= 2000
                         if joined is not None:
                             assert start is not None and type(joined) is int and start <= joined <= 2000
                     if expected == "discarded" and "last_stage" in obj:
@@ -354,6 +359,7 @@ class Shell:
         os.write(self.fd, b"\x1b[17~")
         self.receive(b"/bb_orchid_topic")
         self.event("ready")
+        assert self.events[-1]["topic_after_cancel"]
         self.configure(False)
         self.receive("实时发现已关闭".encode())
         os.write(self.fd, b"\x1b")
@@ -397,6 +403,7 @@ def exercise(exe, root, *, require_action=False):
             shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
             assert not shell.events[-1]["node_after_topic"]
             shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
+            assert not shell.events[-1]["topic_after_cancel"]
             shell.explain_missing_topic("请缩短前缀")
             shell.query("ros2 topic echo /bb_orchid_topic std_msgs/msg/Str",
                         "ros2 topic echo /bb_orchid_topic std_msgs/msg/String")

@@ -262,7 +262,9 @@ assert rejoin_graph(known="/fruit") == (one, system | {"/fruit", "node\t/orchard
 assert rejoin_graph(failed_peer=1) == (one, system)
 assert rejoin_graph(failed_peer=2) == (two, system)
 assert rejoin_graph(recovery_visible=False) == (two, system)
-assert rejoin_graph(cancelled_at=.56) == (one, set())
+assert rejoin_graph(cancelled_at=.44) == (one, set())
+assert rejoin_graph(cancelled_at=.56) == (two, set())
+assert rejoin_graph(known="/rosout", hint=False, cancelled_at=.56) == (one, set())
 assert rejoin_graph(cancelled_at=.96) == (two, set())
 
 # The previous topic view can authorize a join, but only a newly observed
@@ -292,8 +294,8 @@ assert rejoin_graph("node", cancelled_at=.56) == (two, set())
 assert rejoin_graph("node", cancelled_at=.96) == (two, set())
 
 
-def late_node_join(*, delay=.60, cost=.12, startup=.30, cancel=5., listener=False,
-                   recent=False, peer_cost=0., transient=False):
+def late_join(kind, *, delay=.60, cost=.12, startup=.30, cancel=5., listener=False,
+              recent=False, peer_cost=0., transient=False, hint=True):
     # A real DDS participant can spend part of the observation window
     # joining. The 600 ms announcement interval starts after that call.
     now = SimpleNamespace(seconds=0.)
@@ -319,19 +321,42 @@ def late_node_join(*, delay=.60, cost=.12, startup=.30, cancel=5., listener=Fals
         assert now.seconds <= 1.25
 
     def sample(node, resource):
-        assert resource == "node"
-        current = {"/listener"} if listener or (transient and now.seconds <= .05) else set()
+        assert resource == kind
+        if kind == "topic":
+            current = {"/parameter_events"}
+            if listener:
+                current.add("/rosout")
+        else:
+            current = {"/listener"} if listener or (transient and now.seconds <= .05) else set()
         if node is third and now.seconds >= joined[0] + delay:
-            current.add("/orchard")
+            current.add("/camera" if kind == "topic" else "/orchard")
         return current
 
     observe = probe["observe"]
-    with patch.dict(observe.__globals__, time=now, names=sample, rejoining=True, fresh_nodes=recent,
+    with patch.dict(observe.__globals__, time=now, names=sample, rejoining=hint, fresh_nodes=recent,
                     rclpy=SimpleNamespace(spin_once=spin), add_observer=join,
                     cancelled=lambda: now.seconds >= cancel), redirect_stdout(output):
-        observe(first, "node", started=-startup)
+        observe(first, kind, started=-startup)
     assert len(joined) == 1 and closed == ["_rejoin", "_peer"]
     return set(output.getvalue().splitlines()), now.seconds
+
+
+# Recover a topic after cancellation. Only the last participant receives
+# the announcement, 600 ms after a 40 or 120 ms join. Both system topics count
+# as a partial view. Preserve cancellation and the parent teardown reserve.
+assert late_join("topic", cost=.04)[0] == system | {"/camera"}
+assert late_join("topic", cost=.04, listener=True)[0] == both_system_topics | {"/camera"}
+assert late_join("topic")[0] == system | {"/camera"}
+assert late_join("topic", listener=True)[0] == both_system_topics | {"/camera"}
+assert late_join("topic", cancel=1.18)[0] == set()
+assert late_join("topic", cost=.18, delay=.80) == (system, 1.25)
+assert late_join("topic", startup=.43)[1] < 1.18
+# Ordinary /rosout discovery has no preceding cancellation.
+assert late_join("topic", cost=.04, listener=True, hint=False)[0] == both_system_topics
+
+
+def late_node_join(**options):
+    return late_join("node", **options)
 
 
 assert late_node_join()[0] == {"/orchard"}
