@@ -45,8 +45,16 @@ $tempRoot = Join-Path (
 [IO.Directory]::CreateDirectory($tempRoot) | Out-Null
 
 $oldProtocol = [Net.ServicePointManager]::SecurityProtocol
+$previousModulePath = $env:PSModulePath
 
 try {
+    # A launcher can pass Core's module directories to Windows PowerShell.
+    # Use this host's own Utility and Archive commands during installation.
+    if ($PSVersionTable.PSVersion.Major -eq 5) {
+        $env:PSModulePath = "$PSHOME\Modules"
+        if ($previousModulePath) { $env:PSModulePath += ";$previousModulePath" }
+    }
+
     # ------------------------------------------------------------------
     # TLS
     # ------------------------------------------------------------------
@@ -637,6 +645,10 @@ try {
     Write-Host 'Startup: blueberry startup enable | disable | status'
 }
 finally {
+    if ($PSVersionTable.PSVersion.Major -eq 5) {
+        $env:PSModulePath = $previousModulePath
+    }
+
     # ------------------------------------------------------------------
     # Restore TLS settings
     # ------------------------------------------------------------------

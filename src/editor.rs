@@ -224,8 +224,8 @@ fn module_root(temp: &Path, version: &str, direct: bool) -> PathBuf {
 
 // Installation must not replace an existing file or publish a partial DLL.
 // The normal launch still verifies every byte and can rebuild an empty cache.
-fn stage_dll(path: &Path, bytes: &[u8]) -> Result<()> {
-    use std::io::{ErrorKind, Read, Write};
+fn publish_dll(path: &Path, bytes: &[u8]) -> Result<()> {
+    use std::io::{ErrorKind, Write};
     use std::os::windows::fs::MetadataExt;
     let folder = path.parent().context("private editor directory")?;
     for part in folder.ancestors() {
@@ -254,6 +254,13 @@ fn stage_dll(path: &Path, bytes: &[u8]) -> Result<()> {
             return Err(e.error).context("publish private editor DLL");
         }
     }
+    Ok(())
+}
+
+fn verify_dll(path: &Path, bytes: &[u8]) -> Result<()> {
+    use std::io::Read;
+    use std::os::windows::fs::MetadataExt;
+
     let meta = std::fs::symlink_metadata(path)?;
     ensure!(
         meta.is_file() && meta.file_attributes() & 0x400 == 0 && meta.len() == bytes.len() as u64,
@@ -278,6 +285,7 @@ fn stage_standalone(temp: &Path) -> Result<()> {
         temp.is_absolute(),
         "expected an absolute temporary directory"
     );
+    let mut files = Vec::with_capacity(4);
     for version in ["2.0.0", "2.4.5"] {
         let (_, name, bytes, _) = EDITOR_FILES
             .iter()
@@ -286,8 +294,17 @@ fn stage_standalone(temp: &Path) -> Result<()> {
         let folder = module_root(temp, version, true)
             .join("PSReadLine")
             .join(version);
-        stage_dll(&folder.join(name), bytes)?;
-        stage_dll(&folder.join("direct-bridge.dll"), BRIDGE)?;
+        files.push((folder.join(name), *bytes));
+        files.push((folder.join("direct-bridge.dll"), BRIDGE));
+    }
+    // Windows can stall for hundreds of milliseconds on the first open of
+    // a newly published DLL. Publish all four before waiting for any of the
+    // reads. Every path, including a concurrent winner, is still verified.
+    for (path, bytes) in &files {
+        publish_dll(path, bytes)?;
+    }
+    for (path, bytes) in &files {
+        verify_dll(path, bytes)?;
     }
     Ok(())
 }

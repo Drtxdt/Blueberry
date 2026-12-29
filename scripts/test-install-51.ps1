@@ -5,6 +5,8 @@ $root = Join-Path ([IO.Path]::GetTempPath()) ('blueberry-install-51-' + [Guid]::
 [IO.Directory]::CreateDirectory($root) | Out-Null
 $legacy = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $installer = Join-Path $PSScriptRoot '../install.ps1'
+$pathTest = Join-Path $PSScriptRoot '../tests/install-module-path.ps1'
+$coreModules = Join-Path $PSHOME 'Modules'
 $manager = Join-Path $PSScriptRoot 'manage-install.ps1'
 $installRoot = Join-Path $root '中文 install'
 $configRoot = Join-Path $root 'config'
@@ -57,7 +59,7 @@ try {
     & $manager -Action Upgrade -PackagePath $PackagePath -InstallRoot $installRoot
     & $legacy -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $manager -Action Rollback -InstallRoot $installRoot
     if ($LASTEXITCODE -ne 0) { throw 'Cross-runtime rollback failed' }
-    & $legacy -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer -PackagePath $PackagePath -InstallRoot $installRoot -ConfigRoot $configRoot -NoPrompt -NoPath
+    & $legacy -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $pathTest -Installer $installer -PackagePath $PackagePath -InstallRoot $installRoot -ConfigRoot $configRoot -CoreModules $coreModules
     if ($LASTEXITCODE -ne 0) { throw 'Repeated bootstrap failed' }
     Assert-StandaloneCache $release.build.private_editors
     if ((Get-FileHash -LiteralPath $config).Hash -ne $before) { throw 'Upgrade changed user configuration' }
@@ -67,8 +69,8 @@ try {
     $bad = Join-Path $root 'invalid.zip'
     [IO.File]::WriteAllText($bad, 'interrupted download')
     [IO.File]::WriteAllText(($bad + '.sha256'), (('0' * 64) + '  invalid.zip'))
-    & $legacy -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $installer -PackagePath $bad -InstallRoot $installRoot -ConfigRoot $configRoot -NoPrompt -NoPath 2>$null
-    if ($LASTEXITCODE -eq 0 -or [IO.File]::Exists((Join-Path $installRoot 'blueberry.exe'))) { throw 'Corrupt package was accepted' }
+    & $legacy -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $pathTest -Installer $installer -PackagePath $bad -InstallRoot $installRoot -ConfigRoot $configRoot -CoreModules $coreModules -BadChecksum
+    if ($LASTEXITCODE -ne 0 -or [IO.File]::Exists((Join-Path $installRoot 'blueberry.exe'))) { throw 'Checksum or module path check failed' }
     Write-Output 'PowerShell 5.1 installation and cross-runtime lifecycle passed.'
 } finally {
     $env:TEMP = $previousTemp
