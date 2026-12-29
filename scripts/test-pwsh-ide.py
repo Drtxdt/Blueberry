@@ -58,8 +58,13 @@ PROFILE = PROFILE.replace("@CHILD_POLICY@", "|".join("$" + name for name in POLI
 
 
 class Session:
+    # The installed-package probe also uses send() with its own constructor.
+    policy_names = ()
+
     def __init__(self, exe, root, *, runtime=None, **ui):
         self.root = root
+        self.policy_names = tuple(name for name in (*POLICY_KEYS, "BB_TEST_DETACH")
+                                  if name in (runtime or {}))
         profile = root / ".config/powershell/Microsoft.PowerShell_profile.ps1"
         profile.parent.mkdir(parents=True)
         profile.write_text(PROFILE)
@@ -96,15 +101,19 @@ class Session:
         if keys:
             os.write(self.fd, keys)
         data = b""
-        end = time.monotonic() + (timeout if timeout else 6 if marker else .07)
+        started = time.monotonic()
+        end = started + (timeout if timeout else 6 if marker else .07)
+        stopped = "deadline"
         while (remain := end - time.monotonic()) > 0 and select.select([self.fd], [], [], remain)[0]:
             try:
                 part = os.read(self.fd, 65536)
             except OSError as error:
                 if error.errno != errno.EIO:
                     raise
+                stopped = "pty-eio"
                 break
             if not part:
+                stopped = "pty-eof"
                 break
             data += part
             self.terminal.feed(part)
@@ -116,6 +125,19 @@ class Session:
                 break
         assert b"not-a-completion-value" not in data
         if marker and marker not in data:
+            if marker == b"bb> " and not keys:
+                # Distinguish a slow first prompt from a closed PTY. Keep
+                # only stage markers, never the profile or environment values.
+                raise AssertionError("missing initial prompt", {
+                    "policy_keys": self.policy_names,
+                    "stopped": stopped,
+                    "wait_ms": round((time.monotonic() - started) * 1000, 3),
+                    "bytes_received": len(data),
+                    "banner_seen": b"PowerShell " in data,
+                    "cursor_queries": data.count(b"\033[6n"),
+                    "profile_started": (self.root/"host-policy").is_file(),
+                    "child_marker": (self.root/"child-policy").is_file(),
+                })
             raise AssertionError((marker, [s.strip()[:78] for s in self.screen.display if s.strip()][-6:]))
         return data
 
@@ -141,8 +163,10 @@ class Session:
     def expect_exit(self, keys, code, timeout):
         # PTY hangup can precede a waitable exit. Submit once and share
         # the original budget between draining output and reaping the host.
-        deadline = time.monotonic() + timeout
-        self.send(keys, timeout=timeout)
+        started = time.monotonic()
+        deadline = started + timeout
+        output = self.send(keys, timeout=timeout)
+        drained = time.monotonic()
         while True:
             pid, status = os.waitpid(self.pid, os.WNOHANG)
             if pid:
@@ -152,7 +176,24 @@ class Session:
                 return
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise AssertionError(f"pwsh host did not exit with code {code} within {timeout}s")
+                # The budget covers typing too. A partial echo alone does
+                # not tell us whether the shell executed the command.
+                details = {
+                    "policy_keys": self.policy_names,
+                    "drain_ms": round((drained - started) * 1000, 3),
+                    "elapsed_ms": round((time.monotonic() - started) * 1000, 3),
+                    "bytes_received": len(output),
+                    "cursor_queries": output.count(b"\033[6n"),
+                }
+                if code == 47:
+                    command = keys.rstrip(b"\r").decode("ascii")
+                    visible = "\n".join(self.screen.display)
+                    details["visible_prefix"] = max(i for i in range(len(command) + 1)
+                                                    if command[:i] in visible)
+                    details["input_length"] = len(command)
+                    details["once_marker"] = (self.root/"once").is_file()
+                raise AssertionError(f"pwsh host did not exit with code {code} within {timeout}s",
+                                     details)
             time.sleep(min(.005, remaining))
 
     def close(self):

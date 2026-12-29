@@ -1,5 +1,6 @@
 """Regression checks for the PTY collector, independent of product timing."""
 
+import errno
 from importlib.util import find_spec
 from pathlib import Path
 import runpy
@@ -50,7 +51,7 @@ class UnixBenchmarkTests(unittest.TestCase):
         session = cls.__new__(cls)
         session.pid = 42
         session.send = mock.Mock()
-        with mock.patch("time.monotonic", side_effect=[10., 10.1]), \
+        with mock.patch("time.monotonic", side_effect=[10., 10.05, 10.1]), \
                 mock.patch("time.sleep") as sleep, \
                 mock.patch("os.waitpid", side_effect=[(0, 0), (42, 47 << 8)]):
             session.expect_exit(b"exit 47\r", 47, timeout=2)
@@ -67,12 +68,55 @@ class UnixBenchmarkTests(unittest.TestCase):
         # Reading output already exhausted the deadline. No extra grace
         # period and leave the live child to the existing cleanup path.
         session.pid = 42
-        with mock.patch("time.monotonic", side_effect=[10., 12.]), \
+        session.send = mock.Mock(return_value=b"PRIVATE\033[6n")
+        session.terminal = mock.Mock()
+        session.terminal.screen.display = ["bb> exit 4"]
+        session.policy_names = ("DOTNET_TC_CallCountThreshold",)
+        with tempfile.TemporaryDirectory() as td, \
+                mock.patch("time.monotonic", side_effect=[10., 12., 12., 12.]), \
                 mock.patch("time.sleep") as sleep, mock.patch("os.waitpid", return_value=(0, 0)), \
-                self.assertRaisesRegex(AssertionError, "did not exit"):
+                self.assertRaisesRegex(AssertionError, "did not exit") as caught:
+            session.root = Path(td)
             session.expect_exit(b"exit 47\r", 47, timeout=2)
+        session.send.assert_called_once_with(b"exit 47\r", timeout=2)
         sleep.assert_not_called()
         self.assertEqual(session.pid, 42)
+        self.assertNotIn("PRIVATE", str(caught.exception))
+        self.assertNotIn("exit 4", str(caught.exception))
+        self.assertEqual(caught.exception.args[1], {
+            "policy_keys": session.policy_names, "drain_ms": 2000, "elapsed_ms": 2000,
+            "bytes_received": 11, "cursor_queries": 1, "visible_prefix": 6,
+            "input_length": 7, "once_marker": False,
+        })
+
+    @unittest.skipUnless(find_spec("pyte"), "pwsh PTY fixture needs pyte")
+    def test_pwsh_missing_prompt_records_stages_without_terminal_contents(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            cls = runpy.run_path(str(scripts / "test-pwsh-ide.py"))["Session"]
+        # Installed provides its own constructor, so no policy names are set.
+        session = cls.__new__(cls)
+        session.fd, session.tail = 42, b""
+        session.terminal = mock.Mock()
+        banner = b"PowerShell 7.6.6\r\nPRIVATE"
+        with tempfile.TemporaryDirectory() as td:
+            session.root = Path(td)
+            (session.root/"host-policy").write_bytes(b"PRIVATE")
+            for stop, last in (("deadline", None), ("pty-eio", OSError(errno.EIO, "hangup")),
+                               ("pty-eof", b"")):
+                ready = [([42], [], []), ([42] if last is not None else [], [], [])]
+                with self.subTest(stop=stop), mock.patch("select.select", side_effect=ready), \
+                        mock.patch("os.read", side_effect=[banner, last]), \
+                        self.assertRaisesRegex(AssertionError, "missing initial prompt") as caught:
+                    session.send(marker=b"bb> ", timeout=12)
+                self.assertNotIn("PRIVATE", str(caught.exception))
+                info = caught.exception.args[1]
+                self.assertEqual(info["stopped"], stop)
+                self.assertEqual(info["policy_keys"], ())
+                self.assertTrue(info["profile_started"])
+                self.assertFalse(info["child_marker"])
+                self.assertTrue(info["banner_seen"])
+                self.assertEqual(info["bytes_received"], len(banner))
 
     def test_f6_diagnostic_distinguishes_colour_digits_from_git_text(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
