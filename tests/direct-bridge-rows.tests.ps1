@@ -41,4 +41,40 @@ $character = $cells.GetType().GetElementType().GetField('Character')
 foreach ($cell in $cells) {
     if ($character.GetValue($cell) -ne [char]0) { throw 'Scratch buffer retained console text' }
 }
+
+# Count editor measurements using the real viewport. Only the dispatch
+# that just cleared a menu with enough space may reuse that measurement.
+$boundsReads = [int[]]@(0)
+$bounds = [Func[int[]]]{
+    $boundsReads[0]++
+    return ,([int[]]@(0,0,0,0))
+}
+$bridge.GetField('editorBufferBounds',$flags).SetValue($null,$bounds)
+$bridge.GetField('paintedWidth',$flags).SetValue($null,[Console]::WindowWidth)
+$bridge.GetField('paintedRows',$flags).SetValue($null,[Console]::WindowHeight)
+$bridge.GetField('paintedLayout',$flags).SetValue($null,$true)
+$cache = $bridge.GetField('keyLayout',$flags)
+$clear = $bridge.GetMethod('Clear',$flags)
+$owned.Clear()
+$owned.Add('missing')
+[Console]::SetCursorPosition(0,0)
+$clear.Invoke($null,@($false,$true))
+$layout = $cache.GetValue($null)
+if ($null -eq $layout -or $boundsReads[0] -ne 1) { throw 'No measured menu layout' }
+$request = [Collections.Generic.Dictionary[string,object]]::new()
+$bridge.GetMethod('AddGeometry',$flags).Invoke($null,@($request,$layout))
+if ($boundsReads[0] -ne 1 -or $request['available_rows'] -lt 12) { throw 'Remeasured immediately' }
+# Even an unhandled key must consume the saved layout.
+$null = $bridge.GetMethod('EditorKey',$flags).Invoke($null,@($null,$null,$false))
+if ($null -ne $cache.GetValue($null)) { throw 'Layout leaked past dispatch' }
+if (!$bridge.GetMethod('PrepareFrame',$flags).Invoke($null,$snapshot) -or $boundsReads[0] -ne 2) {
+    throw 'Frame did not recheck editor bounds'
+}
+$owned.Add('missing')
+$clear.Invoke($null,@($false,$false))
+if ($null -ne $cache.GetValue($null)) { throw 'Ordinary clear supplied a key layout' }
+[Console]::SetCursorPosition(0,[Console]::WindowHeight - 12)
+$owned.Add('missing')
+$clear.Invoke($null,@($false,$true))
+if ($boundsReads[0] -ne 4 -or $null -ne $cache.GetValue($null)) { throw 'Short viewport supplied a key layout' }
 [Console]::WriteLine('BB_ROWS_OK')

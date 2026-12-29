@@ -420,7 +420,7 @@ namespace Blueberry.Direct {
                             editorReadTracePoints=(Func<long[]>)Public("GetEditorReadTracePoints",typeof(Func<long[]>));
                     }
                     editorRegistration = (IDisposable)api.GetMethod("RegisterEditorIntegration").Invoke(null, new object[] {
-                        1, (Action<string,string>)Begin, (Action)delegate { ConfirmNativeEdit(); Clear(); },
+                        1, (Action<string,string>)Begin, (Action)delegate { ConfirmNativeEdit(); Clear(forKey:true); },
                         (Func<ConsoleKeyInfo?,object,bool,bool>)EditorKey,
                         (Action)delegate { ConfirmNativeEdit(); if (editing && AutomaticMenu && !nativeHistory) Query("query"); },
                         (Action)delegate { Refresh(); }, (Action)End, (Action<string>)Disable
@@ -689,6 +689,10 @@ namespace Blueberry.Direct {
             if (!PlainInputOnly()) Clear();
         }
         static bool EditorKey(ConsoleKeyInfo? key, object nativeHandler, bool builtin) {
+            // This geometry belongs to the current dispatch only. A queued
+            // arrow will take its own measurement after the preceding reply.
+            var measured=keyLayout;
+            keyLayout=null;
             if (!editing || !AutomaticMenu || !key.HasValue) return false;
             // One query can follow many separate PSReadLine dispatches.
             // Keep just the first dispatch clock, never the text or keys.
@@ -764,7 +768,7 @@ namespace Blueberry.Direct {
                         Query("cancel"); ResetNavigation(); displayed=null; return false;
                     }
                 }
-                Navigate(k); return true;
+                Navigate(k,k.Key==ConsoleKey.F1 ? null : measured); return true;
             }
             if (k.Key == ConsoleKey.Tab) { AcceptAfterNavigation(); return true; }
             ResetNavigation(); displayed=null;
@@ -789,7 +793,7 @@ namespace Blueberry.Direct {
             nativeEditPending=false; nativeEditBefore=null;
         }
         static void ResetNavigation() { navigationPending=false; navigationKeys.Clear(); }
-        static void Navigate(ConsoleKeyInfo key) {
+        static void Navigate(ConsoleKeyInfo key, Layout? measured=null) {
             if (navigationPending) { navigationKeys.Enqueue(key); return; }
             // Never wait for more input. Once a frame is acknowledged, drain
             // only adjacent, identical arrows that already passed dispatch.
@@ -805,7 +809,7 @@ namespace Blueberry.Direct {
                     steps++;
                 }
             }
-            SendKey(key,"menu_key",steps);
+            SendKey(key,"menu_key",steps,measured);
         }
         static void AcceptAfterNavigation() {
             // Acceptance is already an explicit ordered operation. Arrows never
@@ -982,7 +986,7 @@ namespace Blueberry.Direct {
             if (original.Method.Name == "AcceptLine" || original.Method.Name == "ValidateAndAcceptLine") { displayed = null; return; }
             Query("query");
         }
-        static void SendKey(ConsoleKeyInfo key, string operation="ui_key", int steps=1) {
+        static void SendKey(ConsoleKeyInfo key, string operation="ui_key", int steps=1, Layout? measured=null) {
             firstKeyQpc=0;
             firstReadQpc=null;
             string line; int cursor; buffer(out line, out cursor); revision++;
@@ -994,7 +998,7 @@ namespace Blueberry.Direct {
                 {"candidate_id",displayed == null ? null : Json.String(displayed,"candidate_id")}
             };
             if (steps>1) message["arrow_steps"]=steps;
-            AddGeometry(message);
+            AddGeometry(message,measured);
             navigationPending=operation=="menu_key";
             Send(message);
             displayed=null;
@@ -1393,6 +1397,7 @@ namespace Blueberry.Direct {
         }
         static int paintedWidth, paintedRows, paintedFirst, paintedMenuTop;
         static bool paintedLayout;
+        static Layout? keyLayout;
         struct Layout {
             internal Info Info;
             internal int First, Last, Above, Below, Width, Rows, InputRow, InputColumn;
@@ -1449,9 +1454,10 @@ namespace Blueberry.Direct {
             layout.Above=Math.Max(0,Math.Min(layout.Rows,layout.First-info.Window.Top));
             layout.Below=Math.Max(0,Math.Min(layout.Rows,info.Window.Bottom-layout.Last));
         }
-        static void AddGeometry(Dictionary<string,object> message) {
+        static void AddGeometry(Dictionary<string,object> message, Layout? measured=null) {
             Layout layout;
-            if (!MeasureLayout(out layout)) return;
+            if (measured.HasValue) layout=measured.Value;
+            else if (!MeasureLayout(out layout)) return;
             if(nativeOverlay==null && Json.String(message,"event")!="cancel") {
                 int desired=Math.Min(12,Math.Max(0,layout.Rows-(layout.Last-layout.First+1)));
                 int missing=Math.Max(0,desired-layout.Below);
@@ -1559,7 +1565,8 @@ namespace Blueberry.Direct {
                 y+=count;
             }
         }
-        static void Clear(bool forgetLayout=false) {
+        static void Clear(bool forgetLayout=false, bool forKey=false) {
+            keyLayout=null;
             if(nativeOverlay!=null) {
                 if(forgetLayout) paintedLayout=false;
                 bool hadFrame;bool wasVisible=nativeOverlay.Close(out hadFrame);
@@ -1582,6 +1589,9 @@ namespace Blueberry.Direct {
                     text.Append("\x1b[").Append(layout.Info.Cursor.Y-layout.Info.Window.Top+1).Append(';').Append(layout.Info.Cursor.X-layout.Info.Window.Left+1).Append("H");
                     Console.Write(text.ToString());
                 }
+                // Reuse only the unchanged viewport with a full menu reserve.
+                // PrepareFrame still checks the actual size before painting.
+                if (forKey && !resized && layout.Below>=12) keyLayout=layout;
                 if(resized) {
                     // Reflow the logical edit through PSReadLine itself. A menu
                     // resize must never reconstruct prompt/history from cells.
