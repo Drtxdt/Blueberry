@@ -150,6 +150,35 @@ function Assert-PerformanceArtifactsPackaged {
         $declared = @($manifest.performance_artifacts | ForEach-Object { [string]$_ })
         $records = @{}
         foreach ($record in @($manifest.files)) { $records[[string]$record.path] = $record }
+        $editors = $manifest.build.private_editors
+        if ($editors.PSObject.Properties['direct_module_tree']) {
+            Assert-Test ($editors.direct_module_tree -eq 1) 'Known standalone editor layout'
+            $actual = @($records.Keys | Where-Object { $_.StartsWith('direct-editors/', [StringComparison]::OrdinalIgnoreCase) })
+            Assert-Test ($actual.Count -eq ($editors.files.Count + 2)) 'Standalone tree has only the two direct modules'
+            foreach ($version in @('2.0.0', '2.4.5')) {
+                $module = "direct-editors/$version/PSReadLine/$version"
+                $expected = @{'direct-bridge.dll' = $editors.standalone_cache.bridge_sha256}
+                foreach ($asset in $editors.files) {
+                    if ($asset.version -cne $version) { continue }
+                    # The direct templates add bridge loading and initialization.
+                    $relative = $asset.path.Replace('\', '/')
+                    $expected[$relative] = if ($relative -notin @('PSReadLine.psd1', 'PSReadLine.psm1')) { $asset.sha256 }
+                }
+                foreach ($relative in $expected.Keys) {
+                    $path = "$module/$relative"
+                    $item = $zip.GetEntry($path)
+                    Assert-Test ($null -ne $item -and $item.Length -gt 0 -and $records.ContainsKey($path)) "Standalone asset packaged at $path"
+                    $stream = $item.Open()
+                    $sha = [Security.Cryptography.SHA256]::Create()
+                    try { $hash = ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '') }
+                    finally { $sha.Dispose(); $stream.Dispose() }
+                    Assert-Test ($hash -eq $records[$path].sha256) "Standalone asset matches manifest for $path"
+                    if ($expected[$relative]) {
+                        Assert-Test ($hash -eq $expected[$relative]) "Standalone asset matches embedded build for $path"
+                    }
+                }
+            }
+        }
         $declaredSet = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach ($path in $declared) {
             $extension = [IO.Path]::GetExtension($path).ToLowerInvariant()

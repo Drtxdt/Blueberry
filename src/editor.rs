@@ -38,6 +38,7 @@ pub fn build_identity() -> serde_json::Value {
             .expect("pinned editor metadata");
     value["files"] = serde_json::json!(EDITOR_FILES.iter().map(|(version,path,_,hash)|
         serde_json::json!({"version":version,"path":path,"sha256":hash})).collect::<Vec<_>>());
+    value["direct_module_tree"] = serde_json::json!(1);
     value["standalone_cache"] = serde_json::json!({
         "version": 1,
         "bridge_sha256": format!("{:x}", Sha256::digest(BRIDGE))
@@ -257,20 +258,20 @@ fn publish_dll(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn verify_dll(path: &Path, bytes: &[u8]) -> Result<()> {
+fn verify_asset(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Read;
     use std::os::windows::fs::MetadataExt;
 
     let meta = std::fs::symlink_metadata(path)?;
     ensure!(
         meta.is_file() && meta.file_attributes() & 0x400 == 0 && meta.len() == bytes.len() as u64,
-        "unexpected cached DLL"
+        "unexpected private editor asset"
     );
     let mut cached = Vec::with_capacity(bytes.len());
     std::fs::File::open(path)?
         .take(bytes.len() as u64 + 1)
         .read_to_end(&mut cached)?;
-    ensure!(cached == bytes, "unexpected cached DLL content");
+    ensure!(cached == bytes, "unexpected private editor asset content");
     Ok(())
 }
 
@@ -304,7 +305,7 @@ fn stage_standalone(temp: &Path) -> Result<()> {
         publish_dll(path, bytes)?;
     }
     for (path, bytes) in &files {
-        verify_dll(path, bytes)?;
+        verify_asset(path, bytes)?;
     }
     Ok(())
 }
@@ -330,17 +331,36 @@ fn install_selected(
     let Some(version) = version.filter(|v| v == "2.0.0" || v == "2.4.5") else {
         return Ok(None);
     };
-    let module_root = module_root(&std::env::temp_dir(), &version, direct);
-    let module = module_root.join("PSReadLine").join(&version);
+    // Bare executables and incomplete bundles keep the embedded fallback.
+    // Never modify a packaged module during launch.
+    if direct
+        && let Ok(exe) = std::env::current_exe()
+        && let Some(editor) = exe
+            .parent()
+            .and_then(|path| select_packaged(path, &version))
+    {
+        return Ok(Some(editor));
+    }
+    let root = module_root(&std::env::temp_dir(), &version, direct);
+    module_assets(root, &version, direct, install_asset).map(Some)
+}
+
+fn module_assets(
+    module_root: PathBuf,
+    version: &str,
+    direct: bool,
+    mut use_file: impl FnMut(&Path, &[u8]) -> Result<()>,
+) -> Result<SelectedEditor> {
+    let module = module_root.join("PSReadLine").join(version);
     let mut dll_sha256 = String::new();
     if direct {
-        install_asset(&module.join("direct-bridge.dll"), BRIDGE)?;
+        use_file(&module.join("direct-bridge.dll"), BRIDGE)?;
     }
     for (_, path, bytes, hash) in EDITOR_FILES.iter().filter(|(v, ..)| *v == version) {
         if direct && let Some(script) = direct_script(path, bytes)? {
-            install_asset(&module.join(path), script.as_bytes())?;
+            use_file(&module.join(path), script.as_bytes())?;
         } else {
-            install_asset(&module.join(path), bytes)?;
+            use_file(&module.join(path), bytes)?;
         }
         if is_editor_dll(path) {
             dll_sha256 = (*hash).into();
@@ -350,11 +370,102 @@ fn install_selected(
         !dll_sha256.is_empty(),
         "private editor is missing from this build"
     );
-    Ok(Some(SelectedEditor {
+    Ok(SelectedEditor {
         module_root,
         manifest: module.join("PSReadLine.psd1"),
         dll_sha256,
-    }))
+    })
+}
+
+// A release may ship the complete direct module next to the executable.
+// Only the selected version's root becomes a PSModulePath entry.
+// Accept only the exact tree for one version, including nested polyfills.
+const PACKAGE_EDITORS: &str = "direct-editors";
+
+fn check_editor_directory(path: &Path) -> Result<()> {
+    use std::os::windows::fs::MetadataExt;
+    let metadata = std::fs::symlink_metadata(path)?;
+    ensure!(
+        metadata.is_dir() && metadata.file_attributes() & 0x400 == 0,
+        "unexpected private editor directory"
+    );
+    Ok(())
+}
+
+fn packaged_editor(package: &Path, version: &str) -> Result<SelectedEditor> {
+    use std::collections::BTreeSet;
+    let root = package.join(PACKAGE_EDITORS).join(version);
+    for p in root.ancestors().collect::<Vec<_>>().into_iter().rev() {
+        check_editor_directory(p)?;
+    }
+    let mut expected = BTreeSet::new();
+    let mut dirs = BTreeSet::from([root.clone()]);
+    let selected = module_assets(root.clone(), version, true, |file, data| {
+        expected.insert(file.to_owned());
+        let parent = file.parent().context("editor asset parent")?;
+        let mut folder = root.clone();
+        for part in parent.strip_prefix(&root)? {
+            folder.push(part);
+            if dirs.insert(folder.clone()) {
+                check_editor_directory(&folder)?;
+            }
+        }
+        verify_asset(file, data)
+    })?;
+    for dir in &dirs {
+        for entry in std::fs::read_dir(dir)? {
+            let path = entry?.path();
+            ensure!(
+                dirs.contains(&path) || expected.contains(&path),
+                "unexpected private module entry"
+            );
+        }
+    }
+    Ok(selected)
+}
+
+fn stage_package(package: &Path) -> Result<()> {
+    ensure!(package.is_absolute(), "expected a package directory");
+    let parent = package.join(PACKAGE_EDITORS);
+    std::fs::create_dir(&parent)?;
+    for version in ["2.0.0", "2.4.5"] {
+        module_assets(parent.join(version), version, true, |path, bytes| {
+            use std::io::Write;
+            std::fs::create_dir_all(path.parent().context("editor asset parent")?)?;
+            std::fs::File::create_new(path)?.write_all(bytes)?;
+            Ok(())
+        })?;
+        packaged_editor(package, version)?;
+    }
+    Ok(())
+}
+
+/// Only the release builder requests a new module tree in its staging directory.
+pub fn stage_package_editors() -> Result<()> {
+    let exe = std::env::current_exe()?;
+    stage_package(exe.parent().context("package executable directory")?)
+}
+
+fn select_packaged(package: &Path, version: &str) -> Option<SelectedEditor> {
+    use std::os::windows::ffi::OsStrExt;
+    use std::path::{Component, Prefix};
+    // Do not add a UNC path or a path PowerShell could expand to PSModulePath.
+    let drive = matches!(package.components().next(), Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::Disk(_)));
+    if !drive
+        || !package.is_absolute()
+        || package.to_str()?.contains([';', '*', '?', '[', ']', '%'])
+        || std::fs::symlink_metadata(package.join(PACKAGE_EDITORS)).is_err()
+    {
+        return None;
+    }
+    let editor = packaged_editor(package, version).ok()?;
+    // Windows PowerShell may not resolve long paths even if Rust can.
+    let folder = editor.manifest.parent()?;
+    EDITOR_FILES
+        .iter()
+        .filter(|(v, ..)| *v == version)
+        .all(|(_, path, ..)| folder.join(path).as_os_str().encode_wide().count() < 260)
+        .then_some(editor)
 }
 
 #[cfg(test)]
@@ -427,6 +538,65 @@ mod tests {
                 script.strip_suffix(PREPARE_BRIDGE).unwrap(),
                 std::fs::read_to_string(stock.manifest.with_file_name("PSReadLine.psm1"))?
             );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn package_editors_match_the_standalone_cache_and_reject_extra_files() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let package = dir.path().join("Blueberry standalone");
+        std::fs::create_dir(&package)?;
+        stage_package(&package)?;
+        assert!(stage_package(&package).is_err());
+        for version in ["2.0.0", "2.4.5"] {
+            let editor = select_packaged(&package, version).unwrap();
+            let root = editor.module_root;
+            let module = editor.manifest.parent().unwrap();
+            let reference = module_assets(dir.path().join(version), version, true, install_asset)?;
+            assert_eq!(reference.dll_sha256, editor.dll_sha256);
+            assert_eq!(
+                std::fs::read(&editor.manifest)?,
+                std::fs::read(&reference.manifest)?
+            );
+            for extra in [root.join("other.psm1"), module.join("extra.dll")] {
+                std::fs::write(&extra, b"untrusted")?;
+                assert!(select_packaged(&package, version).is_none());
+                assert_eq!(std::fs::read(&extra)?, b"untrusted");
+                std::fs::remove_file(&extra)?;
+            }
+            let bridge = module.join("direct-bridge.dll");
+            let mut files = vec![editor.manifest.clone(), bridge];
+            if version == "2.4.5" {
+                files.push(module.join("netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll"));
+            }
+            for file in &files {
+                let original = std::fs::read(file)?;
+                let mut changed = original.clone();
+                changed[0] ^= 1;
+                std::fs::write(file, &changed)?;
+                assert!(select_packaged(&package, version).is_none());
+                assert_eq!(std::fs::read(file)?, changed);
+                std::fs::write(file, original)?;
+                assert!(select_packaged(&package, version).is_some());
+            }
+            std::fs::remove_file(module.join("PSReadLine.psm1"))?;
+            assert!(select_packaged(&package, version).is_none());
+            if version == "2.0.0" {
+                assert!(select_packaged(&package, "2.4.5").is_some());
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn package_path_must_be_a_literal_module_search_entry() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        for name in ["two;entries", "module[1]", "%TEMP%"] {
+            let package = temp.path().join(name);
+            std::fs::create_dir(&package)?;
+            stage_package(&package)?;
+            assert!(select_packaged(&package, "2.4.5").is_none());
         }
         Ok(())
     }

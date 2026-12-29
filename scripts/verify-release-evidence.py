@@ -92,6 +92,52 @@ def sha256_zip_member(archive, name):
     return digest.hexdigest().upper()
 
 
+def check_direct_editors(archive, editors):
+    """Bind the optional standalone files to the measured executable's editor identity."""
+    names = {item.filename for item in archive.infolist() if not item.is_dir()
+             and item.filename.casefold().startswith("direct-editors/")}
+    if "direct_module_tree" not in editors:
+        require(not names, "standalone editor tree missing build identity")
+        return
+    require(type(editors["direct_module_tree"]) is int and editors["direct_module_tree"] == 1,
+            "unknown standalone editor layout")
+    bridge = editors.get("standalone_cache", {}).get("bridge_sha256")
+    require(isinstance(bridge, str) and HEX64.fullmatch(bridge), "missing standalone bridge digest")
+    expected = {}
+    for version in ("2.0.0", "2.4.5"):
+        root = f"direct-editors/{version}/PSReadLine/{version}/"
+        expected[root + "direct-bridge.dll"] = bridge.upper()
+        for item in editors["files"]:
+            if item["version"] != version:
+                continue
+            path = item["path"]
+            require(path and path not in (".", "direct-bridge.dll") and "\\" not in path and ":" not in path
+                    and not PurePosixPath(path).is_absolute() and ".." not in PurePosixPath(path).parts
+                    and PurePosixPath(path).as_posix() == path, "invalid standalone editor asset path")
+            expected[root + path] = item["sha256"].upper()
+        require(all(root + name in expected for name in ("PSReadLine.psd1", "PSReadLine.psm1")),
+                "incomplete standalone editor templates")
+    require(names == set(expected) and len({name.casefold() for name in names}) == len(names),
+            "standalone editor files differ from build identity")
+    # Layout 1 uses exactly two edits to the original launch scripts.
+    # Verify the loader directives and compare the remaining bytes to the
+    # embedded sources, even if release.json matches a modified script.
+    header = b"RequiredAssemblies = 'direct-bridge.dll'\r\nRootModule ="
+    suffix = b"\r\n[Blueberry.Direct.Bridge]::PrepareDirectModule([Microsoft.PowerShell.PSConsoleReadLine])\r\n"
+    for name, digest in expected.items():
+        if name.endswith("/PSReadLine.psd1"):
+            data = archive.read(name)
+            require(data.count(header) == 1, "standalone manifest bridge missing")
+            actual = hashlib.sha256(data.replace(header, b"RootModule =", 1)).hexdigest().upper()
+        elif name.endswith("/PSReadLine.psm1"):
+            data = archive.read(name)
+            require(data.endswith(suffix), "standalone module initialization missing")
+            actual = hashlib.sha256(data.removesuffix(suffix)).hexdigest().upper()
+        else:
+            actual = sha256_zip_member(archive, name)
+        require(actual == digest, f"standalone editor content mismatch for {name}")
+
+
 def evidence_file_path(root, relative):
     require(isinstance(relative, str) and bool(relative), "evidence path must be a nonempty string")
     parts = PurePosixPath(relative).parts
@@ -987,6 +1033,7 @@ def verify(evidence_path, package_path, commit, public_beta6_package, ci_run_id=
             require(item.get("sha256", "").upper() == sha256_zip_member(archive, path), f"package file hash mismatch: {path}")
             if "bytes" in item:
                 require(item["bytes"] == archive.getinfo(path).file_size, f"package file size mismatch: {path}")
+        check_direct_editors(archive, editors)
         records = [item for item in files if item.get("path") == "blueberry.exe"]
         require(len(records) == 1 and records[0].get("sha256", "").upper() == executable_hash, "manifest EXE SHA-256 mismatch")
     package_kind = manifest.get("package_kind", "legacy")

@@ -320,6 +320,9 @@ enum StartupAction {
     /// Prepare standalone editor DLLs in the temporary cache without enabling a profile.
     #[cfg(windows)]
     Prepare,
+    #[cfg(windows)]
+    #[value(hide = true)]
+    StagePackage,
     #[value(hide = true)]
     PrepareRollback,
     Enable,
@@ -1640,6 +1643,15 @@ fn execute() -> Result<u32> {
                     );
                     blueberry::editor::prepare_standalone()?;
                     println!("Prepared standalone PowerShell editor DLLs.");
+                    return Ok(0);
+                }
+                #[cfg(windows)]
+                StartupAction::StagePackage => {
+                    anyhow::ensure!(
+                        profile.is_none() && !owned_only,
+                        "staging the standalone package does not accept profile options"
+                    );
+                    blueberry::editor::stage_package_editors()?;
                     return Ok(0);
                 }
                 StartupAction::PrepareRollback => "prepare-rollback",

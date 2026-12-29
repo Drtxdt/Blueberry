@@ -70,6 +70,68 @@ def nested_probe(transport, variant, shell, editor, runtime, commit, digest):
                                 hot_menu_p95_ms=20.0, navigation_p95_ms=8.0)))
 
 
+class StandaloneEditorTests(unittest.TestCase):
+    def setUp(self):
+        def digest(data):
+            return hashlib.sha256(data).hexdigest()
+
+        self.members = {}
+        self.bridge = b"bridge"
+        self.editors = dict(direct_module_tree=1, files=[],
+                            standalone_cache={"version": 1, "bridge_sha256": digest(self.bridge)})
+        for version in ("2.0.0", "2.4.5"):
+            root = f"direct-editors/{version}/PSReadLine/{version}/"
+            self.members[root + "direct-bridge.dll"] = self.bridge
+            source = {"PSReadLine.psd1": b"@{\r\nRootModule = 'PSReadLine.psm1'\r\n}",
+                      "PSReadLine.psm1": b"# Original script\r\n",
+                      "netstd/support.dll": version.encode("ascii")}
+            for name, data in source.items():
+                self.editors["files"].append(dict(version=version, path=name, sha256=digest(data)))
+                self.members[root + name] = data
+            self.members[root + "PSReadLine.psd1"] = (
+                b"@{\r\nRequiredAssemblies = 'direct-bridge.dll'\r\nRootModule = 'PSReadLine.psm1'\r\n}")
+            self.members[root + "PSReadLine.psm1"] += (
+                b"\r\n[Blueberry.Direct.Bridge]::PrepareDirectModule([Microsoft.PowerShell.PSConsoleReadLine])\r\n")
+        self.root = "direct-editors/2.4.5/PSReadLine/2.4.5/"
+
+    @staticmethod
+    def check(files, editors):
+        from io import BytesIO
+        buf = BytesIO()
+        with zipfile.ZipFile(buf, "w") as output:
+            for path, content in files.items():
+                output.writestr(path, content)
+        with zipfile.ZipFile(buf) as archive:
+            validator.check_direct_editors(archive, editors)
+
+    def test_standalone_tree_or_legacy_package(self):
+        self.check(self.members, self.editors)
+        self.check({}, {})
+        with self.assertRaisesRegex(ValueError, "missing build identity"):
+            self.check(self.members, {})
+        with self.assertRaisesRegex(ValueError, "unknown standalone"):
+            self.check(self.members, dict(self.editors, direct_module_tree=2))
+
+    def test_exact_members_and_contents(self):
+        for name in ("PSReadLine.psd1", "PSReadLine.psm1", "netstd/support.dll", "direct-bridge.dll"):
+            key = self.root + name
+            with self.subTest(file=name):
+                contents = dict(self.members)
+                contents[key] = b"changed" + contents[key]
+                with self.assertRaisesRegex(ValueError, "content mismatch"):
+                    self.check(contents, self.editors)
+                del contents[key]
+                with self.assertRaisesRegex(ValueError, "files differ"):
+                    self.check(contents, self.editors)
+        with self.assertRaisesRegex(ValueError, "files differ"):
+            self.check({**self.members, self.root + "extra.psm1": b""}, self.editors)
+
+    def test_standalone_templates_must_load_the_bridge(self):
+        for name in ("PSReadLine.psd1", "PSReadLine.psm1"):
+            with self.subTest(file=name), self.assertRaisesRegex(ValueError, "missing"):
+                self.check({**self.members, self.root + name: b""}, self.editors)
+
+
 class ReleaseEvidenceTests(unittest.TestCase):
     def test_diagnostic_or_unfrozen_probe_cannot_qualify(self):
         environment = dict(machine_id='machine', power_policy='balanced', profile_sha256='a', terminal_rows=30, terminal_columns=120)

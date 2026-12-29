@@ -1151,8 +1151,7 @@ function New-SnapshotPlan {
     $snapshotRoot = "previous/$id"
     [void](Assert-PathAvailable -Root $Root -RelativePath $snapshotRoot)
     $stageRoot = Join-Path $Transaction.directory "snapshot-$id"
-    $stageFiles = Join-Path $stageRoot 'files'
-    [IO.Directory]::CreateDirectory($stageFiles) | Out-Null
+    [IO.Directory]::CreateDirectory($stageRoot) | Out-Null
     $recordMap = @{}
     foreach ($record in $Transaction.records) { $recordMap[$record.path] = $record }
     $records = [Collections.Generic.List[object]]::new()
@@ -1161,12 +1160,13 @@ function New-SnapshotPlan {
         $old = $recordMap[$relative]
         $snapshotRelative = "$snapshotRoot/files/$relative"
         [void](Assert-PathAvailable -Root $Root -RelativePath $snapshotRelative)
-        $stageDestination = Join-Path $stageFiles ($relative.Replace('/', '\'))
-        [IO.Directory]::CreateDirectory((Split-Path -Parent $stageDestination)) | Out-Null
-        Copy-Item -LiteralPath $old.source -Destination $stageDestination -Force
-        if ((Get-Sha256 $stageDestination) -ne $old.sha256) { throw "上一版快照暂存 SHA-256 不一致: $relative" }
+        # The transaction already holds an independent, verified copy.
+        # Check it again here. Commit-SnapshotPlan copies each file to a
+        # new location and checks the bytes before publishing the snapshot.
+        $source = Get-RegularFileRecord -Path $old.source -Label "上一版事务备份 $relative"
+        if ((Get-Sha256 $source.FullName) -ne $old.sha256) { throw "上一版事务备份 SHA-256 不一致: $relative" }
         $records.Add([pscustomobject]@{
-                path = $relative; snapshot_path = $snapshotRelative; source = $stageDestination
+                path = $relative; snapshot_path = $snapshotRelative; source = $source.FullName
                 sha256 = $old.sha256; bytes = $old.bytes
             })
     }
