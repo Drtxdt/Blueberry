@@ -627,6 +627,112 @@ end
                 editor.close()
 
 
+def fish_vi_shortcuts(exe):
+    """Exercise the two native vi keymaps without submitting an edit."""
+    from unix_pwsh_screen import TerminalScreen
+
+    class ViEditor(Editor):
+        def send(self, *args, **kwargs):
+            data = super().send(*args, **kwargs)
+            self.terminal.feed(data)
+            return data
+
+        def vi_line(self, mode, text, point=None):
+            value = self.check(text, point)
+            assert (self.root/"keymap").read_text() == mode, (mode, value)
+            return value
+
+    config = r"""
+if functions -q fish_vi_key_bindings
+    fish_vi_key_bindings
+else
+    printf missing > "$HOME/no-vi-functions"
+end
+""" + FISH_BASE + r"""
+function _bb_vi_read
+    printf '%s' "$fish_bind_mode" > "$HOME/keymap"
+    _bb_read
+end
+bind -M insert \e\[21~ _bb_vi_read
+bind -M default \e\[21~ _bb_vi_read
+"""
+    custom_keys = r"""
+function _bb_vi_user
+    printf '\033]9107;custom\007' >/dev/tty
+end
+bind -M insert \e\[17~ _bb_vi_user
+bind -M default \e\[18~ _bb_vi_user
+"""
+    custom_marker = b"\033]9107;custom\007"
+    start = b"\033[?1049h"
+    for automatic in (False, True):
+        for custom in (False, True):
+            with tempfile.TemporaryDirectory(prefix="bb-fish-vi-") as td:
+                root = Path(td)
+                fixture(root)
+                editor = ViEditor(str(exe), "fish", root, automatic=automatic,
+                                  fish_config=config, fish_setup=custom_keys if custom else "")
+                editor.terminal = TerminalScreen(126, 38)
+                try:
+                    editor.send(b"", b"bb> ", wait=12)
+                    editor.send(wait=.2)
+                    if (root/"no-vi-functions").exists():
+                        # A standalone Fish 3 binary may lack fish-common.
+                        print("SKIP Fish vi keymaps: fish_vi_key_bindings unavailable", flush=True)
+                        return
+                    editor.vi_line("insert", "")
+                    editor.send("git sw", wait=.2)
+                    editor.send(F7, start, "工作台".encode())
+                    editor.send(ESC, END)
+                    editor.send(wait=.12)
+                    editor.vi_line("insert", "git sw")
+                    if custom:
+                        editor.send(F6, custom_marker)
+                        editor.vi_line("insert", "git sw")
+                    else:
+                        editor.send(F6, start, b"switch")
+                        editor.send(TAB, END)
+                        editor.send(wait=.12)
+                        editor.vi_line("insert", "git switch")
+                    editor.send(b"\x03", wait=.25)
+                    editor.vi_line("insert", "")
+
+                    # A generic user binding can shadow the preset Escape
+                    # even if Fish still lists its original vi handler.
+                    if automatic:
+                        editor.select("git sw", "switch")
+                    else:
+                        editor.send("git sw", wait=.18)
+                    editor.vi_line("insert", "git sw")
+                    display = "\n".join(editor.terminal.screen.display)
+                    assert ("switch" in display and "F7 " in display) == automatic
+                    editor.send(ESC, wait=.32)
+                    editor.vi_line("default", "git sw", 5)
+                    assert "F7 " not in "\n".join(editor.terminal.screen.display)
+                    if custom:
+                        editor.send(F7, custom_marker)
+                    else:
+                        editor.send(F7, start, "工作台".encode())
+                        editor.send(ESC, END)
+                        editor.send(wait=.12)
+                    editor.vi_line("default", "git sw", 5)
+                    # A geometry change with no visible menu must not turn
+                    # the next real insert into a resize of a dismissed view.
+                    editor.terminal.screen.resize(lines=34, columns=112)
+                    fcntl.ioctl(editor.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 34, 112, 0, 0))
+                    editor.send(wait=.24)
+                    editor.vi_line("default", "git sw", 5)
+                    assert "F7 " not in "\n".join(editor.terminal.screen.display)
+                    editor.send("A", wait=.18)
+                    editor.vi_line("insert", "git sw")
+                    editor.send("i", wait=.24)
+                    editor.vi_line("insert", "git swi")
+                    display = "\n".join(editor.terminal.screen.display)
+                    assert ("switch" in display and "F7 " in display) == automatic
+                finally:
+                    editor.close()
+
+
 def fish_bindings(exe):
     # Changing bindings at the prompt must survive the preexec barrier.
     # Existing mode observers must never see a Blueberry-only bind mode.
@@ -713,3 +819,4 @@ if __name__ == "__main__":
         fish_trailing_line(exe)
         fish_foreground_snapshot(exe)
         fish_inline_preference(exe)
+        fish_vi_shortcuts(exe)

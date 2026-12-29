@@ -70,10 +70,19 @@ function __blueberry_edit
     end
 end
 function __blueberry_bind
-    if bind "$argv[1]" >/dev/null 2>&1
-        printf 'Blueberry: key already bound. Change [unix] in config.toml.\n' >&2
-    else
-        bind "$argv[1]" "__blueberry_edit $argv[2]"
+    # Fish resolves shortcuts in the active map. A key in vi normal mode
+    # and the same key in insert mode can have different owners.
+    set -l modes default
+    if string match -q '*vi*' -- "$fish_key_bindings"
+        set -a modes insert
+    end
+    set -l mode
+    for mode in $modes
+        if bind -M "$mode" "$argv[1]" >/dev/null 2>&1
+            printf 'Blueberry: key already bound in %s. Change [unix] in config.toml.\n' "$mode" >&2
+        else
+            bind -M "$mode" "$argv[1]" "__blueberry_edit $argv[2]"
+        end
     end
 end
 
@@ -146,6 +155,17 @@ function __blueberry_sync --on-event fish_prompt
     test (status current-command) = fish; or return
     set -g __blueberry_in "$__blueberry_request"
     test @AUTO@ = 1; or return
+    if set -q __blueberry_vi_insert
+        # Fish 4 checks user catch-alls before its preset Escape. Keep a
+        # plain self-insert in the preset map, behind native vi shortcuts.
+        set -l preset (bind --preset -M insert '' 2>/dev/null | string collect)
+        if test "$preset" = "bind --preset -M insert '' self-insert"; and not bind --user -M insert '' >/dev/null 2>&1
+            bind --preset -M insert '' $__blueberry_vi_insert
+        else
+            printf 'Blueberry: custom insert binding preserved. Use the manual menu or change [unix] in config.toml.\n' >&2
+        end
+        set -e __blueberry_vi_insert
+    end
     if set -q __blueberry_rearm; and not set -q __blueberry_conflict
         # A command can add a read-only widget without replacing either
         # insert key. In that case the last edit must repaint even if more
@@ -333,6 +353,12 @@ set -g __blueberry_request (string replace -r 'editor\.sock$' overlay.in -- "$BL
 set -g __blueberry_out (string replace -r 'editor\.sock$' overlay.out -- "$BLUEBERRY_EDITOR_SOCKET")
 if test @AUTO@ = 1; and test -p "$__blueberry_request"
     function __blueberry_update
+        if set -q __blueberry_vi; and test "$fish_bind_mode" != insert
+            # No menu survives leaving insert mode. A pending resize
+            # must not consume the first edit after returning to it.
+            set -e __blueberry_reflow
+            return
+        end
         if test -p "$__blueberry_in"; and not set -q __blueberry_conflict
             set -l line (commandline -b)
             set -l point (commandline -C)
@@ -352,6 +378,14 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
     set -l mode default
     if string match -q '*vi*' -- "$fish_key_bindings"
         set mode insert
+        set -g __blueberry_vi 1
+        # Native Escape and vi commands still own mode transitions.
+        function __blueberry_leave_insert --on-variable fish_bind_mode
+            if test "$fish_bind_mode" != insert; and test -p "$__blueberry_in"
+                printf '\0clear\0' >"$__blueberry_in"
+                set -g __blueberry_point -1
+            end
+        end
     end
     set -l flush
     if string match -qr '^3\.[67]\.' -- "$version"
@@ -463,7 +497,12 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
                 set -g fish_autosuggestion_enabled 0
             end
         end
-        __blueberry_map $mode '' self-insert $flush $insert
+        if test "$mode" = insert; and string match -q '4.*' -- "$version"
+            # The first prompt can reset preset bindings after config.fish.
+            set -g __blueberry_vi_insert self-insert $flush $insert
+        else
+            __blueberry_map $mode '' self-insert $flush $insert
+        end
         __blueberry_map $mode ' ' self-insert expand-abbr $insert
         if test "$update" = __blueberry_update
             # Fish 4 lets the binding observe the completed native delete.
