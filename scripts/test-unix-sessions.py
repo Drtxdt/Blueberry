@@ -19,6 +19,32 @@ def plain(data):
     return re.sub(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\].*?(?:\x07|\x1b\\)|[=>])", "", data.decode(errors="replace"))
 
 
+# Wait for the new edit itself. Interrupts can arrive well before Zsh
+# finishes running precmd, and echoed text need not reach the next BUFFER.
+ZLE_READY = "\x1b]9009;empty-edit\x07"
+ZLE_PROBE = r"""
+_bb_empty_edit() {
+    if [[ -z $BUFFER && $CURSOR == 0 ]]; then
+        printf '\033]9009;empty-edit\007'
+    else
+        printf '\033]9009;dirty-edit\007'
+    fi
+}
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-init _bb_empty_edit
+"""
+
+ZLE_AUTOMATIC = r"""
+_bb_check_edit() {
+    print -rn -- "$CURSOR"$'\0'"$BUFFER" >| "$HOME/line" || return 1
+    printf '\033]9009;checked\007'
+}
+zle -N _bb_check_edit
+bindkey $'\e[21~' _bb_check_edit
+git() { : >| "$HOME/executed"; printf 'UNEXPECTED=<%s>\n' "$@" }
+"""
+
+
 class Session:
     def __init__(self, exe, shell, root, auto=False, profile=False, width=100, config=""):
         cfg = root / "settings.toml"
@@ -26,6 +52,7 @@ class Session:
                        ("true" if auto else "false") + "\n", encoding="utf8")
         self.data = bytearray()
         self.fish = shell == "fish"
+        self.zsh = shell == "zsh"
         self.query_tail = b""
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
@@ -49,9 +76,19 @@ class Session:
             self.poll(.5)
         else:
             self.expect("\x1b[?2004h", 8, raw=True)
-        self.send("printf 'BB%s\\n' READY\r")
+        setup = ""
+        if self.zsh:
+            (root / "probe.zsh").write_text(ZLE_PROBE + (ZLE_AUTOMATIC if auto else ""))
+            setup = 'source "$HOME/probe.zsh"; '
+        self.send(setup + "printf 'BB%s\\n' READY\r")
         self.expect("BBREADY", 8)
-        self.poll(.2)
+        self.wait_prompt(.2)
+
+    def wait_prompt(self, delay):
+        if self.zsh:
+            self.expect(ZLE_READY, raw=True)
+        else:
+            self.poll(delay)
 
     def resize(self, width):
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 28, width, 0, 0))
@@ -91,9 +128,13 @@ class Session:
 
     def cancel(self):
         self.send("\x03")
-        self.poll(.2)
+        self.wait_prompt(.2)
 
     def close(self):
+        if self.zsh and sys.exc_info()[0] is not None:
+            # Preserve the first failure if the editor has already died.
+            self.hangup()
+            return
         try:
             self.cancel()
             self.send("exit\r")
@@ -313,14 +354,14 @@ def check(exe, shell):
                 s.expect("BBFUNCTIONBOUND")
             else:
                 s.send("git() { printf 'ARGV=<%s>\\n' \"$@\"; }\r")
-                s.poll(.18)
+                s.wait_prompt(.18)
                 # Split the literal so the command's own echo cannot signal readiness.
                 prompt = "; PS1='BB''EDIT> '" if shell == "bash" else ""
                 s.send("bbtestfunction() { :; }; export BB_TEST_NAME=NEVEREXPOSE" + prompt + "\r")
             if shell == "bash":
                 s.expect("BBEDIT> ")
             else:
-                s.poll(.2)
+                s.wait_prompt(.2)
             for query,target in [("bbtestfun","bbtestfunction"),("echo $BB_TEST","BB_TEST_NAME"),("ls --hum","--human-readable")]:
                 s.send(query)
                 s.poll(.15)
@@ -345,7 +386,7 @@ def check(exe, shell):
             assert "ARGV=<switch>" not in plain(s.data)
             s.send("\r")
             s.expect("ARGV=<switch>")
-            s.poll(.2)
+            s.wait_prompt(.2)
             s.send("git sw")
             s.poll(.12)
             s.send("\x1b[17~")
@@ -369,7 +410,7 @@ def check(exe, shell):
             s.expect("\x1b[?1049l",raw=True)
             s.send("\r")
             s.expect("./select-A ./select-B")
-            s.poll(.15)
+            s.wait_prompt(.15)
             s.send("cargo test --release -p")
             s.poll(.2)
             s.send("\x1b[18~")
@@ -406,6 +447,8 @@ def check(exe, shell):
                 assert after == "", f"Ctrl+C after resize left {after!r}"
             s.send("printf 'OK%s\\n' 123\r")
             s.expect("OK123")
+            if s.zsh:
+                s.expect(ZLE_READY, raw=True)
             print("PASS",shell,"native Tab / menu / inspect / edit / resize / interrupt",flush=True)
         finally:
             s.close()
@@ -448,9 +491,22 @@ def languages(exe):
         finally:
             s.close()
 
+
+def check_zsh_accept(session, root, expected):
+    # Inspect the editor before cancelling. The menu can also display the
+    # expected suffix, even when changing BUFFER failed.
+    session.send("\x1b[21~")
+    session.expect("\x1b]9009;checked\x07", raw=True)
+    pos, line = (root / "line").read_text().split("\0")
+    assert line in (expected, expected + " ") and int(pos) == len(line), (pos, line)
+    assert not (root / "executed").exists(), "accept executed the command"
+    session.cancel()
+
+
 def automatic(exe, shell="zsh"):
     with tempfile.TemporaryDirectory(prefix="blueberry-zle-") as name:
-        s = Session(exe,shell,Path(name),auto=True)
+        root = Path(name)
+        s = Session(exe, shell, root, auto=True)
         try:
             if shell != "zsh":
                 if shell == "fish":
@@ -474,21 +530,19 @@ def automatic(exe, shell="zsh"):
                 s.expect("AFTERCANCEL")
                 print("PASS", shell, "automatic / accept without execution / cancel", flush=True)
                 return
-            s.send("git() { printf 'UNEXPECTED=<%s>\\n' \"$@\"; }\r")
-            s.poll(.25)
             for _ in range(3):
                 s.send("git sw")
                 s.expect("switch")
                 s.send("\r")
                 result = s.poll(.3)
                 assert "itch" in result and "UNEXPECTED=" not in result, repr(result[-250:])
-                s.cancel()
+                check_zsh_accept(s, root, "git switch")
                 s.send("git log --one")
                 s.expect("oneline")
                 s.send("\r")
                 result = s.poll(.3)
                 assert "line" in result and "UNEXPECTED=" not in result, repr(result[-250:])
-                s.cancel()
+                check_zsh_accept(s, root, "git log --oneline")
             s.send("git sw")
             s.expect("switch")
             s.send("\x1b[B")
@@ -496,7 +550,7 @@ def automatic(exe, shell="zsh"):
             s.send("\r")
             result=s.poll(.35)
             assert "how" in result and "UNEXPECTED=" not in result,repr(result)
-            s.cancel()
+            check_zsh_accept(s, root, "git show")
             print("PASS zsh automatic / accept without execution / cancel",flush=True)
         finally:
             s.close()

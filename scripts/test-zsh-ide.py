@@ -327,6 +327,34 @@ bindkey '^[[19~' _bb_test_colors
             editor.close()
 
 
+def interrupted_recall(exe):
+    # Restore the same prefix in one widget. A readback between Ctrl+C and
+    # recall would redraw the empty line and hide a stale selection.
+    setup = r"""
+HISTSIZE=16
+print -s -- "git sw"
+_bb_test_recall() { BUFFER="git sw"; CURSOR=$#BUFFER }
+zle -N _bb_test_recall
+bindkey $'\e[19~' _bb_test_recall
+"""
+    for key in (b"\033[A", b"\033[19~"):
+        with tempfile.TemporaryDirectory(prefix="bb-zle-recall-") as td:
+            root = Path(td)
+            fixture(root)
+            editor = Editor(str(exe), root, False, zsh_setup=setup)
+            try:
+                editor.send(until=READY, wait=12)
+                editor.select("git sw", "switch")
+                editor.send(DOWN, "›".encode(), 4)
+                editor.send(wait=.05)
+                editor.send(b"\003", READY, 6)
+                editor.send(key, b"F7 ", 4)
+                editor.send(TAB)
+                editor.check("git switch", False)
+            finally:
+                editor.close()
+
+
 def queued_insert(exe):
     # Stand-ins for the two generated wrappers. A similar-looking
     # wrapper for a user-defined edit must never go through .self-insert.
@@ -398,6 +426,7 @@ if __name__ == "__main__":
         git_ref_changes(exe, separate=True)
         frame_colors(exe)
         queued_insert(exe)
+        interrupted_recall(exe)
     with tempfile.TemporaryDirectory(prefix="bb-zle-") as td:
         base = Path(td)
         fixture(base)

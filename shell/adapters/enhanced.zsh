@@ -34,10 +34,11 @@ _bb_unpaint() {
 }
 _bb_close() {
     [[ -n $_bb_post && $POSTDISPLAY == "$_bb_post" ]] && POSTDISPLAY=''
-    if (( $#_bb_marks )); then
-        _bb_unpaint
-        _bb_marks=()
-    fi
+    (( $#_bb_marks )) && _bb_unpaint
+    _bb_forget
+}
+_bb_forget() {
+    _bb_marks=()
     _bb_post=''
     _bb_active=0
     _bb_edit=''
@@ -277,6 +278,12 @@ _bb_insert() {
 }
 _bb_start_insert() {
     emulate -L zsh
+    # SIGINT can skip line-finish. A history key or widget may restore the
+    # entire cancelled line before the first redraw. Retire its selection
+    # and any replies without touching this edit's highlights or ghost text.
+    (( ++_bb_seq ))
+    _bb_last='' _bb_pt=-1
+    _bb_forget
     local outer=_zsh_autosuggest_bound_1_self-insert
     local saved=autosuggest-orig-1-self-insert
     [[ $widgets[self-insert] == user:$outer &&
