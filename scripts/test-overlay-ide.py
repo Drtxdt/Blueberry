@@ -52,7 +52,10 @@ function conda
 end
 complete -c bbnative -f -a blue-native-option
 function _bb_read
-    printf '%s\0%s' (commandline -C) (commandline -b | string collect) > "$HOME/line"
+    begin
+        printf '%s\0' (commandline -C)
+        commandline -b
+    end > "$HOME/line"
     printf '\033]9009;read\007' >/dev/tty
 end
 """
@@ -120,14 +123,23 @@ class Editor:
             raise AssertionError(f"{self.shell}: missing {markers!r}, got {ANSI.sub(b'',data)[-390:]!r}")
         return data
 
-    def check(self, expected, point=None):
+    def snapshot(self):
         self.send(F10, READ)
         # Wait for the read-only widget to relinquish terminal control before
         # sending a signal key. Its marker is emitted inside the widget.
         self.send(wait=.035)
-        pos, value = (self.root/"line").read_text().split("\0", 1)
+        pos, value = (self.root/"line").read_bytes().decode().split("\0", 1)
+        if self.shell == "fish":
+            # Strip exactly the delimiter printed by commandline -b.
+            assert value.endswith("\n")
+            value = value[:-1]
+        return value, int(pos)
+
+    def check(self, expected, point=None):
+        value, pos = self.snapshot()
         assert value.rstrip(" ") == expected.rstrip(" "), (self.shell, expected, value)
-        assert int(pos) == (len(value) if point is None else point), (pos, expected)
+        assert pos == (len(value) if point is None else point), (pos, expected)
+        return value
 
     def select(self, prefix, target):
         start = time.monotonic()
@@ -364,11 +376,58 @@ def fish_commands(exe):
             editor.send(" ", wait=.2)
             # A standalone Fish 3.3 binary without the distribution's
             # functions has no abbr command. It still inserts a space.
-            editor.check("bbcustom " if b"BBNOABBR" in result else "git switch")
-            value = (root/"line").read_text().split("\0", 1)[1]
+            value = editor.check("bbcustom " if b"BBNOABBR" in result else "git switch")
             assert value.endswith(" "), value
             editor.send(b"\x03", wait=.24)
             editor.check("")
+        finally:
+            editor.close()
+
+
+def fish_trailing_line(exe):
+    # Keep the cursor and the entire first line unchanged while a user
+    # binding appends an empty line. Never execute the edited buffer.
+    setup = r"""
+function _bb_extend
+    set -l point (commandline -C)
+    set -l text (commandline -b)
+    commandline -r -- "$text"\n
+    commandline -C "$point"
+end
+function _bb_declined
+    printf yes > "$HOME/declined"
+end
+bind \e\[23~ '__blueberry_action take _bb_declined'
+bind \e\[24~ _bb_extend
+"""
+    with tempfile.TemporaryDirectory(prefix="bb-fish-trailing-") as td:
+        root = Path(td)
+        fixture(root)
+        editor = Editor(str(exe), "fish", root, fish_setup=setup)
+        try:
+            editor.send(b"", b"bb> ", wait=12)
+            editor.send(wait=.12)
+            for action in (b"\033[23~", TAB, b"\x1f"):
+                editor.select("git sw", "switch")
+                if action == b"\x1f":
+                    editor.send(TAB)
+                    editor.check("git switch")
+                text, point = editor.snapshot()
+                editor.send(b"\033[24~")
+                assert editor.snapshot() == (text + "\n", point)
+                editor.send(action)
+                line, cursor = editor.snapshot()
+                if action == TAB:
+                    # Native completion can edit the prefix before the cursor.
+                    assert line.endswith("\n") and cursor < len(line)
+                elif action == b"\x1f":
+                    # The previous completion is no longer the latest edit.
+                    assert line.startswith("git switch")
+                else:
+                    assert (root/"declined").read_bytes() == b"yes"
+                    assert (line, cursor) == (text + "\n", point)
+                editor.send(b"\003", wait=.25)
+                editor.check("")
         finally:
             editor.close()
 
@@ -574,7 +633,7 @@ end
                 # input need not produce a replacement edit. The last prefix
                 # must still be selectable and navigation must stay ordered.
                 editor.send(b"git sw"+F10, READ, b"switch", b"F7 ", "›".encode())
-                assert (root/"line").read_bytes() == b"6\0git sw"
+                assert (root/"line").read_bytes() == b"6\0git sw\n"
                 editor.send(wait=.04)
                 editor.send(DOWN+TAB)
                 editor.check("git show")
@@ -626,5 +685,6 @@ if __name__ == "__main__":
         fish_insert_context(exe)
         fish_bindings(exe)
         fish_commands(exe)
+        fish_trailing_line(exe)
         fish_foreground_snapshot(exe)
         fish_inline_preference(exe)

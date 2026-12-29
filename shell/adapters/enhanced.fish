@@ -13,6 +13,16 @@ function __blueberry_capture
     end
 end
 
+# commandline prints one final newline. Fish's normal splitting preserves
+# any extra empty line in the buffer. string collect would discard it and
+# let an old single-line reply replace a multiline edit at the same cursor.
+function __blueberry_matches
+    set -l before (commandline -C; commandline -b)
+    set -q before[2]; and not set -q before[3]
+    and test "$before[1]" = "$argv[1]"
+    and test "$before[2]" = "$argv[2]"
+end
+
 function __blueberry_edit
     test -n "$__blueberry_in"; or return
     # Stream Fish's own cursor and buffer into the foreground client.
@@ -30,8 +40,7 @@ function __blueberry_edit
     if set -q response[1]; and not set -q response[2]
         set -l reply (string split \t -- "$response[1]")
         if test (count $reply) = 4; and string match -qr '^[0-9]+$' -- "$reply[3]"
-            set -l before (commandline -C; commandline -b)
-            if not set -q before[3]; and test "$before[1]" = "$reply[1]"; and test "$before[2]" = "$reply[2]"
+            if __blueberry_matches "$reply[1]" "$reply[2]"
                 commandline -r -- "$reply[4]"
                 commandline -C "$reply[3]"
                 set redraw 1
@@ -39,8 +48,13 @@ function __blueberry_edit
         end
     end
     if test @AUTO@ = 1
-        set -g __blueberry_skip (commandline -b | string collect)
-        set -g __blueberry_point (commandline -C)
+        set -l after (commandline -C; commandline -b)
+        if set -q after[2]; and not set -q after[3]
+            set -g __blueberry_skip "$after[2]"
+            set -g __blueberry_point "$after[1]"
+        else
+            set -g __blueberry_point -1
+        end
     end
     # The alternate screen has already restored an unchanged command line.
     # Running a VCS prompt here can consume the next Ctrl+C after Esc/F6.
@@ -219,19 +233,23 @@ end
 
 function __blueberry_action
     if test -p "$__blueberry_in"
-        set -l line (commandline -b | string collect)
-        set -l point (commandline -C)
-        set -l reply (__blueberry_exchange "$argv[1]"\t"$point"\t"$PWD"\t"$line"); or return
+        set -l current (commandline -C; commandline -b)
+        # An action without a snapshot retires a stale overlay and delegates
+        # to Fish. Never offer just the first line for acceptance.
+        set -l request "$argv[1]"
+        if set -q current[2]; and not set -q current[3]
+            set request "$request"\t"$current[1]"\t"$PWD"\t"$current[2]"
+        end
+        set -l reply (__blueberry_exchange "$request"); or return
         if test "$reply" = handled
-            set -g __blueberry_skip "$line"
-            set -g __blueberry_point "$point"
+            set -g __blueberry_skip "$current[2]"
+            set -g __blueberry_point "$current[1]"
             return
         end
         set -l fields (string split \t -- "$reply")
         if test (count $fields) = 3; and test "$fields[1]" = edit; and string match -qr '^[0-9]+$' -- "$fields[2]"
-            if test (commandline -C) = "$point"; and test (commandline -b | string collect) = "$line"
-                set -g __blueberry_previous "$line"
-                set -g __blueberry_previous_point "$point"
+            if __blueberry_matches "$current[1]" "$current[2]"
+                set -g __blueberry_previous "$current[1]" "$current[2]" "$fields[2]" "$fields[3]"
                 commandline -r -- "$fields[3]"
                 commandline -C "$fields[2]"
                 set -g __blueberry_skip "$fields[3]"
@@ -256,13 +274,16 @@ end
 # In Fish 3 an external commandline replacement can reset native undo.
 # Retain just one inverse edit for the unchanged, freshly inserted result.
 function __blueberry_undo
-    if test -n "$__blueberry_in"; and set -q __blueberry_previous; and test "$__blueberry_point" = (commandline -C); and test "$__blueberry_skip" = (commandline -b | string collect)
-        commandline -r -- "$__blueberry_previous"
-        commandline -C "$__blueberry_previous_point"
+    if test -n "$__blueberry_in"; and set -q __blueberry_previous[4]
+        and test "$__blueberry_point" = "$__blueberry_previous[3]"
+        and __blueberry_matches "$__blueberry_previous[3]" "$__blueberry_previous[4]"
+        commandline -r -- "$__blueberry_previous[2]"
+        commandline -C "$__blueberry_previous[1]"
         set -e __blueberry_previous
         set -g __blueberry_point -1
         commandline -f repaint
     else
+        set -e __blueberry_previous
         commandline -f undo repaint-mode
     end
 end
