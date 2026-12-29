@@ -230,13 +230,25 @@ def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
             values.add("/camera")
         return values
 
+    def spin(node, timeout_sec):
+        assert 0 < timeout_sec <= .04
+        if kind == "topic" and hint and len(active) == 3:
+            clock.now += timeout_sec
+            assert clock.now <= 1.25
+        else:
+            advance(node, timeout_sec)
+
     observe = probe["observe"]
     with patch.dict(observe.__globals__, time=clock, names=sample,
+                    rclpy=SimpleNamespace(spin_once=spin),
                     cancelled=lambda: clock.now >= cancelled_at,
                     rejoining=hint, add_observer=join), redirect_stdout(output):
         observe(first, kind, started=-startup, include_related=kind == "topic")
     assert closes == [s for i, (s, _) in reversed(list(enumerate(joins, 1))) if i != failed_peer]
-    assert clock.now < 1.21
+    if kind == "topic" and hint and len(active) == 3 and not recovery_visible:
+        assert clock.now == 1.25
+    else:
+        assert clock.now < 1.21
     return [s for s, _ in joins], set(output.getvalue().splitlines())
 
 
@@ -351,6 +363,14 @@ assert late_join("topic", listener=True)[0] == both_system_topics | {"/camera"}
 assert late_join("topic", cancel=1.18)[0] == set()
 assert late_join("topic", cost=.18, delay=.80) == (system, 1.25)
 assert late_join("topic", startup=.43)[1] < 1.18
+# Joining quickly does not imply that a publisher is already visible.
+# A topic arriving 700 ms after a fast join is inside the existing
+# recovery budget. Stop polling immediately if the request is cancelled.
+assert late_join("topic", cost=.005, delay=.70)[0] == system | {"/camera"}
+assert late_join("topic", cost=.005, delay=.70, listener=True)[0] == both_system_topics | {"/camera"}
+assert late_join("topic", cost=.005, delay=.70, cancel=1.17)[0] == set()
+assert late_join("topic", cost=.005, delay=.80) == (system, 1.25)
+assert late_join("topic", cost=.005, delay=.70, startup=.43)[0] == system
 # Ordinary /rosout discovery has no preceding cancellation.
 assert late_join("topic", cost=.04, listener=True, hint=False)[0] == both_system_topics
 

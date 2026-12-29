@@ -261,10 +261,13 @@ def observe(node, kind, *, started=None, include_related=False):
                 try:
                     nodes.append(add_observer(stack, "_rejoin"))
                     if rejoining:
-                        # A topic lookup after cancellation also needs time for
-                        # announcements after the last DDS participant joins.
-                        # Use at most 100 ms of slack within the process budget.
-                        rejoin_until = min(time.monotonic() + .60, start + 1.25, started + 1.60)
+                        # After cancellation a fast topic rejoin may still
+                        # have no application endpoints at the normal cutoff.
+                        # Use the remaining observation budget only while
+                        # that view is incomplete. Keep the teardown reserve.
+                        rejoin_until = min(start + 1.25, started + 1.60)
+                        if kind == "node":
+                            rejoin_until = min(rejoin_until, time.monotonic() + .60)
                     mark("joined")
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     pass
