@@ -341,8 +341,11 @@ impl Link {
                     };
                     // Skip the coalescing delay once Fish has drained the tty.
                     // A pending shortcut may not supply a replacement edit.
+                    // Buffered edits already supersede this request below.
+                    // Keep the view in sync, but avoid a redundant tty poll.
+                    let buffered = !self.reader.buffer().is_empty();
                     let polled = if action == "fish" {
-                        !more_input(&tty)
+                        buffered || !more_input(&tty)
                     } else {
                         polled
                     };
@@ -358,7 +361,7 @@ impl Link {
                         view.draw(&mut tty, "")?;
                     }
                     snapshot.clone_into(&mut view.snapshot);
-                    if !self.reader.buffer().is_empty() {
+                    if buffered {
                         continue;
                     }
                     if !polled {
