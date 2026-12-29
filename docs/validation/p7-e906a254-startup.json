@@ -1,0 +1,533 @@
+{
+  "diagnostic_only": true,
+  "commit": "e906a25482bd6997bebc8dbcd18cc9301f10f106",
+  "qpc_frequency": 10000000,
+  "intervals": {
+    "current": {
+      "input_sha256": "1f7f4ef94d0354565848e696a00823f4f502a98c37d5f0d1215d03d8517832e0",
+      "ms": {
+        "blueberry_process_entry_to_direct_start": {
+          "n": 120,
+          "minimum": 0.6937,
+          "median": 1.4194499999999999,
+          "p95": 2.4363,
+          "maximum": 3.6459
+        },
+        "direct_start_to_direct_resources_ready": {
+          "n": 120,
+          "minimum": 1.2408,
+          "median": 2.4998,
+          "p95": 3.5263,
+          "maximum": 10.0572
+        },
+        "direct_resources_ready_to_direct_spawn_begin": {
+          "n": 120,
+          "minimum": 0.0263,
+          "median": 0.052000000000000005,
+          "p95": 0.1042,
+          "maximum": 2.8919
+        },
+        "direct_spawn_begin_to_direct_spawn_return": {
+          "n": 120,
+          "minimum": 6.9186,
+          "median": 15.014,
+          "p95": 19.98,
+          "maximum": 24.4743
+        },
+        "direct_spawn_return_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 272.896,
+          "median": 539.70935,
+          "p95": 610.9526,
+          "maximum": 687.7596
+        },
+        "direct_script_enter_to_direct_assembly_loaded": {
+          "n": 120,
+          "minimum": 1.9991,
+          "median": 3.44275,
+          "p95": 5.0277,
+          "maximum": 11.1301
+        },
+        "direct_assembly_loaded_to_direct_module_lookup": {
+          "n": 120,
+          "minimum": 3.9816,
+          "median": 8.205400000000001,
+          "p95": 13.0068,
+          "maximum": 29.5416
+        },
+        "direct_module_lookup_to_direct_module_imported": {
+          "n": 120,
+          "minimum": 0.3681,
+          "median": 0.6569,
+          "p95": 1.2474,
+          "maximum": 5.963
+        },
+        "direct_module_imported_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": 20.8182,
+          "median": 43.1045,
+          "p95": 53.9474,
+          "maximum": 75.9416
+        },
+        "direct_module_loaded_to_direct_bridge_enter": {
+          "n": 120,
+          "minimum": 2.1345,
+          "median": 3.87345,
+          "p95": 5.5834,
+          "maximum": 8.5409
+        },
+        "direct_bridge_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 6.3971,
+          "median": 12.53465,
+          "p95": 17.8558,
+          "maximum": 25.5331
+        },
+        "direct_bridge_ready_to_child_environment_published": {
+          "n": 120,
+          "minimum": 17.4364,
+          "median": 34.34635,
+          "p95": 45.3184,
+          "maximum": 80.8386
+        },
+        "blueberry_process_entry_to_child_environment_published": {
+          "n": 120,
+          "minimum": 337.6465,
+          "median": 669.36465,
+          "p95": 746.0096,
+          "maximum": 868.2305
+        },
+        "direct_script_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 36.7399,
+          "median": 73.2714,
+          "p95": 88.8061,
+          "maximum": 135.0524
+        },
+        "direct_bridge_jit_started_to_direct_bridge_jit_finished": {
+          "n": 120,
+          "minimum": 6.8209,
+          "median": 12.77955,
+          "p95": 16.8245,
+          "maximum": 34.5909
+        },
+        "direct_background_jit_started_to_direct_background_jit_finished": {
+          "n": 120,
+          "minimum": 11.5945,
+          "median": 23.1822,
+          "p95": 28.277,
+          "maximum": 48.5881
+        },
+        "direct_bridge_jit_started_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 86.6131,
+          "median": 171.03674999999998,
+          "p95": 217.1525,
+          "maximum": 322.1418
+        },
+        "direct_background_jit_started_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": 19.4991,
+          "median": 40.4351,
+          "p95": 51.0221,
+          "maximum": 70.4198
+        }
+      }
+    },
+    "lts": {
+      "input_sha256": "54b4952df5c48a078932a2bf487edf2aaecd0abd7a3cfe34c6830038d98a351d",
+      "ms": {
+        "blueberry_process_entry_to_direct_start": {
+          "n": 120,
+          "minimum": 0.8326,
+          "median": 1.3967,
+          "p95": 1.9663,
+          "maximum": 2.7186
+        },
+        "direct_start_to_direct_resources_ready": {
+          "n": 120,
+          "minimum": 1.7161,
+          "median": 2.4478,
+          "p95": 3.2386,
+          "maximum": 3.9222
+        },
+        "direct_resources_ready_to_direct_spawn_begin": {
+          "n": 120,
+          "minimum": 0.0405,
+          "median": 0.05235,
+          "p95": 0.0904,
+          "maximum": 0.1575
+        },
+        "direct_spawn_begin_to_direct_spawn_return": {
+          "n": 120,
+          "minimum": 5.6302,
+          "median": 10.925699999999999,
+          "p95": 15.8309,
+          "maximum": 22.3075
+        },
+        "direct_spawn_return_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 498.6426,
+          "median": 556.1170999999999,
+          "p95": 600.3824,
+          "maximum": 674.8927
+        },
+        "direct_script_enter_to_direct_assembly_loaded": {
+          "n": 120,
+          "minimum": 2.92,
+          "median": 3.6178999999999997,
+          "p95": 6.2169,
+          "maximum": 17.4861
+        },
+        "direct_assembly_loaded_to_direct_module_lookup": {
+          "n": 120,
+          "minimum": 5.9091,
+          "median": 8.71755,
+          "p95": 13.8342,
+          "maximum": 17.9843
+        },
+        "direct_module_lookup_to_direct_module_imported": {
+          "n": 120,
+          "minimum": 0.5792,
+          "median": 0.6797,
+          "p95": 1.0654,
+          "maximum": 2.781
+        },
+        "direct_module_imported_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": 27.5786,
+          "median": 42.691100000000006,
+          "p95": 52.0345,
+          "maximum": 58.1649
+        },
+        "direct_module_loaded_to_direct_bridge_enter": {
+          "n": 120,
+          "minimum": 2.3402,
+          "median": 3.96185,
+          "p95": 4.9684,
+          "maximum": 9.3988
+        },
+        "direct_bridge_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 10.9028,
+          "median": 12.93345,
+          "p95": 16.8422,
+          "maximum": 18.2039
+        },
+        "direct_bridge_ready_to_child_environment_published": {
+          "n": 120,
+          "minimum": 22.8919,
+          "median": 34.1679,
+          "p95": 42.6031,
+          "maximum": 66.271
+        },
+        "blueberry_process_entry_to_child_environment_published": {
+          "n": 120,
+          "minimum": 614.4344,
+          "median": 681.54845,
+          "p95": 735.7916,
+          "maximum": 777.598
+        },
+        "direct_script_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 50.6482,
+          "median": 74.52695,
+          "p95": 88.3645,
+          "maximum": 101.5718
+        },
+        "direct_bridge_jit_started_to_direct_bridge_jit_finished": {
+          "n": 120,
+          "minimum": 8.6513,
+          "median": 13.229,
+          "p95": 16.6911,
+          "maximum": 30.2915
+        },
+        "direct_background_jit_started_to_direct_background_jit_finished": {
+          "n": 120,
+          "minimum": 16.5142,
+          "median": 23.6979,
+          "p95": 28.0761,
+          "maximum": 32.1193
+        },
+        "direct_bridge_jit_started_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 154.9208,
+          "median": 178.1728,
+          "p95": 212.8118,
+          "maximum": 265.6801
+        },
+        "direct_background_jit_started_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": 26.0724,
+          "median": 40.0001,
+          "p95": 47.5776,
+          "maximum": 54.1551
+        }
+      }
+    },
+    "ps51-200": {
+      "input_sha256": "0d3810f48bfc2d60de99acc74046cffa7537bcee2b3ca0a84b63f0b6f16b82b0",
+      "ms": {
+        "blueberry_process_entry_to_direct_start": {
+          "n": 120,
+          "minimum": 1.2645,
+          "median": 1.4351,
+          "p95": 1.8217,
+          "maximum": 3.0866
+        },
+        "direct_start_to_direct_resources_ready": {
+          "n": 120,
+          "minimum": 3.9475,
+          "median": 5.29845,
+          "p95": 6.3245,
+          "maximum": 7.6
+        },
+        "direct_resources_ready_to_direct_spawn_begin": {
+          "n": 120,
+          "minimum": 0.0375,
+          "median": 0.049100000000000005,
+          "p95": 0.0718,
+          "maximum": 0.1123
+        },
+        "direct_spawn_begin_to_direct_spawn_return": {
+          "n": 120,
+          "minimum": 9.6246,
+          "median": 19.41865,
+          "p95": 24.6519,
+          "maximum": 27.1656
+        },
+        "direct_spawn_return_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 320.9742,
+          "median": 361.6106,
+          "p95": 414.2255,
+          "maximum": 452.0763
+        },
+        "direct_script_enter_to_direct_assembly_loaded": {
+          "n": 120,
+          "minimum": 3.0253,
+          "median": 3.58605,
+          "p95": 4.8355,
+          "maximum": 16.6524
+        },
+        "direct_assembly_loaded_to_direct_module_lookup": {
+          "n": 120,
+          "minimum": 3.6785,
+          "median": 4.58535,
+          "p95": 6.8627,
+          "maximum": 14.9987
+        },
+        "direct_module_lookup_to_direct_module_imported": {
+          "n": 120,
+          "minimum": 0.5694,
+          "median": 0.92815,
+          "p95": 1.4368,
+          "maximum": 6.5582
+        },
+        "direct_module_imported_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": 15.3244,
+          "median": 29.606099999999998,
+          "p95": 41.6206,
+          "maximum": 73.6282
+        },
+        "direct_module_loaded_to_direct_bridge_enter": {
+          "n": 120,
+          "minimum": 3.0167,
+          "median": 3.79065,
+          "p95": 5.9551,
+          "maximum": 8.7099
+        },
+        "direct_bridge_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 1.7896,
+          "median": 5.24725,
+          "p95": 9.8212,
+          "maximum": 12.6036
+        },
+        "direct_bridge_ready_to_child_environment_published": {
+          "n": 120,
+          "minimum": 32.6087,
+          "median": 37.52825,
+          "p95": 46.2205,
+          "maximum": 57.9487
+        },
+        "blueberry_process_entry_to_child_environment_published": {
+          "n": 120,
+          "minimum": 413.2582,
+          "median": 468.52549999999997,
+          "p95": 542.5144,
+          "maximum": 602.6617
+        },
+        "direct_script_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 28.1646,
+          "median": 48.546,
+          "p95": 67.1651,
+          "maximum": 95.6201
+        },
+        "direct_bridge_jit_started_to_direct_bridge_jit_finished": {
+          "n": 120,
+          "minimum": 36.6369,
+          "median": 44.705600000000004,
+          "p95": 52.9827,
+          "maximum": 61.1861
+        },
+        "direct_background_jit_started_to_direct_background_jit_finished": {
+          "n": 120,
+          "minimum": 13.3992,
+          "median": 42.301050000000004,
+          "p95": 58.643,
+          "maximum": 69.2844
+        },
+        "direct_bridge_jit_started_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 98.8711,
+          "median": 118.34625,
+          "p95": 144.2553,
+          "maximum": 168.1937
+        },
+        "direct_background_jit_started_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": -3.0927,
+          "median": 2.7648,
+          "p95": 4.839,
+          "maximum": 6.3622
+        }
+      }
+    },
+    "ps51-245": {
+      "input_sha256": "ae2c1d6f8877d71a4e2cb7c8b7fbd809d025ab4845a040e7b0774d5fa6914507",
+      "ms": {
+        "blueberry_process_entry_to_direct_start": {
+          "n": 120,
+          "minimum": 1.2066,
+          "median": 1.3878,
+          "p95": 1.9664,
+          "maximum": 2.9702
+        },
+        "direct_start_to_direct_resources_ready": {
+          "n": 120,
+          "minimum": 4.1671,
+          "median": 5.41695,
+          "p95": 7.1089,
+          "maximum": 13.5269
+        },
+        "direct_resources_ready_to_direct_spawn_begin": {
+          "n": 120,
+          "minimum": 0.0372,
+          "median": 0.04685,
+          "p95": 0.0747,
+          "maximum": 0.1517
+        },
+        "direct_spawn_begin_to_direct_spawn_return": {
+          "n": 120,
+          "minimum": 10.1594,
+          "median": 20.650100000000002,
+          "p95": 27.4489,
+          "maximum": 33.8148
+        },
+        "direct_spawn_return_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 307.2309,
+          "median": 354.07925,
+          "p95": 411.3696,
+          "maximum": 483.7075
+        },
+        "direct_script_enter_to_direct_assembly_loaded": {
+          "n": 120,
+          "minimum": 3.0354,
+          "median": 3.51875,
+          "p95": 6.5825,
+          "maximum": 11.5016
+        },
+        "direct_assembly_loaded_to_direct_module_lookup": {
+          "n": 120,
+          "minimum": 3.6347,
+          "median": 4.34255,
+          "p95": 7.7866,
+          "maximum": 11.3125
+        },
+        "direct_module_lookup_to_direct_module_imported": {
+          "n": 120,
+          "minimum": 0.4796,
+          "median": 0.88735,
+          "p95": 2.9821,
+          "maximum": 6.4811
+        },
+        "direct_module_imported_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": 52.8624,
+          "median": 63.2524,
+          "p95": 76.1189,
+          "maximum": 84.4666
+        },
+        "direct_module_loaded_to_direct_bridge_enter": {
+          "n": 120,
+          "minimum": 1.8724,
+          "median": 3.5643000000000002,
+          "p95": 5.1602,
+          "maximum": 10.0644
+        },
+        "direct_bridge_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 1.9987,
+          "median": 5.43435,
+          "p95": 10.3588,
+          "maximum": 17.5963
+        },
+        "direct_bridge_ready_to_child_environment_published": {
+          "n": 120,
+          "minimum": 31.4695,
+          "median": 40.088449999999995,
+          "p95": 49.5127,
+          "maximum": 63.5853
+        },
+        "blueberry_process_entry_to_child_environment_published": {
+          "n": 120,
+          "minimum": 436.9641,
+          "median": 509.9205,
+          "p95": 573.2995,
+          "maximum": 655.6795
+        },
+        "direct_script_enter_to_direct_bridge_ready": {
+          "n": 120,
+          "minimum": 67.0869,
+          "median": 81.8664,
+          "p95": 98.2775,
+          "maximum": 114.0115
+        },
+        "direct_bridge_jit_started_to_direct_bridge_jit_finished": {
+          "n": 120,
+          "minimum": 33.2539,
+          "median": 42.53375,
+          "p95": 51.2482,
+          "maximum": 67.1411
+        },
+        "direct_background_jit_started_to_direct_background_jit_finished": {
+          "n": 120,
+          "minimum": 9.6419,
+          "median": 40.6061,
+          "p95": 57.5878,
+          "maximum": 66.9496
+        },
+        "direct_bridge_jit_started_to_direct_script_enter": {
+          "n": 120,
+          "minimum": 87.7799,
+          "median": 111.92994999999999,
+          "p95": 139.7133,
+          "maximum": 172.0999
+        },
+        "direct_background_jit_started_to_direct_module_loaded": {
+          "n": 120,
+          "minimum": -2.7256,
+          "median": 3.52515,
+          "p95": 7.2148,
+          "maximum": 9.2212
+        }
+      }
+    }
+  },
+  "inputs": "c53ec5b2db4d59867a3d0bc63a35acd556ce63e3caa932af9d993d26747759ae",
+  "validator": "f4b855f3a01c1d429be627ad22324670762e5fa2cdadc27250a1bc44728b3c2b"
+}
