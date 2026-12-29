@@ -13,7 +13,7 @@ use std::{
 type NameCache = BTreeMap<&'static str, (Instant, Arc<Vec<String>>)>;
 #[derive(Default)]
 pub(super) struct Local {
-    cache: Mutex<NameCache>,
+    cache: Arc<Mutex<NameCache>>,
     names: Mutex<Vec<(&'static str, String)>>,
 }
 
@@ -176,6 +176,18 @@ fn gather(kind: &str, cwd: &Path) -> Vec<String> {
 }
 
 impl Local {
+    // A manual menu may run inside an automatic editor. Its widget can
+    // add and remove functions within one prompt. Share provider caches,
+    // but never publish these temporary names to the automatic worker.
+    pub fn for_panel(&self, raw: &str) -> Result<Self> {
+        let local = Self {
+            cache: self.cache.clone(),
+            names: Mutex::default(),
+        };
+        local.shell(raw)?;
+        Ok(local)
+    }
+
     pub fn shell(&self, raw: &str) -> Result<()> {
         let sections = raw.split('\t');
         ensure!(sections.clone().count() == 4, "Invalid shell names");
@@ -395,6 +407,20 @@ mod tests {
         );
         local.shell("\t\t\tsame").unwrap();
         assert_eq!(*local.names.lock().unwrap(), [("env", "same".into())]);
+    }
+
+    #[test]
+    fn panel_names_cannot_replace_the_automatic_editor_snapshot() {
+        let editor = Local::default();
+        editor.shell("\tapricot\tcd\tHOME").unwrap();
+        let panel = editor.for_panel("\tplum\tcd\tPATH").unwrap();
+        assert!(Arc::ptr_eq(&panel.cache, &editor.cache));
+        assert!(editor.for_panel("incomplete").is_err());
+        assert_eq!(editor.names.lock().unwrap()[0].1, "apricot");
+        assert_eq!(editor.names.lock().unwrap()[2].1, "HOME");
+        editor.shell("\tpear\tcd\tHOME").unwrap();
+        assert_eq!(panel.names.lock().unwrap()[0].1, "plum");
+        assert_eq!(panel.names.lock().unwrap()[2].1, "PATH");
     }
 
     #[test]

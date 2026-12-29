@@ -17,6 +17,7 @@ fn send_frame(out: &mut impl Write, frame: &mut Vec<u8>, mode: &str, screen: &st
 
 pub(super) struct Panel<'a> {
     engine: &'a Engine,
+    local: &'a context::Local,
     original: Snapshot,
     cwd: &'a Path,
     all: Completion,
@@ -31,7 +32,13 @@ pub(super) struct Panel<'a> {
     click: Option<(usize, std::time::Instant)>,
 }
 impl<'a> Panel<'a> {
-    pub fn new(engine: &'a Engine, original: Snapshot, cwd: &'a Path, hub: bool) -> Self {
+    pub fn new(
+        engine: &'a Engine,
+        local: &'a context::Local,
+        original: Snapshot,
+        cwd: &'a Path,
+        hub: bool,
+    ) -> Self {
         let mut ui = Workbench::default();
         ui.shell = Some(engine.shell);
         let all = if hub {
@@ -43,10 +50,11 @@ impl<'a> Panel<'a> {
             );
             Completion::default()
         } else {
-            engine.query(&original, cwd)
+            engine.query_for(&original, cwd, local, None).0
         };
         let mut panel = Self {
             engine,
+            local,
             original,
             cwd,
             all,
@@ -62,6 +70,9 @@ impl<'a> Panel<'a> {
         };
         panel.refresh();
         panel
+    }
+    fn query(&self, s: &Snapshot) -> Completion {
+        self.engine.query_for(s, self.cwd, self.local, None).0
     }
     fn refresh(&mut self) {
         self.selected = 0;
@@ -260,7 +271,7 @@ impl<'a> Panel<'a> {
             // this menu is open. Do not keep or apply a revoked selection.
             if !self.ui.active && ros_graph::Graph::has_live(&self.all) {
                 if !self.engine.graph.current(None) {
-                    self.all = self.engine.query(&self.original, self.cwd);
+                    self.all = self.query(&self.original);
                     self.refresh();
                     let mode = if self.all.pending { "loading" } else { "paint" };
                     send_frame(out, &mut frame, mode, &self.paint(w, h))?;
@@ -321,7 +332,7 @@ impl<'a> Panel<'a> {
                             .and_then(|e| self.original.accept(&self.original, e.range, &e.text))
                         && next.line != self.original.line
                     {
-                        let mut rows = self.engine.query(&next, self.cwd);
+                        let mut rows = self.query(&next);
                         if rows.candidates.is_empty()
                             && next.cursor == next.line.len()
                             && next.line.ends_with(' ')
@@ -330,7 +341,7 @@ impl<'a> Panel<'a> {
                             let mut flags = next.clone();
                             flags.line.push('-');
                             flags.cursor += 1;
-                            rows = self.engine.query(&flags, self.cwd);
+                            rows = self.query(&flags);
                             rows.replace_end = next.cursor;
                             rows.candidates.retain(|r| {
                                 r.replacement.is_none()
@@ -352,7 +363,7 @@ impl<'a> Panel<'a> {
                     let (s, f, i) = self.parents.pop().unwrap();
                     self.original = s;
                     self.filter = f;
-                    self.all = self.engine.query(&self.original, self.cwd);
+                    self.all = self.query(&self.original);
                     self.refresh();
                     self.selected = i.min(self.rows.candidates.len().saturating_sub(1));
                 }
@@ -372,7 +383,7 @@ impl<'a> Panel<'a> {
                 }
                 "redraw" => {}
                 "refresh" if self.all.pending && !self.ui.active => {
-                    self.all = self.engine.query(&self.original, self.cwd);
+                    self.all = self.query(&self.original);
                     self.refresh();
                 }
                 "tab" | "enter" => match self.confirm(key == "tab") {

@@ -255,6 +255,37 @@ fn fish_snapshot_preserves_whitespace_and_checks_scalar_offsets() {
     assert!(fish_snapshot(&format!("0\n{}\n", "x".repeat(32769))).is_none());
 }
 
+// The automatic Fish adapter appends the same four fields it sends at
+// the prompt. Reject a partial line or a second record before forwarding.
+fn fish_live_names(input: &str) -> Option<&str> {
+    let packet = input.strip_suffix('\n')?;
+    (packet.starts_with('\t')
+        && packet.split('\t').count() == 4
+        && !packet.chars().any(|c| c.is_control() && c != '\t'))
+    .then_some(packet)
+}
+
+#[test]
+fn fish_live_names_require_one_complete_record() {
+    assert_eq!(fish_live_names("\t\t\t\n"), Some("\t\t\t"));
+    assert_eq!(
+        fish_live_names("\t新的 函数\tcd\tHOME\n"),
+        Some("\t新的 函数\tcd\tHOME")
+    );
+    for bad in [
+        "",
+        "\tfoo\tcd\tHOME",
+        "foo\tbar\tcd\tHOME\n",
+        "\tfoo\tcd\n",
+        "\ta\tb\tc\td\n",
+        "\tfoo\tcd\tHOME\nshell\n",
+        "\tfoo\0bar\tcd\tHOME\n",
+        "\tfoo\tcd\tHOME\r\n",
+    ] {
+        assert!(fish_live_names(bad).is_none());
+    }
+}
+
 /// Buffer bytes and the Fish cursor stay off the command line. They
 /// travel through stdin. Never print executable shell syntax or terminal
 /// escapes on the return channel.
@@ -298,6 +329,14 @@ pub fn interact() -> Result<u32> {
         let exported = env::vars_os().filter_map(|(key, _)| key.into_string().ok());
         let packet = context::session_names(names, exported);
         writeln!(request, "env\t{}\nshell\t{packet}", session::packet())?;
+    } else if fish {
+        // Fish itself enumerated these names in the active reader.
+        // Keep its live environment and order this update before the menu
+        // on the same stream, independently of automatic FIFO traffic.
+        let Some(packet) = fish_live_names(names) else {
+            return Ok(0);
+        };
+        writeln!(request, "panel-shell\t{packet}")?;
     }
     let fish_owner = if fish {
         args.next().and_then(|owner| owner.parse().ok())

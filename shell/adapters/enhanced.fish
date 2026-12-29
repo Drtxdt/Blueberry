@@ -32,7 +32,14 @@ function __blueberry_edit
         __blueberry_clear
     end
     if set -q __blueberry_env
-        set response (begin; commandline -C; commandline -b; end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish live "$fish_pid")
+        # A widget can replace a function without a prompt. Send fresh
+        # names with this edit and keep the prompt's cache independent.
+        set response (begin
+            commandline -C
+            commandline -b
+            printf '\0'
+            __blueberry_live_names
+        end | "$BLUEBERRY_BIN" __editor "$argv[1]" fish live "$fish_pid")
     else
         set response (__blueberry_capture | "$BLUEBERRY_BIN" __editor "$argv[1]" fish snapshot "$fish_pid")
     end
@@ -124,6 +131,13 @@ function __blueberry_refresh_bindings
     end
 end
 
+function __blueberry_live_names
+    set -l funcs (functions --names | string match -r '^[[:alnum:]_+.@:-]+$' | string join ' ')
+    set -l builtins (builtin -n | string join ' ')
+    set -l names (set --names --export | string join ' ')
+    string join \t -- '' "$funcs" "$builtins" "$names"
+end
+
 function __blueberry_sync --on-event fish_prompt
     # Fish 3.3 also emits fish_prompt for a nested read, including read -s.
     # Never arm that editor. Check before touching its command line.
@@ -175,10 +189,7 @@ function __blueberry_sync --on-event fish_prompt
         set -g __blueberry_env "$env"
         printf 'env\t%s\0' "$env" >"$__blueberry_in"
     end
-    set -l funcs (functions --names | string match -r '^[[:alnum:]_+.@:-]+$' | string join ' ')
-    set -l builtins (builtin -n | string join ' ')
-    set -l names (set --names --export | string join ' ')
-    set -l packet (string join \t -- '' "$funcs" "$builtins" "$names")
+    set -l packet (__blueberry_live_names)
     if test "$packet" != "$__blueberry_names"
         set -g __blueberry_names "$packet"
         printf 'shell\t%s\0' "$packet" >"$__blueberry_in"

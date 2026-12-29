@@ -76,13 +76,11 @@ impl Engine {
             revisions: AtomicU64::new(1),
         })
     }
-    fn query(&self, s: &Snapshot, cwd: &Path) -> Completion {
-        self.query_for(s, cwd, None).0
-    }
     fn query_for(
         &self,
         s: &Snapshot,
         cwd: &Path,
+        local: &context::Local,
         client: Option<(u64, &session::Writer)>,
     ) -> (Completion, Option<session::PendingIndex>) {
         let (runtime, index, pending) = self.session.snapshot();
@@ -101,7 +99,7 @@ impl Engine {
             cwd,
             Some(&context),
             s.revision,
-            self.local.environment(&runtime.vars, &context),
+            local.environment(&runtime.vars, &context),
             self.settings.completion.fuzzy,
             self.settings.dynamic_for(&context.command),
             &self.settings.descriptions,
@@ -130,7 +128,7 @@ impl Engine {
             );
         }
         if self.settings.dynamic_for(&context.command) {
-            self.local.extend(s, &context, cwd, &mut base);
+            local.extend(s, &context, cwd, &mut base);
         }
         // Never queue a foreground menu behind an unrelated slow auto-query.
         let parts = match runtime.sources.try_lock() {
@@ -248,6 +246,7 @@ impl Engine {
         let mut input = BufReader::new(&stream);
         let mut out = &stream;
         let mut automatic = None;
+        let mut panel_local = None;
         let writer = Arc::new(std::sync::Mutex::new(stream.try_clone()?));
         let mut screen = (80, 24);
         let mut buffer = String::new();
@@ -266,6 +265,10 @@ impl Engine {
                 automatic = None;
                 continue;
             }
+            if let Some(data) = buffer.strip_prefix("panel-shell\t") {
+                panel_local = Some(self.local.for_panel(data)?);
+                continue;
+            }
             if let Some(data) = buffer.strip_prefix("size\t") {
                 if let Some((w, h)) = data.split_once('\t') {
                     screen = (w.parse()?, h.parse()?);
@@ -282,7 +285,8 @@ impl Engine {
             let snapshot = self.snapshot(line, point)?;
             match kind {
                 "menu" | "hub" => {
-                    panel::Panel::new(self, snapshot, &cwd, kind == "hub")
+                    let local = panel_local.as_ref().unwrap_or(&self.local);
+                    panel::Panel::new(self, local, snapshot, &cwd, kind == "hub")
                         .drive(&mut input, &mut out)?;
                     return Ok(());
                 }
@@ -298,7 +302,7 @@ impl Engine {
                                 continue;
                             }
                             let (rows, pending) =
-                                self.query_for(&snapshot, &cwd, Some((id, &writer)));
+                                self.query_for(&snapshot, &cwd, &self.local, Some((id, &writer)));
                             watch = pending;
                             if !rows.candidates.is_empty() {
                                 automatic = Some((snapshot, cwd.clone(), rows, 0usize));

@@ -460,7 +460,14 @@ function _bb_replace_function
     end
     printf '\033]9009;changed\007' >/dev/tty
 end
+function _bb_restore_function
+    functions -e bbfruit_plum
+    function bbfruit_apricot
+    end
+    printf '\033]9009;restored\007' >/dev/tty
+end
 bind \e\[19~ _bb_replace_function
+bind \e\[20~ _bb_restore_function
 bind \e\[23~ _bb_late
 bind \e\[24~ _bb_two_lines
 """
@@ -473,20 +480,32 @@ bind \e\[24~ _bb_two_lines
             try:
                 editor.send(b"", b"bb> ", wait=12)
                 editor.send(wait=.12)
-                if not automatic:
-                    # No intervening prompt. F6 must see the new function
-                    # and drop the erased one without running either.
-                    editor.send("bbfruit_")
-                    editor.send(F6, b"bbfruit_apricot")
-                    editor.send(ESC, END)
-                    editor.send(wait=.12)
+                # No intervening prompt. F6 must see the new function in
+                # either mode. Only inspect text on the alternate screen.
+                start = b"\033[?1049h"
+                editor.send("bbfruit_")
+                frame = editor.send(F6, start, b"Esc ")
+                assert b"bbfruit_apricot" in ANSI.sub(b"", frame.split(start, 1)[1])
+                editor.send(ESC, END)
+                editor.send(wait=.12)
+                editor.check("bbfruit_")
+                editor.send(b"\033[19~", b"\033]9009;changed\007")
+                frame = editor.send(F6, start, b"Esc ")
+                visible = ANSI.sub(b"", frame.split(start, 1)[1])
+                assert b"bbfruit_plum" in visible and b"bbfruit_apricot" not in visible
+                editor.send(TAB, END)
+                editor.send(wait=.12)
+                editor.check("bbfruit_plum")
+                # Cancellation can return to the reader without a new
+                # fish_prompt event. A temporary name must not leak there.
+                editor.send(b"\033[20~", b"\033]9009;restored\007")
+                editor.send(wait=.12)
+                editor.send(b"\003", wait=.25)
+                editor.check("")
+                if automatic:
+                    frame = editor.send("bbfruit_", b"bbfruit_apricot")
+                    assert b"bbfruit_plum" not in ANSI.sub(b"", frame)
                     editor.check("bbfruit_")
-                    editor.send(b"\033[19~", b"\033]9009;changed\007")
-                    frame = editor.send(F6, b"bbfruit_plum")
-                    assert b"bbfruit_apricot" not in ANSI.sub(b"", frame)
-                    editor.send(TAB, END)
-                    editor.send(wait=.12)
-                    editor.check("bbfruit_plum")
                     editor.send(b"\003", wait=.25)
                 editor.send(F7, "工作台".encode())
                 editor.send(ESC, END)
