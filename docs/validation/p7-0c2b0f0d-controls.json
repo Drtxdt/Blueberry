@@ -1,0 +1,96 @@
+{
+  "test_base": "1486366c2944c4135a7236510a0fd0bf5bf90952",
+  "diagnostic_only": true,
+  "source_sha256": {
+    "scripts/repeat-rust-test.ps1": "4f64c45597fc4df950d8704c6ce4cfc5f8da657545c9c57bdbf794711f997bb9",
+    ".github/workflows/ci.yml": "4712e631afa839c10b340ea897ab0d27a6f0c95c5eb8ff72266a3d999c000a20",
+    "tests/direct_terminal.rs": "21be019d8d4d8a91657347e541e4928af3da98edd0f53df39830a21d4e5e0331"
+  },
+  "helper_sha256": "2b4f94ee1bcf0b5e2110db8c16edeff686bea99940b11f23d91a33140c95da00",
+  "controls": [
+    {
+      "version": "7.7.0",
+      "shell_sha256": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+      "psreadline": "2.4.5",
+      "psreadline_dll": "f8e3a5b7e3e8cad2130ce10647564a2a0ea15d98db8a0cc8d589f80154c108e2",
+      "entry": "parent",
+      "attempted": 60,
+      "passed": 60,
+      "interrupts": 180,
+      "metadata_sha256": "ca14b1a04bd61d11c2df8272796bb1d41b8521f0d944e5b8f01a4c195319dd4d",
+      "log_sha256": "14417dac9482b760e6736e28f752479e6429e7da352ffb3036d403082cf16431"
+    },
+    {
+      "version": "7.7.0",
+      "shell_sha256": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+      "psreadline": "2.4.5",
+      "psreadline_dll": "f8e3a5b7e3e8cad2130ce10647564a2a0ea15d98db8a0cc8d589f80154c108e2",
+      "entry": "direct",
+      "attempted": 60,
+      "passed": 60,
+      "interrupts": 180,
+      "metadata_sha256": "613f02c42cb5ec3d2851736d0a98279d1e792a7b80897b2eb2d242ac0af4fdc3",
+      "log_sha256": "1fb55cf5cb939ed98bdbf8acabd41a0bbaacb5b1d24c865fb4ff8679bf79e47c"
+    },
+    {
+      "version": "7.6.11",
+      "shell_sha256": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+      "psreadline": "2.4.5",
+      "psreadline_dll": "f8e3a5b7e3e8cad2130ce10647564a2a0ea15d98db8a0cc8d589f80154c108e2",
+      "entry": "direct",
+      "attempted": 60,
+      "passed": 60,
+      "interrupts": 180,
+      "metadata_sha256": "c70d629ec447fd3a8f167362c99f690a630f4b53162420eb564b8029498882ac",
+      "log_sha256": "a820e45443cdbb161da2dfb59ff91d5be7ff21727e9c53e889754168cdf2b770"
+    },
+    {
+      "version": "7.6.11",
+      "shell_sha256": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+      "psreadline": "2.4.5",
+      "psreadline_dll": "f8e3a5b7e3e8cad2130ce10647564a2a0ea15d98db8a0cc8d589f80154c108e2",
+      "entry": "parent",
+      "attempted": 40,
+      "passed": 39,
+      "interrupts": 118,
+      "metadata_sha256": "c70d629ec447fd3a8f167362c99f690a630f4b53162420eb564b8029498882ac",
+      "log_sha256": "a820e45443cdbb161da2dfb59ff91d5be7ff21727e9c53e889754168cdf2b770",
+      "failure": {
+        "sample": 40,
+        "interrupt": 1,
+        "outer": "running",
+        "inner_exit_code": "0xE0434352",
+        "matches_powershell_28299_stack": true,
+        "exception_to_handlebreak_sha256": "897237cde5173aafc559e178097f5e0a9d101d7d362d8cd029d29b6829709ee7",
+        "unhandled_to_thread_sha256": "10ceb711fec35342be1d2e81d9eca0cc6da48b179f16afccabb694b015210b33",
+        "same_exception_to_handlebreak_as_ff06b0c5_ps770": true,
+        "same_full_exception_as_ff06b0c5_ps770": false,
+        "screen_sha256": "e9914819a5ae513dbc8c90889b56a872b0830f4e681f7e1bd68b85964bcbe694",
+        "incident_sha256": "0e3d06287ce98525897bbbfeffee79e1fcd44b4b59f5de2fee92118c814f1aea"
+      }
+    }
+  ],
+  "checks": {
+    "interrupt_stack_requires_the_exit_code_and_all_frames": "3ed0dcf80f90808f9ae984130b75184ce3a1082e420c65e7c7d725b69c387b4b",
+    "plain_control_distinguishes_outer_prompt_and_child_status": "abe1f82cbc428018f3f83043948537be9e8ef6be788613936565b602383743d9",
+    "clippy_log": "c1742ce66d49b19a0ad3df12323c6e71fedf81383d7e4dc6fad3f33408bdb312",
+    "ci_driver": "87249da37ea7c98c9b6baf8221a9ba395cfda3285efa2170d54bd38c1433417a",
+    "local_driver": "4bec651d55ee9b249cc20e82d013b8cf6b540d90164b3c46a21f130893603f42"
+  },
+  "ci_rehearsal": {
+    "trigger": "synthetic",
+    "stock_controls": "real",
+    "version": "7.6.11",
+    "status": "failed",
+    "compile_record_verified": true,
+    "rejected_overwrite": true,
+    "skipped_unmatched": true,
+    "rejected_mismatches": [
+      "helper",
+      "target",
+      "test"
+    ],
+    "trigger_log_sha256": "a820e45443cdbb161da2dfb59ff91d5be7ff21727e9c53e889754168cdf2b770"
+  },
+  "review_sha256": "0bba49326815b11bfb67d06dfc5dccf16f760f3d0db45218160dc64424c81a7e"
+}

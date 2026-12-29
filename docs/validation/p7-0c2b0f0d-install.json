@@ -1,0 +1,192 @@
+{
+  "identity": {
+    "head": "0c2b0f0dcdc0acf97b3ae25ab2e0dd7ac767db4f",
+    "merge": "3d1f2308c4158d83607dffdceed2a03492f4e0b2",
+    "job_set": 52570909044,
+    "failures": [
+      {
+        "id": 162665092913,
+        "name": "GNU install / ubuntu-26.04",
+        "sha": "86a094b9bd344c3d3ff554c9fc19870ba0b0f1a40e5d7bc5c48a602a056569f7",
+        "fish": "4.2.1",
+        "count": 1,
+        "exact": true,
+        "at": true
+      },
+      {
+        "id": 162665092942,
+        "name": "GNU install / ubuntu-22.04",
+        "sha": "86a094b9bd344c3d3ff554c9fc19870ba0b0f1a40e5d7bc5c48a602a056569f7",
+        "fish": "3.3.1",
+        "count": 1,
+        "exact": true,
+        "at": true
+      },
+      {
+        "id": 162665092949,
+        "name": "GNU install / debian-12",
+        "sha": "86a094b9bd344c3d3ff554c9fc19870ba0b0f1a40e5d7bc5c48a602a056569f7",
+        "fish": "3.6.0",
+        "count": 1,
+        "exact": true,
+        "at": true
+      },
+      {
+        "id": 162665092968,
+        "name": "GNU install / arch-20261214",
+        "sha": "86a094b9bd344c3d3ff554c9fc19870ba0b0f1a40e5d7bc5c48a602a056569f7",
+        "fish": "4.9.3",
+        "count": 1,
+        "exact": true,
+        "at": true
+      },
+      {
+        "id": 162665093007,
+        "name": "GNU install / ubuntu-24.04",
+        "sha": "86a094b9bd344c3d3ff554c9fc19870ba0b0f1a40e5d7bc5c48a602a056569f7",
+        "fish": "3.7.0",
+        "count": 1,
+        "exact": true,
+        "at": true
+      },
+      {
+        "id": 162665093115,
+        "name": "GNU install / debian-13",
+        "sha": "86a094b9bd344c3d3ff554c9fc19870ba0b0f1a40e5d7bc5c48a602a056569f7",
+        "fish": "4.0.2",
+        "count": 1,
+        "exact": true,
+        "at": true
+      }
+    ],
+    "artifact": 18167095583,
+    "archive": "4fb2bb3ed8558b4ec5cb13e499ebf6fab816670b834718537c117a1c48e3d182",
+    "bundle": {
+      "SHA256SUMS": "b5ca8b52da7a8b0262ca98a51299b838757450249a856755e945ae210bd4baf2",
+      "blueberry-v1.0.0-beta.3-3d1f2308-linux-x86_64.json": "b09fd299391e95606451accdbad6270b5c1816a428049506d5c6e07ede685689",
+      "blueberry-v1.0.0-beta.3-3d1f2308-linux-x86_64.tar.gz": "86a094b9bd344c3d3ff554c9fc19870ba0b0f1a40e5d7bc5c48a602a056569f7",
+      "manage-linux.py": "762b497a9ddc0f698567c1ff5a7368e105cbb1a18e571a3b703fe0807fa75d5c"
+    },
+    "base": {
+      "test-linux-package.py": "fd5f6fdd87ee5e645d435485d1e7b1ee69c02aa1bf3363b7f497a26739db0186",
+      "test-overlay-ide.py": "a173db8fdd199c7a14f9eee33742be60c4781c22a146ae685b31efe000d92359",
+      "test-zsh-ide.py": "2f5135521daffd5feb0161cc5079fdafb4d85b7a2ab000f4451d10962a29d080",
+      "test-pwsh-ide.py": "55d1e413ef186478e4b447cee5a29091beeabe0d6510dd085427eae4bbe1b3de",
+      "unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+      "unix_pwsh_screen.py": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+      "manage-linux.py": "762b497a9ddc0f698567c1ff5a7368e105cbb1a18e571a3b703fe0807fa75d5c"
+    },
+    "patched": {
+      "test-linux-package.py": "5627574467f98699e9a8cd76a7cc56a63f72411d283cab0b4d3f4353fe75139a",
+      "test-overlay-ide.py": "580c3f7176ab612a7f4ebc1b9e283c64657f29cdcc07c60e6c48bf4ede96bc05",
+      "test-zsh-ide.py": "2f5135521daffd5feb0161cc5079fdafb4d85b7a2ab000f4451d10962a29d080",
+      "test-pwsh-ide.py": "55d1e413ef186478e4b447cee5a29091beeabe0d6510dd085427eae4bbe1b3de",
+      "unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+      "unix_pwsh_screen.py": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+      "manage-linux.py": "762b497a9ddc0f698567c1ff5a7368e105cbb1a18e571a3b703fe0807fa75d5c"
+    },
+    "executable": "bf79450986ab163e292faca6435d02cf94847621e5e028cf05b16dd05221194b",
+    "verifier": "1cb0b1cf65656bb63e5d20790b4b32026195ef2850976999b7548db83c6fd3a8"
+  },
+  "runs": [
+    {
+      "system": "WSL Ubuntu 22.04",
+      "version": "3.3.1",
+      "old_rc": 1,
+      "patched_rc": 0,
+      "fish_sha256": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+      "base_log": "d43ffcb1c25113349391ee139e4c863a0cfeefe5ba3b1291d1f5bf802720e94a",
+      "original_reproduced": true,
+      "patched_log": "bae0c2f180922b84e47c87f1e65f439d5307fc8e05bc1f4f5fd3aeb9f5048afe",
+      "passed": [
+        "bash",
+        "zsh",
+        "fish",
+        "pwsh"
+      ]
+    },
+    {
+      "system": "WSL Ubuntu 22.04",
+      "version": "4.9.3",
+      "old_rc": 1,
+      "patched_rc": 0,
+      "fish_sha256": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+      "base_log": "244eae0f6ec047b85f57069b7d704f324c83bec4dd4c20b1a12d8145bd341e71",
+      "original_reproduced": true,
+      "patched_log": "5f7b48d31c0a0a13fff1600cccc6d17afede75dbb5776aa6370a88c3bbd21dac",
+      "passed": [
+        "bash",
+        "zsh",
+        "fish",
+        "pwsh"
+      ]
+    },
+    {
+      "system": "local Ubuntu 24.04 container",
+      "version": "3.7.0",
+      "old_rc": 1,
+      "patched_rc": 0,
+      "base_log": "5a22ea621fb680812e82164c212d091207eb20b957f8b0fc413513632b7f2ef6",
+      "original_reproduced": true,
+      "patched_log": "9a37691735fc0ada289c0f1a16362751cb7f6987234bda40d71dc61d601c89d7",
+      "passed": [
+        "fish"
+      ]
+    }
+  ],
+  "drivers": {
+    "ch-install-read.py": "1cb0b1cf65656bb63e5d20790b4b32026195ef2850976999b7548db83c6fd3a8",
+    "ch-install-wsl.py": "55d84a3c3b8ec353480afd919aa10c97e6672f8293d84fb62e8440d4699c8c6a",
+    "ch-install-check2.py": "b243e7eae043c3eafa019d819bf535cf581c13f6c2d9f3de75698eac5f06146b",
+    "ch-noble.sh": "db406d529eebfb653049be24e28a9d0491a1524c55789cca599f3c3ff4cf0763",
+    "ch-docker-env.sh": "d2ef3d26f8c420ab121e81ee16f2b688c78d44ded926dcec9aabe2d65360bd48",
+    "ch-check-widget.py": "5e78063f8c5fd182c552b96e21c0dfc76927f880c30ab42306743ccb418995aa"
+  },
+  "docker_local_image": "e63dbe4d6dbad5fd1e8f5032c6b72042bf007a88ef508bc0ff391cc058fbafe2",
+  "preflight": [
+    {
+      "kind": "missing_pyte",
+      "command": "base3",
+      "log": "d1401cd97514b2bc082c4310a9dba477072fb152c62ac73020904a2a36475cac"
+    },
+    {
+      "kind": "missing_pyte",
+      "command": "patched3",
+      "log": "084abf14f55d2ac0e000f789bf60b702c6189a0e7d67264241bf387c472d0e5a"
+    },
+    {
+      "kind": "missing_pyte",
+      "command": "base4",
+      "log": "d1401cd97514b2bc082c4310a9dba477072fb152c62ac73020904a2a36475cac"
+    },
+    {
+      "kind": "missing_pyte",
+      "command": "patched4",
+      "log": "084abf14f55d2ac0e000f789bf60b702c6189a0e7d67264241bf387c472d0e5a"
+    },
+    {
+      "kind": "missing_icu_pwsh",
+      "log": "8c23b9ae8807237ee0c478da025ad97ad78307a79c518d8749a029f31b70e9d4"
+    }
+  ],
+  "smoke": [
+    {
+      "product": "cb5dc5d645a924ba852296dfdf4a15eda22a897e6b8df74fbd9757650ce3bbab",
+      "inputs": 30,
+      "version": "3.3.1",
+      "log": "330877bd7838a738bd5ad2341746988a325c052d306d50fcf860f940ba66cda6"
+    },
+    {
+      "product": "cb5dc5d645a924ba852296dfdf4a15eda22a897e6b8df74fbd9757650ce3bbab",
+      "inputs": 30,
+      "version": "4.9.3",
+      "log": "141bccb3f17d24f2b51f2d94bbab4378df346487ed99690ec3c6798ed7727de2"
+    }
+  ],
+  "reviewer": "d59b75a0b201bfe7ff3ffe66f56bf18095f8bdbd353a1287819606914eedb59c",
+  "widget": {
+    "valid": 21,
+    "invalid": 4,
+    "log": "d36d4eb39d05fe16968b6dba407040273646e8e0588c27a0fa32fb8084e685d8"
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "product_base": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+  "package": "460b27dbf946b58a9405c42d03e2cc94cb5bb5a1a4e3e005c3974753b9a500ba",
+  "executable": "4a6a855be55aea4f4a9d4797f5eb54c999b65f2a339d4c19ad13ba50c59900ff",
+  "adapter_revision": "0c2b0f0dcdc0acf97b3ae25ab2e0dd7ac767db4f",
+  "adapter_only_checks": true,
+  "files": {
+    "shell/adapters/enhanced.fish": "79ad4af6bf7d3f33ee788bd2e8355a48259f442eeb3313fd2246ead683c60974",
+    "scripts/test-overlay-ide.py": "a173db8fdd199c7a14f9eee33742be60c4781c22a146ae685b31efe000d92359"
+  },
+  "versions": {
+    "4.9.3": {
+      "fish_entry_sha256": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+      "original": {
+        "take": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 11,
+            "length": 11,
+            "newline": false,
+            "completed": true
+          },
+          "fallback": false
+        },
+        "tab": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 11,
+            "length": 11,
+            "newline": false,
+            "completed": true
+          }
+        },
+        "undo": {
+          "before": {
+            "cursor": 11,
+            "length": 11,
+            "newline": false,
+            "completed": true
+          },
+          "changed": {
+            "cursor": 11,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          },
+          "result": {
+            "cursor": 12,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          }
+        }
+      },
+      "changed": {
+        "take": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "fallback": true
+        },
+        "tab": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 11,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          }
+        },
+        "undo": {
+          "before": {
+            "cursor": 11,
+            "length": 11,
+            "newline": false,
+            "completed": true
+          },
+          "changed": {
+            "cursor": 11,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          },
+          "result": {
+            "cursor": 12,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          }
+        }
+      },
+      "isolated_edits": {
+        "fish_trailing_line": {
+          "automatic": 1,
+          "manual": 0
+        },
+        "fish_insert_context": {
+          "automatic": 1,
+          "manual": 0
+        },
+        "fish_packet_recovery": {
+          "automatic": 1,
+          "manual": 0
+        },
+        "fish_foreground_snapshot": {
+          "automatic": 1,
+          "manual": 1
+        },
+        "fish_inline_preference": {
+          "automatic": 3,
+          "manual": 3
+        },
+        "fish_bindings": {
+          "automatic": 3,
+          "manual": 0
+        },
+        "fish_commands": {
+          "automatic": 1,
+          "manual": 0
+        }
+      }
+    },
+    "3.3.1": {
+      "fish_entry_sha256": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+      "original": {
+        "take": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "fallback": true
+        },
+        "tab": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          }
+        },
+        "undo": {
+          "before": {
+            "cursor": 11,
+            "length": 11,
+            "newline": false,
+            "completed": true
+          },
+          "changed": {
+            "cursor": 11,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          },
+          "result": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          }
+        }
+      },
+      "changed": {
+        "take": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "fallback": true
+        },
+        "tab": {
+          "before": {
+            "cursor": 6,
+            "length": 6,
+            "newline": false,
+            "completed": false
+          },
+          "changed": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          },
+          "result": {
+            "cursor": 6,
+            "length": 7,
+            "newline": true,
+            "completed": false
+          }
+        },
+        "undo": {
+          "before": {
+            "cursor": 11,
+            "length": 11,
+            "newline": false,
+            "completed": true
+          },
+          "changed": {
+            "cursor": 11,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          },
+          "result": {
+            "cursor": 12,
+            "length": 12,
+            "newline": true,
+            "completed": true
+          }
+        }
+      },
+      "isolated_edits": {
+        "fish_trailing_line": {
+          "automatic": 1,
+          "manual": 0
+        },
+        "fish_insert_context": {
+          "automatic": 1,
+          "manual": 0
+        },
+        "fish_packet_recovery": {
+          "automatic": 1,
+          "manual": 0
+        },
+        "fish_foreground_snapshot": {
+          "automatic": 1,
+          "manual": 1
+        },
+        "fish_inline_preference": {
+          "automatic": 3,
+          "manual": 3
+        },
+        "fish_bindings": {
+          "automatic": 3,
+          "manual": 0
+        },
+        "fish_commands": {
+          "automatic": 1,
+          "manual": 0
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "sha256": "54d1372083214fa4d74a3e0fb8f2c34e636b513dfa99c51eacbc6ef512451333",
+      "log_sha256": "37be8a54713af57930924c96cc276843680e0b65bc35f18bee56953f6a697ee4",
+      "script": "79f4417dd1257eea89bb6d1f96991786968d88400725a143111b94ce87f0f60d",
+      "exit_code": 1,
+      "incomplete": "missing Fish 3 path"
+    },
+    {
+      "sha256": "7022699787093a9f0ebba5eadbab0d37664b80de3b636e6451d50ff0c4682af8",
+      "log_sha256": "60b8b98b43eb67fd7ef7bdfffa90f83b455473b97cf8ad8fff6f1ed3bfb02144",
+      "script": "0378a9518a52c3cbaed588106ca3a6cd1f74ac5e2ec912c653bbd7de97814e8f",
+      "exit_code": 0
+    },
+    {
+      "sha256": "7a33f0abcefc6fc85728658a607ea512ef57d8befe9b46f0e4a300202151372c",
+      "log_sha256": "60b8b98b43eb67fd7ef7bdfffa90f83b455473b97cf8ad8fff6f1ed3bfb02144",
+      "script": "457b3c1f4685000d63e5393a370ec977f7ccdbfc28213c79edee0b7b111edbe7",
+      "exit_code": 0
+    },
+    {
+      "sha256": "674dc090497a57fda4807ee6ebcda77144b75011e05372f2912fc4e3383c3083",
+      "log_sha256": "bf897243a6ed7d710a4d90c2d18de0bd74fd8005a6f74f128dd7d03d948c863f",
+      "script": "ddb26880e18d4e2a0f0453ebae2fc59d617ccbb0b580cd437a8a05220a9734d2",
+      "exit_code": 0
+    }
+  ],
+  "review_sha256": "4e742f555e42ae1cfce6677ecbd30a692488d30a58c0c39afc629bbfe37babb3"
+}
