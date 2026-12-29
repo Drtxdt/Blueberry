@@ -824,13 +824,70 @@ fn history_probe_follows_soft_wraps_but_not_old_lines_or_predictions() {
     assert!(!input_at_cursor(terminal.screen()).contains("git status"));
 }
 
+// Tab starts at Home in this fixture. At the right margin PSReadLine
+// can move the cursor explicitly to column zero of the next row. That
+// does not set a VT soft-wrap flag. Only inspect the original input cells.
+fn history_tab_visible(screen: &vt100::Screen, home: (u16, u16)) -> bool {
+    const TARGET: &str = "git status";
+    let (row, col) = home;
+    let (_, width) = screen.size();
+    if usize::from(col) + TARGET.len() == usize::from(width)
+        && screen.cursor_position() == (row + 1, 0)
+    {
+        return screen.contents_between(row, col, row, width) == TARGET;
+    }
+    input_at_cursor(screen).ends_with(TARGET)
+}
+
+#[test]
+fn history_tab_requires_the_current_input_at_the_right_margin() {
+    let mut terminal = vt100::Parser::new(6, 12, 0);
+    terminal.process(b"> git status\x1b[2;1H");
+    assert!(input_at_cursor(terminal.screen()).is_empty());
+    assert!(history_tab_visible(terminal.screen(), (0, 2)));
+    assert!(!history_tab_visible(terminal.screen(), (0, 3)));
+    terminal.process(b"> git status\x1b[2;9H");
+    assert!(!history_tab_visible(terminal.screen(), (1, 2)));
+    terminal.process(b"\x1b[3;1H");
+    assert!(!history_tab_visible(terminal.screen(), (0, 2)));
+}
+
 #[test]
 fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
     for delay in [0, 40] {
         let dir = direct_fixture()?;
         let mut h = start_with_delay(dir.path(), delay)?;
         let result = (|| -> Result<()> {
-            h.send(b"function global:TabExpansion2 { param($inputScript,$cursorColumn,$options) $m=[Collections.ObjectModel.Collection[Management.Automation.CompletionResult]]::new(); $m.Add([Management.Automation.CompletionResult]::new('git status','git status','Command','fixture')); [Management.Automation.CommandCompletion]::new($m,0,0,$inputScript.Length) }; [Microsoft.PowerShell.PSConsoleReadLine]::AddToHistory('git sw'); [Microsoft.PowerShell.PSConsoleReadLine]::AddToHistory('git st')\r")?;
+            // Exercise both an exact right margin and a shorter prompt,
+            // independent of the temporary directory's path length.
+            let (_, width) = h.screen_snapshot().size();
+            let padding = if delay == 0 { width - 12 } else { 6 };
+            let state = dir.path().join("tab-state.txt");
+            let setup = dir.path().join("history.ps1");
+            let script = format!(
+                r#"function global:prompt {{ ('H' * {padding}) + '> ' }}
+Set-PSReadLineKeyHandler -Chord F12 -ScriptBlock {{
+    $line = ''
+    $point = 0
+    [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$point)
+    [IO.File]::WriteAllText('{state}', [string]$point + '|' + $line)
+}}
+function global:TabExpansion2 {{
+    param($inputScript, $cursorColumn, $options)
+    $m = [Collections.ObjectModel.Collection[Management.Automation.CompletionResult]]::new()
+    $m.Add([Management.Automation.CompletionResult]::new('git status', 'git status', 'Command', 'fixture'))
+    [Management.Automation.CommandCompletion]::new($m, 0, 0, $inputScript.Length)
+}}
+[Microsoft.PowerShell.PSConsoleReadLine]::AddToHistory('git sw')
+[Microsoft.PowerShell.PSConsoleReadLine]::AddToHistory('git st')
+"#,
+                state = state.display().to_string().replace('\'', "''")
+            );
+            std::fs::write(&setup, script)?;
+            h.send_text(&format!(
+                ". '{}'\r",
+                setup.display().to_string().replace('\'', "''")
+            ))?;
             wait_editor_begin(&mut h, dir.path(), 2)?;
             for (key, expected) in [
                 (b"\x1b[A".as_slice(), "git st"),
@@ -862,20 +919,33 @@ fn direct_empty_up_keeps_native_history_until_a_real_edit() -> Result<()> {
                 b"\t",
                 b"\x1b[27;1;27;1;0;1_\x1b[27;1;27;0;0;1_",
             ] {
+                let home = h.screen_snapshot().cursor_position();
                 h.send(key)?;
                 let until = std::time::Instant::now() + Duration::from_millis(350);
                 while std::time::Instant::now() < until {
                     let _ = h.pump(Duration::from_millis(10));
                 }
                 if key == b"\t" {
+                    ensure!(home.1 == padding + 2, "unexpected history input anchor");
                     let until = std::time::Instant::now() + TIMEOUT;
                     loop {
-                        if input_at_cursor(&h.screen_snapshot()).ends_with("git status") {
+                        if history_tab_visible(&h.screen_snapshot(), home) {
                             break;
                         }
                         ensure!(
                             std::time::Instant::now() < until,
                             "native Tab did not complete the fixture"
+                        );
+                        let _ = h.pump(Duration::from_millis(10));
+                    }
+                    // Check the live editor as well. Text to the right of
+                    // the cursor could be an unaccepted history prediction.
+                    h.send(b"\x1b[24~")?;
+                    let deadline = std::time::Instant::now() + TIMEOUT;
+                    while std::fs::read_to_string(&state).unwrap_or_default() != "10|git status" {
+                        ensure!(
+                            std::time::Instant::now() < deadline,
+                            "native Tab left an unexpected buffer or cursor"
                         );
                         let _ = h.pump(Duration::from_millis(10));
                     }
