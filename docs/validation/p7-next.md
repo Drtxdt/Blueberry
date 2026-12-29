@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`625c0516` 开发包、方向键与 ROS 2 取消后恢复](p7-625c0516.md) · [逐格复算](p7-625c0516.json) · [Windows 对照](p7-625c0516-geometry.json) · [Fish 调度计数](p7-625c0516-fish.json) · [CI 制品](p7-ci-52513406538.json)
+
+**P7 未通过。** 本机 Windows 热编辑 62/72 格达标，启动 11/12 组达标。WSL 热编辑 92/96 格达标。主 CI 中 GNU 的 Fish 自动 Cargo 冷查首项超限，Jazzy 在取消后重新查询时漏掉应用话题。保留已知的 PowerShell 7.x 中断退出记录。继续使用下方的 `25bd0735`。
+
 [`02d60075` 开发包、PowerShell 清空与 Fish 逐键开销](p7-02d60075.md) · [逐格短测](p7-02d60075.json) · [导航分段](p7-02d60075-clocks.json) · [Fish 交叉对照](p7-02d60075-fish.json) · [CI 制品](p7-ci-52482127890.json)
 
 **P7 未通过。** 本机 Windows 热编辑 65/72 格通过，WSL 为 94/96 格。本机 WSL 与 CI 独立 Fish 4 作业均在自动模式的 Cargo 首项超限。CI 的 Zsh 和 Windows 中断回归通过，保留 PowerShell 7.7.0、7.6.11 的历史退出。继续使用下方的 `25bd0735`。
