@@ -1,0 +1,1986 @@
+{
+  "commit": "cd0f5600bd2bf32c7e28f3fa962e8d85f4724a2e",
+  "diagnostic_only": true,
+  "sources": {
+    "co-late.py": "5891d7a5aaf82f8949725cefa76e3998f563ecf5b68e71dc6bae53328da80bff",
+    "co-late-probe.py": "8795e774850e5d7df08967fbd011d0401360ab6d79a5973cd0d654131db94573",
+    "co-late-1.sh": "26bf76d8c0391b2d53e5a24e54eeba49c458f7fb533917ff16d3cba2f8bc720f",
+    "co-late-2.sh": "1048f24518bbdd048584f29bc68743ab97d68974fd8d29ca93467cd6bebbf5ac"
+  },
+  "original": "c7c8a050fee055fdfd9644dbbab549f1c5af7b0edc6db250171a524cf8582b99",
+  "review": "529c045dddf57c996a4bba928ddd915e384899e9d14e8053df5368ec94a85960",
+  "image": "sha256:4fe69270d4363c634d1a327663c2e331c23caf13adcb90025cf8ab95e4cbeed4",
+  "unit": "ms",
+  "timeout_ms": 2000,
+  "pilot": {
+    "plan": "AB",
+    "offsets": [
+      1200
+    ],
+    "status": "0c189ac460fd59292688f8c36df69e60e6d635bbfd98f4f28387c4656f8393f1",
+    "items": [
+      {
+        "index": 0,
+        "arm": "A",
+        "planned_ms": 1200,
+        "return_code": 0,
+        "raw": "03c0a74ab15d254eda4546d01194d7d68150a7a26d65bc1fa4a0ea5271e4987f",
+        "node": {
+          "cancel_ms": 121.0676720002084,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              45
+            ],
+            [
+              "participant",
+              47
+            ],
+            [
+              "observation",
+              263
+            ],
+            [
+              "teardown",
+              263
+            ],
+            [
+              "exit",
+              266
+            ]
+          ],
+          "elapsed_ms": 411.16460299963364,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 278.9854699985881,
+          "create_ms": 1200.100239002495,
+          "published_ms": 1209.4623150005646,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              51
+            ],
+            [
+              "participant",
+              55
+            ],
+            [
+              "observation",
+              260
+            ],
+            [
+              "second",
+              466
+            ],
+            [
+              "resumed",
+              533
+            ],
+            [
+              "rejoin",
+              780
+            ],
+            [
+              "joined",
+              854
+            ],
+            [
+              "resumed",
+              854
+            ],
+            [
+              "snapshot",
+              1456
+            ],
+            [
+              "teardown",
+              1464
+            ],
+            [
+              "exit",
+              1467
+            ]
+          ],
+          "elapsed_ms": 1619.8171369978809,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 2
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1196,
+        "post_join_ms": 602
+      },
+      {
+        "index": 1,
+        "arm": "B",
+        "planned_ms": 1200,
+        "return_code": 0,
+        "raw": "40fcc7c6cf31269cfbc4d4f0bcad16ccc25573e74028c2d748b20629a1eb9d90",
+        "node": {
+          "cancel_ms": 121.58891899889568,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              45
+            ],
+            [
+              "participant",
+              48
+            ],
+            [
+              "observation",
+              262
+            ],
+            [
+              "teardown",
+              262
+            ],
+            [
+              "exit",
+              263
+            ]
+          ],
+          "elapsed_ms": 400.6270309982938,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 277.9492020017642,
+          "create_ms": 1200.3158269981213,
+          "published_ms": 1202.5188660009007,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              259
+            ],
+            [
+              "second",
+              466
+            ],
+            [
+              "resumed",
+              524
+            ],
+            [
+              "rejoin",
+              771
+            ],
+            [
+              "joined",
+              848
+            ],
+            [
+              "resumed",
+              848
+            ],
+            [
+              "snapshot",
+              1466
+            ],
+            [
+              "teardown",
+              1470
+            ],
+            [
+              "exit",
+              1472
+            ]
+          ],
+          "elapsed_ms": 1619.2497830015782,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1207,
+        "post_join_ms": 618
+      }
+    ]
+  },
+  "comparison": {
+    "plan": "ABBABAABBAABABBA",
+    "offsets": [
+      880,
+      1180,
+      1200,
+      1350,
+      880,
+      1180,
+      1200,
+      1350
+    ],
+    "status": "5ff0dccbbc57a57cfc9fbf7d0809bbdc509a8b5580de9fef4375414cc2f97b18",
+    "items": [
+      {
+        "index": 0,
+        "arm": "A",
+        "planned_ms": 880,
+        "return_code": 0,
+        "raw": "c7ff9dc2b9388b1831e24c404d90e9220dd6c43d7b13e86b9d4c5670c04daddb",
+        "node": {
+          "cancel_ms": 121.41997899743728,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              257
+            ],
+            [
+              "teardown",
+              257
+            ],
+            [
+              "exit",
+              259
+            ]
+          ],
+          "elapsed_ms": 392.70244799990905,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 295.1298879997921,
+          "create_ms": 880.2936030006094,
+          "published_ms": 883.3296519987925,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              273
+            ],
+            [
+              "second",
+              477
+            ],
+            [
+              "resumed",
+              545
+            ],
+            [
+              "rejoin",
+              791
+            ],
+            [
+              "joined",
+              873
+            ],
+            [
+              "resumed",
+              873
+            ],
+            [
+              "snapshot",
+              1368
+            ],
+            [
+              "teardown",
+              1378
+            ],
+            [
+              "exit",
+              1380
+            ]
+          ],
+          "elapsed_ms": 1528.6093889990298,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1095,
+        "post_join_ms": 495
+      },
+      {
+        "index": 1,
+        "arm": "B",
+        "planned_ms": 880,
+        "return_code": 0,
+        "raw": "8b5083d05f18d6884bf64a36e5b849ac08d7a7103c0fa0d55b18d39e5b55098b",
+        "node": {
+          "cancel_ms": 121.5512549970299,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              49
+            ],
+            [
+              "participant",
+              52
+            ],
+            [
+              "observation",
+              264
+            ],
+            [
+              "teardown",
+              264
+            ],
+            [
+              "exit",
+              265
+            ]
+          ],
+          "elapsed_ms": 403.5805409985187,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 290.16983000110486,
+          "create_ms": 880.1339640012884,
+          "published_ms": 885.4463649986428,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              265
+            ],
+            [
+              "second",
+              471
+            ],
+            [
+              "resumed",
+              541
+            ],
+            [
+              "rejoin",
+              747
+            ],
+            [
+              "joined",
+              816
+            ],
+            [
+              "resumed",
+              817
+            ],
+            [
+              "snapshot",
+              1392
+            ],
+            [
+              "teardown",
+              1402
+            ],
+            [
+              "exit",
+              1409
+            ]
+          ],
+          "elapsed_ms": 1566.3714250003977,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1127,
+        "post_join_ms": 576
+      },
+      {
+        "index": 2,
+        "arm": "B",
+        "planned_ms": 1180,
+        "return_code": 0,
+        "raw": "641bda12c1f7ef29528ed6f6f41d61e049c2da2cd39cbfa4919f369aa4118449",
+        "node": {
+          "cancel_ms": 121.56877599772997,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              44
+            ],
+            [
+              "participant",
+              47
+            ],
+            [
+              "observation",
+              260
+            ],
+            [
+              "teardown",
+              260
+            ],
+            [
+              "exit",
+              262
+            ]
+          ],
+          "elapsed_ms": 399.969609999971,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 281.3342219997139,
+          "create_ms": 1180.1597049998236,
+          "published_ms": 1182.2406259998388,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              49
+            ],
+            [
+              "participant",
+              52
+            ],
+            [
+              "observation",
+              264
+            ],
+            [
+              "second",
+              470
+            ],
+            [
+              "resumed",
+              537
+            ],
+            [
+              "rejoin",
+              783
+            ],
+            [
+              "joined",
+              851
+            ],
+            [
+              "resumed",
+              851
+            ],
+            [
+              "snapshot",
+              1470
+            ],
+            [
+              "teardown",
+              1474
+            ],
+            [
+              "exit",
+              1476
+            ]
+          ],
+          "elapsed_ms": 1623.7649040012911,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1206,
+        "post_join_ms": 619
+      },
+      {
+        "index": 3,
+        "arm": "A",
+        "planned_ms": 1180,
+        "return_code": 0,
+        "raw": "aa6d7f6f2a5f9c470ccb5e56305af74f80bc48a2526b42d69040da47b5c23adb",
+        "node": {
+          "cancel_ms": 121.43030899824225,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              48
+            ],
+            [
+              "observation",
+              261
+            ],
+            [
+              "teardown",
+              261
+            ],
+            [
+              "exit",
+              263
+            ]
+          ],
+          "elapsed_ms": 400.0535150007636,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 285.13075099908747,
+          "create_ms": 1180.063533000066,
+          "published_ms": 1182.181997999578,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              261
+            ],
+            [
+              "second",
+              466
+            ],
+            [
+              "resumed",
+              527
+            ],
+            [
+              "rejoin",
+              774
+            ],
+            [
+              "joined",
+              852
+            ],
+            [
+              "resumed",
+              852
+            ],
+            [
+              "snapshot",
+              1453
+            ],
+            [
+              "teardown",
+              1459
+            ],
+            [
+              "exit",
+              1461
+            ]
+          ],
+          "elapsed_ms": 1614.877586998773,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1192,
+        "post_join_ms": 601
+      },
+      {
+        "index": 4,
+        "arm": "B",
+        "planned_ms": 1200,
+        "return_code": 0,
+        "raw": "7eb9f2b81237299ffb2cd91be50c5d3fe7672409b7544b749e97208cf818813a",
+        "node": {
+          "cancel_ms": 121.61450300118304,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              251
+            ],
+            [
+              "teardown",
+              251
+            ],
+            [
+              "exit",
+              252
+            ]
+          ],
+          "elapsed_ms": 385.9297779999906,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 289.6984990002238,
+          "create_ms": 1200.1481030019931,
+          "published_ms": 1203.1123099986871,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              50
+            ],
+            [
+              "participant",
+              53
+            ],
+            [
+              "observation",
+              263
+            ],
+            [
+              "second",
+              468
+            ],
+            [
+              "resumed",
+              529
+            ],
+            [
+              "rejoin",
+              776
+            ],
+            [
+              "joined",
+              858
+            ],
+            [
+              "resumed",
+              858
+            ],
+            [
+              "snapshot",
+              1477
+            ],
+            [
+              "teardown",
+              1487
+            ],
+            [
+              "exit",
+              1490
+            ]
+          ],
+          "elapsed_ms": 1646.2801620000391,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1214,
+        "post_join_ms": 619
+      },
+      {
+        "index": 5,
+        "arm": "A",
+        "planned_ms": 1200,
+        "return_code": 0,
+        "raw": "d06c8616346efa84421e74dd0855ee8d37480057765070c7af84ac4f96f3b9f0",
+        "node": {
+          "cancel_ms": 121.47391500184312,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              263
+            ],
+            [
+              "teardown",
+              263
+            ],
+            [
+              "exit",
+              265
+            ]
+          ],
+          "elapsed_ms": 402.2164289999637,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 292.0866800013755,
+          "create_ms": 1200.0615090000792,
+          "published_ms": 1201.134031998663,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              52
+            ],
+            [
+              "participant",
+              56
+            ],
+            [
+              "observation",
+              268
+            ],
+            [
+              "second",
+              473
+            ],
+            [
+              "resumed",
+              529
+            ],
+            [
+              "rejoin",
+              775
+            ],
+            [
+              "joined",
+              852
+            ],
+            [
+              "resumed",
+              852
+            ],
+            [
+              "snapshot",
+              1452
+            ],
+            [
+              "teardown",
+              1455
+            ],
+            [
+              "exit",
+              1457
+            ]
+          ],
+          "elapsed_ms": 1601.169403998938,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 2
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1184,
+        "post_join_ms": 600
+      },
+      {
+        "index": 6,
+        "arm": "A",
+        "planned_ms": 1350,
+        "return_code": 0,
+        "raw": "4cc1eeda6676707ab389cb3f0226dbcdbed0fada65b3c3ba808ee8e8fad78fae",
+        "node": {
+          "cancel_ms": 121.53106500045396,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              48
+            ],
+            [
+              "participant",
+              51
+            ],
+            [
+              "observation",
+              266
+            ],
+            [
+              "teardown",
+              266
+            ],
+            [
+              "exit",
+              268
+            ]
+          ],
+          "elapsed_ms": 398.22073499817634,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "finished_before_create_ms": 1619.8691709978448,
+          "observed_ms": 284.2950619997282,
+          "create_ms": 1350.2484620003088,
+          "published_ms": 1353.0165310003213,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              47
+            ],
+            [
+              "participant",
+              50
+            ],
+            [
+              "observation",
+              258
+            ],
+            [
+              "second",
+              463
+            ],
+            [
+              "resumed",
+              529
+            ],
+            [
+              "rejoin",
+              773
+            ],
+            [
+              "joined",
+              844
+            ],
+            [
+              "resumed",
+              844
+            ],
+            [
+              "snapshot",
+              1445
+            ],
+            [
+              "teardown",
+              1453
+            ],
+            [
+              "exit",
+              1456
+            ]
+          ],
+          "elapsed_ms": 1619.8691709978448,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 2
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1187,
+        "post_join_ms": 601
+      },
+      {
+        "index": 7,
+        "arm": "B",
+        "planned_ms": 1350,
+        "return_code": 0,
+        "raw": "9353adcb86628186c489423df208016fc66065a09d223d0eb58fae561abe4f76",
+        "node": {
+          "cancel_ms": 121.03595600274275,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              45
+            ],
+            [
+              "participant",
+              48
+            ],
+            [
+              "observation",
+              256
+            ],
+            [
+              "teardown",
+              256
+            ],
+            [
+              "exit",
+              258
+            ]
+          ],
+          "elapsed_ms": 390.58418900094694,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 279.3292409987771,
+          "create_ms": 1350.3001750032126,
+          "published_ms": 1353.2969360021525,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              267
+            ],
+            [
+              "second",
+              473
+            ],
+            [
+              "resumed",
+              541
+            ],
+            [
+              "rejoin",
+              788
+            ],
+            [
+              "joined",
+              857
+            ],
+            [
+              "resumed",
+              857
+            ],
+            [
+              "snapshot",
+              1517
+            ],
+            [
+              "teardown",
+              1527
+            ],
+            [
+              "exit",
+              1530
+            ]
+          ],
+          "elapsed_ms": 1676.7036990022461,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 2
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1250,
+        "post_join_ms": 660
+      },
+      {
+        "index": 8,
+        "arm": "B",
+        "planned_ms": 880,
+        "return_code": 0,
+        "raw": "339ab06bc40dfe910d4250dd960996a3addfb280f83d79aec00fd20f0fc85830",
+        "node": {
+          "cancel_ms": 121.57134800145286,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              48
+            ],
+            [
+              "observation",
+              243
+            ],
+            [
+              "teardown",
+              243
+            ],
+            [
+              "exit",
+              244
+            ]
+          ],
+          "elapsed_ms": 377.27465400166693,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 299.85267799929716,
+          "create_ms": 880.2544290010701,
+          "published_ms": 882.3194370015699,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              276
+            ],
+            [
+              "second",
+              481
+            ],
+            [
+              "resumed",
+              548
+            ],
+            [
+              "rejoin",
+              794
+            ],
+            [
+              "joined",
+              870
+            ],
+            [
+              "resumed",
+              870
+            ],
+            [
+              "snapshot",
+              1402
+            ],
+            [
+              "teardown",
+              1406
+            ],
+            [
+              "exit",
+              1407
+            ]
+          ],
+          "elapsed_ms": 1556.4360239986854,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1126,
+        "post_join_ms": 532
+      },
+      {
+        "index": 9,
+        "arm": "A",
+        "planned_ms": 880,
+        "return_code": 0,
+        "raw": "e3e47465893027c0ed0e552dbb1c869d0f4ce24274d6c080af47ed7c925c6d14",
+        "node": {
+          "cancel_ms": 121.42792200029362,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              48
+            ],
+            [
+              "observation",
+              244
+            ],
+            [
+              "teardown",
+              244
+            ],
+            [
+              "exit",
+              246
+            ]
+          ],
+          "elapsed_ms": 379.95779999982915,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 286.33391100083827,
+          "create_ms": 880.1300239974807,
+          "published_ms": 884.3986869978835,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              47
+            ],
+            [
+              "participant",
+              50
+            ],
+            [
+              "observation",
+              261
+            ],
+            [
+              "second",
+              466
+            ],
+            [
+              "resumed",
+              534
+            ],
+            [
+              "rejoin",
+              781
+            ],
+            [
+              "joined",
+              854
+            ],
+            [
+              "resumed",
+              854
+            ],
+            [
+              "snapshot",
+              1392
+            ],
+            [
+              "teardown",
+              1401
+            ],
+            [
+              "exit",
+              1406
+            ]
+          ],
+          "elapsed_ms": 1565.0302239992016,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1131,
+        "post_join_ms": 538
+      },
+      {
+        "index": 10,
+        "arm": "A",
+        "planned_ms": 1180,
+        "return_code": 0,
+        "raw": "0fc559d9b72822e461b7b24d47591608fe877dc71d9afa38954c54314a61152e",
+        "node": {
+          "cancel_ms": 121.37844500102801,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              256
+            ],
+            [
+              "teardown",
+              256
+            ],
+            [
+              "exit",
+              258
+            ]
+          ],
+          "elapsed_ms": 396.8638660007855,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 282.32007599945064,
+          "create_ms": 1180.2283249999164,
+          "published_ms": 1183.7141510004585,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              49
+            ],
+            [
+              "observation",
+              262
+            ],
+            [
+              "second",
+              467
+            ],
+            [
+              "resumed",
+              534
+            ],
+            [
+              "rejoin",
+              781
+            ],
+            [
+              "joined",
+              860
+            ],
+            [
+              "resumed",
+              860
+            ],
+            [
+              "snapshot",
+              1461
+            ],
+            [
+              "teardown",
+              1469
+            ],
+            [
+              "exit",
+              1474
+            ]
+          ],
+          "elapsed_ms": 1630.9425920007925,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1199,
+        "post_join_ms": 601
+      },
+      {
+        "index": 11,
+        "arm": "B",
+        "planned_ms": 1180,
+        "return_code": 0,
+        "raw": "eb3b0a704cc3f3c2ffeda45f24ffa937bc8d33673d2154165e77260db943f3ff",
+        "node": {
+          "cancel_ms": 121.3374559993099,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              46
+            ],
+            [
+              "participant",
+              48
+            ],
+            [
+              "observation",
+              257
+            ],
+            [
+              "teardown",
+              257
+            ],
+            [
+              "exit",
+              259
+            ]
+          ],
+          "elapsed_ms": 393.811926998751,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 268.76621100018383,
+          "create_ms": 1180.2620790003857,
+          "published_ms": 1181.9119600004342,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              47
+            ],
+            [
+              "participant",
+              50
+            ],
+            [
+              "observation",
+              258
+            ],
+            [
+              "second",
+              463
+            ],
+            [
+              "resumed",
+              520
+            ],
+            [
+              "rejoin",
+              767
+            ],
+            [
+              "joined",
+              844
+            ],
+            [
+              "resumed",
+              844
+            ],
+            [
+              "snapshot",
+              1462
+            ],
+            [
+              "teardown",
+              1468
+            ],
+            [
+              "exit",
+              1470
+            ]
+          ],
+          "elapsed_ms": 1605.817804000253,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1204,
+        "post_join_ms": 618
+      },
+      {
+        "index": 12,
+        "arm": "A",
+        "planned_ms": 1200,
+        "return_code": 0,
+        "raw": "2cfdd9bd26befdb540a6b9e6470b43565558a8c240b1da0d8da3e426ace8602f",
+        "node": {
+          "cancel_ms": 121.50719000055688,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              50
+            ],
+            [
+              "participant",
+              53
+            ],
+            [
+              "observation",
+              261
+            ],
+            [
+              "teardown",
+              261
+            ],
+            [
+              "exit",
+              262
+            ]
+          ],
+          "elapsed_ms": 393.65880799959996,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 285.2889759997197,
+          "create_ms": 1200.0719040006516,
+          "published_ms": 1201.9095140021818,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              47
+            ],
+            [
+              "participant",
+              51
+            ],
+            [
+              "observation",
+              263
+            ],
+            [
+              "second",
+              468
+            ],
+            [
+              "resumed",
+              539
+            ],
+            [
+              "rejoin",
+              745
+            ],
+            [
+              "joined",
+              815
+            ],
+            [
+              "resumed",
+              815
+            ],
+            [
+              "snapshot",
+              1432
+            ],
+            [
+              "teardown",
+              1442
+            ],
+            [
+              "exit",
+              1446
+            ]
+          ],
+          "elapsed_ms": 1606.9386650015076,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 2
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1169,
+        "post_join_ms": 617
+      },
+      {
+        "index": 13,
+        "arm": "B",
+        "planned_ms": 1200,
+        "return_code": 0,
+        "raw": "5027966feaf717160aae03aec5323913a064630595dd54626989ee302d6d82a6",
+        "node": {
+          "cancel_ms": 121.39881500115735,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              45
+            ],
+            [
+              "participant",
+              47
+            ],
+            [
+              "observation",
+              257
+            ],
+            [
+              "teardown",
+              257
+            ],
+            [
+              "exit",
+              259
+            ]
+          ],
+          "elapsed_ms": 393.08382800300024,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 293.41755200221087,
+          "create_ms": 1200.2854619968275,
+          "published_ms": 1203.3529349973833,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              49
+            ],
+            [
+              "participant",
+              52
+            ],
+            [
+              "observation",
+              265
+            ],
+            [
+              "second",
+              471
+            ],
+            [
+              "resumed",
+              535
+            ],
+            [
+              "rejoin",
+              781
+            ],
+            [
+              "joined",
+              860
+            ],
+            [
+              "resumed",
+              860
+            ],
+            [
+              "snapshot",
+              1479
+            ],
+            [
+              "teardown",
+              1485
+            ],
+            [
+              "exit",
+              1487
+            ]
+          ],
+          "elapsed_ms": 1645.656680000684,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": true,
+          "output_count": 4
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1214,
+        "post_join_ms": 619
+      },
+      {
+        "index": 14,
+        "arm": "B",
+        "planned_ms": 1350,
+        "return_code": 0,
+        "raw": "d3feb3b850ce9149157e531356aa86ca6b33f83be6f4c7b02a312f7e3857bb3e",
+        "node": {
+          "cancel_ms": 121.66356299712788,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              47
+            ],
+            [
+              "participant",
+              50
+            ],
+            [
+              "observation",
+              252
+            ],
+            [
+              "teardown",
+              252
+            ],
+            [
+              "exit",
+              254
+            ]
+          ],
+          "elapsed_ms": 389.84117899963167,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "observed_ms": 284.4895269990957,
+          "create_ms": 1350.29011000006,
+          "published_ms": 1353.4495370004151,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              48
+            ],
+            [
+              "participant",
+              51
+            ],
+            [
+              "observation",
+              267
+            ],
+            [
+              "second",
+              472
+            ],
+            [
+              "resumed",
+              538
+            ],
+            [
+              "rejoin",
+              786
+            ],
+            [
+              "joined",
+              993
+            ],
+            [
+              "resumed",
+              993
+            ],
+            [
+              "snapshot",
+              1518
+            ],
+            [
+              "teardown",
+              1526
+            ],
+            [
+              "exit",
+              1529
+            ]
+          ],
+          "elapsed_ms": 1681.2192670004151,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 2
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1251,
+        "post_join_ms": 525
+      },
+      {
+        "index": 15,
+        "arm": "A",
+        "planned_ms": 1350,
+        "return_code": 0,
+        "raw": "5d87a28ae71bf5a7fd2b3017f9e0bd88124fd8d5275752c7ea36bd89ec0ebee7",
+        "node": {
+          "cancel_ms": 121.63468099970487,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              48
+            ],
+            [
+              "participant",
+              51
+            ],
+            [
+              "observation",
+              251
+            ],
+            [
+              "teardown",
+              251
+            ],
+            [
+              "exit",
+              252
+            ]
+          ],
+          "elapsed_ms": 383.6192819981079,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 0
+        },
+        "topic": {
+          "finished_before_create_ms": 1627.4569279994466,
+          "observed_ms": 285.7360720008728,
+          "create_ms": 1350.315004998265,
+          "published_ms": 1353.9503920001152,
+          "stages": [
+            [
+              "imports",
+              0
+            ],
+            [
+              "init",
+              47
+            ],
+            [
+              "participant",
+              50
+            ],
+            [
+              "observation",
+              263
+            ],
+            [
+              "second",
+              468
+            ],
+            [
+              "resumed",
+              535
+            ],
+            [
+              "rejoin",
+              781
+            ],
+            [
+              "joined",
+              860
+            ],
+            [
+              "resumed",
+              860
+            ],
+            [
+              "snapshot",
+              1461
+            ],
+            [
+              "teardown",
+              1470
+            ],
+            [
+              "exit",
+              1473
+            ]
+          ],
+          "elapsed_ms": 1627.4569279994466,
+          "forced": false,
+          "code": 0,
+          "err_bytes": 0,
+          "found": false,
+          "output_count": 2
+        },
+        "independent_after": 1,
+        "publisher_after": 1,
+        "complete": true,
+        "observed_ms": 1198,
+        "post_join_ms": 601
+      }
+    ]
+  }
+}

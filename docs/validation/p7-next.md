@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`cd0f5600` 的独立启动、Fish 回显与 ROS 2 话题发现](p7-cd0f5600.md) · [Windows](p7-cd0f5600-windows.json) · [WSL Fish](p7-cd0f5600-fish.json) · [启动对照](p7-cd0f5600-layout.json) · [ROS 2](p7-cd0f5600-late.json) · [CI](p7-cd0f5600-ci.json)
+
+**P7 未通过。** Windows 启动 11/12 组、热编辑 72/72 格达标。PowerShell 7.7.0 第 59 轮前台中断退出。WSL 热编辑 89/96 格达标，Fish 自动首项有七格超限。云端 Jazzy 在取消节点查询后漏掉手动查询的话题。随包模块减少了新目录启动时的首次等待，八组对照中仍有一组中位数超过 50 ms。延迟创建话题的实验覆盖了部分迟到情况，CI 的漏报原因待确认。保留 `25bd0735` 试用入口。
+
 [`ad4d545f` 的 Fish 菜单、前台中断与 ROS 节点回查](p7-ad4d545f.md) · [Windows](p7-ad4d545f-windows.json) · [WSL Fish](p7-ad4d545f-fish.json) · [分段对照](p7-ad4d545f-experiments.json) · [ROS 2](p7-ad4d545f-ros.json) · [CI](p7-ad4d545f-ci.json)
 
 **P7 未通过。** Windows 启动 12/12 组、热编辑 72/72 格达标。PowerShell 7.7.0 在第 57 轮第一次前台中断退出。WSL 热编辑 90/96 格达标，Fish 自动 Git、Cargo 和手动 Git 的首项超限。云端 Jazzy 在话题后回查节点时没有找到发布者。修复后的隔离调试程序通过三套 ROS 镜像，另测取消和回收边界。保留 `25bd0735` 试用入口。

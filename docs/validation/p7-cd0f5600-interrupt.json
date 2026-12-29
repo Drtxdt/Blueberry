@@ -1,0 +1,127 @@
+{
+  "package": {
+    "commit": "cd0f5600bd2bf32c7e28f3fa962e8d85f4724a2e",
+    "zip": "53C77A648BD75F4A94F16C5F3FE470D8FB6590778A394B90D2F2E73D88F1FD7C",
+    "win": "2EE49B035FEAF0DE3CA36D6CD7BAED3F59BF85D0012D808EF20A8CB81069FC2D",
+    "tar": "8dfd446b8568cda564c58b2e1442038490b8861f74ae2f9af55c9404c2cd499f",
+    "linux": "f197ccf7e216d0fcf6f36a32fe70c7b6be990f5801929eb720feb02e95161a9c"
+  },
+  "diagnostic_only": true,
+  "sources": {
+    "scripts/repeat-rust-test.ps1": "4f64c45597fc4df950d8704c6ce4cfc5f8da657545c9c57bdbf794711f997bb9",
+    ".github/workflows/ci.yml": "4712e631afa839c10b340ea897ab0d27a6f0c95c5eb8ff72266a3d999c000a20",
+    "tests/direct_terminal.rs": "21be019d8d4d8a91657347e541e4928af3da98edd0f53df39830a21d4e5e0331"
+  },
+  "product_driver": "5676c615ef55b821106bc17f3698d314c3525435feb71bc172ee6ba581f830f8",
+  "control_driver": "f0cfbdbcfbc7c1f959cd334f26e43b8ace7acc281ba2fbf235702f035b15530e",
+  "verifier": "469aba3466b8b56123e36120f591f175cefc6f324c651d54423f1552110f2af3",
+  "results": {
+    "current": {
+      "pwsh": "7.7.0",
+      "commit": "cd0f5600bd2bf32c7e28f3fa962e8d85f4724a2e",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "product": "2EE49B035FEAF0DE3CA36D6CD7BAED3F59BF85D0012D808EF20A8CB81069FC2D",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "cases": [
+        {
+          "target": "direct_terminal",
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "attempted": 59,
+          "name": "interrupt",
+          "success": false,
+          "count": 58,
+          "helper": "5F154DA858550A0EE587D69E604B6A6B6C1B1F55FB4C3D770A0DA76254C6221F",
+          "record_sha256": "4B76D36E1FBE315E73BD84F6A4825E206467CA5496173AD4205EFCA657FB66F8",
+          "sha256": "2A2890A4365AFDAAA171857D4A52051EA86ECB0F3D953EE136C1648422B7013D",
+          "test_exe_sha256": "5f154da858550a0ee587d69e604b6a6b6c1b1f55fb4c3d770a0da76254c6221f"
+        }
+      ],
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "interrupt_sessions": {
+        "sessions": 117,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+        "failures": [
+          {
+            "code": "0xE0434352",
+            "matches_powershell_28299_stack": true,
+            "screen_sha256": "6a130a6cc0776f77539ae06dbec2a2747c5e322847a339f9c310e119e32cb1dd",
+            "exception_to_handlebreak_sha256": "897237cde5173aafc559e178097f5e0a9d101d7d362d8cd029d29b6829709ee7",
+            "unhandled_to_thread_sha256": "a874f20d1473fa421d41a35e2d2bec352dae113fcdc7e18680ea10f44fdb66a1",
+            "same_as_25bd0735": true,
+            "attempt": 59,
+            "session": 1,
+            "expected": 3,
+            "observed": 2,
+            "menu_enabled": false,
+            "report_sha256": "19dc556832c30178eb60d784427bf84a6903815071104493ee7cc422dab05b3f",
+            "trace_sha256": "dd9e37d3e0b65a588e35aabb2e6f4f4ebd35cf929ce7b6280e761afe61a77196",
+            "adapter_sha256": "2a84452fe9af6335aede3ed53d44f754258726b9b22ba51a8a2437399edc60d6",
+            "matches_7611_stock_parent": true
+          }
+        ],
+        "sorted_trace_adapter_pairs_sha256": "321b0b967545b42d32210c31fa8b2ab24c5b548c074561e8cdfb54de209f6845"
+      },
+      "metadata_sha256": "7b5cc6c38606c7a3c694039729838c3349719894688008a3b6bb6290a84dbfbd"
+    },
+    "lts": {
+      "product": "2EE49B035FEAF0DE3CA36D6CD7BAED3F59BF85D0012D808EF20A8CB81069FC2D",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "commit": "cd0f5600bd2bf32c7e28f3fa962e8d85f4724a2e",
+      "pwsh": "7.6.11",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "cases": [
+        {
+          "name": "interrupt",
+          "target": "direct_terminal",
+          "attempted": 60,
+          "count": 60,
+          "record_sha256": "4B76D36E1FBE315E73BD84F6A4825E206467CA5496173AD4205EFCA657FB66F8",
+          "success": true,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "helper": "5F154DA858550A0EE587D69E604B6A6B6C1B1F55FB4C3D770A0DA76254C6221F",
+          "sha256": "F49489B51E70D04FEAEAF6C6D252C20450423423B8FC32D9155510BBB9335B49",
+          "test_exe_sha256": "5f154da858550a0ee587d69e604b6a6b6c1b1f55fb4c3d770a0da76254c6221f"
+        }
+      ],
+      "interrupt_sessions": {
+        "sessions": 120,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+        "failures": [],
+        "sorted_trace_adapter_pairs_sha256": "76c0b63e749152e31f1b6dd0e092fb42b930f695de8ed95a534aa8d986a02922"
+      },
+      "metadata_sha256": "52f8ab530978dea5f9f01edd81f273da65217dd37b6a4df41e86f79e468acad3"
+    }
+  },
+  "controls": [
+    {
+      "entry": "direct",
+      "host": "current",
+      "pwsh": "7.7.0",
+      "attempted": 60,
+      "passed": 60,
+      "metadata_sha256": "8c655211286c20ccbd70494cc09d91dd5296e4d0530844709a977786bd47f0db",
+      "log_sha256": "dae24394c8a8ed3bf6346475eeec69154cfa539e94bf8f9dca42b39b697683a9",
+      "test_exe_sha256": "5f154da858550a0ee587d69e604b6a6b6c1b1f55fb4c3d770a0da76254c6221f",
+      "interrupts": 180
+    },
+    {
+      "entry": "parent",
+      "host": "current",
+      "pwsh": "7.7.0",
+      "attempted": 60,
+      "passed": 60,
+      "metadata_sha256": "8b352a91d3626d99fe2b87dca921037063e45a9ad39c8de790635636df4a80a9",
+      "log_sha256": "984454652ca132f9abede7e20ed7afe0102f628ca560ec380361cb34f7823d6d",
+      "test_exe_sha256": "5f154da858550a0ee587d69e604b6a6b6c1b1f55fb4c3d770a0da76254c6221f",
+      "interrupts": 180
+    }
+  ],
+  "matched_test_executable": true
+}
