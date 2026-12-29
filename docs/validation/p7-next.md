@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`02d60075` 开发包、PowerShell 清空与 Fish 逐键开销](p7-02d60075.md) · [逐格短测](p7-02d60075.json) · [导航分段](p7-02d60075-clocks.json) · [Fish 交叉对照](p7-02d60075-fish.json) · [CI 制品](p7-ci-52482127890.json)
+
+**P7 未通过。** 本机 Windows 热编辑 65/72 格通过，WSL 为 94/96 格。本机 WSL 与 CI 独立 Fish 4 作业均在自动模式的 Cargo 首项超限。CI 的 Zsh 和 Windows 中断回归通过，保留 PowerShell 7.7.0、7.6.11 的历史退出。继续使用下方的 `25bd0735`。
+
 [`e906a254` 开发包、Zsh 中断与 Fish 轮询](p7-e906a254.md) · [逐格短测](p7-e906a254.json) · [稳定性](p7-e906a254-stability.json) · [Zsh 复现](p7-e906a254-zsh.json) · [Fish 对照](p7-e906a254-fish.json) · [CI 制品](p7-ci-52349256468.json)
 
 **P7 未通过。** 本机 Windows 热编辑 70/72 格通过，Git 命中和模糊匹配未命中超限。连续稳定性七组各 60 轮均通过。WSL 热编辑 95/96 格通过，Fish 自动 Cargo 暖态首项 P95 为 9.341 ms。CI 的 Zsh 第 56 轮中断后候选缺失。另复现并修复了 Zsh 整行召回沿用旧选择的问题，减少 Fish 读取缓冲非空时的重复终端查询。保留 `25bd0735` 试用入口和下文回退步骤。
