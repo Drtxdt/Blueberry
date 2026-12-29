@@ -201,6 +201,15 @@ struct Progress {
     rejoin_joined_ms: Option<u16>,
 }
 
+impl Progress {
+    fn joining(&self) -> bool {
+        matches!(
+            self.last_stage,
+            Some(("participant" | "second" | "rejoin", _))
+        )
+    }
+}
+
 fn stage_record(line: &str) -> Option<(&'static str, u16)> {
     const PHASES: [&str; 11] = [
         "imports",
@@ -271,7 +280,8 @@ fn collect(
             JoinHint::FreshNodes => "--fresh-nodes",
         });
     }
-    let capture = crate::bounded_process::capture_observer(cmd, stop);
+    let capture =
+        crate::bounded_process::capture_observer(cmd, stop, || read_progress(&progress).joining());
     if capture.is_err() || hint.is_some() {
         *stages = read_progress(&progress);
     }
@@ -296,6 +306,7 @@ struct SnapshotData {
     resource: Resource,
     at: Instant,
     result: Result<Vec<String>, &'static str>,
+    application_topic_seen: bool,
 }
 
 #[derive(Default)]
@@ -330,10 +341,7 @@ impl State {
             && self.last.as_ref().is_some_and(|last| {
                 last.resource == Resource::Topic
                     && now.duration_since(last.at) < TTL
-                    && last
-                        .result
-                        .as_ref()
-                        .is_ok_and(|names| names.iter().any(|name| application_topic(name)))
+                    && last.application_topic_seen
             })
     }
 
@@ -367,10 +375,19 @@ impl State {
             }
             observation.names
         });
+        // Remember only whether a successful topic view included an
+        // application topic, even if the previous node query supplied it.
+        // A later node query may rejoin, but names keep their own clocks.
+        let application_topic_seen = kind == Resource::Topic
+            && result.as_ref().is_ok_and(|names| {
+                self.visible(kind, names, at)
+                    .any(|name| application_topic(name))
+            });
         self.last = Some(SnapshotData {
             resource: kind,
             at,
             result,
+            application_topic_seen,
         });
     }
 
@@ -791,6 +808,38 @@ mod tests {
     }
 
     #[test]
+    fn a_supplemented_topic_allows_rediscovery_without_extending_any_name() {
+        let mut state = State::default();
+        let start = Instant::now();
+        let node = Resource::Node;
+        let topic = Resource::Topic;
+        let initial = || Ok(Observation::decode(node, "/plant\ntopic\t/fruit\n"));
+        let partial = || Ok(Observation::decode(topic, "/parameter_events\n"));
+        state.record(node, initial(), start);
+        // The partial topic result included /fruit at completion. The
+        // user can visit another menu before asking for its publisher.
+        let at = start + Duration::from_millis(1618);
+        state.record(topic, partial(), at);
+        let now = start + TTL + Duration::from_millis(40);
+        let names = state.last.as_ref().unwrap().result.as_ref().unwrap();
+        assert_eq!(state.visible(topic, names, now).count(), 1);
+        assert_eq!(state.node_hint(node, now), Some(JoinHint::Retry));
+        assert_eq!(state.node_hint(node, at + TTL), None);
+        state.record(node, Ok(Observation::default()), now);
+        assert_eq!(state.visible(node, &[], now).count(), 0);
+        assert_eq!(state.node_hint(node, now), None);
+
+        // A topic that was already stale at completion cannot authorize a join.
+        state.record(node, initial(), start);
+        state.record(topic, partial(), start + TTL);
+        assert_eq!(state.node_hint(node, start + TTL), None);
+        state.record(node, initial(), start);
+        state.record(topic, partial(), at);
+        state.invalidate();
+        assert_eq!(state.node_hint(node, now), None);
+    }
+
+    #[test]
     fn fresh_nodes_need_multiple_distinct_peers_and_a_recent_topic_observation() {
         let at = Instant::now();
         let mut state = State::default();
@@ -844,6 +893,30 @@ mod tests {
             fs::write(&progress, input).unwrap();
             assert_eq!(read_progress(&progress).last_stage, expected);
         }
+    }
+
+    #[test]
+    fn only_a_participant_constructor_can_use_remaining_shutdown_time() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("progress");
+        assert!(!read_progress(&file).joining());
+        for stage in ["participant", "second", "rejoin"] {
+            fs::write(&file, format!("{stage} 440\n")).unwrap();
+            assert!(read_progress(&file).joining());
+            for next in [
+                "observation",
+                "resumed",
+                "joined",
+                "teardown",
+                "exit",
+                "bad",
+            ] {
+                fs::write(&file, format!("{stage} 440\n{next} 490\n")).unwrap();
+                assert!(!read_progress(&file).joining());
+            }
+        }
+        fs::write(&file, "imports 0\nparticipant 25").unwrap();
+        assert!(!read_progress(&file).joining());
     }
 
     #[test]
@@ -1149,6 +1222,7 @@ mod tests {
                 resource: Resource::Topic,
                 at: Instant::now(),
                 result: Ok(vec!["/old".into()]),
+                application_topic_seen: true,
             }),
             ..State::default()
         };

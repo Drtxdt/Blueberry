@@ -30,35 +30,44 @@ pub fn capture(
 ) -> Result<Output, String> {
     let mut command = Command::new(target);
     command.args(args).current_dir(cwd);
-    capture_inner(command, cancelled, false, Stdio::null())
+    capture_inner(command, cancelled, false, None)
 }
 
 /// Preserve the caller's explicit working directory and environment policy.
 /// The same deadline, byte budget and cancellation apply to all adapters.
 pub fn capture_command(command: Command, cancelled: &AtomicBool) -> Result<Output, String> {
-    capture_inner(command, cancelled, true, Stdio::null())
+    capture_inner(command, cancelled, true, None)
 }
 
 /// A cooperating observer owns resources which need an explicit shutdown.
 /// The parent writes no data. Closing its private stdin notifies the child
-/// of cancellation, including when the parent itself exits.
+/// of cancellation, including when the parent itself exits. Only check
+/// for a blocked participant constructor if normal EOF cleanup runs out.
 #[cfg(unix)]
-pub fn capture_observer(command: Command, cancelled: &AtomicBool) -> Result<Output, String> {
-    capture_inner(command, cancelled, true, Stdio::piped())
+pub fn capture_observer(
+    command: Command,
+    cancelled: &AtomicBool,
+    joining: impl Fn() -> bool,
+) -> Result<Output, String> {
+    capture_inner(command, cancelled, true, Some(&joining))
 }
 
 fn capture_inner(
     mut command: Command,
     cancelled: &AtomicBool,
     check_status: bool,
-    stdin: Stdio,
+    joining: Option<&dyn Fn() -> bool>,
 ) -> Result<Output, String> {
     if cancelled.load(Ordering::Relaxed) {
         return Err("查询已取消".into());
     }
     let deadline = Instant::now() + Duration::from_secs(2);
     command
-        .stdin(stdin)
+        .stdin(if joining.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .env("NO_COLOR", "1")
@@ -144,8 +153,17 @@ fn capture_inner(
                 // Ignore all output as soon as cancellation is requested.
                 if let Some(input) = child.stdin.take() {
                     drop(input);
-                    let until = observer_shutdown_deadline(Instant::now(), deadline);
-                    while Instant::now() < until && matches!(child.try_wait(), Ok(None)) {
+                    let mut until = observer_shutdown_deadline(Instant::now(), deadline);
+                    while matches!(child.try_wait(), Ok(None)) {
+                        let now = Instant::now();
+                        if now >= until {
+                            // A synchronous join can still hold middleware
+                            // resources. Probe once, without resetting time.
+                            if now >= deadline || !joining.is_some_and(|probe| probe()) {
+                                break;
+                            }
+                            until = deadline;
+                        }
                         std::thread::sleep(
                             Duration::from_millis(5)
                                 .min(until.saturating_duration_since(Instant::now())),
@@ -238,7 +256,7 @@ mod tests {
                 });
             let stop = AtomicBool::new(false);
             std::thread::scope(|scope| {
-                let worker = scope.spawn(|| capture_observer(command, &stop));
+                let worker = scope.spawn(|| capture_observer(command, &stop, || false));
                 let deadline = Instant::now() + Duration::from_secs(1);
                 while !dir.path().join("ready").exists() {
                     assert!(Instant::now() < deadline, "observer did not start");
@@ -251,6 +269,35 @@ mod tests {
                 assert_eq!(dir.path().join("cleaned").exists(), cooperative);
             });
         }
+    }
+
+    #[test]
+    fn a_cancelled_join_can_finish_once_but_must_not_publish_its_result() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut command = Command::new("/bin/sh");
+        command
+            .current_dir(dir.path())
+            .arg("-c")
+            .arg(": > ready; read -r line || { /bin/sleep 0.70; echo stale; : > cleaned; }");
+        let stop = AtomicBool::new(false);
+        let probed = AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            let worker = scope.spawn(|| {
+                capture_observer(command, &stop, || {
+                    assert!(!probed.swap(true, Ordering::Relaxed));
+                    true
+                })
+            });
+            let deadline = Instant::now() + Duration::from_secs(1);
+            while !dir.path().join("ready").exists() {
+                assert!(Instant::now() < deadline, "observer did not start");
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            stop.store(true, Ordering::Release);
+            assert_eq!(worker.join().unwrap().unwrap_err(), "查询已取消");
+        });
+        assert!(probed.load(Ordering::Relaxed));
+        assert!(dir.path().join("cleaned").exists());
     }
 
     #[test]
