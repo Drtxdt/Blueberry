@@ -474,7 +474,8 @@ jobs:
           python scripts/prepare-original-editor.py --version 2.4.5 --root $root
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $env:BLUEBERRY_TEST_PSREADLINE_MODULE = Join-Path $root 'PSReadLine/2.4.5/PSReadLine.psd1'
-          ./scripts/repeat-rust-test.ps1 -Target '${{ matrix.target }}' -Test '${{ matrix.test }}' -Count 60
+          $record = Join-Path $env:RUNNER_TEMP 'terminal-regression-executable.json'
+          ./scripts/repeat-rust-test.ps1 -Target '${{ matrix.target }}' -Test '${{ matrix.test }}' -Count 60 -ExecutableRecord $record
       - name: Compare stock PowerShell after a matching native Ctrl+C failure
         if: failure() && matrix.test == 'direct_ctrl_c_during_native_process_preserves_session_and_prompt'
         shell: pwsh
@@ -484,8 +485,26 @@ jobs:
             Where-Object { (Get-Content -LiteralPath $_.FullName -Raw | ConvertFrom-Json).matches_powershell_28299_stack -eq $true }
           if ($matched) {
             $env:BLUEBERRY_TEST_PSREADLINE_MODULE = Join-Path $env:RUNNER_TEMP 'blueberry-modules/PSReadLine/2.4.5/PSReadLine.psd1'
-            cargo test --locked --test direct_terminal -- plain_powershell_native_interrupt_control --exact --ignored --nocapture
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $record = Join-Path $env:RUNNER_TEMP 'terminal-regression-executable.json'
+            $build = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
+            if ($build.target -cne 'direct_terminal' -or $build.test -cne '${{ matrix.test }}' -or
+                $build.sha256 -notmatch '^[a-f0-9]{64}$' -or (Get-FileHash -LiteralPath $build.executable).Hash -ne $build.sha256) {
+              throw 'Interrupt control requires the original test executable'
+            }
+            $binary = $build.executable
+            $controls = @('plain_powershell_native_interrupt_control', 'plain_powershell_parent_interrupt_control')
+            $registered = @(& $binary --list --format terse)
+            if ($LASTEXITCODE) { throw 'Cannot list interrupt controls' }
+            $failed = @()
+            foreach ($control in $controls) {
+              if (($control + ': test') -cnotin $registered) { throw "Missing control $control" }
+              if ((Get-FileHash -LiteralPath $binary).Hash -ne $build.sha256) { throw 'Interrupt helper changed' }
+              Write-Output "Native control $control SHA256=$($build.sha256)"
+              & $binary $control --exact --ignored --nocapture
+              if ($LASTEXITCODE) { $failed += $control }
+            }
+            if ((Get-FileHash -LiteralPath $binary).Hash -ne $build.sha256) { throw 'Interrupt helper changed' }
+            if ($failed) { throw "Native control failure in $failed" }
           }
       - uses: actions/upload-artifact@v4
         if: failure()

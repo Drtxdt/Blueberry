@@ -2355,6 +2355,46 @@ fn direct_ctrl_c_during_native_process_preserves_session_and_prompt() -> Result<
 #[test]
 #[ignore = "diagnostic control for a native Ctrl+C exit, not a product retry"]
 fn plain_powershell_native_interrupt_control() -> Result<()> {
+    check_plain_interrupt(false)
+}
+
+// Some failures have only occurred in the second, parent-launched session.
+// Keep this control independent, including when the first control failed.
+#[test]
+#[ignore = "diagnostic control with an outer stock PowerShell, not a product retry"]
+fn plain_powershell_parent_interrupt_control() -> Result<()> {
+    check_plain_interrupt(true)
+}
+
+fn plain_child_exit(screen: &str) -> Option<u64> {
+    // LASTEXITCODE can be signed. Require the actual parent prompt, never
+    // an exception code mentioned in terminal output or the typed command.
+    let value = screen
+        .lines()
+        .last()?
+        .trim()
+        .strip_prefix("BB-OUTER-")?
+        .strip_suffix('>')?;
+    let code = value.parse::<i32>().ok()?;
+    Some(u64::from(code as u32))
+}
+
+#[test]
+fn plain_control_distinguishes_outer_prompt_and_child_status() {
+    assert_eq!(plain_child_exit("BB-OUTER-0> "), Some(0));
+    let failed = format!("BB-OUTER-{}> ", 0xe0434352u32 as i32);
+    assert_eq!(plain_child_exit(&failed), Some(0xe0434352));
+    for screen in [
+        "BB-OUTER->",
+        "BB-OUTER-0>\nother",
+        "echo BB-OUTER-0>",
+        "BB-OUTER-4294967296>",
+    ] {
+        assert_eq!(plain_child_exit(screen), None);
+    }
+}
+
+fn check_plain_interrupt(parent: bool) -> Result<()> {
     let shell = blueberry::pty::default_shell();
     let helper = std::env::current_exe()?
         .to_string_lossy()
@@ -2371,6 +2411,25 @@ function global:prompt {
 }
 Write-Output "BB-CONTROL $($PSVersionTable.PSVersion) $((Get-Module PSReadLine).Version)"
 "#;
+    let command = if parent {
+        // No Blueberry executable between the two shells. Capture the exit
+        // code before the outer PSReadLine starts another command.
+        format!(
+            r#"
+Set-PSReadLineOption -HistorySaveStyle SaveNothing
+$global:outerPid = $PID
+function global:prompt {{
+    if ($PID -eq $global:outerPid) {{ "BB-OUTER-$global:LASTEXITCODE> " }}
+}}
+$global:LASTEXITCODE = $null
+& '{}' -NoLogo -NoProfile -NoExit -Command '{}'
+"#,
+            shell.to_string_lossy().replace('\'', "''"),
+            setup.replace('\'', "''")
+        )
+    } else {
+        setup.to_owned()
+    };
     for sample in 1..=60 {
         let dir = direct_fixture()?;
         let mut h = Harness::start(
@@ -2380,7 +2439,7 @@ Write-Output "BB-CONTROL $($PSVersionTable.PSVersion) $((Get-Module PSReadLine).
                 "-NoProfile".into(),
                 "-NoExit".into(),
                 "-Command".into(),
-                setup.into(),
+                command.clone(),
             ],
             dir.path(),
             &BTreeMap::from([("BLUEBERRY_NO_HISTORY".into(), "1".into())]),
@@ -2400,11 +2459,20 @@ Write-Output "BB-CONTROL $($PSVersionTable.PSVersion) $((Get-Module PSReadLine).
                 h.wait_text(&format!("BB-PLAIN-{iteration}>"), TIMEOUT)?;
             }
             h.send_text("exit 0\r")?;
+            if parent {
+                h.wait_line("BB-OUTER-0>", TIMEOUT)?;
+                ensure!(plain_child_exit(&h.viewport_contents()) == Some(0));
+                h.send_text("exit 0\r")?;
+            }
             h.wait_exit(TIMEOUT)
         })();
         if let Err(error) = trial {
             let status = h.process_status();
-            let code = status["exit_code"].as_u64();
+            let code = if parent {
+                plain_child_exit(&h.viewport_contents())
+            } else {
+                status["exit_code"].as_u64()
+            };
             let matches = interrupt_stack_matches_28299(code, &h.viewport_contents());
             let _ = h.save_evidence(dir.path());
             std::fs::write(
@@ -2412,6 +2480,8 @@ Write-Output "BB-CONTROL $($PSVersionTable.PSVersion) $((Get-Module PSReadLine).
                 serde_json::to_vec_pretty(&serde_json::json!({
                     "sample": sample,
                     "exit": status,
+                    "parent_shell": parent,
+                    "tested_shell_exit_code": code,
                     "matches_powershell_28299_stack": matches,
                 }))?,
             )?;
