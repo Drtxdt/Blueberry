@@ -17,6 +17,7 @@ REVIEW = runpy.run_path(str(Path(__file__).with_name("verify-release-evidence.py
 require = REVIEW["require"]
 STAGES = ("input_echo", "first_menu", "first_candidate_menu", "complete_candidate_menu", "navigation")
 COUNT = 30
+QUERIES_PER_SESSION = 10
 
 
 def description_mode(version, requested):
@@ -34,7 +35,7 @@ def summarize(report, digest, commit, profile, *, descriptions=None):
     require(report["trace"] == "disabled" and report["no_history"] is True
             and report["transport"] == "pipe" and report["transport_degraded"] is False
             and report["host_mode"] == "direct" and report["candidate_stage_schema"] == 2
-            and report["queries_per_session"] == 10 and report["samples_per_cache_mode"] == COUNT
+            and report["queries_per_session"] == QUERIES_PER_SESSION and report["samples_per_cache_mode"] == COUNT
             and report["acceptance_sample_count_ok"] is False
             and report["descriptions"] is description_mode(version, descriptions), "Unexpected observation mode")
     REVIEW["check_conpty"](report, report["product_conpty"], profile)
@@ -54,7 +55,7 @@ def summarize(report, digest, commit, profile, *, descriptions=None):
         result["native_echo_controls"][key] = control["samples"]
         for cache in ("cache_hit", "cache_miss"):
             g = s[cache]
-            sessions = (COUNT + 9) // 10
+            sessions = (COUNT + QUERIES_PER_SESSION - 1) // QUERIES_PER_SESSION
             require(g["psreadline_versions"] == [version] * sessions and len(g["editors"]) == sessions
                     and all(e["mode"] == "editor_hooks_v1" and e["dll_sha256"].lower() == dll.lower()
                             and e["patch"] == private["patch"] and not e["fallback_reason"]

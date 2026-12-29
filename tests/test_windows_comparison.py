@@ -130,6 +130,28 @@ class WindowsComparison(unittest.TestCase):
         self.assertEqual((g["echo_p95"], g["after_echo_p95"]), (1, 3))
         self.assertEqual(result["pooled"]["B"]["git/cache_hit"]["first_p95"], 3)
 
+    def test_navigation_is_paired_with_its_own_session_before_pooling(self):
+        data = json.loads(self.paths[0].read_bytes())
+        # First moves [3, 10, 15] have median 10, the rest have median
+        # 4. Subtracting those medians would give 6 instead of 2.
+        samples = [3] + [1] * 9 + [10] + [20] * 9 + [15] + [4] * 9
+        for group in data["observations"].values():
+            group["navigation"].update(samples=samples, median=4, p95=20)
+        self.paths[0].write_text(json.dumps(data), encoding="utf-8")
+        result = self.compare()
+        nav = result["blocks"][0]["navigation"]
+        self.assertEqual(nav["first"], dict(n=36, median=10, p95=15, over8=24))
+        self.assertEqual(nav["later"], dict(n=324, median=4, p95=20, over8=108))
+        self.assertEqual(nav["within_session_delta_median"], 2)
+        self.assertEqual(result["navigation"]["A"]["first"]["n"], 144)
+        self.assertEqual(result["navigation"]["A"]["later"]["over8"], 108)
+        self.assertEqual(result["navigation"]["B"]["first"]["over8"], 0)
+        self.assertEqual(result["pooled"]["A"]["git/cache_hit"]["nav_p95"], 20)
+
+    def test_navigation_needs_complete_sessions(self):
+        with self.assertRaisesRegex(ValueError, "complete sessions"):
+            HOT["navigation_stats"]([3] * 19)
+
     def test_reject_reuse_or_swapped_blocks(self):
         self.paths[1], self.paths[0] = self.paths[0], self.paths[1]
         with self.assertRaisesRegex(ValueError, "order"):

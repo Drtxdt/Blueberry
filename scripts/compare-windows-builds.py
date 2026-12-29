@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import runpy
+from statistics import median
 import sys
 from types import SimpleNamespace
 
@@ -20,14 +21,30 @@ ORDER = "ABBABAAB"
 GROUPS = sorted(task + "/" + cache for task in CHECK["SCENARIOS"] for cache in ("cache_miss", "cache_hit"))
 
 
+def p95(values):
+    return sorted(values)[math.ceil(.95 * len(values)) - 1]
+
+
+def navigation_stats(values):
+    # First use of the navigation handler may compile it. Measure that
+    # separately while keeping every arrow in the original aggregate.
+    n = PROBE["QUERIES_PER_SESSION"]
+    require(values and n > 1 and len(values) % n == 0, "Navigation needs complete sessions")
+
+    def summarize(v):
+        return dict(n=len(v), median=median(v), p95=p95(v), over8=sum(x > 8 for x in v))
+
+    first = values[::n]
+    later = [x for i, x in enumerate(values) if i % n]
+    deltas = [values[i] - median(values[i + 1:i + n]) for i in range(0, len(values), n)]
+    return dict(first=summarize(first), later=summarize(later), within_session_delta_median=median(deltas))
+
+
 def stats(rows):
     echo, first, full, nav = zip(*rows)
     # Subtract paired timestamps before taking the percentile. The gap
     # includes transport and display, so it cannot be attributed to Rust alone.
     gap = [a - b for a, b in zip(first, echo)]
-
-    def p95(values):
-        return sorted(values)[math.ceil(.95 * len(values)) - 1]
 
     return dict(n=len(rows), echo_p95=p95(echo), first_p95=p95(first), after_echo_p95=p95(gap),
                 full_p95=p95(full), nav_p95=p95(nav), echo_over8=sum(v > 8 for v in echo),
@@ -36,10 +53,12 @@ def stats(rows):
 
 def compare(paths, previous, candidate, *, descriptions=None):
     require(len(paths) == len(ORDER), "Expected eight diagnostic reports")
+    require(PROBE["COUNT"] % PROBE["QUERIES_PER_SESSION"] == 0, "Expected complete sessions per group")
     hashes = {"A": previous.upper(), "B": candidate.upper()}
     require(hashes["A"] != hashes["B"] and all(CHECK["HEX64"].fullmatch(h) for h in hashes.values()),
             "Pin two distinct executable hashes")
     pooled = {arm: {name: [] for name in GROUPS} for arm in hashes}
+    navigation = {arm: [] for arm in hashes}
     builds, raw, blocks = {}, set(), []
     common = None
     for arm, path in zip(ORDER, paths):
@@ -68,6 +87,7 @@ def compare(paths, previous, candidate, *, descriptions=None):
         require(digest not in raw, "Reused probe report")
         raw.add(digest)
         block = dict(arm=arm, raw_sha256=digest, first_p95={})
+        moves = []
         for name in GROUPS:
             group = d["observations"][name]
             for stage in PROBE["STAGES"]:
@@ -78,10 +98,14 @@ def compare(paths, previous, candidate, *, descriptions=None):
                 rows.append((e, first, full, nav))
             block["first_p95"][name] = stats(rows)["first_p95"]
             pooled[arm][name].extend(rows)
+            moves.extend(group["navigation"]["samples"])
+        block["navigation"] = navigation_stats(moves)
+        navigation[arm].extend(moves)
         blocks.append(block)
     groups = {arm: {key: stats(rows) for key, rows in series.items()} for arm, series in pooled.items()}
     return dict(diagnostic_only=True, complete=True, units="ms", order=ORDER, **common,
-                builds=builds, blocks=blocks, pooled=groups)
+                builds=builds, blocks=blocks, pooled=groups,
+                navigation={arm: navigation_stats(values) for arm, values in navigation.items()})
 
 
 def collect(root, profile, shell, programs, *, descriptions=None, host_context=False):
