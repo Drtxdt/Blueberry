@@ -1,0 +1,1007 @@
+{
+  "base": "54dec402d66c2af434f0e5e18116199603233c94",
+  "diagnostic_only": true,
+  "review": "77cb6e5c4ba33bc826de93b5da5355890251d5cdd7d1dd5fc5f1b23172c74082",
+  "cases": [
+    {
+      "commit": "54dec402d66c2af434f0e5e18116199603233c94",
+      "exe": "b25cdcaa6956f0721fc071d2c20c4bf625992f90684747c278031db103a36edd",
+      "fish": {
+        "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+        "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c"
+      },
+      "script": "0d0b69e2386a69c0702b3dfb17addcf636a90a91e999563d3c87de818aee15f5",
+      "sources": {
+        "scripts/test-overlay-ide.py": "580c3f7176ab612a7f4ebc1b9e283c64657f29cdcc07c60e6c48bf4ede96bc05",
+        "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+        "shell/adapters/enhanced.fish": "79ad4af6bf7d3f33ee788bd2e8355a48259f442eeb3313fd2246ead683c60974",
+        "src/unix/client.rs": "b4ffb2bd305e4e7634ba98837966bb7b38630813f29bbe647e9e10da94e9c357"
+      },
+      "scope": "F6 before and after function replacement by F8 in the same prompt",
+      "diagnostic_only": true,
+      "sessions": [
+        {
+          "number": 0,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 1,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 2,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 3,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 4,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 5,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 6,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 7,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        }
+      ],
+      "version": 0,
+      "confirmed": 4,
+      "result_sha256": "6429afb86d51747233e7971b5937ebd8d4b8b7208b6738546ab183fe3ce4d0a7",
+      "log_sha256": "98097ca66029a364458a8182a75d64d881c9439c099759b4f401e28a362ad816"
+    },
+    {
+      "dirty_base": "54dec402d66c2af434f0e5e18116199603233c94",
+      "build": "debug",
+      "exe": "54302e30f7e40f1fb28f4284617ad7b51e06383f889954bc99859ec1ceaa8b4f",
+      "fish": {
+        "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+        "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c"
+      },
+      "script": "fceb35f9ae50d9eed989997387a01da31366ef4295000b031e89994f64ba8779",
+      "sources": {
+        "scripts/test-overlay-ide.py": "cfcaa296870e2d900c431d60957cfdcf31f49a92800f9db8430ffad0b0a14b6d",
+        "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+        "shell/adapters/enhanced.fish": "aebd8f5138f9a78b1f16ad239cd879bf04cb99fd2b0720340ac64907ac76d102",
+        "src/unix/client.rs": "930674150a810790d3a5604da335ceb5a197e73af1908145f765881e9926ef99"
+      },
+      "scope": "F6 before and after function replacement by F8 in the same prompt",
+      "diagnostic_only": true,
+      "sessions": [
+        {
+          "number": 0,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 1,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 2,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 3,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 4,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 5,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 6,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 7,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        }
+      ],
+      "version": 1,
+      "confirmed": 8,
+      "result_sha256": "dce4418495a54b113a46c51171408ecf8ba93c18c7bcccae5183487d2d84e262",
+      "log_sha256": "b7939beb1e157afbc8c88f5da5585d62fb09c43d740013575d1b103efc2895ff"
+    },
+    {
+      "dirty_base": "54dec402d66c2af434f0e5e18116199603233c94",
+      "build": "debug",
+      "exe": "54302e30f7e40f1fb28f4284617ad7b51e06383f889954bc99859ec1ceaa8b4f",
+      "fish": {
+        "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+        "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c"
+      },
+      "script": "6f5bacc9dd15bf75a7aa9ce2fb50640cd373107775befaf67f6feb8b9aff48e9",
+      "sources": {
+        "scripts/test-overlay-ide.py": "cfcaa296870e2d900c431d60957cfdcf31f49a92800f9db8430ffad0b0a14b6d",
+        "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+        "shell/adapters/enhanced.fish": "aebd8f5138f9a78b1f16ad239cd879bf04cb99fd2b0720340ac64907ac76d102",
+        "src/unix/client.rs": "930674150a810790d3a5604da335ceb5a197e73af1908145f765881e9926ef99"
+      },
+      "scope": "F6 before and after F8, then F9 reverts before cancellation and a new prompt. Check automatic preview or manual F6",
+      "diagnostic_only": true,
+      "sessions": [
+        {
+          "number": 0,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 1,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "58458071dd413826ab2626c4eb916abf2208d3b0988e104cfffbc2a07dce4874"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 2,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "58458071dd413826ab2626c4eb916abf2208d3b0988e104cfffbc2a07dce4874"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 3,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 4,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 5,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "7e17e0b846892146bb60dc19e76827c4687efa105663edc5b9030c758bdf0c16"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 6,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "7e17e0b846892146bb60dc19e76827c4687efa105663edc5b9030c758bdf0c16"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": false
+        },
+        {
+          "number": 7,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        }
+      ],
+      "version": 1,
+      "confirmed": 4,
+      "result_sha256": "8a76fd70f83716b15d0cdf7911680b5d9db9f03b3f6e11ceea47170980af4cdc",
+      "log_sha256": "538f817f8bfcbab437d81c5453f37dfa0fcaee32d90f0a3189868179e51cbb32"
+    },
+    {
+      "dirty_base": "54dec402d66c2af434f0e5e18116199603233c94",
+      "build": "debug",
+      "exe": "f47570e2e0bcbd3e8614eb4758ff50fda2ec59c39b059b9b542e9bd7d07b805d",
+      "fish": {
+        "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+        "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c"
+      },
+      "script": "afa1b99fb9efe97f0d42462c96763ecb6a4f0dd43b9649c8b981e244407d72ed",
+      "sources": {
+        "scripts/test-overlay-ide.py": "01484acea0ed48e8677be68ecad927ba5c7803b0e61a9097fe644d91ae093c24",
+        "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+        "shell/adapters/enhanced.fish": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+        "src/unix/client.rs": "8c64e65e7a393ce081a02608580241d4e7fc793c5237732a646ba21898d56c68",
+        "src/unix.rs": "543f4a8241154f21f4fbd7138622f6158466dd8274f8bf5d4991c3d87deca0df",
+        "src/unix/context.rs": "3fdb58c9a68a6a5750b7754f09716bb668c771be97b0f44a508c6b293aa4919b",
+        "src/unix/panel.rs": "bc7c6d23f31f749261be4fe2ac7d168fe365c1017e9ce99d9773ca645a86852c"
+      },
+      "scope": "F6 before and after F8, then F9 reverts before cancellation and a new prompt. Check automatic preview or manual F6",
+      "diagnostic_only": true,
+      "sessions": [
+        {
+          "number": 0,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 1,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "af6cc1f0407ac6ee9578a83f02921913373ee16986f7014c2fb574817925238a"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 2,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "af6cc1f0407ac6ee9578a83f02921913373ee16986f7014c2fb574817925238a"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 3,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 4,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 5,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "e4f52d8fe8b42e10cdaab9e3ae9468f81b239e2dd6d7a814d4cf6865037ca354"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 6,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "5c5fd62405a7b1a2bd6b438939156b37a0848f8cedf130cf323b0396e45538dc"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 7,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ],
+            [
+              "apricot"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        }
+      ],
+      "version": 2,
+      "confirmed": 8,
+      "result_sha256": "e7e3595620aab69912e989fc1f8ff0b52aa6eea58669162ca934cde8d73d5901",
+      "log_sha256": "98097ca66029a364458a8182a75d64d881c9439c099759b4f401e28a362ad816"
+    },
+    {
+      "dirty_base": "54dec402d66c2af434f0e5e18116199603233c94",
+      "build": "debug",
+      "exe": "f47570e2e0bcbd3e8614eb4758ff50fda2ec59c39b059b9b542e9bd7d07b805d",
+      "fish": {
+        "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+        "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c"
+      },
+      "script": "ed458fc5f1cfff0c9043c39de5c2a9084ef58b5822c71d81ded37fa64485ad91",
+      "sources": {
+        "scripts/test-overlay-ide.py": "01484acea0ed48e8677be68ecad927ba5c7803b0e61a9097fe644d91ae093c24",
+        "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+        "shell/adapters/enhanced.fish": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+        "src/unix/client.rs": "8c64e65e7a393ce081a02608580241d4e7fc793c5237732a646ba21898d56c68",
+        "src/unix.rs": "543f4a8241154f21f4fbd7138622f6158466dd8274f8bf5d4991c3d87deca0df",
+        "src/unix/context.rs": "3fdb58c9a68a6a5750b7754f09716bb668c771be97b0f44a508c6b293aa4919b",
+        "src/unix/panel.rs": "bc7c6d23f31f749261be4fe2ac7d168fe365c1017e9ce99d9773ca645a86852c"
+      },
+      "scope": "F6 before and after function replacement by F8 in the same prompt",
+      "diagnostic_only": true,
+      "sessions": [
+        {
+          "number": 0,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 1,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 2,
+          "fish": "4.9.3",
+          "mode": "auto",
+          "screens_sha256": [
+            "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 3,
+          "fish": "4.9.3",
+          "mode": "manual",
+          "screens_sha256": [
+            "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+            "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 4,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 5,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 6,
+          "fish": "3.3.1",
+          "mode": "auto",
+          "screens_sha256": [
+            "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        },
+        {
+          "number": 7,
+          "fish": "3.3.1",
+          "mode": "manual",
+          "screens_sha256": [
+            "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+            "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08"
+          ],
+          "visible": [
+            [
+              "apricot"
+            ],
+            [
+              "plum"
+            ]
+          ],
+          "same_input": true,
+          "passed": true
+        }
+      ],
+      "version": 2,
+      "confirmed": 8,
+      "result_sha256": "43ba276c45a4ef231e8fdd1dc6d280f961524ed22f42c937df1a6f98112b25f1",
+      "log_sha256": "b7939beb1e157afbc8c88f5da5585d62fb09c43d740013575d1b103efc2895ff"
+    }
+  ],
+  "qa": [
+    {
+      "build": "debug",
+      "version": 1,
+      "exe": "54302e30f7e40f1fb28f4284617ad7b51e06383f889954bc99859ec1ceaa8b4f",
+      "unit": 37,
+      "log_sha256": {
+        "build.log": "f8ebbf61ef5281820a4003ede8c17f24f76d1d42be27f1bb9cccb18044f2f47c",
+        "format.log": "5bbfcd19b27f01f543e3c97ab1de71b6db4ab93dd04ef53edcc85d0056b2a3d7",
+        "lint.log": "ad636c6080c8bf38e68b12796e21addb2bac6352977e6af84fc04514c0aa6ad3",
+        "syntax3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "syntax4.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.log": "80169e44210f162039f78e96c1809bd0d1d05eba07618d980e49d0ecdabf2a59"
+      },
+      "exit": {
+        "syntax4": "0",
+        "syntax3": "0",
+        "format": "101",
+        "unit": "0",
+        "lint": "0",
+        "build": "0"
+      },
+      "diff_sha256": "de1d23d2a6147327bc900f9c1c12a5540097f92b7d6a224a871645c3f628d14c"
+    },
+    {
+      "build": "debug",
+      "version": 2,
+      "exe": "f47570e2e0bcbd3e8614eb4758ff50fda2ec59c39b059b9b542e9bd7d07b805d",
+      "unit": 38,
+      "log_sha256": {
+        "build.log": "08a043b705df46d936f80a390ca86572743d2f66a9c1825b2ecc3face59a73c3",
+        "lint.log": "78fe7fa6a1bf48230b7160c0f9ac0b101158508af98e436e0ef8b498af69fc09",
+        "syntax3.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "syntax4.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "unit.log": "7e3360079da81f3c5ccfbb7c840d96b4fb6bfdf47dfa90ab5ddc7f18df5f6aa4"
+      },
+      "exit": {
+        "syntax4": "0",
+        "syntax3": "0",
+        "unit": "0",
+        "lint": "0",
+        "build": "0"
+      },
+      "diff_sha256": "2aa4b06b946b7b715be93b4c05931abe343df4b9390055a3bfe628b632e0ceda"
+    }
+  ],
+  "excluded_run": {
+    "reason": "Verifier reused the product digest variable for the shell digest. Postflight identity check failed.",
+    "driver": "d7329705226173a20be04f881820a9ed7e7eab35e61cc9de385a8b9bf5a1ad80",
+    "log_sha256": "22aedf66c053c96db74264dab97fca2fd68d7a8ef2b4610d266b2657cf2cb720"
+  }
+}

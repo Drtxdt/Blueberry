@@ -2,6 +2,12 @@
 
 ## 开发复查
 
+[`54dec402` 安装预备、中断与 Fish 函数切换](p7-54dec402.md) · [Windows](p7-54dec402-windows.json) · [WSL Fish](p7-54dec402-fish.json) · [其余六个入口](p7-54dec402-wsl.json) · [CI](p7-54dec402-ci.json)
+
+**P7 未通过。** Windows 启动 12/12 组、热编辑 72/72 格达标，PowerShell 7.7.0 第 17 轮中断退出。WSL 热编辑 90/96 格达标，Fish 首项超限。云端独立 Fish 4.9.3 自动 Cargo 暖缓存首项为 8.035 ms。另复现 F6 显示已删除函数，已在隔离调试版验证修正。继续使用下方的 `25bd0735`。
+
+前几轮记录见 [`6395b91e`](p7-6395b91e.md)、[`0c2b0f0d`](p7-0c2b0f0d.md)、[`ff06b0c5`](p7-ff06b0c5.md)。
+
 [`625c0516` 开发包、方向键与 ROS 2 取消后恢复](p7-625c0516.md) · [逐格复算](p7-625c0516.json) · [Windows 对照](p7-625c0516-geometry.json) · [Fish 调度计数](p7-625c0516-fish.json) · [CI 制品](p7-ci-52513406538.json)
 
 **P7 未通过。** 本机 Windows 热编辑 62/72 格达标，启动 11/12 组达标。WSL 热编辑 92/96 格达标。主 CI 中 GNU 的 Fish 自动 Cargo 冷查首项超限，Jazzy 在取消后重新查询时漏掉应用话题。保留已知的 PowerShell 7.x 中断退出记录。继续使用下方的 `25bd0735`。
