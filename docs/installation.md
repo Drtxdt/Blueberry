@@ -53,6 +53,12 @@ if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $expected) { throw 'SHA-256 m
 .\install.ps1 -PackagePath C:\Downloads\blueberry-v1.0.0-beta.3-windows-x64.zip
 ```
 
+### 1.0 开发版的 Windows 独立入口
+
+支持 `startup prepare` 的开发版会在安装脚本完成安装或交互式设置结束时，提前把两套私有 PSReadLine 的主 DLL 和对应的桥接 DLL 写入当前用户的临时目录。便携版也可以在解压目录运行 `.\blueberry.exe startup prepare`。Beta 3 没有这个命令。
+
+这条命令不会启动 PowerShell、修改 PATH、写入个人配置或启用自动启动。重复执行时会校验已有文件，发现内容冲突会报错并保留原文件。跳过准备或临时目录被清空后，独立入口仍会在启动时自行检查并补齐所需文件。需要自动启动时再单独选择 `startup enable`。
+
 ## 升级、回滚与卸载
 
 0.5.0 起，受管理安装支持下列操作。**请按需选择一条执行。** 升级先下载并校验包，等待相关 Blueberry 会话自然退出后执行。终端会保持打开。

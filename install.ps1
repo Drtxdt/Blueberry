@@ -330,7 +330,14 @@ try {
         $PackagePath
     )
 
+    $packageManifest = $null
     try {
+        $manifestEntry = $zip.GetEntry('release.json')
+        if ($manifestEntry -and $manifestEntry.Length -le 16777216) {
+            $reader = [IO.StreamReader]::new($manifestEntry.Open())
+            try { $packageManifest = $reader.ReadToEnd() }
+            finally { $reader.Dispose() }
+        }
         foreach (
             $entryName in @(
                 'manage-install.ps1',
@@ -373,6 +380,21 @@ try {
     . (
         Join-Path $tempRoot 'install-common.ps1'
     )
+
+    # Only opt in when the verified package advertises this command.
+    # Older packages may also have older JSON helpers.
+    $prepareHash = $null
+    if ($packageManifest -and $packageManifest.Contains('"standalone_cache"')) {
+        $manifest = $packageManifest | ConvertFrom-BlueberryInstallJson
+        $editors = $manifest['build']['private_editors']
+        if ($editors -and $editors['standalone_cache'] -and $editors['standalone_cache']['version'] -eq 1) {
+            $program = @($manifest['files'] | Where-Object { $_['path'] -ceq 'blueberry.exe' })
+            if ($program.Count -ne 1 -or $program[0]['sha256'] -notmatch '^[0-9A-Fa-f]{64}$') {
+                throw 'Invalid standalone editor package identity.'
+            }
+            $prepareHash = $program[0]['sha256']
+        }
+    }
 
     # ------------------------------------------------------------------
     # Install / upgrade
@@ -572,6 +594,19 @@ try {
 
     if (-not [IO.File]::Exists($exe)) {
         throw "Installation completed but executable was not found: $exe"
+    }
+
+    if ($prepareHash) {
+        if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ine $prepareHash) {
+            throw 'Installed executable differs from the verified package.'
+        }
+        try {
+            & $exe startup prepare
+            if ($LASTEXITCODE -ne 0) { throw "exit $LASTEXITCODE" }
+        }
+        catch {
+            Write-Warning 'Could not prepare the temporary editor cache. The standalone launcher will check it on first use.'
+        }
     }
 
     if ($startup) {

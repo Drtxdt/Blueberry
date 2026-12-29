@@ -3,6 +3,49 @@ use tempfile::tempdir;
 
 #[cfg(windows)]
 #[test]
+fn standalone_preparation_needs_no_shell_or_user_profile() {
+    let home = tempdir().unwrap();
+    let temp = home.path().join("临时 cache");
+    fs::create_dir(&temp).unwrap();
+    let profile = home.path().join("profile.ps1");
+    fs::write(&profile, "# preserve").unwrap();
+    let invoke = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_blueberry"))
+            .args(["startup", "prepare"])
+            .args(args)
+            .current_dir(home.path())
+            .env("BLUEBERRY_TEST_SHELL", home.path().join("absent.exe"))
+            .env("APPDATA", home.path().join("roaming"))
+            .env("LOCALAPPDATA", home.path().join("local"))
+            .env("USERPROFILE", home.path())
+            .env("TEMP", &temp)
+            .env("TMP", &temp)
+            .output()
+            .unwrap()
+    };
+    assert!(!invoke(&["--profile", "profile.ps1"]).status.success());
+    assert!(!invoke(&["--owned-only"]).status.success());
+    assert_eq!(fs::read_dir(&temp).unwrap().count(), 0);
+    for _ in 0..2 {
+        let output = invoke(&[]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(
+            fs::read_dir(temp.join("blueberry-runtime"))
+                .unwrap()
+                .count(),
+            2
+        );
+        assert_eq!(fs::read_dir(home.path()).unwrap().count(), 2);
+        assert_eq!(fs::read_to_string(&profile).unwrap(), "# preserve");
+    }
+}
+
+#[cfg(windows)]
+#[test]
 fn development_launcher_is_isolated_and_rejects_an_existing_directory() {
     let temporary = tempdir().unwrap();
     let candidate = temporary.path().join("并行测试 Blueberry");

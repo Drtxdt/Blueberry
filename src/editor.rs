@@ -27,13 +27,7 @@ pub fn installed_dll_hash(version: PsReadLineVersion) -> Result<&'static str> {
     };
     EDITOR_FILES
         .iter()
-        .find(|(v, name, _, _)| {
-            *v == version
-                && matches!(
-                    *name,
-                    "Microsoft.PowerShell.PSReadLine.dll" | "Microsoft.PowerShell.PSReadLine2.dll"
-                )
-        })
+        .find(|(v, name, ..)| *v == version && is_editor_dll(name))
         .map(|(_, _, _, hash)| *hash)
         .context("missing editor DLL identity")
 }
@@ -44,6 +38,10 @@ pub fn build_identity() -> serde_json::Value {
             .expect("pinned editor metadata");
     value["files"] = serde_json::json!(EDITOR_FILES.iter().map(|(version,path,_,hash)|
         serde_json::json!({"version":version,"path":path,"sha256":hash})).collect::<Vec<_>>());
+    value["standalone_cache"] = serde_json::json!({
+        "version": 1,
+        "bridge_sha256": format!("{:x}", Sha256::digest(BRIDGE))
+    });
     value
 }
 
@@ -209,6 +207,98 @@ fn direct_script(name: &str, bytes: &[u8]) -> Result<Option<String>> {
     }
 }
 
+fn module_root(temp: &Path, version: &str, direct: bool) -> PathBuf {
+    let mut digest = Sha256::new();
+    for (_, path, _, hash) in EDITOR_FILES.iter().filter(|(v, ..)| *v == version) {
+        digest.update(path.as_bytes());
+        digest.update(hash.as_bytes());
+    }
+    if direct {
+        digest.update(REQUIRE_BRIDGE);
+        digest.update(PREPARE_BRIDGE);
+        digest.update(BRIDGE);
+    }
+    temp.join("blueberry-runtime")
+        .join(format!("{:x}", digest.finalize()))
+}
+
+// Installation must not replace an existing file or publish a partial DLL.
+// The normal launch still verifies every byte and can rebuild an empty cache.
+fn stage_dll(path: &Path, bytes: &[u8]) -> Result<()> {
+    use std::io::{ErrorKind, Read, Write};
+    use std::os::windows::fs::MetadataExt;
+    let folder = path.parent().context("private editor directory")?;
+    for part in folder.ancestors() {
+        match std::fs::symlink_metadata(part) {
+            Ok(meta) => {
+                ensure!(
+                    meta.is_dir() && meta.file_attributes() & 0x400 == 0,
+                    "unexpected editor cache directory"
+                );
+            }
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
+    if !path.try_exists()? {
+        std::fs::create_dir_all(folder)?;
+        // tempfile persists via MoveFileExW. Give both paths a verbatim
+        // prefix so a long TEMP plus the content hash can exceed MAX_PATH.
+        let dir = folder.canonicalize()?;
+        let dest = dir.join(path.file_name().context("private editor file")?);
+        let mut file = tempfile::NamedTempFile::new_in(&dir)?;
+        file.write_all(bytes)?;
+        if let Err(e) = file.persist_noclobber(dest)
+            && e.error.kind() != ErrorKind::AlreadyExists
+        {
+            return Err(e.error).context("publish private editor DLL");
+        }
+    }
+    let meta = std::fs::symlink_metadata(path)?;
+    ensure!(
+        meta.is_file() && meta.file_attributes() & 0x400 == 0 && meta.len() == bytes.len() as u64,
+        "unexpected cached DLL"
+    );
+    let mut cached = Vec::with_capacity(bytes.len());
+    std::fs::File::open(path)?
+        .take(bytes.len() as u64 + 1)
+        .read_to_end(&mut cached)?;
+    ensure!(cached == bytes, "unexpected cached DLL content");
+    Ok(())
+}
+
+/// Stage just the two assemblies loaded together on first module import.
+/// No Shell, profile, discovery, configuration or command index is involved.
+pub fn prepare_standalone() -> Result<()> {
+    stage_standalone(&std::env::temp_dir())
+}
+
+fn stage_standalone(temp: &Path) -> Result<()> {
+    ensure!(
+        temp.is_absolute(),
+        "expected an absolute temporary directory"
+    );
+    for version in ["2.0.0", "2.4.5"] {
+        let (_, name, bytes, _) = EDITOR_FILES
+            .iter()
+            .find(|(v, name, ..)| *v == version && is_editor_dll(name))
+            .context("private editor DLL missing from build")?;
+        let folder = module_root(temp, version, true)
+            .join("PSReadLine")
+            .join(version);
+        stage_dll(&folder.join(name), bytes)?;
+        stage_dll(&folder.join("direct-bridge.dll"), BRIDGE)?;
+    }
+    Ok(())
+}
+
+fn is_editor_dll(name: &str) -> bool {
+    matches!(
+        name,
+        "Microsoft.PowerShell.PSReadLine.dll" | "Microsoft.PowerShell.PSReadLine2.dll"
+    )
+}
+
 fn install_selected(
     shell: &Path,
     selection: PsReadLineVersion,
@@ -223,44 +313,26 @@ fn install_selected(
     let Some(version) = version.filter(|v| v == "2.0.0" || v == "2.4.5") else {
         return Ok(None);
     };
-    let files: Vec<_> = EDITOR_FILES
-        .iter()
-        .filter(|(v, _, _, _)| *v == version)
-        .collect();
-    ensure!(
-        !files.is_empty(),
-        "private editor is missing from this build"
-    );
-    let mut digest = Sha256::new();
-    for (_, path, _, hash) in &files {
-        digest.update(path.as_bytes());
-        digest.update(hash.as_bytes());
-    }
-    if direct {
-        digest.update(REQUIRE_BRIDGE);
-        digest.update(PREPARE_BRIDGE);
-        digest.update(BRIDGE);
-    }
-    let module_root = std::env::temp_dir()
-        .join("blueberry-runtime")
-        .join(format!("{:x}", digest.finalize()));
+    let module_root = module_root(&std::env::temp_dir(), &version, direct);
     let module = module_root.join("PSReadLine").join(&version);
     let mut dll_sha256 = String::new();
     if direct {
         install_asset(&module.join("direct-bridge.dll"), BRIDGE)?;
     }
-    for (_, path, bytes, hash) in files {
+    for (_, path, bytes, hash) in EDITOR_FILES.iter().filter(|(v, ..)| *v == version) {
         if direct && let Some(script) = direct_script(path, bytes)? {
             install_asset(&module.join(path), script.as_bytes())?;
         } else {
             install_asset(&module.join(path), bytes)?;
         }
-        if *path == "Microsoft.PowerShell.PSReadLine.dll"
-            || *path == "Microsoft.PowerShell.PSReadLine2.dll"
-        {
+        if is_editor_dll(path) {
             dll_sha256 = (*hash).into();
         }
     }
+    ensure!(
+        !dll_sha256.is_empty(),
+        "private editor is missing from this build"
+    );
     Ok(Some(SelectedEditor {
         module_root,
         manifest: module.join("PSReadLine.psd1"),
@@ -271,6 +343,47 @@ fn install_selected(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn standalone_staging_is_repeatable_and_never_replaces_a_conflict() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let long_path = temp.path().join("temporary-".repeat(17));
+        let root = long_path.as_path();
+        std::thread::scope(|scope| -> Result<()> {
+            let other = scope.spawn(|| stage_standalone(root));
+            stage_standalone(root)?;
+            other.join().unwrap()
+        })?;
+        for (version, selection) in [
+            ("2.0.0", PsReadLineVersion::V200),
+            ("2.4.5", PsReadLineVersion::V245),
+        ] {
+            let module = module_root(root, version, true)
+                .join("PSReadLine")
+                .join(version);
+            assert!(!module_root(root, version, false).exists());
+            assert_eq!(std::fs::read_dir(&module)?.count(), 2);
+            let bridge = module.join("direct-bridge.dll");
+            assert_eq!(std::fs::read(&bridge)?, BRIDGE);
+            let editor = std::fs::read_dir(&module)?
+                .collect::<std::io::Result<Vec<_>>>()?
+                .into_iter()
+                .find(|f| is_editor_dll(&f.file_name().to_string_lossy()))
+                .unwrap();
+            let hash = Sha256::digest(std::fs::read(editor.path())?);
+            assert_eq!(format!("{hash:x}"), installed_dll_hash(selection)?);
+            let mut conflict = BRIDGE.to_vec();
+            conflict[0] ^= 1;
+            std::fs::write(&bridge, &conflict)?;
+            assert!(stage_standalone(root).is_err());
+            assert_eq!(std::fs::read(&bridge)?, conflict);
+            std::fs::remove_file(&bridge)?;
+            stage_standalone(root)?;
+            assert_eq!(std::fs::read(&bridge)?, BRIDGE);
+        }
+        Ok(())
+    }
+
     #[test]
     fn only_the_standalone_editors_prepare_the_packaged_bridge() -> Result<()> {
         for selection in [PsReadLineVersion::V200, PsReadLineVersion::V245] {

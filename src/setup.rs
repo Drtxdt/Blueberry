@@ -145,6 +145,10 @@ pub fn run(config_path: Option<&Path>) -> Result<u32> {
         let code = crate::startup::run("enable", None, false).context("配置自动启动失败")?;
         anyhow::ensure!(code == 0, "配置自动启动失败（退出码 {code}）");
     }
+    #[cfg(windows)]
+    if let Err(err) = crate::editor::prepare_standalone() {
+        eprintln!("独立入口将在启动时重新核对编辑器文件。提前准备未完成（{err}）。");
+    }
     let mut state = load();
     state.setup_hint_seen = true;
     state.setup_completed = true;

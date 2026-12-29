@@ -273,7 +273,7 @@ enum Command {
         #[arg(value_enum)]
         editor: host::PsReadLineVersion,
     },
-    /// Enable, disable, or inspect PowerShell profile startup hooks.
+    /// Prepare standalone PowerShell files or manage profile startup hooks.
     Startup {
         #[arg(value_enum)]
         action: StartupAction,
@@ -317,6 +317,9 @@ enum Command {
 
 #[derive(Clone, clap::ValueEnum)]
 enum StartupAction {
+    /// Prepare standalone editor DLLs in the temporary cache without enabling a profile.
+    #[cfg(windows)]
+    Prepare,
     #[value(hide = true)]
     PrepareRollback,
     Enable,
@@ -1629,6 +1632,16 @@ fn execute() -> Result<u32> {
             owned_only,
         } => {
             let action = match action {
+                #[cfg(windows)]
+                StartupAction::Prepare => {
+                    anyhow::ensure!(
+                        profile.is_none() && !owned_only,
+                        "startup prepare does not accept profile options"
+                    );
+                    blueberry::editor::prepare_standalone()?;
+                    println!("Prepared standalone PowerShell editor DLLs.");
+                    return Ok(0);
+                }
                 StartupAction::PrepareRollback => "prepare-rollback",
                 StartupAction::Enable => "enable",
                 StartupAction::Disable => "disable",

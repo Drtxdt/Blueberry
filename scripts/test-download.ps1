@@ -23,7 +23,10 @@ function Invoke-WebRequest {
         [IO.File]::WriteAllText($OutFile, ((Get-FileHash -LiteralPath $blueberryDownloadTestState.package).Hash + '  ' + $name))
     } else { [IO.File]::Copy($blueberryDownloadTestState.package, $OutFile, $true) }
 }
+$previousTemp = $env:TEMP
+$previousTmp = $env:TMP
 try {
+    $env:TEMP = $env:TMP = [IO.Directory]::CreateDirectory((Join-Path $root 'tmp')).FullName
     $cases = @(
         @{ name='stable'; releases=@((New-TestRelease 'v0.4.0'), (New-TestRelease 'v0.5.0-beta.7' $true), (New-TestRelease 'v0.5.0' $false $true)); expected='v0.4.0' },
         @{ name='beta'; releases=@((New-TestRelease 'v0.4.0-beta.1' $true), (New-TestRelease 'v0.5.0-beta.7' $true)); expected='v0.5.0-beta.7' },
@@ -55,6 +58,8 @@ try {
     }
     Write-Output ('Release selection and interrupted download tests passed on PowerShell ' + $PSVersionTable.PSVersion)
 } finally {
+    $env:TEMP = $previousTemp
+    $env:TMP = $previousTmp
     $allowed = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\','/') + [IO.Path]::DirectorySeparatorChar
     if ([IO.Path]::GetFullPath($root).StartsWith($allowed, [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $root -Recurse -Force }
 }
