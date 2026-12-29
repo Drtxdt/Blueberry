@@ -70,9 +70,9 @@ def interactive(root, env, command, shell):
         assert any("switch" in row for row in session.screen.display), session.screen.display
         session.send(b"\t")
         session.send(b"\033[21~", b"\033]9009;read\007")
-        raw = (root / "line").read_bytes()
-        assert raw.rstrip().endswith(b"git switch"), (shell, raw)
         if shell == "fish":
+            value, pos = OTHER["read_snapshot"](root, shell)
+            assert value.rstrip(" ") == "git switch" and pos == len(value), (pos, value)
             # A mode repaint can leave the physical cursor at the start
             # even when the buffer and the new menu are both correct.
             session.send(b"\x15", timeout=.12)
@@ -87,8 +87,11 @@ def interactive(root, env, command, shell):
             assert any("--ignore-case" in row for row in screen.display), screen.display
             session.send(b"\t")
             session.send(b"\033[21~", b"\033]9009;read\007")
-            pos, value = (root / "line").read_text().split("\0", 1)
-            assert value.rstrip(" ") == "grep --ignore-case" and int(pos) == len(value), (pos, value)
+            value, pos = OTHER["read_snapshot"](root, shell)
+            assert value.rstrip(" ") == "grep --ignore-case" and pos == len(value), (pos, value)
+        else:
+            raw = (root / "line").read_bytes()
+            assert raw.rstrip().endswith(b"git switch"), (shell, raw)
     finally:
         session.close()
 

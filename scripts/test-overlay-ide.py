@@ -63,6 +63,17 @@ FISH_READ = r"bind \e\[21~ _bb_read"
 FISH = FISH_BASE + FISH_READ + "\n"
 
 
+def read_snapshot(root, shell):
+    """Read the completed widget record without normalizing the edit."""
+    pos, value = (root / "line").read_bytes().decode("utf-8").split("\0", 1)
+    if shell == "fish":
+        # commandline -b adds exactly one delimiter, even on an empty line.
+        # A preceding newline or carriage return belongs to the user.
+        assert value.endswith("\n"), "incomplete Fish widget record"
+        value = value[:-1]
+    return value, int(pos)
+
+
 class Editor:
     def __init__(self, exe, shell, root, vi=False, *, fish_setup="", fish_config=FISH,
                  automatic=True, **ui):
@@ -128,12 +139,7 @@ class Editor:
         # Wait for the read-only widget to relinquish terminal control before
         # sending a signal key. Its marker is emitted inside the widget.
         self.send(wait=.035)
-        pos, value = (self.root/"line").read_bytes().decode().split("\0", 1)
-        if self.shell == "fish":
-            # Strip exactly the delimiter printed by commandline -b.
-            assert value.endswith("\n")
-            value = value[:-1]
-        return value, int(pos)
+        return read_snapshot(self.root, self.shell)
 
     def check(self, expected, point=None):
         value, pos = self.snapshot()
