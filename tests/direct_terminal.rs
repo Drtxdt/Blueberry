@@ -1048,7 +1048,18 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
         );
         return Ok(());
     }
-    ensure!(events.iter().any(|e| e["event"] == "direct_background_jit"));
+    let background: Vec<_> = events
+        .iter()
+        .filter(|e| e["event"] == "direct_background_jit")
+        .map(|e| e["count"].as_u64())
+        .collect();
+    ensure!(
+        !events
+            .iter()
+            .any(|e| e["event"] == "direct_background_jit_failed"),
+        "editor method preparation failed"
+    );
+    ensure!(background.len() == 1, "missing or repeated preparation");
     let helpers: Vec<_> = events
         .iter()
         .filter(|e| e["event"] == "direct_desktop_input_jit")
@@ -1086,6 +1097,14 @@ fn direct_prepares_first_key_helpers_only_on_desktop_clr() -> Result<()> {
             "incomplete color preparation: {colors:?}"
         );
     } else {
+        // The pinned 2.4.5 editor contributes 46 methods. CoreCLR also
+        // prepares Navigate and SendKey without the other Desktop helpers.
+        if status["psreadline_version"] == "2.4.5" {
+            ensure!(
+                background == [Some(48)],
+                "unexpected CoreCLR preparation: {background:?}"
+            );
+        }
         ensure!(
             helpers.is_empty() && colors.is_empty() && key_tables.is_empty(),
             "extra preparation on PowerShell {version}"
@@ -1192,8 +1211,59 @@ fn direct_empty_line_cancels_menu_and_disabled_autotrigger_preserves_typing() ->
         h.send(b"Write-Output 'empty-edit-restored'\r")?;
         h.wait_line("empty-edit-restored", TIMEOUT)?;
         h.finish(TIMEOUT)?;
+        if automatic && !trace_disabled() {
+            let trace = std::fs::read_to_string(dir.path().join("trace.jsonl"))?;
+            let events: Vec<serde_json::Value> = trace
+                .lines()
+                .map(serde_json::from_str)
+                .collect::<Result<_, _>>()?;
+            let rev = events
+                .iter()
+                .find(|e| e["event"] == "direct_editor_cleared")
+                .and_then(|e| e["revision"].as_u64())
+                .context("empty automatic edit did not clear locally")?;
+            ensure!(
+                events
+                    .iter()
+                    .any(|e| e["event"] == "direct_confirmed_query_send"
+                        && e["revision"] == rev
+                        && e["count"] == 0),
+                "missing empty query for local clear"
+            );
+            ensure!(
+                !events
+                    .iter()
+                    .any(|e| e["event"] == "editor_frame_received" && e["revision"] == rev),
+                "unexpected reply for an edit already cleared by the editor"
+            );
+        }
     }
     Ok(())
+}
+
+#[test]
+fn direct_new_edit_after_deletion_rejects_the_previous_selection() -> Result<()> {
+    let dir = direct_fixture()?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send(b"git sw")?;
+    h.wait_text("switch", TIMEOUT)?;
+    // Select all, delete and type the next prefix in a single terminal write.
+    h.send(b"\x01\x7fgit statu")?;
+    h.wait_text("status", TIMEOUT)?;
+    h.send(b"\t")?;
+    let deadline = std::time::Instant::now() + TIMEOUT;
+    while !input_at_cursor(&h.screen_snapshot())
+        .trim_end()
+        .ends_with("git status")
+    {
+        ensure!(
+            std::time::Instant::now() < deadline,
+            "Tab did not commit the current selection after deletion"
+        );
+        let _ = h.pump(Duration::from_millis(5));
+    }
+    h.finish(TIMEOUT)
 }
 
 #[test]
@@ -2573,6 +2643,64 @@ fn direct_path_navigation_stays_selected_and_orders_burst_acceptance() -> Result
         );
     }
     Ok(())
+}
+
+#[test]
+fn direct_empty_edit_at_bottom_does_not_reserve_menu_rows() -> Result<()> {
+    let dir = direct_fixture()?;
+    let rows = dir.path().join("rows.txt");
+    let setup = dir.path().join("setup.ps1");
+    // Each F12 observes the native cursor before the after-key callback.
+    // The second observation includes the first empty edit's layout work.
+    let script = format!(
+        r#"function global:prompt {{ 'EMPTY-ROW> ' }}
+Set-PSReadLineKeyHandler -Chord F12 -ScriptBlock {{
+    $below = [Console]::WindowTop + [Console]::WindowHeight - [Console]::CursorTop - 1
+    [IO.File]::AppendAllText('{rows}', $below.ToString() + [Environment]::NewLine)
+}}
+1..([Console]::WindowHeight + 2) | ForEach-Object {{ 'EMPTY-HISTORY' }}
+"#,
+        rows = rows.display().to_string().replace('\'', "''")
+    );
+    std::fs::write(&setup, script)?;
+    let mut h = start(dir.path())?;
+    h.wait_text("PS ", TIMEOUT)?;
+    h.send_text(&format!(
+        ". '{}'",
+        setup.display().to_string().replace('\'', "''")
+    ))?;
+    h.send(b"\r")?;
+    h.wait_text("EMPTY-ROW> ", TIMEOUT)?;
+    for count in 1..=2 {
+        h.send(b"\x1b[24~")?;
+        let deadline = std::time::Instant::now() + TIMEOUT;
+        while std::fs::read_to_string(&rows)
+            .unwrap_or_default()
+            .lines()
+            .count()
+            < count
+        {
+            ensure!(
+                std::time::Instant::now() < deadline,
+                "missing cursor sample"
+            );
+            let _ = h.pump(Duration::from_millis(10));
+        }
+    }
+    let recorded = std::fs::read_to_string(rows)?;
+    let below: Vec<_> = recorded
+        .lines()
+        .map(str::parse::<u16>)
+        .collect::<Result<_, _>>()?;
+    ensure!(
+        below.len() == 2 && below[0] < 3,
+        "prompt not at bottom: {below:?}"
+    );
+    ensure!(
+        below[0] == below[1],
+        "empty edit reserved menu rows: {below:?}"
+    );
+    h.finish(TIMEOUT)
 }
 
 #[test]

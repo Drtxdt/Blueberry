@@ -1768,7 +1768,25 @@ fn run_for_editor(options: RunOptions, attached: Option<u32>) -> Result<u32> {
                                     w.cancel = true;
                                     w.query = None;
                                 });
-                                pipe.write_json(&session.clear_frame(&token))?;
+                                // Skip the reply only for an empty automatic edit
+                                // already cleared by the editor. Other clients and
+                                // explicit cancellation still need their clear frame.
+                                if value["cleared"] == true
+                                    && value["event"] == "query"
+                                    && session.line.is_empty()
+                                    && !session.manual
+                                    && !session.searching
+                                    && value["resources"] != true
+                                {
+                                    trace.event(
+                                        "direct_editor_cleared",
+                                        Some(session.revision),
+                                        None,
+                                        None,
+                                    );
+                                } else {
+                                    pipe.write_json(&session.clear_frame(&token))?;
+                                }
                                 continue;
                             }
                             if value["event"] == "hub" {

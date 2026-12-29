@@ -648,6 +648,12 @@ namespace Blueberry.Direct {
                             "PumpCommands","Navigate","SendKey");
                         desktopInputPrepared=prepared-previous;
                         desktopInputTicks=Stopwatch.GetTimestamp()-started;
+                    } else {
+                        // The first arrow enters both methods before the key
+                        // request can be sent. Prepare just those two on
+                        // CoreCLR, after the existing editing methods.
+                        PrepareInput(typeof(Bridge),ref prepared,ref failed,
+                            "Navigate","SendKey");
                     }
                 } catch { failed++; }
                 editorPrepared=prepared; editorFailed=failed;
@@ -1065,12 +1071,22 @@ namespace Blueberry.Direct {
                 {"cwd", directory}
             };
             long layoutStart=diagnostic ? Stopwatch.GetTimestamp() : 0;
-            AddGeometry(query);
-            // Reuse the snapshot taken for placement. Only an unavailable
-            // console buffer needs the legacy window-size fallback.
-            if (!query.ContainsKey("width")) {
-                query["width"]=Math.Max(1,Console.WindowWidth);
-                query["rows"]=Math.Max(1,Console.WindowHeight);
+            // An automatic empty edit always dismisses completion. Finish
+            // the clear on the editor thread without reserving menu rows.
+            // Send the revision so the host still cancels outstanding work.
+            if (EditorHooks && operation=="query" && line.Length==0 && cursor==0 &&
+                !force && !resources && !manualActive && !searching &&
+                interaction=="completion" && acceptingFrame==null && nativeOverlay==null) {
+                Clear(true);
+                query["cleared"]=true;
+            } else {
+                AddGeometry(query);
+                // Reuse the snapshot taken for placement. Only an unavailable
+                // console buffer needs the legacy window-size fallback.
+                if (!query.ContainsKey("width")) {
+                    query["width"]=Math.Max(1,Console.WindowWidth);
+                    query["rows"]=Math.Max(1,Console.WindowHeight);
+                }
             }
             if(diagnostic) {
                 // Attach both clocks to the same request. Sending trace
