@@ -1,0 +1,78 @@
+{
+  "source_commit": "6395b91e722d559f93a068871e7491fd564296ab",
+  "source_files": {
+    "src/editor.rs": "7bcf0522a4527b6ac60d8cbf88a812e52ba956760f91dda0eac1322106b11e83",
+    "src/main.rs": "1094bb8c7ce1d4b233a52e936adc5de1087447bae8ec54a20f22e20adbc12266",
+    "src/setup.rs": "eeee16e71c26204b47651d2ac237ad0134b2dd1408cc10eae0e94e660b6c00cb",
+    "tests/cli.rs": "0c799eac358da55db2d7950b9b53e8387afce7c39895e671cb55c8cf524cc692",
+    "scripts/test-install-51.ps1": "63260665a85303d84071a282b0a15b15066746af72aa981a24089e9235266762",
+    "scripts/test-download.ps1": "35df197a9834efff30faebc33f2f20724582e2951f7e853ee0f2cc23c76f5b9a",
+    "install.ps1": "28d28e99c43af25bf202eed0c1d341488e744603081727a13aa50955cc028020",
+    "docs/installation.md": "1eb34e116eda57ae6bce25a5f2feeb03cae6df89ecde23ea499b08dbfc689666",
+    "scripts/measure-local-startup.py": "1d4305d2fcb9c4f968babf85a4af07689a8f042bb44a8ca79c864350eeb2b882",
+    "src/product_probe.rs": "e31f1ace42ffb79bf5084e296d0a9d323ed1e6776d9e91c3d1600351b2133b6b"
+  },
+  "pilot_probe_unchanged_from": "0c2b0f0dcdc0acf97b3ae25ab2e0dd7ac767db4f",
+  "local_checks": {
+    "windows_rust": {
+      "before_windows_path_error": 3,
+      "short_temp_passed": 4,
+      "after_passed": 4,
+      "format_exit": 0,
+      "clippy_all_targets_exit": 0
+    },
+    "ci-old1": {
+      "verified_packages": 2,
+      "prepared": 0,
+      "passed": false,
+      "reason": "synthetic user without Documents"
+    },
+    "ci-old2": {
+      "verified_packages": 2,
+      "prepared": 0,
+      "passed": true,
+      "reason": null
+    },
+    "cj-life1": {
+      "verified_packages": 2,
+      "prepared": 2,
+      "passed": true,
+      "reason": null
+    },
+    "download": {
+      "passed": [
+        "7.7.0",
+        "5.1.26100.10248"
+      ],
+      "remote": false
+    }
+  },
+  "packages": [
+    {
+      "commit": "0c2b0f0dcdc0acf97b3ae25ab2e0dd7ac767db4f",
+      "zip": "078a02206d7b33f305563ae46ca7404742f383e9351a13824aa169f407264315",
+      "exe": "9b598703754e33d85c6e3e2ada79404a44381d549954907fcbea3628c85f9adc",
+      "preparation": null
+    },
+    {
+      "commit": "6395b91e722d559f93a068871e7491fd564296ab",
+      "zip": "7415cac49f80c20b892976ae0c91a8c8f2676b6377a2fbc84af9ed1030115bce",
+      "exe": "0b9e6e49037aea56239798ee89d1f7439f0499c78e2191be568dcaea687df7e4",
+      "preparation": {
+        "bridge_sha256": "8a23453467ce3e21a0d8f192550df389d3e5136ae2448222790e0e5922ec5fb0",
+        "version": 1
+      }
+    }
+  ],
+  "logs": {
+    "ci-rust1.log": "6d890ca6965e5770340004c592e814afc95bbe47dbdd33027fc3ef8788a1ab7f",
+    "ci-rust2.log": "71f40fa9cf5e4512d4513ee4a95e5dbb9a4d96500265ed373c42f657e20a9a33",
+    "ci-rust3.log": "91aabf6c01109a8c540a04f7ad81585459400561317966fde074a33fcc880d79",
+    "ci-old1.log": "a703269718da05d6e15482161dbb48026c9051f9b6b81fb9a5c0e833df374df2",
+    "ci-old2.log": "feee4985217a31ba0eeeff23affdde5b554d541c90f360249be1de1de5a3d19a",
+    "cj-life1.log": "f872713ce3cd2299a79ccac7b481d48b1f431d81ccb21d1731cfa935177a4b0e",
+    "cj-download1.log": "e85c8a7baa719211dc6a9a6f1fed93065703a2d8dcb985c6284222b0b6fdb127"
+  },
+  "diagnostic_only": true,
+  "review": "d5c13bd4904fba8e87418d7d275cf793ff6d5efb3bd5529787a17d4a732140c5"
+}

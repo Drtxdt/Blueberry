@@ -1,0 +1,265 @@
+{
+  "diagnostic_only": true,
+  "source_commit": "6395b91e722d559f93a068871e7491fd564296ab",
+  "shell_sha256": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+  "inputs": {
+    "windows": "0b9e6e49037aea56239798ee89d1f7439f0499c78e2191be568dcaea687df7e4",
+    "zip": "7415cac49f80c20b892976ae0c91a8c8f2676b6377a2fbc84af9ed1030115bce",
+    "bootstrap": "28d28e99c43af25bf202eed0c1d341488e744603081727a13aa50955cc028020"
+  },
+  "initial_failure": {
+    "command": "Get-FileHash",
+    "reason": "CommandNotFoundException",
+    "log": "1f2ad7450b5e998c43cd4dc219940cee1ee243af70e7f42e18ab23b6050fde7e",
+    "pairs": 0
+  },
+  "utility_only": {
+    "bootstrap": "dc122a791030a96c206d0eb1138fed3227e75b2c993e09a3dab847cd3c6dccad",
+    "lookup": {
+      "inherited": {
+        "Get-FileHash": [
+          "1",
+          "1"
+        ],
+        "ConvertFrom-Json": [
+          "1",
+          "0"
+        ],
+        "Get-Content": [
+          "1",
+          "0"
+        ],
+        "Set-Content": [
+          "1",
+          "0"
+        ],
+        "New-Item": [
+          "1",
+          "0"
+        ],
+        "Select-Object": [
+          "1",
+          "0"
+        ]
+      },
+      "stock": {
+        "Get-FileHash": [
+          "1",
+          "1"
+        ],
+        "ConvertFrom-Json": [
+          "1",
+          "1"
+        ],
+        "Get-Content": [
+          "1",
+          "1"
+        ],
+        "Set-Content": [
+          "1",
+          "1"
+        ],
+        "New-Item": [
+          "1",
+          "1"
+        ],
+        "Select-Object": [
+          "1",
+          "1"
+        ]
+      },
+      "first": {
+        "Get-FileHash": [
+          "1",
+          "1"
+        ],
+        "ConvertFrom-Json": [
+          "1",
+          "1"
+        ],
+        "Get-Content": [
+          "1",
+          "1"
+        ],
+        "Set-Content": [
+          "1",
+          "1"
+        ],
+        "New-Item": [
+          "1",
+          "1"
+        ],
+        "Select-Object": [
+          "1",
+          "1"
+        ]
+      },
+      "computed": {
+        "Get-FileHash": [
+          "1",
+          "1"
+        ],
+        "ConvertFrom-Json": [
+          "1",
+          "0"
+        ],
+        "Get-Content": [
+          "1",
+          "0"
+        ],
+        "Set-Content": [
+          "1",
+          "0"
+        ],
+        "New-Item": [
+          "1",
+          "0"
+        ],
+        "Select-Object": [
+          "1",
+          "0"
+        ]
+      }
+    },
+    "sha256_verified": true,
+    "command": "Expand-Archive",
+    "reason": "MethodCountCouldNotFindBest",
+    "log": "ae062f8e9ab5297f14cadd5164c361c0d4e1ed01662ebb7d32a24c2a7d5f7aa6"
+  },
+  "original_lookup": {
+    "inherited": {
+      "Get-FileHash": [
+        "0",
+        "0"
+      ],
+      "ConvertFrom-Json": [
+        "1",
+        "0"
+      ],
+      "Get-Content": [
+        "1",
+        "0"
+      ],
+      "Set-Content": [
+        "1",
+        "0"
+      ],
+      "New-Item": [
+        "1",
+        "0"
+      ],
+      "Select-Object": [
+        "1",
+        "0"
+      ]
+    },
+    "stock": {
+      "Get-FileHash": [
+        "1",
+        "1"
+      ],
+      "ConvertFrom-Json": [
+        "1",
+        "1"
+      ],
+      "Get-Content": [
+        "1",
+        "1"
+      ],
+      "Set-Content": [
+        "1",
+        "1"
+      ],
+      "New-Item": [
+        "1",
+        "1"
+      ],
+      "Select-Object": [
+        "1",
+        "1"
+      ]
+    },
+    "first": {
+      "Get-FileHash": [
+        "1",
+        "1"
+      ],
+      "ConvertFrom-Json": [
+        "1",
+        "1"
+      ],
+      "Get-Content": [
+        "1",
+        "1"
+      ],
+      "Set-Content": [
+        "1",
+        "1"
+      ],
+      "New-Item": [
+        "1",
+        "1"
+      ],
+      "Select-Object": [
+        "1",
+        "1"
+      ]
+    },
+    "computed": {
+      "Get-FileHash": [
+        "0",
+        "0"
+      ],
+      "ConvertFrom-Json": [
+        "1",
+        "0"
+      ],
+      "Get-Content": [
+        "1",
+        "0"
+      ],
+      "Set-Content": [
+        "1",
+        "0"
+      ],
+      "New-Item": [
+        "1",
+        "0"
+      ],
+      "Select-Object": [
+        "1",
+        "0"
+      ]
+    }
+  },
+  "host_first": {
+    "bootstrap": "e740383ce0775be80d5271b94d9b1fbc28445b0fbc85dc069cdbcc0d78128958",
+    "fixture": "bc94bfb71c120cae117faef9d9838484752992d4400c0dfca2c475afc5ca2bee",
+    "checks": [
+      {
+        "case": "inherited",
+        "prepared": true,
+        "registration_path_added": false,
+        "log": "f5cb3334b75d8f4f81d6af6441a82197a8116c4d20b5ae8b6ec7e9a405dcd1ca",
+        "review": "7f5bc30f532f51f61bb3cb22f3c76e9eb580d76ab81a36d556918408be25b53a",
+        "receipt": "c656c17c486f337bd06af1a3b7ffe1c94b0876b34d957b5f0d75b480e83084c5"
+      },
+      {
+        "case": "core-first",
+        "prepared": true,
+        "registration_path_added": false,
+        "log": "7f680e1181393efa2111b0c90853b910c76b72ef2e64bf592b5751bf21b844ee",
+        "review": "1437a308b57465517f8e46f333ee576db8897291aced3d514857d4d77fdee98f",
+        "receipt": "a9a23e7de0372c3d64177d77f44dd9be23085a8c03a16379495a40d538bc0593",
+        "bad_checksum_rejected": true,
+        "search_path_restored_on_success_and_failure": true
+      }
+    ]
+  },
+  "lookup_drivers": [
+    "a12db08d2d6c4a3113776f03abfe28432d6d1faea2834c3899be994a59f6f5e7",
+    "dbc9663874d8021abc8ce7046d4e01f55c36fd30ec0fa757a39b20e1fc593c3d"
+  ],
+  "bootstrap_probe": "10301b5758341f30aa2a6a75354bf703d76c5abc4bd4e31df2eb29583fd9982b",
+  "review": "99678560f4827ef83ed26f80811943c336ff64008012a750033b93ce7079f3b8"
+}
