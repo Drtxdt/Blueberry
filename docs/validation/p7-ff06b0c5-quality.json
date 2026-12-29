@@ -1,0 +1,40 @@
+{
+  "head": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+  "checks": {
+    "pilot": {
+      "exit": 0,
+      "log": "43b08375526de3965c8fb6ccc55313d335bb022d52fb10db6acffb2e356a6a0c",
+      "ran": 7,
+      "skipped": 0
+    },
+    "comparison": {
+      "exit": 0,
+      "log": "1ef60293c53d251a1f112404ba70db1e1bb0816ffb8e80eaa4b519996225949e",
+      "ran": 10,
+      "skipped": 0
+    },
+    "suite": {
+      "exit": 0,
+      "log": "f121ef798b3eaf14ae4550bb46c917fe4161b0d29491aa3e0f2b9fbba4c4eff4",
+      "ran": 263,
+      "skipped": 30
+    },
+    "docs": {
+      "exit": 0,
+      "log": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9"
+    },
+    "archive": {
+      "exit": 0,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "inputs": {
+    "scripts/review-windows-pilot.py": "459d26001b1092dd162b087fc9d33e4ca17181778507b647c74f582d765f04e8",
+    "scripts/compare-windows-builds.py": "422145a4c938c45670cccf78d35e9ca009e861d0c5e4c41f7eb9674a5fbbd248",
+    "scripts/diagnose-windows-hot.py": "b73f6d279b868a3a43fee82212217595465d6e71eda9298f1daec3ed6b239c84",
+    "scripts/verify-release-evidence.py": "c17b8c77012a74b6c56ab47b69c016b5d30c5354630f905d69a2b6ebd0845745",
+    "tests/test_windows_hot_diagnostic.py": "271225a92870fa112a8b215a58e0ab1ba26a3937c9439b5f7d2df62682df53f4",
+    "tests/test_windows_comparison.py": "c9f7278cc26dff49956f1c351dde90b0f716e463a9a5c0dfdcba45500972a3c6"
+  },
+  "python": "3.13.1"
+}

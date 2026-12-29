@@ -1,0 +1,410 @@
+{
+  "diagnostic_only": true,
+  "head": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+  "exe": "A164136421386861D9BCEAD0EED89E06097F178C0D39E1D0AFBDCFF0B02066A8",
+  "validator": "459d26001b1092dd162b087fc9d33e4ca17181778507b647c74f582d765f04e8",
+  "checked": "1944d37659ad38f269ca8cb05450138c7e6abb2701f2eeef3168f68189f829b7",
+  "old_head": "625c0516d5f4b9ef007b43a754c344085dddd265",
+  "old_exe": "FABC9D988EEF35F7B711A9B0E43644305BD9CAF24E1E35F261926AD853C69D66",
+  "profiles": {
+    "ps7-2.4.5": {
+      "old_reports_rejected": true,
+      "matched": true,
+      "digest": "0fb8ea66d001156a4c071da81c479fbc711b71198b8e693a59ba5b78dc026993",
+      "summary": {
+        "diagnostic_only": true,
+        "commit": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+        "exe_sha256": "A164136421386861D9BCEAD0EED89E06097F178C0D39E1D0AFBDCFF0B02066A8",
+        "profile": "ps7-2.4.5",
+        "shell": "7.7.0",
+        "editor_sha256": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "original_sha256": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "conpty_sha256": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+        "inputs": {
+          "off": "F17A96B011A69F53CFF65CA4FA250877249C6048A6E1617AC4A80D0F7A4BD2DF",
+          "on": "34B2597A6BF081960D2D67119B5073450C523A4740ADDCDFF84B87BADDE8C882",
+          "cold-direct": "8C0B497FFFE05315AA94F35E10CFF3260DB8F6005B5FD39795DDAE48D4FB9BDD",
+          "cold-profile": "0CEC9C45FDE497195207ED4FA836C4CF2225024B9D598688F0CFF71FA2657502",
+          "warm-direct": "F6E79606EAEB42E0E29D7B92B44C9B844A7D87DC23F1016B96680633A4E32A7E",
+          "warm-profile": "0C45DE58407D03553A1C245D4697963CF5DFD0A16CB5D32A1C8F6D9B463BA793"
+        },
+        "startup": {
+          "cold-direct": {
+            "pairs": 10,
+            "median_ms": 30.88949999999997,
+            "over_50": 2,
+            "plain_earlier": {
+              "input_ms": 30.078399999999988,
+              "prompt_ms": 33.871200000000044,
+              "after_prompt_ms": -3.7928000000000566
+            },
+            "candidate_earlier": {
+              "input_ms": 31.70059999999995,
+              "prompt_ms": 30.66980000000001,
+              "after_prompt_ms": -3.590499999999963
+            }
+          },
+          "cold-profile": {
+            "pairs": 10,
+            "median_ms": 4.725249999999988,
+            "over_50": 2,
+            "plain_earlier": {
+              "input_ms": -1.6544999999999845,
+              "prompt_ms": 3.1644000000000005,
+              "after_prompt_ms": -4.953399999999988
+            },
+            "candidate_earlier": {
+              "input_ms": 11.104999999999961,
+              "prompt_ms": 17.367500000000064,
+              "after_prompt_ms": -5.262100000000032
+            }
+          },
+          "warm-direct": {
+            "pairs": 10,
+            "median_ms": 15.663449999999955,
+            "over_50": 2,
+            "plain_earlier": {
+              "input_ms": 25.30409999999989,
+              "prompt_ms": 29.324400000000026,
+              "after_prompt_ms": -4.297499999999957
+            },
+            "candidate_earlier": {
+              "input_ms": 14.941399999999987,
+              "prompt_ms": 18.95980000000003,
+              "after_prompt_ms": -4.018400000000042
+            }
+          },
+          "warm-profile": {
+            "pairs": 10,
+            "median_ms": -0.41730000000001155,
+            "over_50": 1,
+            "plain_earlier": {
+              "input_ms": 4.728900000000067,
+              "prompt_ms": 9.281499999999994,
+              "after_prompt_ms": -3.7414999999999736
+            },
+            "candidate_earlier": {
+              "input_ms": -5.5038000000000125,
+              "prompt_ms": -1.8433999999999742,
+              "after_prompt_ms": -4.918299999999988
+            }
+          }
+        },
+        "units": "ms",
+        "navigation": {
+          "off": {
+            "first": {
+              "n": 36,
+              "median": 0.5435,
+              "p95": 0.6908,
+              "over8": 0
+            },
+            "later": {
+              "n": 324,
+              "median": 0.44304999999999994,
+              "p95": 0.5232,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.09629999999999997
+          },
+          "on": {
+            "first": {
+              "n": 36,
+              "median": 0.5451999999999999,
+              "p95": 0.6465000000000001,
+              "over8": 0
+            },
+            "later": {
+              "n": 324,
+              "median": 0.4362,
+              "p95": 0.5215000000000001,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.11070000000000002
+          },
+          "combined": {
+            "first": {
+              "n": 72,
+              "median": 0.544,
+              "p95": 0.6599,
+              "over8": 0
+            },
+            "later": {
+              "n": 648,
+              "median": 0.44005,
+              "p95": 0.5226000000000001,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.10230000000000003
+          }
+        }
+      }
+    },
+    "ps51-2.0.0": {
+      "old_reports_rejected": true,
+      "matched": true,
+      "digest": "4a3284903332190e6d1a4ef3eae9e165efb0fe294312fd33ebdc1e2ca56ea083",
+      "summary": {
+        "diagnostic_only": true,
+        "commit": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+        "exe_sha256": "A164136421386861D9BCEAD0EED89E06097F178C0D39E1D0AFBDCFF0B02066A8",
+        "profile": "ps51-2.0.0",
+        "shell": "5.1.26100.10248",
+        "editor_sha256": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "original_sha256": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "conpty_sha256": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+        "inputs": {
+          "off": "30802E603316B3DD03813BBB4CDEB65F334C5F640206B6764A5F870B5760B89B",
+          "on": "815B5AC820188A555206FE13B8B05A12F52F89826694B4FC80D08370D9953F04",
+          "cold-direct": "00F4CAEA4F148795BCD6CA989440D8401A8FA13EE8C61BA2F0083EA3F2D63EDD",
+          "cold-profile": "87497D4BAAD79A3CB71CBD9AA3BD704755929F21B722D6DCE8022DAA40C47234",
+          "warm-direct": "9632F2430D05B1D556C851CDED0955BCC8471ECE0B139595A91E0F9E49FDB841",
+          "warm-profile": "23E4C9F951E52FBE4E316C60BDEC2E921730C4F40B1E61B6C0E914C15290891C"
+        },
+        "startup": {
+          "cold-direct": {
+            "pairs": 10,
+            "median_ms": 22.210649999999987,
+            "over_50": 1,
+            "plain_earlier": {
+              "input_ms": 33.941799999999944,
+              "prompt_ms": 36.7158,
+              "after_prompt_ms": -3.0043999999999755
+            },
+            "candidate_earlier": {
+              "input_ms": -0.528699999999958,
+              "prompt_ms": 11.643500000000017,
+              "after_prompt_ms": -12.172199999999975
+            }
+          },
+          "cold-profile": {
+            "pairs": 10,
+            "median_ms": 18.898950000000013,
+            "over_50": 2,
+            "plain_earlier": {
+              "input_ms": 34.88229999999999,
+              "prompt_ms": 36.21370000000002,
+              "after_prompt_ms": -4.127499999999941
+            },
+            "candidate_earlier": {
+              "input_ms": 10.706099999999992,
+              "prompt_ms": 19.65640000000002,
+              "after_prompt_ms": -9.37779999999998
+            }
+          },
+          "warm-direct": {
+            "pairs": 10,
+            "median_ms": 11.937299999999993,
+            "over_50": 1,
+            "plain_earlier": {
+              "input_ms": 34.30090000000001,
+              "prompt_ms": 32.680000000000064,
+              "after_prompt_ms": -4.694800000000043
+            },
+            "candidate_earlier": {
+              "input_ms": 9.051199999999994,
+              "prompt_ms": 19.59869999999995,
+              "after_prompt_ms": -10.975000000000023
+            }
+          },
+          "warm-profile": {
+            "pairs": 10,
+            "median_ms": 13.65625,
+            "over_50": 1,
+            "plain_earlier": {
+              "input_ms": 40.27079999999995,
+              "prompt_ms": 43.40059999999994,
+              "after_prompt_ms": -3.129799999999989
+            },
+            "candidate_earlier": {
+              "input_ms": -6.385700000000043,
+              "prompt_ms": 6.1218999999999255,
+              "after_prompt_ms": -10.176199999999994
+            }
+          }
+        },
+        "units": "ms",
+        "navigation": {
+          "off": {
+            "first": {
+              "n": 36,
+              "median": 0.44455,
+              "p95": 0.5398999999999999,
+              "over8": 0
+            },
+            "later": {
+              "n": 324,
+              "median": 0.38470000000000004,
+              "p95": 0.4652,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.060700000000000004
+          },
+          "on": {
+            "first": {
+              "n": 36,
+              "median": 0.40775,
+              "p95": 0.4861,
+              "over8": 0
+            },
+            "later": {
+              "n": 324,
+              "median": 0.3786,
+              "p95": 0.47600000000000003,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.023850000000000038
+          },
+          "combined": {
+            "first": {
+              "n": 72,
+              "median": 0.42225,
+              "p95": 0.503,
+              "over8": 0
+            },
+            "later": {
+              "n": 648,
+              "median": 0.38254999999999995,
+              "p95": 0.4734,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.03964999999999996
+          }
+        }
+      }
+    },
+    "ps51-2.4.5": {
+      "old_reports_rejected": true,
+      "matched": true,
+      "digest": "2274185eb5061e1f0f30a68ceac21a8c955fc111c86f667f72a0f737ab40c8be",
+      "summary": {
+        "diagnostic_only": true,
+        "commit": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+        "exe_sha256": "A164136421386861D9BCEAD0EED89E06097F178C0D39E1D0AFBDCFF0B02066A8",
+        "profile": "ps51-2.4.5",
+        "shell": "5.1.26100.10248",
+        "editor_sha256": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "original_sha256": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "conpty_sha256": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+        "inputs": {
+          "off": "0A19CB5D8BCADE6815ACA0C009328FDCE2CF2BF5FA8F361B4B87EF76B39F478C",
+          "on": "F639D0415FA4112EB5A91CDB42B683F8CFEB07133ABCBDB2705F80865EBE7749",
+          "cold-direct": "2129135E85C7FA3BBC892A7A689A1B3BA930244D1A6DB834D92BD0240FA1AD81",
+          "cold-profile": "7E70CB8DD9B7302B7E874015AD83CDA642BB1063E82343DCBCFF6F6474D7EB4A",
+          "warm-direct": "D71940A292F8E11E8C08CF20DCB672D54D2AD1B86D54D0F37E64844F27EDF756",
+          "warm-profile": "0AE0F5654D741893C49561A72DC6FAFB375D93A5FA4249D2BB29EEA112F08F6A"
+        },
+        "startup": {
+          "cold-direct": {
+            "pairs": 10,
+            "median_ms": 23.44790000000006,
+            "over_50": 4,
+            "plain_earlier": {
+              "input_ms": 58.572,
+              "prompt_ms": 58.275499999999965,
+              "after_prompt_ms": -2.5492999999999597
+            },
+            "candidate_earlier": {
+              "input_ms": -10.749099999999942,
+              "prompt_ms": 7.411600000000021,
+              "after_prompt_ms": -17.60940000000005
+            }
+          },
+          "cold-profile": {
+            "pairs": 10,
+            "median_ms": 2.119550000000004,
+            "over_50": 1,
+            "plain_earlier": {
+              "input_ms": 21.461000000000013,
+              "prompt_ms": 23.42360000000002,
+              "after_prompt_ms": -1.962600000000009
+            },
+            "candidate_earlier": {
+              "input_ms": -4.970100000000002,
+              "prompt_ms": 5.944899999999961,
+              "after_prompt_ms": -13.777600000000007
+            }
+          },
+          "warm-direct": {
+            "pairs": 10,
+            "median_ms": 10.91360000000003,
+            "over_50": 0,
+            "plain_earlier": {
+              "input_ms": 30.593800000000044,
+              "prompt_ms": 29.38839999999999,
+              "after_prompt_ms": -4.072899999999947
+            },
+            "candidate_earlier": {
+              "input_ms": -11.180999999999983,
+              "prompt_ms": 6.174500000000023,
+              "after_prompt_ms": -17.513799999999947
+            }
+          },
+          "warm-profile": {
+            "pairs": 10,
+            "median_ms": -12.475349999999992,
+            "over_50": 1,
+            "plain_earlier": {
+              "input_ms": 14.493600000000015,
+              "prompt_ms": 14.504699999999957,
+              "after_prompt_ms": -2.5336999999999534
+            },
+            "candidate_earlier": {
+              "input_ms": -14.730399999999975,
+              "prompt_ms": -3.773400000000038,
+              "after_prompt_ms": -12.737099999999941
+            }
+          }
+        },
+        "units": "ms",
+        "navigation": {
+          "off": {
+            "first": {
+              "n": 36,
+              "median": 0.41735,
+              "p95": 0.5081,
+              "over8": 0
+            },
+            "later": {
+              "n": 324,
+              "median": 0.38915,
+              "p95": 0.4763,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.01589999999999997
+          },
+          "on": {
+            "first": {
+              "n": 36,
+              "median": 0.40969999999999995,
+              "p95": 0.4778,
+              "over8": 0
+            },
+            "later": {
+              "n": 324,
+              "median": 0.38015,
+              "p95": 0.457,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.02410000000000001
+          },
+          "combined": {
+            "first": {
+              "n": 72,
+              "median": 0.4119,
+              "p95": 0.49299999999999994,
+              "over8": 0
+            },
+            "later": {
+              "n": 648,
+              "median": 0.3852,
+              "p95": 0.4709,
+              "over8": 0
+            },
+            "within_session_delta_median": 0.021600000000000008
+          }
+        }
+      }
+    }
+  }
+}
