@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`02913f2c` 的随包编辑器、Fish vi 和终端回归](p7-02913f2c.md) · [Windows](p7-02913f2c-windows.json) · [WSL Fish](p7-02913f2c-fish.json) · [vi 缩放](p7-02913f2c-vi-distros.json) · [pwsh](p7-02913f2c-pwsh.json) · [CI](p7-02913f2c-ci.json)
+
+**P7 未通过。** Windows 启动 12/12 组、热编辑 72/72 格达标。两版 PowerShell 共 720 次前台中断完成，保留此前的退出风险。WSL 热编辑 90/96 格达标，Fish 自动首项六格超限。pwsh 有一场未见提示符，单独诊断另一次未完成强制退出。Fish vi 快捷键和缩放修正已在六套镜像及 WSL 的隔离会话验证，待新包确认。主 CI 35 项成功、4 项跳过。保留 `25bd0735` 试用入口。
+
 [`cd0f5600` 的独立启动、Fish 回显与 ROS 2 话题发现](p7-cd0f5600.md) · [Windows](p7-cd0f5600-windows.json) · [WSL Fish](p7-cd0f5600-fish.json) · [启动对照](p7-cd0f5600-layout.json) · [ROS 2](p7-cd0f5600-late.json) · [CI](p7-cd0f5600-ci.json)
 
 **P7 未通过。** Windows 启动 11/12 组、热编辑 72/72 格达标。PowerShell 7.7.0 第 59 轮前台中断退出。WSL 热编辑 89/96 格达标，Fish 自动首项有七格超限。云端 Jazzy 在取消节点查询后漏掉手动查询的话题。随包模块减少了新目录启动时的首次等待，八组对照中仍有一组中位数超过 50 ms。延迟创建话题的实验覆盖了部分迟到情况，CI 的漏报原因待确认。保留 `25bd0735` 试用入口。
