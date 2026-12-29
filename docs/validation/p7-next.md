@@ -2,6 +2,10 @@
 
 ## 开发复查
 
+[`ad4d545f` 的 Fish 菜单、前台中断与 ROS 节点回查](p7-ad4d545f.md) · [Windows](p7-ad4d545f-windows.json) · [WSL Fish](p7-ad4d545f-fish.json) · [分段对照](p7-ad4d545f-experiments.json) · [ROS 2](p7-ad4d545f-ros.json) · [CI](p7-ad4d545f-ci.json)
+
+**P7 未通过。** Windows 启动 12/12 组、热编辑 72/72 格达标。PowerShell 7.7.0 在第 57 轮第一次前台中断退出。WSL 热编辑 90/96 格达标，Fish 自动 Git、Cargo 和手动 Git 的首项超限。云端 Jazzy 在话题后回查节点时没有找到发布者。修复后的隔离调试程序通过三套 ROS 镜像，另测取消和回收边界。保留 `25bd0735` 试用入口。
+
 [`54dec402` 安装预备、中断与 Fish 函数切换](p7-54dec402.md) · [Windows](p7-54dec402-windows.json) · [WSL Fish](p7-54dec402-fish.json) · [其余六个入口](p7-54dec402-wsl.json) · [CI](p7-54dec402-ci.json)
 
 **P7 未通过。** Windows 启动 12/12 组、热编辑 72/72 格达标，PowerShell 7.7.0 第 17 轮中断退出。WSL 热编辑 90/96 格达标，Fish 首项超限。云端独立 Fish 4.9.3 自动 Cargo 暖缓存首项为 8.035 ms。另复现 F6 显示已删除函数，已在隔离调试版验证修正。继续使用下方的 `25bd0735`。

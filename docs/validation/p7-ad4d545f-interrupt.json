@@ -1,0 +1,136 @@
+{
+  "package": {
+    "commit": "ad4d545f2ea3e7c98ddbe328cccee7d2586f72b4",
+    "zip": "C60E5A41EB52CBD717AB49D2F3203D379C6F447C0ECE766CB40EB29628D5B935",
+    "win": "22A46508E107F425E46BF9405824FE3BB6097DAE23380431ECBE860BF87CD528",
+    "tar": "2ac78b463d0d03c7957609f5b8525083e4748b44b77e50a44c714acc900b5292",
+    "linux": "6f1a7b654aae3cbda619987a49ade7ce27f79f8d319a1b1f8c407e5fa4341c4c"
+  },
+  "diagnostic_only": true,
+  "sources": {
+    "scripts/repeat-rust-test.ps1": "4f64c45597fc4df950d8704c6ce4cfc5f8da657545c9c57bdbf794711f997bb9",
+    ".github/workflows/ci.yml": "4712e631afa839c10b340ea897ab0d27a6f0c95c5eb8ff72266a3d999c000a20",
+    "tests/direct_terminal.rs": "21be019d8d4d8a91657347e541e4928af3da98edd0f53df39830a21d4e5e0331"
+  },
+  "product_driver": "eff7f75bc5306e0abd554662d5618cf159d6808639b5d9993015c5009694daac",
+  "control_driver": "b2ad9bd990d7494a82f3d80442ddbb97ae6c9f765df7e91b6ed080fa238ab59e",
+  "verifier": "8447d38ea05c1fd47ecbec75400e280e3b71a0ab3861a41658b7ee69439b2605",
+  "results": {
+    "current": {
+      "product": "22A46508E107F425E46BF9405824FE3BB6097DAE23380431ECBE860BF87CD528",
+      "pwsh": "7.7.0",
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "commit": "ad4d545f2ea3e7c98ddbe328cccee7d2586f72b4",
+      "cases": [
+        {
+          "sha256": "F86B66F7F4376E4DA772B346D9857DBC4BA39B8B65204DA6615CA85A348C79E7",
+          "success": false,
+          "count": 56,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "name": "interrupt",
+          "helper": "7D5EFC17B5BF332C7A5BE6F8ACB00B3289DBAB5A033F03D7B94598C82F04DBD3",
+          "attempted": 57,
+          "record_sha256": "F9CF570610EFE209A1507E8C3558D226C3573FD7F10420AEEC8737D87BD761A4",
+          "target": "direct_terminal",
+          "test_exe_sha256": "7d5efc17b5bf332c7a5be6f8acb00b3289dbab5a033f03d7b94598c82f04dbd3"
+        }
+      ],
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "interrupt_sessions": {
+        "sessions": 113,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+        "failures": [
+          {
+            "code": "0xE0434352",
+            "matches_powershell_28299_stack": true,
+            "screen_sha256": "bf72882c3f3ccb257192fcd16f0d1af21c56cb0d286de5f89828e7fd696d6b28",
+            "exception_to_handlebreak_sha256": "897237cde5173aafc559e178097f5e0a9d101d7d362d8cd029d29b6829709ee7",
+            "unhandled_to_thread_sha256": "a874f20d1473fa421d41a35e2d2bec352dae113fcdc7e18680ea10f44fdb66a1",
+            "same_as_25bd0735": true,
+            "attempt": 57,
+            "session": 1,
+            "expected": 3,
+            "observed": 2,
+            "menu_enabled": false,
+            "report_sha256": "3168d6873fb415f5135125b66bf0c22961b945789f4ba0c106ff721494867588",
+            "trace_sha256": "c0e8213b516ff6c3997c215fd035cb634a8b1bca694e3ccbce8372fd67eca638",
+            "adapter_sha256": "2a84452fe9af6335aede3ed53d44f754258726b9b22ba51a8a2437399edc60d6",
+            "matches_7611_stock_parent": true
+          }
+        ],
+        "sorted_trace_adapter_pairs_sha256": "d7ac0bf850dbc7f38402bf4cdd79fa64496e2ea24a4730bc1d29181ce8c3384a"
+      },
+      "metadata_sha256": "b2ad5196e3f662289bb18598aae8ba9840ccff1e8e4695fd65ec6023ee610e15"
+    },
+    "lts": {
+      "commit": "ad4d545f2ea3e7c98ddbe328cccee7d2586f72b4",
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "product": "22A46508E107F425E46BF9405824FE3BB6097DAE23380431ECBE860BF87CD528",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "pwsh": "7.6.11",
+      "cases": [
+        {
+          "sha256": "2B1D300CC743C154CAC0AA3B749541D816DE3E8ED39DB2B665AA78E1641440AC",
+          "record_sha256": "F9CF570610EFE209A1507E8C3558D226C3573FD7F10420AEEC8737D87BD761A4",
+          "target": "direct_terminal",
+          "attempted": 60,
+          "helper": "7D5EFC17B5BF332C7A5BE6F8ACB00B3289DBAB5A033F03D7B94598C82F04DBD3",
+          "success": true,
+          "name": "interrupt",
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "count": 60,
+          "test_exe_sha256": "7d5efc17b5bf332c7a5be6f8acb00b3289dbab5a033f03d7b94598c82f04dbd3"
+        }
+      ],
+      "interrupt_sessions": {
+        "sessions": 120,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+        "failures": [],
+        "sorted_trace_adapter_pairs_sha256": "a0643de1555feb037c5a8c6284b311cb74f16bd0d05c32c850582d99d7cdead8"
+      },
+      "metadata_sha256": "5b96ffa2693ca5fc01ddc745285b063e19a0db8f808b3225befc264a964eea61"
+    }
+  },
+  "controls": [
+    {
+      "entry": "direct",
+      "host": "current",
+      "pwsh": "7.7.0",
+      "attempted": 60,
+      "passed": 60,
+      "metadata_sha256": "8ccc02e4f342f1a9a6b03ecd2b17afdaadabfa9631d7a54aab0f5c55700acf99",
+      "log_sha256": "2e3c856dbeb8f2d028a0675e52f30a092e1b88c07006a8667a3b882436d432f0",
+      "test_exe_sha256": "7d5efc17b5bf332c7a5be6f8acb00b3289dbab5a033f03d7b94598c82f04dbd3",
+      "interrupts": 180
+    },
+    {
+      "entry": "parent",
+      "host": "current",
+      "pwsh": "7.7.0",
+      "attempted": 60,
+      "passed": 60,
+      "metadata_sha256": "b903b22741b17064078182699a6fb6bf4b28ae3befd24a426849ba090eb801fa",
+      "log_sha256": "a0e6997047b01dd2ab59c733b8b01d55582f8ab0fb3e60f9f7f7eceaa48a4672",
+      "test_exe_sha256": "7d5efc17b5bf332c7a5be6f8acb00b3289dbab5a033f03d7b94598c82f04dbd3",
+      "interrupts": 180
+    }
+  ],
+  "matched_test_executable": true,
+  "invalid_control_preflight": {
+    "edition": "current",
+    "entry": "direct",
+    "sessions": 0,
+    "source": "b9c5d772ffcf78c3ade8a49a28385b594fbc53acbb60acdbd5a9897b0934f703",
+    "log": "a2362245bd90319daa5e8fba274c779e2dacbde3451aa14a37fd40044aa7edae",
+    "reason": "previous_product_digest",
+    "before_test": true
+  }
+}
