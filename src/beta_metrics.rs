@@ -198,10 +198,20 @@ struct Measurements {
 }
 
 #[derive(serde::Serialize)]
+struct NavigationClocks {
+    setup_arrival: i64,
+    input: i64,
+    sent: i64,
+    arrival: i64,
+}
+
+#[derive(serde::Serialize)]
 struct Observation {
     input_echo: f64,
     first_menu: f64,
     navigation: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    navigation_qpc: Option<NavigationClocks>,
     first_candidate_menu: f64,
     complete_candidate_menu: f64,
     dynamic_complete_menu: Option<f64>,
@@ -1017,7 +1027,9 @@ fn observe_logged(
     let start = Instant::now();
     let result = observe_query(harness, line, expected, dynamic).and_then(|mut observation| {
         if sample >= 0 {
-            observation.navigation = Some(observe_navigation(harness, line, expected)?);
+            let (elapsed, clocks) = observe_navigation(harness, line, expected)?;
+            observation.navigation = Some(elapsed);
+            observation.navigation_qpc = clocks;
         }
         Ok(observation)
     });
@@ -1049,7 +1061,11 @@ fn visible_fixture_rows(screen: &str, prefix: &str) -> Vec<(char, bool)> {
         .collect()
 }
 
-fn observe_navigation(harness: &mut Harness, line: &str, expected: &str) -> Result<f64> {
+fn observe_navigation(
+    harness: &mut Harness,
+    line: &str,
+    expected: &str,
+) -> Result<(f64, Option<NavigationClocks>)> {
     let prefix = &expected[..expected.len() - 1];
     let shorter = &line[..line.len() - 1];
     harness.send(b"\x7f")?;
@@ -1081,8 +1097,13 @@ fn observe_navigation(harness: &mut Harness, line: &str, expected: &str) -> Resu
         );
         pump_brief(harness, deadline);
     };
+    // Capture the setup packet before starting the arrow timer. Navigation
+    // keeps its own VT arrival, independent of the completed query above.
+    let setup = harness.last_output_qpc();
     let started = Instant::now();
+    let input = setup.and_then(|_| crate::trace::qpc_now());
     harness.send(arrow)?;
+    let sent = input.and_then(|_| crate::trace::qpc_now());
     let deadline = started + WAIT_TIMEOUT;
     loop {
         let screen = harness.observed_viewport()?;
@@ -1093,7 +1114,18 @@ fn observe_navigation(harness: &mut Harness, line: &str, expected: &str) -> Resu
             && has_complete_status(&screen)
             && let Some(arrival) = harness.last_output_arrival().filter(|t| *t >= started)
         {
-            return Ok(milliseconds(arrival.duration_since(started)));
+            let clocks = match (setup, input, sent, harness.last_output_qpc()) {
+                (Some(setup_arrival), Some(input), Some(sent), Some(arrival)) => {
+                    Some(NavigationClocks {
+                        setup_arrival,
+                        input,
+                        sent,
+                        arrival,
+                    })
+                }
+                _ => None,
+            };
+            return Ok((milliseconds(arrival.duration_since(started)), clocks));
         }
         ensure!(
             Instant::now() < deadline,
@@ -1173,6 +1205,7 @@ fn observe_query(
                 input_echo,
                 first_menu,
                 navigation: None,
+                navigation_qpc: None,
                 first_candidate_menu,
                 complete_candidate_menu: dynamic_complete_menu
                     .context("complete candidate menu missing")?,
@@ -2064,6 +2097,7 @@ mod stage_tests {
                 input_echo: 1.0,
                 first_menu: 2.0,
                 navigation: Some(2.0),
+                navigation_qpc: None,
                 first_candidate_menu: 3.0,
                 complete_candidate_menu: 25.0,
                 dynamic_complete_menu: None,
@@ -2089,6 +2123,8 @@ mod stage_tests {
                 .get("first_candidate_arrival_qpc")
                 .is_none()
         );
+        assert!(report["observations"][0].get("navigation_qpc").is_none());
+        assert_eq!(report["navigation"]["samples"], json!([2.0]));
         assert_eq!(report["first_candidate_menu"]["samples"], json!([3.0]));
         assert_eq!(report["complete_candidate_menu"]["samples"], json!([25.0]));
         assert_eq!(

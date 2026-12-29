@@ -183,6 +183,84 @@ def gen0_counts(events):
     return counts
 
 
+def navigation_spans(events, sample, frequency):
+    """Only attribute a move to the unique frame following its setup query."""
+    ticks = sample.get("navigation_qpc")
+    if not isinstance(ticks, dict) or type(frequency) is not int or frequency <= 0:
+        return None
+    complete = sample.get("menu_arrival_qpc")
+    setup, start, sent, end = (ticks.get(k) for k in ("setup_arrival", "input", "sent", "arrival"))
+    if (not all(type(t) is int for t in (complete, setup, start, sent, end))
+            or not 0 < complete < setup <= start <= end or sent < start):
+        return None
+
+    # Backspace replaces the single candidate with a multi-row menu. The
+    # arrow then advances one revision without starting another query.
+    points = [e for e in events if type(e.get("qpc")) is int and "revision" in e and "event" in e]
+    prior = menu_write(points, complete, setup, frequency)
+    if (prior is None or type(prior.get("revision")) is not int
+            or type(prior.get("frame_id")) is not int):
+        return None
+    # Do not mistake the initial single-row menu or an incomplete query for
+    # setup. Require one send through the host for this specific menu.
+    setup_rev = prior["revision"]
+    setup_frame = prior["frame_id"]
+    if setup_rev < 0 or setup_frame < 0:
+        return None
+    setup_clock = {}
+    for kind in ("editor_confirmed", "direct_frame_ready", "editor_frame_received",
+                 "editor_refresh_enter", "editor_menu_written"):
+        records = [e for e in events if e.get("event") == kind and e.get("revision") == setup_rev
+                   and e.get("frame_id") == (None if kind == "editor_confirmed" else setup_frame)]
+        if len(records) != 1 or type(records[0].get("qpc")) is not int:
+            return None
+        setup_clock[kind] = records[0]["qpc"]
+    setup_enter = setup_clock["editor_refresh_enter"]
+    if not (complete < setup_clock["editor_confirmed"] <= setup_clock["direct_frame_ready"]
+            <= setup_clock["editor_frame_received"] <= setup_enter <= setup
+            and setup_enter <= prior["qpc"] <= setup + frequency // 1000):
+        return None
+    rev = setup_rev + 1
+    frame = {}
+    for event in events:
+        kind = event.get("event")
+        if event.get("revision") != rev:
+            # A late write for the setup may overlap the arrow. A different
+            # refresh in the arrow window could already have changed focus.
+            if (kind in ("editor_confirmed", "editor_refresh_enter") and type(event.get("qpc")) is int
+                    and start <= event["qpc"] <= end):
+                return None
+            continue
+        if kind in ("editor_confirmed", "direct_frame_ready", "direct_stale_navigation", "editor_edit_applied"):
+            return None
+        if kind not in ("editor_frame_received", "editor_refresh_enter", "editor_menu_written"):
+            continue
+        if (kind in frame or type(event.get("frame_id")) is not int or type(event.get("qpc")) is not int
+                or type(event.get("revision")) is not int):
+            return None
+        frame[kind] = event
+    if len(frame) != 3 or len({p["frame_id"] for p in frame.values()}) != 1:
+        return None
+    if frame["editor_menu_written"]["frame_id"] <= setup_frame:
+        return None
+    received = frame["editor_frame_received"]["qpc"]
+    refresh = frame["editor_refresh_enter"]["qpc"]
+    written = frame["editor_menu_written"]["qpc"]
+    if not (start <= received <= refresh <= end and prior["qpc"] <= refresh
+            and refresh <= written <= end + frequency // 1000):
+        return None
+
+    # The reader runs concurrently with both writes. Preserve signed gaps.
+    return {
+        "input__editor_frame_received": (received - start) * 1000 / frequency,
+        "editor_frame_received__editor_refresh_enter": (refresh - received) * 1000 / frequency,
+        "editor_refresh_enter__arrival": (end - refresh) * 1000 / frequency,
+        "input__sent": (sent - start) * 1000 / frequency,
+        "sent__editor_frame_received": (received - sent) * 1000 / frequency,
+        "editor_menu_written__arrival": (end - written) * 1000 / frequency,
+    }
+
+
 def analyze(report, traces, frequency):
     rows = []
     last_path = None
@@ -245,6 +323,10 @@ def analyze(report, traces, frequency):
                                 spans.update(reader_spans(points, rev, start, sent, first, frequency))
                 else:
                     row["correlation_error"] = "No matching confirmed menu write in observation window"
+                if "navigation_qpc" in sample:
+                    navigation = navigation_spans(events, sample, frequency)
+                    if navigation is not None:
+                        row["navigation_spans_ms"] = navigation
                 rows.append(row)
     return rows
 

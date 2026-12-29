@@ -16,6 +16,60 @@ def edit(revision, length, stamp):
 
 
 class EditorTraceTests(unittest.TestCase):
+    def test_navigation_clocks_require_the_arrow_frame_after_the_setup_query(self):
+        def point(name, time, frame=11, rev=18):
+            return dict(event=name, revision=rev, frame_id=frame, qpc=time)
+
+        def clocks(setup_arrival=2000, input=2100, sent=2650, arrival=3400):
+            return dict(setup_arrival=setup_arrival, input=input, sent=sent, arrival=arrival)
+
+        def collect(events, timer=None):
+            sample = dict(menu_arrival_qpc=1000, navigation_qpc=timer if timer is not None else clocks())
+            return TRACE["navigation_spans"](events, sample, 1000000)
+
+        points = [
+            point("editor_confirmed", 1200, None, 17),
+            point("direct_frame_ready", 1400, 10, 17),
+            point("editor_refresh_enter", 1800, 10, 17),
+            point("editor_menu_written", 2150, 10, 17),
+            point("editor_frame_received", 2450),
+            point("editor_refresh_enter", 2700),
+            point("editor_menu_written", 3500),
+            point("editor_frame_received", 1650, 10, 17),
+        ]
+        spans = collect(points)
+        self.assertEqual(spans, {
+            "input__editor_frame_received": 0.35,
+            "editor_frame_received__editor_refresh_enter": 0.25,
+            "editor_refresh_enter__arrival": 0.7,
+            "input__sent": 0.55,
+            "sent__editor_frame_received": -0.2,
+            "editor_menu_written__arrival": -0.1,
+        })
+        self.assertEqual(collect(list(reversed(points))), spans)
+        self.assertEqual(collect(points + [point("editor_refresh_enter", 3410, 12, 19)]), spans)
+        self.assertIsNone(TRACE["navigation_spans"](points, {"menu_arrival_qpc": 1000}, 1000000))
+        for i in range(len(points)):
+            self.assertIsNone(collect(points[:i] + points[i+1:]))
+        for i in range(len(points)):
+            self.assertIsNone(collect(points + [points[i]]))
+        for key in clocks():
+            for value in [True, -1, "3", 12.0, None]:
+                self.assertIsNone(collect(points, dict(clocks(), **{key: value})))
+        for field, value in (("setup_arrival", 2200), ("input", 1900), ("sent", 2099), ("arrival", 2210)):
+            self.assertIsNone(collect(points, dict(clocks(), **{field: value})))
+        for i, key, value in [(4, "qpc", 2099), (4, "qpc", 2701), (5, "qpc", 3401),
+                              (6, "qpc", 2699), (6, "qpc", 4401), (4, "frame_id", 10),
+                              (5, "frame_id", 12), (6, "revision", 19), (6, "frame_id", True),
+                              (7, "qpc", 1300), (7, "qpc", 1900), (3, "qpc", 2850)]:
+            events = [dict(e) for e in points]
+            events[i][key] = value
+            self.assertIsNone(collect(events))
+        for event in ("editor_confirmed", "direct_frame_ready", "direct_stale_navigation", "editor_edit_applied"):
+            self.assertIsNone(collect(points + [point(event, 2400)]))
+        self.assertIsNone(collect(points + [point("editor_refresh_enter", 2750, 9, 16)]))
+        self.assertIsNone(collect(points + [point("editor_confirmed", 2600, None, 19)]))
+
     def test_process_counts_only_compare_adjacent_unambiguous_revisions_in_one_trace(self):
         def gc(rev, count):
             return dict(event="editor_gen0_collections", revision=rev, count=count)
