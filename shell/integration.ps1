@@ -38,6 +38,7 @@ $blueberryStateDefaults = [ordered]@{
     BlueberryMenuWidth            = 0
     BlueberryMenuHeight           = 0
     BlueberryResizeSnapshot       = $null
+    BlueberryWrappedEdit          = $null
     BlueberryPromptText           = $null
     BLUEBERRY_TOKEN               = $null
     BLUEBERRY_PIPE_NAME           = $null
@@ -1112,6 +1113,38 @@ function Test-BlueberryOverwrittenPrompt {
         $observed.Equals(($overwritten + $Line), [StringComparison]::Ordinal)
 }
 
+# A wider child console can contain two copies of the live edit. A
+# matching history line is not evidence of a duplicate. Remember only
+# a verified top-of-buffer wrap, and only within the current ReadLine.
+function Test-BlueberryWrappedEdit {
+    param(
+        [string]$PromptText, [string]$Line, [int]$Cursor, [int]$Width,
+        [int]$Top, [int]$Row, [int]$Column, [string]$Cells
+    )
+    $length = $PromptText.Length + $Line.Length
+    return $Width -gt 0 -and $Top -eq 0 -and $Row -eq 1 -and
+        $PromptText.Length -gt $Width -and $length -lt 2*$Width -and
+        $Cursor -eq $Line.Length -and $Column -eq $length-$Width -and
+        $Line -cmatch '^[!-~]+\z' -and $PromptText -cmatch '^[ -~]+\z' -and
+        $Cells.Length -eq 2*$Width -and
+        $Cells.TrimEnd([char]' ').Equals(($PromptText+$Line), [StringComparison]::Ordinal)
+}
+
+function Test-BlueberryRepeatedEdit {
+    param(
+        $Wrap, [string]$PromptText, [string]$Line, [int]$Cursor, [int]$PreviousWidth,
+        [int]$Width, [int]$Top, [int]$Row, [int]$Column, [string]$Cells
+    )
+    $edit = $PromptText + $Line
+    return $null -ne $Wrap -and $Wrap.width -eq $PreviousWidth -and
+        $Wrap.prompt.Equals($PromptText, [StringComparison]::Ordinal) -and
+        $Wrap.line.Equals($Line, [StringComparison]::Ordinal) -and
+        $Top -eq 0 -and $Row -eq 1 -and $Column -eq $edit.Length -and
+        $Cursor -eq $Line.Length -and $Width -gt $edit.Length -and
+        $Cells.Length -eq 2*$Width -and
+        $Cells.Equals(($edit.PadRight($Width) * 2), [StringComparison]::Ordinal)
+}
+
 function Get-BlueberryReservedMenuRow {
     param([string]$Line, [int]$Cursor)
     if ($env:BLUEBERRY_RESERVED_MENU -ne '1') { return $null }
@@ -1135,6 +1168,11 @@ function Get-BlueberryReservedMenuRow {
         $script:BlueberryMenuWidth -ne $width -or $script:BlueberryMenuHeight -ne $height)
     $script:BlueberryMenuWidth = $width
     $script:BlueberryMenuHeight = $height
+    $wrap = $script:BlueberryWrappedEdit
+    if ($sizeChanged -or ($null -ne $wrap -and (-not $wrap.line.Equals($Line, [StringComparison]::Ordinal) -or
+        $Cursor -ne $Line.Length -or $top -ne 0 -or $row -ne 1))) {
+        $script:BlueberryWrappedEdit = $null
+    }
     if ($sizeChanged -and $null -eq $api.GetMethod('GetEditorBufferBounds') -and $script:BlueberryPromptText) {
         # ConPTY can reflow the characters before it updates CursorTop. Locate
         # the displayed prompt, including physical wraps, in the child console.
@@ -1143,6 +1181,18 @@ function Get-BlueberryReservedMenuRow {
             $raw = $Host.UI.RawUI
             $activePrefix = $promptText + ($Line -split '[\r\n]',2)[0]
             $needed = [Math]::Max(1,[int][Math]::Ceiling($raw.LengthInBufferCells($activePrefix) / [double]$width))
+            if ($null -ne $wrap -and $row -eq 1 -and $top -eq 0 -and $needed -eq 1) {
+                $pair = $raw.GetBufferContents([Management.Automation.Host.Rectangle]::new(0,0,$width-1,1))
+                $both = -join $(foreach ($cell in $pair) { $cell.Character })
+                if ((Test-BlueberryRepeatedEdit $wrap $promptText $Line $Cursor $previousWidth $width $top $row $column $both) -and
+                    [Console]::WindowWidth -eq $width -and [Console]::WindowHeight -eq $height -and
+                    [Console]::WindowTop -eq $top -and [Console]::CursorTop -eq $row -and [Console]::CursorLeft -eq $column) {
+                    [Console]::SetCursorPosition(0,1)
+                    [Console]::Write(' ' * $column)
+                    # InvokePrompt below will reset the editor's anchor on row zero.
+                    $row = 0
+                }
+            }
             $end = [Math]::Min($top + $height - 1, $row + $needed)
             for ($y = [Math]::Min($row,$end); $y -ge [Math]::Max($top,$row-$needed); $y--) {
                 $rect = [Management.Automation.Host.Rectangle]::new(0,$y,$width-1,[Math]::Min($end,$y+$needed-1))
@@ -1214,6 +1264,19 @@ function Get-BlueberryReservedMenuRow {
             $api::InvokePrompt($null,[Math]::Max(0,$first-$shift))
         }
         $last-=$shift
+    }
+    if ($sizeChanged -and $script:BLUEBERRY_READLINE_ACTIVE -and $top -eq 0 -and
+        $script:BlueberryPromptText -and $script:BlueberryPromptText.Length -gt $width -and
+        $null -eq $bounds -and [Console]::CursorTop -eq 1 -and [Console]::WindowWidth -eq $width) {
+        try {
+            $pair = $Host.UI.RawUI.GetBufferContents([Management.Automation.Host.Rectangle]::new(0,0,$width-1,1))
+            $cells = -join $(foreach ($cell in $pair) { $cell.Character })
+            if (Test-BlueberryWrappedEdit $script:BlueberryPromptText $Line $Cursor $width $top 1 ([Console]::CursorLeft) $cells) {
+                $script:BlueberryWrappedEdit = @{ width=$width; prompt=$script:BlueberryPromptText; line=$Line }
+            }
+        } catch [System.Management.Automation.Host.HostException] {
+            # Skip this optional check if another resize interrupted the read.
+        } catch [System.ArgumentOutOfRangeException] {}
     }
     return [Math]::Max(0,$last-[Console]::WindowTop+1)
 }
@@ -3561,6 +3624,7 @@ function Initialize-BlueberryReadLine {
                     Send-BlueberryEvent -Event 'execute'
                     return $acceptedLine
                 } finally {
+                    $script:BlueberryWrappedEdit = $null
                     $script:BLUEBERRY_READLINE_ACTIVE = $savedReadLineActive
                     # PSReadLine's original function may intentionally update the
                     # native exit code; only adapter operations are restored.

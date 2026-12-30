@@ -89,6 +89,45 @@ foreach ($case in @(
     Assert-BlueberryTrue (-not (Test-BlueberryOverwrittenPrompt @case)) 'ambiguous console cells must not trigger a prompt redraw'
 }
 
+# History can legitimately contain the same prompt and command. Require
+# the original two rows of this edit, followed by two exact single rows.
+$editText = $resizePrompt + 'gi'
+$wrappedCells = $editText.PadRight(80)
+$duplicated = $editText.PadRight(95) * 2
+$wrap = @{ width=40; prompt=$resizePrompt; line='gi' }
+Assert-BlueberryTrue (Test-BlueberryWrappedEdit $resizePrompt 'gi' 2 40 0 1 17 $wrappedCells) 'witness an exact narrow edit'
+foreach ($case in @(
+    @($resizePrompt,'gi',2,40,0,0,17,$wrappedCells),
+    @($resizePrompt,'gi',2,40,1,1,17,$wrappedCells),
+    @($resizePrompt,'gi',2,40,0,1,16,$wrappedCells),
+    @($resizePrompt,'gi',1,40,0,1,17,$wrappedCells),
+    @($resizePrompt,'gi',2,40,0,1,17,$wrappedCells.TrimEnd()),
+    @($resizePrompt,'gi',2,40,0,1,17,$wrappedCells.Replace('gi','GI')),
+    @($resizePrompt,'gi',2,40,0,1,17,($editText+'!').PadRight(80)),
+    @($resizePrompt,'中',1,40,0,1,16,($resizePrompt+'中').PadRight(80)),
+    @($resizePrompt.Replace('p','K'),'gi',2,40,0,1,17,$wrappedCells.Replace('p','K')),
+    @('PS> ','gi',2,40,0,1,6,('PS> gi').PadRight(80))
+)) {
+    Assert-BlueberryTrue (-not (Test-BlueberryWrappedEdit @case)) 'ignore unverifiable wraps'
+}
+Assert-BlueberryTrue (Test-BlueberryRepeatedEdit $wrap $resizePrompt 'gi' 2 40 95 0 1 57 $duplicated) 'identify a repeated copy after widening'
+foreach ($case in @(
+    @($null,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,39,95,0,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,57,0,1,57,($editText * 2)),
+    @($wrap,$resizePrompt,'gi',1,40,95,0,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,1,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,0,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,17,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated.Substring(1)),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated.Remove(58,1).Insert(58,'!')),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated.Remove(95,1).Insert(95,'p')),
+    @($wrap,$resizePrompt,'GI',2,40,95,0,1,57,$duplicated.Replace('gi','GI')),
+    @($wrap,$resizePrompt.Replace('p','q'),'gi',2,40,95,0,1,57,$duplicated.Replace('p','q'))
+)) {
+    Assert-BlueberryTrue (-not (Test-BlueberryRepeatedEdit @case)) 'preserve unrelated rows and ambiguous copies'
+}
+
 Assert-BlueberryTrue -Condition ([string]::IsNullOrEmpty([string]$env:BLUEBERRY_TOKEN)) -Message 'bootstrap token is removed from the process environment'
 $capabilityFrame = $capturedWriter.ToString()
 $framePrefix = [string]([char]27) + ']7776;adapter-test-token;'
