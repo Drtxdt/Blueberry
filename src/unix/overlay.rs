@@ -27,6 +27,14 @@ impl Drop for Link {
     }
 }
 
+#[derive(Default, PartialEq, Eq)]
+enum FirstFrame {
+    #[default]
+    Idle,
+    Queued,
+    Requested,
+}
+
 #[derive(Default)]
 struct Overlay {
     owner: i32,
@@ -34,6 +42,7 @@ struct Overlay {
     size: (u16, u16),
     snapshot: String,
     edit: String,
+    first: FirstFrame,
 }
 
 impl Overlay {
@@ -42,13 +51,33 @@ impl Overlay {
     }
 
     fn needs_reflow(&self, edit: &Edit<'_>) -> bool {
-        self.rows > 0
+        (self.rows > 0 || self.first != FirstFrame::Idle)
             && self.owner == edit.owner
             && self.snapshot == edit.snapshot
             && self.size != edit.size
     }
 
+    fn request_first(
+        &mut self,
+        send: &mut UnixStream,
+        request: &mut Vec<u8>,
+        revision: u64,
+    ) -> Result<()> {
+        // Wake the worker once for both records.
+        let (cols, rows) = self.size;
+        request.clear();
+        writeln!(
+            request,
+            "size\t{cols}\t{rows}\nauto\t{revision}\t{}",
+            self.snapshot
+        )?;
+        send.write_all(request)?;
+        self.first = FirstFrame::Requested;
+        Ok(())
+    }
+
     fn draw(&mut self, tty: &mut File, frame: &str) -> Result<()> {
+        self.first = FirstFrame::Idle;
         let previous = std::mem::take(&mut self.rows);
         self.edit.clear();
         if !self.foreground(tty) {
@@ -215,6 +244,14 @@ impl Link {
         let mut navigating = false;
         let mut navigation_token = String::new();
         loop {
+            // Coalescing can end with just a resize or an empty delimiter.
+            // Only a superseding action may discard the final edit.
+            if view.first == FirstFrame::Queued
+                && self.reader.buffer().is_empty()
+                && !edit_pending(self.reader.get_ref(), Duration::ZERO)?
+            {
+                view.request_first(&mut send, &mut request, revision)?;
+            }
             // Prefer a newer edit, cancellation or pre-exec barrier even if
             // an older provider finished in the same poll interval.
             if navigating {
@@ -280,6 +317,14 @@ impl Link {
                     && view.needs_reflow(&edit)
                     && view.foreground(&tty)
                 {
+                    if view.first != FirstFrame::Idle {
+                        // No selection exists yet. Reject any old-size reply
+                        // and submit the final geometry once the burst ends.
+                        revision += 1;
+                        view.size = edit.size;
+                        view.first = FirstFrame::Queued;
+                        continue;
+                    }
                     // Fish runs its mode prompt *before* clearing to the end
                     // of the screen. Give that native repaint one frame.
                     // An editor packet wakes us immediately, including Tab,
@@ -301,6 +346,7 @@ impl Link {
                 continue;
             }
             revision += 1;
+            view.first = FirstFrame::Idle;
             match action {
                 "env" | "shell" if !data.chars().any(|c| c.is_control() && c != '\t') => {
                     writeln!(send, "{line}")?
@@ -317,11 +363,9 @@ impl Link {
                     };
                     // Skip the coalescing delay once Fish has drained the tty.
                     // A pending shortcut may not supply a replacement edit.
-                    // Buffered edits already supersede this request below.
-                    // Keep the view in sync, but avoid a redundant tty poll.
+                    // Buffered packets may include another edit.
                     let buffered = !self.reader.buffer().is_empty();
                     let drained = action == "fish" && !buffered && !more_input(&tty);
-                    let (cols, rows) = size;
                     view.owner = owner;
                     if view.rows > 0 && view.snapshot == snapshot && view.size == size {
                         // A repaint after the navigation key
@@ -333,6 +377,7 @@ impl Link {
                         view.draw(&mut tty, "")?;
                     }
                     snapshot.clone_into(&mut view.snapshot);
+                    view.first = FirstFrame::Queued;
                     if buffered {
                         continue;
                     }
@@ -349,14 +394,7 @@ impl Link {
                             continue;
                         }
                     }
-                    // Wake the worker once for both records. Formatting
-                    // straight to a UnixStream can write each field separately.
-                    request.clear();
-                    writeln!(
-                        request,
-                        "size\t{cols}\t{rows}\nauto\t{revision}\t{snapshot}"
-                    )?;
-                    send.write_all(&request)?;
+                    view.request_first(&mut send, &mut request, revision)?;
                 }
                 "clear" => view.draw(&mut tty, "")?,
                 "prev" | "next" | "take" | "cancel" | "close" => {
@@ -390,11 +428,11 @@ impl Link {
 
 #[cfg(test)]
 mod tests {
-    use super::{Edit, Overlay, PACKET_LIMIT, parse_edit, read_packet};
+    use super::{Edit, FirstFrame, Overlay, PACKET_LIMIT, parse_edit, read_packet};
     use std::io::BufReader;
 
     #[test]
-    fn resizing_needs_the_same_visible_edit_and_a_new_geometry() {
+    fn resizing_needs_the_same_pending_or_visible_edit_and_a_new_geometry() {
         let mut view = Overlay {
             owner: 7,
             rows: 6,
@@ -418,6 +456,15 @@ mod tests {
         view.rows = 0;
         let edit = parse_edit("7\t55\t16\t6\t/tmp\tgit sw", false, &mut scratch).unwrap();
         assert!(!view.needs_reflow(&edit));
+        for first in [FirstFrame::Queued, FirstFrame::Requested] {
+            view.first = first;
+            assert!(view.needs_reflow(&edit));
+            assert!(!view.needs_reflow(&Edit { owner: 8, ..edit }));
+            assert!(!view.needs_reflow(&Edit {
+                size: view.size,
+                ..edit
+            }));
+        }
     }
 
     #[test]

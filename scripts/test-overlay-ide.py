@@ -267,6 +267,7 @@ bind \e\[19~ _bb_missing
 function _bb_invalid_packets
     __blueberry_update
     set -g __blueberry_in "$__blueberry_request"
+    printf '%s' "$__blueberry_request" > "$HOME/request-path"
     set -l large (string repeat -n 45000 中)
     printf '45000\n%s\nfish\t%s\t%s\t%s\t%s\0' "$large" $fish_pid $COLUMNS $LINES "$PWD" >"$__blueberry_in"
     printf 'take\t45000\t%s\t%s\0' "$PWD" "$large" >"$__blueberry_in"
@@ -310,6 +311,27 @@ bind \e\[20~ _bb_invalid_packets
             editor.check("git sw")
             editor.send(b"\025")
             editor.select("git sw", "switch")
+            # Put the final edit and a resize in one atomic FIFO write. A
+            # resize alone cannot start a query or revive a cancelled menu.
+            pipe = Path((root/"request-path").read_text())
+            assert pipe.is_fifo()
+            owner = os.tcgetpgrp(editor.fd)
+            snapshot = f"6\t{root}\tgit sw"
+            resize = f"resize\t{owner}\t116\t34\t{snapshot}\0".encode()
+            insert = f"6\ngit sw\nfish\t{owner}\t126\t38\t{root}\0".encode()
+            direct = f"auto\t{owner}\t126\t38\t{snapshot}\0".encode()
+            with pipe.open("wb", buffering=0) as out:
+                for edit in (insert, direct):
+                    for batch, show in ((b"clear\0"+resize, False),
+                                        (edit+b"clear\0"+resize, False),
+                                        (edit+resize+resize, True)):
+                        assert len(batch) <= os.fpathconf(out, "PC_PIPE_BUF")
+                        assert out.write(batch) == len(batch)
+                        if show:
+                            editor.send(b"", "›".encode(), b"switch", b"F7 ")
+                        else:
+                            assert b"F7 " not in editor.send(wait=.15)
+                        editor.check("git sw")
             editor.send(TAB)
             editor.check("git switch")
         finally:
