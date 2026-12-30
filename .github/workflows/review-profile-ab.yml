@@ -147,3 +147,20 @@ jobs:
           retention-days: 30
           path: ${{ runner.temp }}/hot-diagnostics.json
           if-no-files-found: error
+      # A new process per session, after the untraced report has been
+      # published. Never upload the trace directory or the raw probe report.
+      - name: Correlate Windows editor timings in a separate diagnostic run
+        id: spans
+        if: "!cancelled() && github.event_name == 'pull_request' && steps.hot.outcome == 'success'"
+        shell: pwsh
+        run: |
+          $shell=(Get-Command '${{ matrix.shell }}' -CommandType Application | Select-Object -First 1).Source
+          $profileName='${{ matrix.name }}'.Split('-')[0] + '-${{ matrix.editor }}'
+          python -B scripts/diagnose-windows-hot.py --editor-spans --profile $profileName --commit $env:GITHUB_SHA --shell $shell --exe "$env:RUNNER_TEMP/candidate/blueberry.exe" --output "$env:RUNNER_TEMP/editor-spans.json"
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.spans.outcome == 'success'"
+        with:
+          name: editor-spans-${{ matrix.name }}-${{ github.sha }}
+          retention-days: 30
+          path: ${{ runner.temp }}/editor-spans.json
+          if-no-files-found: error

@@ -1,14 +1,18 @@
-"""Run a short untraced Windows comparison on the original CI package.
+"""Run a short Windows comparison on the original CI package.
 
-One description setting per editor. The raw report includes machine
-paths and stays on the runner. Only numeric samples and identities leave it.
+The default run is untraced. A separate --editor-spans run correlates
+editor clocks and has a distinct output format. Raw reports and traces
+stay on the runner. Only numeric samples and identities leave it.
 This cannot qualify a release or replace any of the local gates.
 """
 from pathlib import Path
 import argparse
+import ctypes
 import hashlib
 import json
+import math
 import os
+import re
 import runpy
 import subprocess
 import tempfile
@@ -49,11 +53,15 @@ def session_starts(group, sessions):
 
 
 def summarize(report, digest, commit, profile, *, descriptions=None):
+    return _checked_summary(report, digest, commit, profile, "disabled", descriptions)
+
+
+def _checked_summary(report, digest, commit, profile, trace, descriptions):
     major, version = REVIEW["check_identity"](report, digest, profile)
     require(report["source_commit"] == report["probe_source_commit"] == commit
             and report["source_dirty"] is False and report["probe_source_dirty"] is False
             and report["probe_executable_sha256"].upper() == digest, "Different probe or product")
-    require(report["trace"] == "disabled" and report["no_history"] is True
+    require(report["trace"] == trace and report["no_history"] is True
             and report["transport"] == "pipe" and report["transport_degraded"] is False
             and report["host_mode"] == "direct" and report["candidate_stage_schema"] == 2
             and report["queries_per_session"] == QUERIES_PER_SESSION and report["samples_per_cache_mode"] == COUNT
@@ -99,7 +107,75 @@ def summarize(report, digest, commit, profile, *, descriptions=None):
     return result
 
 
-def run(args, *, descriptions=None):
+def public_timing(row):
+    # The analyzer also returns raw observations, absolute clocks and
+    # event names. Select individual durations, never a whole input object.
+    stages = STAGES if row["sample"] >= 0 else STAGES[:-1]
+    values = {key: row[key] for key in stages}
+    require(all(type(x) in (int, float) and math.isfinite(x) and x >= 0 for x in values.values()),
+            "Invalid observation")
+    require(values["input_echo"] <= values["first_menu"] <= values["first_candidate_menu"]
+            <= values["complete_candidate_menu"], "Clock order")
+    for source, keys in (
+        ("first_candidate_spans_ms", ("input__editor_confirmed", "editor_confirmed__direct_frame_ready",
+                                      "direct_frame_ready__editor_frame_received",
+                                      "editor_frame_received__editor_refresh_enter",
+                                      "editor_refresh_enter__first_candidate_arrival")),
+        ("navigation_spans_ms", ("input__editor_frame_received", "editor_frame_received__editor_refresh_enter",
+                                 "editor_refresh_enter__arrival", "input__sent", "sent__editor_frame_received",
+                                 "editor_menu_written__arrival")),
+    ):
+        if source == "navigation_spans_ms" and row["sample"] < 0:
+            continue
+        # Keep uncorrelated timings. A null breakdown is distinct from
+        # zero elapsed time. Concurrent reader/writer gaps can be negative.
+        values[source] = None
+        if source in row:
+            spans = {key: row[source][key] for key in keys}
+            require(all(type(x) in (int, float) and math.isfinite(x) for x in spans.values()),
+                    "Invalid editor span")
+            values[source] = spans
+    return values
+
+
+def editor_timings(report, digest, commit, profile, traces, data, frequency, *, descriptions=None):
+    require(report.get("diagnostic_only") is True and type(frequency) is int and frequency > 0,
+            "Expected a diagnostic trace and QPC frequency")
+    summary = _checked_summary(report, digest, commit, profile, "enabled_diagnostic", descriptions)
+    require(re.fullmatch(r"[0-9a-fA-F]{40}", commit)
+            and all(re.fullmatch(r"[0-9a-fA-F]{64}", summary[k])
+                    for k in ("exe_sha256", "editor_sha256", "conpty_sha256"))
+            and re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", summary["shell"]), "Invalid diagnostic identity")
+    analyze = runpy.run_path(str(Path(__file__).with_name("analyze-editor-trace.py")))["analyze"]
+    # The setup pass checks all twelve records per session against this
+    # report, including hot order and the initial complete-menu clock.
+    setup = analyze(report, traces, frequency, session_data=data)
+    hot = analyze(report, traces, frequency)
+    sessions = {}
+    for label, starts in summary["session_starts"].items():
+        sessions[label] = [dict(first_hot_ordinal=s["first_hot_ordinal"],
+                                preparation_wait_ms=s["preparation_wait_ms"], hot=[]) for s in starts]
+    for row in setup + hot:
+        label = row["scenario"] + "/cache_" + row["cache"]
+        index = row["sample"]
+        if index < 0:
+            entry = sessions[label][row["session"]]
+            phase = row["phase"]
+            require(phase in ("initial", "control") and phase not in entry, "Duplicate setup query")
+            entry[phase] = public_timing(row)
+        else:
+            entry = sessions[label][index // QUERIES_PER_SESSION]
+            require(index + 1 == entry["first_hot_ordinal"] + len(entry["hot"]), "Hot query order")
+            entry["hot"].append(public_timing(row))
+    require(all("initial" in s and "control" in s and len(s["hot"]) == QUERIES_PER_SESSION
+                for group in sessions.values() for s in group), "Incomplete editor trace")
+    result = {key: summary[key] for key in ("commit", "profile", "shell", "exe_sha256", "editor_sha256",
+                                            "conpty_sha256", "descriptions", "units")}
+    return dict(result, diagnostic_only=True, trace="enabled_diagnostic", qpc_frequency=frequency,
+                sessions=sessions)
+
+
+def run(args, *, descriptions=None, editor_spans=False):
     executable = args.exe.resolve(strict=True)
     digest = hashlib.sha256(executable.read_bytes()).hexdigest().upper()
     shell, _, version = REVIEW["PROFILES"][args.profile]
@@ -113,16 +189,26 @@ def run(args, *, descriptions=None):
            "--transport", "pipe", "--host-mode", "direct", "--host-executable", executable, "--output", raw]
     if not description_mode(version, descriptions):
         cmd.append("--no-descriptions")
+    if editor_spans:
+        cmd.extend(["--diagnostic-trace-directory", root / "traces"])
     env = dict(os.environ, BLUEBERRY_NO_HISTORY="1", POWERSHELL_UPDATECHECK="Off",
                BLUEBERRY_BENCH_EVIDENCE=str(root / "evidence"))
     require(Path(env["BLUEBERRY_TEST_PSREADLINE_MODULE"]).is_file(), "Missing original module")
     with (root / "probe.log").open("xb") as log:
         subprocess.run(cmd, cwd=root, env=env, stdout=log, check=True, timeout=1200)
-    result = summarize(json.loads(raw.read_bytes()), digest, args.commit, args.profile, descriptions=descriptions)
+    report = json.loads(raw.read_bytes())
+    if editor_spans:
+        frequency = ctypes.c_longlong()
+        require(ctypes.windll.kernel32.QueryPerformanceFrequency(ctypes.byref(frequency)), "QPC unavailable")
+        evidence, = (root / "evidence").glob("blueberry-beta-metrics-*")
+        result = editor_timings(report, digest, args.commit, args.profile, root / "traces",
+                                evidence / "data", frequency.value, descriptions=descriptions)
+    else:
+        result = summarize(report, digest, args.commit, args.profile, descriptions=descriptions)
     result["raw_sha256"] = hashlib.sha256(raw.read_bytes()).hexdigest()
     with args.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, allow_nan=False)
-    for label, group in result["observations"].items():
+    for label, group in result.get("observations", {}).items():
         print("Diagnostic P95 ms", label, *(f"{k}={v['p95']:.3f}" for k, v in group.items()))
 
 
@@ -132,4 +218,6 @@ if __name__ == "__main__":
         parser.add_argument("--" + arg, type=Path, required=True)
     parser.add_argument("--profile", choices=REVIEW["PROFILES"], required=True)
     parser.add_argument("--commit", required=True)
-    run(parser.parse_args())
+    parser.add_argument("--editor-spans", action="store_true", help="Separate traced diagnostic only")
+    args = parser.parse_args()
+    run(args, editor_spans=args.editor_spans)

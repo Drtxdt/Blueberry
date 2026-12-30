@@ -108,6 +108,88 @@ class Diagnostic(unittest.TestCase):
             with self.subTest(attr=attr), self.assertRaises(ValueError):
                 summarize(dict(self.report, **{attr: value}))
 
+    def test_separate_trace_keeps_setup_and_unmatched_hot_timings(self):
+        self.report.update(trace="enabled_diagnostic", diagnostic_only=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for scenario in self.report["scenarios"]:
+                name = scenario["name"]
+                for mode in ("hit", "miss"):
+                    group = scenario["cache_" + mode]
+                    for session in range(3):
+                        pair = root / name / f"pair-{session}"
+                        pair.mkdir(parents=True, exist_ok=True)
+                        trace = root / f"{name}-{mode}-{session}.jsonl"
+                        events = [dict(event="PRIVATE_EVENT")]
+                        # Only the second hot query has a matching frame.
+                        for event, clock in (("editor_confirmed", 41000), ("direct_frame_ready", 41900),
+                                             ("editor_frame_received", 42000), ("editor_refresh_enter", 42100),
+                                             ("editor_menu_written", 42900)):
+                            events.append(dict(event=event, revision=4, qpc=clock,
+                                               frame_id=None if event == "editor_confirmed" else 7))
+                        trace.write_text("\n".join(map(json.dumps, events)), encoding="utf-8")
+                        batch = group["observations"][session * 10:session * 10 + 10]
+                        setup = [dict(batch[0], complete_candidate_menu=12), batch[0].copy()]
+                        records = []
+                        for i, sample in enumerate(setup + batch, -2):
+                            start = 5000 if i == -2 else 10000 * (i + 3)
+                            sample.update(input_qpc=start, first_candidate_arrival_qpc=start + 3000,
+                                          menu_arrival_qpc=start + sample["complete_candidate_menu"] * 1000,
+                                          command="PRIVATE_EDIT")
+                            records.append(dict(sample=i, complete=True, observation=sample))
+                        raw = pair / f"observations-{mode}-{session}.jsonl"
+                        raw.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+
+            def collect():
+                return SCRIPT["editor_timings"](self.report, EXE, COMMIT, "ps51-2.0.0", root, root, 1000000)
+
+            out = collect()
+            self.assertEqual(out["trace"], "enabled_diagnostic")
+            self.assertTrue(out["diagnostic_only"])
+            self.assertNotIn("observations", out)
+            self.assertNotIn("PRIVATE", json.dumps(out))
+            self.assertNotIn("input_qpc", json.dumps(out))
+            self.assertEqual(len(out["sessions"]), 12)
+            for sessions in out["sessions"].values():
+                self.assertEqual([s["first_hot_ordinal"] for s in sessions], [1, 11, 21])
+                for s in sessions:
+                    self.assertEqual(s["initial"]["complete_candidate_menu"], 12)
+                    self.assertEqual(s["control"]["complete_candidate_menu"], 4)
+                    self.assertEqual(len(s["hot"]), 10)
+                    self.assertIsNone(s["hot"][0]["first_candidate_spans_ms"])
+                    self.assertIsNone(s["hot"][0]["navigation_spans_ms"])
+                    self.assertEqual(s["hot"][0]["navigation"], 5)
+                    parts = s["hot"][1]["first_candidate_spans_ms"]
+                    self.assertEqual(parts["input__editor_confirmed"], 1)
+                    self.assertAlmostEqual(sum(parts.values()), 3)
+            records[2], records[3] = records[3], records[2]
+            raw.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "reordered"):
+                collect()
+
+    def test_trace_requires_identity_and_an_independent_traced_run(self):
+        report = dict(self.report, trace="enabled_diagnostic", diagnostic_only=True)
+        for extra in (dict(diagnostic_only=False), dict(trace="disabled"),
+                      dict(probe_source_dirty=True), dict(transport_degraded=True)):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                SCRIPT["editor_timings"](dict(report, **extra), EXE, COMMIT, "ps51-2.0.0", None, None, 1)
+        report["probe_conpty"]["sha256"] = "PRIVATE_PATH"
+        with self.assertRaisesRegex(ValueError, "identity"):
+            SCRIPT["editor_timings"](report, EXE, COMMIT, "ps51-2.0.0", None, None, 1)
+
+    def test_signed_navigation_gaps_and_only_allowed_finite_durations(self):
+        spans = dict(input__editor_frame_received=1, editor_frame_received__editor_refresh_enter=2,
+                     editor_refresh_enter__arrival=2, input__sent=1.1, sent__editor_frame_received=-0.1,
+                     editor_menu_written__arrival=-0.2, local="PRIVATE_PATH")
+        sample = dict(self.first["observations"][0], sample=0, navigation_spans_ms=spans)
+        public = SCRIPT["public_timing"](sample)["navigation_spans_ms"]
+        self.assertNotIn("local", public)
+        self.assertEqual(public["sent__editor_frame_received"], -0.1)
+        for invalid in (True, float("inf"), "PRIVATE_TEXT"):
+            spans["input__sent"] = invalid
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                SCRIPT["public_timing"](sample)
+
     def test_reject_mismatched_clock_or_control_count(self):
         self.first["observations"][0]["input_echo"] = 0
         with self.assertRaises(ValueError):
