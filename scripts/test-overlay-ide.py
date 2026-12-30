@@ -743,7 +743,17 @@ function _user_mode --on-variable fish_bind_mode
     end
 end
 """
-    for config, setup in ((FISH, ""), (FISH, observe), (FISH_BASE, "")):
+    # Inspect the installed keys on the first prompt. Checking in a command
+    # would be too late, since preexec can temporarily remove bindings.
+    inspect = r"""
+function _bb_check_insert --on-event fish_prompt
+    begin
+        bind --user -M default ''
+        bind --user -M default ' '
+    end > "$HOME/insert-maps"
+end
+"""
+    for config, setup in ((FISH, ""), (FISH, observe), (FISH_BASE, inspect)):
         with tempfile.TemporaryDirectory(prefix="bb-fish-bind-") as td:
             root = Path(td)
             fixture(root)
@@ -752,8 +762,10 @@ end
                 editor.send(b"", b"bb> ", wait=12)
                 editor.send(wait=.12)
                 if config == FISH_BASE:
-                    # Start with untouched default keys. A plain command
-                    # re-arms batching, then a user adds a read-only key.
+                    maps = (root / "insert-maps").read_text().splitlines()
+                    assert len(maps) == 2 and all("self-insert" in key for key in maps)
+                    assert all("-m " not in key and "--sets-mode" not in key for key in maps)
+                    # Exercise an ordinary prompt before adding a read-only key.
                     editor.send("true\r", b"bb> ")
                     editor.send(wait=.22)
                     editor.select("git sw", "switch")

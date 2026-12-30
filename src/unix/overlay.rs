@@ -16,7 +16,6 @@ use std::{
 pub(super) struct Link {
     request: PathBuf,
     reply: PathBuf,
-    gate: Option<(PathBuf, File)>,
     reader: BufReader<File>,
     writer: File,
 }
@@ -25,9 +24,6 @@ impl Drop for Link {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.request);
         let _ = fs::remove_file(&self.reply);
-        if let Some((path, _)) = &self.gate {
-            let _ = fs::remove_file(path);
-        }
     }
 }
 
@@ -187,10 +183,9 @@ fn more_input(tty: &File) -> bool {
 }
 
 impl Link {
-    pub fn new(dir: &Path, fish: bool) -> Result<Self> {
+    pub fn new(dir: &Path) -> Result<Self> {
         let request = dir.join("overlay.in");
         let reply = dir.join("overlay.out");
-        let gate = dir.join("overlay.pending");
         let open = |path: &Path| -> Result<File> {
             mkfifo(path, Mode::S_IRUSR | Mode::S_IWUSR)?;
             Ok(File::options().read(true).write(true).open(path)?)
@@ -198,12 +193,6 @@ impl Link {
         Ok(Self {
             reader: BufReader::new(open(&request)?),
             writer: open(&reply)?,
-            gate: if fish {
-                let fd = open(&gate)?;
-                Some((gate, fd))
-            } else {
-                None
-            },
             request,
             reply,
         })
@@ -224,7 +213,6 @@ impl Link {
         let mut response = String::new();
         let mut revision = 0_u64;
         let mut navigating = false;
-        let mut burst_end = false;
         let mut navigation_token = String::new();
         loop {
             // Prefer a newer edit, cancellation or pre-exec barrier even if
@@ -277,17 +265,6 @@ impl Link {
             if line.is_empty() {
                 continue;
             }
-            // Acknowledge only readiness, never read the terminal. This
-            // channel is independent of editor actions and never waits
-            // for completion providers. Batch back-to-back self-inserts.
-            if line == "pending"
-                && let Some((_, reply)) = &mut self.gate
-            {
-                let pending = more_input(&tty);
-                burst_end = !pending;
-                reply.write_all(if pending { b"1" } else { b"0" })?;
-                continue;
-            }
             // Insert notifications start with Fish's numeric cursor.
             // Action names and Readline requests always start with a word.
             let (action, data) = if line.as_bytes()[0].is_ascii_digit() {
@@ -295,7 +272,6 @@ impl Link {
             } else {
                 line.split_once('\t').unwrap_or((line, ""))
             };
-            let polled = std::mem::take(&mut burst_end);
             // A resize is a request to lay out the current selection again.
             // It must not reopen a dismissed list, reset the highlighted row
             // or supersede an initial completion that hasn't arrived yet.
@@ -344,11 +320,7 @@ impl Link {
                     // Buffered edits already supersede this request below.
                     // Keep the view in sync, but avoid a redundant tty poll.
                     let buffered = !self.reader.buffer().is_empty();
-                    let polled = if action == "fish" {
-                        buffered || !more_input(&tty)
-                    } else {
-                        polled
-                    };
+                    let drained = action == "fish" && !buffered && !more_input(&tty);
                     let (cols, rows) = size;
                     view.owner = owner;
                     if view.rows > 0 && view.snapshot == snapshot && view.size == size {
@@ -364,7 +336,7 @@ impl Link {
                     if buffered {
                         continue;
                     }
-                    if !polled {
+                    if !drained {
                         if action == "fish" {
                             // Fish is still reading the tty. Give it a chance
                             // to queue several prefixes before waking on the

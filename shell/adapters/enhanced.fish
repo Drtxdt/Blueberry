@@ -166,33 +166,6 @@ function __blueberry_sync --on-event fish_prompt
         end
         set -e __blueberry_vi_insert
     end
-    if set -q __blueberry_rearm; and not set -q __blueberry_conflict
-        # A command can add a read-only widget without replacing either
-        # insert key. In that case the last edit must repaint even if more
-        # input is waiting. Only compare Fish's own descriptions as data.
-        for mapping in (bind --user -M default)
-            if not contains -- "$mapping" $__blueberry_known_maps
-                functions -e __blueberry_batch
-                set -e __blueberry_pending
-                set -e __blueberry_batch_maps
-                set -e __blueberry_known_maps
-                break
-            end
-        end
-        for key in $__blueberry_rearm
-            # Commands may have installed a user's own binding since preexec.
-            if contains -- "$fish_key_bindings" '' fish_default_key_bindings; and not bind --user -M default "$key" >/dev/null 2>&1
-                if set -q __blueberry_pending
-                    __blueberry_bind_batch "$key"
-                else if test -z "$key"
-                    __blueberry_map default '' self-insert $__blueberry_flush repaint-mode
-                else
-                    __blueberry_map default ' ' self-insert expand-abbr repaint-mode
-                end
-            end
-        end
-        set -e __blueberry_rearm
-    end
     set -g __blueberry_point -1
     __blueberry_refresh_bindings
     test -p "$__blueberry_in"; or return
@@ -218,19 +191,6 @@ end
 
 function __blueberry_stop --on-event fish_preexec --on-event fish_exit
     set -g __blueberry_running 1
-    # A nested read can suppress variable handlers. It must start in
-    # Fish's own mode and cannot see the transient mode or our probe.
-    if set -q __blueberry_batch_maps
-        set -l i 0
-        for key in $__blueberry_batch_keys
-            set i (math $i + 1)
-            set -l current (bind --user -M default "$key" 2>/dev/null | string collect)
-            if test "$current" = "$__blueberry_batch_maps[$i]"
-                bind --erase --user -M default "$key"
-                set -ga __blueberry_rearm "$key"
-            end
-        end
-    end
     set -e __blueberry_previous
     set -e __blueberry_skip
     set -e __blueberry_reflow
@@ -243,9 +203,6 @@ function __blueberry_resume --on-event fish_postexec
 end
 
 function __blueberry_cancel --on-event fish_cancel
-    if set -q __blueberry_pending; and test "$fish_bind_mode" = __blueberry_batch
-        set -g fish_bind_mode default
-    end
     set -e __blueberry_previous
     set -e __blueberry_skip
     set -e __blueberry_reflow
@@ -319,23 +276,9 @@ function __blueberry_undo
     end
 end
 
-function __blueberry_bind_batch
-    if test -z "$argv[1]"
-        bind -M default -m __blueberry_batch '' self-insert
-    else
-        bind -M default -m __blueberry_batch ' ' self-insert expand-abbr
-    end
-end
-
 function __blueberry_map
     if not bind --user -M "$argv[1]" "$argv[2]" >/dev/null 2>&1
-        if set -q __blueberry_pending; and contains -- "$argv[2]" '' ' '
-            __blueberry_bind_batch "$argv[2]"
-            set -ga __blueberry_batch_keys "$argv[2]"
-            set -ga __blueberry_batch_maps (bind --user -M default "$argv[2]" | string collect)
-        else
-            bind -M "$argv[1]" "$argv[2]" $argv[3..]
-        end
+        bind -M "$argv[1]" "$argv[2]" $argv[3..]
         if set -q __blueberry_refresh_mode
             set -ga __blueberry_refresh_keys "$argv[2]"
             set -ga __blueberry_refresh_maps (bind --user -M "$argv[1]" "$argv[2]" | string collect)
@@ -417,36 +360,9 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
     if string match -qr '^(3\.|4\.0\.)' -- "$version"
         set update repaint-mode
     end
-    # Fish can merge a run of native self-insert events into one undo
-    # group. Queue a mode repaint only at the end of such a burst. Preserve
-    # vi/custom modes and avoid changing mode under existing observers.
-    # A user's next key may only inspect the editor, with no later edit
-    # to publish the final character. Check before installing our own keys.
-    if test "$update" = repaint-mode; and test "$mode" = default; and contains -- "$fish_key_bindings" '' fish_default_key_bindings
-        set -l gate (string replace -r 'editor\.sock$' overlay.pending -- "$BLUEBERRY_EDITOR_SOCKET")
-        if test -p "$gate"; and not bind --user -M default | string match -q '*'
-            and not functions --handlers 2>/dev/null | string match -q '*fish_bind_mode*'
-            set -g __blueberry_pending "$gate"
-            set -g __blueberry_flush $flush
-            if string match -q '4.*' -- "$version"
-                set -g -- __blueberry_silent --no-event
-            end
-            function __blueberry_batch --on-variable fish_bind_mode
-                switch "$fish_bind_mode"
-                    case __blueberry_batch
-                        set -g $__blueberry_silent fish_bind_mode default
-                        test -p "$__blueberry_in"; or return
-                        test -p "$__blueberry_pending"; or return
-                        printf 'pending\0' >"$__blueberry_in"; or return
-                        read -ln1 more <"$__blueberry_pending"; or return
-                        switch "$more"
-                            case 0
-                                commandline -f $__blueberry_flush repaint-mode
-                        end
-                end
-            end
-        end
-    end
+    # Keep the native keymap active throughout insertion. An interrupt can
+    # cancel a variable handler before it restores a temporary bind mode,
+    # leaving even the next ordinary editor shortcut unavailable.
     if test "$update" = repaint-mode
         if functions -q fish_mode_prompt
             functions -c fish_mode_prompt __blueberry_mode
@@ -540,9 +456,6 @@ end
 __blueberry_bind \e\[@TRIGGER@~ menu
 __blueberry_bind \e\[@HUB@~ hub
 functions -e __blueberry_bind
-if set -q __blueberry_pending
-    set -g __blueberry_known_maps (bind --user -M default)
-end
 
 if string match -q '*/blueberry-next' -- "$BLUEBERRY_BIN"; and not type -q blueberry-next
     function blueberry-next
