@@ -1,0 +1,88 @@
+{
+  "commit": "a1d6d9406537b438d0f93815f0e90f739ed8b119",
+  "package": {
+    "commit": "a1d6d9406537b438d0f93815f0e90f739ed8b119",
+    "tar": "1eefd45893a9f42887a38b528cf6610a50a05c859836b5cb277bd5c3e6ec7bba",
+    "linux": "688f4e5e09c61d59fc246b7e0a1469a7e5fbfcfa8c4f3477a40c6e686079751d"
+  },
+  "diagnostic_only": true,
+  "tag": "4.10.0",
+  "shell": "4.10.1",
+  "fish": "fdaac824dacb08531c8979ee10cc0d7b588b2e095fde0a3f3c4c757e00707043",
+  "archive": "94536e26ee0edfc849ca6fa51dd43250365d3f26f17340a1d54af1749c8ffae6",
+  "script": "17609bd5036884a7ade2a99084a6404ca85025c1b20602ea57676efbcd0730d6",
+  "inputs": {
+    "scripts/test-overlay-ide.py": "63c552152df69d3c4c0db080096516aa526c1c43f0a081cb5aa9cadeaf3ec54d",
+    "scripts/test-unix-tmux.py": "3b185587c450fa50a8d2f295c639a5701d70601ed9df339d211634962b57c240",
+    "shell/adapters/readline.rs": "12a9aea19e381012a27057c8515ea1f100ff42b6c75db35042113ed2bfe87ccd"
+  },
+  "steps": [
+    "exercise",
+    "fish_packet_recovery",
+    "fish_insert_context",
+    "fish_bindings",
+    "fish_commands",
+    "fish_trailing_line",
+    "fish_foreground_snapshot",
+    "fish_inline_preference",
+    "fish_vi_shortcuts",
+    "tmux"
+  ],
+  "results": [
+    {
+      "name": "exercise",
+      "tasks": 30,
+      "passed": true,
+      "log": "ac7c39cd4486c90e30427c59979edca5b65871aa6aed48bc760029b7e5e5c6fc"
+    },
+    {
+      "name": "fish_packet_recovery",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fish_insert_context",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fish_bindings",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fish_commands",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fish_trailing_line",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fish_foreground_snapshot",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fish_inline_preference",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fish_vi_shortcuts",
+      "passed": true,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "tmux",
+      "returncode": 0,
+      "sessions": 3,
+      "passed": true,
+      "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45"
+    }
+  ],
+  "plan": "715a72b82b5b49d21373ec83b2edd02813fe135a0f2b2f1124dced9cd15d4407",
+  "success": true
+}
