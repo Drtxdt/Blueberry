@@ -310,6 +310,31 @@ class EditorTraceTests(unittest.TestCase):
         self.assertEqual(spans["editor_first_decoded__editor_read_drained"], 0.2)
         self.assertEqual(spans["editor_read_drained__editor_group_first_key"], 0.1)
 
+    def test_confirmation_needs_one_ordered_read_from_the_same_revision(self):
+        keys = ("first_decoded", "read_drained", "group_first_key", "key_received",
+                "native_dispatch", "native_complete", "confirmed")
+        events = [dict(event="editor_" + key, frame_id=None, revision=4, qpc=1010 + step * 10)
+                  for step, key in enumerate(keys)]
+
+        def split(points, sent=1025):
+            return TRACE["confirmation_spans"](points, 4, 1000, sent, 1_000_000)
+
+        spans = split([dict(events[0], revision=3), *reversed(events)])
+        self.assertEqual(len(spans), 8)
+        self.assertEqual(spans["input_sent__editor_first_decoded"], -.015)
+        self.assertAlmostEqual(sum(spans.values()), .07)
+        for sent in (None, True, 999, 1025.0):
+            self.assertIsNone(split(events, sent))
+        for index, point in enumerate(events):
+            with self.subTest(key=keys[index]):
+                self.assertIsNone(split(events + [point]))
+                self.assertIsNone(split(events[:index] + events[index + 1:]))
+                for change in (dict(frame_id=1), dict(revision=5), dict(qpc=False),
+                               dict(qpc=999), dict(qpc=point["qpc"] - 11)):
+                    self.assertIsNone(split(events[:index] + [dict(point, **change)] + events[index + 1:]))
+        same_tick = [dict(e, qpc=1000) for e in events]
+        self.assertEqual(sum(split(same_tick, 1000).values()), 0)
+
     def test_reader_clocks_require_both_unique_ticks_from_the_current_read(self):
         def tick(name, stamp, rev=1, frame=None):
             return dict(event="editor_" + name, qpc=stamp, revision=rev, frame_id=frame)

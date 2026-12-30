@@ -118,6 +118,13 @@ def public_timing(row):
     require(values["input_echo"] <= values["first_menu"] <= values["first_candidate_menu"]
             <= values["complete_candidate_menu"], "Clock order")
     for source, keys in (
+        ("confirmation_spans_ms", ("input__input_sent", "input_sent__editor_first_decoded",
+                                   "editor_first_decoded__editor_read_drained",
+                                   "editor_read_drained__editor_group_first_key",
+                                   "editor_group_first_key__editor_key_received",
+                                   "editor_key_received__editor_native_dispatch",
+                                   "editor_native_dispatch__editor_native_complete",
+                                   "editor_native_complete__editor_confirmed")),
         ("first_candidate_spans_ms", ("input__editor_confirmed", "editor_confirmed__direct_frame_ready",
                                       "direct_frame_ready__editor_frame_received",
                                       "editor_frame_received__editor_refresh_enter",

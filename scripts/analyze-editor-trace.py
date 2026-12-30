@@ -166,6 +166,37 @@ def reader_spans(points, revision, start, sent, first, frequency):
     }
 
 
+def confirmation_spans(points, revision, start, sent, frequency):
+    """Split input to confirmation for the batch that produced the candidate.
+
+    The writer can finish after decoding starts. The remaining clocks
+    belong to one editor revision and must be ordered and unique.
+    """
+    if type(sent) is not int or sent < start:
+        return None
+    path = ("editor_first_decoded", "editor_read_drained", "editor_group_first_key",
+            "editor_key_received", "editor_native_dispatch", "editor_native_complete", "editor_confirmed")
+    stamps = {}
+    for point in points:
+        stage = point.get("event")
+        if stage not in path or point.get("revision") != revision:
+            continue
+        tick = point.get("qpc")
+        if (stage in stamps or point.get("frame_id") is not None
+                or type(point["revision"]) is not int or type(tick) is not int):
+            return None
+        stamps[stage] = tick
+    if len(stamps) != len(path):
+        return None
+    ticks = [start, *(stamps[key] for key in path)]
+    if any(a > b for a, b in zip(ticks, ticks[1:])):
+        return None
+    names = ("input", "input_sent", *path)
+    ticks.insert(1, sent)
+    return {f"{key}__{names[i + 1]}": (ticks[i + 1] - ticks[i]) * 1000 / frequency
+            for i, key in enumerate(names[:-1])}
+
+
 def gen0_counts(events):
     """Same-process snapshots at dispatch. A change does not time a pause."""
     counts = {}
@@ -333,6 +364,10 @@ def analyze(report, traces, frequency, *, session_data=None):
                         points, paint, start, sample.get("first_candidate_arrival_qpc"), end, frequency, events)
                     if candidate is not None:
                         row["first_candidate_spans_ms"] = candidate
+                        confirmation = confirmation_spans(
+                            points, rev, start, sample.get("input_sent_qpc"), frequency)
+                        if confirmation is not None:
+                            row["confirmation_spans_ms"] = confirmation
                     detail = dispatch_spans(stages, frequency)
                     if detail is not None:
                         row["dispatch_spans_ms"] = detail

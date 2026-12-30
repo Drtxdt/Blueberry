@@ -216,6 +216,10 @@ class Diagnostic(unittest.TestCase):
                         pair.mkdir(parents=True, exist_ok=True)
                         trace = root / f"{name}-{mode}-{session}.jsonl"
                         events = [dict(event="PRIVATE_EVENT")]
+                        for index, stage in enumerate(("first_decoded", "read_drained", "group_first_key",
+                                                       "key_received", "native_dispatch", "native_complete")):
+                            events.append(dict(event="editor_" + stage, revision=4, qpc=40100 + index * 100,
+                                               frame_id=None, private="PRIVATE_PAYLOAD"))
                         # Only the second hot query has a matching frame.
                         for event, clock in (("editor_confirmed", 41000), ("direct_frame_ready", 41900),
                                              ("editor_frame_received", 42000), ("editor_refresh_enter", 42100),
@@ -228,7 +232,8 @@ class Diagnostic(unittest.TestCase):
                         records = []
                         for i, sample in enumerate(setup + batch, -2):
                             start = 5000 if i == -2 else 10000 * (i + 3)
-                            sample.update(input_qpc=start, first_candidate_arrival_qpc=start + 3000,
+                            sample.update(input_qpc=start, input_sent_qpc=start + 200,
+                                          first_candidate_arrival_qpc=start + 3000,
                                           menu_arrival_qpc=start + sample["complete_candidate_menu"] * 1000,
                                           command="PRIVATE_EDIT")
                             records.append(dict(sample=i, complete=True, observation=sample))
@@ -254,6 +259,12 @@ class Diagnostic(unittest.TestCase):
                     self.assertIsNone(s["hot"][0]["first_candidate_spans_ms"])
                     self.assertIsNone(s["hot"][0]["navigation_spans_ms"])
                     self.assertEqual(s["hot"][0]["navigation"], 5)
+                    self.assertIsNone(s["hot"][0]["confirmation_spans_ms"])
+                    self.assertIsNone(s["control"]["confirmation_spans_ms"])
+                    chain = s["hot"][1]["confirmation_spans_ms"]
+                    self.assertEqual(chain["input_sent__editor_first_decoded"], -.1)
+                    self.assertEqual(len(chain), 8)
+                    self.assertAlmostEqual(sum(chain.values()), 1)
                     parts = s["hot"][1]["first_candidate_spans_ms"]
                     self.assertEqual(parts["input__editor_confirmed"], 1)
                     self.assertAlmostEqual(sum(parts.values()), 3)
