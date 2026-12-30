@@ -4,6 +4,10 @@ This is a diagnostic, independent of the performance matrix. Use disposable
 PTYs, no profiles and a read-only F8 binding. Never send Enter. Save only
 counts, lengths, timings, result flags and digests. A complete run may
 contain unsafe outcomes, which return a nonzero exit code.
+
+With --native-phases, omit the Blueberry executable. This mode deliberately
+lengthens a native Fish widget to locate an interrupt window. Its counts
+cannot estimate how often a real user would hit that window.
 """
 
 import argparse
@@ -24,7 +28,11 @@ BENCH = runpy.run_path(str(Path(__file__).with_name("benchmark-unix.py")))
 ORDER = ("native", "manual", "auto", "auto", "manual", "native", "manual", "auto", "native")
 DELAYS = (0.25, 1, 2, 4, 7, 12, 20, "echo")
 F8 = b"\x1b[19~"
+F9 = b"\x1b[20~"
 MARKER = b"\x1b]823;read\x07"
+BEGIN = b"\x1b]823;begin\x07"
+END = b"\x1b]823;end\x07"
+PHASES = ("idle", "running", "returned", "returned", "running", "idle") * 5
 PROBE = r"""
 function __blueberry_read_buffer
     begin
@@ -44,6 +52,18 @@ function __blueberry_count_cancel --on-event fish_cancel
     printf x >>"$HOME/cancel-observer"
 end
 """
+# Keep Fish in the foreground. Use only builtins in the widget so there
+# is no process launch, signal handler or terminal handoff to account for.
+WIDGET = r"""
+function __diagnostic_work
+    printf '\e]823;begin\a' >&2
+    for n in @LIST@
+        builtin string length -q -- "$n"
+    end
+    printf '\e]823;end\a' >&2
+end
+bind --user -M default \e\[20~ __diagnostic_work
+""".replace("@LIST@", " ".join(map(str, range(4096))))
 WRAPPER = r"""
 args = sys.argv[1:]
 if native:
@@ -171,8 +191,7 @@ class Editor(BENCH["Terminal"]):
         self.write(line[:1])
         self.drain(.016)
         self.expect(line[:1].decode())
-        if self.observer:
-            before = self.observer.count()
+        before = self.observer.count() if self.observer else None
         start = len(self.packets)
         self.progress["step"] = "burst"
         sent = self.write(line[1:])
@@ -184,13 +203,45 @@ class Editor(BENCH["Terminal"]):
             self.read(lambda data: menu_visible(data, target.encode()), timeout=2)
         else:
             time.sleep(delay / 1000)
+        return self.interrupt(line, delay, sent, before, .065)
+
+    def phase_attempt(self, index, phase):
+        self.progress.update(ordinal=index + 1, phase=phase, step="prefix")
+        line = b"Zxy"
+        self.write(line)
+        self.drain(.015)
+        self.expect(line.decode())
+        offset = len(self.packets)
+        before = self.observer.count()
+        self.progress["step"] = "widget"
+        if phase == "idle":
+            sent = BENCH["now"]()
+        else:
+            sent = self.write(F9)
+            self.read(BEGIN if phase == "running" else END, timeout=2)
+        if phase != "running":
+            self.drain(.025)
+        # A single read can contain both markers. Record that miss instead
+        # of treating the run as an interruption inside the widget.
+        received = b"".join(self.packets[offset:])
+        row = self.interrupt(line, phase, sent, before, .095)
+        observed = b"".join(self.packets[offset:])
+        counts = received.count(BEGIN), received.count(END)
+        expected = {"idle": (0, 0), "running": (1, 0), "returned": (1, 1)}
+        row.update(begin_before=counts[0], end_before=counts[1],
+                   begin_count=observed.count(BEGIN), end_count=observed.count(END),
+                   matched_phase=counts == expected[phase] and
+                   (phase != "returned" or received.index(BEGIN) < received.index(END)))
+        return row
+
+    def interrupt(self, line, delay, sent, before, settle):
         self.progress["step"] = "interrupt"
         attrs = termios.tcgetattr(self.fd)
         enabled = bool(attrs[3] & termios.ISIG) and attrs[6][termios.VINTR] == b"\x03"
         if self.observer:
             foreground = self.observer.in_foreground(self.fd)
         cancelled = self.write(b"\x03")
-        self.drain(.065)
+        self.drain(settle)
         self.progress["step"] = "after_interrupt"
         if self.observer:
             after = self.observer.count()
@@ -211,12 +262,16 @@ class Editor(BENCH["Terminal"]):
         self.expect("")
 
 
-def session(exe, fish, mode, run, *, observe_cancel=False):
+def session(exe, fish, mode, run, *, observe_cancel=False, phases=False):
+    if phases and (mode != "native" or exe is not None or not observe_cancel):
+        raise ValueError("Widget phases require an observed native session")
     progress = run["progress"] = dict(step="start")
     with tempfile.TemporaryDirectory(prefix="bb-fish-cancel-") as tmp:
         root = Path(tmp)
         BENCH["fixture"](root)
         probe = PROBE + OBSERVER if observe_cancel else PROBE
+        if phases:
+            probe += WIDGET
         wrapper = root / "tools/fish"
         wrapper.write_text(f"#!{sys.executable}\nimport os, sys\nfish = {str(fish)!r}\n"
                            f"native = {mode == 'native'}\nprobe = {probe!r}\n" + WRAPPER)
@@ -235,8 +290,11 @@ def session(exe, fish, mode, run, *, observe_cancel=False):
                 terminal.expect("")
                 if observe_cancel:
                     terminal.observer = CancelObserver(root)
-                for i, delay in enumerate(schedule(mode)):
-                    run["attempts"].append(terminal.attempt(i, delay))
+                if phases and terminal.observer.pid != terminal.pid:
+                    raise RuntimeError("Expected the native Fish child")
+                attempt = terminal.phase_attempt if phases else terminal.attempt
+                for i, delay in enumerate(PHASES if phases else schedule(mode)):
+                    run["attempts"].append(attempt(i, delay))
                     terminal.reset_line()
                 progress.clear()
                 progress["step"] = "exit"
@@ -249,41 +307,54 @@ def session(exe, fish, mode, run, *, observe_cancel=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("exe", type=Path)
+    parser.add_argument("exe", type=Path, nargs="?", help="Required unless using --native-phases")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--native-phases", action="store_true",
+                        help="Use only clean Fish. Observe Ctrl+C before, during and after a widget.")
     parser.add_argument("--observe-cancel", action="store_true",
                         help="Also sample the foreground group and Fish cancel events. "
                              "This adds a listener and can affect timings.")
     opts = parser.parse_args()
+    if opts.native_phases == (opts.exe is not None):
+        parser.error("Supply either a Blueberry executable or --native-phases")
     if not (shell := shutil.which("fish")):
         parser.error("Fish is required on PATH")
-    exe = BENCH["isolated_build"](parser, opts.exe.resolve(strict=True))
+    exe = None if opts.native_phases else BENCH["isolated_build"](parser, opts.exe.resolve(strict=True))
     fish = Path(shell).resolve(strict=True)
-    report = dict(diagnostic_only=True, exe_sha256=digest(exe), fish_sha256=digest(fish),
-                  driver_sha256=digest(Path(__file__)), units="ms", order=ORDER,
-                  observe_cancel=opts.observe_cancel, runs=[], status="incomplete")
-    unsafe = 0
+    order = ("native",) * 3 if opts.native_phases else ORDER
+    observe = opts.observe_cancel or opts.native_phases
+    report = dict(diagnostic_only=True, exe_sha256=digest(exe) if exe else None,
+                  fish_sha256=digest(fish), driver_sha256=digest(Path(__file__)),
+                  units="ms", order=order, observe_cancel=observe, runs=[], status="incomplete")
+    if opts.native_phases:
+        report.update(widget_sha256=hashlib.sha256(WIDGET.encode()).hexdigest(), phases=PHASES)
+    unsafe = missed = 0
     with opts.output.open("x", encoding="utf-8") as out:
         try:
-            for mode in ORDER:
+            for mode in order:
                 rows = []
                 run = dict(mode=mode, attempts=rows)
                 report["runs"].append(run)
-                session(exe, fish, mode, run, observe_cancel=opts.observe_cancel)
+                session(exe, fish, mode, run, observe_cancel=observe, phases=opts.native_phases)
                 failures = sum(not (r["empty"] and r["next_clean"] and r["vintr_enabled"])
                                for r in rows)
+                if opts.native_phases:
+                    missed += sum(not (r["matched_phase"] and r["fish_foreground_before_interrupt"])
+                                  for r in rows)
                 print(mode, len(rows), "attempts,", failures, "unsafe", flush=True)
                 unsafe += failures
-            if digest(exe) != report["exe_sha256"] or digest(fish) != report["fish_sha256"]:
+            if (exe and digest(exe) != report["exe_sha256"]) or digest(fish) != report["fish_sha256"]:
                 raise RuntimeError("A program changed during measurement")
             report.update(status="completed", unsafe=unsafe)
+            if opts.native_phases:
+                report["missed"] = missed
         except Exception as exc:
             report["error"] = type(exc).__name__
             raise SystemExit(f"Fish diagnostic incomplete ({type(exc).__name__})") from None
         finally:
             json.dump(report, out, allow_nan=False)
             out.write("\n")
-    return int(bool(unsafe))
+    return int(bool(unsafe or missed))
 
 
 if __name__ == "__main__":

@@ -97,6 +97,63 @@ class UnixBenchmarkTests(unittest.TestCase):
         self.assertTrue(clean["empty"] and clean["next_clean"])
 
     @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_native_widget_distinguishes_missed_interrupt_windows(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-cancel.py"))
+        begin, end = diag["BEGIN"], diag["END"]
+        phases = diag["PHASES"]
+        self.assertEqual(phases, phases[::-1])
+        self.assertEqual([phases.count(name) for name in ("idle", "running", "returned")],
+                         [10, 10, 10])
+        for phase, data, expected in (
+            ("idle", b"", True), ("running", begin, True), ("returned", begin+end, True),
+            ("running", begin+end, False), ("returned", end+begin, False),
+            ("returned", begin+begin+end, False),
+        ):
+            with self.subTest(phase=phase, expected=expected):
+                cls = diag["Editor"]
+                t = cls.__new__(cls)
+                t.packets, t.progress, t.observer = [], {}, mock.Mock()
+                t.write, t.drain, t.expect = mock.Mock(), mock.Mock(), mock.Mock()
+                t.read = mock.Mock(side_effect=lambda *a, **kw: t.packets.append(data))
+                t.interrupt = mock.Mock(return_value={})
+                row = t.phase_attempt(0, phase)
+                self.assertEqual(row["matched_phase"], expected)
+                self.assertEqual(row["end_before"], data.count(end))
+                self.assertEqual(t.write.call_count, 1 if phase == "idle" else 2)
+                if phase != "idle":
+                    t.write.assert_called_with(diag["F9"])
+                self.assertNotIn("Zxy", str(row))
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_native_phases_exclude_product_and_require_all_windows(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-cancel.py"))
+
+        def sample(exe, fish, mode, run, *, observe_cancel, phases):
+            self.assertIsNone(exe)
+            self.assertEqual(mode, "native")
+            self.assertTrue(phases and observe_cancel)
+            run["attempts"].append(dict(empty=True, next_clean=True, vintr_enabled=True,
+                                        matched_phase=False, fish_foreground_before_interrupt=True))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "result.json"
+            args = ["probe", "--native-phases", str(output)]
+            with (mock.patch.object(sys, "argv", args),
+                  mock.patch.object(shutil, "which", return_value=sys.executable),
+                  mock.patch.dict(diag["main"].__globals__, session=sample)):
+                self.assertEqual(diag["main"](), 1)
+                with self.assertRaises(FileExistsError):
+                    diag["main"]()
+            report = diag["json"].loads(output.read_text())
+            self.assertIsNone(report["exe_sha256"])
+            self.assertEqual((report["missed"], report["unsafe"]), (3, 0))
+            self.assertNotIn(str(output), str(report))
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
     def test_fish_cancel_requires_visible_target_and_never_sends_enter(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
