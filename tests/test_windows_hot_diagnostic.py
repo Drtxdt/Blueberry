@@ -3,7 +3,9 @@ import json
 from pathlib import Path
 import runpy
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 SCRIPT = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/diagnose-windows-hot.py"))
 PILOT = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/review-windows-pilot.py"))
@@ -107,6 +109,99 @@ class Diagnostic(unittest.TestCase):
                             ("transport_degraded", True), ("source_commit", "a" * 40)):
             with self.subTest(attr=attr), self.assertRaises(ValueError):
                 summarize(dict(self.report, **{attr: value}))
+
+    def test_runtime_comparison_only_changes_the_b_child(self):
+        environment = SCRIPT["comparison_environment"]
+        parent = {"OTHER": "unchanged"}
+        self.assertEqual(environment(parent, "B"),
+                         dict(parent, DOTNET_TC_CallCountingDelayMs="0"))
+        self.assertEqual(parent, {"OTHER": "unchanged"})
+        self.assertEqual(environment(parent, "A"), parent)
+        with self.assertRaisesRegex(ValueError, "Invalid tiering"):
+            environment(parent, "C")
+        for name in ("DOTNET_TC_CallCountingDelayMs", "complus_tc_callcountingdelayms",
+                     "COMPlus_TieredCompilation", "DOTNET_TieredPGO"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "inherited"):
+                environment({name: "1"}, "B")
+
+    def test_setup_clocks_require_the_same_ten_untraced_queries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for scenario in self.report["scenarios"]:
+                for mode in ("hit", "miss"):
+                    group = scenario["cache_" + mode]
+                    for i in range(3):
+                        pair = root / scenario["name"] / f"pair-{i}"
+                        pair.mkdir(parents=True, exist_ok=True)
+                        batch = group["observations"][i * 10:i * 10 + 10]
+                        setup = [dict(batch[0], complete_candidate_menu=12),
+                                 dict(batch[0], input_qpc=900, command="PRIVATE_EDIT")]
+                        rows = [dict(sample=k, complete=True, observation=r)
+                                for k, r in enumerate(setup + batch, -2)]
+                        record = pair / f"observations-{mode}-{i}.jsonl"
+                        record.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+            clocks = SCRIPT["setup_clocks"](self.report, root)
+            self.assertEqual(len(clocks), 12)
+            self.assertNotIn("PRIVATE", json.dumps(clocks))
+            self.assertNotIn("input_qpc", json.dumps(clocks))
+            for group in clocks.values():
+                self.assertEqual(len(group), 3)
+                self.assertEqual(group[2]["initial"]["complete_candidate_menu"], 12)
+                self.assertEqual(group[2]["control"]["complete_candidate_menu"], 4)
+            for i, changed in ((-1, {"complete": False}), (0, {"sample": -1}),
+                               (0, {"observation": batch[0]}),
+                               (1, {"observation": dict(batch[0], input_echo=-1)}),
+                               (2, {"observation": dict(batch[0], navigation=90)})):
+                altered = rows.copy()
+                altered[i] = dict(rows[i], **changed)
+                record.write_text("\n".join(map(json.dumps, altered)), encoding="utf-8")
+                with self.subTest(i=i), self.assertRaises(ValueError):
+                    SCRIPT["setup_clocks"](self.report, root)
+
+    def test_runtime_series_pins_identity_and_omits_private_fields(self):
+        compare = SCRIPT["tiering_comparison"]
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            args = SimpleNamespace(profile="ps7-2.4.5", shell=folder / "pwsh.exe",
+                                   output=folder / "comparison.json")
+            args.shell.write_bytes(b"pwsh")
+            config = folder / "pwsh.runtimeconfig.json"
+            settings = {"System.Runtime.TieredCompilation": True}
+            config.write_text(json.dumps(dict(runtimeOptions=dict(configProperties=settings))))
+            (folder / "evidence/blueberry-beta-metrics-1/data").mkdir(parents=True)
+            conditions = []
+            report = dict(self.report, parent_path_pathext_sha256="PRIVATE_PATH",
+                          power_policy="PRIVATE_POWER", profile_sha256="PRIVATE_PROFILE",
+                          terminal_columns=120, terminal_rows=30)
+
+            def observe(opts, *, arm):
+                conditions.append(arm)
+                result = dict(commit=COMMIT, shell="7.6.11", exe_sha256=EXE,
+                              editor_sha256=DLL, conpty_sha256="d" * 64, descriptions=True)
+                if len(conditions) == 3:
+                    result.update(change)
+                return result, report, folder
+
+            with patch.dict(compare.__globals__, _observe=observe, setup_clocks=lambda *_: {}):
+                for change in (dict(shell="7.7.0"), dict(editor_sha256="0" * 64),
+                               dict(conpty_sha256="e" * 64), dict(commit="PRIVATE_PATH")):
+                    conditions.clear()
+                    with self.subTest(change=change), self.assertRaises(ValueError):
+                        compare(args)
+                    self.assertFalse(args.output.exists())
+                change = {}
+                conditions.clear()
+                compare(args)
+                self.assertEqual(conditions, list("ABBA"))
+                data = json.loads(args.output.read_bytes())
+                self.assertTrue(data["diagnostic_only"])
+                self.assertEqual([row["arm"] for row in data["runs"]], list("ABBA"))
+                self.assertNotIn("PRIVATE", json.dumps(data))
+                self.assertNotIn("passed", data)
+                with self.assertRaises(ValueError):
+                    compare(args)
+                self.assertEqual(json.loads(args.output.read_bytes()), data)
+                self.assertEqual(conditions, list("ABBA"))
 
     def test_separate_trace_keeps_setup_and_unmatched_hot_timings(self):
         self.report.update(trace="enabled_diagnostic", diagnostic_only=True)

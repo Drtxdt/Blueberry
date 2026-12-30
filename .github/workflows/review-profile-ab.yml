@@ -164,3 +164,19 @@ jobs:
           retention-days: 30
           path: ${{ runner.temp }}/editor-spans.json
           if-no-files-found: error
+      # Keep the runtime experiment after the original probes and uploads.
+      # The Python driver sets the counting delay only on its B children.
+      - name: Compare PS7 tiered call counting in isolated processes
+        id: tiering
+        if: "!cancelled() && github.event_name == 'pull_request' && matrix.name == 'ps7-245' && steps.spans.outcome == 'success'"
+        shell: pwsh
+        run: |
+          $shell=(Get-Command pwsh.exe -CommandType Application | Select-Object -First 1).Source
+          python -B scripts/diagnose-windows-hot.py --tiering-comparison --profile ps7-2.4.5 --commit $env:GITHUB_SHA --shell $shell --exe "$env:RUNNER_TEMP/candidate/blueberry.exe" --output "$env:RUNNER_TEMP/tiering-comparison.json"
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.tiering.outcome == 'success'"
+        with:
+          name: tiering-comparison-${{ matrix.name }}-${{ github.sha }}
+          retention-days: 30
+          path: ${{ runner.temp }}/tiering-comparison.json
+          if-no-files-found: error

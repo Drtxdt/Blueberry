@@ -1,7 +1,8 @@
 """Run a short Windows comparison on the original CI package.
 
 The default run is untraced. A separate --editor-spans run correlates
-editor clocks and has a distinct output format. Raw reports and traces
+editor clocks. --tiering-comparison uses four more untraced PS7 batches
+with an isolated child environment. Each has its own format. Raw reports and traces
 stay on the runner. Only numeric samples and identities leave it.
 This cannot qualify a release or replace any of the local gates.
 """
@@ -175,7 +176,7 @@ def editor_timings(report, digest, commit, profile, traces, data, frequency, *, 
                 sessions=sessions)
 
 
-def run(args, *, descriptions=None, editor_spans=False):
+def _observe(args, *, descriptions=None, editor_spans=False, arm=None):
     executable = args.exe.resolve(strict=True)
     digest = hashlib.sha256(executable.read_bytes()).hexdigest().upper()
     shell, _, version = REVIEW["PROFILES"][args.profile]
@@ -193,6 +194,9 @@ def run(args, *, descriptions=None, editor_spans=False):
         cmd.extend(["--diagnostic-trace-directory", root / "traces"])
     env = dict(os.environ, BLUEBERRY_NO_HISTORY="1", POWERSHELL_UPDATECHECK="Off",
                BLUEBERRY_BENCH_EVIDENCE=str(root / "evidence"))
+    if arm is not None:
+        require(not editor_spans and args.profile == "ps7-2.4.5", "Expected untraced PS7")
+        env = comparison_environment(env, arm)
     require(Path(env["BLUEBERRY_TEST_PSREADLINE_MODULE"]).is_file(), "Missing original module")
     with (root / "probe.log").open("xb") as log:
         subprocess.run(cmd, cwd=root, env=env, stdout=log, check=True, timeout=1200)
@@ -206,10 +210,101 @@ def run(args, *, descriptions=None, editor_spans=False):
     else:
         result = summarize(report, digest, args.commit, args.profile, descriptions=descriptions)
     result["raw_sha256"] = hashlib.sha256(raw.read_bytes()).hexdigest()
+    return result, report, root
+
+
+def run(args, *, descriptions=None, editor_spans=False):
+    result, _, _ = _observe(args, descriptions=descriptions, editor_spans=editor_spans)
     with args.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, allow_nan=False)
     for label, group in result.get("observations", {}).items():
         print("Diagnostic P95 ms", label, *(f"{k}={v['p95']:.3f}" for k, v in group.items()))
+
+
+def comparison_environment(parent, arm):
+    # Do not replace an explicit choice, modify os.environ, or affect a
+    # following measurement. B requests immediate tiered call counting.
+    require(arm in ("A", "B"), "Invalid tiering arm")
+    prefixes = ("DOTNET_TC_", "COMPLUS_TC_", "DOTNET_TIERED", "COMPLUS_TIERED")
+    require(not any(key.upper().startswith(prefixes) for key in parent),
+            "Expected inherited runtime defaults")
+    env = parent.copy()
+    if arm == "B":
+        env["DOTNET_TC_CallCountingDelayMs"] = "0"
+    return env
+
+
+def setup_clocks(report, data):
+    """Read the two existing setup queries, without instrumentation in the editor."""
+    clocks = {}
+    for scenario in report["scenarios"]:
+        name = scenario["name"]
+        require(name in REVIEW["SCENARIOS"], "Unexpected scenario")
+        for mode in ("miss", "hit"):
+            group = scenario["cache_" + mode]
+            entries = clocks[name + "/cache_" + mode] = []
+            for i, initial in enumerate(group["first_query"]["samples"]):
+                path = data / name / f"pair-{i}" / f"observations-{mode}-{i}.jsonl"
+                records = [json.loads(line) for line in path.read_bytes().splitlines()]
+                require([r["sample"] for r in records] == list(range(-2, QUERIES_PER_SESSION))
+                        and all(r["complete"] is True for r in records), "Incomplete session")
+                rows = [r["observation"] for r in records]
+                start = i * QUERIES_PER_SESSION
+                require(rows[0]["complete_candidate_menu"] == initial
+                        and rows[2:] == group["observations"][start:start + QUERIES_PER_SESSION],
+                        "Session differs from untraced report")
+                entry = {}
+                for phase, row in zip(("initial", "control"), rows[:2]):
+                    values = {k: row[k] for k in STAGES[:-1]}
+                    require(all(type(n) in (int, float) and math.isfinite(n) and n >= 0
+                                for n in values.values())
+                            and list(values.values()) == sorted(values.values()), "Bad setup clock")
+                    entry[phase] = values
+                entries.append(entry)
+    return clocks
+
+
+def tiering_comparison(args):
+    require(args.profile == "ps7-2.4.5" and not args.output.exists(),
+            "Expected a new PS7 comparison")
+    shell = args.shell.resolve(strict=True)
+    config = shell.with_name("pwsh.runtimeconfig.json")
+    settings = json.loads(config.read_bytes())["runtimeOptions"]["configProperties"]
+    require(settings.get("System.Runtime.TieredCompilation") is True
+            and not any("callcountingdelay" in name.lower() for name in settings),
+            "Expected tiered compilation without a configured delay")
+
+    def fingerprint():
+        return tuple(hashlib.sha256(p.read_bytes()).hexdigest() for p in (shell, config))
+
+    frozen = fingerprint()
+    identity = None
+    runs = []
+    order = "ABBA"
+    for arm in order:
+        result, report, root = _observe(args, arm=arm)
+        require(re.fullmatch(r"[0-9a-fA-F]{40}", result["commit"])
+                and re.fullmatch(r"7(?:\.[0-9]+){1,3}", result["shell"])
+                and all(re.fullmatch(r"[0-9a-fA-F]{64}", result[k])
+                        for k in ("exe_sha256", "editor_sha256", "conpty_sha256")),
+                "Unexpected comparison identity")
+        # Keep private values local. Runtime paths may differ per process.
+        current = ([report[k] for k in ("machine_id", "parent_path_pathext_sha256", "power_policy",
+                                       "profile_sha256", "terminal_columns", "terminal_rows",
+                                       "private_editors", "product_conpty")],
+                   [result[k] for k in ("commit", "shell", "exe_sha256", "editor_sha256",
+                                        "conpty_sha256", "descriptions")])
+        if identity is None:
+            identity = current
+        require(current == identity and fingerprint() == frozen, "Changed comparison environment")
+        evidence, = (root / "evidence").glob("blueberry-beta-metrics-*")
+        runs.append(dict(arm=arm, summary=result, setup=setup_clocks(report, evidence / "data")))
+        print("Tiering comparison", len(runs), arm, "complete", flush=True)
+    result = dict(diagnostic_only=True, order=order, trace="disabled", shell_sha256=frozen[0],
+                  runtime_config_sha256=frozen[1], runs=runs,
+                  settings={"A": "inherited", "B": "DOTNET_TC_CallCountingDelayMs=0"})
+    with args.output.open("x", encoding="utf-8") as f:
+        json.dump(result, f, allow_nan=False)
 
 
 if __name__ == "__main__":
@@ -218,6 +313,11 @@ if __name__ == "__main__":
         parser.add_argument("--" + arg, type=Path, required=True)
     parser.add_argument("--profile", choices=REVIEW["PROFILES"], required=True)
     parser.add_argument("--commit", required=True)
-    parser.add_argument("--editor-spans", action="store_true", help="Separate traced diagnostic only")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--editor-spans", action="store_true", help="Separate traced diagnostic only")
+    mode.add_argument("--tiering-comparison", action="store_true", help="Separate PS7 ABBA diagnostic only")
     args = parser.parse_args()
-    run(args, editor_spans=args.editor_spans)
+    if args.tiering_comparison:
+        tiering_comparison(args)
+    else:
+        run(args, editor_spans=args.editor_spans)
