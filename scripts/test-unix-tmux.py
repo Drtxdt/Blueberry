@@ -223,5 +223,5 @@ if __name__ == "__main__":
         for i in range(args.repeat):
             exercise(str(args.exe.resolve()), name)
             exercise(str(args.exe.resolve()), name, automatic=True)
-        if name == "fish":
+        if name in ("bash", "fish"):
             exercise(str(args.exe.resolve()), name, automatic=True, second=True)

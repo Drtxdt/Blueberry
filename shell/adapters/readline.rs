@@ -257,7 +257,8 @@ unsafe extern "C" fn display() {
         let line = snapshot().filter(|_| !command_mode).unwrap_or_default();
         let mut size = (0, 0);
         unsafe { rl_get_screen_size(&mut size.0, &mut size.1) };
-        if line == s.last && size == s.size {
+        let same_edit = line == s.last;
+        if same_edit && size == s.size {
             return;
         }
         s.size = size;
@@ -265,8 +266,12 @@ unsafe extern "C" fn display() {
         if line.is_empty() || line.ends_with('\t') {
             s.send("clear");
         } else {
+            // Readline redisplays after SIGWINCH. Reflow the current
+            // selection without starting over or reopening an accepted
+            // menu. The snapshot includes the cursor and working directory.
+            let op = if same_edit { "resize" } else { "auto" };
             s.send(&format!(
-                "auto\t{}\t{}\t{}\t{line}",
+                "{op}\t{}\t{}\t{}\t{line}",
                 std::process::id(),
                 size.1,
                 size.0

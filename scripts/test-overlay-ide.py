@@ -209,6 +209,21 @@ def exercise(e):
     e.send(TAB)
     e.check("git show")
     e.send(b"\025")
+    if e.shell == "bash":
+        # Readline uses the same display callback for edits and SIGWINCH.
+        # Redraw the selected row, then check what Tab actually inserts.
+        e.select("git sw", "switch")
+        e.send(DOWN, b"2/2", b"show", b"F7 ")
+        e.send(wait=.04)
+        fcntl.ioctl(e.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 34, 112, 0, 0))
+        e.send(b"", b"2/2", b"show", "›".encode(), b"F7 ")
+        e.send(TAB)
+        e.check("git show")
+        # Resizing the accepted buffer must not open a fresh menu.
+        fcntl.ioctl(e.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 38, 126, 0, 0))
+        assert b"F7 " not in e.send(wait=.2)
+        e.check("git show")
+        e.send(b"\025")
     e.select("grep --ig", "--ignore-case")
     e.send(TAB+b"abc")
     e.send(wait=.04)
