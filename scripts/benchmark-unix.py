@@ -146,6 +146,33 @@ def task_input(kind, index):
     return target, line
 
 
+class ExitTimeout(RuntimeError):
+    """The owner was not reaped by the deadline, even if its PTY hung up."""
+
+    def __init__(self, shell, enhanced, hangup, observations):
+        side = "enhanced" if enhanced else "plain"
+        self.details = dict(side=side, hangup=hangup, **observations)
+        super().__init__(f"{shell} ({side}) did not exit cleanly: {self.details}")
+
+
+class ExitOutput:
+    # Check only fixed protocol markers on the output side. A literal match
+    # does not prove the shell executed a command. Never log the bytes.
+    markers = {"literal_exit": b"exit 0", "paste_off": b"\x1b[?2004l",
+               "paste_on": b"\x1b[?2004h"}
+
+    def __init__(self):
+        self.tail = b""
+        self.counts = dict(output_bytes=0, **dict.fromkeys(self.markers, 0))
+
+    def feed(self, part):
+        self.counts["output_bytes"] += len(part)
+        stream = self.tail + part
+        for name, marker in self.markers.items():
+            self.counts[name] += stream.count(marker) - self.tail.count(marker)
+        self.tail = stream[1-max(map(len, self.markers.values())):]
+
+
 class Terminal:
     def __init__(self, exe, name, root, cache, enhanced=True, *, psc=None, language="zh-CN",
                  zsh_compinit=False):
@@ -281,6 +308,7 @@ class Terminal:
             self.request_exit()
             deadline = time.monotonic() + 3
             hangup = False
+            output = ExitOutput()
             while time.monotonic() < deadline:
                 pid, status = os.waitpid(self.pid, os.WNOHANG)
                 if pid:
@@ -300,14 +328,14 @@ class Terminal:
                         part = os.read(self.fd, 65536)
                         if part:
                             self.respond(part)
+                            output.feed(part)
                         else:
                             hangup = True
                     except OSError as error:
                         if error.errno != errno.EIO:
                             raise
                         hangup = True
-            side = "enhanced" if self.enhanced else "plain"
-            raise RuntimeError(f"{self.shell} ({side}) did not exit cleanly")
+            raise ExitTimeout(self.shell, self.enhanced, hangup, output.counts)
         finally:
             os.close(self.fd)
             if not reaped:
@@ -534,6 +562,9 @@ if __name__ == "__main__":
                 fixture(Path(path))
                 run(args, Path(path), data)
             data["status"] = ("passed" if data["limits_ok"] else "failed") if full else "pilot"
+        except ExitTimeout as error:
+            data["exit_timeout"] = error.details
+            raise
         finally:
             json.dump(data, output, ensure_ascii=False)
             output.write("\n")

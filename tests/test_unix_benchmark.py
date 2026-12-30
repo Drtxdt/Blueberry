@@ -19,6 +19,8 @@ class UnixBenchmarkTests(unittest.TestCase):
         script = Path(__file__).resolve().parents[1] / "scripts/benchmark-unix.py"
         collector = runpy.run_path(str(script))
         cls.terminal = collector["Terminal"]
+        cls.exit_output = collector["ExitOutput"]
+        cls.exit_timeout = collector["ExitTimeout"]
         cls.child_pids = staticmethod(collector["child_pids"])
 
     @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
@@ -405,6 +407,39 @@ class UnixBenchmarkTests(unittest.TestCase):
             with mock.patch.object(Path, "read_text", side_effect=PermissionError):
                 with self.assertRaises(PermissionError):
                     self.child_pids(process)
+
+    def test_exit_output_counts_split_markers_only_once(self):
+        data = b"\x1b[?2004lexit 0\x1b[?2004hprivate\x1b[?2004lexit 0"
+        expected = dict(output_bytes=len(data), literal_exit=2, paste_off=2, paste_on=1)
+        for size in range(1, len(data) + 1):
+            seen = self.exit_output()
+            for pos in range(0, len(data), size):
+                seen.feed(data[pos:pos + size])
+            self.assertEqual(seen.counts, expected)
+
+    def test_exit_timeout_is_incomplete_even_on_hangup(self):
+        term = self.terminal.__new__(self.terminal)
+        term.pid, term.fd, term.shell, term.enhanced = 42, 7, "fish", True
+        term.device_query_tail = b""
+        term.cancel = mock.Mock()
+        term.write = mock.Mock()
+        # The final query straddles reads. EOF arrives but the owner is
+        # still running at the three-second deadline.
+        chunks = [b"private\x1b[0", b"cexit 0", OSError(errno.EIO, "closed")]
+        with mock.patch("os.read", side_effect=chunks), \
+                mock.patch("os.close"), mock.patch("os.kill"), \
+                mock.patch("os.waitpid", return_value=(0, 0)) as wait, \
+                mock.patch("select.select", return_value=([7], [], [])), \
+                mock.patch("time.monotonic", side_effect=[10, 10, 11, 12, 13]), \
+                self.assertRaises(self.exit_timeout) as caught:
+            term.close()
+        term.cancel.assert_called_once_with()
+        self.assertEqual(term.write.call_args_list, [mock.call(b"exit 0\r"), mock.call(b"\x1b[?1;2c")])
+        self.assertEqual(wait.call_count, 4)
+        self.assertNotIn("private", str(caught.exception))
+        self.assertEqual(caught.exception.details, dict(
+            side="enhanced", hangup=True, output_bytes=sum(map(len, chunks[:2])),
+            literal_exit=1, paste_on=0, paste_off=0))
 
     def run_exit(self, trap):
         if not shutil.which("bash"):
