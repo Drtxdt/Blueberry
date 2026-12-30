@@ -86,6 +86,9 @@ function __blueberry_bind
     end
 end
 
+# Start each notification with NUL, including unnumbered edits, so a
+# previous insert interrupted after its cursor or line cannot consume
+# the next message. The reader ignores empty records between frames.
 set -g __blueberry_sequence 0
 function __blueberry_exchange
     # Use the same numbered packets as the Readline adapter. A cancelled
@@ -180,12 +183,12 @@ function __blueberry_sync --on-event fish_prompt
     set -l env (string join \t -- $values)
     if test "$env" != "$__blueberry_env"
         set -g __blueberry_env "$env"
-        printf 'env\t%s\0' "$env" >"$__blueberry_in"
+        printf '\0env\t%s\0' "$env" >"$__blueberry_in"
     end
     set -l packet (__blueberry_live_names)
     if test "$packet" != "$__blueberry_names"
         set -g __blueberry_names "$packet"
-        printf 'shell\t%s\0' "$packet" >"$__blueberry_in"
+        printf '\0shell\t%s\0' "$packet" >"$__blueberry_in"
     end
 end
 
@@ -308,13 +311,13 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             if set -q __blueberry_reflow
                 set -e __blueberry_reflow
                 if not set -q line[2]
-                    printf 'resize\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
+                    printf '\0resize\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
                 end
             else if set -q line[2]
-                printf 'clear\0' >"$__blueberry_in"
+                printf '\0clear\0' >"$__blueberry_in"
             else if set -q __blueberry_geometry; or test "$__blueberry_point" != "$point"; or test "$__blueberry_skip" != "$line"
                 set -g __blueberry_point -1
-                printf 'auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
+                printf '\0auto\t%s\t%s\t%s\t%s\t%s\t%s\0' $fish_pid $COLUMNS $LINES "$point" "$PWD" "$line" >"$__blueberry_in"
             end
         end
     end
@@ -384,7 +387,8 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
                 and not set -q __blueberry_vi; and not set -q __blueberry_conflict
                 if test -p "$__blueberry_in"
                     begin
-                        commandline -C
+                        printf '\0'
+                        and commandline -C
                         and commandline -b
                         string join0 -- fish\t$fish_pid\t$COLUMNS\t$LINES\t"$PWD"
                     end >"$__blueberry_in"
@@ -414,7 +418,8 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             function __blueberry_send
                 test -p "$__blueberry_in"; or return
                 begin
-                    commandline -C
+                    printf '\0'
+                    and commandline -C
                     and commandline
                     string join0 -- "$__blueberry_geometry"\t"$PWD"
                 end >"$__blueberry_in"

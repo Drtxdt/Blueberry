@@ -188,6 +188,38 @@ def fish_line(session, root):
     return line[:-1]
 
 
+def fish_partial_insert(exe):
+    # Model a binding stopped after a cursor or a line write, before the
+    # Fish trailer. No synthetic key is submitted as a command here.
+    with tempfile.TemporaryDirectory(prefix="bb-fish-partial-") as name:
+        root = Path(name)
+        s = Session(exe, "fish", root, auto=True)
+        try:
+            s.send(r"function __bb_cut; begin; commandline -C; "
+                   r"if test $argv[1] = line; commandline -b; end; "
+                   r'end >"$__blueberry_in"; and printf "%s\0" "$argv[1]" >$HOME/cut; end; '
+                   r"bind \e\[19~ '__bb_cut cursor'; bind \e\[20~ '__bb_cut line'; " + FISH_PROBE)
+            s.expect("BBFISHLINE")
+            for marker, key in (("cursor", "\x1b[19~"), ("line", "\x1b[20~")):
+                s.send("git sw")
+                s.expect("switch")
+                assert fish_line(s, root) == "git sw"
+                assert fish_witness(s, root, key, "cut") == marker
+                s.send("i")
+                s.expect("switch")
+                s.expect("F7 ")
+                assert fish_line(s, root) == "git swi"
+                s.send("\t")
+                assert fish_line(s, root).rstrip(" ") == "git switch"
+                s.cancel()
+                assert fish_line(s, root) == ""
+            print("PASS fish next edit after partial cursor and line packets", flush=True)
+        except BaseException:
+            s.hangup()
+            raise
+        s.close()
+
+
 def fish_orphan_reply(exe):
     # Lose the read side of a real Tab transaction. The normal worker
     # still sends its accepted edit to the private FIFO. Ctrl+C cancels
@@ -569,6 +601,7 @@ if __name__ == "__main__":
         try:
             if sh == "fish":
                 fish_orphan_reply(str(opts.exe.resolve()))
+                fish_partial_insert(str(opts.exe.resolve()))
                 for mode in (False, True):
                     fish_cancel(str(opts.exe.resolve()), mode)
                     if sys.platform == "linux":
