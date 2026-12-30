@@ -384,10 +384,12 @@ fn wait_for_edit(
     }
 }
 
+const EDITOR_PACKET_LIMIT: usize = 131_072;
+
 fn read_line(reader: &mut impl BufRead, line: &mut String) -> Result<bool> {
     use std::io::Read;
     line.clear();
-    let n = reader.take(131072).read_line(line)?;
+    let n = reader.take(EDITOR_PACKET_LIMIT as u64).read_line(line)?;
     if n == 0 {
         return Ok(false);
     }

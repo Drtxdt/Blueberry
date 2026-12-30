@@ -225,6 +225,67 @@ fn foreground_relay_limits_each_request_to_a_complete_line() {
     }
 }
 
+// The command is followed by NUL-separated lists of newline-delimited
+// names. A byte limit can land inside a name, even inside one scalar.
+// One byte of lookahead distinguishes an exact fit from a cut record.
+fn editor_input(reader: impl Read, live: bool) -> Result<Option<String>> {
+    let mut data = Vec::new();
+    reader
+        .take(EDITOR_PACKET_LIMIT as u64 + 1)
+        .read_to_end(&mut data)?;
+    if data.len() > EDITOR_PACKET_LIMIT {
+        data.truncate(EDITOR_PACKET_LIMIT);
+        // A live snapshot is a single record. Never shorten that record
+        // or the original command line to make it fit.
+        if live || !data.contains(&0) {
+            return Ok(None);
+        }
+        if let Some(end) = data.iter().rposition(|&b| matches!(b, 0 | b'\n')) {
+            data.truncate(end + 1);
+        }
+    }
+    Ok(Some(String::from_utf8(data)?))
+}
+
+#[test]
+fn manual_input_keeps_only_complete_names_at_the_byte_limit() {
+    for header in ["3\nsyn\n\0\0source_valid\n", "syn\0\0source_valid\n"] {
+        for (suffix, room) in [
+            ("synthetic_actual\n", "synthetic".len()),
+            ("synthetic中\n", "synthetic".len() + 1),
+        ] {
+            let padding = "x".repeat(EDITOR_PACKET_LIMIT - header.len() - room - 1);
+            let raw = format!("{header}{padding}\n{suffix}");
+            let mut bytes = raw.as_bytes();
+            let text = editor_input(&mut bytes, false).unwrap().unwrap();
+            assert_eq!(raw.len() - bytes.len(), EDITOR_PACKET_LIMIT + 1);
+            let (body, names) = text.split_once('\0').unwrap();
+            assert_eq!(body, header.split_once('\0').unwrap().0);
+            assert_eq!(
+                context::session_names(names, std::iter::empty()),
+                "\tsource_valid \t\t"
+            );
+        }
+    }
+}
+
+#[test]
+fn editor_input_preserves_exact_fits_and_never_shortens_edits_or_live_data() {
+    let header = "1\nx\n\0\0";
+    let fits = format!("{header}{}", "a".repeat(EDITOR_PACKET_LIMIT - header.len()));
+    for live in [false, true] {
+        assert_eq!(
+            editor_input(fits.as_bytes(), live).unwrap().as_deref(),
+            Some(fits.as_str())
+        );
+    }
+    let over = format!("{fits}z");
+    assert!(editor_input(over.as_bytes(), true).unwrap().is_none());
+    let line = vec![b'x'; EDITOR_PACKET_LIMIT + 1];
+    assert!(editor_input(&line[..], false).unwrap().is_none());
+    assert!(editor_input(b"x\0\xff\n".as_slice(), false).is_err());
+}
+
 // Both commandline builtins append one newline. Remove exactly the
 // framing bytes. A second line (even an empty one) is never an edit.
 fn fish_snapshot(input: &str) -> Option<(usize, &str)> {
@@ -259,7 +320,8 @@ fn fish_snapshot_preserves_whitespace_and_checks_scalar_offsets() {
 // the prompt. Reject a partial line or a second record before forwarding.
 fn fish_live_names(input: &str) -> Option<&str> {
     let packet = input.strip_suffix('\n')?;
-    (packet.starts_with('\t')
+    (input.len() + "panel-shell\t".len() <= EDITOR_PACKET_LIMIT
+        && packet.starts_with('\t')
         && packet.split('\t').count() == 4
         && !packet.chars().any(|c| c.is_control() && c != '\t'))
     .then_some(packet)
@@ -267,6 +329,11 @@ fn fish_live_names(input: &str) -> Option<&str> {
 
 #[test]
 fn fish_live_names_require_one_complete_record() {
+    let room = EDITOR_PACKET_LIMIT - "panel-shell\t\t\t\t\n".len();
+    let fits = format!("\t{}\t\t\n", "x".repeat(room));
+    assert!(fish_live_names(&fits).is_some());
+    let over = format!("\t{}x\t\t\n", "x".repeat(room));
+    assert!(fish_live_names(&over).is_none());
     assert_eq!(fish_live_names("\t\t\t\n"), Some("\t\t\t"));
     assert_eq!(
         fish_live_names("\t新的 函数\tcd\tHOME\n"),
@@ -299,8 +366,10 @@ pub fn interact() -> Result<u32> {
     ensure!(kind == "menu" || kind == "hub", "Invalid operation");
     let cursor = args.next().context("Missing cursor")?;
     let fish = cursor == "fish";
-    let mut input = String::new();
-    std::io::stdin().take(131072).read_to_string(&mut input)?;
+    let live = args.next().as_deref() == Some("live");
+    let Some(input) = editor_input(std::io::stdin(), live)? else {
+        return Ok(0);
+    };
     let (body, names) = input.split_once('\0').unwrap_or((&input, ""));
     let (point, line) = if fish {
         let Some(snapshot) = fish_snapshot(body) else {
@@ -325,7 +394,7 @@ pub fn interact() -> Result<u32> {
     let mut request = Vec::new();
     // An automatic editor has already supplied its state on a persistent
     // connection. Do not overwrite it with a subshell's incomplete view.
-    if args.next().as_deref() != Some("live") {
+    if !live {
         let exported = env::vars_os().filter_map(|(key, _)| key.into_string().ok());
         let packet = context::session_names(names, exported);
         writeln!(request, "env\t{}\nshell\t{packet}", session::packet())?;
