@@ -129,6 +129,8 @@ class Boundaries(unittest.TestCase):
                 if script != "benchmark-unix.py":
                     if script.startswith("test-unix-"):
                         self.assertEqual(argv[4:], ["fish", "--repeat", "60"])
+                    if script == "diagnose-fish-order.py":
+                        self.assertEqual(argv[4:], [args.output / "edit-order.json"])
                     if script == "diagnose-fish-f6.py":
                         i = calls.count(script) - 1
                         self.assertEqual(native, i >= 2)
@@ -151,8 +153,9 @@ class Boundaries(unittest.TestCase):
                     patch.dict(runner["run"].__globals__, fish_payload=lambda p: b"editor"), \
                     patch.object(subprocess, "run", side_effect=trial):
                 self.assertEqual(runner["run"](args), 1)
-                self.assertEqual(calls[-7:], ["benchmark-unix.py"] * 2 +
-                                 ["diagnose-fish-input.py"] + ["diagnose-fish-f6.py"] * 4)
+                self.assertEqual(calls[-8:], ["benchmark-unix.py"] * 2 +
+                                 ["diagnose-fish-input.py"] + ["diagnose-fish-f6.py"] * 4 +
+                                 ["diagnose-fish-order.py"])
                 record = json.loads((args.output / "collection.json").read_bytes())
                 self.assertTrue(record["complete"])
                 self.assertEqual(record["exits"], {"fish-auto": 1, "fish": 0})

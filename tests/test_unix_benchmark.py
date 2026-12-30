@@ -97,6 +97,46 @@ class UnixBenchmarkTests(unittest.TestCase):
         self.assertTrue(clean["empty"] and clean["next_clean"])
 
     @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_order_probe_changes_one_variable_per_arm(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-order.py"))
+        order = diag["ORDER"]
+        self.assertEqual(order, order[::-1])
+        for position in range(4):
+            for arm in "ABCD":
+                self.assertEqual(order[position::4].count(arm), 2)
+        a, b, c, d = [list(diag["sequence"](arm)) for arm in "ABCD"]
+        self.assertEqual(len(a), 66)
+        self.assertEqual(a, d)
+        self.assertEqual(a[:6], b[:6])
+        self.assertEqual(b[6:], [(task, n, (digit + 3) % 10) for task, n, digit in a[6:]])
+        self.assertEqual(sorted(a), sorted(c))
+        self.assertEqual(a[32], ("cargo", 5, 4))
+        self.assertEqual(b[32], ("cargo", 5, 7))
+        self.assertEqual(c[30], a[32])
+        self.assertEqual(c[32], ("root", 5, 4))
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_order_probe_rejects_partial_replay_and_omits_terminal_text(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-order.py"))
+        summarize = diag["summarize"]
+        plan = [("cargo", 0, 0)]
+        times = [4, 4.5, 1]
+        row, = summarize(plan, [("not-for-export", 3, times)], [None])
+        self.assertEqual(row["ordinal"], 0)
+        self.assertIsNone(row["counters"])
+        self.assertNotIn("not-for-export", str(row))
+        with self.assertRaisesRegex(RuntimeError, "Missing input echo"):
+            summarize(plan, [("", None, times)], [None])
+        with self.assertRaises(ValueError):
+            summarize(plan, [], [None])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(diag["counters"](Path(tmp)))
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
     def test_fish_native_widget_distinguishes_missed_interrupt_windows(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         with mock.patch.object(sys, "path", [str(scripts), *sys.path]):

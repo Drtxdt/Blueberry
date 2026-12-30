@@ -88,6 +88,8 @@ def run(args):
         trial("diagnose-fish-f6.py", out / "native-f6.json", native=True)
         trial("diagnose-fish-f6.py", out / "native-counts.json", "--profile", "--sessions", "12",
               native=True)
+        # Do not permute any input or add counters in the qualification runs.
+        trial("diagnose-fish-order.py", out / "edit-order.json")
     return int(any(record["exits"].values()))
 
 
