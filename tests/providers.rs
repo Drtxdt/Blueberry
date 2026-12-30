@@ -590,6 +590,29 @@ fn cargo_manifest_errors_identify_the_file_before_a_long_path_in_both_languages(
 }
 
 #[test]
+fn cargo_watches_only_existing_target_directories_and_their_parents() {
+    let root = tempdir().unwrap();
+    fs::write(
+        root.path().join("Cargo.toml"),
+        "[package]\nname = \"demo\"\n",
+    )
+    .unwrap();
+    let cancel = AtomicBool::new(false);
+    let request = query("cargo", &["run", "--bin"], "", root.path());
+    let initial = collect(&request, &cancel);
+    assert_eq!(initial.watch_paths, [root.path().to_path_buf()]);
+
+    for name in ["src", "src/bin", "tests", "examples", "benches"] {
+        fs::create_dir(root.path().join(name)).unwrap();
+        let result = collect(&request, &cancel);
+        assert!(result.watch_paths.contains(&root.path().join(name)));
+        assert!(result.watch_paths.contains(&root.path().join("src")));
+        assert!(result.watch_paths.iter().all(|path| path.is_dir()));
+        assert!(result.recursive_watch_paths.is_empty());
+    }
+}
+
+#[test]
 fn cargo_provider_reads_workspace_members_features_and_targets() {
     let root = tempdir().unwrap();
     fs::create_dir(root.path().join("crates")).unwrap();

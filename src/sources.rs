@@ -304,14 +304,7 @@ impl Sources {
             .filter(|(path, recursive)| desired.get(*path) != Some(*recursive))
             .map(|(path, _)| path.clone())
             .collect::<Vec<_>>();
-        if let Some(watcher) = self._watcher.as_mut() {
-            for path in &stale {
-                let _ = watcher.unwatch(path);
-            }
-        }
-        for path in stale {
-            self.watch_modes.remove(&path);
-        }
+        self.unwatch_paths(stale);
         for (path, recursive) in desired {
             self.watch_path(&path, recursive);
         }
@@ -328,10 +321,7 @@ impl Sources {
             }
             // notify does not reliably replace a registration in place. Drop
             // the old non-recursive registration before upgrading it.
-            if let Some(watcher) = self._watcher.as_mut() {
-                let _ = watcher.unwatch(path);
-            }
-            self.watch_modes.remove(path);
+            self.unwatch_paths(vec![path.to_path_buf()]);
         }
         let Some(watcher) = self._watcher.as_mut() else {
             return false;
@@ -349,13 +339,24 @@ impl Sources {
         }
     }
 
-    fn clear_watches(&mut self) {
-        if let Some(watcher) = self._watcher.as_mut() {
-            for path in self.watch_modes.keys() {
-                let _ = watcher.unwatch(path);
-            }
+    fn unwatch_paths(&mut self, paths: Vec<PathBuf>) {
+        if paths.is_empty() {
+            return;
         }
-        self.watch_modes.clear();
+        // The next project query cannot reuse a snapshot from before a
+        // gap in coverage. A new target may appear while another command
+        // is active, even if the working directory itself never changes.
+        self.epochs[0].fetch_add(1, Ordering::Relaxed);
+        for path in paths {
+            if let Some(watcher) = self._watcher.as_mut() {
+                let _ = watcher.unwatch(&path);
+            }
+            self.watch_modes.remove(&path);
+        }
+    }
+
+    fn clear_watches(&mut self) {
+        self.unwatch_paths(self.watch_modes.keys().cloned().collect());
         self.watch_domains.lock().unwrap().clear();
         self.watched_cwd = None;
     }
@@ -900,6 +901,124 @@ mod tests {
         stop.store(true, Ordering::Relaxed);
         assert!(cache.matching(&q, &stop).unwrap().incomplete);
         assert!(cache.get(&q).is_none());
+    }
+
+    #[test]
+    fn cargo_watches_do_not_reuse_snapshots_from_before_a_gap() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let src = root.join("src");
+        fs::create_dir(&src).unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
+        let (send, recv) = mpsc::channel();
+        let mut sources = Sources::new(move |update| {
+            if update.kind == SourceKind::Project {
+                let _ = send.send(update);
+            }
+        });
+        let line = "cargo run --bin ";
+        let mut request = SourceRequest {
+            revision: 1,
+            line: line.into(),
+            cursor: line.len(),
+            context: InputContext {
+                command: "cargo".into(),
+                arguments: vec!["run".into(), "--bin".into()],
+                ..Default::default()
+            },
+            cwd: root.to_path_buf(),
+            environment: Arc::new(BTreeMap::new()),
+            argument_mode: crate::invocation::ArgumentMode::PowerShell,
+            paths: false,
+            directories_only: false,
+            project: true,
+            provider: Some("cargo.bins".into()),
+            declaration: None,
+            fuzzy: false,
+        };
+        sources.submit_active(request.clone(), false);
+        let first = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(!first.incomplete && first.candidates.is_empty());
+        sources.set_provider_watches(first.project_root.as_deref(), &first.watch_paths, &[]);
+        assert!(sources.watch_modes.contains_key(&src));
+
+        // A static command releases the project watches, but not the cwd.
+        sources.set_provider_watches(None, &[], &[]);
+        assert!(!sources.watch_modes.contains_key(&src));
+        assert!(sources.watch_modes.contains_key(root));
+        fs::write(src.join("main.rs"), "").unwrap();
+        request.revision += 1;
+        sources.submit_active(request.clone(), false);
+        let second = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(second.revision, 2);
+        assert!(second.candidates.iter().any(|c| c.label == "demo"));
+
+        sources.set_provider_watches(second.project_root.as_deref(), &second.watch_paths, &[]);
+        let away = tempfile::tempdir().unwrap();
+        let mut other = request.clone();
+        other.cwd = away.path().to_path_buf();
+        other.revision += 1;
+        other.project = false;
+        sources.submit_active(other, false);
+        assert!(!sources.watch_modes.contains_key(root));
+        fs::remove_file(src.join("main.rs")).unwrap();
+        request.revision += 2;
+        sources.submit_active(request, false);
+        let last = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(last.revision, 4);
+        assert!(!last.incomplete && last.candidates.is_empty());
+    }
+
+    #[test]
+    fn cargo_watch_follows_created_and_recreated_bin_directory() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let src = root.join("src");
+        let bin = src.join("bin");
+        fs::create_dir(&src).unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
+        let query = ProjectQuery::new(
+            1,
+            "cargo",
+            ["run", "--bin"],
+            "",
+            root.to_path_buf(),
+            BTreeMap::new(),
+        );
+        let (send, receiver) = mpsc::channel();
+        let mut sources = Sources::new(move |update| {
+            if update.kind == SourceKind::Invalidated {
+                let _ = send.send(update);
+            }
+        });
+        let mut refresh = |expected: &[&str]| {
+            let result = providers::collect_snapshot(&query, &AtomicBool::new(false));
+            assert!(!result.incomplete);
+            let names: Vec<_> = result.candidates.iter().map(|c| c.value.as_str()).collect();
+            assert_eq!(names, expected);
+            sources.set_provider_watches(
+                result.project_root.as_deref(),
+                &result.watch_paths,
+                &result.recursive_watch_paths,
+            );
+        };
+        refresh(&[]);
+        fs::create_dir(&bin).unwrap();
+        fs::write(bin.join("first.rs"), "").unwrap();
+        wait_for_invalidated(&receiver);
+        refresh(&["first"]);
+        drain_invalidations(&receiver);
+
+        fs::remove_file(bin.join("first.rs")).unwrap();
+        fs::remove_dir(&bin).unwrap();
+        wait_for_invalidated(&receiver);
+        refresh(&[]);
+        drain_invalidations(&receiver);
+
+        fs::create_dir(&bin).unwrap();
+        fs::write(bin.join("second.rs"), "").unwrap();
+        wait_for_invalidated(&receiver);
+        refresh(&["second"]);
     }
 
     #[test]

@@ -2211,6 +2211,7 @@ struct CargoPackage {
     examples: BTreeSet<String>,
     tests: BTreeSet<String>,
     benches: BTreeSet<String>,
+    target_dirs: Vec<PathBuf>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -2393,16 +2394,20 @@ fn target_names_from_array(value: Option<&toml::Value>) -> BTreeSet<String> {
 }
 
 fn add_standard_target_files(
-    root: &Path,
-    directory: &str,
+    directory: PathBuf,
+    target_dirs: &mut Vec<PathBuf>,
     targets: &mut BTreeSet<String>,
     cancelled_flag: Option<&AtomicBool>,
 ) -> bool {
-    let directory = root.join(directory);
-    let entries = match fs::read_dir(&directory) {
-        Ok(entries) => entries,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return false,
-        Err(_) => return true,
+    let entries = fs::read_dir(&directory);
+    // The containing directory covers creation. Do not ask notify to
+    // register absent directories again on every cached completion.
+    if matches!(&entries, Err(error) if error.kind() == io::ErrorKind::NotFound) {
+        return false;
+    }
+    target_dirs.push(directory);
+    let Ok(entries) = entries else {
+        return true;
     };
     for entry in entries {
         if cancelled_flag.is_some_and(cancelled) {
@@ -2454,25 +2459,39 @@ fn parse_cargo_package(
     parsed.examples = target_names_from_array(value.get("example"));
     parsed.tests = target_names_from_array(value.get("test"));
     parsed.benches = target_names_from_array(value.get("bench"));
-    if parsed.root.join("src/main.rs").is_file() {
+    let src = parsed.root.join("src");
+    // Non-recursive package watches cannot see the creation of src/bin
+    // or src/main.rs inside an existing src directory.
+    if src.is_dir() {
+        parsed.target_dirs.push(src.clone());
+    }
+    if src.join("main.rs").is_file() {
         parsed.bins.insert(parsed.name.clone());
     }
     let bins_overflow = add_standard_target_files(
-        &parsed.root.join("src"),
-        "bin",
+        src.join("bin"),
+        &mut parsed.target_dirs,
         &mut parsed.bins,
         cancelled_flag,
     );
     let examples_overflow = add_standard_target_files(
-        &parsed.root,
-        "examples",
+        parsed.root.join("examples"),
+        &mut parsed.target_dirs,
         &mut parsed.examples,
         cancelled_flag,
     );
-    let tests_overflow =
-        add_standard_target_files(&parsed.root, "tests", &mut parsed.tests, cancelled_flag);
-    let benches_overflow =
-        add_standard_target_files(&parsed.root, "benches", &mut parsed.benches, cancelled_flag);
+    let tests_overflow = add_standard_target_files(
+        parsed.root.join("tests"),
+        &mut parsed.target_dirs,
+        &mut parsed.tests,
+        cancelled_flag,
+    );
+    let benches_overflow = add_standard_target_files(
+        parsed.root.join("benches"),
+        &mut parsed.target_dirs,
+        &mut parsed.benches,
+        cancelled_flag,
+    );
     (
         Some(parsed),
         bins_overflow || examples_overflow || tests_overflow || benches_overflow,
@@ -2715,8 +2734,8 @@ fn cargo_watch_paths(manifest: &Path, project: &CargoProject, result: &mut Provi
     }
     for package in &project.packages {
         add_watch_path(result, &package.root);
-        for directory in ["src/bin", "examples", "tests", "benches"] {
-            add_watch_path(result, &package.root.join(directory));
+        for directory in &package.target_dirs {
+            add_watch_path(result, directory);
         }
     }
 }
