@@ -282,7 +282,9 @@ fn collect(
     }
     let capture =
         crate::bounded_process::capture_observer(cmd, stop, || read_progress(&progress).joining());
-    if capture.is_err() || hint.is_some() {
+    // A topic observer can attempt a third join after seeing /rosout
+    // even without a hint. Keep the attempt and its outcome distinguishable.
+    if capture.is_err() || hint.is_some() || kind == Resource::Topic {
         *stages = read_progress(&progress);
     }
     let out = capture.map_err(|e| {
@@ -656,12 +658,31 @@ fn should_rejoin(kind: Resource, discarded_at: Option<Instant>, now: Instant) ->
     kind == Resource::Topic && discarded_at.is_some_and(|at| now.duration_since(at) < REJOIN_WINDOW)
 }
 
+// A second, uncached topic lookup within the result TTL can follow a
+// domain change. Permit the same bounded third join as after cancellation
+// if the preceding successful view contained no application topics. Only
+// the time survives, never any names or the previous environment.
+#[derive(Default)]
+struct EmptyTopic(Option<Instant>);
+
+impl EmptyTopic {
+    fn record(&mut self, counts: Option<(usize, usize)>, at: Instant) {
+        self.0 = (counts == Some((0, 0))).then_some(at);
+    }
+
+    fn take_for(&mut self, kind: Resource, now: Instant) -> bool {
+        let at = self.0.take();
+        kind == Resource::Topic && at.is_some_and(|at| now.duration_since(at) < TTL)
+    }
+}
+
 // A single lazily created worker consumes the most recent request. The
 // capacity-one signal cannot grow into a queue of obsolete ROS processes.
 fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
     // Only the immediately following live lookup can use this hint. Never
     // retain a name, domain or environment from the discarded observation.
     let mut discarded_at = None;
+    let mut empty_topic = EmptyTopic::default();
     while changes.recv().is_ok() {
         let Some(state) = weak.upgrade() else { return };
         let (kind, stop, vars, node_hint) = {
@@ -678,8 +699,9 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         let start = Instant::now();
         let mut stages = Progress::default();
         let after_cancel = should_rejoin(kind, discarded_at.take(), start);
+        let after_empty = empty_topic.take_for(kind, start);
         let node_after_topic = node_hint.is_some();
-        let hint = node_hint.or(after_cancel.then_some(JoinHint::Retry));
+        let hint = node_hint.or((after_cancel || after_empty).then_some(JoinHint::Retry));
         let result = collect(kind, &vars, &stop, hint, &mut stages);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;
@@ -712,6 +734,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                     if kind == Resource::Topic {
                         let direct = names.iter().filter(|n| application_topic(n)).count();
                         topic_counts = Some((direct, additional));
+                        empty_topic.record(topic_counts, at);
                     } else if kind == Resource::Node {
                         let age = state
                             .related
@@ -746,8 +769,9 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         }
         if kind == Resource::Topic {
             event["topic_after_cancel"] = after_cancel.into();
+            event["topic_after_empty"] = after_empty.into();
         }
-        if node_counts.is_some() || after_cancel {
+        if node_counts.is_some() || kind == Resource::Topic {
             event["rejoin_started_ms"] = serde_json::json!(stages.rejoin_started_ms);
             event["rejoin_joined_ms"] = serde_json::json!(stages.rejoin_joined_ms);
         }
@@ -766,7 +790,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn rejoin_is_limited_to_recently_interrupted_topic_discovery() {
+    fn cancellation_hint_is_limited_to_the_next_recent_topic_lookup() {
         let at = Instant::now();
         assert!(!should_rejoin(Resource::Topic, None, at));
         assert!(should_rejoin(Resource::Topic, Some(at), at + TTL));
@@ -778,6 +802,28 @@ mod tests {
             Some(at),
             at + REJOIN_WINDOW
         ));
+    }
+
+    #[test]
+    fn only_one_fresh_uncached_topic_can_follow_a_view_without_applications() {
+        let at = Instant::now();
+        let mut empty = EmptyTopic::default();
+        assert!(!empty.take_for(Resource::Topic, at));
+        for counts in [None, Some((0, 1)), Some((1, 0)), Some((1, 1))] {
+            empty.record(counts, at);
+            assert!(!empty.take_for(Resource::Topic, at));
+        }
+        for kind in [Resource::Node, Resource::Service, Resource::Action] {
+            empty.record(Some((0, 0)), at);
+            assert!(!empty.take_for(kind, at));
+            assert!(!empty.take_for(Resource::Topic, at));
+        }
+        empty.record(Some((0, 0)), at);
+        assert!(!empty.take_for(Resource::Topic, at + TTL));
+        empty.record(Some((0, 0)), at);
+        let before_expiry = at + TTL - Duration::from_millis(1);
+        assert!(empty.take_for(Resource::Topic, before_expiry));
+        assert!(!empty.take_for(Resource::Topic, before_expiry));
     }
 
     #[test]

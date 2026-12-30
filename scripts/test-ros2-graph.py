@@ -274,8 +274,10 @@ class Shell:
                 if obj["status"] == expected:
                     keys = {"resource", "elapsed_ms", "status", "observed", "refresh_sent"}
                     if obj["resource"] == "topic":
-                        keys.add("topic_after_cancel")
+                        keys |= {"topic_after_cancel", "topic_after_empty"}
                         assert type(obj["topic_after_cancel"]) is bool
+                        assert type(obj["topic_after_empty"]) is bool
+                        assert not (obj["topic_after_cancel"] and obj["topic_after_empty"])
                     if expected == "ready" and obj["resource"] == "topic":
                         keys |= {"application_topics", "additional_topics"}
                         assert 0 <= obj["application_topics"] <= obj["observed"]
@@ -290,11 +292,12 @@ class Shell:
                         assert age is None or (type(age) is int and age >= 0)
                         assert not obj["additional_nodes"] or (age is not None and age < 2000)
                         assert type(obj["node_after_topic"]) is bool
-                    if (expected == "ready" and obj["resource"] == "node") or obj.get("topic_after_cancel"):
+                    if obj["resource"] == "topic" or (expected == "ready" and obj["resource"] == "node"):
                         keys |= {"rejoin_started_ms", "rejoin_joined_ms"}
                         start, joined = obj["rejoin_started_ms"], obj["rejoin_joined_ms"]
                         if start is not None:
-                            assert obj.get("node_after_topic") or obj.get("topic_after_cancel")
+                            if obj["resource"] == "node":
+                                assert obj["node_after_topic"]
                             assert type(start) is int and 0 <= start <= 2000
                         if joined is not None:
                             assert start is not None and type(joined) is int and start <= joined <= 2000
@@ -404,6 +407,7 @@ def exercise(exe, root, *, require_action=False):
             assert not shell.events[-1]["node_after_topic"]
             shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
             assert not shell.events[-1]["topic_after_cancel"]
+            assert not shell.events[-1]["topic_after_empty"]
             shell.explain_missing_topic("请缩短前缀")
             shell.query("ros2 topic echo /bb_orchid_topic std_msgs/msg/Str",
                         "ros2 topic echo /bb_orchid_topic std_msgs/msg/String")
@@ -416,6 +420,8 @@ def exercise(exe, root, *, require_action=False):
             shell.explain_missing_topic("未发现应用话题")
             shell.domain(71)
             shell.query("ros2 topic echo /bb_or", "ros2 topic echo /bb_orchid_topic", True)
+            assert shell.events[-1]["topic_after_empty"]
+            assert not shell.events[-1]["topic_after_cancel"]
             os.write(shell.fd, b"ros2 node info /bb_or")
             time.sleep(.12)
             shell.configure(False)
