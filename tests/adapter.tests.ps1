@@ -89,6 +89,30 @@ foreach ($case in @(
     Assert-BlueberryTrue (-not (Test-BlueberryOverwrittenPrompt @case)) 'ambiguous console cells must not trigger a prompt redraw'
 }
 
+# Only a printable edit at its end has a known physical length in
+# the legacy host. Exercise the last cell and both adjacent columns.
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 57) -eq 1) 'last cell wraps the caret'
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 56) -eq 1) 'input crosses the margin'
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 55) -eq 1) 'prompt fills a row'
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 19) -eq 3) 'multiple physical wraps'
+foreach ($case in @(
+    @($resizePrompt,'gi',2,58),
+    @($resizePrompt,'gi',2,0),
+    @($resizePrompt,'gi',2,-1),
+    @($resizePrompt,'gi',1,55),
+    @($resizePrompt,'gi',3,55),
+    @($resizePrompt,'',0,55),
+    @('','gi',2,2),
+    @($resizePrompt,'中',1,55),
+    @($resizePrompt.Replace('p','中'),'gi',2,55),
+    @($resizePrompt,"g`t",2,55),
+    @($resizePrompt,"g`n",2,55),
+    @(($resizePrompt+"`n"),'gi',2,55),
+    @(($resizePrompt+[char]27),'gi',2,55)
+)) {
+    Assert-BlueberryTrue ((Get-BlueberryLegacyWrap @case) -eq 0) 'do not infer legacy geometry for ambiguous input'
+}
+
 # History can legitimately contain the same prompt and command. Require
 # the original two rows of this edit, followed by two exact single rows.
 $editText = $resizePrompt + 'gi'

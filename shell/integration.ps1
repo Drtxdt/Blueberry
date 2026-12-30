@@ -39,6 +39,7 @@ $blueberryStateDefaults = [ordered]@{
     BlueberryMenuHeight           = 0
     BlueberryResizeSnapshot       = $null
     BlueberryWrappedEdit          = $null
+    BlueberryPromptAtMargin       = $null
     BlueberryPromptText           = $null
     BLUEBERRY_TOKEN               = $null
     BLUEBERRY_PIPE_NAME           = $null
@@ -1145,6 +1146,40 @@ function Test-BlueberryRepeatedEdit {
         $Cells.Equals(($edit.PadRight($Width) * 2), [StringComparison]::Ordinal)
 }
 
+function Get-BlueberryLegacyWrap {
+    param([string]$PromptText, [string]$Line, [int]$Cursor, [int]$Width)
+    if ($Width -le 0 -or $Cursor -ne $Line.Length -or $Cursor -eq 0 -or
+        $PromptText.Length+$Cursor -lt $Width -or $PromptText -cnotmatch '^[ -~]+\z' -or
+        $Line -cnotmatch '^[ -~]+\z') { return 0 }
+    return [int][Math]::Floor(($PromptText.Length+$Cursor) / [double]$Width)
+}
+
+function Invoke-BlueberryResizedPrompt {
+    param([int]$Row, [int]$Width, [string]$Line, [int]$Cursor)
+    $api = [Microsoft.PowerShell.PSConsoleReadLine]
+    $promptText = $script:BlueberryPromptText
+    # 2.0.0 recomputes the origin from CursorTop in InvokePrompt before
+    # rendering the input. At the right edge it subtracts a wrap that
+    # has not happened yet. Repaint from offset zero and restore the
+    # original insertion point without editing the buffer.
+    if (-not (Get-BlueberryLegacyWrap $promptText $Line $Cursor $Width)) {
+        $api::InvokePrompt($null, $Row)
+        return
+    }
+    $module = Microsoft.PowerShell.Core\Get-Module PSReadLine
+    $restore = $module -and $module.Version -eq [version]'2.0.0'
+    try {
+        if ($restore) { $api::SetCursorPosition(0) }
+        if ($promptText.Length % $Width -eq 0) {
+            $script:BlueberryPromptAtMargin = @{ text=$promptText; width=$Width; row=$Row }
+        }
+        $api::InvokePrompt($null, $Row)
+    } finally {
+        $script:BlueberryPromptAtMargin = $null
+        if ($restore) { $api::SetCursorPosition($Cursor) }
+    }
+}
+
 function Get-BlueberryReservedMenuRow {
     param([string]$Line, [int]$Cursor)
     if ($env:BLUEBERRY_RESERVED_MENU -ne '1') { return $null }
@@ -1218,7 +1253,7 @@ function Get-BlueberryReservedMenuRow {
                         [Console]::SetCursorPosition($column-$inputWidth,$row)
                         [Console]::Write(' ' * $inputWidth)
                     }
-                    $api::InvokePrompt($null,[int]$y)
+                    Invoke-BlueberryResizedPrompt $y $width $Line $Cursor
                     $row = [Console]::CursorTop
                     $column = [Console]::CursorLeft
                     $first = $y
@@ -1254,6 +1289,28 @@ function Get-BlueberryReservedMenuRow {
     $missing=[Math]::Max(0,$desired-($top+$height-1-$last))
     if ($missing -gt 0) {
         $script:BlueberryResizeSnapshot = $null
+        if ($null -eq $bounds -and $first -eq $row) {
+            $wraps = Get-BlueberryLegacyWrap $script:BlueberryPromptText $Line $Cursor $width
+            if ($wraps -gt 0 -and $wraps -lt $height) {
+                # When the edit already spans two rows, start at the
+                # verified prompt, never the row containing the caret.
+                $start = $row-$wraps
+                if ($start -ge $top -and $column -eq ($script:BlueberryPromptText.Length+$Cursor) % $width) {
+                    try {
+                        $block = $Host.UI.RawUI.GetBufferContents([Management.Automation.Host.Rectangle]::new(0,$start,$width-1,$row))
+                        $shown = -join $(foreach ($cell in $block) { $cell.Character })
+                        if ($shown.StartsWith(($script:BlueberryPromptText+$Line), [StringComparison]::Ordinal)) {
+                            $first = $start
+                        }
+                    } catch [System.Management.Automation.Host.HostException] {
+                        # An intervening resize invalidated the screen read.
+                    } catch [System.ArgumentOutOfRangeException] {}
+                }
+                # A pending reflow can leave the old cursor on an
+                # unrelated row. Do not overwrite an unverified row above it.
+                if ($first -eq $row) { $missing = [Math]::Min($row-$top, $missing+$wraps) }
+            }
+        }
         [Console]::SetCursorPosition(0,$top+$height-1)
         [Console]::Write(("`n"*$missing))
         $shift=$missing-([Console]::CursorTop-($top+$height-1))
@@ -1261,9 +1318,9 @@ function Get-BlueberryReservedMenuRow {
         if ($null -ne $bounds -and $null -ne $api.GetMethod('RestoreEditorLayout')) {
             $api::RestoreEditorLayout([Math]::Max(0,$bounds[2]-$shift),$bounds[3])
         } else {
-            $api::InvokePrompt($null,[Math]::Max(0,$first-$shift))
+            Invoke-BlueberryResizedPrompt ([Math]::Max(0,$first-$shift)) $width $Line $Cursor
         }
-        $last-=$shift
+        if ($null -eq $bounds) { $last=[Console]::CursorTop+$tailRows } else { $last-=$shift }
     }
     if ($sizeChanged -and $script:BLUEBERRY_READLINE_ACTIVE -and $top -eq 0 -and
         $script:BlueberryPromptText -and $script:BlueberryPromptText.Length -gt $width -and
@@ -3904,6 +3961,15 @@ function Initialize-BlueberryPrompt {
             throw $promptState.error
         }
         $script:BlueberryPromptText = if ($promptState.output.Count -eq 1 -and $promptState.output[0] -is [string] -and $promptState.output[0] -notmatch '[\x00-\x1f]') { $promptState.output[0] }
+        # ConPTY can keep the caret on the last column until another
+        # printable character arrives. Give PSReadLine the correct column zero
+        # before it records the input origin for this explicit repaint.
+        if ($script:BlueberryPromptAtMargin -and
+            [Console]::WindowWidth -eq $script:BlueberryPromptAtMargin.width -and
+            [Console]::CursorTop -eq $script:BlueberryPromptAtMargin.row -and [Console]::CursorLeft -eq 0 -and
+            $script:BlueberryPromptAtMargin.text.Equals($script:BlueberryPromptText, [StringComparison]::Ordinal)) {
+            return $script:BlueberryPromptText + "`r`n"
+        }
         return $promptState.output
     }
     $script:BLUEBERRY_PROMPT_WRAPPED = $true

@@ -82,17 +82,35 @@ fn has_resized_edit(screen: &str, cursor: &serde_json::Value, prompt: &str, colu
     let Some(y) = cursor[1].as_u64() else {
         return false;
     };
-    let at_end = cursor[0] == prompt.len() % usize::from(columns)
-        && screen
-            .lines()
-            .nth(y as usize)
-            .is_some_and(|s| s.trim_end().ends_with("gi"));
-    let editor: String = screen
-        .lines()
-        .take_while(|s| !s.contains('╭'))
-        .map(str::trim_end)
-        .collect();
-    at_end && editor.ends_with(prompt) && editor.matches(prompt).count() == 1
+    // The last character can occupy the rightmost cell. In that case
+    // the caret is on the following blank row. It may also split "gi".
+    let width = usize::from(columns);
+    if width == 0 || !prompt.is_ascii() || cursor[0] != prompt.len() % width {
+        return false;
+    }
+    let Some(start) = (y as usize).checked_sub(prompt.len() / width) else {
+        return false;
+    };
+    let mut lines = screen.lines().skip(start);
+    for part in prompt.as_bytes().chunks(width) {
+        let Some(line) = lines.next() else {
+            return false;
+        };
+        if !line.as_bytes().starts_with(part)
+            || !line.as_bytes()[part.len()..].iter().all(|&b| b == b' ')
+        {
+            return false;
+        }
+    }
+    if prompt.len().is_multiple_of(width)
+        && !lines
+            .next()
+            .is_some_and(|line| line.trim_matches(' ').is_empty())
+    {
+        return false;
+    }
+    let editor: String = screen.lines().take_while(|s| !s.contains('╭')).collect();
+    editor.trim_end().ends_with(prompt) && editor.matches(prompt).count() == 1
 }
 
 #[test]
@@ -107,6 +125,15 @@ fn resized_edit_requires_the_original_prompt_and_current_caret() {
     assert!(at(&prompt, 57, 0, 95));
     assert!(!at(&prompt, 17, 0, 95));
     assert!(!at(&format!("{prompt}\n{prompt}"), 57, 1, 95));
+    let split = format!("{}\ni\n╭──╮", &prompt[..56]);
+    assert!(at(&split, 1, 1, 56));
+    assert!(!at(&split, 1, 0, 56));
+    assert!(!at(&split, 2, 1, 56));
+    let margin = format!("{prompt}\n   \n╭──╮");
+    assert!(at(&margin, 0, 1, 57));
+    assert!(!at(&margin, 0, 0, 57));
+    assert!(!at(&format!("{prompt}\ni\n╭──╮"), 0, 1, 57));
+    assert!(!at(&format!("{prompt}\n╭──╮"), 0, 1, 57));
     let mut overwritten = prompt.clone();
     overwritten.replace_range(15..17, "gi");
     assert!(!at(&overwritten, 17, 0, 95));
@@ -226,6 +253,36 @@ fn nested_resize_preserves_native_unicode_and_truecolor_history() -> Result<()> 
                 )?;
             }
         }
+    }
+    for (pass, columns) in [
+        ("filled", 57),
+        ("filled-wide", 95),
+        ("split", 56),
+        ("split-wide", 95),
+        ("margin", 55),
+        ("margin-wide", 95),
+        ("restored", 60),
+    ] {
+        let rows = if columns == 60 { 18 } else { 24 };
+        let size = (rows.into(), columns.into());
+        host.harness.resize(rows, columns)?;
+        wait_native_frame(
+            &mut host,
+            Some(shell_pid),
+            &format!("shell-boundary-{pass}.json"),
+            size,
+            |screen, cursor| has_resized_edit(screen, cursor, &prompt, columns),
+        )?;
+        wait_native_frame(
+            &mut host,
+            None,
+            &format!("boundary-{pass}.json"),
+            size,
+            |screen, cursor| {
+                has_resized_edit(screen, cursor, &prompt, columns)
+                    && has_current_menu(screen, "⌘ git ", columns as usize - 1)
+            },
+        )?;
     }
     host.harness.send_text("\x1b")?;
     wait_until(&mut host.harness, "dismissed native menu", |screen| {
