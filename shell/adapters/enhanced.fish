@@ -378,7 +378,20 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
             end
             printf '%s' "$__blueberry_reset[1]"
             set -g __blueberry_reset $__blueberry_reset[2..1]
-            __blueberry_update
+            # Stream ordinary edits as one Fish frame. Navigation and
+            # resize still need the saved cursor and selection checks.
+            if test "$__blueberry_point" = -1; and not set -q __blueberry_reflow
+                and not set -q __blueberry_vi; and not set -q __blueberry_conflict
+                if test -p "$__blueberry_in"
+                    begin
+                        commandline -C
+                        and commandline -b
+                        string join0 -- fish\t$fish_pid\t$COLUMNS\t$LINES\t"$PWD"
+                    end >"$__blueberry_in"
+                end
+            else
+                __blueberry_update
+            end
         end
     end
     if not set -q __blueberry_conflict

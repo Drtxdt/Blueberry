@@ -253,6 +253,11 @@ def fish_packet_recovery(exe):
     # Exercise the real request and reply FIFOs without echoing a huge
     # buffer to the PTY. No synthetic command is submitted.
     setup = r"""
+function _bb_capture_frame
+    set -g __blueberry_in "$HOME/insert-fifo"
+    printf '\033]9009;capturing\007' >/dev/tty
+end
+bind \e\[23~ _bb_capture_frame
 function _bb_missing
     # A missing FIFO must not turn into a regular file containing the edit.
     set -g __blueberry_in "$HOME/missing-pipe"
@@ -282,7 +287,21 @@ bind \e\[20~ _bb_invalid_packets
         try:
             editor.send(b"", b"bb> ", wait=12)
             editor.send(wait=.12)
-            editor.send(b"\033[19~", b"\033]9009;missing\007")
+            # Capture a real insertion on a separate FIFO. The mode
+            # repaint on older Fish and the newer direct binding must
+            # both send a character offset and the live prompt geometry.
+            fifo = root / "insert-fifo"
+            os.mkfifo(fifo, 0o600)
+            with os.fdopen(os.open(fifo, os.O_RDONLY | os.O_NONBLOCK), "rb") as stream:
+                editor.send(b"\033[23~", b"\033]9009;capturing\007")
+                editor.send("中")
+                editor.check("中")
+                editor.send(b"\033[19~", b"\033]9009;missing\007")
+                packet = f"1\n中\nfish\t{os.tcgetpgrp(editor.fd)}\t126\t38\t{root}"
+                data = stream.read()
+                assert data and data.endswith(b"\0") and packet.encode() in data.split(b"\0")
+            editor.send(b"\025")
+            editor.check("")
             # Exercise the actual insert and space bindings with a missing
             # pipe, as well as the explicit update below.
             editor.send("git sw", wait=.12)
