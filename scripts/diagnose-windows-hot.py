@@ -27,6 +27,27 @@ def description_mode(version, requested):
     return (version != "2.0.0") if requested is None else requested
 
 
+def session_starts(group, sessions):
+    # measure_session runs the initial query and a control query before
+    # collecting any hot samples. Keep these boundaries explicit. In
+    # particular, hot_preparation_status contains local paths and JSON.
+    for key in ("first_query", "hot_preparation_wait"):
+        metric = group.get(key)
+        REVIEW["samples"](metric, sessions, key)
+        require(metric.get("unit") == "ms" and min(metric["samples"]) >= 0,
+                f"Invalid {key} clock")
+    starts = []
+    for index in range(sessions):
+        offset = index * QUERIES_PER_SESSION
+        row = group["observations"][offset]
+        starts.append(dict(first_hot_ordinal=offset + 1,
+                           hot_count=min(QUERIES_PER_SESSION, COUNT - offset),
+                           preparation_wait_ms=group["hot_preparation_wait"]["samples"][index],
+                           initial_complete_menu_ms=group["first_query"]["samples"][index],
+                           first_hot_after_echo_ms=row["first_candidate_menu"] - row["input_echo"]))
+    return starts
+
+
 def summarize(report, digest, commit, profile, *, descriptions=None):
     major, version = REVIEW["check_identity"](report, digest, profile)
     require(report["source_commit"] == report["probe_source_commit"] == commit
@@ -46,7 +67,8 @@ def summarize(report, digest, commit, profile, *, descriptions=None):
     require(len(rows) == 6 and {s["name"] for s in rows} == REVIEW["SCENARIOS"], "Missing scenario")
     result = dict(diagnostic_only=True, commit=commit, exe_sha256=digest, profile=profile, editor_sha256=dll,
                   conpty_sha256=report["probe_conpty"]["sha256"], descriptions=report["descriptions"],
-                  units="ms", samples_per_cache=COUNT, observations={}, native_echo_controls={})
+                  units="ms", samples_per_cache=COUNT, observations={}, native_echo_controls={},
+                  session_starts={})
     for s in rows:
         key = s["name"]
         control = s["same_pwsh_baseline"]["input_echo_control"]
@@ -73,6 +95,7 @@ def summarize(report, digest, commit, profile, *, descriptions=None):
                 require(0 <= o["input_echo"] <= o["first_menu"] <= o["first_candidate_menu"]
                         <= o["complete_candidate_menu"] and o["navigation"] >= 0, "Clock order")
             result["observations"][label] = summary
+            result["session_starts"][label] = session_starts(g, sessions)
     return result
 
 

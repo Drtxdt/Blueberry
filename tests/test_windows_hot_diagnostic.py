@@ -21,6 +21,9 @@ def measurement():
     n = SCRIPT["COUNT"]
     clock = {key: index + 1 for index, key in enumerate(SCRIPT["STAGES"])}
     return dict(shell_versions=["5.1.1"] * 3, psreadline_versions=["2.0.0"] * 3,
+                first_query=dict(unit="ms", **series(3, 12)),
+                hot_preparation_wait=dict(unit="ms", **series(3, 30)),
+                hot_preparation_status=[dict(path="PRIVATE_SETUP")] * 3,
                 editors=[dict(mode="editor_hooks_v1", patch=PATCH, fallback_reason=None,
                               dll_sha256=DLL) for _ in range(3)],
                 observations=[clock.copy() for _ in range(n)],
@@ -63,6 +66,32 @@ class Diagnostic(unittest.TestCase):
         self.first["editors"][0]["dll_sha256"] = EXE
         with self.assertRaises(ValueError):
             summarize(self.report)
+
+    def test_first_hot_queries_follow_initial_queries_and_keep_their_clocks(self):
+        self.first["first_query"].update(median=12, p95=20, samples=[12, 20, 10])
+        self.first["hot_preparation_wait"].update(median=30, p95=45, samples=[15, 30, 45])
+        self.first["observations"][10]["input_echo"] = 0.5
+        self.first["input_echo"]["samples"][10] = 0.5
+        result = summarize(self.report)
+        label = self.report["scenarios"][0]["name"] + "/cache_miss"
+        starts = result["session_starts"][label]
+        self.assertEqual([s["first_hot_ordinal"] for s in starts], [1, 11, 21])
+        self.assertEqual([s["initial_complete_menu_ms"] for s in starts], [12, 20, 10])
+        self.assertEqual([s["preparation_wait_ms"] for s in starts], [15, 30, 45])
+        self.assertEqual([s["first_hot_after_echo_ms"] for s in starts], [2, 2.5, 2])
+        self.assertEqual(sum(s["hot_count"] for s in starts), 30)
+        self.assertEqual(len(result["observations"][label]["input_echo"]["samples"]), 30)
+        self.assertNotIn("PRIVATE_SETUP", json.dumps(result))
+
+    def test_session_clocks_require_one_nonnegative_ms_sample_per_session(self):
+        for field in ("first_query", "hot_preparation_wait"):
+            original = self.first[field]
+            for bad in (dict(unit="ms", **series(2, 2)), dict(unit="ms", **series(3, -1)),
+                        dict(unit="seconds", **series(3, 1))):
+                with self.subTest(field=field, invalid=bad), self.assertRaises(ValueError):
+                    self.first[field] = bad
+                    summarize(self.report)
+            self.first[field] = original
 
     def test_uses_requested_description_setting_without_changing_ci_default(self):
         self.report["descriptions"] = True
