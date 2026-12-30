@@ -1,0 +1,309 @@
+{
+  "package": {
+    "commit": "9bd7ba04495d143c98ad844e6574921060a3bd7c",
+    "tar": "adaf76ecab66136a32c238eff6cf4a48f385290bb7f35a7ab650e43485c29731",
+    "linux": "0996644db52e88e1cadad716f03ff9727374f3b27d21b0c76602477e278b1bb6"
+  },
+  "diagnostic_only": true,
+  "package_inputs": "54d9491da063aafdc2aa3b09b6f2f93cd6fcc6b6211e65cdbe8362b2e9d7b350",
+  "repack_check": "8f8c0b1b577ebe14b65b207626b70d90ecc57ff0b99b6f33b01da073860e6ee6",
+  "build": "4fae1bb9e6c53107ebddc6229d5887995fa53153fd386c297907ff8a350f9355",
+  "sources": {
+    "shell/adapters/enhanced.fish": "ecf2b2d43bf96d6251f67d8617bb2735627e656bace66972fd86d27fe8a91f7a",
+    "scripts/test-unix-sessions.py": "98bd80170915c9e2bbcb5734d99a95fefb5e54c1ac02d83e1640227797b37380",
+    "scripts/benchmark-unix.py": "0d214dd988cea9e369103688c772f43d8904c200129c71457ed66d01589e9d3c",
+    "tests/test_unix_benchmark.py": "3fea67e9785479364b1a3c0873517c8e2b5c24ee9bd764203951d3aaa46ae6f3"
+  },
+  "expected": {
+    "pty": [
+      "PASS fish Tab and navigation after abandoned replies and Ctrl+C",
+      "PASS fish next edit after partial cursor and line packets",
+      "PASS fish slow prompt / F6 cancellation / Ctrl+C False",
+      "PASS fish menu handoff / custom interrupt / tty restore False",
+      "PASS fish slow prompt / F6 cancellation / Ctrl+C True",
+      "PASS fish menu handoff / custom interrupt / tty restore True",
+      "PASS fish native Tab / menu / inspect / edit / resize / interrupt",
+      "PASS fish automatic / accept without execution / cancel",
+      "fish session 1/1"
+    ],
+    "tmux": [
+      "PASS tmux fish manual git switch resize / accept / interrupt / exit",
+      "PASS tmux fish automatic git switch resize / accept / interrupt / exit",
+      "PASS tmux fish automatic git show resize / accept / interrupt / exit"
+    ]
+  },
+  "wsl": {
+    "dd-wsl-interaction": {
+      "report": "e82f31a057e6c72320cac73101554a442537dc9f26655f70a230b2b5dceb085b",
+      "driver": "798454327e17362ddd051c9240935b1b8b409cea430d7ce2237c711a905b7481",
+      "fish": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+      "collector": {
+        "unit": {
+          "rc": 0,
+          "count": 9,
+          "passed": false,
+          "sha256": "31914b0079ec2f69823e81932c60a049c9f8f155b83adb8bb3f71c8378494351",
+          "executed": 9,
+          "skipped": 11,
+          "verified_all": false
+        },
+        "package": {
+          "rc": 0,
+          "count": 9,
+          "passed": true,
+          "sha256": "b2c8e67c32dd86580c5be1c79ecab47f1635dd3c4a2e7b5b9f393bfb7a20daa6",
+          "executed": 9,
+          "skipped": 0,
+          "verified_all": true
+        },
+        "pty": {
+          "rc": 0,
+          "count": 8,
+          "passed": true,
+          "sha256": "03ee3182611a9e71cb7fabde734d46241def3b929ceb3613a9bfe80599e37b0f"
+        },
+        "tmux": {
+          "rc": 0,
+          "count": 3,
+          "passed": true,
+          "sha256": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45"
+        }
+      },
+      "libraries": null,
+      "log": "c153f9f3f573d062ec52d057b3aba4b8ad724ad3fa9a6ae485f86a146f488314"
+    },
+    "dd-wsl-units": {
+      "report": "a2b731a3017f45fa61d10c970c866f09c0f4c0bca90832ad5083c96b6033f4d7",
+      "driver": "b4084929d7e1116a87483f92d5ca3216270c9a79b1c2053018ceef83cb403314",
+      "fish": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+      "collector": {
+        "unit": {
+          "rc": 0,
+          "count": 19,
+          "passed": false,
+          "sha256": "bb52bbb95311d18ae39ff32ea78b9f2e0c2b8a1fb7eca2a92784fc6fb62007d1",
+          "executed": 20,
+          "skipped": 0,
+          "verified_all": true
+        }
+      },
+      "libraries": {
+        "pyte": "5279e4cfba52135248b5ce33c7a915100046c6a679f4aff3d6f873643fb1eb44",
+        "wcwidth": "79c671dd456892d66e02f6ad1ba35eb41c9516010d90a97d86d9a4d196ac4e60"
+      },
+      "log": "9551781ae5fff2e562bbef457cfa643a888c838f18fde487c3511b396b715d97"
+    }
+  },
+  "isolated": {
+    "plan": "bbc1ffbdce2b7f352d5b0fdfbafcb0636e1cb945ef448eea9ef3e121631174b6",
+    "receipt": "ea8b3cd5783b761afef3a9734cb647400c8e8f3a0ffb1b5cb17715c4d210d00d",
+    "driver": "183757aea33f540c8900a12fb93c00a201129effb3201872f8cf56b97fccd89d",
+    "contents": {
+      "observe.py": "38eaf7bcfe637983523929160e2932e95ceb23a08b9f14ed1155b941addb7f27",
+      "blueberry": "0996644db52e88e1cadad716f03ff9727374f3b27d21b0c76602477e278b1bb6",
+      "test-unix-sessions.py": "98bd80170915c9e2bbcb5734d99a95fefb5e54c1ac02d83e1640227797b37380",
+      "test-unix-tmux.py": "3b185587c450fa50a8d2f295c639a5701d70601ed9df339d211634962b57c240"
+    },
+    "runs": [
+      {
+        "index": 0,
+        "log": "338c10f7f377b4a1c8978fd3b06b290bab3e8c470d21158ee7cc4a66ad6bc3d4",
+        "rc": 0,
+        "status": "complete",
+        "raw": "10447bb05cfb37a9b8d60cb10f382f7f36076d16f9d15a73599f62608a803a21",
+        "sha256": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+        "version": "3.3.1",
+        "steps": [
+          "pty",
+          "tmux"
+        ],
+        "failures": [],
+        "image": "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+        "observed": [
+          {
+            "stage": "pty",
+            "exit": 0,
+            "successes": 8,
+            "partial_cases": 2,
+            "log": "03ee3182611a9e71cb7fabde734d46241def3b929ceb3613a9bfe80599e37b0f",
+            "matches": true
+          },
+          {
+            "stage": "tmux",
+            "exit": 0,
+            "successes": 3,
+            "partial_cases": 0,
+            "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+            "matches": true
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "log": "a31702ef8b9f1f2a6d78d57f6ece18a9c4a60794ed035d11a8dcdac8a42f901d",
+        "rc": 0,
+        "status": "complete",
+        "raw": "71bf0376520e1e6c222951c41ee2d3b155b7f6dc1b80f92fd23ee34e419da86d",
+        "sha256": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+        "version": "3.7.0",
+        "steps": [
+          "pty",
+          "tmux"
+        ],
+        "failures": [],
+        "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+        "observed": [
+          {
+            "stage": "pty",
+            "exit": 0,
+            "successes": 8,
+            "partial_cases": 2,
+            "log": "03ee3182611a9e71cb7fabde734d46241def3b929ceb3613a9bfe80599e37b0f",
+            "matches": true
+          },
+          {
+            "stage": "tmux",
+            "exit": 0,
+            "successes": 3,
+            "partial_cases": 0,
+            "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+            "matches": true
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "log": "6ae77fb09af463e1348534284f5c43d4d4f4ff6e7d959995c2fb77453a8ee375",
+        "rc": 0,
+        "status": "complete",
+        "raw": "f8ce540639b23b5118c6e9291a69fc3ecb0735bb09f779cfe5ca423db9d8fb0c",
+        "sha256": "48bfac9823b58837af887691638e74c7a7f4186d884bfb5ab6d3fa1001fb9387",
+        "version": "4.2.1",
+        "steps": [
+          "pty",
+          "tmux"
+        ],
+        "failures": [],
+        "image": "05199586aaca083df01f693ad390905ffc82de0f51f4f4ee9e04d8b010b01cbd",
+        "observed": [
+          {
+            "stage": "pty",
+            "exit": 0,
+            "successes": 8,
+            "partial_cases": 2,
+            "log": "03ee3182611a9e71cb7fabde734d46241def3b929ceb3613a9bfe80599e37b0f",
+            "matches": true
+          },
+          {
+            "stage": "tmux",
+            "exit": 0,
+            "successes": 3,
+            "partial_cases": 0,
+            "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+            "matches": true
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "log": "d91cb508c4ccbe43be90c8a911ac07cb913f862d29880b4b0823f4ebefde7aea",
+        "rc": 0,
+        "status": "complete",
+        "raw": "acf797a1bd483dc921b1f074d42632a4f19f0dbbad9bb0f3d0e5640747d9d9cb",
+        "sha256": "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+        "version": "3.6.0",
+        "steps": [
+          "pty",
+          "tmux"
+        ],
+        "failures": [],
+        "image": "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+        "observed": [
+          {
+            "stage": "pty",
+            "exit": 0,
+            "successes": 8,
+            "partial_cases": 2,
+            "log": "03ee3182611a9e71cb7fabde734d46241def3b929ceb3613a9bfe80599e37b0f",
+            "matches": true
+          },
+          {
+            "stage": "tmux",
+            "exit": 0,
+            "successes": 3,
+            "partial_cases": 0,
+            "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+            "matches": true
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "log": "c90a715d83c9bab6eeb86309d189367da32274efab7128be7d88c9ed0d9ac76b",
+        "rc": 0,
+        "status": "complete",
+        "raw": "7f9e089a13d62bce84fe6c5de8251811bdce747b56d08fcf386328ef894e0a6c",
+        "sha256": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+        "version": "4.0.2",
+        "steps": [
+          "pty",
+          "tmux"
+        ],
+        "failures": [],
+        "image": "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+        "observed": [
+          {
+            "stage": "pty",
+            "exit": 0,
+            "successes": 8,
+            "partial_cases": 2,
+            "log": "03ee3182611a9e71cb7fabde734d46241def3b929ceb3613a9bfe80599e37b0f",
+            "matches": true
+          },
+          {
+            "stage": "tmux",
+            "exit": 0,
+            "successes": 3,
+            "partial_cases": 0,
+            "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+            "matches": true
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "log": "f100c2f8eb8da4da7db3561602c205cb9b12b980b5db2f51afccf03c16a9fa69",
+        "rc": 0,
+        "status": "complete",
+        "raw": "77a5974beb0b9464a75c8c839486f71c701ee6db531ff43197252b9107c0c980",
+        "sha256": "a7f62f606704b055039e229d5a46e589b2b9c4a8699c95eedbcd656ccb876adc",
+        "version": "4.9.3",
+        "steps": [
+          "pty",
+          "tmux"
+        ],
+        "failures": [],
+        "image": "2b39b1ea38fe60d76138a6f338f093d8fd2fd487c17c86006d42bffe2d68ca9f",
+        "observed": [
+          {
+            "stage": "pty",
+            "exit": 0,
+            "successes": 8,
+            "partial_cases": 2,
+            "log": "03ee3182611a9e71cb7fabde734d46241def3b929ceb3613a9bfe80599e37b0f",
+            "matches": true
+          },
+          {
+            "stage": "tmux",
+            "exit": 0,
+            "successes": 3,
+            "partial_cases": 0,
+            "log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+            "matches": true
+          }
+        ]
+      }
+    ]
+  },
+  "auditor": "925e647cf12a17eda306d92c973f08f2d82e1328486e7f39558ee4b5621eaf61"
+}
