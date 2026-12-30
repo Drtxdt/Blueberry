@@ -1574,7 +1574,7 @@ fn git_needs(ctx: &GitContext, forced_scope: Option<&str>) -> GitNeeds {
     needs
 }
 
-fn make_git_command(query: &ProjectQuery, ctx: &GitContext, args: &[&str]) -> Command {
+fn make_git_command(query: &ProjectQuery, ctx: &GitContext, args: &[&str]) -> io::Result<Command> {
     // `CreateProcessW` resolves an executable using the launching process's
     // environment, before the child environment supplied by `.envs()` is in
     // effect.  A query can deliberately carry a different PATH (tests and a
@@ -1584,12 +1584,15 @@ fn make_git_command(query: &ProjectQuery, ctx: &GitContext, args: &[&str]) -> Co
     // observable without allowing a shell to reinterpret any user input.
     #[cfg(windows)]
     let mut command = {
+        // Resolve once per invocation. Validate the same wrapper we pass
+        // to cmd.exe, even if the contents of a PATH directory change.
         let program = git_program_from_environment(query);
         if matches!(
             program.extension().and_then(|extension| extension.to_str()),
             Some(extension) if extension.eq_ignore_ascii_case("cmd")
                 || extension.eq_ignore_ascii_case("bat")
         ) {
+            validate_batch_git_paths(&program, ctx)?;
             let shell = query
                 .environment
                 .get("COMSPEC")
@@ -1630,21 +1633,11 @@ fn make_git_command(query: &ProjectQuery, ctx: &GitContext, args: &[&str]) -> Co
     }
     #[cfg(windows)]
     command.creation_flags(CREATE_NO_WINDOW);
-    command
+    Ok(command)
 }
 
 #[cfg(windows)]
-fn unsafe_batch_git_path(query: &ProjectQuery, ctx: &GitContext) -> Option<String> {
-    let program = git_program_from_environment(query);
-    let is_batch = program
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| {
-            extension.eq_ignore_ascii_case("cmd") || extension.eq_ignore_ascii_case("bat")
-        });
-    if !is_batch {
-        return None;
-    }
+fn validate_batch_git_paths(program: &Path, ctx: &GitContext) -> io::Result<()> {
     let unsafe_character = |path: &Path| {
         path.to_string_lossy().chars().find(|character| {
             matches!(
@@ -1654,7 +1647,7 @@ fn unsafe_batch_git_path(query: &ProjectQuery, ctx: &GitContext) -> Option<Strin
         })
     };
     for (label, path) in [
-        ("Git 批处理程序", program.as_path()),
+        ("Git 批处理程序", program),
         (
             "--git-dir",
             ctx.git_dir.as_deref().unwrap_or_else(|| Path::new("")),
@@ -1668,12 +1661,13 @@ fn unsafe_batch_git_path(query: &ProjectQuery, ctx: &GitContext) -> Option<Strin
             continue;
         }
         if let Some(character) = unsafe_character(path) {
-            return Some(format!(
-                "{label}路径包含 cmd.exe shell 元字符 {character:?}"
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("{label}路径包含 cmd.exe shell 元字符 {character:?}"),
             ));
         }
     }
-    None
+    Ok(())
 }
 
 #[cfg(windows)]
@@ -1820,6 +1814,32 @@ mod spawn_budget_tests {
     use super::*;
 
     #[test]
+    fn validate_only_the_wrapper_selected_for_this_invocation() {
+        let bin = tempfile::tempdir().unwrap();
+        let mut query = ProjectQuery::default();
+        query
+            .environment
+            .insert("PATH".into(), bin.path().to_str().unwrap().to_owned());
+        let ctx = GitContext {
+            cwd: bin.path().to_owned(),
+            work_tree: Some(PathBuf::from("tree!")),
+            ..Default::default()
+        };
+        // Inspect only the command line. Neither fixture is executable.
+        fs::write(bin.path().join("git.cmd"), []).unwrap();
+        let error = make_git_command(&query, &ctx, &["remote"]).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+
+        // A later query must resolve PATH again and prefer the native
+        // executable. Its arguments are never interpreted by cmd.exe.
+        let exe = bin.path().join("git.exe");
+        fs::write(&exe, []).unwrap();
+        let command = make_git_command(&query, &ctx, &["remote"]).unwrap();
+        assert_eq!(command.get_program(), exe.as_os_str());
+        assert!(command.get_args().any(|arg| arg == "--work-tree=tree!"));
+    }
+
+    #[test]
     fn queued_creation_does_not_expire_a_command_before_it_runs() {
         let mut command = Command::new("cmd.exe");
         command
@@ -1862,27 +1882,20 @@ fn run_fixed_git(
             spawn_error: None,
         };
     }
-    #[cfg(windows)]
-    if let Some(reason) = unsafe_batch_git_path(query, ctx) {
-        return FixedOutput {
-            status: None,
-            stdout: Vec::new(),
-            truncated: false,
-            read_error: false,
-            cancelled: false,
-            timed_out: false,
-            spawn_error: Some(reason),
-        };
-    }
-    let mut command = make_git_command(query, ctx, args);
-    command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null());
-    #[cfg(windows)]
-    let spawned = spawn_git_with_budget(&mut command, deadline, Command::spawn);
-    #[cfg(unix)]
-    let spawned = command.spawn();
+    let spawned = make_git_command(query, ctx, args).and_then(|mut command| {
+        command
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        #[cfg(windows)]
+        {
+            spawn_git_with_budget(&mut command, deadline, Command::spawn)
+        }
+        #[cfg(unix)]
+        {
+            command.spawn()
+        }
+    });
     let mut child = match spawned {
         Ok(child) => child,
         Err(error) => {
