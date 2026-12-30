@@ -22,6 +22,36 @@ class UnixBenchmarkTests(unittest.TestCase):
         cls.child_pids = staticmethod(collector["child_pids"])
 
     @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_cancel_observer_reports_only_event_deltas_and_foreground_state(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-cancel.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            record = root / "cancel-observer"
+            record.write_bytes(b"12345\nx")
+            observer = diag["CancelObserver"](root)
+            before = observer.count()
+            with mock.patch("os.tcgetpgrp", return_value=17), mock.patch("os.getpgid") as group:
+                group.return_value = 17
+                self.assertTrue(observer.in_foreground(3))
+                group.assert_called_once_with(12345)
+                group.return_value = 18
+                self.assertFalse(observer.in_foreground(3))
+            record.write_bytes(b"12345\nxx")
+            after = observer.count()
+            record.write_bytes(b"12345\nxxx")
+            self.assertEqual(observer.report(before, after, True),
+                             dict(fish_foreground_before_interrupt=True,
+                                  events_before_read=1, events_total=2))
+            with self.assertRaises(RuntimeError):
+                observer.report(after, before, True)
+            for bad in (b"12345\nx?", b"124\n", b"12345"):
+                record.write_bytes(bad)
+                with self.assertRaises(RuntimeError):
+                    observer.count()
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
     def test_fish_cancel_records_the_failed_step_without_input(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         with mock.patch.object(sys, "path", [str(scripts), *sys.path]):

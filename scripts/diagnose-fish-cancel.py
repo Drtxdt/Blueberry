@@ -35,6 +35,15 @@ function __blueberry_read_buffer
 end
 bind --user -M default \e\[19~ __blueberry_read_buffer
 """
+# In this opt-in diagnostic, observe the Shell's own cancellation event.
+# Do not bind Ctrl+C or install a signal handler. The file lives only in the
+# disposable session. Neither process IDs nor terminal contents are reported.
+OBSERVER = r"""
+printf '%s\n' "$fish_pid" >"$HOME/cancel-observer"
+function __blueberry_count_cancel --on-event fish_cancel
+    printf x >>"$HOME/cancel-observer"
+end
+"""
 WRAPPER = r"""
 args = sys.argv[1:]
 if native:
@@ -73,7 +82,34 @@ def classify(line, cleared, following):
                 next_clean=following == (1, "X"), appended=bool(text) and after == text + "X")
 
 
+class CancelObserver:
+    def __init__(self, root):
+        self.path = root / "cancel-observer"
+        pid, sep, _ = self.path.read_bytes().partition(b"\n")
+        if not sep or not pid.isdigit() or int(pid) < 1:
+            raise RuntimeError("Missing Fish observer")
+        self.pid = int(pid)
+
+    def count(self):
+        owner, sep, events = self.path.read_bytes().partition(b"\n")
+        if owner != str(self.pid).encode() or not sep or events.strip(b"x"):
+            raise RuntimeError("Invalid Fish observer record")
+        return len(events)
+
+    def in_foreground(self, fd):
+        return os.tcgetpgrp(fd) == os.getpgid(self.pid)
+
+    def report(self, before, after, foreground):
+        final = self.count()
+        if not before <= after <= final:
+            raise RuntimeError("Fish observer count regressed")
+        return dict(fish_foreground_before_interrupt=foreground,
+                    events_before_read=after - before, events_total=final - before)
+
+
 class Editor(BENCH["Terminal"]):
+    observer = None
+
     def __init__(self, *args, progress):
         self.progress = progress
         self.packets = []
@@ -135,6 +171,8 @@ class Editor(BENCH["Terminal"]):
         self.write(line[:1])
         self.drain(.016)
         self.expect(line[:1].decode())
+        if self.observer:
+            before = self.observer.count()
         start = len(self.packets)
         self.progress["step"] = "burst"
         sent = self.write(line[1:])
@@ -149,15 +187,21 @@ class Editor(BENCH["Terminal"]):
         self.progress["step"] = "interrupt"
         attrs = termios.tcgetattr(self.fd)
         enabled = bool(attrs[3] & termios.ISIG) and attrs[6][termios.VINTR] == b"\x03"
+        if self.observer:
+            foreground = self.observer.in_foreground(self.fd)
         cancelled = self.write(b"\x03")
         self.drain(.065)
         self.progress["step"] = "after_interrupt"
+        if self.observer:
+            after = self.observer.count()
         cleared = self.snapshot()
         self.progress["step"] = "next_character"
         self.write(b"X")
         self.drain(.024)
         row = classify(line.decode(), cleared, self.snapshot())
         row.update(delay=delay, actual_ms=(cancelled - sent) / 1e6, vintr_enabled=enabled)
+        if self.observer:
+            row.update(self.observer.report(before, after, foreground))
         return row
 
     def reset_line(self):
@@ -167,14 +211,15 @@ class Editor(BENCH["Terminal"]):
         self.expect("")
 
 
-def session(exe, fish, mode, run):
+def session(exe, fish, mode, run, *, observe_cancel=False):
     progress = run["progress"] = dict(step="start")
     with tempfile.TemporaryDirectory(prefix="bb-fish-cancel-") as tmp:
         root = Path(tmp)
         BENCH["fixture"](root)
+        probe = PROBE + OBSERVER if observe_cancel else PROBE
         wrapper = root / "tools/fish"
         wrapper.write_text(f"#!{sys.executable}\nimport os, sys\nfish = {str(fish)!r}\n"
-                           f"native = {mode == 'native'}\nprobe = {PROBE!r}\n" + WRAPPER)
+                           f"native = {mode == 'native'}\nprobe = {probe!r}\n" + WRAPPER)
         wrapper.chmod(0o700)
         path = os.environ["PATH"]
         try:
@@ -188,6 +233,8 @@ def session(exe, fish, mode, run):
                 if mode != "native":
                     terminal.index_state("cold")
                 terminal.expect("")
+                if observe_cancel:
+                    terminal.observer = CancelObserver(root)
                 for i, delay in enumerate(schedule(mode)):
                     run["attempts"].append(terminal.attempt(i, delay))
                     terminal.reset_line()
@@ -204,6 +251,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("exe", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--observe-cancel", action="store_true",
+                        help="Also sample the foreground group and Fish cancel events. "
+                             "This adds a listener and can affect timings.")
     opts = parser.parse_args()
     if not (shell := shutil.which("fish")):
         parser.error("Fish is required on PATH")
@@ -211,7 +261,7 @@ def main():
     fish = Path(shell).resolve(strict=True)
     report = dict(diagnostic_only=True, exe_sha256=digest(exe), fish_sha256=digest(fish),
                   driver_sha256=digest(Path(__file__)), units="ms", order=ORDER,
-                  runs=[], status="incomplete")
+                  observe_cancel=opts.observe_cancel, runs=[], status="incomplete")
     unsafe = 0
     with opts.output.open("x", encoding="utf-8") as out:
         try:
@@ -219,7 +269,7 @@ def main():
                 rows = []
                 run = dict(mode=mode, attempts=rows)
                 report["runs"].append(run)
-                session(exe, fish, mode, run)
+                session(exe, fish, mode, run, observe_cancel=opts.observe_cancel)
                 failures = sum(not (r["empty"] and r["next_clean"] and r["vintr_enabled"])
                                for r in rows)
                 print(mode, len(rows), "attempts,", failures, "unsafe", flush=True)
