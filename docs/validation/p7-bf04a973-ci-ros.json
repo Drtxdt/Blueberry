@@ -1,0 +1,432 @@
+{
+  "source": "bf04a9732d2ed10d3611aec62f85fdd98673bb1b",
+  "merge": "edc34ee641767844f9765ff33e4198dc2203d2c9",
+  "workflow": 52694279797,
+  "job": 163078716171,
+  "job_conclusion": "success",
+  "images": [
+    "aac2b4215b5564fefc86da71cddfb2bb1486804777e0a532f2fec93a2978c0d6",
+    "4fe69270d4363c634d1a327663c2e331c23caf13adcb90025cf8ab95e4cbeed4",
+    "db1376a2739e7a7b40434c38e57398842c10f7a4d88b3098ea5ac879d592b436"
+  ],
+  "humble": {
+    "sha256": "a0329bfa1e06f5ee95c57faf6014061a7ff6a6bb408e9834aea4170de2632ef1",
+    "distro": "humble",
+    "events": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 1156,
+        "attempts": [
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1156
+          }
+        ],
+        "loopback_peer": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1355,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 742,
+        "observed": 3,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1354,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": 1785,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1105,
+        "observed": 13,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1511,
+        "observed": 1,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 1077,
+        "observed": 3,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": true
+      },
+      {
+        "elapsed_ms": 340,
+        "last_stage": "exit",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 200,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 745,
+        "observed": 3,
+        "refresh_sent": false,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": true,
+        "topic_after_empty": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1513,
+        "observed": 1,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "not-sourced",
+        "topic_after_cancel": false,
+        "topic_after_empty": true
+      }
+    ]
+  },
+  "jazzy": {
+    "sha256": "a0329bfa1e06f5ee95c57faf6014061a7ff6a6bb408e9834aea4170de2632ef1",
+    "distro": "jazzy",
+    "events": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 2559,
+        "attempts": [
+          {
+            "cli": false,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1273
+          },
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 2,
+            "elapsed_ms": 2559
+          },
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 2,
+            "elapsed_ms": 2559
+          }
+        ],
+        "loopback_peer": true
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1455,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 1092,
+        "observed": 3,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1458,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1295,
+        "observed": 15,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1618,
+        "observed": 1,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 1165,
+        "observed": 3,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": true
+      },
+      {
+        "elapsed_ms": 436,
+        "last_stage": "exit",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 292,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 971,
+        "observed": 3,
+        "refresh_sent": false,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": true,
+        "topic_after_empty": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1613,
+        "observed": 1,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "not-sourced",
+        "topic_after_cancel": false,
+        "topic_after_empty": true
+      }
+    ]
+  },
+  "lyrical": {
+    "sha256": "a0329bfa1e06f5ee95c57faf6014061a7ff6a6bb408e9834aea4170de2632ef1",
+    "distro": "lyrical",
+    "events": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 1284,
+        "attempts": [
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1284
+          }
+        ],
+        "loopback_peer": true
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1497,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 877,
+        "observed": 3,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1504,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": 1938,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1244,
+        "observed": 15,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1650,
+        "observed": 1,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 873,
+        "observed": 3,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": true
+      },
+      {
+        "elapsed_ms": 172,
+        "last_stage": "exit",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 135,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 1007,
+        "observed": 3,
+        "refresh_sent": false,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": true,
+        "topic_after_empty": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1648,
+        "observed": 1,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false,
+        "topic_after_empty": false
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "not-sourced",
+        "topic_after_cancel": false,
+        "topic_after_empty": true
+      }
+    ]
+  }
+}
