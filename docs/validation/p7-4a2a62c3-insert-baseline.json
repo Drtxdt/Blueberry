@@ -1,0 +1,470 @@
+{
+  "base": "c93d36292bbf5e7b6e7259d740de3e227cf832fd",
+  "summary_sha256": "f6adfedbfb4347fd3cbf474d3ab5379561eacbcfc5f4cd69a3deca4d9a8ad373",
+  "plan_sha256": "f8a1b585a0dc999e4d9b5d9f5439509218bc3f9de4c1d31c2a95880f984df6ee",
+  "driver": "750c9d3200f05094b280aa584d39d69183077ba1981938b4b4e4cbe4edfe6678",
+  "benchmark_sha256": "583f75c5e1f91984c3127dab8b411860fa56094178c3145f6a2f2e3759f0d436",
+  "observer_sha256": "8f0b3e880bf55156597316d79a051a371b6f19c3a9c942f749839f14ea1bf560",
+  "A": "1cf972e3cca9ebc988bdc709374eb03cc7f010677dba99239b9f0e8ec31631b8",
+  "B": "079edab32629244b7f13a0c8e91206045ccc2fbc4e4305787d052335864f89eb",
+  "diagnostic_only": true,
+  "runs": [
+    {
+      "arm": "A",
+      "version": "3.3.1",
+      "image_sha256": "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+      "editor_sha256": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+      "status": "pilot",
+      "rc": 0,
+      "raw": "a1447e69ba401e1feb41949a5c4e04c33d035c3cbe4f0963a141084a55f05d97",
+      "summary": "6088fbafafaaeefba1b0b5c6a42d12ae2ae4365d939835715331551558851758",
+      "log": "f5da0232751b4bb3276ecef6ca2a031f68826da45bdfc14bd80b8623298f159f",
+      "passed": false,
+      "states": {
+        "cold": {
+          "startup_ms": 12.015243000000002,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              7.725759,
+              7.725759,
+              1.602815
+            ],
+            "git": [
+              10.06866,
+              10.06866,
+              1.494798
+            ],
+            "cargo": [
+              16.014219,
+              16.014219,
+              1.317719
+            ],
+            "js": [
+              8.107211,
+              8.107211,
+              1.478596
+            ],
+            "path": [
+              6.615697,
+              6.615697,
+              1.239662
+            ],
+            "fuzzy": [
+              3.6374,
+              3.6374,
+              1.687
+            ]
+          },
+          "exceeded": [
+            "git",
+            "cargo",
+            "js"
+          ],
+          "first_over_8ms": {
+            "root": 1,
+            "git": 8,
+            "cargo": 12,
+            "js": 3,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "startup_ms": 12.1661065,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              6.495603,
+              6.495603,
+              1.476612
+            ],
+            "git": [
+              11.473511,
+              11.473511,
+              1.685717
+            ],
+            "cargo": [
+              15.538927,
+              15.538927,
+              1.302721
+            ],
+            "js": [
+              9.292247,
+              9.292247,
+              1.406262
+            ],
+            "path": [
+              7.382655,
+              7.382655,
+              1.624222
+            ],
+            "fuzzy": [
+              4.026017,
+              4.026017,
+              1.747539
+            ]
+          },
+          "exceeded": [
+            "git",
+            "cargo",
+            "js"
+          ],
+          "first_over_8ms": {
+            "root": 0,
+            "git": 6,
+            "cargo": 13,
+            "js": 5,
+            "path": 1,
+            "fuzzy": 0
+          }
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "version": "3.3.1",
+      "image_sha256": "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+      "editor_sha256": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+      "status": "pilot",
+      "rc": 0,
+      "raw": "1a9a21c53f0ca23eff52693aed45352a9e9e9e56bc63caf564a14db7e2dc8320",
+      "summary": "6088fbafafaaeefba1b0b5c6a42d12ae2ae4365d939835715331551558851758",
+      "log": "f5da0232751b4bb3276ecef6ca2a031f68826da45bdfc14bd80b8623298f159f",
+      "passed": false,
+      "states": {
+        "cold": {
+          "startup_ms": 8.1016085,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              13.654964,
+              13.654964,
+              0.824658
+            ],
+            "git": [
+              18.659966,
+              18.659966,
+              0.717076
+            ],
+            "cargo": [
+              23.477615,
+              23.477615,
+              0.64035
+            ],
+            "js": [
+              12.192154,
+              12.192154,
+              0.625077
+            ],
+            "path": [
+              12.0615,
+              12.0615,
+              0.795224
+            ],
+            "fuzzy": [
+              6.285194,
+              6.285194,
+              1.117976
+            ]
+          },
+          "exceeded": [
+            "root",
+            "git",
+            "cargo",
+            "js",
+            "path"
+          ],
+          "first_over_8ms": {
+            "root": 23,
+            "git": 30,
+            "cargo": 30,
+            "js": 30,
+            "path": 23,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "startup_ms": 7.2572025,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              12.971002,
+              12.971002,
+              0.808625
+            ],
+            "git": [
+              17.182419,
+              17.182419,
+              0.701672
+            ],
+            "cargo": [
+              23.123159,
+              23.123159,
+              0.532161
+            ],
+            "js": [
+              12.758824,
+              12.758824,
+              0.715186
+            ],
+            "path": [
+              11.269162,
+              11.269162,
+              0.756849
+            ],
+            "fuzzy": [
+              6.280165,
+              6.280165,
+              1.031366
+            ]
+          },
+          "exceeded": [
+            "root",
+            "git",
+            "cargo",
+            "js",
+            "path"
+          ],
+          "first_over_8ms": {
+            "root": 25,
+            "git": 30,
+            "cargo": 30,
+            "js": 30,
+            "path": 23,
+            "fuzzy": 0
+          }
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "version": "4.0.2",
+      "image_sha256": "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+      "editor_sha256": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+      "status": "pilot",
+      "rc": 0,
+      "raw": "e3c3b842ad78afd5f245fabae59e2ae26913dca8539b6fff1bf9e669d43552bb",
+      "summary": "ba18a1d1e345cb285ea5a1a2f80d2841d520bfd26b55dcb31f890519b61c92b7",
+      "log": "2cce884bad3e454c721d1edaceebe3f57e3cfacd7cebe923f53407e5d626eb62",
+      "passed": false,
+      "states": {
+        "cold": {
+          "startup_ms": 6.855609999999999,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              13.579454,
+              13.579454,
+              0.82538
+            ],
+            "git": [
+              17.417726,
+              17.417726,
+              0.704774
+            ],
+            "cargo": [
+              22.394987,
+              22.394987,
+              0.516117
+            ],
+            "js": [
+              13.058256,
+              13.058256,
+              0.555103
+            ],
+            "path": [
+              12.298809,
+              12.298809,
+              0.680638
+            ],
+            "fuzzy": [
+              5.85801,
+              5.85801,
+              1.077505
+            ]
+          },
+          "exceeded": [
+            "root",
+            "git",
+            "cargo",
+            "js",
+            "path"
+          ],
+          "first_over_8ms": {
+            "root": 22,
+            "git": 30,
+            "cargo": 30,
+            "js": 27,
+            "path": 27,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "startup_ms": 4.469709000000002,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              14.491466,
+              14.491466,
+              0.796916
+            ],
+            "git": [
+              18.210267,
+              18.210267,
+              0.640357
+            ],
+            "cargo": [
+              22.872636,
+              22.872636,
+              0.535339
+            ],
+            "js": [
+              12.680778,
+              12.680778,
+              0.670024
+            ],
+            "path": [
+              13.444539,
+              13.444539,
+              0.692206
+            ],
+            "fuzzy": [
+              5.885639,
+              5.885639,
+              1.074425
+            ]
+          },
+          "exceeded": [
+            "root",
+            "git",
+            "cargo",
+            "js",
+            "path"
+          ],
+          "first_over_8ms": {
+            "root": 25,
+            "git": 30,
+            "cargo": 30,
+            "js": 26,
+            "path": 22,
+            "fuzzy": 0
+          }
+        }
+      }
+    },
+    {
+      "arm": "A",
+      "version": "4.0.2",
+      "image_sha256": "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+      "editor_sha256": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+      "status": "pilot",
+      "rc": 0,
+      "raw": "6d7cf570a2e35a1a1d0bcd9be30c1143789f9d5e4bcc0bdb97f29cafb0b77125",
+      "summary": "ba18a1d1e345cb285ea5a1a2f80d2841d520bfd26b55dcb31f890519b61c92b7",
+      "log": "2cce884bad3e454c721d1edaceebe3f57e3cfacd7cebe923f53407e5d626eb62",
+      "passed": false,
+      "states": {
+        "cold": {
+          "startup_ms": 12.002415500000001,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              8.010983,
+              8.010983,
+              1.223249
+            ],
+            "git": [
+              10.358015,
+              10.358015,
+              0.986883
+            ],
+            "cargo": [
+              13.533049,
+              13.533049,
+              0.834452
+            ],
+            "js": [
+              7.47737,
+              7.47737,
+              0.907062
+            ],
+            "path": [
+              6.604109,
+              6.604109,
+              0.996376
+            ],
+            "fuzzy": [
+              3.698615,
+              3.698615,
+              1.205891
+            ]
+          },
+          "exceeded": [
+            "root",
+            "git",
+            "cargo"
+          ],
+          "first_over_8ms": {
+            "root": 2,
+            "git": 10,
+            "cargo": 13,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "startup_ms": 9.2073315,
+          "percent": 0.0,
+          "menu_p95_ms": {
+            "root": [
+              9.627771,
+              9.627771,
+              1.651451
+            ],
+            "git": [
+              13.933857,
+              13.933857,
+              1.239335
+            ],
+            "cargo": [
+              16.44153,
+              16.44153,
+              0.915527
+            ],
+            "js": [
+              9.569364,
+              9.569364,
+              1.041312
+            ],
+            "path": [
+              7.889993,
+              7.889993,
+              1.104495
+            ],
+            "fuzzy": [
+              4.61301,
+              4.61301,
+              1.415089
+            ]
+          },
+          "exceeded": [
+            "root",
+            "git",
+            "cargo",
+            "js"
+          ],
+          "first_over_8ms": {
+            "root": 6,
+            "git": 23,
+            "cargo": 27,
+            "js": 5,
+            "path": 1,
+            "fuzzy": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "head": "4a2a62c3f964b67935c8fd12992e52cc0fbccff8",
+  "merge": "ba65e17fa2ca126df7446caff3fbdb51be99b99b",
+  "workflow": 52651686082,
+  "job": 162938836739,
+  "conclusion": "failure",
+  "source": "workflow console",
+  "startup_ms": {
+    "fish/cold/1": 9.187,
+    "fish/cold/2": 7.008,
+    "fish/warm/1": 10.092,
+    "fish/warm/2": 9.023,
+    "fish-auto/cold/1": 18.404,
+    "fish-auto/cold/2": 17.731,
+    "fish-auto/warm/1": 18.164,
+    "fish-auto/warm/2": 17.319
+  },
+  "p95_ms": {
+    "fish/cold/root": [
+      2.995,
+      2.995,
+      0.197
+    ],
+    "fish/cold/git": [
+      2.69,
+      2.69,
+      0.183
+    ],
+    "fish/cold/cargo": [
+      2.908,
+      2.908,
+      0.181
+    ],
+    "fish/cold/js": [
+      2.675,
+      2.675,
+      0.174
+    ],
+    "fish/cold/path": [
+      2.513,
+      2.513,
+      0.175
+    ],
+    "fish/cold/fuzzy": [
+      3.011,
+      3.011,
+      0.195
+    ],
+    "fish/warm/root": [
+      2.767,
+      2.767,
+      0.186
+    ],
+    "fish/warm/git": [
+      2.51,
+      2.51,
+      0.174
+    ],
+    "fish/warm/cargo": [
+      2.75,
+      2.75,
+      0.177
+    ],
+    "fish/warm/js": [
+      2.447,
+      2.447,
+      0.169
+    ],
+    "fish/warm/path": [
+      2.386,
+      2.386,
+      0.172
+    ],
+    "fish/warm/fuzzy": [
+      2.762,
+      2.762,
+      0.189
+    ],
+    "fish-auto/cold/root": [
+      10.321,
+      10.321,
+      0.685
+    ],
+    "fish-auto/cold/git": [
+      17.108,
+      17.108,
+      0.585
+    ],
+    "fish-auto/cold/cargo": [
+      26.798,
+      26.798,
+      0.586
+    ],
+    "fish-auto/cold/js": [
+      14.915,
+      14.915,
+      0.598
+    ],
+    "fish-auto/cold/path": [
+      12.585,
+      12.585,
+      0.7
+    ],
+    "fish-auto/cold/fuzzy": [
+      5.094,
+      5.094,
+      0.69
+    ],
+    "fish-auto/warm/root": [
+      10.374,
+      10.374,
+      0.72
+    ],
+    "fish-auto/warm/git": [
+      17.446,
+      17.446,
+      0.589
+    ],
+    "fish-auto/warm/cargo": [
+      27.121,
+      27.121,
+      0.6
+    ],
+    "fish-auto/warm/js": [
+      14.95,
+      14.95,
+      0.618
+    ],
+    "fish-auto/warm/path": [
+      12.914,
+      12.914,
+      0.713
+    ],
+    "fish-auto/warm/fuzzy": [
+      5.185,
+      5.185,
+      0.706
+    ]
+  }
+}

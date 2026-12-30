@@ -1,0 +1,468 @@
+{
+  "commit": "4a2a62c3f964b67935c8fd12992e52cc0fbccff8",
+  "archive": "97a4c6c55c64a5f75e4bb9de658bdeebe4f8ab7e4ecb0bcc400d807acbf51c6d",
+  "original": "1dfc974a9719d4df4b77ff75f3200d3d3def6229a7292e652d57613cf78ac7e2",
+  "candidate": "3a7a21f1417ad8561348c68ed8dd3e5da90cabe47c31dd0ceb6ed58aa2e6e401",
+  "driver": "21a91c997206feaef4a9ac3ffe29063d6a6a26134515e54941479a83e733d0c5",
+  "harness": {
+    "stub": "e13c90b002f558e5ce50d69754207f590d8a16ffb126ab342d51289ec9b57fce",
+    "context": "d10d9273032a10f8636cabcfc98d4fc82886d325b77194b18dda583ee3572634",
+    "observe": "8c6fb9af19fb95f3accc64dc6758a4d1dd837b8ac4b39f07c35ded7f047c7566"
+  },
+  "systems": [
+    "ubuntu-24.04"
+  ],
+  "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+  "order": "ABCD",
+  "results": [
+    {
+      "arm": "A",
+      "rc": 0,
+      "log": "5ef1525da7c406c2b00735fc44ceb5b9ebc61a6e4ec8854f009cf2f394015647",
+      "results": "fb33bc3d8288854ea9547ebc960c1e0e474175c15e24510a518cd4bb34041210",
+      "status": "observed",
+      "events": [
+        {
+          "additional_topics": 0,
+          "application_topics": 1,
+          "elapsed_ms": 451,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        {
+          "additional_topics": 0,
+          "application_topics": 0,
+          "elapsed_ms": 1206,
+          "observed": 1,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        {
+          "additional_topics": 0,
+          "application_topics": 0,
+          "elapsed_ms": 1200,
+          "observed": 1,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        }
+      ],
+      "calls": [
+        {
+          "domain": "70",
+          "phase": "init"
+        },
+        {
+          "domain": "70",
+          "phase": "first"
+        },
+        {
+          "domain": "70",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "70",
+          "phase": "exit"
+        },
+        {
+          "domain": "72",
+          "phase": "init"
+        },
+        {
+          "domain": "72",
+          "phase": "first"
+        },
+        {
+          "domain": "72",
+          "phase": "second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "72",
+          "phase": "exit"
+        },
+        {
+          "domain": "71",
+          "phase": "init"
+        },
+        {
+          "domain": "71",
+          "phase": "first"
+        },
+        {
+          "domain": "71",
+          "phase": "second"
+        },
+        {
+          "domain": "71",
+          "phase": "closed_second"
+        },
+        {
+          "domain": "71",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "71",
+          "phase": "exit"
+        }
+      ],
+      "receipt": "fedc25f73467da210d1ff03ae2c84adc617c0a77e2801ba2743e9df3ffcf64e9",
+      "test": "97eab5bb2d53f68f65f4f64af43dd6dfab8a9b492c265dcb83cf84c369289597"
+    },
+    {
+      "arm": "B",
+      "rc": 0,
+      "log": "d4a9b4ff83e4430a31a78101f437b7201e25b894acf1904ce3ece0749462de8a",
+      "results": "4d04e5d38ab94dc7ac4f5ab4cdb4b60386afa82a26dfcb6bcc063cfa00b58572",
+      "status": "observed",
+      "events": [
+        {
+          "additional_topics": 0,
+          "application_topics": 1,
+          "elapsed_ms": 441,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": false
+        },
+        {
+          "additional_topics": 0,
+          "application_topics": 0,
+          "elapsed_ms": 1182,
+          "observed": 1,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": false
+        },
+        {
+          "additional_topics": 0,
+          "application_topics": 1,
+          "elapsed_ms": 1105,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": 500,
+          "rejoin_started_ms": 499,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": true
+        }
+      ],
+      "calls": [
+        {
+          "domain": "70",
+          "phase": "init"
+        },
+        {
+          "domain": "70",
+          "phase": "first"
+        },
+        {
+          "domain": "70",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "70",
+          "phase": "exit"
+        },
+        {
+          "domain": "72",
+          "phase": "init"
+        },
+        {
+          "domain": "72",
+          "phase": "first"
+        },
+        {
+          "domain": "72",
+          "phase": "second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "72",
+          "phase": "exit"
+        },
+        {
+          "domain": "71",
+          "phase": "init"
+        },
+        {
+          "domain": "71",
+          "phase": "first"
+        },
+        {
+          "domain": "71",
+          "phase": "second"
+        },
+        {
+          "domain": "71",
+          "phase": "third"
+        },
+        {
+          "domain": "71",
+          "phase": "closed_third"
+        },
+        {
+          "domain": "71",
+          "phase": "closed_second"
+        },
+        {
+          "domain": "71",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "71",
+          "phase": "exit"
+        }
+      ],
+      "receipt": "fa88843d6e3f0059f2e956347c36fe51e06fb6eae1b1dad7aeb899a793c685c7",
+      "test": "0fd4ebc6662addd4871ab29d9b209c673f163b46115a02617f1cf28ab1f92d14"
+    },
+    {
+      "arm": "C",
+      "rc": 0,
+      "log": "77b8961743a800714aee7da7f890f5c87ad7c28c9500069adc10f8023edd2869",
+      "results": "83ff0534b119d0fbeb8ddbc43add9c47b88ac1359466e020494815af8423dae5",
+      "status": "observed",
+      "events": [
+        {
+          "additional_topics": 0,
+          "application_topics": 1,
+          "elapsed_ms": 448,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": false
+        },
+        {
+          "additional_topics": 0,
+          "application_topics": 0,
+          "elapsed_ms": 1221,
+          "observed": 1,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": false
+        },
+        {
+          "additional_topics": 0,
+          "application_topics": 0,
+          "elapsed_ms": 1221,
+          "observed": 1,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": false
+        }
+      ],
+      "calls": [
+        {
+          "domain": "70",
+          "phase": "init"
+        },
+        {
+          "domain": "70",
+          "phase": "first"
+        },
+        {
+          "domain": "70",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "70",
+          "phase": "exit"
+        },
+        {
+          "domain": "72",
+          "phase": "init"
+        },
+        {
+          "domain": "72",
+          "phase": "first"
+        },
+        {
+          "domain": "72",
+          "phase": "second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "72",
+          "phase": "exit"
+        },
+        {
+          "domain": "71",
+          "phase": "init"
+        },
+        {
+          "domain": "71",
+          "phase": "first"
+        },
+        {
+          "domain": "71",
+          "phase": "second"
+        },
+        {
+          "domain": "71",
+          "phase": "closed_second"
+        },
+        {
+          "domain": "71",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "71",
+          "phase": "exit"
+        }
+      ],
+      "receipt": "fedc25f73467da210d1ff03ae2c84adc617c0a77e2801ba2743e9df3ffcf64e9",
+      "test": "0fd4ebc6662addd4871ab29d9b209c673f163b46115a02617f1cf28ab1f92d14"
+    },
+    {
+      "arm": "D",
+      "rc": 0,
+      "log": "316b2a7d5b1c6492832cbda6de15e4d596d2333f9a8e2b344b46384d19636035",
+      "results": "36b487c2e576b325de7fe3f037742a987a25b01154f85b2d05720dbd4d6d48db",
+      "status": "observed",
+      "events": [
+        {
+          "additional_topics": 0,
+          "application_topics": 1,
+          "elapsed_ms": 448,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": false
+        },
+        {
+          "additional_topics": 0,
+          "application_topics": 0,
+          "elapsed_ms": 1188,
+          "observed": 1,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false,
+          "topic_after_empty": false
+        },
+        {
+          "elapsed_ms": 0,
+          "observed": null,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "resource": "topic",
+          "status": "not-sourced",
+          "topic_after_cancel": false,
+          "topic_after_empty": true
+        }
+      ],
+      "calls": [
+        {
+          "domain": "70",
+          "phase": "init"
+        },
+        {
+          "domain": "70",
+          "phase": "first"
+        },
+        {
+          "domain": "70",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "70",
+          "phase": "exit"
+        },
+        {
+          "domain": "72",
+          "phase": "init"
+        },
+        {
+          "domain": "72",
+          "phase": "first"
+        },
+        {
+          "domain": "72",
+          "phase": "second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_second"
+        },
+        {
+          "domain": "72",
+          "phase": "closed_first"
+        },
+        {
+          "domain": "72",
+          "phase": "exit"
+        }
+      ],
+      "receipt": "4132fcbc1b638ebebc856013ac601e1b15b0705d283143428a8debefde8ab6eb",
+      "test": "0fd4ebc6662addd4871ab29d9b209c673f163b46115a02617f1cf28ab1f92d14"
+    }
+  ],
+  "diagnostic_only": true,
+  "synthetic_graph": true,
+  "build_logs": {
+    "unit": "7a584f87ddfb31fc5857b8f2c7dd0b643e00429050de3358368a0874e6b80efa",
+    "build": "20d8785a10f76ed45e63f0da6852949de5f8c06c8579409347347c0127be2c21",
+    "clippy": "22ce5c9d7033e9c746216fc8f70ceb196854b4d41a22f11f2fb6a5034cf17f54",
+    "trial": "4e51ebed47285f7be7b117ef48c70f1926c8c671665ca3e53a59a9686a9a6367"
+  },
+  "build_driver": "af8cd70e4fa3b452cec55db046104d6d6cd0808633052232322d857d5922172d",
+  "plan_sha256": "611e026dabe7a9388bb252459ed77b22229d31dba47e38b04036a665d1919edb",
+  "summary_sha256": "40ba907d4abde5ed22b36839570760cd6fe83d8b0e93814bb489683be3e56b2b",
+  "patch_sha256": "fdb32b4a465fb5f89699aa8124ef0a67d45f367d0a5a1ea962e5c05dffdc6c52"
+}
