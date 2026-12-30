@@ -1,0 +1,5669 @@
+{
+  "commits": [
+    "5fdbe4362b857ea634c7d6c4872b64467de1ba05",
+    "875015a5d67e67e9d932659983b5cc938395105c",
+    "50d5f572174eb5c91920c8b718948bb96675445f"
+  ],
+  "source": {
+    "ADAPTER": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+    "test": "1abe15e5ea8fbb2b633ab36350795c304c28c17b178632f4f8c93232fcbd6296",
+    "host": "6cc961722ff87951de5f2c624d895834183945f9e9078ddb4a419fd9366fe4b1"
+  },
+  "diagnostic_only": true,
+  "audit": "b87286d15a2d54c9a67cba24f57de995654ea796085336c027e22682e58dced2",
+  "batches": {
+    "main1": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "7580fa0ecc7ddcfca29ac2e7b5eeab079c7bc88c7aeab737b3e03860ef4a4d25",
+      "driver": "9547b68e5abd5f127ec65696a9e57c4d90171cb38fa434c78df803d54b604b66",
+      "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+      "adapter": "fa52954f134291377af171f6e47942cc7c5fd42387080d2987bc0e92366adaf4",
+      "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+      "items": [
+        {
+          "log": "27e857480d0151c695aef62dfdb28d48c3fe522b9f3b88e7a67936828c2859c9",
+          "exit": 0,
+          "profile": "overlay_resize",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "7a6757a465319a39e8a273c521c7dc6e7d6cea5447ab3270f4034a2a48d356a7"
+        },
+        {
+          "log": "ccea86639781c6ec15bbec6cd567cae245a7f21385ace642e61319eb89ef0fdb",
+          "exit": 101,
+          "profile": "ps51-2.0.0",
+          "passed": 5,
+          "failed": 1,
+          "ignored": 2,
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "56b02111f8c59a67aa10a06c6ded3c014fbc4c0bee485c51ab71d2d6d81c6d26",
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111"
+        },
+        {
+          "log": "dbfdeb9049318ff7a164b4c95b0f6346daf761cd2c390e80922b83c12f7f7b08",
+          "exit": 0,
+          "profile": "ps51-2.4.5",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111"
+        },
+        {
+          "log": "cf966bbf69f1379a81258f8b36f4eb40b540abf9fe4b38890d4ea5f78fb72bf4",
+          "exit": 0,
+          "profile": "ps7-2.4.5",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111"
+        },
+        {
+          "log": "5a2b824d36da728579eac70750f1fae1564fa795c1bfb343365763ba5829977a",
+          "exit": 0,
+          "profile": "ps77-2.4.5",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111"
+        }
+      ]
+    },
+    "edge1": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "8f05c9020eb1b1d82b4b3d02e88f4a0c2dbbdbcd8a688c27943bc70bfa99316c",
+      "driver": "0263f1bb1c8b9c9d55da3806bc3376a8e6cd5812b462abdafaa7c90736ca476d",
+      "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+      "adapter": "fa52954f134291377af171f6e47942cc7c5fd42387080d2987bc0e92366adaf4",
+      "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+      "items": [
+        {
+          "log": "068f228b5fc9cf1f37af657fcbc0f6094bfd38723c3c14839e8e1d704e00062c",
+          "exit": 101,
+          "fixture": "07563a80517a9a05478a34c0c535afae47ef25217f21d8ab27a00d49a523739e",
+          "group": "A",
+          "cells": 81,
+          "test": "825efb970509651b693ca4d7b587d8cd6c186ef0eb6937259f6e767bc285944e",
+          "exe": "ffd7276332ba783cf0d84bc4e26df65e80c310ba0aeb3df04b79c622334a543f",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "f01777a979499db0dd6b20c719428468a68b44e3bb0625298c2b31cba2a734c4"
+          }
+        },
+        {
+          "log": "0c3fa38be61254c698a879762c94a9543c5446172dc7e2558eac58f584b2c2e2",
+          "exit": 101,
+          "fixture": "a7a51747120013fd70af1be37508562578975854edcbaee4dc16f8d487d4765a",
+          "group": "B",
+          "cells": 81,
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+          "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "ce7441f59e14235101f0c372121139fee30bea9a8c258209909fbd4a23904fe3"
+          }
+        },
+        {
+          "log": "bd6422b2a99c6eca2543c054acbe6858f2feabd5803b9c282b4ba59f92fbbfc4",
+          "exit": 101,
+          "fixture": "a7a51747120013fd70af1be37508562578975854edcbaee4dc16f8d487d4765a",
+          "group": "B",
+          "cells": 80,
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+          "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+          "failed_after_t": true,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "0c06758fba2cf95a08fa84f7548dc2b1fb9d9a15685e4aadbe3c413e42cd5959"
+          },
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "1d74b6b24cd854df4d23382b741b30015e40eb7a84cbfc7b6f1d6a6e055bc1b2"
+          }
+        },
+        {
+          "log": "3f8a410d185eae9a1ebeba1ed08ee9fdae2f667f9eefc5746669a8695a83cceb",
+          "exit": 101,
+          "fixture": "07563a80517a9a05478a34c0c535afae47ef25217f21d8ab27a00d49a523739e",
+          "group": "A",
+          "cells": 80,
+          "test": "825efb970509651b693ca4d7b587d8cd6c186ef0eb6937259f6e767bc285944e",
+          "exe": "ffd7276332ba783cf0d84bc4e26df65e80c310ba0aeb3df04b79c622334a543f",
+          "failed_after_t": true,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "6a7ee100b55e6a52b64b3ca972030b69a5067a21f4298b44c5b6725ea23f8bbd"
+          },
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "ce472867182fb72ce3e92d02c4c3ce89e926fb11fdddaa6b5a636814fd35103f"
+          }
+        },
+        {
+          "log": "f51d73793cf8c072644616fd4b3d3db398846be0eb96d82becc65a1540c687cb",
+          "exit": 101,
+          "fixture": "07563a80517a9a05478a34c0c535afae47ef25217f21d8ab27a00d49a523739e",
+          "group": "A",
+          "cells": 82,
+          "test": "825efb970509651b693ca4d7b587d8cd6c186ef0eb6937259f6e767bc285944e",
+          "exe": "ffd7276332ba783cf0d84bc4e26df65e80c310ba0aeb3df04b79c622334a543f",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "f75f1cf31ba4875efa977f5c932bab8a2a5b877afd7741814ed3c1465a945de3"
+          }
+        },
+        {
+          "log": "18da1cff724e4872ab9fd7d645f1b5adcd112c32f09a76d9ddb17dc90c29dd5d",
+          "exit": 101,
+          "fixture": "a7a51747120013fd70af1be37508562578975854edcbaee4dc16f8d487d4765a",
+          "group": "B",
+          "cells": 82,
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+          "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "267dfa698b37c28481f4e85791a7f84732a37329d9428ee30490b0032007cdc8"
+          }
+        },
+        {
+          "log": "7de67020e02506a20f820dfe8a6375a906d6767aa4d686a9ffa5cbc76c3d366a",
+          "exit": 101,
+          "fixture": "a7a51747120013fd70af1be37508562578975854edcbaee4dc16f8d487d4765a",
+          "group": "B",
+          "cells": 82,
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+          "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "662f38c64ec4060959d69988191acd7984468422694f059dfe6c04a4a11ccf24"
+          }
+        },
+        {
+          "log": "0bd0cb6f79287da3c5c7f87106236838de2e69ecfb55cb469a79fa10b362c031",
+          "exit": 101,
+          "fixture": "07563a80517a9a05478a34c0c535afae47ef25217f21d8ab27a00d49a523739e",
+          "group": "A",
+          "cells": 82,
+          "test": "825efb970509651b693ca4d7b587d8cd6c186ef0eb6937259f6e767bc285944e",
+          "exe": "ffd7276332ba783cf0d84bc4e26df65e80c310ba0aeb3df04b79c622334a543f",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "f9971d9a0f34712621b8cd142d209f63919a8945d726593887cb848059fbedd2"
+          }
+        },
+        {
+          "log": "b27f6fd0d0e8e35ab527829643b53f2457fa59dfc4960e2b67f701456b052d14",
+          "exit": 101,
+          "fixture": "07563a80517a9a05478a34c0c535afae47ef25217f21d8ab27a00d49a523739e",
+          "group": "A",
+          "cells": 80,
+          "test": "825efb970509651b693ca4d7b587d8cd6c186ef0eb6937259f6e767bc285944e",
+          "exe": "ffd7276332ba783cf0d84bc4e26df65e80c310ba0aeb3df04b79c622334a543f",
+          "failed_after_t": true,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "1040aaf989ca1e0390ba96d4b52dff4b7b31a178c60afabc6e630953900c2c25"
+          },
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "78c7051db18887a4afb39e52370e2444dec6468ea754a97089955194aa49834b"
+          }
+        },
+        {
+          "log": "d2fb1426db2d53c15019c034ec3f8fdc85a2465e25e4fc88298741970778842e",
+          "exit": 101,
+          "fixture": "a7a51747120013fd70af1be37508562578975854edcbaee4dc16f8d487d4765a",
+          "group": "B",
+          "cells": 80,
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+          "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+          "failed_after_t": true,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "4d410cf34fc67f320413ca23436c9723b122b15d7ff6a9ab7160a2b1737ef4a3"
+          },
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "c2acee02518129b7696316f79b1398d219ae16c989a4ebd0cdbffadac4ace49c"
+          }
+        },
+        {
+          "log": "f95350bde5e93134f28b568eb7ce697454bc7fc4fad47468bcda7165817eda84",
+          "exit": 101,
+          "fixture": "a7a51747120013fd70af1be37508562578975854edcbaee4dc16f8d487d4765a",
+          "group": "B",
+          "cells": 81,
+          "test": "5629bf01f275d965375b6a7245fe92ee15a94483e82641a3e84418c1b0730111",
+          "exe": "7fdb6212cf7436c16809c0d5e714d0b63d609e03dc60cfd5b2cbd94112460cc0",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "49c5311bcdb70549b7c20aeb921396dbca1308fb1f07e377c00b83fc10ffb8f8"
+          }
+        },
+        {
+          "log": "8fcc48cd59fb84f8832298e4730fbcc6272ecb9f104e4c771a7c3bbb1ae732bc",
+          "exit": 101,
+          "fixture": "07563a80517a9a05478a34c0c535afae47ef25217f21d8ab27a00d49a523739e",
+          "group": "A",
+          "cells": 81,
+          "test": "825efb970509651b693ca4d7b587d8cd6c186ef0eb6937259f6e767bc285944e",
+          "exe": "ffd7276332ba783cf0d84bc4e26df65e80c310ba0aeb3df04b79c622334a543f",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "6c0ab5507a48f00c36256f2ef71d4978377da91ab6963a223aef7d6b3c8d83d2"
+          }
+        }
+      ]
+    },
+    "shape1": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "8d1cb73d1dc349a3113e1f3ed2950f291ed356a9eea9e7450933fda8f274bdbe",
+      "driver": "6bd1135d29a1f6067d4cb4dfdb1cddee6924be7c5cea93477892d0649566c09a",
+      "test": "cdb9a4dc219e568aa20eebab831ff0d27023f1e4a7993a6b1d5bb27bf867c211",
+      "adapter": "03686c4420a7b4f9185bcef481ca8e1f130ede0067afc0edf6996ccbe9b4439f",
+      "exe": "3101985f3fb6cdd8b45b1d69deeb6bfa596b2fc38f0ce01b401699a9e0104cc3",
+      "items": [
+        {
+          "log": "d26930c397d996d9a24cab87021e1e048cbbd94a5be04fde46ba4058c2044a1a",
+          "exit": 101,
+          "fixture": "0fe9d5a4e18618c84234772f5c5a2c1a05ad0455ba6da63dc16100280fc5b5d2",
+          "group": "B",
+          "cells": 80,
+          "test": "cdb9a4dc219e568aa20eebab831ff0d27023f1e4a7993a6b1d5bb27bf867c211",
+          "exe": "3101985f3fb6cdd8b45b1d69deeb6bfa596b2fc38f0ce01b401699a9e0104cc3",
+          "failed_after_t": true,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "e55c35e27bb7495f7ca51be01a033a2f600f04db5b4fe626dead6a9272206dcf"
+          },
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "b5edfa5c9efcaa8a502e1bdf9b653f5de590c3fa5e6f4c3910263a3c3090f880"
+          },
+          "probe": "ce8504b12dec205eb02c7d64bcf0a0cb7ff689d8c621add634018f76494cb4a5"
+        },
+        {
+          "log": "01b29a6dde7ed44ec41a0f08ccc520924e75ce9f629a7239f26382f4539dd60c",
+          "exit": 101,
+          "fixture": "0fe9d5a4e18618c84234772f5c5a2c1a05ad0455ba6da63dc16100280fc5b5d2",
+          "group": "B",
+          "cells": 81,
+          "test": "cdb9a4dc219e568aa20eebab831ff0d27023f1e4a7993a6b1d5bb27bf867c211",
+          "exe": "3101985f3fb6cdd8b45b1d69deeb6bfa596b2fc38f0ce01b401699a9e0104cc3",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "49865a1447cb1b2664c8a252db8abcb660e28d62b56b1659ea185592ad6bd677"
+          },
+          "probe": "eb1ab0c43e69d2839124683cb2bedde61c5f4230dd30a20587e8862792be18b5"
+        },
+        {
+          "log": "8b0ce15b15bcf770a72856e718d6f08c4d8c506ca817c29aa47e0425c2074c41",
+          "exit": 0,
+          "fixture": "0fe9d5a4e18618c84234772f5c5a2c1a05ad0455ba6da63dc16100280fc5b5d2",
+          "group": "B",
+          "cells": 79,
+          "test": "cdb9a4dc219e568aa20eebab831ff0d27023f1e4a7993a6b1d5bb27bf867c211",
+          "exe": "3101985f3fb6cdd8b45b1d69deeb6bfa596b2fc38f0ce01b401699a9e0104cc3",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              79,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "37b1845cd6986d116468eb0978b4fcb03b53ec10868ee7264af65ac6c82f3ca4"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                75
+              ],
+              [
+                11,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "a27a43dfbeb6d25f246fef202584aba3b27e5d34457e65fd3ed5f983ec56a2a0"
+          },
+          "probe": "2e078fb471b30f22e78006bb90e08af1d0e4e724e08d6f98641be932f3e627be"
+        },
+        {
+          "log": "3f4fa746a7ed3db372e4da5ae18573c58fc7b744904ba927efba66efeb78825f",
+          "exit": 101,
+          "fixture": "0fe9d5a4e18618c84234772f5c5a2c1a05ad0455ba6da63dc16100280fc5b5d2",
+          "group": "B",
+          "cells": 82,
+          "test": "cdb9a4dc219e568aa20eebab831ff0d27023f1e4a7993a6b1d5bb27bf867c211",
+          "exe": "3101985f3fb6cdd8b45b1d69deeb6bfa596b2fc38f0ce01b401699a9e0104cc3",
+          "failed_after_t": false,
+          "final": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [],
+            "target": 1,
+            "sha": "7ff96f70940aa8ae47da56f31a571cefd7484e772560a0dd37d703b9c6bfd917"
+          },
+          "probe": "65f25f333076f983fbfc98a1a44b3766e92bc068f099313c15f0db43c16da7e3"
+        }
+      ]
+    },
+    "try1": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "ec6a61bfe2b9d644a66d1e7360af32c1df1408d1cc7cb30fa677f437c940cffc",
+      "driver": "7653cc99b1a3cfd74a83404280c42fe0112450bd1cfe4150cb178d1cfc1fa4d4",
+      "test": "4817c5f2f33985dbfe06ff077b5dd4c26e25d2e7bf7bf41e6d75d35fc9258133",
+      "adapter": "af7512ef2c142fcc83c894df45a62c6146fd442197a417b811969c9679ecc530",
+      "exe": "06738fd5871054c1620781c4eee771ee4ec4d63ab424c3e637fd93d44bfc5ba0",
+      "items": [
+        {
+          "log": "1f43ba98ca8a90843100aa327ae576afe2a3c9470d595b3b6376783a66d1ea46",
+          "exit": 0,
+          "fixture": "7b181053c309c7040f5778eaaa70d44b90b062f41f6b270877d1aac2858b431b",
+          "group": "B",
+          "cells": 80,
+          "test": "4817c5f2f33985dbfe06ff077b5dd4c26e25d2e7bf7bf41e6d75d35fc9258133",
+          "exe": "06738fd5871054c1620781c4eee771ee4ec4d63ab424c3e637fd93d44bfc5ba0",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                8,
+                76
+              ],
+              [
+                9,
+                76
+              ],
+              [
+                10,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "7b0cae9b8e8670bdad4a8d81014df8e1615a7ff00722dc91c34255c6bf2d5783"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              81,
+              11
+            ],
+            "prompts": [
+              [
+                7,
+                76
+              ],
+              [
+                8,
+                76
+              ],
+              [
+                9,
+                76
+              ],
+              [
+                10,
+                76
+              ],
+              [
+                11,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "538386c2e921e8ca0eb8672416a5c09031e0ffad3b4e2e2ca270adef90ebdc04"
+          },
+          "probe": "2263fe5d9f912e6507047ec35556617c851ec1deed1803510a478dd640aee606"
+        },
+        {
+          "log": "29365f9efceb0818cb521d51cac03f1da04f88859dcf8b1186c5e0c081d00c07",
+          "exit": 0,
+          "fixture": "7b181053c309c7040f5778eaaa70d44b90b062f41f6b270877d1aac2858b431b",
+          "group": "B",
+          "cells": 81,
+          "test": "4817c5f2f33985dbfe06ff077b5dd4c26e25d2e7bf7bf41e6d75d35fc9258133",
+          "exe": "06738fd5871054c1620781c4eee771ee4ec4d63ab424c3e637fd93d44bfc5ba0",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              79,
+              11
+            ],
+            "prompts": [
+              [
+                9,
+                77
+              ],
+              [
+                10,
+                77
+              ]
+            ],
+            "target": 1,
+            "sha": "fe1bc57954053f64cb88346ac083d86d0e13cf64d0b7a83e593150d3d5312b19"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              82,
+              11
+            ],
+            "prompts": [
+              [
+                8,
+                77
+              ],
+              [
+                10,
+                77
+              ],
+              [
+                11,
+                77
+              ]
+            ],
+            "target": 1,
+            "sha": "109563d6127777c64199d53db85a1a670e1b4fa3b6bbed905ed9a7173a06ac2c"
+          },
+          "probe": "c14e4ff35efe87375ab0766951b357932c3f44ac58f882d1f5c8936fd6cace63"
+        },
+        {
+          "log": "701d4fdbf1a85cfa6707c055f4359f142d740fd8a4004cc2497695fe0a03122c",
+          "exit": 0,
+          "fixture": "7b181053c309c7040f5778eaaa70d44b90b062f41f6b270877d1aac2858b431b",
+          "group": "B",
+          "cells": 79,
+          "test": "4817c5f2f33985dbfe06ff077b5dd4c26e25d2e7bf7bf41e6d75d35fc9258133",
+          "exe": "06738fd5871054c1620781c4eee771ee4ec4d63ab424c3e637fd93d44bfc5ba0",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              23
+            ],
+            "prompts": [
+              [
+                11,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "5a79f44f7332ec6f8f9124ed41aa4baf1985ad56ecac3bf3267e07edc47c76ae"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              80,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                75
+              ],
+              [
+                11,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "319539a215cf5d38cb652395a8ab46567da0c192203b606527dc1dace122e466"
+          },
+          "probe": "87488e464cfb03c025d142b0a8c54634c1fd2da2aaffa9b674f126167994a127"
+        },
+        {
+          "log": "31cd9597da15b8f62af0f961a4fefaf02b9d3755fd15feae5e50c7cf3716d7cf",
+          "exit": 0,
+          "fixture": "7b181053c309c7040f5778eaaa70d44b90b062f41f6b270877d1aac2858b431b",
+          "group": "B",
+          "cells": 82,
+          "test": "4817c5f2f33985dbfe06ff077b5dd4c26e25d2e7bf7bf41e6d75d35fc9258133",
+          "exe": "06738fd5871054c1620781c4eee771ee4ec4d63ab424c3e637fd93d44bfc5ba0",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              1,
+              12
+            ],
+            "prompts": [
+              [
+                10,
+                78
+              ],
+              [
+                11,
+                78
+              ]
+            ],
+            "target": 1,
+            "sha": "fe07f531b4dca521f158537ebd070d24b79a1169e10fecf5586a644d4a6c273c"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              83,
+              11
+            ],
+            "prompts": [
+              [
+                8,
+                78
+              ],
+              [
+                10,
+                78
+              ],
+              [
+                11,
+                78
+              ]
+            ],
+            "target": 1,
+            "sha": "af225d9f3a93cacfacd4126cfa022e6800e9f6974195ee1907a4cc7e8c7cf0bd"
+          },
+          "probe": "b3574b0e20ec14be69a507190aaf06cfc5271ee04869a24a2dbb9e591f40a2f4"
+        },
+        {
+          "log": "52b418598acb723ebbfe1c7a0cc1d471c0f659a5321c078602df26d9a450f700",
+          "exit": 0,
+          "fixture": "7b181053c309c7040f5778eaaa70d44b90b062f41f6b270877d1aac2858b431b",
+          "group": "B",
+          "cells": 83,
+          "test": "4817c5f2f33985dbfe06ff077b5dd4c26e25d2e7bf7bf41e6d75d35fc9258133",
+          "exe": "06738fd5871054c1620781c4eee771ee4ec4d63ab424c3e637fd93d44bfc5ba0",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              3,
+              11
+            ],
+            "prompts": [
+              [
+                8,
+                79
+              ],
+              [
+                9,
+                79
+              ],
+              [
+                10,
+                79
+              ]
+            ],
+            "target": 1,
+            "sha": "0147eb489056a2911dafb412bbb48296a56b68e3389b5cdbde938fab35ff983e"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              84,
+              11
+            ],
+            "prompts": [
+              [
+                7,
+                79
+              ],
+              [
+                9,
+                79
+              ],
+              [
+                11,
+                79
+              ]
+            ],
+            "target": 1,
+            "sha": "e541f7a320731d51a48788660482ef7d80bb325de6abdf66cb1559907eb7fbe8"
+          },
+          "probe": "39a0a6ac64448933aac0561ffee9b512858edd729bd1797d260f97e6168b3d41"
+        }
+      ]
+    },
+    "try2": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "f44553da5dd8d9321da8d03782098b837b02a92688241b70b542751910d76b26",
+      "driver": "f700be19b28a6aa168e3995ae65d7a9c4a3173ffae986d15d82e38edb6ba8342",
+      "test": "3b84c3edf2913cc954b88f7e622bb71acd7a5da15576d8ee295935e2a9911f82",
+      "adapter": "abfdf9fe0cfc974f1f7f37bd0b87649b05d243c39487fb02042da24e39e9986b",
+      "exe": "bdade6b961ca7e73571d86db607e035eac441633b8fefa01b476f6f083ba9aaf",
+      "items": [
+        {
+          "log": "3a977ae9ddd383beab2b0bb017d701abe5075e4099e66010e11b3023e040bc41",
+          "exit": 0,
+          "fixture": "3e6379706c3a675f31cf0908e14ff513f2a9a7ac5c521616eb176543583ed798",
+          "group": "B",
+          "cells": 80,
+          "test": "3b84c3edf2913cc954b88f7e622bb71acd7a5da15576d8ee295935e2a9911f82",
+          "exe": "bdade6b961ca7e73571d86db607e035eac441633b8fefa01b476f6f083ba9aaf",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "1068944cd2a950f9e7f73b168e3ab48fbd26d02f9cff6ac9183d7af327841d61"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "08af60bf5f53b0d74bfac24914949d718d650e98c8a712e9a6b7ff80279cc798"
+          },
+          "probe": "cbcb7824f92cb08c2efd42c99c623f498e85772117221fdd11c4c8c0dc154f88"
+        },
+        {
+          "log": "22e08a0ec0fc81f95ebfabcab6de41e9522d6ce98fbb2060020b7b69b139b4f7",
+          "exit": 0,
+          "fixture": "3e6379706c3a675f31cf0908e14ff513f2a9a7ac5c521616eb176543583ed798",
+          "group": "B",
+          "cells": 81,
+          "test": "3b84c3edf2913cc954b88f7e622bb71acd7a5da15576d8ee295935e2a9911f82",
+          "exe": "bdade6b961ca7e73571d86db607e035eac441633b8fefa01b476f6f083ba9aaf",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                77
+              ]
+            ],
+            "target": 1,
+            "sha": "eac3a860c9b3c45d20f9c57d73eaf8ff103fff974a889a7e43d175d43d24f8d0"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              2,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                77
+              ]
+            ],
+            "target": 1,
+            "sha": "07fa3bac637210be45d2e3c6a90b601bf4f8e40fa00bc30828fdb89666bdf7e2"
+          },
+          "probe": "4f672fd24642128eed28f66ba9fb08b605212505b1a70464eee879150cf78bd2"
+        },
+        {
+          "log": "88778074977778e061f8b9f63784f07bf7741642b377fde951a03fa042e23025",
+          "exit": 0,
+          "fixture": "3e6379706c3a675f31cf0908e14ff513f2a9a7ac5c521616eb176543583ed798",
+          "group": "B",
+          "cells": 82,
+          "test": "3b84c3edf2913cc954b88f7e622bb71acd7a5da15576d8ee295935e2a9911f82",
+          "exe": "bdade6b961ca7e73571d86db607e035eac441633b8fefa01b476f6f083ba9aaf",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              2,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                78
+              ]
+            ],
+            "target": 1,
+            "sha": "f6d597ee5460a5a0222d38a6199fbe4b19c4367b45c289e22ebd73bcc531b50a"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              3,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                78
+              ]
+            ],
+            "target": 1,
+            "sha": "1dff5f743cc6545785cc26d6bb67b43d233c53633a8dfdfdcd049f96654e8a1d"
+          },
+          "probe": "d3571835fe6a6790648edbe9c1336abe78d0ac294c4b9624fb6cbcf5127e2df4"
+        },
+        {
+          "log": "268e4605f54adc92af471493961d5eba2a797cc7077f5cb2f76839f9d7f6780c",
+          "exit": 0,
+          "fixture": "3e6379706c3a675f31cf0908e14ff513f2a9a7ac5c521616eb176543583ed798",
+          "group": "B",
+          "cells": 83,
+          "test": "3b84c3edf2913cc954b88f7e622bb71acd7a5da15576d8ee295935e2a9911f82",
+          "exe": "bdade6b961ca7e73571d86db607e035eac441633b8fefa01b476f6f083ba9aaf",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              3,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                79
+              ]
+            ],
+            "target": 1,
+            "sha": "ab864f7d371634e3e38ec6a6ec5bf3d496705eef692d42aac8571a7860eebe3b"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              4,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                79
+              ]
+            ],
+            "target": 1,
+            "sha": "d77dd264917aa592143eb144bbd4a48c62f2e3c07c4b917c16973c5829e1ceb7"
+          },
+          "probe": "e4b2a271be35830516702f3c8551bc1cda504399f24e43176cff7001ed8e81fe"
+        },
+        {
+          "log": "5eff6a0cda4391fde950ccde973d13c113836d53d998ea052cd35fd6af5df9a0",
+          "exit": 0,
+          "fixture": "3e6379706c3a675f31cf0908e14ff513f2a9a7ac5c521616eb176543583ed798",
+          "group": "B",
+          "cells": 79,
+          "test": "3b84c3edf2913cc954b88f7e622bb71acd7a5da15576d8ee295935e2a9911f82",
+          "exe": "bdade6b961ca7e73571d86db607e035eac441633b8fefa01b476f6f083ba9aaf",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              79,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "9b6958fd2543d7ec72a45dc93da02d9d08f28569cc7ea7b6d93a2167579d3715"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "0d8cc2b4504a3a684cd2dbe6313609890469fab8aedc27fb18a94965748e7023"
+          },
+          "probe": "552ed0b80e423c70b5ab842bfe0b0176b164ba23a74b5477e4ffa962d40059b9"
+        }
+      ]
+    },
+    "strict1": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "5981e7f7b151d93605a58a55ea9c7519736fa0a318e2e46cbd13e35913516b2b",
+      "driver": "b5a39ba6810dead93f24ef23125066d996db60fbddd669d48614895456411d7b",
+      "test": "be7df7e895f01ad687fb56a2fe64378302cd1d1f1f2ec9e558decfeaab789676",
+      "adapter": "bcf8695e2c19433d81faeed0a8273386024c99f6cccfc22466e1a0792ebf21f9",
+      "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+      "items": [
+        {
+          "log": "a32d6f6d2c2d74c3374c9bab81916884ea4de0e3003f69a0d69b2857a41194b8",
+          "exit": 0,
+          "fixture": "c0cfd19871d97a445abb6ae371c161c05f8ec7413a7e3d4a0312a25685f9d70e",
+          "profile": "ps51-2.0.0",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.0.0",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "e711011bf818d286ff3284dfe63ef44baffb3587a8072d01d2ec35a659d9b3cd",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "8787258ee9e00cc693ee3395d36c30090c024c1acb243468229eda7d7c2f87d5",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "16f94b3e95a7a7afe7504e1d37d19033fd02b4e2b9e15910bc5b487dd52f4677",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "5a89d1d28b82f56baa8ab1e5174f6f9c2b5defbea4be0cadbfc8fc06642c64fe",
+          "exit": 0,
+          "fixture": "fcedcfdaf0885b8952385a51e52a1a42cb79fa1c4c45b478cbee59983cc3b9b6",
+          "profile": "ps51-2.0.0",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.0.0",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "3ce51cc0b637bcad9a4f843b7eb888802511694e2055375cae6692bfdd048ffc",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "b7a05e9245221c7fffd467fd7b442195f1479c813782c7dfd1b75a4d42065b98",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "0bfa7489b66a937b76349b35f8123b75b9edebc02c37ab9da462a846a270a848",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "e95718254de55deac6d0f85121bb90c92b1ca16fc2e915a8ce8fee45e84fc5d1",
+          "exit": 101,
+          "fixture": "ac1ad3578b21910d1a4113b12092914a2076d932aa393acbeb18a169a6cf8616",
+          "profile": "ps51-2.4.5",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "90a3904d2d2d6a2e02cb061e207089260f08d612fd50731013f661300ace25f2",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 0,
+                "correct": false,
+                "sha": "0792c92f623333e74eaa039b70f718616a0f5c5d35cbc9d4b874cfc1c7b90ba0"
+              }
+            ],
+            "before": "861d0918c29c2cac7e5b12ad6d5ca772228bd912e185c023872371956f2fb05a",
+            "stopped": "shell-boundary-margin.json"
+          }
+        },
+        {
+          "log": "0a60f9863e5274036136b82ac18c0013a02ba3ca98e5048d666e177b01e9cbd7",
+          "exit": 101,
+          "fixture": "c2b2cc26c81b23e640d5c4d0908da1b184ae6d408588972eee5aac251fcfbcb6",
+          "profile": "ps51-2.4.5",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "e5c33467c300a9325b296bd4dbfe30fa1ca43bcdf1d36b85c9c3808350abf578",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 0,
+                "correct": false,
+                "sha": "0792c92f623333e74eaa039b70f718616a0f5c5d35cbc9d4b874cfc1c7b90ba0"
+              }
+            ],
+            "before": "b4dde988b16fa290594e2e0b0d1588a824cde4ad4ce3344d9bca6029ff4ea067",
+            "stopped": "shell-boundary-margin.json"
+          }
+        },
+        {
+          "log": "1572573d5c41d03f6d9c42a1e160d658e21e2c3990f428e31e404577e4319f71",
+          "exit": 101,
+          "fixture": "4e5eace5381eab1960b565229bbe1517017855af55a523ead74f7a24352a9588",
+          "profile": "ps7-2.4.5",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "7.6.11",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "31c5071066e475e0a01b268882473a1e73e1c1be33d8fef2ecd67c97e0a5b0d4",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 0,
+                "correct": false,
+                "sha": "0792c92f623333e74eaa039b70f718616a0f5c5d35cbc9d4b874cfc1c7b90ba0"
+              }
+            ],
+            "before": "c6d4400b22868fbdff5683c361e65e5e28fd029d2168020475c10c8529476acb",
+            "stopped": "shell-boundary-margin.json"
+          }
+        },
+        {
+          "log": "e18e1f5292b187ebef72d034a02a789fec25d0a5b29e4a35f4e8537fd5199e93",
+          "exit": 101,
+          "fixture": "5c5507ba5ddd00b50be2c55cf39e616ff26c1be3d8b802f924a06e810c335592",
+          "profile": "ps7-2.4.5",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "7.6.11",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "f2349e0cfbff9af0316be82aa031244a0994a3916e523a4049ed72a69e5d247c",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 0,
+                "correct": false,
+                "sha": "0792c92f623333e74eaa039b70f718616a0f5c5d35cbc9d4b874cfc1c7b90ba0"
+              }
+            ],
+            "before": "6ef3fcbb99ac920d8f368955f2740f7f10a92f900db08941992b57d1515c6f73",
+            "stopped": "shell-boundary-margin.json"
+          }
+        },
+        {
+          "log": "3a548ec51a2dca8cd5cc096ae15ea000cfccbecfa729e9efa00d43d5ec59b181",
+          "exit": 101,
+          "fixture": "1326e680d39e028c0a62a864b0751f659958030456fc8a1504b3db55ae812f8e",
+          "profile": "ps77-2.4.5",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "7.7.0",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "7dd211442e3edb7d7ca31d0a41ef16d76f8a69f1e5fd53e620c31e95ec70aa99",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 0,
+                "correct": false,
+                "sha": "0792c92f623333e74eaa039b70f718616a0f5c5d35cbc9d4b874cfc1c7b90ba0"
+              }
+            ],
+            "before": "abcbcab1ec4b5aeb8f716d16541a1a077fc8aac22fdd37a8a78909f83560af39",
+            "stopped": "shell-boundary-margin.json"
+          }
+        },
+        {
+          "log": "c4c3d0eebdfafcb447993c8cbb3064fb1ca9d51ed9693ffc2df9488fc0de5f1a",
+          "exit": 101,
+          "fixture": "063799b826b2a97b4ffdd82b8ef91807e8d8790a95e61c09e1b303ebe3a1bd2c",
+          "profile": "ps77-2.4.5",
+          "report": {
+            "exe": "3d76c33b6ee717ce4b56df48bd5a909fc7e3ae96467414508ab49346105e3b65",
+            "shell": "7.7.0",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "833895b504643f4f0d2e626ad3fe2c86e0b79af022ea0c938f01cd945770d397",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 0,
+                "correct": false,
+                "sha": "0792c92f623333e74eaa039b70f718616a0f5c5d35cbc9d4b874cfc1c7b90ba0"
+              }
+            ],
+            "before": "5b227ebe39bf66e32d7836f30b452c67521314d57962dd4ec5fc5df905b0b94c",
+            "stopped": "shell-boundary-margin.json"
+          }
+        }
+      ]
+    },
+    "strict2": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "09d20a5aefaccdcffab663ba5efa694dc6db29b6552a71c46f1d342f32d9dbd1",
+      "driver": "2771924c636382ea7e226f57f8679339f5748743bacad0f9e22e31b56b55f44d",
+      "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+      "adapter": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+      "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+      "items": [
+        {
+          "log": "03d98e34dcb933177448a1ea5d14687b9477582d87145692f13c83395ea25878",
+          "exit": 0,
+          "fixture": "9af3aedc34d3ff637a788cbb96b0d571953bc146ac6109c6708891a96f20d042",
+          "profile": "ps51-2.0.0",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.0.0",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "ccfd3d35524d5b435ca927762af5bcd2a8c37e9d0d5a5af7b40342f9b81712ce",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "65a19b8be818212d3b0849db444c9d57934fd9ab33ab64f7f03c2cdbe23ff24d",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "cc3d81dade5e7d085a886e032513c66a7b6cd8736da66c937563f44fb38c0f16",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "fd4772b0e42030935b9e5df5008cfd9370353b60173815a3a3a180e5043ae4fe",
+          "exit": 0,
+          "fixture": "bdf8f3212847e72ff0660bdd6a4bad513cc6f83cd27c7ce1d78fc9463453a44c",
+          "profile": "ps51-2.0.0",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.0.0",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "a14625953d14282a3344cbc4aeb446769f50ef768f6f83747f6a845df77b2a21",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "4c8be0b302b52ed4ae4456ecc4638c9a399c8b7fb65a61a4bf29f0aaaae13228",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "56e0618d3a0f9e304429a7ef1456f5100210359c46e17940e967bbde427c55f7",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "0b7592f3e40fc5425fc72f8b24e498b91aade5e9d28e161a70b1bf766e91ff47",
+          "exit": 0,
+          "fixture": "6bc96693502b558f771d99b9998082a22e253aba44d1b1742e706a838e2d58cc",
+          "profile": "ps51-2.4.5",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "6572262abe64ec6873b46fb0d2f4fe18554ae21bf49448f45d5bc6b8d436b017",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "b39a8d7f26fbfe1a33bf12b37990c36c5304a804f0d926aaa91505f20bb6e72b",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "46a0cfd1357a8131c217098e5345ae7c5c027325ff25668b574f0d97e080a468",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "b4b5966547de69f943070c5285519e3731b1da968b58fac14ca277f1f91ed716",
+          "exit": 0,
+          "fixture": "df2e824a43b7e27dc99abefb8c13d32f1aa3738b04170786f635007bc0ec8f86",
+          "profile": "ps51-2.4.5",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "38a648bac235256dfe0395175637f17ca438cc4f4738c60a3e7c598a0c59aab8",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "0f07c095f6491aa810779ff51ffbbcec6999c6762aa6cc67dec40d3c3a7655c5",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "15d652b390e9f4dd76957e48eab3cc5fd24637d59e05367224236fe44b086c32",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "25459176e3f518fb773497423c14ddb83e2f207c4db5a30934e53281f76c9ce2",
+          "exit": 0,
+          "fixture": "6c0137e80dc63a1dc3341d16d40f99027bbe404efaabbba1ec5f9c210ac9827a",
+          "profile": "ps7-2.4.5",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "7.6.11",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "d6ce8b73fce686c1527630d263669dd457cb09035c2d260cf9bd770b380fb42c",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "96b06b95e3ed601b2fdaaea655cc4ff585d263ee62f9f1ea6198c61005b98933",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "2827e4ca447ad9ead5c51ecd7932871184ce2cf941192cc396905207f2b9edb9",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "3553c5ee04c71f61b261002df731f309120931efb76902368079f9cad730d6ba",
+          "exit": 0,
+          "fixture": "ced0209e5472ca5badf1d6331c60a2e271e91c085f05b5cacd66a72131abeabc",
+          "profile": "ps7-2.4.5",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "7.6.11",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "d7cd97b09495d409975f2cb24814e057b285cc9f85b504bdb1d8bcc133f9c43e",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "20a8de17e9afe837d8e21e667255bdcb901839e5764e899682b5e3ef030ea1fc"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "0ebb7e173b97a018eda298b05c007a38b5824c7f3528c725d933584e28f27a0c"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a14efe9f8df67ddd6429707f733368a0f5e3b2a8e276a9a8f3a82af805b30732"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "0ebb7e173b97a018eda298b05c007a38b5824c7f3528c725d933584e28f27a0c"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "63010615a80227fef44d266c9f5a6f09a6493db6116d2f6c72518b2367002a08"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "0ebb7e173b97a018eda298b05c007a38b5824c7f3528c725d933584e28f27a0c"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "4eda8ebcacb8048a7b61bdeec4912fb90ccbf65096ab4460ee87821e41283461"
+              }
+            ],
+            "before": "44e27688b5332ea851a7014e531b1cb1f307b1e171eaf2f3f06ecb0a3805e2b7",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "ca3e70769b0d4b5508694365298b6c0df8aae80a1160353fc02bb040278098fd",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "9df46771acbf01029979784ec1aae34ba2996469f22a3b465baeae49256eeedf",
+          "exit": 0,
+          "fixture": "3c4dd0da62f377601000e3ab4b32b164e34a5dd9af17e8d6dbf7fb5d8800f958",
+          "profile": "ps77-2.4.5",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "7.7.0",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "be4774f047d1612ffbd041ab8321c3464d7e610ea15662cf7407c9e4814e719f",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "477ea45006b658797c9842677f6a464ae3ce1da9b5e145c023f40949e28c344e",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "3ac7b07ce42a193b8ac0a14a0c179ccc2ea9c48b37900993bb947f0026a620cd",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "809563dd7d563f6227a93d83120bf080de843382eec0717b37820169995d290d",
+          "exit": 0,
+          "fixture": "86f314b6acd8d8ba620cb076c2a1b61d134a5df67120dda2861d7d5cb16760a8",
+          "profile": "ps77-2.4.5",
+          "report": {
+            "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+            "shell": "7.7.0",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "95ff837eb84316614cc66d61a056ef95429fcbfb7214ce85786657f3c6127d1a",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "ecb44e9a2615e2e6a33386cf9ae65dcfd8ba5910239b70f5ec1b1034d10791b4",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "9fcd04f39daf503a6b3538637c9a8d719839f03e8a363bc1729db15f4e7d7fb7",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        }
+      ]
+    },
+    "cleanedge": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "0b21a83ea762fdd1c97098bbfcb95d965039772ce0bbfe210fb4fd7b04bcbf5b",
+      "driver": "9cb99b143f89bb40c9bbe6ce7c6428ffaf9204f860696918e0a7213e8edc6812",
+      "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+      "adapter": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+      "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+      "items": [
+        {
+          "log": "4d98ac17a71d5ba8b7544c976c9b3422b4417b804414187d216b57048c39a923",
+          "exit": 0,
+          "fixture": "bdf8f3212847e72ff0660bdd6a4bad513cc6f83cd27c7ce1d78fc9463453a44c",
+          "group": "B",
+          "cells": 79,
+          "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+          "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              79,
+              11
+            ],
+            "prompts": [
+              [
+                11,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "da9bb47e22af18a53f31e0db6901a0486f3e1f82c9765bd5237f27bae923a11f"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                75
+              ]
+            ],
+            "target": 1,
+            "sha": "27ea81d3690b8a4ef18d68d7f42476929edc58c6bcc3703abccf01cd758a4cb7"
+          }
+        },
+        {
+          "log": "7aa80592686962f5654e9a7c059658fa7ba661f1aca4447dac83370bcf20668a",
+          "exit": 0,
+          "fixture": "bdf8f3212847e72ff0660bdd6a4bad513cc6f83cd27c7ce1d78fc9463453a44c",
+          "group": "B",
+          "cells": 80,
+          "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+          "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              0,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "15d0405582c9a754dafa170b9579cc756c1f76f93757ac108f24fc3e8bffb677"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                76
+              ]
+            ],
+            "target": 1,
+            "sha": "775ff8389f7d52fd0a22b1c2aad3da18e8b19e6c26ffe3fb762d481d93b6ff6f"
+          }
+        },
+        {
+          "log": "1b1a4975573f108c465473efdaf98a771b24a41bcbd525d6570af6a4421dd960",
+          "exit": 0,
+          "fixture": "bdf8f3212847e72ff0660bdd6a4bad513cc6f83cd27c7ce1d78fc9463453a44c",
+          "group": "B",
+          "cells": 81,
+          "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+          "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              1,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                77
+              ]
+            ],
+            "target": 1,
+            "sha": "8aa09c5bc79e8fbb6e5fa69241bef7fe8239a6f55e502d850f6112dc13b4ef75"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              2,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                77
+              ]
+            ],
+            "target": 1,
+            "sha": "f17a0c4c5eab97d0ea3eff5f25541516bb42dc55fbe83425b74b2447f5884df9"
+          }
+        },
+        {
+          "log": "1aca80b20b1bf3cf124cf9fc04e7c3f22afaff6c33112d96820ddb2afaed5de8",
+          "exit": 0,
+          "fixture": "bdf8f3212847e72ff0660bdd6a4bad513cc6f83cd27c7ce1d78fc9463453a44c",
+          "group": "B",
+          "cells": 82,
+          "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+          "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              2,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                78
+              ]
+            ],
+            "target": 1,
+            "sha": "55ac6e30e35c6e298e5d18aa73a23b5421845474eb3483bfa83be36f2ee68c68"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              3,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                78
+              ]
+            ],
+            "target": 1,
+            "sha": "079ec9e3b9647c52f74ab50d74847b42a380f923a22dbc6e2bdc6b5d19b30b94"
+          }
+        },
+        {
+          "log": "69f6c552a4617f336d8057438096d652eaa4d8dd674eec293c441c62c8b3964f",
+          "exit": 0,
+          "fixture": "bdf8f3212847e72ff0660bdd6a4bad513cc6f83cd27c7ce1d78fc9463453a44c",
+          "group": "B",
+          "cells": 83,
+          "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+          "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+          "failed_after_t": false,
+          "narrow": {
+            "width": 80,
+            "cursor": [
+              3,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                79
+              ]
+            ],
+            "target": 1,
+            "sha": "128d607f650813efbb21c793c01e86e4d11974d5b2a810fbb501117b9979cbed"
+          },
+          "wide": {
+            "width": 120,
+            "cursor": [
+              4,
+              11
+            ],
+            "prompts": [
+              [
+                10,
+                79
+              ]
+            ],
+            "target": 1,
+            "sha": "85ff2571154c13612a2e9f164e8046b2490d2d360c852660bba8010d5413bd28"
+          }
+        }
+      ]
+    },
+    "guard1": {
+      "head": "875015a5d67e67e9d932659983b5cc938395105c",
+      "receipt": "5c3dab5cc5e7fd2545a406098717e54c43f3c99a863f5207f58e57be42eec3cb",
+      "driver": "1ac81a1d1eacde4eb344b826a793cd05cc4567911c718f0e1e4869d94ce9d449",
+      "test": "b202b50e471aeccd20aa61cefaa58be1ec3ac41f6166fe2471912b67da671ee6",
+      "adapter": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+      "exe": "97c1a6101a4be6c09031af60705f5376d66213f9bc0250a23b856227dedddfd2",
+      "items": [
+        {
+          "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+          "exit": 0,
+          "profile": "ps51-2.0.0",
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "56b02111f8c59a67aa10a06c6ded3c014fbc4c0bee485c51ab71d2d6d81c6d26"
+        },
+        {
+          "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+          "exit": 0,
+          "profile": "ps51-2.4.5",
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e"
+        },
+        {
+          "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+          "exit": 0,
+          "profile": "ps7-2.4.5",
+          "shell": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e"
+        },
+        {
+          "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+          "exit": 0,
+          "profile": "ps77-2.4.5",
+          "shell": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e"
+        }
+      ]
+    },
+    "main2": {
+      "head": "50d5f572174eb5c91920c8b718948bb96675445f",
+      "receipt": "8971b08aeb54ed97583b0cca30d808dc477a42d17abd232a1f860d2d080c6264",
+      "driver": "484f7f7302bf5e4faca8611bb3fbd56e92c69b6217609ba588e13e694766a32f",
+      "test": "458553ed1c60102a4653254e2f1c5f820aeed8991e6b4728191d0177eecad9b5",
+      "adapter": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+      "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+      "items": [
+        {
+          "log": "6d443418923efc1b85ad08883fd7086b314a22674b8e555f9c49de07ebb09dda",
+          "exit": 0,
+          "profile": "overlay_resize",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "16d99824352aebedad10b92f2f2453034f61999cc9380b3885b7e2fd09227612"
+        },
+        {
+          "log": "d4604daef78d0e2045813e1e93d52724de2d78922742cb13d06f44929a925c7f",
+          "exit": 0,
+          "profile": "ps51-2.0.0",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "56b02111f8c59a67aa10a06c6ded3c014fbc4c0bee485c51ab71d2d6d81c6d26",
+          "test": "458553ed1c60102a4653254e2f1c5f820aeed8991e6b4728191d0177eecad9b5"
+        },
+        {
+          "log": "c40971fc2d795b3cd1d49d70ab156966504b7a956ceb53a442489103541660a5",
+          "exit": 0,
+          "profile": "ps51-2.4.5",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "458553ed1c60102a4653254e2f1c5f820aeed8991e6b4728191d0177eecad9b5"
+        },
+        {
+          "log": "7845b7e8d1037a2f2b0e0bba972e2baef75f6a1b73e493d6d1d1ceaa1f50f869",
+          "exit": 0,
+          "profile": "ps7-2.4.5",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "458553ed1c60102a4653254e2f1c5f820aeed8991e6b4728191d0177eecad9b5"
+        },
+        {
+          "log": "c16066584e01dfc4f4027b67eab0ba734f1f04bdfae5f7cf7da2a0b34fabf5ec",
+          "exit": 0,
+          "profile": "ps77-2.4.5",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 2,
+          "shell": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e",
+          "test": "458553ed1c60102a4653254e2f1c5f820aeed8991e6b4728191d0177eecad9b5"
+        }
+      ]
+    },
+    "mainstrict": {
+      "head": "50d5f572174eb5c91920c8b718948bb96675445f",
+      "receipt": "cd44967b50fc63348095424aebf6692d6a9473f691bd5de5e19865ad01493b4b",
+      "driver": "afc78e44d058f7d265598cfa24babe3e5e730635119511a2a77ff1f790bb91b6",
+      "test": "458553ed1c60102a4653254e2f1c5f820aeed8991e6b4728191d0177eecad9b5",
+      "adapter": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+      "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+      "items": [
+        {
+          "log": "90875f7427c5c334875ec2b6b9cb1c21c5e03c3823d08784f00b8326460afdbb",
+          "exit": 0,
+          "fixture": "e7fd13de0f821910c58f15ef81408e5b6ed41c2c480d8eb5ddefde8a994f55e8",
+          "profile": "ps51-2.0.0",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.0.0",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "b08eeaafbb2178fd909fca81419b24e51b8458cf6a94ba4fd42fc6bb9b75957a",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "e8551aa5477624ba4f6a886e3709f20d3516b033b22f3dcb16cee9b00a2cce42",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "fee481ec9bf68269cbf8ade438742e8f53326a7d5403e6a0de0cbd0f6730ff65",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "afe1883b7fb0aa15b9be8edf643a46356dbb97bd272928d9af9f1d10d2f1cb30",
+          "exit": 0,
+          "fixture": "4f2c295f3fdb03057b1eac1231190177d2b80d5e83205f8a1c8a2ad86b18f4d0",
+          "profile": "ps51-2.0.0",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.0.0",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "03acb68dabd9c48f6c7a4eb56e54f969c19c28e2bb85bed2bf876ccfa920d83e",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "e32704f27c5122390935c801832c1dbf238c9f74ce823dbc349e0aa046f0bd5b",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "cc0c791c0e96b49218b7b8ecb830a2aebfbece0fa1d453e122165ada385680dd",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "a38fb464424287bd034284a80b51fc213fe2270f46afe1354eefe37cff6f5bec",
+          "exit": 0,
+          "fixture": "3a950222a1a3ffa8967c5f706cea550c8f598b4828e3e1ed634abcf5bac95f9a",
+          "profile": "ps51-2.4.5",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "9000ae5e99317acc622bc1e385b070fca60ab242e01d6b243c62b9e3135982f0",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "617582533ae8666be4eb41e7118185952fcb5f66751ae4bd1992c1c691398290",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "53b9294ee163ad62e2472a60596a14a1748128cd05f8bea08f2df0068988210e",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "8f86624ec211b2720fe3505d268c454f461eda6fac178923e63fe154e0c07c3b",
+          "exit": 0,
+          "fixture": "3bdfc13f759f615fa6b436575c72400c06d879ced5b070aa2bbaec6ed92fcf8d",
+          "profile": "ps51-2.4.5",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "5.1.26100.10248",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "f22993c631fa5863a69db0a1f0b91d741a1830ae8750f5b096a9160c46861c1a",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "7b462423307c5a742e7d549e30ce93e6c11a369ee2dcbc3a91c07b02ec3aa286",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "ace3b062700e063f156a02bce33b7933bcd7eb86c44bd172749e1992f0b7ba04",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "03068795cc3d9d87c923eda9844b4421a1f11074fe0f0782e8b1d284a57de662",
+          "exit": 0,
+          "fixture": "4148e8eb189457f8df86fa4c6259c784658b7451cf375d0dc1319d048a2dae76",
+          "profile": "ps7-2.4.5",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "7.6.11",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "55e5d79364c3fb2817c0d27ff6a6e7a57bb8a884297f314da5b1c1dcde6fa37f",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "4959ada8d576082a5846b91d4aa73da129e0f969053344b3b6e902f371e14d64",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "1d738e9d4f9a07f618ac64ce87eced5eba6201e224a21fc4c610c9cd1ab196f7",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "d0697f9782ba378e9d82d5e6f3135ce252f18a787ecc6e6e7f8c2776606e26c9",
+          "exit": 0,
+          "fixture": "5399794de78c46d045847b53ae488fba474cb0fcb686968a92e20bdd5b9332da",
+          "profile": "ps7-2.4.5",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "7.6.11",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "bccfd89b353da11dcaf12edaece496a071aedb66d167ff70a53b0471786637dc",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "36ae56965ef0989e1f72349d254ec43949a3121e08950e2f73ba060b5392eb3b",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "18ea1f05182a6506c4681f51b6553be7842c4c0b6652d0f92b9fb49d7a659569",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "5941cc48c1d7e586531b8f06aa1918acee2793272317d99f65c0c1c1948aec89",
+          "exit": 0,
+          "fixture": "17cd4a28a81a0dab128def722c8e745ef8bcc5c67fa6614f83caae4d18c98193",
+          "profile": "ps77-2.4.5",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "7.7.0",
+            "psrl": "2.4.5",
+            "transport": "osc",
+            "conpty": "1.25.260930003",
+            "adapter": "29a2a280a4e6ebe2777560c7fa5719ca27f44638c81b30d83912814e9c7f79c9",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "cb014b69f80f6e4ba82946e92311d8825a63a8c06ae0d9466a866e8e58ae96fa",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "ebac50bf753a861adebc4c24d95fcc6d48723a4bc735f02efa009bd2386ba0a1",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        },
+        {
+          "log": "3108f40bb6c296b146d5f3d5d2be1f79ece14b5936e86b6502111e4cffaefdf1",
+          "exit": 0,
+          "fixture": "a0ccdcf5298f2963b568807dbdce0cb46e62ae70704d98609ba0478126316031",
+          "profile": "ps77-2.4.5",
+          "report": {
+            "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+            "shell": "7.7.0",
+            "psrl": "2.4.5",
+            "transport": "pipe",
+            "conpty": "1.25.260930003",
+            "adapter": "5151cb1d52930655cdf90db5547346070a408a56d197edf60fe0a4b4b8cccd58",
+            "frames": [
+              {
+                "name": "filled",
+                "child": true,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "bf9823a0f48c5ed54ac84e2787315a82884ace68220f4f7aee2c62eea16d9b62"
+              },
+              {
+                "name": "filled",
+                "child": false,
+                "width": 57,
+                "cursor": [
+                  0,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "3a08d15ced0eb53c3344ab9b3862e64923d6a2c7b9dd0471f07f174adfe56a9a"
+              },
+              {
+                "name": "filled-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "filled-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "split",
+                "child": true,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "53d9de3b00b5c0513ff5e1c741350ca1927484b1adf2a36bea300ef0c66b5150"
+              },
+              {
+                "name": "split",
+                "child": false,
+                "width": 56,
+                "cursor": [
+                  1,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8a5771d3365655298abc70c9a0b8120c50aa80e0dfcee2cbb7b9ff2c5c1eb5a4"
+              },
+              {
+                "name": "split-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "split-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "margin",
+                "child": true,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "104a0ce5f0dd98609dcb5d157b5f9a15d4f2a2bfeb3a57c1c1dd190d32910144"
+              },
+              {
+                "name": "margin",
+                "child": false,
+                "width": 55,
+                "cursor": [
+                  2,
+                  1
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "ba5ca394a11890466419237e9a580a400704ae10dbbcc6be21211fb89799febc"
+              },
+              {
+                "name": "margin-wide",
+                "child": true,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "a1785012f29f5292818c2bb0f260fb5818dbf41a065f21d5986a5024adeae0c6"
+              },
+              {
+                "name": "margin-wide",
+                "child": false,
+                "width": 95,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "168e7c7bb2f29554f89d3e50709b36e020ae9c5c112b235e70c15ca76b67a267"
+              },
+              {
+                "name": "restored",
+                "child": true,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+              },
+              {
+                "name": "restored",
+                "child": false,
+                "width": 60,
+                "cursor": [
+                  57,
+                  0
+                ],
+                "copies": 1,
+                "correct": true,
+                "sha": "8fa0d8480d06e298b40099c70102001f039d3b43d19e18677b9f874ee4abeecd"
+              }
+            ],
+            "before": "a100999b29730ebdbd3ad3b83bb7f180d417fe7b6720a6793785a21aadc93cdd",
+            "colors": [
+              3,
+              4402555,
+              3,
+              9525527
+            ],
+            "history": "fc02ce7f1fd2edad4837e1d9727485280a3d049133ac54185149c2ccd17229c2",
+            "observer": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+            "continuation": "d00f0d08c00b5d8b361a54294cb5e8c8887bff41bfce00f970b65b22cd136c7f",
+            "dismissed": "85fb6088ffb4b5ea3d951c23d5db63e9f410fa038fc9d29b1ab551c0d65c526b"
+          }
+        }
+      ]
+    },
+    "mainguard": {
+      "head": "50d5f572174eb5c91920c8b718948bb96675445f",
+      "receipt": "71b9a04714f2d8cd45db18c0dda1c1b35a8521a649ff39160268acb23e41e92b",
+      "driver": "0e5c5b5ee0d0ad1b04b1c25110c2ab6f5c0794695c2adba4f9509818d156c5aa",
+      "test": "458553ed1c60102a4653254e2f1c5f820aeed8991e6b4728191d0177eecad9b5",
+      "adapter": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+      "exe": "56d7e5e54da8bc2a192dd83eb4b4d580e0056a8af2f91b9cf1f2612a1936e7be",
+      "items": [
+        {
+          "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+          "exit": 0,
+          "profile": "ps51-2.0.0",
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "56b02111f8c59a67aa10a06c6ded3c014fbc4c0bee485c51ab71d2d6d81c6d26"
+        },
+        {
+          "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+          "exit": 0,
+          "profile": "ps51-2.4.5",
+          "shell": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e"
+        },
+        {
+          "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+          "exit": 0,
+          "profile": "ps7-2.4.5",
+          "shell": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e"
+        },
+        {
+          "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+          "exit": 0,
+          "profile": "ps77-2.4.5",
+          "shell": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+          "editor": "dd8766bd4db0c1d17111b81d145d32448f61f48451d51c780a79be9ca98d837e"
+        }
+      ]
+    }
+  }
+}
