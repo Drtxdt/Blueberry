@@ -16,6 +16,45 @@ def edit(revision, length, stamp):
 
 
 class EditorTraceTests(unittest.TestCase):
+    def test_session_probes_are_separate_and_bound_to_the_exact_hot_batch(self):
+        def sample(n):
+            return dict(input_qpc=n, menu_arrival_qpc=n + 1, complete_candidate_menu=4.0)
+
+        hot = [sample(100 + i * 10) for i in range(11)]
+        group = dict(observations=hot, first_query=dict(samples=[4.0, 4.0]))
+        scenario = dict(name="git", cache_miss=group, cache_hit=group)
+        report = dict(scenarios=[scenario])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for session, offset in enumerate((0, 10)):
+                pair = root / "git" / f"pair-{session}"
+                pair.mkdir(parents=True)
+                observations = [sample(10 + session), sample(30 + session), *hot[offset:offset+10]]
+                records = [dict(sample=i, complete=True, observation=row)
+                           for i, row in enumerate(observations, -2)]
+                for label in ("miss", "hit"):
+                    obs = pair / f"observations-{label}-{session}.jsonl"
+                    obs.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+                    events = edit(session + 1, 3, 10 + session)
+                    (root / f"git-{label}-{session}.jsonl").write_text(
+                        "\n".join(map(json.dumps, events)), encoding="utf-8")
+            analyze = TRACE["analyze"]
+            normal = analyze(report, root, 1000)
+            self.assertEqual([row["sample"] for row in normal], list(range(11)) * 2)
+            self.assertTrue(all("phase" not in row for row in normal))
+            setup = analyze(report, root, 1000, session_data=root)
+            self.assertEqual([(row["session"], row["phase"], row["sample"]) for row in setup],
+                             [(0, "initial", -2), (0, "control", -1),
+                              (1, "initial", -2), (1, "control", -1)] * 2)
+            self.assertEqual([row["input_qpc"] for row in setup], [10, 30, 11, 31] * 2)
+            for broken in (records[1:], records[::-1],
+                           [dict(records[0], complete=False), *records[1:]],
+                           [dict(records[0], observation=sample(80)), *records[1:]],
+                           [*records[:2], dict(records[2], observation=sample(300))]):
+                obs.write_text("\n".join(map(json.dumps, broken)), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    analyze(report, root, 1000, session_data=root)
+
     def test_navigation_clocks_require_the_arrow_frame_after_the_setup_query(self):
         def point(name, time, frame=11, rev=18):
             return dict(event=name, revision=rev, frame_id=frame, qpc=time)

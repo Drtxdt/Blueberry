@@ -261,13 +261,49 @@ def navigation_spans(events, sample, frequency):
     }
 
 
-def analyze(report, traces, frequency):
+def trace_samples(scenario, cache, label, session_data):
+    """Match each pair of setup probes to the hot observations from the same process."""
+    group = scenario[cache]
+    hot = group["observations"]
+    if session_data is None:
+        for index, sample in enumerate(hot):
+            yield index // 10, index, sample
+        return
+
+    name = scenario["name"]
+    if name not in ("root", "git", "cargo", "js", "path", "fuzzy"):
+        raise ValueError("Unknown probe scenario")
+    initial = group["first_query"]["samples"]
+    offsets = range(0, len(hot), 10)
+    if not hot or len(initial) != len(offsets):
+        raise ValueError("Initial query count does not match the number of sessions")
+    for session, offset in enumerate(offsets):
+        path = session_data / name / f"pair-{session}" / f"observations-{label}-{session}.jsonl"
+        records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        batch = hot[offset:offset + 10]
+        if ([item["sample"] for item in records] != list(range(-2, len(batch)))
+                or not all(item["complete"] is True for item in records)):
+            raise ValueError("Missing, incomplete or reordered session probes")
+        samples = [item["observation"] for item in records]
+        if (samples[2:] != batch or samples[0]["complete_candidate_menu"] != initial[session]):
+            raise ValueError("Session observations do not match the report")
+        end = 0
+        for sample in samples:
+            start, arrival = sample["input_qpc"], sample["menu_arrival_qpc"]
+            if type(start) is not int or type(arrival) is not int or not end < start <= arrival:
+                raise ValueError("Invalid or overlapping session clocks")
+            end = arrival
+        for index in (-2, -1):
+            yield session, index, samples[index + 2]
+
+
+def analyze(report, traces, frequency, *, session_data=None):
     rows = []
     last_path = None
     for scenario in report["scenarios"]:
         for cache, label in [("cache_miss", "miss"), ("cache_hit", "hit")]:
-            for index, sample in enumerate(scenario[cache]["observations"]):
-                trace = traces / f"{scenario['name']}-{label}-{index // 10}.jsonl"
+            for session, index, sample in trace_samples(scenario, cache, label, session_data):
+                trace = traces / f"{scenario['name']}-{label}-{session}.jsonl"
                 if trace != last_path:
                     events = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()]
                     collections = gen0_counts(events)
@@ -275,6 +311,8 @@ def analyze(report, traces, frequency):
                 points = [e for e in events if "qpc" in e]
                 start, end = sample["input_qpc"], sample["menu_arrival_qpc"]
                 row = {"scenario": scenario["name"], "cache": label, "sample": index, **sample}
+                if session_data is not None:
+                    row.update(session=session, phase="initial" if index == -2 else "control")
                 row["nonempty_revisions"] = nonempty_revisions(events, start, end)
                 paint = menu_write(points, start, end, frequency)
                 if paint is not None:
@@ -335,6 +373,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("traces", type=Path)
+    parser.add_argument("--session-data", type=Path,
+                        help="Retained beta-probe data directory for separate initial and control timings")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     report = json.loads(args.report.read_text(encoding="utf-8"))
@@ -342,8 +382,10 @@ def main():
     if not ctypes.windll.kernel32.QueryPerformanceFrequency(ctypes.byref(frequency)):
         raise RuntimeError("QPC frequency unavailable")
     rows = analyze(report, args.traces, frequency.value)
-    args.output.write_text(json.dumps({"diagnostic_only": True, "qpc_frequency": frequency.value,
-                                      "samples": rows}, indent=2), encoding="utf-8")
+    result = {"diagnostic_only": True, "qpc_frequency": frequency.value, "samples": rows}
+    if args.session_data is not None:
+        result["session_probes"] = analyze(report, args.traces, frequency.value, session_data=args.session_data)
+    args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     for row in rows:
         latency = row["dynamic_complete_menu"] or row["first_candidate_menu"]
         if latency > 20:
