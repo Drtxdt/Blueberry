@@ -1,0 +1,43 @@
+{
+  "commit": "c93d36292bbf5e7b6e7259d740de3e227cf832fd",
+  "binary": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+  "version": "fish, version 3.3.1",
+  "archive": "5114a4d91889f0357c47c55d96a0a9a6aabdc7c96911296a39cf8f60f3967766",
+  "editor": "1cf972e3cca9ebc988bdc709374eb03cc7f010677dba99239b9f0e8ec31631b8",
+  "adapter": "8c0106b3ac7de613835d831b06415496c0278ca4f977e2fbe3ec2dbf42585073",
+  "test": "4259643061227e9beb5c930acd72e9d5aa73b1ceb7ca6f58e8ab1b97676575f2",
+  "harness": "e8699505468f2be77bf5792097c0c794ac47143c3c792bbf62e92e11528968a8",
+  "vi": "55ecf308ca7fad525a3bb192ce27db7e3cce0b9090235cf52dc9c7cdf9b09a3f",
+  "default": "40f1c36d90ae47ccb7a3e15eb786737341ca8107462cea3d48cfb9fabef4812f",
+  "checks": [
+    {
+      "automatic": false,
+      "custom": false,
+      "screen": "d5c78399ff5645afbfe35a60aadc1518ff0f274bcec207f38e3d3891a3545791",
+      "after_normal_resize": false,
+      "after_first_insert": false
+    },
+    {
+      "automatic": false,
+      "custom": true,
+      "screen": "d7a930ad9b6aec63c077a4c124e6b35d7f0f7b5402f2ab03fb5e6be381fffe93",
+      "after_normal_resize": false,
+      "after_first_insert": false
+    },
+    {
+      "automatic": true,
+      "custom": false,
+      "screen": "b39a94acc10ea033075da1acebd7fb32124eb2c076c9a175fcd65bc6241f9fbc",
+      "after_normal_resize": false,
+      "after_first_insert": true
+    },
+    {
+      "automatic": true,
+      "custom": true,
+      "screen": "d76bc3096db0e12ff30d87d05d7e1a19620ac81406250aa5d21cd1e0d34b337a",
+      "after_normal_resize": false,
+      "after_first_insert": true
+    }
+  ],
+  "raw": "65a73dab177959bb71ece009bb55e60081dbd9fa4654148841f58ecbfc4c54ff"
+}

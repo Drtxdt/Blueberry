@@ -2,6 +2,8 @@
 
 ## 开发复查
 
+[`c93d3629` 原包、CI 及取消对照](p7-c93d3629.md)已复核。P7 未通过。PowerShell 7.7.0 在产品和原生对照中均因 Ctrl+C 异常退出。WSL 的 96 格中有 5 格首项超限，均在 Fish。独立 Fish CI 与汇总验收失败。自动入口还有快速输入后取消残留，以及旧版 Fish 中断后键位失效的问题。保留现有 Next。
+
 [`02913f2c` 的随包编辑器、Fish vi 和终端回归](p7-02913f2c.md) · [Windows](p7-02913f2c-windows.json) · [WSL Fish](p7-02913f2c-fish.json) · [vi 缩放](p7-02913f2c-vi-distros.json) · [pwsh](p7-02913f2c-pwsh.json) · [CI](p7-02913f2c-ci.json)
 
 **P7 未通过。** Windows 启动 12/12 组、热编辑 72/72 格达标。两版 PowerShell 共 720 次前台中断完成，保留此前的退出风险。WSL 热编辑 90/96 格达标，Fish 自动首项六格超限。pwsh 有一场未见提示符，单独诊断另一次未完成强制退出。Fish vi 快捷键和缩放修正已在六套镜像及 WSL 的隔离会话验证，待新包确认。主 CI 35 项成功、4 项跳过。保留 `25bd0735` 试用入口。

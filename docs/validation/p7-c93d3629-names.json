@@ -1,0 +1,260 @@
+{
+  "diagnostic_only": true,
+  "base": "c93d36292bbf5e7b6e7259d740de3e227cf832fd",
+  "reference": {
+    "diagnostic_only": true,
+    "commit": "c93d36292bbf5e7b6e7259d740de3e227cf832fd",
+    "exe": "1cf972e3cca9ebc988bdc709374eb03cc7f010677dba99239b9f0e8ec31631b8",
+    "archive": "5114a4d91889f0357c47c55d96a0a9a6aabdc7c96911296a39cf8f60f3967766",
+    "driver": "0eb6c7a5018812d6068dc78b137558b85ad0163d811f90c682ea298d1f8c497f",
+    "results": [
+      {
+        "test": "short",
+        "size": 42,
+        "code": 1,
+        "request": true,
+        "full": true,
+        "truncated": false,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "56822df2dae112ca9ff4b3abd70b858ed0e6ca916c3895aef429a66f75837c76"
+      },
+      {
+        "test": "exact",
+        "size": 131072,
+        "code": 1,
+        "request": true,
+        "full": true,
+        "truncated": false,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "50e4aaa8677d43ed4ad9b6c76266116578868d164cda1e7d1fac95c6a91e8774"
+      },
+      {
+        "test": "over",
+        "size": 131080,
+        "code": 1,
+        "request": true,
+        "full": false,
+        "truncated": true,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "1555baa4ab7a7fdea120f5bacefbb17f26245c75a7a07e86a7bb1eea88196834"
+      },
+      {
+        "test": "utf8",
+        "size": 131075,
+        "code": 1,
+        "request": false,
+        "full": false,
+        "truncated": false,
+        "preceding": false,
+        "invalid_text": true,
+        "input": "9d69c92baae94ec3659c95019c43e361fcda6b561b3ad19bf54c507b2f62e870"
+      },
+      {
+        "test": "over_packet",
+        "size": 131076,
+        "code": 1,
+        "request": true,
+        "full": true,
+        "truncated": false,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "5cff2cb0174a821a4eae710a908b538fef232b810f75f68ebbd48c4c1cf9e4de"
+      },
+      {
+        "test": "short",
+        "size": 39,
+        "code": 1,
+        "request": true,
+        "full": true,
+        "truncated": false,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "5c570c3c27efffd64e188cdfc8598842ab27dbb0fb4febf8a48ce4b215ccd73f"
+      },
+      {
+        "test": "exact",
+        "size": 131072,
+        "code": 1,
+        "request": true,
+        "full": true,
+        "truncated": false,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "a4c66a9e2fe1bfdab491fdb9ffa2f43dca72b19d4633d852def8038e7876d944"
+      },
+      {
+        "test": "over",
+        "size": 131080,
+        "code": 1,
+        "request": true,
+        "full": false,
+        "truncated": true,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "ce9b3cccd5b7b6260d8192127911109961d5140e8214d93e9f8ac62e13c11bae"
+      },
+      {
+        "test": "utf8",
+        "size": 131075,
+        "code": 1,
+        "request": false,
+        "full": false,
+        "truncated": false,
+        "preceding": false,
+        "invalid_text": true,
+        "input": "f709b8340b39fd797b5ba17d7016cf9fe906ec90c3e2d9dbd532b587aa4af701"
+      },
+      {
+        "test": "over_packet",
+        "size": 131076,
+        "code": 1,
+        "request": true,
+        "full": true,
+        "truncated": false,
+        "preceding": true,
+        "invalid_text": false,
+        "input": "0d008becf12e8e164df8102263c899b86d14f4250ffc83e9260f802cb39ad991"
+      }
+    ]
+  },
+  "trial": "fcaa5cf2e3d3bd904541458528ed225a6710fdda0e7b0529164eee6bcba2877a",
+  "patch": "e54d06bc91cb9f61ccd4932ce4b81c2a490b0081935317a58acc2d8c8ede2f63",
+  "driver": "702bed03ce6a4586428fef2b5ede1d29088c6432cb7e6bb290dc14fe7d5cb178",
+  "unix_tests": 42,
+  "checked": [
+    "manual_input_keeps_only_complete_names_at_the_byte_limit",
+    "editor_input_preserves_exact_fits_and_never_shortens_edits_or_live_data",
+    "fish_live_names_require_one_complete_record"
+  ],
+  "unit_log": "eaac3224ee4f8c7b03e8b9ac1c03f0176556279218e90b030d4c30a4e88c0484",
+  "clippy_log": "c4721c68b222cb0cb1f8258061ec3908965c9f4007edc19834f7100e833013a3",
+  "build_log": "24594718ae1db94377dbf0fd227c5e0843174edf3d897144114829b2a578bb6c",
+  "results": [
+    {
+      "test": "short",
+      "size": 42,
+      "code": 1,
+      "request": true,
+      "full": true,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "56822df2dae112ca9ff4b3abd70b858ed0e6ca916c3895aef429a66f75837c76"
+    },
+    {
+      "test": "exact",
+      "size": 131072,
+      "code": 1,
+      "request": true,
+      "full": true,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "50e4aaa8677d43ed4ad9b6c76266116578868d164cda1e7d1fac95c6a91e8774"
+    },
+    {
+      "test": "over",
+      "size": 131080,
+      "code": 1,
+      "request": true,
+      "full": false,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "1555baa4ab7a7fdea120f5bacefbb17f26245c75a7a07e86a7bb1eea88196834"
+    },
+    {
+      "test": "utf8",
+      "size": 131075,
+      "code": 1,
+      "request": true,
+      "full": false,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "9d69c92baae94ec3659c95019c43e361fcda6b561b3ad19bf54c507b2f62e870"
+    },
+    {
+      "test": "over_packet",
+      "size": 131076,
+      "code": 1,
+      "request": true,
+      "full": true,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "5cff2cb0174a821a4eae710a908b538fef232b810f75f68ebbd48c4c1cf9e4de"
+    },
+    {
+      "test": "short",
+      "size": 39,
+      "code": 1,
+      "request": true,
+      "full": true,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "5c570c3c27efffd64e188cdfc8598842ab27dbb0fb4febf8a48ce4b215ccd73f"
+    },
+    {
+      "test": "exact",
+      "size": 131072,
+      "code": 1,
+      "request": true,
+      "full": true,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "a4c66a9e2fe1bfdab491fdb9ffa2f43dca72b19d4633d852def8038e7876d944"
+    },
+    {
+      "test": "over",
+      "size": 131080,
+      "code": 1,
+      "request": true,
+      "full": false,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "ce9b3cccd5b7b6260d8192127911109961d5140e8214d93e9f8ac62e13c11bae"
+    },
+    {
+      "test": "utf8",
+      "size": 131075,
+      "code": 1,
+      "request": true,
+      "full": false,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "f709b8340b39fd797b5ba17d7016cf9fe906ec90c3e2d9dbd532b587aa4af701"
+    },
+    {
+      "test": "over_packet",
+      "size": 131076,
+      "code": 1,
+      "request": true,
+      "full": true,
+      "truncated": false,
+      "preceding": true,
+      "invalid_text": false,
+      "input": "0d008becf12e8e164df8102263c899b86d14f4250ffc83e9260f802cb39ad991"
+    }
+  ],
+  "live": [
+    {
+      "test": "live-over",
+      "size": 131068,
+      "code": 0,
+      "request": false,
+      "full": false,
+      "truncated": false,
+      "preceding": false,
+      "invalid_text": false,
+      "input": "efa61da48739faabf4954a826708131d39fceb001273cbb63ee58a78a83114f1"
+    }
+  ]
+}

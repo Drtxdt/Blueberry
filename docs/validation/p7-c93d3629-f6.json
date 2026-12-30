@@ -1,0 +1,3558 @@
+{
+  "reviewer": "5ade3719e6fb1660b1c2212c85245443d2d5a01bf765261eedaf175f508dc1c1",
+  "pilot": {
+    "diagnostic_only": true,
+    "commit": "c93d36292bbf5e7b6e7259d740de3e227cf832fd",
+    "exe": "1cf972e3cca9ebc988bdc709374eb03cc7f010677dba99239b9f0e8ec31631b8",
+    "archive": "5114a4d91889f0357c47c55d96a0a9a6aabdc7c96911296a39cf8f60f3967766",
+    "fish": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+    "probe": "78a31e399d12b6a80b408e1a584c3d120be31405754a5ddb73cbb35ca47380f3",
+    "script": "f758ddfca841942ff28f9f5324ee7e68975a5ad85280acb27b8220c59fef0f4c",
+    "screen": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+    "order": "AB",
+    "sessions": [
+      {
+        "source": "2dead578fb0259e18562544c4a60e44e94454e76e54e18fdc23898a863d14868",
+        "capture": "03a1609c72ac9e6b065feaa44f0328ba2459b333c50aa94790fb2d7b7f487b98",
+        "native": false,
+        "warmup": {
+          "key": 27.165728,
+          "alternate": 29.047274,
+          "first": 32.160497,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.8815460000000002,
+          "alt_to_first": 3.113222999999998
+        },
+        "hot": [
+          {
+            "key": 1.189987,
+            "alternate": 5.811202,
+            "first": 6.319877,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.621214999999999,
+            "alt_to_first": 0.5086750000000002
+          },
+          {
+            "key": 0.506072,
+            "alternate": 3.026227,
+            "first": 3.479645,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.520155,
+            "alt_to_first": 0.4534180000000001
+          },
+          {
+            "key": 3.074975,
+            "alternate": 8.267353,
+            "first": 8.7391,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.192378,
+            "alt_to_first": 0.4717470000000006
+          },
+          {
+            "key": 0.474273,
+            "alternate": 2.191887,
+            "first": 2.40297,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 1.717614,
+            "alt_to_first": 0.2110829999999999
+          },
+          {
+            "key": 0.358196,
+            "alternate": 2.293216,
+            "first": 2.497988,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 1.9350200000000002,
+            "alt_to_first": 0.20477199999999973
+          },
+          {
+            "key": 0.819044,
+            "alternate": 5.482848,
+            "first": 6.015955,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.663804,
+            "alt_to_first": 0.5331070000000002
+          },
+          {
+            "key": 0.801996,
+            "alternate": 3.187749,
+            "first": 3.460482,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 2.3857530000000002,
+            "alt_to_first": 0.27273299999999967
+          },
+          {
+            "key": 1.406025,
+            "alternate": 5.727521,
+            "first": 6.348178,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.321496,
+            "alt_to_first": 0.6206569999999996
+          },
+          {
+            "key": 1.129896,
+            "alternate": 5.94279,
+            "first": 6.447372,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.812894,
+            "alt_to_first": 0.5045820000000001
+          },
+          {
+            "key": 2.461398,
+            "alternate": 6.940054,
+            "first": 7.579762,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.478656,
+            "alt_to_first": 0.6397079999999997
+          }
+        ]
+      },
+      {
+        "source": "9ae17af29bf4c0d506cbc2046f4a0a0abc6a559119d8bc901602dadcc24be7be",
+        "capture": "72bfc2a840572a882a9d50c2c8793c681cac4ddf46e091fdd74855b67bc600d7",
+        "native": true,
+        "warmup": {
+          "key": 43.304311,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.586686,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.441065,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.653096,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.336835,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.272463,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.365394,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.929975,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.980584,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.906142,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.377847,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "product": {
+        "warmup": {
+          "n": 1,
+          "visible_before": 1,
+          "visible_at_binding": 1,
+          "over8_dispatch": 1,
+          "over8_first": 1,
+          "phases": {
+            "key": {
+              "median": 27.165728,
+              "p95": 27.165728,
+              "maximum": 27.165728
+            },
+            "binding_to_alt": {
+              "median": 1.8815460000000002,
+              "p95": 1.8815460000000002,
+              "maximum": 1.8815460000000002
+            },
+            "alt_to_first": {
+              "median": 3.113222999999998,
+              "p95": 3.113222999999998,
+              "maximum": 3.113222999999998
+            },
+            "first": {
+              "median": 32.160497,
+              "p95": 32.160497,
+              "maximum": 32.160497
+            }
+          }
+        },
+        "hot": {
+          "n": 10,
+          "visible_before": 6,
+          "visible_at_binding": 6,
+          "over8_dispatch": 0,
+          "over8_first": 1,
+          "phases": {
+            "key": {
+              "median": 0.97447,
+              "p95": 3.074975,
+              "maximum": 3.074975
+            },
+            "binding_to_alt": {
+              "median": 4.400076,
+              "p95": 5.192378,
+              "maximum": 5.192378
+            },
+            "alt_to_first": {
+              "median": 0.48816450000000033,
+              "p95": 0.6397079999999997,
+              "maximum": 0.6397079999999997
+            },
+            "first": {
+              "median": 6.167916,
+              "p95": 8.7391,
+              "maximum": 8.7391
+            }
+          }
+        },
+        "visible": {
+          "n": 6,
+          "visible_before": 6,
+          "visible_at_binding": 6,
+          "over8_dispatch": 0,
+          "over8_first": 0,
+          "phases": {
+            "key": {
+              "median": 0.97447,
+              "p95": 1.406025,
+              "maximum": 1.406025
+            },
+            "binding_to_alt": {
+              "median": 4.4713555,
+              "p95": 4.812894,
+              "maximum": 4.812894
+            },
+            "alt_to_first": {
+              "median": 0.5066285000000001,
+              "p95": 0.6206569999999996,
+              "maximum": 0.6206569999999996
+            },
+            "first": {
+              "median": 6.167916,
+              "p95": 6.447372,
+              "maximum": 6.447372
+            }
+          }
+        },
+        "partial": {
+          "n": 4,
+          "visible_before": 0,
+          "visible_at_binding": 0,
+          "over8_dispatch": 0,
+          "over8_first": 1,
+          "phases": {
+            "key": {
+              "median": 1.631697,
+              "p95": 3.074975,
+              "maximum": 3.074975
+            },
+            "binding_to_alt": {
+              "median": 3.4322045,
+              "p95": 5.192378,
+              "maximum": 5.192378
+            },
+            "alt_to_first": {
+              "median": 0.3722400000000001,
+              "p95": 0.6397079999999997,
+              "maximum": 0.6397079999999997
+            },
+            "first": {
+              "median": 5.520122,
+              "p95": 8.7391,
+              "maximum": 8.7391
+            }
+          }
+        },
+        "before_by_digit": {
+          "0": {
+            "23": 1
+          },
+          "1": {
+            "23": 1
+          },
+          "2": {
+            "4": 1
+          },
+          "3": {
+            "11": 1
+          },
+          "4": {
+            "23": 1
+          },
+          "5": {
+            "23": 1
+          },
+          "6": {
+            "11": 1
+          },
+          "7": {
+            "23": 1
+          },
+          "8": {
+            "23": 1
+          },
+          "9": {
+            "4": 1
+          }
+        }
+      },
+      "native": {
+        "warmup": {
+          "n": 1,
+          "visible_before": 1,
+          "visible_at_binding": 1,
+          "over8_dispatch": 1,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 43.304311,
+              "p95": 43.304311,
+              "maximum": 43.304311
+            }
+          }
+        },
+        "hot": {
+          "n": 10,
+          "visible_before": 6,
+          "visible_at_binding": 6,
+          "over8_dispatch": 0,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 0.7796190000000001,
+              "p95": 1.929975,
+              "maximum": 1.929975
+            }
+          }
+        },
+        "visible": {
+          "n": 6,
+          "visible_before": 6,
+          "visible_at_binding": 6,
+          "over8_dispatch": 0,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 0.746414,
+              "p95": 1.272463,
+              "maximum": 1.272463
+            }
+          }
+        },
+        "partial": {
+          "n": 4,
+          "visible_before": 0,
+          "visible_at_binding": 0,
+          "over8_dispatch": 0,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 1.0154715,
+              "p95": 1.929975,
+              "maximum": 1.929975
+            }
+          }
+        },
+        "before_by_digit": {
+          "0": {
+            "23": 1
+          },
+          "1": {
+            "23": 1
+          },
+          "2": {
+            "4": 1
+          },
+          "3": {
+            "11": 1
+          },
+          "4": {
+            "23": 1
+          },
+          "5": {
+            "23": 1
+          },
+          "6": {
+            "11": 1
+          },
+          "7": {
+            "23": 1
+          },
+          "8": {
+            "23": 1
+          },
+          "9": {
+            "4": 1
+          }
+        }
+      }
+    },
+    "audit": "9bf479f898b3e70bac8689f1d52963cc0f146c9884f9f629f71249de091e68e4"
+  },
+  "measurement": {
+    "diagnostic_only": true,
+    "commit": "c93d36292bbf5e7b6e7259d740de3e227cf832fd",
+    "exe": "1cf972e3cca9ebc988bdc709374eb03cc7f010677dba99239b9f0e8ec31631b8",
+    "archive": "5114a4d91889f0357c47c55d96a0a9a6aabdc7c96911296a39cf8f60f3967766",
+    "fish": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+    "probe": "78a31e399d12b6a80b408e1a584c3d120be31405754a5ddb73cbb35ca47380f3",
+    "script": "f758ddfca841942ff28f9f5324ee7e68975a5ad85280acb27b8220c59fef0f4c",
+    "screen": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+    "order": "ABBABAABABBABAABABBABAAB",
+    "sessions": [
+      {
+        "source": "621eeccbfebd7586d23a31ca4bab7ba489f3289199bf3d39ed72952f3d47bb9d",
+        "capture": "d0a34be232bd847eb2730cc13314fc3eaac0b2b95aa5f2f804723eddca5dc4b7",
+        "native": false,
+        "warmup": {
+          "key": 0.130961,
+          "alternate": 1.259347,
+          "first": 2.572384,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.128386,
+          "alt_to_first": 1.313037
+        },
+        "hot": [
+          {
+            "key": 0.886369,
+            "alternate": 5.629671,
+            "first": 6.230014,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.743302,
+            "alt_to_first": 0.6003429999999996
+          },
+          {
+            "key": 0.172125,
+            "alternate": 2.157225,
+            "first": 2.418808,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 1.9850999999999999,
+            "alt_to_first": 0.2615829999999999
+          },
+          {
+            "key": 2.396758,
+            "alternate": 7.70601,
+            "first": 8.12249,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.309252,
+            "alt_to_first": 0.41648000000000085
+          },
+          {
+            "key": 1.103084,
+            "alternate": 4.012633,
+            "first": 4.317287,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 2.909549,
+            "alt_to_first": 0.3046540000000002
+          },
+          {
+            "key": 0.905206,
+            "alternate": 5.441257,
+            "first": 5.852859,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.5360510000000005,
+            "alt_to_first": 0.41160199999999936
+          },
+          {
+            "key": 1.188315,
+            "alternate": 6.820858,
+            "first": 7.454782,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.632543,
+            "alt_to_first": 0.6339239999999995
+          },
+          {
+            "key": 0.613011,
+            "alternate": 3.026505,
+            "first": 3.380004,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 2.413494,
+            "alt_to_first": 0.35349900000000023
+          },
+          {
+            "key": 1.280825,
+            "alternate": 5.865095,
+            "first": 6.323897,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.58427,
+            "alt_to_first": 0.4588019999999995
+          },
+          {
+            "key": 1.127383,
+            "alternate": 5.436967,
+            "first": 6.068501,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.309584,
+            "alt_to_first": 0.6315340000000003
+          },
+          {
+            "key": 2.932727,
+            "alternate": 7.413854,
+            "first": 7.777417,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.481127,
+            "alt_to_first": 0.3635630000000001
+          }
+        ]
+      },
+      {
+        "source": "8118f22c6f81f6ffb74c5cb7a9a3cbc59de0ff2168803e1b532c9d04bd206c14",
+        "capture": "3bd9a96be1dc454f6308164e3940ae84e0fa21b37367c1b400f4e4524dab07d6",
+        "native": true,
+        "warmup": {
+          "key": 28.065929,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.688117,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.015431,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.501141,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.022151,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.720731,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.977424,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.110473,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.71069,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.14507,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.504441,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "dc959d3478bc1859a91018e6671e67783070fb03d043d463e6b620d3fc3fe5fa",
+        "capture": "25c6ede9a196884b0e6a515142ab5ec7ded5862b4141fccb6c27568332aaa0ae",
+        "native": true,
+        "warmup": {
+          "key": 42.464059,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.744969,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.140832,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.75416,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.624192,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.844358,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.288482,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.766616,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.176722,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.8139,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.335864,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "0bd40f0bf2941e290ffdf88a3460ce88d57e9bb5edb0e4c38e0da697566547b5",
+        "capture": "648744d9b26c6160730b8b3d658b5c51e0c56676a84512ffd6d7262fcb11fa06",
+        "native": false,
+        "warmup": {
+          "key": 34.757932,
+          "alternate": 36.472938,
+          "first": 37.753911,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.7150060000000025,
+          "alt_to_first": 1.280973000000003
+        },
+        "hot": [
+          {
+            "key": 0.612922,
+            "alternate": 3.899709,
+            "first": 4.265881,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 3.2867870000000003,
+            "alt_to_first": 0.36617200000000016
+          },
+          {
+            "key": 1.426501,
+            "alternate": 6.434259,
+            "first": 6.934471,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.007758,
+            "alt_to_first": 0.5002120000000003
+          },
+          {
+            "key": 1.461522,
+            "alternate": 4.204981,
+            "first": 4.561952,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 2.743459,
+            "alt_to_first": 0.3569709999999997
+          },
+          {
+            "key": 1.971094,
+            "alternate": 6.350275,
+            "first": 6.687439,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.379181,
+            "alt_to_first": 0.33716400000000046
+          },
+          {
+            "key": 0.570733,
+            "alternate": 3.448285,
+            "first": 3.818728,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.8775519999999997,
+            "alt_to_first": 0.3704430000000003
+          },
+          {
+            "key": 0.787054,
+            "alternate": 5.092315,
+            "first": 5.61795,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.305261,
+            "alt_to_first": 0.5256350000000003
+          },
+          {
+            "key": 2.234451,
+            "alternate": 8.535058,
+            "first": 9.061792,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 6.300606999999999,
+            "alt_to_first": 0.5267340000000011
+          },
+          {
+            "key": 0.553008,
+            "alternate": 3.880613,
+            "first": 4.219363,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 3.3276049999999997,
+            "alt_to_first": 0.33875000000000055
+          },
+          {
+            "key": 1.029128,
+            "alternate": 5.254211,
+            "first": 5.830047,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.225083,
+            "alt_to_first": 0.5758360000000007
+          },
+          {
+            "key": 2.563725,
+            "alternate": 8.242226,
+            "first": 8.611852,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.678501000000001,
+            "alt_to_first": 0.36962600000000023
+          }
+        ]
+      },
+      {
+        "source": "6280d8f3e4a42f400efb5682e5f009f4c088f0852671534a1fd07edd9366fbff",
+        "capture": "0f5d8bece1406d0f2e4bb5c72f7ece9a20c99e2303e9ccf3dbeeb5fe16cf4b86",
+        "native": true,
+        "warmup": {
+          "key": 0.299311,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.859449,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.059478,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.042443,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.117191,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.69196,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.116177,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.183662,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.977903,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.803388,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.386177,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "2648a6e35d73763647a92017b664e30e48ee74e43eb3a73760b87fc5af2f90e9",
+        "capture": "d5cd3ba30d9299e8297cbd02280d8962aa93bde788245a3e1af8c2caa3741a74",
+        "native": false,
+        "warmup": {
+          "key": 0.224638,
+          "alternate": 1.86765,
+          "first": 3.646798,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.6430120000000001,
+          "alt_to_first": 1.779148
+        },
+        "hot": [
+          {
+            "key": 1.506282,
+            "alternate": 6.023178,
+            "first": 6.421916,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.516896,
+            "alt_to_first": 0.3987380000000007
+          },
+          {
+            "key": 1.404773,
+            "alternate": 7.316568,
+            "first": 7.910688,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.911795,
+            "alt_to_first": 0.5941200000000002
+          },
+          {
+            "key": 2.283084,
+            "alternate": 7.965315,
+            "first": 8.382605,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.682231,
+            "alt_to_first": 0.4172899999999995
+          },
+          {
+            "key": 2.117981,
+            "alternate": 8.368991,
+            "first": 8.89274,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 6.251009999999999,
+            "alt_to_first": 0.5237490000000005
+          },
+          {
+            "key": 1.256708,
+            "alternate": 6.000928,
+            "first": 6.637062,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.74422,
+            "alt_to_first": 0.6361340000000002
+          },
+          {
+            "key": 1.144843,
+            "alternate": 5.861738,
+            "first": 6.468714,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.716895,
+            "alt_to_first": 0.6069760000000004
+          },
+          {
+            "key": 1.667758,
+            "alternate": 5.871403,
+            "first": 6.281652,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.203645,
+            "alt_to_first": 0.4102490000000003
+          },
+          {
+            "key": 0.579218,
+            "alternate": 6.191021,
+            "first": 6.612614,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.611803,
+            "alt_to_first": 0.42159299999999966
+          },
+          {
+            "key": 1.286669,
+            "alternate": 5.86957,
+            "first": 6.430624,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.582901000000001,
+            "alt_to_first": 0.5610539999999995
+          },
+          {
+            "key": 5.015877,
+            "alternate": 9.909525,
+            "first": 10.414226,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.893648000000001,
+            "alt_to_first": 0.504700999999999
+          }
+        ]
+      },
+      {
+        "source": "5d353ece197d3a77039b1221a53235c6f6509aedeb10b4efc8c63f4d5ee1eb57",
+        "capture": "d746e03b67d83dcde54ec1fdf220b5492cee02c8d133e1dd0f57253aa7851413",
+        "native": false,
+        "warmup": {
+          "key": 0.263081,
+          "alternate": 1.84272,
+          "first": 3.658286,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.5796389999999998,
+          "alt_to_first": 1.815566
+        },
+        "hot": [
+          {
+            "key": 0.953339,
+            "alternate": 5.429717,
+            "first": 5.865024,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.476378,
+            "alt_to_first": 0.4353069999999999
+          },
+          {
+            "key": 1.589307,
+            "alternate": 7.81455,
+            "first": 8.369383,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 6.225243,
+            "alt_to_first": 0.5548329999999995
+          },
+          {
+            "key": 1.964189,
+            "alternate": 7.625233,
+            "first": 8.157119,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.6610439999999995,
+            "alt_to_first": 0.5318860000000001
+          },
+          {
+            "key": 0.91564,
+            "alternate": 4.280484,
+            "first": 4.641566,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 3.3648440000000006,
+            "alt_to_first": 0.3610819999999997
+          },
+          {
+            "key": 0.761853,
+            "alternate": 5.88408,
+            "first": 6.249676,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.122227,
+            "alt_to_first": 0.36559600000000003
+          },
+          {
+            "key": 0.772402,
+            "alternate": 6.002766,
+            "first": 6.499997,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.230364,
+            "alt_to_first": 0.4972309999999993
+          },
+          {
+            "key": 1.538508,
+            "alternate": 6.05372,
+            "first": 6.456991,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.515212,
+            "alt_to_first": 0.40327100000000016
+          },
+          {
+            "key": 0.986005,
+            "alternate": 5.61829,
+            "first": 6.020511,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.6322849999999995,
+            "alt_to_first": 0.40222099999999994
+          },
+          {
+            "key": 1.482317,
+            "alternate": 6.860967,
+            "first": 7.264098,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.3786499999999995,
+            "alt_to_first": 0.40313100000000013
+          },
+          {
+            "key": 3.589078,
+            "alternate": 8.04115,
+            "first": 8.518457,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.452071999999999,
+            "alt_to_first": 0.4773069999999997
+          }
+        ]
+      },
+      {
+        "source": "5fe64e04ce36f4347b37007eb6faf30d78df0ef7d0155e77de28ea7838e22529",
+        "capture": "135976c1b67289cacb101b020f64ec9160c480076edd12456c36f7eefafc4999",
+        "native": true,
+        "warmup": {
+          "key": 0.215843,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.450992,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.285736,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.908051,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 2.261207,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.635894,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.662548,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.72014,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.875368,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.312774,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.777051,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "fde77b98fb61055a3e51c928cad9901901b4d5f792478ed480e3d1d23c339a87",
+        "capture": "dc0bc7c42498282e36d75d44c62765b5ae4a120dd3cd73a421ea1d346c08be95",
+        "native": false,
+        "warmup": {
+          "key": 0.165824,
+          "alternate": 1.614684,
+          "first": 3.464844,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.44886,
+          "alt_to_first": 1.8501599999999998
+        },
+        "hot": [
+          {
+            "key": 1.318588,
+            "alternate": 6.542771,
+            "first": 7.065108,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.224183,
+            "alt_to_first": 0.5223370000000003
+          },
+          {
+            "key": 1.223039,
+            "alternate": 7.598292,
+            "first": 8.096181,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 6.375253,
+            "alt_to_first": 0.4978889999999998
+          },
+          {
+            "key": 2.392734,
+            "alternate": 6.779863,
+            "first": 7.276238,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.387129,
+            "alt_to_first": 0.49637500000000045
+          },
+          {
+            "key": 1.508441,
+            "alternate": 5.551728,
+            "first": 5.957518,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.043286999999999,
+            "alt_to_first": 0.40579000000000054
+          },
+          {
+            "key": 0.825757,
+            "alternate": 5.384877,
+            "first": 6.026979,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.55912,
+            "alt_to_first": 0.6421019999999995
+          },
+          {
+            "key": 0.980389,
+            "alternate": 5.562377,
+            "first": 6.114214,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.581988,
+            "alt_to_first": 0.5518369999999999
+          },
+          {
+            "key": 1.409425,
+            "alternate": 6.567942,
+            "first": 7.091749,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.158517000000001,
+            "alt_to_first": 0.5238069999999997
+          },
+          {
+            "key": 0.666247,
+            "alternate": 3.390814,
+            "first": 3.713862,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.7245670000000004,
+            "alt_to_first": 0.323048
+          },
+          {
+            "key": 1.574839,
+            "alternate": 6.517939,
+            "first": 6.719997,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.9431,
+            "alt_to_first": 0.20205800000000007
+          },
+          {
+            "key": 2.147442,
+            "alternate": 6.997165,
+            "first": 7.480508,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.849723,
+            "alt_to_first": 0.4833430000000005
+          }
+        ]
+      },
+      {
+        "source": "7a27c5fd810feb72ab46bb14c58f7a1b79e7ece30af34fa9ab79e5b7dababcb4",
+        "capture": "6a0391ba4cba500ea114726a5e084fd544c92ff24e2301088a23d67542abbcdf",
+        "native": true,
+        "warmup": {
+          "key": 0.660933,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.689308,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.869991,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.456239,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.802518,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.825054,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.638422,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.50756,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.695712,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.699696,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.831665,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "bf19e5c5bdc3c1d3dad78c6aa5df5a467900e1764158ccd3a02cc1c21544dbaa",
+        "capture": "d2fd819311ae3ff8cc185b78eaa8512a1021384732f254a3e08dcc5b3745a006",
+        "native": true,
+        "warmup": {
+          "key": 38.729535,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.848871,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.625769,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.210682,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.569284,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.39317,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.511498,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.610232,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.962973,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.339672,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.907087,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "1e1a037a28b98e3a3a919168118ffdf0983b03787cc58d5b53ccbf981eeefae1",
+        "capture": "e3b08b8967335d3d1b6a81d873dbe297d42010ad5dd5de2e0cec94e547e087cf",
+        "native": false,
+        "warmup": {
+          "key": 0.166384,
+          "alternate": 1.481606,
+          "first": 2.962864,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.315222,
+          "alt_to_first": 1.4812580000000002
+        },
+        "hot": [
+          {
+            "key": 0.53228,
+            "alternate": 3.220932,
+            "first": 3.580963,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.688652,
+            "alt_to_first": 0.3600310000000002
+          },
+          {
+            "key": 1.192773,
+            "alternate": 5.940539,
+            "first": 6.423895,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.747766,
+            "alt_to_first": 0.4833559999999997
+          },
+          {
+            "key": 2.482192,
+            "alternate": 7.221187,
+            "first": 7.90718,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.738994999999999,
+            "alt_to_first": 0.6859930000000007
+          },
+          {
+            "key": 1.67473,
+            "alternate": 5.910851,
+            "first": 6.440847,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.236121,
+            "alt_to_first": 0.5299959999999997
+          },
+          {
+            "key": 0.964093,
+            "alternate": 5.856323,
+            "first": 6.20653,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.89223,
+            "alt_to_first": 0.35020700000000016
+          },
+          {
+            "key": 0.455932,
+            "alternate": 2.759815,
+            "first": 3.081892,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.303883,
+            "alt_to_first": 0.3220769999999997
+          },
+          {
+            "key": 1.094691,
+            "alternate": 5.748076,
+            "first": 6.355707,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.653385,
+            "alt_to_first": 0.6076309999999996
+          },
+          {
+            "key": 1.150826,
+            "alternate": 6.314918,
+            "first": 6.637776,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.164092,
+            "alt_to_first": 0.3228580000000001
+          },
+          {
+            "key": 1.126805,
+            "alternate": 6.352254,
+            "first": 6.983843,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.225449,
+            "alt_to_first": 0.631589
+          },
+          {
+            "key": 2.937546,
+            "alternate": 6.613756,
+            "first": 6.931354,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 3.67621,
+            "alt_to_first": 0.3175979999999994
+          }
+        ]
+      },
+      {
+        "source": "f28079697ac04c5b725b772ec75f6323b0fa2a3a7fac02f8670984957cf4c819",
+        "capture": "94277eae162d0c31293005bbea708a4bd04305ea1b09a16df06ab4e4925ae15e",
+        "native": true,
+        "warmup": {
+          "key": 0.227701,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.59414,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.357226,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.051859,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.550893,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.305975,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.900975,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.147271,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.685359,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.274518,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.84641,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "917d87d3d18fabb5cf25d8497042592cc84f6bc19310ffb828db8ca9e21d21b9",
+        "capture": "fb89ad4569a354e81c3cb1ee6ce0336dd766a498b0dba9eeb985611ddedb2233",
+        "native": false,
+        "warmup": {
+          "key": 0.32671,
+          "alternate": 2.205119,
+          "first": 4.618919,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.8784089999999998,
+          "alt_to_first": 2.4138
+        },
+        "hot": [
+          {
+            "key": 1.017519,
+            "alternate": 5.773377,
+            "first": 6.217716,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.755858,
+            "alt_to_first": 0.44433900000000026
+          },
+          {
+            "key": 1.693451,
+            "alternate": 6.558738,
+            "first": 6.977514,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.865287,
+            "alt_to_first": 0.41877600000000026
+          },
+          {
+            "key": 1.678115,
+            "alternate": 6.977399,
+            "first": 7.452744,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.299284,
+            "alt_to_first": 0.4753449999999999
+          },
+          {
+            "key": 1.34087,
+            "alternate": 8.020092,
+            "first": 8.602472,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 6.679222,
+            "alt_to_first": 0.5823800000000006
+          },
+          {
+            "key": 1.604824,
+            "alternate": 6.862633,
+            "first": 7.335957,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.257809,
+            "alt_to_first": 0.47332399999999986
+          },
+          {
+            "key": 0.296597,
+            "alternate": 2.117473,
+            "first": 2.315929,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 1.820876,
+            "alt_to_first": 0.1984560000000002
+          },
+          {
+            "key": 1.009445,
+            "alternate": 4.357502,
+            "first": 4.640333,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 3.3480570000000003,
+            "alt_to_first": 0.28283099999999983
+          },
+          {
+            "key": 0.884394,
+            "alternate": 5.3755,
+            "first": 5.913936,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.491105999999999,
+            "alt_to_first": 0.5384359999999999
+          },
+          {
+            "key": 1.194336,
+            "alternate": 6.252423,
+            "first": 6.809191,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.058087,
+            "alt_to_first": 0.5567679999999999
+          },
+          {
+            "key": 2.952566,
+            "alternate": 7.831281,
+            "first": 8.343376,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.878715,
+            "alt_to_first": 0.5120949999999995
+          }
+        ]
+      },
+      {
+        "source": "19e1310f6943afec299d705669960debb386503aca44f4ab2766ce4446a483b0",
+        "capture": "824753d01b4659ff222a50fa708c8731315e99507d9bc1e5d5ad1ba8463c6d1b",
+        "native": false,
+        "warmup": {
+          "key": 0.301622,
+          "alternate": 2.391761,
+          "first": 4.667375,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 2.0901389999999997,
+          "alt_to_first": 2.275614
+        },
+        "hot": [
+          {
+            "key": 1.059728,
+            "alternate": 5.389225,
+            "first": 5.852539,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.329497,
+            "alt_to_first": 0.46331400000000045
+          },
+          {
+            "key": 0.926222,
+            "alternate": 6.357294,
+            "first": 6.895799,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.4310719999999995,
+            "alt_to_first": 0.5385050000000007
+          },
+          {
+            "key": 2.222869,
+            "alternate": 7.558932,
+            "first": 7.915591,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.336063,
+            "alt_to_first": 0.3566589999999996
+          },
+          {
+            "key": 1.646918,
+            "alternate": 7.261682,
+            "first": 7.637456,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.614764,
+            "alt_to_first": 0.37577399999999983
+          },
+          {
+            "key": 1.100248,
+            "alternate": 5.54077,
+            "first": 6.147162,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.4405220000000005,
+            "alt_to_first": 0.6063919999999996
+          },
+          {
+            "key": 1.352564,
+            "alternate": 5.166308,
+            "first": 5.610399,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 3.813744,
+            "alt_to_first": 0.44409100000000024
+          },
+          {
+            "key": 0.789524,
+            "alternate": 2.374238,
+            "first": 2.531448,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 1.584714,
+            "alt_to_first": 0.15721000000000007
+          },
+          {
+            "key": 1.11552,
+            "alternate": 3.674823,
+            "first": 4.022991,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.559303,
+            "alt_to_first": 0.34816800000000026
+          },
+          {
+            "key": 0.977305,
+            "alternate": 5.796686,
+            "first": 6.220224,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.819381,
+            "alt_to_first": 0.42353799999999975
+          },
+          {
+            "key": 1.8271,
+            "alternate": 6.294681,
+            "first": 6.686235,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.467581,
+            "alt_to_first": 0.3915540000000002
+          }
+        ]
+      },
+      {
+        "source": "36cf6baa47f02dbdc55d33662ffe4279de69e2452d2f3b6e6f3314cf995bb1a4",
+        "capture": "cef3b9f7ce4fc7edec696ad02f27bcb03cc77bdf6d301fe98b2bd1126c9c9bf8",
+        "native": true,
+        "warmup": {
+          "key": 41.316618,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.697552,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.375473,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.670131,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.433882,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.363915,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.521191,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.126088,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.241005,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.986123,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.77632,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "6e8481cb4f4124b0e3024db4a9adb2aadedde6c703e40341deee94e9e50cb09a",
+        "capture": "8d3a51dcc42ce077205bb6419343d50cb85c407402701e1830c01eba01358ed6",
+        "native": false,
+        "warmup": {
+          "key": 0.296414,
+          "alternate": 2.235147,
+          "first": 4.525079,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.938733,
+          "alt_to_first": 2.289932
+        },
+        "hot": [
+          {
+            "key": 1.25322,
+            "alternate": 4.853035,
+            "first": 5.443847,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 3.5998150000000004,
+            "alt_to_first": 0.5908119999999997
+          },
+          {
+            "key": 0.805114,
+            "alternate": 3.06823,
+            "first": 3.288349,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.2631159999999997,
+            "alt_to_first": 0.2201190000000004
+          },
+          {
+            "key": 1.708334,
+            "alternate": 4.675801,
+            "first": 5.032373,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 2.967467,
+            "alt_to_first": 0.3565719999999999
+          },
+          {
+            "key": 0.974979,
+            "alternate": 3.457428,
+            "first": 3.883258,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 2.482449,
+            "alt_to_first": 0.42582999999999993
+          },
+          {
+            "key": 0.957643,
+            "alternate": 4.856739,
+            "first": 5.416028,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 3.899096,
+            "alt_to_first": 0.5592889999999997
+          },
+          {
+            "key": 1.17109,
+            "alternate": 5.927982,
+            "first": 6.575651,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.756892000000001,
+            "alt_to_first": 0.6476689999999996
+          },
+          {
+            "key": 0.994574,
+            "alternate": 6.396288,
+            "first": 6.753784,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.401714,
+            "alt_to_first": 0.35749599999999937
+          },
+          {
+            "key": 0.529287,
+            "alternate": 2.310219,
+            "first": 2.578143,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 1.780932,
+            "alt_to_first": 0.26792399999999983
+          },
+          {
+            "key": 1.04635,
+            "alternate": 5.348405,
+            "first": 5.972409,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.302054999999999,
+            "alt_to_first": 0.6240040000000002
+          },
+          {
+            "key": 2.430859,
+            "alternate": 7.379976,
+            "first": 7.797256,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.949117,
+            "alt_to_first": 0.4172799999999999
+          }
+        ]
+      },
+      {
+        "source": "76fd88e9c1e9aba57d0534700dfc6e1c373db7fcd9857713e03c42607095400a",
+        "capture": "ba83add09ccc301f64a4415d75b217f4db66a33aaab731350c01caa0d00ed983",
+        "native": true,
+        "warmup": {
+          "key": 0.384138,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.29172,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.495931,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.191509,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.121237,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.671327,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.758089,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.48238,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.976037,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.713051,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.263885,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "4d663bbb1983a465e9fc8743e333d7610de349068c52fb9e4ab796bd4cf1264b",
+        "capture": "d5a87ede6de14eb5bc9b54878abd7f2c23089ca77edf203a94d5d9914deeadfe",
+        "native": true,
+        "warmup": {
+          "key": 0.126728,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.475714,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.363108,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.607416,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.057371,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.83145,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.027685,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.236913,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.970197,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.092763,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.366371,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "57634fd45bd493f50017ed50c384fae0e9ad6cdd1cecfdd876762a6b0fa804b5",
+        "capture": "1f4cff78b2ceb2f6993128840c8c992f891ddb2de263d070496d54f9a7ddb566",
+        "native": false,
+        "warmup": {
+          "key": 0.185647,
+          "alternate": 1.54558,
+          "first": 3.325748,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.3599329999999998,
+          "alt_to_first": 1.780168
+        },
+        "hot": [
+          {
+            "key": 1.073266,
+            "alternate": 5.567843,
+            "first": 5.892631,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.494577,
+            "alt_to_first": 0.32478799999999985
+          },
+          {
+            "key": 0.778369,
+            "alternate": 6.201837,
+            "first": 6.519976,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.423468000000001,
+            "alt_to_first": 0.3181389999999995
+          },
+          {
+            "key": 0.630388,
+            "alternate": 2.518305,
+            "first": 2.808726,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 1.8879169999999998,
+            "alt_to_first": 0.29042100000000026
+          },
+          {
+            "key": 1.600703,
+            "alternate": 6.208798,
+            "first": 6.621172,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.608095,
+            "alt_to_first": 0.4123739999999998
+          },
+          {
+            "key": 0.420877,
+            "alternate": 2.0323,
+            "first": 2.365369,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 1.6114230000000003,
+            "alt_to_first": 0.3330689999999996
+          },
+          {
+            "key": 1.759046,
+            "alternate": 7.142137,
+            "first": 7.821813,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.383091,
+            "alt_to_first": 0.6796759999999997
+          },
+          {
+            "key": 1.83311,
+            "alternate": 8.125515,
+            "first": 8.600905,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 6.2924050000000005,
+            "alt_to_first": 0.4753899999999991
+          },
+          {
+            "key": 0.855832,
+            "alternate": 5.01546,
+            "first": 5.35589,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.159628,
+            "alt_to_first": 0.34042999999999957
+          },
+          {
+            "key": 0.986926,
+            "alternate": 5.579359,
+            "first": 6.17428,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.592433,
+            "alt_to_first": 0.5949210000000003
+          },
+          {
+            "key": 2.552382,
+            "alternate": 7.318912,
+            "first": 7.64408,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.7665299999999995,
+            "alt_to_first": 0.3251679999999997
+          }
+        ]
+      },
+      {
+        "source": "05f4a6a61fd9bf361722fb77b621376daa5a2252de188c0bf644e35b5e681057",
+        "capture": "2e87fe73b77bc4b65fad5c6059aaadd71425d486bf1ac070e02aac825a2d1b8d",
+        "native": true,
+        "warmup": {
+          "key": 0.299865,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 1.349592,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.28576,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.644833,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.559525,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.729758,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.214892,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.344713,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.401486,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.682881,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.962205,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      },
+      {
+        "source": "2beab9d14f7be8d8d244784995c3853e43855b8a2efdd1fac0a148902e64f107",
+        "capture": "4f5da8b6d50138c513568b00cdf78366de091f24e697e1cf9254c55ea25aedf1",
+        "native": false,
+        "warmup": {
+          "key": 0.174008,
+          "alternate": 1.413971,
+          "first": 3.03405,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.2399630000000001,
+          "alt_to_first": 1.620079
+        },
+        "hot": [
+          {
+            "key": 0.729006,
+            "alternate": 2.732902,
+            "first": 2.939008,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.003896,
+            "alt_to_first": 0.20610599999999968
+          },
+          {
+            "key": 1.423111,
+            "alternate": 6.133249,
+            "first": 6.866736,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.710138000000001,
+            "alt_to_first": 0.7334870000000002
+          },
+          {
+            "key": 3.545119,
+            "alternate": 9.456906,
+            "first": 9.966657,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.911787,
+            "alt_to_first": 0.5097509999999996
+          },
+          {
+            "key": 0.750536,
+            "alternate": 7.021499,
+            "first": 7.694112,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 6.270963,
+            "alt_to_first": 0.6726129999999992
+          },
+          {
+            "key": 0.369089,
+            "alternate": 2.061515,
+            "first": 2.312208,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 1.692426,
+            "alt_to_first": 0.25069300000000005
+          },
+          {
+            "key": 0.835087,
+            "alternate": 3.170514,
+            "first": 3.411842,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.3354269999999997,
+            "alt_to_first": 0.2413280000000002
+          },
+          {
+            "key": 1.746034,
+            "alternate": 7.214017,
+            "first": 7.646728,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.467983,
+            "alt_to_first": 0.4327110000000003
+          },
+          {
+            "key": 0.505576,
+            "alternate": 2.824147,
+            "first": 3.073673,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.318571,
+            "alt_to_first": 0.24952599999999991
+          },
+          {
+            "key": 1.060777,
+            "alternate": 5.770472,
+            "first": 6.321799,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.709695,
+            "alt_to_first": 0.5513270000000006
+          },
+          {
+            "key": 2.512248,
+            "alternate": 8.07054,
+            "first": 8.652189,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 5.558292,
+            "alt_to_first": 0.5816490000000005
+          }
+        ]
+      },
+      {
+        "source": "0aa13cc30e63d6dc45a59c3e2153439694857ee61f986162b7550568deccb455",
+        "capture": "0f2262f938c4476b1b51e71560725f34a0de8b9f75bc7dc3450a4ff4b08daed2",
+        "native": false,
+        "warmup": {
+          "key": 41.482522,
+          "alternate": 43.231315,
+          "first": 44.7712,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true,
+          "binding_to_alt": 1.7487929999999992,
+          "alt_to_first": 1.5398849999999982
+        },
+        "hot": [
+          {
+            "key": 0.924494,
+            "alternate": 4.03938,
+            "first": 4.439621,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 3.1148860000000003,
+            "alt_to_first": 0.4002409999999994
+          },
+          {
+            "key": 0.673904,
+            "alternate": 6.610648,
+            "first": 7.005755,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.936744,
+            "alt_to_first": 0.39510699999999943
+          },
+          {
+            "key": 0.925435,
+            "alternate": 3.242863,
+            "first": 3.452361,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 2.3174279999999996,
+            "alt_to_first": 0.20949799999999996
+          },
+          {
+            "key": 2.11871,
+            "alternate": 6.861454,
+            "first": 7.520623,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false,
+            "binding_to_alt": 4.742744,
+            "alt_to_first": 0.6591689999999994
+          },
+          {
+            "key": 0.837049,
+            "alternate": 5.051233,
+            "first": 5.491542,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.2141839999999995,
+            "alt_to_first": 0.44030900000000006
+          },
+          {
+            "key": 1.387025,
+            "alternate": 6.482351,
+            "first": 7.093672,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.095326,
+            "alt_to_first": 0.6113209999999993
+          },
+          {
+            "key": 1.315682,
+            "alternate": 6.74893,
+            "first": 7.359414,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": true,
+            "binding_to_alt": 5.433248,
+            "alt_to_first": 0.6104840000000005
+          },
+          {
+            "key": 0.891167,
+            "alternate": 5.5029,
+            "first": 6.132047,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 4.611733,
+            "alt_to_first": 0.6291469999999997
+          },
+          {
+            "key": 0.432765,
+            "alternate": 3.401746,
+            "first": 3.674708,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true,
+            "binding_to_alt": 2.9689810000000003,
+            "alt_to_first": 0.2729619999999997
+          },
+          {
+            "key": 1.530625,
+            "alternate": 4.926111,
+            "first": 5.388964,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false,
+            "binding_to_alt": 3.395486,
+            "alt_to_first": 0.46285299999999996
+          }
+        ]
+      },
+      {
+        "source": "6af5909b4ccf2ed66a4cd09d1cd75a8336d80d68aba282281c25abd919857bfe",
+        "capture": "5d88778e6d8e4a873dd1856b1ccd54f38b8e5ce8765976a75f84720fd03c16c2",
+        "native": true,
+        "warmup": {
+          "key": 0.200694,
+          "digit_in_text": true,
+          "target_in_text": true,
+          "whole_line": true,
+          "prefix_len": 23,
+          "whole_at_binding": true
+        },
+        "hot": [
+          {
+            "key": 0.623656,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.796098,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 2.25429,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.972091,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 1.124893,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 0.982331,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.516457,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 11,
+            "whole_at_binding": false
+          },
+          {
+            "key": 0.239938,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.120354,
+            "digit_in_text": true,
+            "target_in_text": true,
+            "whole_line": true,
+            "prefix_len": 23,
+            "whole_at_binding": true
+          },
+          {
+            "key": 1.847162,
+            "digit_in_text": false,
+            "target_in_text": false,
+            "whole_line": false,
+            "prefix_len": 4,
+            "whole_at_binding": false
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "product": {
+        "warmup": {
+          "n": 12,
+          "visible_before": 12,
+          "visible_at_binding": 12,
+          "over8_dispatch": 2,
+          "over8_first": 2,
+          "phases": {
+            "key": {
+              "median": 0.2438595,
+              "p95": 41.482522,
+              "maximum": 41.482522
+            },
+            "binding_to_alt": {
+              "median": 1.6113255,
+              "p95": 2.0901389999999997,
+              "maximum": 2.0901389999999997
+            },
+            "alt_to_first": {
+              "median": 1.779658,
+              "p95": 2.4138,
+              "maximum": 2.4138
+            },
+            "first": {
+              "median": 3.652542,
+              "p95": 44.7712,
+              "maximum": 44.7712
+            }
+          }
+        },
+        "hot": {
+          "n": 120,
+          "visible_before": 72,
+          "visible_at_binding": 73,
+          "over8_dispatch": 0,
+          "over8_first": 15,
+          "phases": {
+            "key": {
+              "median": 1.1478345,
+              "p95": 2.563725,
+              "maximum": 5.015877
+            },
+            "binding_to_alt": {
+              "median": 4.600263999999999,
+              "p95": 6.225243,
+              "maximum": 6.679222
+            },
+            "alt_to_first": {
+              "median": 0.4340090000000001,
+              "p95": 0.6421019999999995,
+              "maximum": 0.7334870000000002
+            },
+            "first": {
+              "median": 6.422905500000001,
+              "p95": 8.602472,
+              "maximum": 10.414226
+            }
+          }
+        },
+        "visible": {
+          "n": 72,
+          "visible_before": 72,
+          "visible_at_binding": 72,
+          "over8_dispatch": 0,
+          "over8_first": 2,
+          "phases": {
+            "key": {
+              "median": 0.983197,
+              "p95": 1.589307,
+              "maximum": 1.759046
+            },
+            "binding_to_alt": {
+              "median": 4.5824445,
+              "p95": 5.911795,
+              "maximum": 6.375253
+            },
+            "alt_to_first": {
+              "median": 0.44421500000000025,
+              "p95": 0.6421019999999995,
+              "maximum": 0.7334870000000002
+            },
+            "first": {
+              "median": 6.1396045,
+              "p95": 7.821813,
+              "maximum": 8.369383
+            }
+          }
+        },
+        "partial": {
+          "n": 48,
+          "visible_before": 0,
+          "visible_at_binding": 1,
+          "over8_dispatch": 0,
+          "over8_first": 13,
+          "phases": {
+            "key": {
+              "median": 1.727184,
+              "p95": 3.545119,
+              "maximum": 5.015877
+            },
+            "binding_to_alt": {
+              "median": 4.7408695,
+              "p95": 6.2924050000000005,
+              "maximum": 6.679222
+            },
+            "alt_to_first": {
+              "median": 0.4172849999999997,
+              "p95": 0.6591689999999994,
+              "maximum": 0.6859930000000007
+            },
+            "first": {
+              "median": 7.406079,
+              "p95": 9.061792,
+              "maximum": 10.414226
+            }
+          }
+        },
+        "before_by_digit": {
+          "0": {
+            "23": 12
+          },
+          "1": {
+            "23": 12
+          },
+          "2": {
+            "4": 12
+          },
+          "3": {
+            "11": 12
+          },
+          "4": {
+            "23": 12
+          },
+          "5": {
+            "23": 12
+          },
+          "6": {
+            "11": 12
+          },
+          "7": {
+            "23": 12
+          },
+          "8": {
+            "23": 12
+          },
+          "9": {
+            "4": 12
+          }
+        }
+      },
+      "native": {
+        "warmup": {
+          "n": 12,
+          "visible_before": 12,
+          "visible_at_binding": 12,
+          "over8_dispatch": 4,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 0.34200149999999996,
+              "p95": 42.464059,
+              "maximum": 42.464059
+            }
+          }
+        },
+        "hot": {
+          "n": 120,
+          "visible_before": 72,
+          "visible_at_binding": 76,
+          "over8_dispatch": 0,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 0.9625889999999999,
+              "p95": 2.210682,
+              "maximum": 2.386177
+            }
+          }
+        },
+        "visible": {
+          "n": 72,
+          "visible_before": 72,
+          "visible_at_binding": 72,
+          "over8_dispatch": 0,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 0.751529,
+              "p95": 1.363915,
+              "maximum": 1.900975
+            }
+          }
+        },
+        "partial": {
+          "n": 48,
+          "visible_before": 0,
+          "visible_at_binding": 4,
+          "over8_dispatch": 0,
+          "over8_first": null,
+          "phases": {
+            "key": {
+              "median": 1.214211,
+              "p95": 2.335864,
+              "maximum": 2.386177
+            }
+          }
+        },
+        "before_by_digit": {
+          "0": {
+            "23": 12
+          },
+          "1": {
+            "23": 12
+          },
+          "2": {
+            "4": 10,
+            "11": 2
+          },
+          "3": {
+            "11": 12
+          },
+          "4": {
+            "23": 12
+          },
+          "5": {
+            "23": 12
+          },
+          "6": {
+            "11": 12
+          },
+          "7": {
+            "23": 12
+          },
+          "8": {
+            "23": 12
+          },
+          "9": {
+            "4": 12
+          }
+        }
+      }
+    },
+    "audit": "041ae6734f94afc76db4365f000ce269f03df4ce29d232e8b599f205dc38ca75"
+  }
+}
