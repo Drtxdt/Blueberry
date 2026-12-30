@@ -22,6 +22,80 @@ class UnixBenchmarkTests(unittest.TestCase):
         cls.child_pids = staticmethod(collector["child_pids"])
 
     @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_cancel_records_the_failed_step_without_input(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-cancel.py"))
+        cls = diag["Editor"]
+        t = cls.__new__(cls)
+        t.packets = []
+        t.progress = {}
+        t.write = mock.Mock(return_value=0)
+        t.drain = mock.Mock()
+        t.snapshot = mock.Mock(return_value=(1, "c"))
+        t.read = mock.Mock(side_effect=RuntimeError("raw terminal data"))
+        with self.assertRaises(RuntimeError):
+            t.attempt(8, "menu")
+        self.assertEqual(t.progress, dict(ordinal=9, delay="menu", step="menu"))
+        t.snapshot.return_value = (3, "abc")
+        with self.assertRaises(RuntimeError):
+            t.reset_line()
+        self.assertEqual(t.progress, dict(ordinal=9, delay="menu", step="reset",
+                                          expected_length=0, actual_length=3, cursor=3))
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_cancel_distinguishes_residual_text_and_next_edit(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-cancel.py"))
+        schedule = diag["schedule"]
+        self.assertEqual(sum(len(schedule(mode)) for mode in diag["ORDER"]), 300)
+        for mode in ("native", "manual", "auto"):
+            order = schedule(mode)
+            self.assertEqual(order, order[::-1])
+            self.assertEqual(order.count("echo"), 4)
+            self.assertEqual(order.count("menu"), 4 if mode == "auto" else 0)
+        classify = diag["classify"]
+        partial = classify("cargo", (3, "car"), (4, "carX"))
+        self.assertTrue(partial["appended"])
+        self.assertFalse(partial["empty"] or partial["full"] or partial["next_clean"])
+        self.assertNotIn("car", str(partial))
+        self.assertTrue(classify("cargo", (5, "cargo"), (6, "cargoX"))["full"])
+        self.assertFalse(classify("cargo", (1, ""), (1, "X"))["empty"])
+        self.assertFalse(classify("cargo", (0, ""), (1, "Y"))["next_clean"])
+        clean = classify("cargo", (0, ""), (1, "X"))
+        self.assertTrue(clean["empty"] and clean["next_clean"])
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
+    def test_fish_cancel_requires_visible_target_and_never_sends_enter(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with mock.patch.object(sys, "path", [str(scripts), *sys.path]):
+            diag = runpy.run_path(str(scripts / "diagnose-fish-cancel.py"))
+        menu = diag["menu_visible"]
+        frame = b"\x1b7testa testb testc 1/3 F7 "
+        self.assertTrue(menu(frame, b"test"))
+        self.assertFalse(menu(frame + b"\x1b7testa testb 1/3 F7 ", b"test"))
+        self.assertFalse(menu(frame.replace(b"1/3 ", b"1/30 "), b"test"))
+        cls = diag["Editor"]
+        t = cls.__new__(cls)
+        t.packets = [b"> "]
+
+        def read(visible, timeout):
+            self.assertFalse(visible(b"cargo\x1b[D"))
+            self.assertFalse(visible(b"cargo\x1b[D\x1b7\r\ncargo\x1b8"))
+            self.assertTrue(visible(b"cargo\x1b[D\x1b7\r\ncargo\x1b8\x1b[C"))
+
+        t.read = read
+        t.wait_echo(1, "cargo")
+        with self.assertRaises(RuntimeError):
+            t.write(b"exit 0\r")
+        with self.assertRaises(RuntimeError):
+            t.write(b"\n")
+        with mock.patch.object(t, "drain"), mock.patch.object(t, "write") as write:
+            t.request_exit()
+            write.assert_called_once_with(b"\x04")
+
+    @unittest.skipUnless(find_spec("pyte"), "Fish diagnostic needs pyte")
     def test_fish_echo_needs_the_full_line_before_the_edit_cursor(self):
         scripts = Path(__file__).resolve().parents[1] / "scripts"
         with mock.patch.object(sys, "path", [str(scripts), *sys.path]):

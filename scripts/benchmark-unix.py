@@ -265,6 +265,9 @@ class Terminal:
         # erase sequence outside the timing interval before the next trigger.
         self.read(b"\x00", .008, partial=True)
 
+    def request_exit(self):
+        self.write(b"exit 0\r")
+
     def close(self):
         # A run is only valid if the wrapped editor actually exited and the
         # owner removed its session. A forced exit used to leave an index
@@ -275,7 +278,7 @@ class Terminal:
                 # The editor may still be in a menu. Never submit that buffer.
                 return
             self.cancel()
-            self.write(b"exit 0\r")
+            self.request_exit()
             deadline = time.monotonic() + 3
             hangup = False
             while time.monotonic() < deadline:
