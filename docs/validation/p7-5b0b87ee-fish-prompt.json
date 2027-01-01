@@ -1,0 +1,3261 @@
+{
+  "commit": "5b0b87eee9b48b23e4b10c824f30604f66035d43",
+  "binary": "9a76f5a9ebea059ae05891dd51f8314ece10da6a0c177cd534ddce30e4c25fd6",
+  "diagnostic_only": true,
+  "package_unchanged": true,
+  "reviewer": "551b23f31eb3e01748c9e548c48e7b0946445cebff7f1727f16ec03d15cdf781",
+  "patch": {
+    "shell/adapters/enhanced.fish": [
+      "ecf2b2d43bf96d6251f67d8617bb2735627e656bace66972fd86d27fe8a91f7a",
+      "7fea9948d5e4864d6b2cb2b522f37176222c5e51d0c4094099f1af055413df06"
+    ],
+    "scripts/test-overlay-ide.py": [
+      "63c552152df69d3c4c0db080096516aa526c1c43f0a081cb5aa9cadeaf3ec54d",
+      "27e58b1a8af9acaec0f8c7248cdfd13014224bd4e733c23da5087ca1da9a1e69"
+    ]
+  },
+  "pins": "e8cf98f3b2f8e29e568cf8d0e1fd7c9c51fc06983d46f057dc9a93f0b495f3a8",
+  "versions": [
+    "3.3.1",
+    "3.7.0",
+    "4.2.1",
+    "3.6.0",
+    "4.0.2",
+    "4.9.3"
+  ],
+  "images": [
+    "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+    "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+    "05199586aaca083df01f693ad390905ffc82de0f51f4f4ee9e04d8b010b01cbd",
+    "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+    "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+    "2b39b1ea38fe60d76138a6f338f093d8fd2fd487c17c86006d42bffe2d68ca9f"
+  ],
+  "shells": [
+    "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+    "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+    "48bfac9823b58837af887691638e74c7a7f4186d884bfb5ab6d3fa1001fb9387",
+    "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+    "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+    "a7f62f606704b055039e229d5a46e589b2b9c4a8699c95eedbcd656ccb876adc"
+  ],
+  "stages": {
+    "1": {
+      "summary": "af2b6415d4ff8073907a7c805b40eae15bb2261084f324b5608a286652fba3db",
+      "plan": "9ec5a31cd8ee1e5ec40e961e547652181f75a57d8c89cd83797427e07d8a60e9",
+      "driver": "aaa93537eef17fde312e431c3d1e94fbd79bba702c6d57f53822c434e52a7e12",
+      "probe": "94f5882ebf0508af54f72b0e146e0dc5b1db08f52936a993b15be850c7cf9cfc",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "c323cecd13de046b651cb2ec42be39ef49a3599887adedf62426f4cd925b436a",
+          "log": "cc9500f8a9f1aa5778376f20eb1a358b70838618a4a4325e2e3854f52e2714e2",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "0b53b5add4247121d880eee5ff6e8d78438656d74d648e297578526d2d1bb2f9",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "0119c385ba61ffd72005fc845fd6e409c89631933d1a4f74c203d5d8200b953a",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "f706c63df0f784c59b2cf1db72173c849caa329e92584dc5e6b3daabbdd35f43",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "2a16c492023c847291d7317c6f88a39e6eae59b75a8adef19e9029e14f0d92b0",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "aee10bea47ddcba3fb13fbdf673f66155a99dd6c44046a3dff8861c6554673b5",
+          "log": "cc9500f8a9f1aa5778376f20eb1a358b70838618a4a4325e2e3854f52e2714e2",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "937bb8eca89a7da80b9c395d0e3e32fbd1eee3cd978277a3ee552e932b002e70",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "b332fef4ec731bad9f9beed7fd9309104a064a9835794a027237dd38fba407ba",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "937bb8eca89a7da80b9c395d0e3e32fbd1eee3cd978277a3ee552e932b002e70",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "b332fef4ec731bad9f9beed7fd9309104a064a9835794a027237dd38fba407ba",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "84c34881762bdedc6cde3bc7ff5e3a3a6656bc6fb27affef3adce726a91c69bf",
+          "log": "cc9500f8a9f1aa5778376f20eb1a358b70838618a4a4325e2e3854f52e2714e2",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "606ae31340c5576320e869ce0ef46b44ef6c0579d0379769e1e8d64c608edf7e",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "4a863bc7c033ed729f2a4f2082c72a430fcd84f7ebb343a93df04b90209e448c",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "21da471a575caae4216f083b8b7a5b14f5aad5ccc8099426d952096d3ba1b600",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "62d0a3c6036b18d16a7e5f9182ff9d60327298addcf1308c937bebfe9c241a40",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "654b29154e89987c9fc35287f135ba7fb76888238f72abbf786a1c643e40491c",
+          "log": "cc9500f8a9f1aa5778376f20eb1a358b70838618a4a4325e2e3854f52e2714e2",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "c3058c36e654be8dc86813997206310a0f017247573c9cdba453b8351c28f649",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "ce91e4dcbd4c73e43df2c511024a29f753bacb1c0a8d740d2ffbc364bc3e30a2",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "c3058c36e654be8dc86813997206310a0f017247573c9cdba453b8351c28f649",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "d70a32b2ebe5d0c06edde64ef5f5bb8e18b4564c07875f443db05f3efff19943",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "27a89c01bac4c9437235a5b4684905ee955c4d17e4e4867f528fe759d85aa7cf",
+          "log": "cc9500f8a9f1aa5778376f20eb1a358b70838618a4a4325e2e3854f52e2714e2",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "06b485756a643ae0cc24fa203be869bf00c0c5a4c7b917d530b6234e856ce23a",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "89780f681c3ec156b49f18fe4c4f84b1149610910963bd0f8bcce0469e9092d7",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "7de880ec1fd23f0f2ced8a6a3fe03a930b763f59a1a43f8bead9a90418643b71",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "ad1f6a2411f4ad8a6ec3f03db20974e9547d1ee3dacf6f84d654fd0e1668a433",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "1b4161d7d8420f8ca4c75976a8d32f6cd9228fe36177cf7281498770ea764c87",
+          "log": "cc9500f8a9f1aa5778376f20eb1a358b70838618a4a4325e2e3854f52e2714e2",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "b278612cd611fb218d785f893616099986445a69187b523ba42736dbfab5b8c3",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "9bd7ec91f1d562bd41902d2337bc9727f1ee226418e9ac9f14a15006c1c7ebc7",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                77,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "33d78bb63d92cc3d39c8e9dc05d00e5715842c9ba51f2dea5d78f6000c4d8fec",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "ca0f61bf5e06ef74b88b89501424db41ddba2b6ac76185e4b86e07459b6e2ccb",
+              "frames": []
+            }
+          ]
+        }
+      ]
+    },
+    "2": {
+      "summary": "e455648b2b52d4b3032874148a51ae0a044b8c6c7ca5d766120bad947b761543",
+      "plan": "0c09a8d02b037f3ab9056484bf444a94b63a62bcbbba92a66d64d093ee702b9e",
+      "driver": "ec33ff3661e0d93ae5f27eb0ed1857317db6c4b014b17b8e2deea0488565ce5c",
+      "probe": "f26b8238077a044ed603ad244d2b91814cb58bca007ba50dd133feb3266e35e2",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "379e8cdf7365f1cd93ffff1c22d68d4d622756792eede72188d4f09306d930d0",
+          "log": "b29bdc56ff84af8e675f4cc94aaa56658cbd26689af84628e9602959ed2b2478",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "e9dda942dae4d24aca1a870a76d966ee6e2ca92a544323a9356b9187a9af8a02",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "b1a1a84974d6d3b3cdd48298fe2a5eaddd66f38d171b57c720460f357a719e13",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "3e7519c9fd083e0167a7a8f12289ca498d1fbcb93f6e27f09b303dc84410e6de",
+          "log": "b29bdc56ff84af8e675f4cc94aaa56658cbd26689af84628e9602959ed2b2478",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "afade0111f0f82534e72ef32140dccffe962b2622e340c594ca7a834479607bf",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "afade0111f0f82534e72ef32140dccffe962b2622e340c594ca7a834479607bf",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "9d4dd54049ae15a8e57a158d7c5c273ac85a029c18c41addb9cbb9f8a22f1ff8",
+          "log": "b29bdc56ff84af8e675f4cc94aaa56658cbd26689af84628e9602959ed2b2478",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "c4e6343fd277e7603082ce8a8afd6a46f5bc668e15c5ce4389a58f43ab624cc2",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "c9452eb7674a2e57712de27682d6700b2d6352269f2bba1ecce2ad5517bb426b",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "99bda025ade71090ff5e6a15b44ff19448b57993cff1a5a553dd88bfeb8df062",
+          "log": "b29bdc56ff84af8e675f4cc94aaa56658cbd26689af84628e9602959ed2b2478",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "b8c1efb4ebeb20e5d030b6d63606595ade75a8054f667417a8f021a43ff806ef",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "c6c01956571064e2eceb40e66caeb89125136ba022a7d70f1d0966341c59ed37",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "483b8fa24918b483e747d81949b599c2b01fcbe2e68a07a1d94e277a2d1ec28c",
+          "log": "b29bdc56ff84af8e675f4cc94aaa56658cbd26689af84628e9602959ed2b2478",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "d391a222f712298d7dcb3a6896ffeb763972f27d28c35ac2e1bc3947f9aded84",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "570883248db84bee7fa3c21aa981ff37aefb70e1a76f21f7b6cd6a51e2f0b330",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "7a5139a191abccfb7cd99b1ac613fb856ead17faa237a8e2b4137b3c66ec6de8",
+          "log": "b29bdc56ff84af8e675f4cc94aaa56658cbd26689af84628e9602959ed2b2478",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "2a0ad1f23c31ceaf580375d354df8bacdafcf129b373778d6712e9247460bcb8",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "NameError",
+              "separator": "",
+              "locations": [
+                104,
+                62
+              ],
+              "calls": 6,
+              "completed_reads": 6,
+              "closed": true,
+              "hook": true,
+              "trace": "6ec2f0327ce054e10cefd9316d36dbd96c9709cb386dfa6eba63e9daeca5fdf5",
+              "frames": []
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "summary": "6a4916e91f2663d87d9c166880744a350241340cc6e7b2138510596d4cd93d98",
+      "plan": "a99c21f7dda877b19a52e813ae5ea1794d9f960e44ddb8e6539714cc6423b8e3",
+      "driver": "ad559b5b09c4ede064f5cf342acc4e6de4eb911c9f1e8b98392ab74ced0fa05b",
+      "probe": "eab072bd7cdd9b572d918dc412dfd235c1f0703016d18090956aa9e03e29ef9b",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "714f4f6b49a4243a3e6410467858ddcff4a2527895fac518b6704b9017716a25",
+          "log": "124585680c5239be513fc3a13aa353349b7100f059e90e0b14de8ca2a0af9924",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "125fbb452bfc4db648e7d2285ce674d7b71a9998690db1441e90d69bbcc92ee6",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "d029e915850a573fa974df6751dd832f8610a45d846d083345f3baeddefec1f9",
+              "frames": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "157ffbf809daf73c32e50b5ad85cb880d88c3fa896fd8a64f16c5ab29d09962c",
+          "log": "124585680c5239be513fc3a13aa353349b7100f059e90e0b14de8ca2a0af9924",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "29c0a687945f2de67c96a6f8b0b6f3baa1ebdab777bd1b735dd4fa51163b53b5",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "be2ccd93abdf44c4f27d3f65416ab06090bcaf0c81e8c87f968e0ef96d192b39",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "11688374ba8d346699a3f897a8a59010eb0278e69de8019f45aae864817c6a81",
+          "log": "124585680c5239be513fc3a13aa353349b7100f059e90e0b14de8ca2a0af9924",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "09db5fd46016e62685e66a72e55214ce64f878617c6d71cafbe4367a81c20e72",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "f4b01269ebd371a0e8e4a666dde9e4a6415e64b841e054b44a6da873f84abad5",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "d9b587e01a88081e551ccb22f8cdc7f95d16786bb0b038836d71e1544a69d502",
+          "log": "124585680c5239be513fc3a13aa353349b7100f059e90e0b14de8ca2a0af9924",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "5d397a8b950476899c68b9e9db7778b8a369dc057f881aac68baae5d8d9aceab",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "9d27b703947da8c95ce187fa4b1906b1d4988eb41c7715844706336f734b2fea",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "9131dadf2d416b1972615ace29978e5990f09e16ce587e36a3ea2eae22f8df82",
+          "log": "124585680c5239be513fc3a13aa353349b7100f059e90e0b14de8ca2a0af9924",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "9049c48dad434254dfbdca9545ce41046b480b66da756a338fbb3ba37afa535a",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "8ba2694cfa8807dbbddb108b354248fe50df1cf0816d4ac7e17ab673e45e852a",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "0d07012a95d59fbdfdc2e21370e0b455a9270bf0089d78c9e4ad13aededad144",
+          "log": "124585680c5239be513fc3a13aa353349b7100f059e90e0b14de8ca2a0af9924",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "2d82a5e1a851ed9aede3884c022ae6b59fdb0b371d8f01a4eab2eac6ea6501eb",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                105,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "f3cd43beca5061f8995a398aa4320ffcfdb8ccba9e1a8cd722809d08935a6c76",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "5": {
+      "summary": "8afa7f11223aa71a49c55e51e53dc1575cc2dce795cb3606c12640ac1e418509",
+      "plan": "3f4b1c4eaba8634cdab5520c76466aaa5b1ca3691a1614472cab7028041b79a2",
+      "driver": "4f97b58cda71470cbf5f38483bba43403e19da42a8f0d1b61848fe1339a46f30",
+      "probe": "fc06d3acf7a1f5315ce2591d5f00c4ac9f47e711ba580bf0c52b22f57b030121",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "602a151b6624c4ae53549efd2cf8230a97d6a91d0382321cde61e1d2ad03f1c4",
+          "log": "5785e9fe0c64030572c54ca7fa354382ec7e6489baf7b36b3fac7ab74f6cbe3d",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "0409514c743a4de8447fa4a1c011942cb636f0f559b7ccce8673306ba72f6e33",
+              "frames": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "774e188ec43eb86b742c7d428ee31765b66264a4984bbebb011a4c57be240736",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "a9ab84526869ab37fd708864a6f5effe7ad5ae81a31ca2483432923ec4c66c2f",
+          "log": "5785e9fe0c64030572c54ca7fa354382ec7e6489baf7b36b3fac7ab74f6cbe3d",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "13a95c6517344cbd67a7637bb1a2608bc1c53fbd2aab20d63becb6eac7866311",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "8188cfa7c41d3c1a00e4aff7f8fb6b891548b7ce72bd9337fa719709cfaecd14",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "8d4a6f0d8442f7909d4ea57a3c7566769da952bab9303f22e950abd6a4432026",
+          "log": "5785e9fe0c64030572c54ca7fa354382ec7e6489baf7b36b3fac7ab74f6cbe3d",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "9dba06613dfcf4d6880da7aaf53b0cc4c883b0f6d7ff85586ef88a64db355d96",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "fc2d84ab85a2078adb03255adc38f417b6c8589e5c22ad09e66668bc29174c4d",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "49c22bc8628d24b4aff21ee239879f80e4d9373efe7fcb5656ee643431c853d8",
+          "log": "5785e9fe0c64030572c54ca7fa354382ec7e6489baf7b36b3fac7ab74f6cbe3d",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "94a46adfd6b70789eb2b36731558a93d406281823a922d70f9571e65cb42a6b0",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "f577eca6ab60f30d875a10768e3721941c88e7e63f5309168213c92ff16d53ec",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "f4005e984050f7e1f5f4a55073496a5c1a92aa57e12550dfd647c689eb53fee3",
+          "log": "5785e9fe0c64030572c54ca7fa354382ec7e6489baf7b36b3fac7ab74f6cbe3d",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "317920faa56a3f99738e05e69aaf4dce048c5e01600ef40c64350e49de1b535b",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "6c79949099c9d13ab007a736920abfbb548a687ddef8bbf268a649e2936cf7a5",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "9671cad6196b8aa059b28f5caeefe13a30b75581e3fb99d5d29cfcd80b0c8eb6",
+          "log": "5785e9fe0c64030572c54ca7fa354382ec7e6489baf7b36b3fac7ab74f6cbe3d",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "2122e6d2718623a208bea96d43c082abb3c6f9bfedd303c3629c4f40806ded4b",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                106,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "f7562c40fbe267cce5509377eda965243183cb0edefb98057c7273c98c8d9807",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "6": {
+      "summary": "257715639b96a533034b8bb36341203f9b84ea25e4cf504980ffbf3650e37555",
+      "plan": "2659c1539543ad524833cbae4f08b56a73c8245833320bc7ec5d17792e8f4b8a",
+      "driver": "355ee9bf9d7e76a0efac7c6b19737988659ed5bb6a9a1103af1a9ed3cb3ba2fc",
+      "probe": "67abb1cf48518d72e90a7d70f935842bc61acedb0d74b4bbbb6422cb1b156353",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "72e4284c1b69622251d7285e53c3df7ce79f36a12a4d7ec6303517f25a5057b0",
+          "log": "9d8855ef746ebbd3c6b3b12d666dcfcb8c4d8a6faa634fff79857c2d50fa1a89",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                107,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "a758601ad7533c8467bb1c6d834dec9a0204d62dfa32fb9e8f6de73113c1f3d0",
+              "frames": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "07dfbe6f8147363d029d56da0783f5e860d8544e6e62d210aaa18ef2984ae90d",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "ab37d0c39d6f04be1e6caaa1183c8103286a38f91757f247e0f5d850e7f1b6a2",
+          "log": "9d8855ef746ebbd3c6b3b12d666dcfcb8c4d8a6faa634fff79857c2d50fa1a89",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                107,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "23369168256873d9646418107a6416aa42d6b5acc42e02802619da88e643d638",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "df2cd19892025c1ecce3962b9c427146e0ea1c4b7623cd232561de1d5fa6998f",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "21f6b0f1233d7e5f4a5e7bc54b87436a9fcfbda7c58c23adaa8ecc624a438c18",
+          "log": "9d8855ef746ebbd3c6b3b12d666dcfcb8c4d8a6faa634fff79857c2d50fa1a89",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                107,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "cab25060577e4006da0282e98b674bdeaf80b42372a10a0a0445027b00848e68",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "6c76b8372e171c62bca9ae5025bfad8997386152f496954349cbe2b6d8676867",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "1bd642c1c7769621be0713379351def1eebd502341f58d868dd9c176985e0e29",
+          "log": "9d8855ef746ebbd3c6b3b12d666dcfcb8c4d8a6faa634fff79857c2d50fa1a89",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                107,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "75ac44ff40e6915737ea7d6e38ba225337a553b3e6771a97d706a1957d935705",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "5b2112e3b9634a7d51edd3e43c92c93c4642dca4a0954a1e99a0c83ac8ca173c",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "a0c28ee1efcb1eee02d867209c18c0d6b123bc83058e42b1ee46ee007d983955",
+          "log": "9d8855ef746ebbd3c6b3b12d666dcfcb8c4d8a6faa634fff79857c2d50fa1a89",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                107,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "0340b8637be2049b3d249704241459a708f38cbc7ead68237b2e21d00080c2a6",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "e5762675f3c6458169fb7737557c78e581ed9419c736703a5622e703426ccf84",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "d235a67347028ce0b15e1edbe935874791636fb71b5e6cf8d0e241dfee3691bf",
+          "log": "9d8855ef746ebbd3c6b3b12d666dcfcb8c4d8a6faa634fff79857c2d50fa1a89",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                107,
+                63
+              ],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "6be19d63d5283eccd6b0767a61be05eb15ee4087db2749a551f9d50adc79fc36",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 13,
+              "completed_reads": 13,
+              "closed": true,
+              "hook": true,
+              "trace": "1ed3b9b147e5fd2c1ec4d3f7b9becaf833fd5345958a93423b9cc4471b988b34",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "7": {
+      "summary": "cff8f83486ed49b9e3625bc74e5ef7ec229325cff9b087318732dcdc0d5777f6",
+      "plan": "c1b5571986e74841bd6ca9b7efcd205ed68f618d2f6481e924bf4eb92b6b9fdb",
+      "driver": "fbe3805d30d7ee8ec6445dd832c5626427534813762b02f7b2c189b318436e5a",
+      "probe": "0ed84f3f89f096c71b4efac28018e895321c6074b967062e4c551942d8f61a77",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "7a6a5af5103a14f7f72d3fb3f973c62b80b910f91b5ae9be30839bbb41fc9ceb",
+          "log": "2da602d1ccb6aa5ee82cc29b81a9ce0aae6ffd921fc3795f0f14f998ec26762f",
+          "rc": 1,
+          "driver_status": "incomplete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "d7acfbf0a3a67dbf5389bb6551a543e0c53d183611c63a02b0fcbdcf1d9edacc",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "167f615fe85bb6098ee87e8b494249c6e33dc8302565b026167a73d6958ec617",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "|",
+              "locations": [
+                79,
+                323
+              ],
+              "calls": 8,
+              "completed_reads": 8,
+              "closed": true,
+              "hook": true,
+              "trace": "0c17d7762ae25893e97f31005012e940fad47eb34b4ad982ccf60ccbc510c04b",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "dfdda8c3561ee54819c7a82e36b8f21f14ccf12d06e1c7ca0f9b453dfbeb6b06",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "dc10bef8affe9fccd2b5f8abb7e7f34b043785d31c20510f17467f369bc9a4e2",
+          "log": "e748e5e167be9564e3632cd77dddf0db27c2def55cf71d5dd287cff5687fc88a",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "e92550111217d31463213dcf7df21adef4b970c64cc469a03a4325920b8508b2",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "b332fef4ec731bad9f9beed7fd9309104a064a9835794a027237dd38fba407ba",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 45,
+              "completed_reads": 44,
+              "closed": true,
+              "hook": true,
+              "trace": "195f7f8c7141bc4fc60379da054a874e61ec93eb0f70ee333b6a5611cd795dc5",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "b49d8d4bf006fdb6a4bcc4da2a32c8fdae3b2ea87ec2a0bda80aa478a6e3fd9a",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "c3d697c8b51bf2ae005e175b904cdcfdb4d02f9d5a602dea97d51d4e17fbfafa",
+          "log": "e748e5e167be9564e3632cd77dddf0db27c2def55cf71d5dd287cff5687fc88a",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "b867be4d84ffce165f99d45f72d4fd108ed6339159b0d8d6d0578d561226b92a",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "4b5fddbfdddf30f9fc1c1310f059e0ced4c9783780c69d71c511bd55a927b737",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 45,
+              "completed_reads": 44,
+              "closed": true,
+              "hook": true,
+              "trace": "fb0318c649aeabda96eaf7db31a9d8ee903da6f7b62614672452eb0baf2da3e4",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "67d9a7434f4008179133f68c08ba433e741d4c8f5f44e8f3fc430d69d65212c9",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "b9a839bdbe575a7ee9cddc96bfda59ac9141af8c33caa1d51557f7a44876f87a",
+          "log": "e748e5e167be9564e3632cd77dddf0db27c2def55cf71d5dd287cff5687fc88a",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "c3058c36e654be8dc86813997206310a0f017247573c9cdba453b8351c28f649",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "ce91e4dcbd4c73e43df2c511024a29f753bacb1c0a8d740d2ffbc364bc3e30a2",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 45,
+              "completed_reads": 44,
+              "closed": true,
+              "hook": true,
+              "trace": "399b96bd8d8aafd8fe177bf193341728c7383fb5054adf06dd17280c8665e0d7",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "6c66a12e54ff13d2f1eede138158a1ea7126a1a2c4401a1d36aa7ca4cd263ab3",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "c833998cd2a240807d41ba81e40d9ada6be6042401dbe52aa1a04f03b142f656",
+          "log": "e748e5e167be9564e3632cd77dddf0db27c2def55cf71d5dd287cff5687fc88a",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "25484b9ef4e7c296ce9ce2768cb117ae5ace3640efc43ee11283f8d10e6ebc24",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "0e7b1a6b1ee0340ef31fd7baa0d035d401e07b03e13b44a65eec9262e38051d3",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 45,
+              "completed_reads": 44,
+              "closed": true,
+              "hook": true,
+              "trace": "3190b9278b525f8dc6deac0c86e1c51a4fb2d9e9406e5f867db419e8cdf72f0d",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "d0cd9194c4be594f55b37b2b7bed117fb6d6308fa85091d2cecedb9b5a532e6c",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "3533f0e25dc811ecb21a5334574e520ec38ed3c577302c90e34e11a9fb3feb87",
+          "log": "e748e5e167be9564e3632cd77dddf0db27c2def55cf71d5dd287cff5687fc88a",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                323
+              ],
+              "calls": 7,
+              "completed_reads": 7,
+              "closed": true,
+              "hook": true,
+              "trace": "0a4b88e7f9c946ac8e59c07226db173b6b7acab440cd3b420865b0dbb881bca6",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "cdf0d8531ffd4bd6105ea8a2dbbf3e1c74f3fc85bb577da84eef6ac3b69f97a4",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 45,
+              "completed_reads": 44,
+              "closed": true,
+              "hook": true,
+              "trace": "cb8f1a20c69d72c293b9aabe4b1358eed01a4d6a0136c03b914048828bdcbaca",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "6866f4c5c3b767a9767872bbb8d2f7ed913e2216371d1765edd121280a0877dc",
+              "frames": []
+            }
+          ]
+        }
+      ]
+    },
+    "8": {
+      "summary": "faf90ff9a181c3fe2863302fe4a23f805a45bf62e2b01036b1f9a98119e35bb6",
+      "plan": "75cb95ea92e5c4f2dba83617a4a6a322d10adfb1097660c65fb5781814859cca",
+      "driver": "5b8c1e6e93244a220572eb9cf0436fd2e1b97e30c14acfa4b671e292acd7b8f9",
+      "probe": "c9117b328228703715d82ad1376acce9520f6ce609334984a7aa5dc6627c5508",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "bf63d8c4a0ba5d8ad0b26ad255f7ffe20b80ac005da645949d48379e43345b18",
+          "log": "29ea098605ef3301202c4bfd7ac48aea4cc0d21401dc7ca35880c67f8a98ce6d",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "47f5a9fbcc2e5825657d62ebc7b9585a855e004400508be26cf7587308828739",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "bbd638041f4d079a031df51ca78ca250860498226bb89a97d3b0b37b80d9bc9a",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "5b07ee96ffc281ffc78191d201fd5ecd81a6a8ed949af7a5957e96e9c0dca370",
+          "log": "3e1467a855231cb7a812dae1bad352393f4d548800efb6649c3bb39cc749051b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                108,
+                64
+              ],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "99a01537b2c36668cf083cb11fe8ceed19fef86c3035776a5624b56ee71cc99c",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "1ea2c53d7079cb33a3a3253b6994827d25231e17e6cb624f35488e94a1770884",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "28f14831ab5d2e8fff90522f1a15bda00aea34d8b838717d3b1eb77a974bddfd",
+          "log": "3e1467a855231cb7a812dae1bad352393f4d548800efb6649c3bb39cc749051b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                108,
+                64
+              ],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "ea811cb2d6e1bef2e6978185b3504ff1b17703d65e4bf55d2eb56d556c568f4e",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "4f357047a4292ed639e9e089062683ef354913f0a6b8c9a7ae0319ef0820f197",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "5f58e9396d8bb3e8cbd50b55659c92c44b96d195a2f01fd4407e1e32d0749c60",
+          "log": "3e1467a855231cb7a812dae1bad352393f4d548800efb6649c3bb39cc749051b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                108,
+                64
+              ],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "2d89af62f1995c945812a39ac6ec2d14b88b618360fd2f1eddce7044a7386f60",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "5eb5e5f3e617ae575a5537fefc5f15916e65d1205d28d6b0584a091e2809485f",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "80763866f54254c4bcd563462f2d725a026354df2d977bde7b55974dcc1018af",
+          "log": "3e1467a855231cb7a812dae1bad352393f4d548800efb6649c3bb39cc749051b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                108,
+                64
+              ],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "98f668bb742f7ab4b54ced12d7db277e8473fbbe9c5629cd6d64c592e38c1412",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "449728ea7b47545eb9398799a3d3c68bd8cbd083a01500101702e07f59bdb157",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "6ec5c7b2b3aa5792276886cd7b099af1be1718f03758cf5cae7e3e4813f8acf7",
+          "log": "3e1467a855231cb7a812dae1bad352393f4d548800efb6649c3bb39cc749051b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": "",
+              "locations": [
+                108,
+                64
+              ],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "d880888dc812c213456f37441b0d13d4e938bc5bc9921172d749412a5c1b997e",
+              "frames": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 21,
+              "completed_reads": 21,
+              "closed": true,
+              "hook": true,
+              "trace": "e3d0849227bc8ef351a8da771220cc5fd99d0ba696044324f10ab11e4b079817",
+              "frames": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "9": {
+      "summary": "875e0a9a1ab8287693fad28440f5191d556fbdddb09320dd05e58568be22a8fb",
+      "plan": "207a3c5a6a553e96779dc13c895a0e0003c90e9d835cfd2536a59081ef5296ed",
+      "driver": "84c596c4990d3a96f54d58ba09a7007e9fe98a0a08da906c8182459733e60d73",
+      "probe": "906ed5cfbc81add3f746f5c6127ccc404e99d5097610d9fe78fc24f07041e0ce",
+      "images": [
+        {
+          "index": 0,
+          "sha256": "c723ba91d29f8152c1dc7ec256740c041ba1a9dc2994cabf759088d82f1c47e6",
+          "log": "9c77be6dd4052baf00cea823427902ae507a1595b6f2a9c93b696d7568fc52fb",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "19323b0a7964cafd42ceb311090891af30ee59ab73121391cb6daf6a311655c0",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "a48c061d7cb67bd2a8da287881d01186560a768ec1c4543793fc5a53334541be",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "020fb20e517d1fb10c043e6afddf28d7c191d7fc2d21af003dc315c5f2d9b472",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "fbbd761d51b5519e2d4e9efd72fef9b163d83c467a2371e36c36db7379b18b40",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "58a3a583745ed5731e6456f00924b34edd0adaa1c69ae45daa0603990fe1ad1e",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "746e23bf59fa2ef00050c629c4ddaf822048d1723da71c42ddee6939fa0dc17e",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "cb7a544d8306bcd172d36127e6c34830f44e40c01e89c69e43ea6ae27a734251",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "53a05978114931098e21e955bc92aa813c529b4b365ff7cac3692ad916593f9e",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "sha256": "35b5076e8f8b0cb460dc7b0ecec5465fffc78c2ed2345e6176a1e33eb39acae8",
+          "log": "5809894608c0009e483a2fe64638ac865776e56f281cae4d7adf107b5386b83b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "5e2ae2aedc708e0e0adbc2f64eb2c3aef78180219812079ea535bdcd4a653977",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "cad35733883d36c4fa59b2483c20704fca2b628800bb12210e04d18ad76a1feb",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "1cced918141a3750e7b52d2b52e78684e2e3ac545c8a89cc914116bfd7089072",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "b49d8d4bf006fdb6a4bcc4da2a32c8fdae3b2ea87ec2a0bda80aa478a6e3fd9a",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "d58950d22fd0a7e13e663ce3cd601c94720dbf391e04cbab6f6bba83dd81e494",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "a125b46643508df624392778c8855e2e6911653cb3e336177fbf3e5196a441b8",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "9951808adae7e0899eafbd2d91b5cb1ada73a1cc01b6898862bd021732e2f8c0",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "80d494b4b3f5fe61c240295e90b061c7f8b2899ad1c3bfeeb3633069ea1f4e85",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "sha256": "5413057c519b3038556c1e972b786fc0f6b807f10afc75eae161e64a3c2e6ffc",
+          "log": "5809894608c0009e483a2fe64638ac865776e56f281cae4d7adf107b5386b83b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "906fda3b4523d954fadb1e1d33c0600bbda83b222a955b9455ac308d1d8c14f6",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "2e9fdc66ca6b7f56fa3ab9493b8e66d6707103a0140d272e8d7a13f6754d5b46",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "ac920c1ce61232619bec09e3f46c831e17e15b624d1d1cd1764ef1ba4894fafe",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "81280d79384a854ec27b3172fc3652ee5af22efa29d10f9ae8f46fcd111b39ad",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "f7eb40566000395d7f74db4e016d4fd95d3432c0820dd3f15a5a2e7d751522df",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "6362ee136ee38219265c2f207eba0bf37107bcb3f563f93450bc1fb69dc2c441",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "c9dd44fa50db45f64b1ca4baf05cebc30d500e616642d5de8bcec7bbd06ae9cc",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "6f30ca7ad9e08a74a44c34e186e09d82fae1fd5258d4fa4b1ba97c4807cc86d4",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "sha256": "001247aaaa1f42cc140028eec6b13f5782856e7ade358d8aa0048623721096e5",
+          "log": "5809894608c0009e483a2fe64638ac865776e56f281cae4d7adf107b5386b83b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "131d1a48315ab4d91f1df3248f63901c1583c287d211973e1f72c0703f7ff650",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "ce91e4dcbd4c73e43df2c511024a29f753bacb1c0a8d740d2ffbc364bc3e30a2",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "1092fb5a369cfddb19e6180253dc3a014c14a05a2fbc5e2da33afeeeb0808bf7",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "26ddaa03cb47fe642fbe8843c2a8d280ab3823e74a5694f74a6a0a1ff234fdbc",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "b339d2b455b4e007ada9b3fdf1ed8cd1d97845635572a03f2f39780ce9dae23d",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "26ddaa03cb47fe642fbe8843c2a8d280ab3823e74a5694f74a6a0a1ff234fdbc",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "7e2fbaf2a709719a33c3d3dd6699c392889c1038eed140eec4d2b5ebe06582d7",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "d70a32b2ebe5d0c06edde64ef5f5bb8e18b4564c07875f443db05f3efff19943",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "sha256": "b969ee5156199921014a0d5b9d1c03125fd8e23c49a9dd099277e4825d6dfa9b",
+          "log": "5809894608c0009e483a2fe64638ac865776e56f281cae4d7adf107b5386b83b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "601788091808222deb32e755222c59a24e658907f984f5d94bb6a86c824d58f3",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "1d9b42fdcef72b3d827a5b6c760ed901dd5c58aa13a8be65d4977f7ba694f530",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "18166bdda6ccbfd1e7e366098af1b7b7739a16a643877abbec85e99144f06eda",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "d60c4055d18310fb57f70ca7093578021acea394510d7ea73ba4825c9b76f807",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "e4bfa22a4361074ae6fa631d1a4dedc508bf2c15fb9c82c89d2daa234f317d2a",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "c440583723d87310a2fbd7ddb643d9ffc3338bb2d8a5cd07bf18cbce1adda780",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "a44ae440a5cfcc5c09f0faad9cc581d3beb8e3a9d0224c816593825cc9ff6a5f",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 25,
+              "completed_reads": 24,
+              "closed": true,
+              "hook": true,
+              "trace": "532ab57175e5684c4ff34fdf8d433f3a7db4ee4c8d939bafb0af12ce3885d0c8",
+              "frames": []
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "sha256": "498fc89276bc12ef7c59b7931e37cd7dc130d0fdac6cbf17c23b435405f11020",
+          "log": "5809894608c0009e483a2fe64638ac865776e56f281cae4d7adf107b5386b83b",
+          "rc": 0,
+          "driver_status": "complete",
+          "attempts": [
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "21791bf6f8c2569093c436e30d762ecb617e0d29d32595f3774aa35f87c9756e",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "5df71f840cc75d83a0b91d245542183f25c33a5c6565f6af06b2116795694faa",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "7becb93d37e4a933132b1a67d75cec41bb5abc5835b78b2e80dd474597cf5d7d",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "3afa6b15e105205036431be6adb5ac4a885cd5854c00646acf1b963d7dba5b00",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_packet_recovery",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 53,
+              "completed_reads": 52,
+              "closed": true,
+              "hook": true,
+              "trace": "86d0fe1ca0a4c5a7be9590722335003f0d58c93687222e0089db7177a4c6e2d8",
+              "frames": []
+            },
+            {
+              "side": "B",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "05ae0c84c42d6f9097a6b32535cabd73cb939fa78ad2e0b8f235b77f6c9906cd",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_packet_recovery",
+              "status": "AssertionError",
+              "separator": ";",
+              "locations": [
+                79,
+                322
+              ],
+              "calls": 9,
+              "completed_reads": 9,
+              "closed": true,
+              "hook": true,
+              "trace": "112160388150ae770682b0e424c52b9bb6fafe9160ee3bda92d33c347a5d68aa",
+              "frames": []
+            },
+            {
+              "side": "A",
+              "case": "fish_insert_context",
+              "status": "ok",
+              "separator": "",
+              "locations": [],
+              "calls": 31,
+              "completed_reads": 30,
+              "closed": true,
+              "hook": true,
+              "trace": "04be07b1e6c8e75ebf6ed089418a015bd4f6fb3bac19105c81701f4e15f7f5ea",
+              "frames": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "terminal_records": 156,
+  "final_counts": [
+    [
+      "A",
+      "fish_insert_context",
+      "ok",
+      12
+    ],
+    [
+      "A",
+      "fish_packet_recovery",
+      "AssertionError",
+      10
+    ],
+    [
+      "A",
+      "fish_packet_recovery",
+      "ok",
+      2
+    ],
+    [
+      "B",
+      "fish_insert_context",
+      "ok",
+      12
+    ],
+    [
+      "B",
+      "fish_packet_recovery",
+      "ok",
+      12
+    ]
+  ]
+}
