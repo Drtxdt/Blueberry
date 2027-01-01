@@ -240,13 +240,14 @@ impl Sources {
                     .insert(request.cwd.clone(), 0b11);
             }
         }
-        // Cover the common checkout before Git reads its refs. Other
-        // roots (including linked worktrees) come from the provider.
+        // The planner routes switch/checkout through the generic Git
+        // provider as well as scoped ref providers. Cover the ordinary
+        // checkout before the first read. Let Git resolve other roots.
         if request.project
             && request.declaration.is_none()
             && matches!(
                 request.provider.as_deref(),
-                Some("git.branches" | "git.refs")
+                Some("git" | "git.branches" | "git.refs" | "git.tags")
             )
             && self.watched_cwd.as_ref() == Some(&request.cwd)
             && request
@@ -1027,8 +1028,7 @@ mod tests {
         assert!(sources.watch_modes.is_empty());
     }
 
-    #[test]
-    fn changes_while_menu_is_cancelled_reach_next_git_query() {
+    fn git_checkout() -> tempfile::TempDir {
         let base = tempfile::tempdir().unwrap();
         let root = base.path();
         let git = |args: &[&str]| {
@@ -1049,6 +1049,103 @@ mod tests {
         };
         git(&["init", "-q", "--template=", "--initial-branch=main"]);
         git(&["commit", "-q", "--allow-empty", "-m", "fixture"]);
+        base
+    }
+
+    fn project_updates() -> (Sources, Receiver<SourceUpdate>) {
+        let (send, updates) = mpsc::channel();
+        let sources = Sources::new(move |update| {
+            if update.kind == SourceKind::Project {
+                let _ = send.send(update);
+            }
+        });
+        (sources, updates)
+    }
+
+    fn planned_git_request(root: &std::path::Path, line: &str, revision: u64) -> SourceRequest {
+        let index = engine::CommandIndex::discover_with_env(
+            std::ffi::OsStr::new(""),
+            std::ffi::OsStr::new(".EXE"),
+        );
+        let (_, request) = crate::completion::plan(
+            &index,
+            crate::spec_catalog::Catalog::builtin(),
+            line,
+            line.len(),
+            root,
+            None,
+            revision,
+            Arc::new(BTreeMap::new()),
+            true,
+            true,
+            &BTreeMap::new(),
+        );
+        assert!(request.project && request.declaration.is_none());
+        assert_eq!(request.provider.as_deref(), Some("git"));
+        request
+    }
+
+    #[test]
+    fn planned_switch_reuses_the_first_snapshot_after_cancel() {
+        let base = git_checkout();
+        let root = base.path();
+        let refs = root.join(".git/refs/heads");
+        fs::copy(refs.join("main"), refs.join("topic-zero")).unwrap();
+        // Check the fixture before subscribing. On Windows the first stat
+        // after setup can deliver directory changes for these two paths.
+        assert!(root.join(".git/objects").is_dir());
+        assert!(refs.is_dir());
+        let (mut sources, recv) = project_updates();
+        for (revision, line) in [(1, "git switch topic-"), (2, "git switch topic-z")] {
+            sources.submit_active(planned_git_request(root, line, revision), false);
+            assert_eq!(sources.watch_modes.get(&root.join(".git")), Some(&true));
+            let result = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+            assert_eq!(result.revision, revision);
+            assert!(!result.incomplete);
+            assert!(result.candidates.iter().any(|c| c.label == "topic-zero"));
+            assert_eq!(result.project_cache_hit, revision == 2);
+            sources.set_provider_watches(
+                result.project_root.as_deref(),
+                &result.watch_paths,
+                &result.recursive_watch_paths,
+            );
+            assert_eq!(
+                sources.lanes[0].0.lock().unwrap().watched_generation,
+                Some(result.generation)
+            );
+            sources.cancel();
+        }
+    }
+
+    #[test]
+    fn redirected_switch_does_not_prewatch_the_local_checkout() {
+        let base = git_checkout();
+        let root = base.path();
+        let (mut sources, recv) = project_updates();
+        let nested = root.join("nested");
+        fs::create_dir(&nested).unwrap();
+        sources.submit_active(
+            planned_git_request(root, "git -C nested switch ma", 1),
+            false,
+        );
+        assert!(!sources.watch_modes.contains_key(&root.join(".git")));
+        let first = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(!first.incomplete && first.candidates.iter().any(|c| c.label == "main"));
+        sources.set_provider_watches(
+            first.project_root.as_deref(),
+            &first.watch_paths,
+            &first.recursive_watch_paths,
+        );
+        assert_ne!(
+            sources.lanes[0].0.lock().unwrap().watched_generation,
+            Some(first.generation)
+        );
+    }
+
+    #[test]
+    fn changes_while_menu_is_cancelled_reach_next_git_query() {
+        let base = git_checkout();
+        let root = base.path();
         let (events, invalidations) = mpsc::channel();
         let (send, results) = mpsc::channel();
         let mut sources = Sources::new(move |update| match update.kind {
@@ -1319,12 +1416,20 @@ mod tests {
             other.provider = Some("cargo.examples".into());
         }
         other.cursor = other.line.len();
-        for _ in 0..2 {
-            let update = query(&mut sources, bins.clone());
-            assert!(update.candidates.iter().any(|c| c.label == "demo"));
-            sources.set_provider_watches(update.project_root.as_deref(), &update.watch_paths, &[]);
-            drain_invalidations(&notices);
-        }
+        let cold = query(&mut sources, bins.clone());
+        assert!(cold.candidates.iter().any(|c| c.label == "demo"));
+        sources.set_provider_watches(cold.project_root.as_deref(), &cold.watch_paths, &[]);
+        // Draining notifications does not clear their invalidation mask.
+        // Warm after registration has settled so the worker consumes that
+        // mask before the cache hit under test.
+        drain_invalidations(&notices);
+        let warm = query(&mut sources, bins.clone());
+        assert!(warm.candidates.iter().any(|c| c.label == "demo"));
+        sources.set_provider_watches(warm.project_root.as_deref(), &warm.watch_paths, &[]);
+        assert_eq!(
+            sources.lanes[0].0.lock().unwrap().watched_generation,
+            Some(warm.generation)
+        );
         let hit = query(&mut sources, bins.clone());
         assert!(hit.project_cache_hit);
         sources.set_provider_watches(hit.project_root.as_deref(), &hit.watch_paths, &[]);
