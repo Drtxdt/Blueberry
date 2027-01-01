@@ -94,6 +94,10 @@ pub struct Sources {
     watch_modes: HashMap<PathBuf, bool>,
     watch_domains: Arc<Mutex<HashMap<PathBuf, u8>>>,
     generation: u64,
+    // A superseded result may already be in the lane's cache without
+    // ever having reached set_provider_watches on the host thread.
+    project_pending: bool,
+    local_workspace: Option<PathBuf>,
 }
 
 // Ignore generated subtrees relative to each active watch. A workspace may
@@ -175,6 +179,8 @@ impl Sources {
             watch_modes: HashMap::new(),
             watch_domains,
             generation: 0,
+            project_pending: false,
+            local_workspace: None,
         }
     }
     pub fn generation(&self) -> u64 {
@@ -238,6 +244,15 @@ impl Sources {
             if let Some((_, cancel, _)) = queue.pending.take() {
                 cancel.store(true, Ordering::Relaxed);
             }
+            if slot == 0 {
+                // Invalidate after cancelling the old work and before the
+                // next request can leave the mailbox. cancel() leaves the
+                // pending flag intact until this point.
+                if self.project_pending {
+                    self.epochs[0].fetch_add(1, Ordering::Release);
+                }
+                self.project_pending = request.project;
+            }
             if let Some(parts) = ready.as_deref_mut()
                 && ![request.project, request.paths][slot]
             {
@@ -284,17 +299,49 @@ impl Sources {
                 .all(|p| p == cwd || p == root || p == git)
     }
 
+    // Keep at most one small set of manifest and target directories
+    // while editing a static command in the same workspace. Resolve new
+    // registrations once to exclude symlinks to external package trees.
+    fn local_workspace_watches(&self, root: &std::path::Path) -> bool {
+        const MAX_RETAINED_WATCHES: usize = 32;
+        if self.watch_modes.len() > MAX_RETAINED_WATCHES
+            || self.watch_modes.get(root) != Some(&false)
+            || !self
+                .watched_cwd
+                .as_ref()
+                .is_some_and(|cwd| cwd.starts_with(root))
+        {
+            return false;
+        }
+        let Ok(real_root) = root.canonicalize() else {
+            return false;
+        };
+        self.watch_modes.iter().all(|(path, deep)| {
+            let Ok(relative) = path.strip_prefix(root) else {
+                return false;
+            };
+            if *deep && relative != std::path::Path::new(".git") {
+                return false;
+            }
+            path == root
+                || path
+                    .canonicalize()
+                    .is_ok_and(|real| real == real_root.join(relative))
+        })
+    }
+
     pub fn set_provider_watches(
         &mut self,
         root: Option<&std::path::Path>,
         paths: &[PathBuf],
         recursive_paths: &[PathBuf],
     ) {
+        self.project_pending = false;
         if root.is_none()
             && paths.is_empty()
             && recursive_paths.is_empty()
             && self.last.as_ref().is_some_and(|request| !request.project)
-            && self.watching_only_checkout_metadata()
+            && (self.local_workspace.is_some() || self.watching_only_checkout_metadata())
         {
             return;
         }
@@ -338,6 +385,9 @@ impl Sources {
             domains.entry(path.clone()).or_insert(0b01);
         }
 
+        let same_workspace = self.local_workspace.as_deref() == root
+            && root.is_some()
+            && self.watch_modes == desired;
         let stale = self
             .watch_modes
             .iter()
@@ -354,6 +404,18 @@ impl Sources {
             self.epochs[0].fetch_add(1, Ordering::Relaxed);
         }
         *self.watch_domains.lock().unwrap() = domains;
+        self.local_workspace = root
+            .filter(|root| {
+                covered
+                    && recursive_paths.is_empty()
+                    && self.last.as_ref().is_some_and(|request| {
+                        request.project
+                            && request.declaration.is_none()
+                            && matches!(request.context.command.as_str(), "cargo" | "npm" | "pnpm")
+                    })
+                    && (same_workspace || self.local_workspace_watches(root))
+            })
+            .map(std::path::Path::to_path_buf);
     }
 
     fn watch_path(&mut self, path: &std::path::Path, recursive: bool) -> bool {
@@ -404,6 +466,7 @@ impl Sources {
         self.unwatch_paths(self.watch_modes.keys().cloned().collect());
         self.watch_domains.lock().unwrap().clear();
         self.watched_cwd = None;
+        self.local_workspace = None;
     }
 
     pub fn cancel(&mut self) {
@@ -448,7 +511,7 @@ fn run_lane(index: usize, lane: Mailbox, epoch: Arc<AtomicU64>, callback: Callba
             pair
         };
         loop {
-            let current_epoch = epoch.load(Ordering::Relaxed);
+            let current_epoch = epoch.load(Ordering::Acquire);
             if observed_epoch != current_epoch {
                 paths.invalidate();
                 projects.clear();
@@ -1121,21 +1184,9 @@ mod tests {
         assert!(cache.get(&q).is_none());
     }
 
-    #[test]
-    fn cargo_watches_do_not_reuse_snapshots_from_before_a_gap() {
-        let base = tempfile::tempdir().unwrap();
-        let root = base.path();
-        let src = root.join("src");
-        fs::create_dir(&src).unwrap();
-        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
-        let (send, recv) = mpsc::channel();
-        let mut sources = Sources::new(move |update| {
-            if update.kind == SourceKind::Project {
-                let _ = send.send(update);
-            }
-        });
+    fn cargo_bin_request(root: &std::path::Path) -> SourceRequest {
         let line = "cargo run --bin ";
-        let mut request = SourceRequest {
+        SourceRequest {
             revision: 1,
             line: line.into(),
             cursor: line.len(),
@@ -1153,14 +1204,169 @@ mod tests {
             provider: Some("cargo.bins".into()),
             declaration: None,
             fuzzy: false,
+        }
+    }
+
+    fn replace_unwatched_result(cancel_first: bool) {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let src = root.join("src");
+        fs::create_dir(&src).unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
+        let (send, recv) = mpsc::channel();
+        let mut sources = Sources::new(move |update| {
+            if update.kind == SourceKind::Project {
+                let _ = send.send(update);
+            }
+        });
+        let mut request = cargo_bin_request(root);
+        sources.submit_active(request.clone(), false);
+        let first = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(first.watch_paths.contains(&src));
+        assert!(!first.incomplete && first.candidates.is_empty());
+        // A later revision replaces this result before the host thread installs
+        // its watches. No notification is guaranteed for files below src.
+        assert!(!sources.watch_modes.contains_key(&src));
+        if cancel_first {
+            sources.cancel();
+        }
+        fs::write(src.join("main.rs"), "").unwrap();
+        request.revision += 1;
+        sources.submit_active(request, false);
+        let new = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(new.revision, 2);
+        assert!(new.candidates.iter().any(|c| c.label == "demo"));
+    }
+
+    #[test]
+    fn cancelled_result_before_watch_install_cannot_seed_the_next_query() {
+        replace_unwatched_result(true);
+    }
+
+    #[test]
+    fn superseded_result_before_watch_install_cannot_seed_the_next_query() {
+        replace_unwatched_result(false);
+    }
+
+    #[test]
+    fn cargo_watch_survives_static_edits_and_delivers_new_targets() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let src = root.join("src");
+        fs::create_dir(&src).unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
+        let (send, recv) = mpsc::channel();
+        let (events, notices) = mpsc::channel();
+        let mut sources = Sources::new(move |update| match update.kind {
+            SourceKind::Invalidated => {
+                let _ = events.send(update);
+            }
+            SourceKind::Project => {
+                let _ = send.send(update);
+            }
+            _ => {}
+        });
+        let mut request = cargo_bin_request(root);
+        sources.submit_active(request.clone(), false);
+        let first = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(!first.incomplete && first.candidates.is_empty());
+        sources.set_provider_watches(first.project_root.as_deref(), &first.watch_paths, &[]);
+        assert_eq!(sources.watch_modes.get(&src), Some(&false));
+        let mut plain = request.clone();
+        plain.project = false;
+        plain.provider = None;
+        for revision in 2..=3 {
+            plain.revision = revision;
+            sources.submit_active(plain.clone(), false);
+            let before = sources.epochs[0].load(Ordering::Relaxed);
+            sources.set_provider_watches(None, &[], &[]);
+            assert_eq!(sources.watch_modes.get(&src), Some(&false));
+            assert_eq!(sources.epochs[0].load(Ordering::Relaxed), before);
+        }
+        drain_invalidations(&notices);
+        fs::write(src.join("main.rs"), "").unwrap();
+        wait_for_invalidated(&notices);
+        request.revision = 4;
+        sources.submit_active(request, false);
+        let new = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(new.revision, 4);
+        assert!(new.candidates.iter().any(|c| c.label == "demo"));
+    }
+
+    #[test]
+    fn static_edits_keep_only_a_bounded_local_workspace() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let packages = root.join("packages");
+        let member = packages.join("example");
+        let outside = tempfile::tempdir().unwrap();
+        fs::create_dir_all(&member).unwrap();
+        let mut sources = Sources::new(|_| {});
+        let mut request = cargo_bin_request(&member);
+        request.context.command = "npm".into();
+        request.provider = Some("npm.scripts".into());
+        request.context.arguments = vec!["run".into()];
+        request.line = "npm run ".into();
+        request.cursor = request.line.len();
+        let mut check = |paths: &[PathBuf], recursive: &[PathBuf], keep: bool| {
+            request.revision += 1;
+            sources.submit_active(request.clone(), false);
+            sources.set_provider_watches(Some(root), paths, recursive);
+            assert!(sources.watch_modes.contains_key(root));
+            let mut plain = request.clone();
+            plain.project = false;
+            plain.provider = None;
+            plain.revision += 1;
+            request.revision = plain.revision;
+            sources.submit_active(plain, false);
+            sources.set_provider_watches(None, &[], &[]);
+            assert_eq!(sources.watch_modes.contains_key(root), keep);
+            assert_eq!(sources.watch_modes.contains_key(&packages), keep);
+            assert_eq!(sources.watch_modes.get(&member), Some(&false));
+            if !keep {
+                assert_eq!(sources.watch_modes.len(), 1);
+            }
         };
+        check(std::slice::from_ref(&packages), &[], true);
+        check(&[packages.clone(), outside.path().to_owned()], &[], false);
+        check(&[], std::slice::from_ref(&packages), false);
+        #[cfg(unix)]
+        {
+            let link = root.join("outside");
+            std::os::unix::fs::symlink(outside.path(), &link).unwrap();
+            check(&[packages.clone(), link], &[], false);
+        }
+        let many: Vec<_> = (0..40)
+            .map(|i| {
+                let path = packages.join(format!("member{i}"));
+                fs::create_dir(&path).unwrap();
+                path
+            })
+            .collect();
+        check(&many, &[], false);
+    }
+
+    #[test]
+    fn cargo_watches_do_not_reuse_snapshots_from_before_a_gap() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let src = root.join("src");
+        fs::create_dir(&src).unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
+        let (send, recv) = mpsc::channel();
+        let mut sources = Sources::new(move |update| {
+            if update.kind == SourceKind::Project {
+                let _ = send.send(update);
+            }
+        });
+        let mut request = cargo_bin_request(root);
         sources.submit_active(request.clone(), false);
         let first = recv.recv_timeout(Duration::from_secs(5)).unwrap();
         assert!(!first.incomplete && first.candidates.is_empty());
         sources.set_provider_watches(first.project_root.as_deref(), &first.watch_paths, &[]);
         assert!(sources.watch_modes.contains_key(&src));
 
-        // A static command releases the project watches, but not the cwd.
+        // Simulate an explicit loss of provider coverage without changing cwd.
         sources.set_provider_watches(None, &[], &[]);
         assert!(!sources.watch_modes.contains_key(&src));
         assert!(sources.watch_modes.contains_key(root));
