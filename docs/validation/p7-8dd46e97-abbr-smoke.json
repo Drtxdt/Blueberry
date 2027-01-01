@@ -1,0 +1,422 @@
+{
+  "diagnostic_only": true,
+  "head": "8dd46e9709c58ae25fada88106e2a5fc316119b8",
+  "package": "3365047b8646d51861e563adc0a8c6602fcdd6f712c5b1c7f27f79456580b4a5",
+  "executable": "b1109aed75144b12ea1aa1e19768efa8729ac6a384cbe710501b9b85940c4841",
+  "adapter": "ecf2b2d43bf96d6251f67d8617bb2735627e656bace66972fd86d27fe8a91f7a",
+  "verifier": "bc06b61aef0fa6507f66f4834fa71fb01f6a882347c165e04d0b657616095758",
+  "units": "ms",
+  "metrics": [
+    "echo",
+    "first",
+    "complete",
+    "navigation"
+  ],
+  "variants": {
+    "A": "as packaged",
+    "B": "declining expansion on ordinary insert, no user abbreviations"
+  },
+  "screen": "120x30",
+  "warmups_per_scenario": 1,
+  "smoke": {
+    "plan": "24d7c7aad2553de65150ca0409714603d908ead9e55f8c3519ee327a275d2189",
+    "receipt": {
+      "index": 1,
+      "log": "b47589c0b704543307b1708e064404dd7abd82c190cae5e72567c4ff18b67d28",
+      "rc": 0,
+      "status": "complete",
+      "raw": "bfd6245f9e7571dddde9cdceb4cb766318841c691d4ebfcde8a3d3646a62a7f4",
+      "sha256": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+      "version": "3.7.0",
+      "steps": [
+        "A",
+        "B"
+      ],
+      "failures": []
+    },
+    "driver": "19e7a7578c04b2e61b845f98496087a74870a86103b7a2a83e4a9ce5b5cae7e8",
+    "sources": {
+      "observe.py": "977775de47a47f7aa69802d26777e6968dc097db0c9fe10b3cbdb9e3c4e38639",
+      "blueberry": "b1109aed75144b12ea1aa1e19768efa8729ac6a384cbe710501b9b85940c4841",
+      "diagnose-fish-input.py": "04583670c1487d048745ccf62eea14207db2b294b4ef2b46da32101b2a0b727c",
+      "benchmark-unix.py": "0d214dd988cea9e369103688c772f43d8904c200129c71457ed66d01589e9d3c",
+      "test-overlay-ide.py": "63c552152df69d3c4c0db080096516aa526c1c43f0a081cb5aa9cadeaf3ec54d",
+      "diagnose-fish-cancel.py": "ef604f43977ef7878fcccea3b1a182149aea2bf5b7d60f71eeba3091abc56295",
+      "unix_pwsh_screen.py": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+      "unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b"
+    },
+    "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+    "order": "AB",
+    "per_scenario": 2,
+    "summary": {
+      "A": {
+        "git": {
+          "echo": {
+            "limit": 8,
+            "count": 2,
+            "p50": 6.2265955,
+            "p95": 6.562788,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "first": {
+            "limit": 8,
+            "count": 2,
+            "p50": 6.622308,
+            "p95": 6.865509,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "complete": {
+            "limit": 20,
+            "count": 2,
+            "p50": 6.622308,
+            "p95": 6.865509,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "navigation": {
+            "limit": 8,
+            "count": 2,
+            "p50": 0.483433,
+            "p95": 0.546387,
+            "over": 0,
+            "sessions_over": 0
+          }
+        },
+        "cargo": {
+          "echo": {
+            "limit": 8,
+            "count": 2,
+            "p50": 10.4269105,
+            "p95": 11.858833,
+            "over": 2,
+            "sessions_over": 1
+          },
+          "first": {
+            "limit": 8,
+            "count": 2,
+            "p50": 10.821705,
+            "p95": 12.348018,
+            "over": 2,
+            "sessions_over": 1
+          },
+          "complete": {
+            "limit": 20,
+            "count": 2,
+            "p50": 10.821705,
+            "p95": 12.348018,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "navigation": {
+            "limit": 8,
+            "count": 2,
+            "p50": 0.44122700000000004,
+            "p95": 0.442042,
+            "over": 0,
+            "sessions_over": 0
+          }
+        }
+      },
+      "B": {
+        "git": {
+          "echo": {
+            "limit": 8,
+            "count": 2,
+            "p50": 4.8983855,
+            "p95": 5.044472,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "first": {
+            "limit": 8,
+            "count": 2,
+            "p50": 5.3564545,
+            "p95": 5.407442,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "complete": {
+            "limit": 20,
+            "count": 2,
+            "p50": 5.3564545,
+            "p95": 5.407442,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "navigation": {
+            "limit": 8,
+            "count": 2,
+            "p50": 0.4913845,
+            "p95": 0.52982,
+            "over": 0,
+            "sessions_over": 0
+          }
+        },
+        "cargo": {
+          "echo": {
+            "limit": 8,
+            "count": 2,
+            "p50": 7.617464,
+            "p95": 7.977729,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "first": {
+            "limit": 8,
+            "count": 2,
+            "p50": 8.055133,
+            "p95": 8.280826,
+            "over": 1,
+            "sessions_over": 1
+          },
+          "complete": {
+            "limit": 20,
+            "count": 2,
+            "p50": 8.055133,
+            "p95": 8.280826,
+            "over": 0,
+            "sessions_over": 0
+          },
+          "navigation": {
+            "limit": 8,
+            "count": 2,
+            "p50": 0.4628065,
+            "p95": 0.497885,
+            "over": 0,
+            "sessions_over": 0
+          }
+        }
+      }
+    },
+    "sessions": [
+      {
+        "index": 0,
+        "side": "A",
+        "trace_sha256": "d3bbdcdb6481bc886f5fc2acc40a5f6b088bafa5a7ced63f819d07529042caf1",
+        "saved_prompt_present_and_silent": true,
+        "diagnostics": 0,
+        "warmup": {
+          "git": [
+            5.380337,
+            8.458107,
+            8.458107,
+            0.420772
+          ],
+          "cargo": [
+            8.734899,
+            9.313961,
+            9.313961,
+            0.436043
+          ]
+        },
+        "timings": {
+          "git": [
+            [
+              5.890403,
+              6.379107,
+              6.379107,
+              0.420479
+            ],
+            [
+              6.562788,
+              6.865509,
+              6.865509,
+              0.546387
+            ]
+          ],
+          "cargo": [
+            [
+              8.994988,
+              9.295392,
+              9.295392,
+              0.442042
+            ],
+            [
+              11.858833,
+              12.348018,
+              12.348018,
+              0.440412
+            ]
+          ]
+        },
+        "summary": {
+          "git": {
+            "echo": {
+              "limit": 8,
+              "count": 2,
+              "p50": 6.2265955,
+              "p95": 6.562788,
+              "over": 0
+            },
+            "first": {
+              "limit": 8,
+              "count": 2,
+              "p50": 6.622308,
+              "p95": 6.865509,
+              "over": 0
+            },
+            "complete": {
+              "limit": 20,
+              "count": 2,
+              "p50": 6.622308,
+              "p95": 6.865509,
+              "over": 0
+            },
+            "navigation": {
+              "limit": 8,
+              "count": 2,
+              "p50": 0.483433,
+              "p95": 0.546387,
+              "over": 0
+            }
+          },
+          "cargo": {
+            "echo": {
+              "limit": 8,
+              "count": 2,
+              "p50": 10.4269105,
+              "p95": 11.858833,
+              "over": 2
+            },
+            "first": {
+              "limit": 8,
+              "count": 2,
+              "p50": 10.821705,
+              "p95": 12.348018,
+              "over": 2
+            },
+            "complete": {
+              "limit": 20,
+              "count": 2,
+              "p50": 10.821705,
+              "p95": 12.348018,
+              "over": 0
+            },
+            "navigation": {
+              "limit": 8,
+              "count": 2,
+              "p50": 0.44122700000000004,
+              "p95": 0.442042,
+              "over": 0
+            }
+          }
+        }
+      },
+      {
+        "index": 1,
+        "side": "B",
+        "trace_sha256": "b4f6fe93a6a7d0a1fd84f704a4534e842fb2ccd527fe26e084aea1d87be2579b",
+        "saved_prompt_present_and_silent": true,
+        "diagnostics": 0,
+        "warmup": {
+          "git": [
+            4.756161,
+            6.345167,
+            6.345167,
+            0.521966
+          ],
+          "cargo": [
+            7.291013,
+            7.921923,
+            7.921923,
+            0.386303
+          ]
+        },
+        "timings": {
+          "git": [
+            [
+              4.752299,
+              5.305467,
+              5.305467,
+              0.52982
+            ],
+            [
+              5.044472,
+              5.407442,
+              5.407442,
+              0.452949
+            ]
+          ],
+          "cargo": [
+            [
+              7.977729,
+              8.280826,
+              8.280826,
+              0.497885
+            ],
+            [
+              7.257199,
+              7.82944,
+              7.82944,
+              0.427728
+            ]
+          ]
+        },
+        "summary": {
+          "git": {
+            "echo": {
+              "limit": 8,
+              "count": 2,
+              "p50": 4.8983855,
+              "p95": 5.044472,
+              "over": 0
+            },
+            "first": {
+              "limit": 8,
+              "count": 2,
+              "p50": 5.3564545,
+              "p95": 5.407442,
+              "over": 0
+            },
+            "complete": {
+              "limit": 20,
+              "count": 2,
+              "p50": 5.3564545,
+              "p95": 5.407442,
+              "over": 0
+            },
+            "navigation": {
+              "limit": 8,
+              "count": 2,
+              "p50": 0.4913845,
+              "p95": 0.52982,
+              "over": 0
+            }
+          },
+          "cargo": {
+            "echo": {
+              "limit": 8,
+              "count": 2,
+              "p50": 7.617464,
+              "p95": 7.977729,
+              "over": 0
+            },
+            "first": {
+              "limit": 8,
+              "count": 2,
+              "p50": 8.055133,
+              "p95": 8.280826,
+              "over": 1
+            },
+            "complete": {
+              "limit": 20,
+              "count": 2,
+              "p50": 8.055133,
+              "p95": 8.280826,
+              "over": 0
+            },
+            "navigation": {
+              "limit": 8,
+              "count": 2,
+              "p50": 0.4628065,
+              "p95": 0.497885,
+              "over": 0
+            }
+          }
+        }
+      }
+    ]
+  }
+}
