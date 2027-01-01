@@ -102,6 +102,7 @@ pub struct Sources {
     watch_domains: Arc<Mutex<HashMap<PathBuf, u8>>>,
     generation: u64,
     local_workspace: Option<PathBuf>,
+    watches_changed: bool,
 }
 
 // Ignore generated subtrees relative to each active watch. A workspace may
@@ -184,6 +185,7 @@ impl Sources {
             watch_domains,
             generation: 0,
             local_workspace: None,
+            watches_changed: false,
         }
     }
     pub fn generation(&self) -> u64 {
@@ -238,6 +240,35 @@ impl Sources {
                     .insert(request.cwd.clone(), 0b11);
             }
         }
+        // Cover the common checkout before Git reads its refs. Other
+        // roots (including linked worktrees) come from the provider.
+        if request.project
+            && request.declaration.is_none()
+            && matches!(
+                request.provider.as_deref(),
+                Some("git.branches" | "git.refs")
+            )
+            && self.watched_cwd.as_ref() == Some(&request.cwd)
+            && request
+                .context
+                .arguments
+                .first()
+                .is_some_and(|arg| !arg.starts_with('-'))
+            && !["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"]
+                .iter()
+                .any(|key| {
+                    request.environment.contains_key(*key) || std::env::var_os(key).is_some()
+                })
+        {
+            let git = request.cwd.join(".git");
+            if !self.watch_modes.contains_key(&git)
+                && git.symlink_metadata().is_ok_and(|m| m.is_dir())
+                && self.watch_path(&git, true)
+            {
+                self.watch_domains.lock().unwrap().insert(git, 0b01);
+            }
+        }
+        self.watches_changed = false;
         for (slot, lane) in self.lanes.iter().enumerate() {
             let (lock, wake) = &**lane;
             let mut queue = lock.lock().unwrap();
@@ -378,9 +409,12 @@ impl Sources {
             domains.entry(path.clone()).or_insert(0b01);
         }
 
-        let same_workspace = self.local_workspace.as_deref() == root
-            && root.is_some()
-            && self.watch_modes == desired;
+        // Registering a watch cannot cover a change between the read
+        // and registration. Remember the gap even if more path results
+        // arrive for this generation. Only the next fill can be reused.
+        let unchanged = self.watch_modes == desired;
+        self.watches_changed |= !unchanged;
+        let same_workspace = self.local_workspace.as_deref() == root && root.is_some() && unchanged;
         let stale = self
             .watch_modes
             .iter()
@@ -397,7 +431,10 @@ impl Sources {
             self.epochs[0].fetch_add(1, Ordering::Relaxed);
         }
         *self.watch_domains.lock().unwrap() = domains;
-        if covered && self.last.as_ref().is_some_and(|request| request.project) {
+        if covered
+            && !self.watches_changed
+            && self.last.as_ref().is_some_and(|request| request.project)
+        {
             self.lanes[0].0.lock().unwrap().watched_generation = Some(self.generation);
         }
         self.local_workspace = root
@@ -494,7 +531,7 @@ fn run_lane(index: usize, lane: Mailbox, epoch: Arc<AtomicU64>, callback: Callba
     let mut observed_epoch = 0;
     let mut needs_watches = None;
     loop {
-        let ((request, cancel, generation), unregistered) = {
+        let ((request, cancel, generation), watched_generation) = {
             let (lock, wake) = &*lane;
             let mut queue = lock.lock().unwrap();
             while !queue.stop && queue.pending.is_none() {
@@ -505,15 +542,15 @@ fn run_lane(index: usize, lane: Mailbox, epoch: Arc<AtomicU64>, callback: Callba
             }
             let pair = queue.pending.take().unwrap();
             queue.running = Some(pair.1.clone());
-            let unregistered = needs_watches
-                .take()
-                .is_some_and(|previous| queue.watched_generation != Some(previous));
-            (pair, unregistered)
+            (pair, queue.watched_generation)
         };
-        // Superseding a read of a covered snapshot cannot change it. A
-        // fill, however, must not survive a cancellation before registration.
-        if unregistered {
-            projects.clear();
+        // The previous fill may have been superseded before registration.
+        // Discard just that write. An actual change to the watch set still
+        // invalidates all project entries via the epoch below.
+        if let Some((previous, write)) = needs_watches.take()
+            && watched_generation != Some(previous)
+        {
+            projects.discard(write);
         }
         loop {
             let current_epoch = epoch.load(Ordering::Acquire);
@@ -524,9 +561,7 @@ fn run_lane(index: usize, lane: Mailbox, epoch: Arc<AtomicU64>, callback: Callba
             }
             let (mut update, filled) =
                 collect_lane(index, &request, &cancel, &mut paths, &mut projects);
-            if filled {
-                needs_watches = Some(generation);
-            }
+            needs_watches = filled.map(|write| (generation, write));
             let continue_scan = update.scan_pending;
             update.generation = generation;
             if !cancel.load(Ordering::Relaxed) {
@@ -626,15 +661,15 @@ impl SessionSources {
     }
 }
 
-// The boolean indicates a possible cache write requiring watch coverage.
+// Return only new cache writes, never reads of previously watched entries.
 fn collect_lane(
     index: usize,
     request: &SourceRequest,
     cancel: &AtomicBool,
     paths: &mut PathCache,
     projects: &mut ProviderCache,
-) -> (SourceUpdate, bool) {
-    let mut filled = false;
+) -> (SourceUpdate, Option<providers::CacheWrite>) {
+    let mut filled = None;
     let started = std::time::Instant::now();
     let mut update = SourceUpdate::empty(
         request.revision,
@@ -654,14 +689,23 @@ fn collect_lane(
                 update.project_cache_hit = true;
             }
             cached
-        } else if let Some(filtered) = projects.matching(&query, cancel) {
-            // A prefix lookup can populate a separate cache internally.
-            filled = !filtered.incomplete;
+        } else if let Some((filtered, write)) = projects.matching(&query, cancel) {
+            #[cfg(test)]
+            {
+                update.project_cache_hit =
+                    write.is_none() && !filtered.incomplete && !cancel.load(Ordering::Relaxed);
+            }
+            filled = write;
             filtered
         } else {
             let result = providers::collect_snapshot(&query, cancel);
-            if !cancel.load(Ordering::Relaxed) {
-                filled = projects.insert_project(&query, result.clone());
+            if !cancel.load(Ordering::Relaxed)
+                && !result.incomplete
+                && projects.insert_project(&query, result.clone())
+            {
+                filled = Some(providers::CacheWrite::Project(providers::project_key(
+                    &query,
+                )));
             }
             result
         };
@@ -1040,6 +1084,7 @@ mod tests {
         let mut query_and_close = |expected: &[&str]| {
             request.revision += 1;
             sources.submit_active(request.clone(), false);
+            assert_eq!(sources.watch_modes.get(&root.join(".git")), Some(&true));
             let result = results.recv_timeout(Duration::from_secs(5)).unwrap();
             assert_eq!(result.revision, request.revision);
             assert!(!result.incomplete);
@@ -1185,7 +1230,9 @@ mod tests {
             ("orag", "orange"),
         ] {
             q.prefix = prefix.into();
-            let result = cache.matching(&q, &stop).unwrap();
+            let (result, write) = cache.matching(&q, &stop).unwrap();
+            assert!(write.is_some());
+            assert!(cache.matching(&q, &stop).unwrap().1.is_none());
             assert!(
                 result.candidates.iter().any(|r| r.value == expected),
                 "{prefix}"
@@ -1198,7 +1245,8 @@ mod tests {
         assert_eq!(providers::collect_snapshot(&q, &stop).candidates.len(), 3);
         q.prefix = "or".into();
         stop.store(true, Ordering::Relaxed);
-        assert!(cache.matching(&q, &stop).unwrap().incomplete);
+        let (result, write) = cache.matching(&q, &stop).unwrap();
+        assert!(result.incomplete && write.is_none());
         assert!(cache.get(&q).is_none());
     }
 
@@ -1223,6 +1271,121 @@ mod tests {
             declaration: None,
             fuzzy: false,
         }
+    }
+
+    fn supersede_independent_fill(prefix: bool) {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let src = root.join("src");
+        let examples = root.join("examples");
+        fs::create_dir(&src).unwrap();
+        fs::create_dir(&examples).unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
+        fs::write(src.join("main.rs"), "").unwrap();
+        fs::write(examples.join("orchard.rs"), "").unwrap();
+        fs::write(root.join("orchard.py"), "").unwrap();
+        let (send, recv) = mpsc::channel();
+        let (events, notices) = mpsc::channel();
+        let mut sources = Sources::new(move |update| match update.kind {
+            SourceKind::Invalidated => {
+                let _ = events.send(update);
+            }
+            SourceKind::Project => {
+                let _ = send.send(update);
+            }
+            _ => {}
+        });
+        let mut revision = 0;
+        let mut query = |sources: &mut Sources, mut request: SourceRequest| {
+            revision += 1;
+            request.revision = revision;
+            sources.submit_active(request, false);
+            let update = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+            assert_eq!(update.revision, revision);
+            assert!(!update.incomplete);
+            update
+        };
+        let bins = cargo_bin_request(root);
+        let mut other = bins.clone();
+        if prefix {
+            other.context.command = "python".into();
+            other.context.arguments = vec!["-m".into()];
+            other.context.prefix = "orch".into();
+            other.line = "python -m orch".into();
+            other.provider = Some("python.modules".into());
+        } else {
+            other.context.arguments = vec!["run".into(), "--example".into()];
+            other.line = "cargo run --example ".into();
+            other.provider = Some("cargo.examples".into());
+        }
+        other.cursor = other.line.len();
+        for _ in 0..2 {
+            let update = query(&mut sources, bins.clone());
+            assert!(update.candidates.iter().any(|c| c.label == "demo"));
+            sources.set_provider_watches(update.project_root.as_deref(), &update.watch_paths, &[]);
+            drain_invalidations(&notices);
+        }
+        let hit = query(&mut sources, bins.clone());
+        assert!(hit.project_cache_hit);
+        sources.set_provider_watches(hit.project_root.as_deref(), &hit.watch_paths, &[]);
+        // Only the other request is superseded before its paths are registered.
+        let pending = query(&mut sources, other.clone());
+        assert!(pending.candidates.iter().any(|c| c.label == "orchard"));
+        let next = query(&mut sources, bins);
+        assert!(next.project_cache_hit);
+        assert!(next.candidates.iter().any(|c| c.label == "demo"));
+        sources.set_provider_watches(next.project_root.as_deref(), &next.watch_paths, &[]);
+        // An abandoned result still has to be collected again.
+        let fresh = query(&mut sources, other);
+        assert!(!fresh.project_cache_hit);
+        assert!(fresh.candidates.iter().any(|c| c.label == "orchard"));
+    }
+
+    #[test]
+    fn replacing_a_project_fill_keeps_unrelated_watched_results() {
+        supersede_independent_fill(false);
+    }
+
+    #[test]
+    fn replacing_a_prefix_fill_keeps_unrelated_watched_results() {
+        supersede_independent_fill(true);
+    }
+
+    #[test]
+    fn target_created_before_first_registration_reaches_next_query() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let src = root.join("src");
+        fs::create_dir(&src).unwrap();
+        fs::write(root.join("Cargo.toml"), "[package]\nname = \"demo\"\n").unwrap();
+        let (send, recv) = mpsc::channel();
+        let mut sources = Sources::new(move |update| {
+            if update.kind == SourceKind::Project {
+                let _ = send.send(update);
+            }
+        });
+        let cwd = root.join("work");
+        fs::create_dir(&cwd).unwrap();
+        let mut request = cargo_bin_request(&cwd);
+        sources.submit_active(request.clone(), false);
+        let cold = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(cold.watch_paths.contains(&src) && cold.candidates.is_empty());
+        assert!(!sources.watch_modes.contains_key(&src));
+        fs::write(src.join("main.rs"), "").unwrap();
+        // A path scan can publish several updates for the same project.
+        // None of them can establish coverage before the first snapshot.
+        for _ in 0..2 {
+            sources.set_provider_watches(cold.project_root.as_deref(), &cold.watch_paths, &[]);
+        }
+        assert_eq!(sources.watch_modes.get(&src), Some(&false));
+        let approved =
+            sources.lanes[0].0.lock().unwrap().watched_generation == Some(cold.generation);
+        request.revision += 1;
+        sources.submit_active(request, false);
+        let next = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert!(next.candidates.iter().any(|c| c.label == "demo"));
+        assert!(!next.project_cache_hit);
+        assert!(!approved, "a later watch cannot cover the first snapshot");
     }
 
     fn replace_cached_result(cancel_first: bool) {

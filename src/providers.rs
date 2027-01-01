@@ -425,6 +425,13 @@ pub struct ProviderCache {
     capacity: usize,
 }
 
+/// An insertion awaiting confirmation of the corresponding file watches.
+/// A lane performs at most one such write before checking its generation.
+pub(crate) enum CacheWrite {
+    Project(ProjectKey),
+    Filtered(SnapshotKey),
+}
+
 impl Default for ProviderCache {
     fn default() -> Self {
         Self::new()
@@ -463,7 +470,7 @@ impl ProviderCache {
         &mut self,
         query: &ProjectQuery,
         stop: &AtomicBool,
-    ) -> Option<ProviderResult> {
+    ) -> Option<(ProviderResult, Option<CacheWrite>)> {
         let provider = query.provider.as_deref()?;
         if query.prefix.is_empty()
             || !matches!(provider, "python.modules" | "ros2.run" | "ros2.launch")
@@ -471,7 +478,7 @@ impl ProviderCache {
             return None;
         }
         if let Some(result) = self.get(query) {
-            return Some(result);
+            return Some((result, None));
         }
         let matches = |name: &str| crate::ranking::match_class(name, &query.prefix, true).is_some();
         let whole = normalize_query(query);
@@ -480,10 +487,20 @@ impl ProviderCache {
         } else {
             ros2::matching(&whole, stop, matches)
         };
-        if !cancelled(stop) && !result.incomplete {
-            self.insert(query, result.clone());
+        let write = (!cancelled(stop) && !result.incomplete && self.insert(query, result.clone()))
+            .then(|| CacheWrite::Filtered(snapshot_key(query)));
+        Some((result, write))
+    }
+
+    pub(crate) fn discard(&mut self, write: CacheWrite) {
+        match write {
+            CacheWrite::Project(key) => {
+                self.project_entries.remove(&key);
+            }
+            CacheWrite::Filtered(key) => {
+                self.entries.remove(&key);
+            }
         }
-        Some(result)
     }
 
     /// Return a complete cached result, if present.
