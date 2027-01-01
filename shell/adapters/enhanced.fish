@@ -150,6 +150,17 @@ function __blueberry_live_names
     string join \t -- '' "$funcs" "$builtins" "$names"
 end
 
+# A configured Fish can install presets after -C. Match only the stock
+# delimiter actions, keeping expansion in the native edit before refresh.
+function __blueberry_map_delimiters
+    for separator in ';' '|' '&' '>' '<' ')'
+        set -l preset (bind --preset -M "$argv[1]" "$separator" 2>/dev/null | string collect)
+        if string match -qr '^bind --preset (?:-M insert )?[^ ]+ self-insert expand-abbr$' -- "$preset"
+            __blueberry_map $argv[1] "$separator" self-insert expand-abbr $argv[2]
+        end
+    end
+end
+
 function __blueberry_sync --on-event fish_prompt
     # Fish 3.3 also emits fish_prompt for a nested read, including read -s.
     # Never arm that editor. Check before touching its command line.
@@ -164,10 +175,19 @@ function __blueberry_sync --on-event fish_prompt
         set -l preset (bind --preset -M insert '' 2>/dev/null | string collect)
         if test "$preset" = "bind --preset -M insert '' self-insert"; and not bind --user -M insert '' >/dev/null 2>&1
             bind --preset -M insert '' $__blueberry_vi_insert
+            and __blueberry_map_delimiters insert $__blueberry_vi_insert[-1]
         else
             printf 'Blueberry: custom insert binding preserved. Use the manual menu or change [unix] in config.toml.\n' >&2
         end
         set -e __blueberry_vi_insert
+    else if set -q __blueberry_delimiters
+        # A user prompt hook may have taken over insert since -C.
+        set -l mode $__blueberry_delimiters[1]
+        set -l current (bind --user -M "$mode" '' 2>/dev/null | string collect)
+        if set -q current[1]; and test "$current" = "$__blueberry_delimiters[3]"
+            __blueberry_map_delimiters $mode $__blueberry_delimiters[2]
+        end
+        set -e __blueberry_delimiters
     end
     set -g __blueberry_point -1
     __blueberry_refresh_bindings
@@ -281,13 +301,15 @@ end
 
 function __blueberry_map
     if not bind --user -M "$argv[1]" "$argv[2]" >/dev/null 2>&1
-        bind -M "$argv[1]" "$argv[2]" $argv[3..]
+        bind -M "$argv[1]" "$argv[2]" $argv[3..]; or return 1
         if set -q __blueberry_refresh_mode
             set -ga __blueberry_refresh_keys "$argv[2]"
             set -ga __blueberry_refresh_maps (bind --user -M "$argv[1]" "$argv[2]" | string collect)
         end
+        return 0
     else
         printf 'Blueberry: custom key preserved in %s. Use the manual menu or change [unix] in config.toml.\n' "$argv[1]" >&2
+        return 1
     end
 end
 
@@ -434,8 +456,8 @@ if test @AUTO@ = 1; and test -p "$__blueberry_request"
         if test "$mode" = insert; and string match -q '4.*' -- "$version"
             # The first prompt can reset preset bindings after config.fish.
             set -g __blueberry_vi_insert self-insert $flush $insert
-        else
-            __blueberry_map $mode '' self-insert $flush $insert
+        else if __blueberry_map $mode '' self-insert $flush $insert
+            set -g __blueberry_delimiters $mode $insert (bind --user -M "$mode" '' | string collect)
         end
         __blueberry_map $mode ' ' self-insert expand-abbr $insert
         if test "$update" = __blueberry_update

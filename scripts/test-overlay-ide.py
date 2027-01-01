@@ -134,8 +134,8 @@ class Editor:
             raise AssertionError(f"{self.shell}: missing {markers!r}, got {ANSI.sub(b'',data)[-390:]!r}")
         return data
 
-    def snapshot(self):
-        self.send(F10, READ)
+    def snapshot(self, prefix=b""):
+        self.send(prefix + F10, READ)
         # Wait for the read-only widget to relinquish terminal control before
         # sending a signal key. Its marker is emitted inside the widget.
         self.send(wait=.035)
@@ -310,12 +310,17 @@ bind \e\[20~ _bb_invalid_packets
             os.mkfifo(fifo, 0o600)
             with os.fdopen(os.open(fifo, os.O_RDONLY | os.O_NONBLOCK), "rb") as stream:
                 editor.send(b"\033[23~", b"\033]9009;capturing\007")
-                editor.send("中")
-                editor.check("中")
+                # Some releases give these characters their own preset
+                # bindings. Check the last frame after each native edit,
+                # before a subsequent character could refresh a stale menu.
+                line = ""
+                for char in "中;|&<>) ":
+                    line += char
+                    assert editor.snapshot(char.encode()) == (line, len(line))
+                    packet = f"{len(line)}\n{line}\nfish\t{os.tcgetpgrp(editor.fd)}\t126\t38\t{root}"
+                    data = stream.read()
+                    assert data and data.endswith(b"\0") and data.split(b"\0")[-2] == packet.encode(), char
                 editor.send(b"\033[19~", b"\033]9009;missing\007")
-                packet = f"1\n中\nfish\t{os.tcgetpgrp(editor.fd)}\t126\t38\t{root}"
-                data = stream.read()
-                assert data and data.endswith(b"\0") and packet.encode() in data.split(b"\0")
             editor.send(b"\025")
             editor.check("")
             # Exercise the actual insert and space bindings with a missing
@@ -357,6 +362,7 @@ def fish_insert_context(exe):
     # Change PWD within the same prompt. Shell metacharacters are data,
     # including when an insert binding is installed as a literal command.
     setup = r"""
+bind ';' 'commandline -i -- _'
 function _bb_move
     builtin cd -- "$HOME"/work*
     printf '\033]9009;moved\007' >/dev/tty
@@ -391,6 +397,10 @@ bind \e\[20~ _bb_geometry
                     editor.send(b"\033[20~", b"\033]9009;size\007")
                     expected = f"fish\t{os.tcgetpgrp(editor.fd)}\t{width}\t{height}\n"
                     assert (root / "size").read_text() == expected
+            # An explicit user binding wins over the preset delimiter.
+            editor.send("x;")
+            editor.check("x_")
+            editor.send(b"\025")
             editor.send(b"\033[19~", b"\033]9009;moved\007")
             editor.select("cd ./blueberry_or", "blueberry_orchard")
             editor.send(TAB)
@@ -789,6 +799,36 @@ bind -M default \e\[18~ _bb_vi_user
                     editor.close()
 
 
+def fish_prompt_binding(exe):
+    # This hook runs after -C and before the adapter's first prompt hook.
+    # A custom catch-all must not gain new, more specific user bindings.
+    setup = r"""
+function _bb_claim --on-event fish_prompt
+    bind -M default '' self-insert
+    bind --user -M default '' > "$HOME/claimed"
+end
+function _bb_maps
+    bind --user -M default '' > "$HOME/active"
+    bind --user -M default ';' > "$HOME/separator" 2>/dev/null
+    printf '\033]9009;maps\007' >/dev/tty
+end
+bind \e\[20~ _bb_maps
+"""
+    with tempfile.TemporaryDirectory(prefix="bb-fish-prompt-") as td:
+        root = Path(td)
+        fixture(root)
+        editor = Editor(str(exe), "fish", root, fish_setup=setup)
+        try:
+            editor.send(b"", b"bb> ", wait=12)
+            editor.send(b"\033[20~", b"\033]9009;maps\007")
+            claimed = (root / "claimed").read_bytes()
+            assert claimed and (root / "active").read_bytes() == claimed
+            assert not (root / "separator").read_bytes()
+            assert editor.snapshot(b"x;") == ("x;", 2)
+        finally:
+            editor.close()
+
+
 def fish_bindings(exe):
     # Changing bindings at the prompt must survive the preexec barrier.
     # Existing mode observers must never see a Blueberry-only bind mode.
@@ -882,6 +922,7 @@ if __name__ == "__main__":
     if args.shell == "fish":
         fish_packet_recovery(exe)
         fish_insert_context(exe)
+        fish_prompt_binding(exe)
         fish_bindings(exe)
         fish_commands(exe)
         fish_trailing_line(exe)
