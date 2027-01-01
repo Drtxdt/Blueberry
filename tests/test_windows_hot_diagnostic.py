@@ -124,6 +124,19 @@ class Diagnostic(unittest.TestCase):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "inherited"):
                 environment({name: "1"}, "B")
 
+    def test_disable_tiering_is_a_distinct_isolated_b_arm(self):
+        environment = SCRIPT["comparison_environment"]
+        parent = {"OTHER": "unchanged"}
+        self.assertEqual(environment(parent, "B", "disabled"),
+                         dict(parent, DOTNET_TieredCompilation="0"))
+        self.assertEqual(environment(parent, "A", "disabled"), parent)
+        self.assertEqual(parent, {"OTHER": "unchanged"})
+        with self.assertRaisesRegex(ValueError, "Invalid tiering experiment"):
+            environment(parent, "B", "arbitrary")
+        for name in ("dotnet_tieredcompilation", "COMPlus_TieredPGO", "DOTNET_TC_CallCountingDelayMs"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "inherited"):
+                environment({name: ""}, "B", "disabled")
+
     def test_setup_clocks_require_the_same_ten_untraced_queries(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -163,7 +176,7 @@ class Diagnostic(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             args = SimpleNamespace(profile="ps7-2.4.5", shell=folder / "pwsh.exe",
-                                   output=folder / "comparison.json")
+                                   output=folder / "comparison.json", tiering_comparison="call-counting")
             args.shell.write_bytes(b"pwsh")
             config = folder / "pwsh.runtimeconfig.json"
             settings = {"System.Runtime.TieredCompilation": True}
@@ -202,6 +215,23 @@ class Diagnostic(unittest.TestCase):
                     compare(args)
                 self.assertEqual(json.loads(args.output.read_bytes()), data)
                 self.assertEqual(conditions, list("ABBA"))
+                self.assertEqual(data["settings"]["B"], "DOTNET_TC_CallCountingDelayMs=0")
+                conditions.clear()
+                args.tiering_comparison = "disabled"
+                args.output = folder / "disabled.json"
+                for tfm in ("", "net8.0", "unsupported"):
+                    config.write_text(json.dumps(dict(runtimeOptions=dict(tfm=tfm, configProperties=settings))))
+                    with self.subTest(tfm=tfm), self.assertRaisesRegex(ValueError, ".NET 9 or later"):
+                        compare(args)
+                    self.assertFalse(args.output.exists())
+                    self.assertEqual(conditions, [])
+                config.write_text(json.dumps(dict(runtimeOptions=dict(tfm="net10.0", configProperties=settings))))
+                compare(args)
+                self.assertEqual(conditions, list("ABBA"))
+                alternate = json.loads(args.output.read_bytes())
+                self.assertEqual(alternate["settings"], {"A": "inherited", "B": "DOTNET_TieredCompilation=0"})
+                self.assertEqual(alternate["runs"], data["runs"])
+                self.assertNotIn("PRIVATE", json.dumps(alternate))
 
     def test_separate_trace_keeps_setup_and_unmatched_hot_timings(self):
         self.report.update(trace="enabled_diagnostic", diagnostic_only=True)

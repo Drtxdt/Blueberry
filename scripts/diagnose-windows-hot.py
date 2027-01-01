@@ -2,7 +2,9 @@
 
 The default run is untraced. A separate --editor-spans run correlates
 editor clocks. --tiering-comparison uses four more untraced PS7 batches
-with an isolated child environment. Each has its own format. Raw reports and traces
+with an isolated child environment. Its default B arm requests immediate
+call counting. The "disabled" experiment requests no tiered compilation.
+Each has its own format. Raw reports and traces
 stay on the runner. Only numeric samples and identities leave it.
 This cannot qualify a release or replace any of the local gates.
 """
@@ -23,6 +25,10 @@ require = REVIEW["require"]
 STAGES = ("input_echo", "first_menu", "first_candidate_menu", "complete_candidate_menu", "navigation")
 COUNT = 30
 QUERIES_PER_SESSION = 10
+TIERING_SETTINGS = {
+    "call-counting": "DOTNET_TC_CallCountingDelayMs",
+    "disabled": "DOTNET_TieredCompilation",
+}
 
 
 def description_mode(version, requested):
@@ -203,7 +209,7 @@ def _observe(args, *, descriptions=None, editor_spans=False, arm=None):
                BLUEBERRY_BENCH_EVIDENCE=str(root / "evidence"))
     if arm is not None:
         require(not editor_spans and args.profile == "ps7-2.4.5", "Expected untraced PS7")
-        env = comparison_environment(env, arm)
+        env = comparison_environment(env, arm, args.tiering_comparison)
     require(Path(env["BLUEBERRY_TEST_PSREADLINE_MODULE"]).is_file(), "Missing original module")
     with (root / "probe.log").open("xb") as log:
         subprocess.run(cmd, cwd=root, env=env, stdout=log, check=True, timeout=1200)
@@ -228,16 +234,17 @@ def run(args, *, descriptions=None, editor_spans=False):
         print("Diagnostic P95 ms", label, *(f"{k}={v['p95']:.3f}" for k, v in group.items()))
 
 
-def comparison_environment(parent, arm):
+def comparison_environment(parent, arm, experiment="call-counting"):
     # Do not replace an explicit choice, modify os.environ, or affect a
-    # following measurement. B requests immediate tiered call counting.
+    # following measurement. Select a single setting for B only.
     require(arm in ("A", "B"), "Invalid tiering arm")
+    require(experiment in TIERING_SETTINGS, "Invalid tiering experiment")
     prefixes = ("DOTNET_TC_", "COMPLUS_TC_", "DOTNET_TIERED", "COMPLUS_TIERED")
     require(not any(key.upper().startswith(prefixes) for key in parent),
             "Expected inherited runtime defaults")
     env = parent.copy()
     if arm == "B":
-        env["DOTNET_TC_CallCountingDelayMs"] = "0"
+        env[TIERING_SETTINGS[experiment]] = "0"
     return env
 
 
@@ -276,7 +283,15 @@ def tiering_comparison(args):
             "Expected a new PS7 comparison")
     shell = args.shell.resolve(strict=True)
     config = shell.with_name("pwsh.runtimeconfig.json")
-    settings = json.loads(config.read_bytes())["runtimeOptions"]["configProperties"]
+    runtime = json.loads(config.read_bytes())["runtimeOptions"]
+    settings = runtime["configProperties"]
+    experiment = args.tiering_comparison
+    require(experiment in TIERING_SETTINGS, "Invalid tiering experiment")
+    if experiment == "disabled":
+        # Starting in .NET 9, an environment override takes precedence over
+        # the TieredCompilation setting in the application's runtimeconfig.
+        target = re.fullmatch(r"net([0-9]+)\.[0-9]+", runtime.get("tfm", ""))
+        require(target and int(target[1]) >= 9, "Expected .NET 9 or later")
     require(settings.get("System.Runtime.TieredCompilation") is True
             and not any("callcountingdelay" in name.lower() for name in settings),
             "Expected tiered compilation without a configured delay")
@@ -309,7 +324,7 @@ def tiering_comparison(args):
         print("Tiering comparison", len(runs), arm, "complete", flush=True)
     result = dict(diagnostic_only=True, order=order, trace="disabled", shell_sha256=frozen[0],
                   runtime_config_sha256=frozen[1], runs=runs,
-                  settings={"A": "inherited", "B": "DOTNET_TC_CallCountingDelayMs=0"})
+                  settings={"A": "inherited", "B": TIERING_SETTINGS[experiment] + "=0"})
     with args.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, allow_nan=False)
 
@@ -322,7 +337,8 @@ if __name__ == "__main__":
     parser.add_argument("--commit", required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--editor-spans", action="store_true", help="Separate traced diagnostic only")
-    mode.add_argument("--tiering-comparison", action="store_true", help="Separate PS7 ABBA diagnostic only")
+    mode.add_argument("--tiering-comparison", choices=TIERING_SETTINGS, nargs="?", const="call-counting",
+                      help="Separate PS7 ABBA diagnostic only (default: call-counting)")
     args = parser.parse_args()
     if args.tiering_comparison:
         tiering_comparison(args)
