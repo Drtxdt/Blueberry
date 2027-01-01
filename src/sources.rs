@@ -108,12 +108,15 @@ fn invalidation_mask(paths: &[PathBuf], domains: &HashMap<PathBuf, u8>) -> u8 {
         for (root, domain) in domains {
             if let Ok(relative) = changed.strip_prefix(root) {
                 known = true;
-                if relative.components().any(|part| {
-                    matches!(
-                        part.as_os_str().to_str(),
-                        Some("target" | "node_modules" | ".blueberry")
-                    )
-                }) {
+                // A Git ref can itself be named "target" or "node_modules".
+                if !root.ends_with(".git")
+                    && relative.components().any(|part| {
+                        matches!(
+                            part.as_os_str().to_str(),
+                            Some("target" | "node_modules" | ".blueberry")
+                        )
+                    })
+                {
                     continue;
                 }
             } else if root.starts_with(changed) {
@@ -199,12 +202,15 @@ impl Sources {
         force: bool,
         mut ready: Option<&mut [Option<SourceUpdate>; 2]>,
     ) {
-        if !force && self.last.as_ref() == Some(&request) {
+        // While the menu is closed the host can consume a watch event
+        // without dispatching a forced refresh. Apply the pending mask
+        // before allowing any subsequent request to reuse a snapshot.
+        let domains = self.invalidated_domains.swap(0, Ordering::Relaxed);
+        if !force && domains == 0 && self.last.as_ref() == Some(&request) {
             return;
         }
         self.generation = self.generation.wrapping_add(1);
-        if force {
-            let domains = self.invalidated_domains.swap(0, Ordering::Relaxed);
+        if force || domains != 0 {
             for (index, epoch) in self.epochs.iter().enumerate() {
                 if domains == 0 || domains & (1 << index) != 0 {
                     epoch.fetch_add(1, Ordering::Relaxed);
@@ -252,12 +258,46 @@ impl Sources {
         }
         self.last = Some(request);
     }
+    // A static edit has no replacement project. Keep an existing watch on
+    // this checkout's Git metadata across those edits, but never retain
+    // external roots, linked repositories or a recursive worktree watch.
+    fn watching_only_checkout_metadata(&self) -> bool {
+        let Some(cwd) = &self.watched_cwd else {
+            return false;
+        };
+        let Some((git, _)) = self
+            .watch_modes
+            .iter()
+            .find(|(path, deep)| **deep && path.ends_with(".git"))
+        else {
+            return false;
+        };
+        let Some(root) = git.parent() else {
+            return false;
+        };
+        cwd.starts_with(root)
+            && self.watch_modes.get(root) == Some(&false)
+            && self.watch_modes.get(cwd) == Some(&false)
+            && self
+                .watch_modes
+                .keys()
+                .all(|p| p == cwd || p == root || p == git)
+    }
+
     pub fn set_provider_watches(
         &mut self,
         root: Option<&std::path::Path>,
         paths: &[PathBuf],
         recursive_paths: &[PathBuf],
     ) {
+        if root.is_none()
+            && paths.is_empty()
+            && recursive_paths.is_empty()
+            && self.last.as_ref().is_some_and(|request| !request.project)
+            && self.watching_only_checkout_metadata()
+        {
+            return;
+        }
         let mut desired = HashMap::<PathBuf, bool>::new();
         let mut domains = HashMap::<PathBuf, u8>::new();
         if let Some(cwd) = self.watched_cwd.as_ref() {
@@ -305,8 +345,13 @@ impl Sources {
             .map(|(path, _)| path.clone())
             .collect::<Vec<_>>();
         self.unwatch_paths(stale);
+        let mut covered = true;
         for (path, recursive) in desired {
-            self.watch_path(&path, recursive);
+            covered &= self.watch_path(&path, recursive);
+        }
+        if !covered {
+            // A failed registration is also a gap, even without a removal.
+            self.epochs[0].fetch_add(1, Ordering::Relaxed);
         }
         *self.watch_domains.lock().unwrap() = domains;
     }
@@ -764,6 +809,179 @@ mod tests {
             ),
             0b01
         );
+    }
+
+    #[test]
+    fn git_ref_names_are_not_ignored_as_build_output() {
+        let git = PathBuf::from("worktree/.git");
+        let domains = HashMap::from([(git.clone(), 0b01)]);
+        for name in ["target", "node_modules/fix", "topic/target/part"] {
+            let head = git.join("refs/heads").join(name);
+            assert_eq!(invalidation_mask(&[head], &domains), 0b01);
+        }
+    }
+
+    #[test]
+    fn git_metadata_stays_live_during_static_edits_in_the_same_checkout() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let git = root.join(".git");
+        let refs = git.join("refs/heads");
+        let subdir = root.join("src");
+        fs::create_dir_all(&refs).unwrap();
+        fs::create_dir(&subdir).unwrap();
+        let (send, receiver) = mpsc::channel();
+        let mut sources = Sources::new(move |update| {
+            if update.kind == SourceKind::Invalidated {
+                let _ = send.send(update);
+            }
+        });
+        let mut request = SourceRequest {
+            revision: 1,
+            line: "git".into(),
+            cursor: 3,
+            context: InputContext::default(),
+            cwd: root.to_path_buf(),
+            environment: Arc::new(BTreeMap::new()),
+            argument_mode: crate::invocation::ArgumentMode::PowerShell,
+            paths: false,
+            directories_only: false,
+            project: false,
+            declaration: None,
+            provider: None,
+            fuzzy: false,
+        };
+        for cwd in [root, subdir.as_path()] {
+            request.cwd = cwd.to_owned();
+            request.revision += 1;
+            sources.submit_active(request.clone(), false);
+            sources.set_provider_watches(Some(root), std::slice::from_ref(&git), &[]);
+            request.revision += 1;
+            sources.submit_active(request.clone(), false);
+            // The request may have consumed a real notification for .git.
+            // Switching to a static watch set must not introduce another gap.
+            let epoch = sources.epochs[0].load(Ordering::Relaxed);
+            sources.set_provider_watches(None, &[], &[]);
+            assert_eq!(sources.watch_modes.get(&git), Some(&true));
+            assert_eq!(sources.epochs[0].load(Ordering::Relaxed), epoch);
+            assert_eq!(sources.watch_modes.get(cwd), Some(&false));
+        }
+        drain_invalidations(&receiver);
+        fs::write(refs.join("target"), "updated").unwrap();
+        wait_for_invalidated(&receiver);
+        let epoch = sources.epochs[0].load(Ordering::Relaxed);
+        sources.submit_active(request.clone(), true);
+        assert_ne!(sources.epochs[0].load(Ordering::Relaxed), epoch);
+
+        // A recursive status watch must still be dropped, even in the same repo.
+        let tree = root.to_path_buf();
+        sources.set_provider_watches(Some(root), &[], std::slice::from_ref(&tree));
+        assert_eq!(sources.watch_modes.get(root), Some(&true));
+        sources.set_provider_watches(None, &[], &[]);
+        assert_eq!(sources.watch_modes, HashMap::from([(subdir, false)]));
+
+        sources.set_provider_watches(Some(root), std::slice::from_ref(&git), &[]);
+        let other = tempfile::tempdir().unwrap();
+        request.cwd = other.path().to_owned();
+        request.revision += 1;
+        sources.submit_active(request, false);
+        assert!(!sources.watch_modes.contains_key(&git));
+        sources.set_provider_watches(Some(root), std::slice::from_ref(&git), &[]);
+        sources.set_provider_watches(None, &[], &[]);
+        assert!(!sources.watch_modes.contains_key(&git));
+    }
+
+    #[test]
+    fn failed_project_watch_registration_does_not_leave_a_reusable_cache() {
+        let base = tempfile::tempdir().unwrap();
+        let mut sources = Sources::new(|_| {});
+        sources._watcher = None;
+        let epoch = sources.epochs[0].load(Ordering::Relaxed);
+        sources.set_provider_watches(Some(base.path()), &[], &[]);
+        assert_ne!(sources.epochs[0].load(Ordering::Relaxed), epoch);
+        assert!(sources.watch_modes.is_empty());
+    }
+
+    #[test]
+    fn changes_while_menu_is_cancelled_reach_next_git_query() {
+        let base = tempfile::tempdir().unwrap();
+        let root = base.path();
+        let git = |args: &[&str]| {
+            let status = std::process::Command::new("git")
+                .current_dir(root)
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", root.join("empty-config"))
+                .args([
+                    "-c",
+                    "user.name=Blueberry Test",
+                    "-c",
+                    "user.email=test@example.invalid",
+                ])
+                .args(args)
+                .status()
+                .unwrap();
+            assert!(status.success());
+        };
+        git(&["init", "-q", "--template=", "--initial-branch=main"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "fixture"]);
+        let (events, invalidations) = mpsc::channel();
+        let (send, results) = mpsc::channel();
+        let mut sources = Sources::new(move |update| match update.kind {
+            SourceKind::Project => {
+                let _ = send.send(update);
+            }
+            SourceKind::Invalidated => {
+                let _ = events.send(update);
+            }
+            SourceKind::Paths => {}
+        });
+        let line = "git switch topic";
+        let mut request = SourceRequest {
+            revision: 0,
+            line: line.into(),
+            cursor: line.len(),
+            context: InputContext {
+                command: "git".into(),
+                arguments: vec!["switch".into()],
+                prefix: "topic".into(),
+                ..Default::default()
+            },
+            cwd: root.to_path_buf(),
+            environment: Arc::new(BTreeMap::new()),
+            argument_mode: crate::invocation::ArgumentMode::PowerShell,
+            paths: false,
+            directories_only: false,
+            project: true,
+            provider: Some("git.branches".into()),
+            declaration: None,
+            fuzzy: false,
+        };
+        let mut query_and_close = |expected: &[&str]| {
+            request.revision += 1;
+            sources.submit_active(request.clone(), false);
+            let result = results.recv_timeout(Duration::from_secs(5)).unwrap();
+            assert_eq!(result.revision, request.revision);
+            assert!(!result.incomplete);
+            let names: Vec<_> = result.candidates.iter().map(|c| c.label.as_str()).collect();
+            assert_eq!(names, expected);
+            sources.set_provider_watches(result.project_root.as_deref(), &result.watch_paths, &[]);
+            sources.cancel();
+        };
+        query_and_close(&[]);
+        // The host can consume the wakeup while there is no active query.
+        // No forced resubmission will be made for that notification.
+        let refs = root.join(".git/refs/heads");
+        fs::copy(refs.join("main"), refs.join("topic-old")).unwrap();
+        wait_for_invalidated(&invalidations);
+        query_and_close(&["topic-old"]);
+        drain_invalidations(&invalidations);
+        fs::rename(refs.join("topic-old"), refs.join("topic-new")).unwrap();
+        wait_for_invalidated(&invalidations);
+        query_and_close(&["topic-new"]);
+        drain_invalidations(&invalidations);
+        fs::remove_file(refs.join("topic-new")).unwrap();
+        wait_for_invalidated(&invalidations);
+        query_and_close(&[]);
     }
 
     #[test]
