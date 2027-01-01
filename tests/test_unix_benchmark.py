@@ -417,6 +417,21 @@ class UnixBenchmarkTests(unittest.TestCase):
                 seen.feed(data[pos:pos + size])
             self.assertEqual(seen.counts, expected)
 
+    def test_index_accepts_short_session_and_rejects_ambiguous_owners(self):
+        term = self.terminal.__new__(self.terminal)
+        with tempfile.TemporaryDirectory() as tmp:
+            term.session = Path(tmp)
+            term.cache = term.session / "cache"
+            term.cache.touch()
+            for name in ("bb-sh-test", "blueberry-shell-test"):
+                directory = term.session / name
+                directory.mkdir()
+                (directory / "index.json").write_text('{"complete":true,"seed":false}')
+                if name == "bb-sh-test":
+                    self.assertTrue(term.index_state("cold")["complete"])
+            with self.assertRaisesRegex(RuntimeError, "ambiguous session"):
+                term.index_state("cold")
+
     def test_exit_timeout_is_incomplete_even_on_hangup(self):
         term = self.terminal.__new__(self.terminal)
         term.pid, term.fd, term.shell, term.enhanced = 42, 7, "fish", True
@@ -441,7 +456,7 @@ class UnixBenchmarkTests(unittest.TestCase):
             side="enhanced", hangup=True, output_bytes=sum(map(len, chunks[:2])),
             literal_exit=1, paste_on=0, paste_off=0))
 
-    def run_exit(self, trap):
+    def run_exit(self, trap, name="blueberry-shell-test"):
         if not shutil.which("bash"):
             self.skipTest("needs Bash")
         with tempfile.TemporaryDirectory() as tmp:
@@ -451,7 +466,7 @@ class UnixBenchmarkTests(unittest.TestCase):
                 term.cancel()
                 term.write(b"trap '" + trap + b"' EXIT; printf 'BB%s\\n' ARMED\r")
                 term.read(b"BBARMED")
-                (term.session/"blueberry-shell-test").mkdir()
+                (term.session/name).mkdir()
             finally:
                 term.close()
 
@@ -464,6 +479,8 @@ class UnixBenchmarkTests(unittest.TestCase):
             self.run_exit(b"exit 17")
         with self.assertRaisesRegex(RuntimeError, "left a session behind"):
             self.run_exit(b"true")
+        with self.assertRaisesRegex(RuntimeError, "left a session behind"):
+            self.run_exit(b"true", "bb-sh-test")
 
 
 if __name__ == "__main__":

@@ -423,6 +423,26 @@ fn editor_dispatch<T: Send + 'static>(serve: fn(T)) -> impl FnMut(T) {
     }
 }
 
+const EDITOR_SOCKET: &str = "editor.sock";
+
+/// Keep the caller's temp root and the random suffix. Only shorten the
+/// session name when this platform cannot address the normal socket path.
+pub(crate) fn fit_editor_socket(dir: tempfile::TempDir) -> Result<tempfile::TempDir> {
+    use std::os::unix::net::SocketAddr;
+
+    if SocketAddr::from_pathname(dir.path().join(EDITOR_SOCKET)).is_ok() {
+        return Ok(dir);
+    }
+    let root = dir
+        .path()
+        .parent()
+        .context("Missing session directory parent")?;
+    let short = tempfile::Builder::new().prefix("bb-sh-").tempdir_in(root)?;
+    SocketAddr::from_pathname(short.path().join(EDITOR_SOCKET))
+        .context("Editor socket path is too long. Choose a shorter TMPDIR.")?;
+    Ok(short)
+}
+
 pub fn start(
     command: &mut Command,
     dir: &Path,
@@ -431,7 +451,7 @@ pub fn start(
 ) -> Result<String> {
     use std::os::unix::fs::PermissionsExt;
     std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
-    let socket = dir.join("editor.sock");
+    let socket = dir.join(EDITOR_SOCKET);
     let index_report = dir.join("index.json");
     let server = UnixListener::bind(&socket)?;
     let settings = config::load(path)?;
@@ -527,6 +547,52 @@ pub fn start(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn editor_socket_keeps_the_private_temp_root_at_the_path_limit() -> Result<()> {
+        use std::os::unix::net::SocketAddr;
+
+        let root = tempfile::tempdir()?;
+        let session = |base: &Path| {
+            tempfile::Builder::new()
+                .prefix("blueberry-shell-")
+                .tempdir_in(base)
+        };
+        let ordinary = session(root.path())?;
+        let address = ordinary.path().join(EDITOR_SOCKET);
+        let original = ordinary.path().to_owned();
+        let ordinary = fit_editor_socket(ordinary)?;
+        assert_eq!(ordinary.path(), original);
+        // Find the local platform's limit in bytes, including a Unicode
+        // component, without relying on Linux's sockaddr_un layout.
+        let mut name = String::from("莓");
+        while SocketAddr::from_pathname(
+            root.path()
+                .join(&name)
+                .join(original.file_name().unwrap())
+                .join(EDITOR_SOCKET),
+        )
+        .is_ok()
+        {
+            name.push('x');
+        }
+        let nested = root.path().join(&name);
+        std::fs::create_dir(&nested)?;
+        let long = session(&nested)?;
+        let unused = long.path().to_owned();
+        assert!(SocketAddr::from_pathname(unused.join(EDITOR_SOCKET)).is_err());
+        let compact = fit_editor_socket(long)?;
+        assert!(!unused.exists());
+        assert_eq!(compact.path().parent(), Some(nested.as_path()));
+        let _socket = UnixListener::bind(compact.path().join(EDITOR_SOCKET))?;
+        let _ordinary = UnixListener::bind(address)?;
+        let deeper = nested.join("more-than-the-shorter-name-saves");
+        std::fs::create_dir(&deeper)?;
+        let failure = fit_editor_socket(session(&deeper)?).unwrap_err();
+        assert!(failure.to_string().contains("TMPDIR"));
+        assert_eq!(std::fs::read_dir(&deeper)?.count(), 0);
+        Ok(())
+    }
 
     #[test]
     fn manual_dispatch_does_not_wait_for_a_persistent_editor() {

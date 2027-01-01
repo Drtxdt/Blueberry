@@ -215,7 +215,7 @@ class Session:
         modules = (self.root / "child-modules").read_text().split(":")
         assert modules[:2] == [str(self.root / "先 加"), ""]
         assert modules[-1] == str(self.root / "后 加")
-        assert not any("blueberry-shell-" in p for p in modules), modules
+        assert not any("blueberry-shell-" in p or "bb-sh-" in p for p in modules), modules
         for text, label, expected in [
             ("git sw", "switch", "git switch"),
             ("Get-Ch", "Get-ChildItem", "Get-ChildItem"),

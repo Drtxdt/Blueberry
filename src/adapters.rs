@@ -152,6 +152,11 @@ pub fn run(
     let temp = tempfile::Builder::new()
         .prefix("blueberry-shell-")
         .tempdir()?;
+    #[cfg(unix)]
+    let temp = match integration {
+        Integration::Enhanced => crate::unix::fit_editor_socket(temp)?,
+        Integration::Native => temp,
+    };
     let mut command = Command::new(exe);
     command.env("BLUEBERRY_BIN", env::current_exe()?);
     if let Some(config) = config {

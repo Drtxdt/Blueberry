@@ -295,6 +295,11 @@ class Terminal:
     def request_exit(self):
         self.write(b"exit 0\r")
 
+    def session_dirs(self):
+        # The wrapper keeps the same private parent for long socket paths.
+        return (p for p in self.session.iterdir()
+                if p.name.startswith(("blueberry-shell-", "bb-sh-")))
+
     def close(self):
         # A run is only valid if the wrapped editor actually exited and the
         # owner removed its session. A forced exit used to leave an index
@@ -315,7 +320,7 @@ class Terminal:
                     reaped = True
                     if not os.WIFEXITED(status) or os.WEXITSTATUS(status) != 0:
                         raise RuntimeError(f"{self.shell} exited abnormally (wait status {status})")
-                    if any(self.session.glob("blueberry-shell-*")):
+                    if any(self.session_dirs()):
                         raise RuntimeError(f"{self.shell} left a session behind")
                     return
                 # Keep acting as a terminal after submitting exit. A cursor
@@ -347,7 +352,7 @@ class Terminal:
 
     def index_state(self, mode):
         for _ in range(1000):
-            reports = list(self.session.glob("blueberry-shell-*/index.json"))
+            reports = [d/"index.json" for d in self.session_dirs() if (d/"index.json").is_file()]
             if reports:
                 if len(reports) != 1:
                     raise RuntimeError("ambiguous session directory")
