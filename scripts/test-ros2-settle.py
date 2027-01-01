@@ -384,6 +384,13 @@ def after_empty_join(**options):
     return late_join("topic", after_empty=True, cost=.005, **options)
 
 
+# The real middleware can spend 80 ms creating the peer and another
+# 100 ms on the final join. Start the announcement clock after both.
+for peer_cost in (.065, .08, .095):
+    assert late_join("topic", after_empty=True, delay=.80,
+                     peer_cost=peer_cost, cost=.10)[0] == system | {"/camera"}
+    assert late_join("topic", after_empty=True, delay=.80, peer_cost=peer_cost,
+                     cost=.10, cancel=1.1)[0] == set()
 assert after_empty_join(delay=.80)[0] == system | {"/camera"}
 assert after_empty_join(delay=.80, cancel=1.05)[0] == set()
 assert after_empty_join(delay=.96) == (system, 1.25)

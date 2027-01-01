@@ -243,19 +243,24 @@ def observe(node, kind, *, started=None, include_related=False):
             # without passing the user's filter to the discovery process.
             # Offset the two discovery handshakes by two spin intervals.
             # Both still overlap for most of the initial observation.
+            # For a fresh empty-domain retry start the peer after three
+            # spins. Two handshakes can otherwise consume most of the
+            # interval in which the last participant can see a publisher.
+            peer_after = .12 if empty else backup_after
             join_after = early_after if empty else rejoin_after
             if (not attempted and now - start < .85
                     and (now - start >= .08 if kind == "node" else
-                         now - start >= backup_after and not has_application(kind, current))):
+                         now - start >= peer_after and not has_application(kind, current))):
                 if cancelled():
                     return
                 attempted = True
                 mark("second")
                 try:
                     nodes.append(add_observer(stack, "_peer"))
-                    if empty:
-                        # Stagger by at least 80 ms when advancing the join.
-                        early_after = min(rejoin_after, max(.32, time.monotonic() - start + .08))
+                    if empty and time.monotonic() - start <= .24:
+                        # Stagger by at least 80 ms. A slow peer keeps
+                        # the regular schedule, including the teardown reserve.
+                        early_after = .32
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     # Some middleware permits only one context. Keep sampling
                     # the original observer if a second one is unavailable.
@@ -287,7 +292,12 @@ def observe(node, kind, *, started=None, include_related=False):
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     pass
                 mark("resumed")
-            rclpy.spin_once(node, timeout_sec=.04)
+            timeout = .04
+            if empty and not attempted_rejoin and len(nodes) == 2:
+                remaining = early_after - (time.monotonic() - start)
+                if remaining > 0:
+                    timeout = min(timeout, remaining)
+            rclpy.spin_once(node, timeout_sec=timeout)
 
 
 def run(kind):
