@@ -5,6 +5,29 @@ use std::{fs, io::Write, path::Path};
 
 pub const GUID: &str = "{cda29eb9-0b16-4c08-bc90-75d9275a8ae9}";
 
+struct FragmentLock(fs::File);
+
+impl FragmentLock {
+    fn acquire(path: &Path) -> Result<Self> {
+        let file = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(path)?;
+        file.try_lock().context("启动入口正被另一个操作修改")?;
+        Ok(Self(file))
+    }
+}
+
+impl Drop for FragmentLock {
+    fn drop(&mut self) {
+        // A duplicate handle can outlive this edit, including during a
+        // concurrent fork. End the lock even when another copy is open.
+        let _ = self.0.unlock();
+    }
+}
+
 fn quote(value: &Path) -> Result<String> {
     let value = value.to_str().context("启动路径需要 Unicode")?;
     ensure!(!value.contains(['"', '\r', '\n']), "启动路径含非法字符");
@@ -37,14 +60,7 @@ pub fn manage(root: &Path, profile: Value, install: bool, remove: bool) -> Resul
     // Mutations share a lock; status is read-only and never creates directories.
     let _lock = if install || remove {
         fs::create_dir_all(path.parent().unwrap())?;
-        let lock = fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .create(true)
-            .truncate(false)
-            .open(path.with_extension("lock"))?;
-        lock.try_lock().context("启动入口正被另一个操作修改")?;
-        Some(lock)
+        Some(FragmentLock::acquire(&path.with_extension("lock"))?)
     } else {
         None
     };
@@ -99,6 +115,20 @@ pub fn manage(root: &Path, profile: Value, install: bool, remove: bool) -> Resul
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn duplicate_handle_does_not_extend_a_finished_fragment_edit() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("fragment.lock");
+        let editing = FragmentLock::acquire(&path)?;
+        let duplicate = editing.0.try_clone()?;
+        let next = fs::OpenOptions::new().read(true).write(true).open(&path)?;
+        assert!(matches!(next.try_lock(), Err(fs::TryLockError::WouldBlock)));
+        drop(editing);
+        next.try_lock()?;
+        drop(duplicate);
+        Ok(())
+    }
+
     #[test]
     fn lifecycle_preserves_other_terminal_files() -> Result<()> {
         let dir = tempfile::tempdir()?;
