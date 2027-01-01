@@ -1,0 +1,1588 @@
+{
+  "diagnostic_only": true,
+  "units": "ms",
+  "head": "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+  "programs": {
+    "A": [
+      "e6c908c708e56b355233d73b74d86722d242e45a",
+      "C0A4F77E055ADB5C8161C8FEA8FCE1DCDF7AD399478FC8F40C5FD4ED3C1EA027"
+    ],
+    "B": [
+      "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+      "6F93FD900DFC5D0C01F99E5FFB2FD409E2B9AE823C675180FA75857B8533BD8E"
+    ]
+  },
+  "identity": "08f5568e64ee200aeb3ca5e4408057b3e29e983fc1605bfdf779d6f4fcf98d88",
+  "collect": "abfe5d768a4001747a8ac3ec545d8d3ffbdded8d32c2aabad623f9b6ec0a5f2b",
+  "identity_driver": "abfe5d768a4001747a8ac3ec545d8d3ffbdded8d32c2aabad623f9b6ec0a5f2b",
+  "bootstrap_by_profile": {
+    "ps51-2.0.0": {
+      "B": 2
+    },
+    "ps51-2.4.5": {
+      "B": 2
+    },
+    "ps7-2.4.5": {
+      "B": 2
+    },
+    "ps77-2.4.5": {
+      "B": 2
+    }
+  },
+  "verifier": "b02c55cb69756deb765ae02a2866d78a90dac6c71f829c98842ac4b19834bf4f",
+  "screen": "75d04d1e8385d526aad01dac9c60b29c2dfaf3f54ab2debc10b6d45ce504d506",
+  "profiles": {
+    "ps51-2.0.0": {
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "editor": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+      "module": "56B02111F8C59A67AA10A06C6DED3C014FBC4C0BEE485C51AB71D2D6D81C6D26",
+      "embedded": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+      "exe": "6F93FD900DFC5D0C01F99E5FFB2FD409E2B9AE823C675180FA75857B8533BD8E",
+      "commit": "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+      "startup": {
+        "cold-direct": {
+          "sha256": "3AC0EF275F333504F3E75CD550CFA903423C003F3D5B6CBBB289B35E28524E45",
+          "median": 62.09069999999997,
+          "over50": 6,
+          "passed": false,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            789.3232,
+            597.3036000000001,
+            551.5835999999999,
+            747.8968,
+            653.595,
+            605.1809000000001,
+            556.2502999999999,
+            747.9615,
+            547.2979,
+            724.6555
+          ],
+          "candidate": [
+            626.8691,
+            657.9592,
+            735.1243,
+            680.7629,
+            717.1208,
+            681.7397,
+            781.5532,
+            571.078,
+            635.7443000000001,
+            663.4928
+          ],
+          "plain_median": 629.38795,
+          "candidate_median": 672.12785,
+          "samples": [
+            -162.45410000000004,
+            60.655599999999936,
+            183.54070000000002,
+            -67.13390000000004,
+            63.525800000000004,
+            76.5587999999999,
+            225.30290000000002,
+            -176.88350000000003,
+            88.44640000000004,
+            -61.16269999999997
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 10.602
+          },
+          "context_sha256": "58b8c51ce387f2e59f638608f322d97d08eb64b793a3a882eab528c8a7cf11f0"
+        },
+        "cold-profile": {
+          "sha256": "65B4D218EBFCFD847EC2086863FEC3EAD31613E4672D6183E9AD6DD78EC63307",
+          "median": 39.67025000000001,
+          "over50": 4,
+          "passed": true,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            645.7083,
+            582.3528,
+            569.7145999999999,
+            682.0885,
+            541.7773,
+            605.2764999999999,
+            559.9802999999999,
+            646.6749000000001,
+            617.746,
+            589.4329
+          ],
+          "candidate": [
+            808.9455,
+            610.7442,
+            671.9513000000001,
+            664.9926,
+            587.4844999999999,
+            638.9098,
+            730.6325999999999,
+            610.4148,
+            596.428,
+            752.6152000000001
+          ],
+          "plain_median": 597.3547,
+          "candidate_median": 651.9512,
+          "samples": [
+            163.23720000000003,
+            28.391399999999976,
+            102.23670000000016,
+            -17.095899999999915,
+            45.70719999999994,
+            33.63330000000008,
+            170.65229999999997,
+            -36.26010000000008,
+            -21.317999999999984,
+            163.18230000000005
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.414
+          },
+          "context_sha256": "c4f0755461b5b5f05b019c0ef40e398b507caf26ca53fa293a4e973fcb702375"
+        },
+        "warm-direct": {
+          "sha256": "440A6F35873B6901476961379AE3E8231136EFBC3CDED58044D589535B916C67",
+          "median": 10.560599999999965,
+          "over50": 2,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            765.8443000000001,
+            892.1397,
+            541.9852,
+            585.2896,
+            654.3349000000001,
+            568.3792,
+            552.4018000000001,
+            636.2922,
+            735.3025,
+            593.8516000000001
+          ],
+          "candidate": [
+            683.7495,
+            697.5535000000001,
+            701.8292,
+            586.8721,
+            686.016,
+            576.1043,
+            585.6918,
+            574.8535,
+            748.6985999999999,
+            654.8845
+          ],
+          "plain_median": 615.0719,
+          "candidate_median": 669.317,
+          "samples": [
+            -82.09480000000008,
+            -194.58619999999985,
+            159.84400000000005,
+            1.5825000000000955,
+            31.6810999999999,
+            7.725099999999998,
+            33.28999999999985,
+            -61.438699999999926,
+            13.396099999999933,
+            61.03289999999993
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.504
+          },
+          "context_sha256": "ea76872541a41385b60fd4d112e689560eb006bba85c96f709c390dff07e49fa"
+        },
+        "warm-profile": {
+          "sha256": "0C4DB163019AE2A0E523EFCA12F84A10B210D9BBD71463F140845D5A1A7022DE",
+          "median": 11.321550000000002,
+          "over50": 4,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            717.1783,
+            620.4522000000001,
+            580.1706,
+            592.6069,
+            548.3257,
+            581.0273,
+            617.9035,
+            609.6886999999999,
+            654.5367,
+            624.5985
+          ],
+          "candidate": [
+            610.7549,
+            602.044,
+            687.3557000000001,
+            594.3571,
+            600.9367,
+            569.8859,
+            697.4666000000001,
+            630.5816,
+            720.0035,
+            556.6275
+          ],
+          "plain_median": 613.7961,
+          "candidate_median": 606.39945,
+          "samples": [
+            -106.42340000000002,
+            -18.40820000000008,
+            107.18510000000003,
+            1.7501999999999498,
+            52.61099999999999,
+            -11.141399999999976,
+            79.56310000000008,
+            20.892900000000054,
+            65.46680000000003,
+            -67.97099999999989
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.604
+          },
+          "context_sha256": "16ea726f8476f426e06854b59599804cfd0f3847ed1b39af7c71663312eacf7f"
+        }
+      },
+      "idle": {
+        "sha256": "A6F0152B49D943AA838850F601D04CF124399FE65F02FEF5F80558F6D3E1F77F",
+        "cpu": 0.15470212173291645,
+        "passed": true,
+        "raw": "ff0683463071816ba31a69bb90e312eaf27f76c888b967114a40622da12d5efd",
+        "elapsed_seconds": 30.3001662,
+        "context": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 7.586
+        },
+        "context_sha256": "bbd0d1498959cf727b179769588a58941a926f59ff19bc98dc528c6ff040698f"
+      },
+      "runtime": "5.1.26100.10248",
+      "bootstrap": {
+        "B": 2
+      },
+      "standalone_cache_created": false
+    },
+    "ps51-2.4.5": {
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "editor": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "embedded": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+      "exe": "6F93FD900DFC5D0C01F99E5FFB2FD409E2B9AE823C675180FA75857B8533BD8E",
+      "commit": "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+      "startup": {
+        "cold-direct": {
+          "sha256": "EA886DFE2E70C5A80A72E41943E56314C5AB1C2F783858219F9B8B7810355D51",
+          "median": -72.3272,
+          "over50": 2,
+          "passed": true,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            923.4825,
+            806.3762,
+            618.7684,
+            819.3212,
+            699.7049,
+            942.9680999999999,
+            802.6284999999999,
+            751.3532,
+            613.3543,
+            732.2832999999999
+          ],
+          "candidate": [
+            693.8685999999999,
+            719.9495000000001,
+            680.0879,
+            618.7388000000001,
+            879.7737,
+            728.0068,
+            849.1886,
+            693.1255,
+            643.3344,
+            575.0285
+          ],
+          "plain_median": 776.9908499999999,
+          "candidate_median": 693.49705,
+          "samples": [
+            -229.61390000000006,
+            -86.42669999999998,
+            61.31949999999995,
+            -200.5823999999999,
+            180.0688,
+            -214.96129999999994,
+            46.560100000000034,
+            -58.22770000000003,
+            29.980099999999993,
+            -157.25479999999993
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.051
+          },
+          "context_sha256": "06dbc5aff92b114745306d303725ee1370fb68992fc7d0a7ca4a23e5bd6c9c67"
+        },
+        "cold-profile": {
+          "sha256": "D9EAEBFE86B919AA218AE36A6E7D27473608958343741342AAC1AA7B2C2FEAAE",
+          "median": -15.432849999999974,
+          "over50": 3,
+          "passed": true,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            773.3068,
+            753.0676,
+            594.8807,
+            943.1813,
+            758.3689999999999,
+            637.3089,
+            602.1575,
+            836.26,
+            763.4898,
+            665.3295999999999
+          ],
+          "candidate": [
+            669.3856000000001,
+            609.3317999999999,
+            646.3776,
+            555.9134,
+            678.8859,
+            639.2887000000001,
+            612.6850000000001,
+            803.4145,
+            833.4366,
+            756.9304999999999
+          ],
+          "plain_median": 755.7183,
+          "candidate_median": 657.8816,
+          "samples": [
+            -103.92119999999989,
+            -143.73580000000004,
+            51.49689999999998,
+            -387.26789999999994,
+            -79.48309999999992,
+            1.9798000000000684,
+            10.527500000000032,
+            -32.845500000000015,
+            69.94680000000005,
+            91.60090000000002
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.714
+          },
+          "context_sha256": "14c246ca9ff39bd11285d30786972490e88f3a15d84c9677831e67098231ba55"
+        },
+        "warm-direct": {
+          "sha256": "ABE68DD1103A6E3F1F66963A55F3A53ED2721BB7109B562F15BD9D8738C015C4",
+          "median": -21.28165000000007,
+          "over50": 2,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            878.8855,
+            654.7991,
+            662.7842,
+            798.0558,
+            615.2895000000001,
+            788.4917,
+            667.8574000000001,
+            659.7688,
+            588.9242999999999,
+            695.6409
+          ],
+          "candidate": [
+            810.1613,
+            794.7676,
+            846.9309000000001,
+            584.1596,
+            661.6648,
+            673.2257000000001,
+            694.0183,
+            576.7979,
+            631.3589,
+            604.2146
+          ],
+          "plain_median": 665.3208000000001,
+          "candidate_median": 667.44525,
+          "samples": [
+            -68.7242,
+            139.96850000000006,
+            184.1467,
+            -213.89620000000002,
+            46.375299999999925,
+            -115.26599999999996,
+            26.160899999999856,
+            -82.97090000000003,
+            42.434600000000046,
+            -91.42629999999997
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.302
+          },
+          "context_sha256": "4adc3664dcd440adf86baba1f0d89b949555bf2fbe2b960a6c0ddea3962a7cd2"
+        },
+        "warm-profile": {
+          "sha256": "8888846C30D35D7BC279A6D6C1EA950CB923D2E04278E0B3AFBA7ECE92FE53DF",
+          "median": -57.51375000000007,
+          "over50": 0,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            634.1831999999999,
+            651.4779000000001,
+            633.5640999999999,
+            659.3333,
+            590.5595999999999,
+            659.6855,
+            619.2339,
+            664.432,
+            751.1165,
+            770.2093
+          ],
+          "candidate": [
+            661.4547,
+            581.7006,
+            646.7169,
+            580.6035,
+            608.9732,
+            577.8720000000001,
+            668.7632,
+            564.7932,
+            705.8662999999999,
+            620.5748
+          ],
+          "plain_median": 655.4056,
+          "candidate_median": 614.774,
+          "samples": [
+            27.27150000000006,
+            -69.77730000000008,
+            13.15280000000007,
+            -78.72979999999995,
+            18.413600000000088,
+            -81.81349999999998,
+            49.529300000000035,
+            -99.63880000000006,
+            -45.25020000000006,
+            -149.6345
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 18.011
+          },
+          "context_sha256": "1a01a3bd2fcd5339189ca84100fe960195e9f9a9a4998929be7c3d82a6b6d932"
+        }
+      },
+      "idle": {
+        "sha256": "4673E482403F9FE62F08D3FE88239B9D860CA55708DC3C36891C3503B560185C",
+        "cpu": 0.0,
+        "passed": true,
+        "raw": "aa926ddb1682749119a0506434d94d92c0360170a10f694e33cfc24ed62b0c1e",
+        "elapsed_seconds": 30.3716677,
+        "context": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 7.603
+        },
+        "context_sha256": "dc21934a0a29123b5e19bdaa54344996ad93624ea6815ecd11dede0e025659a0"
+      },
+      "runtime": "5.1.26100.10248",
+      "bootstrap": {
+        "B": 2
+      },
+      "standalone_cache_created": false
+    },
+    "ps7-2.4.5": {
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "editor": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "embedded": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+      "exe": "6F93FD900DFC5D0C01F99E5FFB2FD409E2B9AE823C675180FA75857B8533BD8E",
+      "commit": "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+      "startup": {
+        "cold-direct": {
+          "sha256": "1C2F94995E06658D20DAEB23FD3214BA34A9EC0EB4B3F25526CF866A500EF1EF",
+          "median": -33.712600000000066,
+          "over50": 3,
+          "passed": true,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            958.2367,
+            1010.0868999999999,
+            871.0344,
+            827.9234,
+            888.7466000000001,
+            963.0434,
+            830.5197,
+            797.0105,
+            970.5389,
+            1035.2718
+          ],
+          "candidate": [
+            926.3756,
+            818.5779,
+            980.2062000000001,
+            948.4268999999999,
+            800.0677000000001,
+            806.3072999999999,
+            924.7839,
+            786.708,
+            934.9748,
+            777.4057
+          ],
+          "plain_median": 923.49165,
+          "candidate_median": 871.6809000000001,
+          "samples": [
+            -31.86110000000008,
+            -191.5089999999999,
+            109.17180000000008,
+            120.50349999999992,
+            -88.6789,
+            -156.73610000000008,
+            94.26420000000007,
+            -10.302500000000009,
+            -35.56410000000005,
+            -257.86609999999996
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.411
+          },
+          "context_sha256": "a47326472d90d5255ed87f5b6b3e845b271b76ed66d89fdadee761828859d78c"
+        },
+        "cold-profile": {
+          "sha256": "05D88414615D3A3ABE7C4D61A10C3C77285270A3A658349893E67A4747C6D556",
+          "median": -90.2672,
+          "over50": 1,
+          "passed": true,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            948.9001999999999,
+            1060.9492,
+            1050.9962,
+            1005.2773,
+            813.38,
+            870.7183,
+            922.725,
+            950.1121,
+            1098.5953,
+            795.4054
+          ],
+          "candidate": [
+            996.0459000000001,
+            809.312,
+            764.58,
+            1048.7119,
+            823.3793000000001,
+            788.7463,
+            824.1626,
+            769.355,
+            763.1495,
+            869.2606000000001
+          ],
+          "plain_median": 949.5061499999999,
+          "candidate_median": 816.34565,
+          "samples": [
+            47.14570000000015,
+            -251.6372,
+            -286.4162,
+            43.434600000000046,
+            9.999300000000062,
+            -81.97199999999998,
+            -98.56240000000003,
+            -180.75710000000004,
+            -335.44579999999996,
+            73.85520000000008
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.087
+          },
+          "context_sha256": "8deed4acfbd229e72d78317fb7199595ce95a3d57f39455248747d5e13c8df5a"
+        },
+        "warm-direct": {
+          "sha256": "7D7C9FAC61795E1DAAD70EBE93D9AD4A25A1BEA3A2D65E1123C4602160D7C79B",
+          "median": -130.96560000000005,
+          "over50": 2,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            902.7535,
+            985.0337999999999,
+            834.6247999999999,
+            904.3312,
+            1128.3489,
+            974.3798,
+            1038.2336,
+            974.7224,
+            777.5450000000001,
+            872.2382
+          ],
+          "candidate": [
+            809.2493,
+            804.5791,
+            783.0754,
+            999.76,
+            837.117,
+            757.0407,
+            869.8066,
+            781.1304,
+            840.7196,
+            864.4617
+          ],
+          "plain_median": 939.3555,
+          "candidate_median": 823.18315,
+          "samples": [
+            -93.50420000000008,
+            -180.4546999999999,
+            -51.54939999999999,
+            95.42880000000002,
+            -291.2319,
+            -217.33910000000003,
+            -168.42700000000002,
+            -193.59199999999998,
+            63.17459999999994,
+            -7.7765000000000555
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.038
+          },
+          "context_sha256": "910c223acb5d5a5be7b880506b7c4c24910ae67361253fc94233d949f6d9970b"
+        },
+        "warm-profile": {
+          "sha256": "3CE280926E5899DB45C94CDDD66D96817D2949775427D042C1BBE6F80E609E7E",
+          "median": -9.632699999999943,
+          "over50": 4,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            860.3349999999999,
+            1016.2973,
+            819.6137,
+            949.1971,
+            928.1979,
+            907.0703,
+            853.029,
+            999.9329,
+            791.2909,
+            781.7393000000001
+          ],
+          "candidate": [
+            807.8914000000001,
+            859.8061,
+            990.6279999999999,
+            890.0962,
+            778.2827,
+            765.6243000000001,
+            886.2072,
+            1068.4034,
+            1005.9381000000001,
+            839.4499
+          ],
+          "plain_median": 883.70265,
+          "candidate_median": 873.00665,
+          "samples": [
+            -52.44359999999983,
+            -156.49119999999994,
+            171.01429999999993,
+            -59.100900000000024,
+            -149.91520000000003,
+            -141.4459999999999,
+            33.17819999999995,
+            68.4704999999999,
+            214.6472000000001,
+            57.710599999999886
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.824
+          },
+          "context_sha256": "88d6b71bf8bb52d4454515b0f1f19308646739ca0ceb63c15d2c27456f6cff65"
+        }
+      },
+      "idle": {
+        "sha256": "BFB8EB4F09C3265AE44DE8271EB42F18AA0ACA0A85AA23306ED9229E7A1ECCB5",
+        "cpu": 0.1546021044144915,
+        "passed": true,
+        "raw": "831f3487985de9c999644048c873141d8ef91ed915722b2c4dc9aeec6b06df78",
+        "elapsed_seconds": 30.3197684,
+        "context": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.016
+        },
+        "context_sha256": "26cba5c690f4c2f05edb1fef4a2203c713062bbee662fc15d6b0031bbc4439fd"
+      },
+      "runtime": "7.6.11",
+      "bootstrap": {
+        "B": 2
+      },
+      "standalone_cache_created": false
+    },
+    "ps77-2.4.5": {
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "editor": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "embedded": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+      "exe": "6F93FD900DFC5D0C01F99E5FFB2FD409E2B9AE823C675180FA75857B8533BD8E",
+      "commit": "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+      "startup": {
+        "cold-direct": {
+          "sha256": "8C090871C9DD15EA2550C43702FB80967FBCAEF20AF3BFD724135B3788557FD5",
+          "median": 60.431350000000066,
+          "over50": 5,
+          "passed": false,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            1027.7206,
+            864.4975999999999,
+            862.5433,
+            1119.4915999999998,
+            991.8255,
+            846.7797,
+            902.0538,
+            901.4799,
+            846.9771000000001,
+            1156.7691
+          ],
+          "candidate": [
+            831.6378,
+            972.0052000000001,
+            1090.3575999999998,
+            840.4161,
+            961.5711,
+            856.5467,
+            1117.4184,
+            1055.0661,
+            1011.8198000000001,
+            1170.1242
+          ],
+          "plain_median": 901.76685,
+          "candidate_median": 991.9125000000001,
+          "samples": [
+            -196.08280000000013,
+            107.50760000000014,
+            227.81429999999978,
+            -279.0754999999998,
+            -30.254400000000032,
+            9.766999999999939,
+            215.3646,
+            153.58619999999996,
+            164.84270000000004,
+            13.355099999999993
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.43
+          },
+          "context_sha256": "2d304a351959c71e9663e0e5a7541538c87edced351fe7c33a0914e12b6f2e6a"
+        },
+        "cold-profile": {
+          "sha256": "FA33B71A1A2116A639439DC342E5716C826D9248B5FF2572A67BBB82F0E97082",
+          "median": 6.452800000000025,
+          "over50": 2,
+          "passed": true,
+          "cache": [
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild",
+            "rebuild"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": false,
+          "plain": [
+            993.0337999999999,
+            953.4124,
+            889.4399,
+            800.1890999999999,
+            996.0695000000001,
+            843.6563,
+            968.6428000000001,
+            1311.1742,
+            938.5858999999999,
+            1014.5997
+          ],
+          "candidate": [
+            1016.2125,
+            991.5684,
+            850.8202,
+            958.4298,
+            985.7964000000001,
+            754.7013000000001,
+            1173.8744000000002,
+            985.9268,
+            969.8321,
+            746.7838999999999
+          ],
+          "plain_median": 961.0276000000001,
+          "candidate_median": 977.81425,
+          "samples": [
+            23.17870000000005,
+            38.15599999999995,
+            -38.619699999999966,
+            158.24070000000006,
+            -10.2731,
+            -88.95499999999993,
+            205.23160000000007,
+            -325.24739999999997,
+            31.246200000000044,
+            -267.8158000000001
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.354
+          },
+          "context_sha256": "43a33fd8985c06691739aaa9e59434fd7a75831365bfd4d3bbad31ec0ef16150"
+        },
+        "warm-direct": {
+          "sha256": "2E23DA78C7E663020C2391D592F14F6BD445D12154A9D536E84D1C7E8FB9DA98",
+          "median": -99.43860000000001,
+          "over50": 1,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            1142.7876999999999,
+            943.6080999999999,
+            1100.0116,
+            1025.8318,
+            989.4355,
+            1063.3145,
+            1027.2768,
+            1056.9595000000002,
+            1042.0729,
+            834.7839
+          ],
+          "candidate": [
+            1049.3272,
+            825.897,
+            866.107,
+            880.8466999999999,
+            869.4404,
+            1011.4467000000001,
+            921.8601,
+            1049.4702,
+            984.8670000000001,
+            1079.4144000000001
+          ],
+          "plain_median": 1034.6748499999999,
+          "candidate_median": 953.36355,
+          "samples": [
+            -93.46049999999991,
+            -117.71109999999987,
+            -233.90460000000007,
+            -144.9851,
+            -119.9951000000001,
+            -51.867799999999875,
+            -105.4167000000001,
+            -7.489300000000185,
+            -57.205899999999815,
+            244.6305000000001
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 10.829
+          },
+          "context_sha256": "ba71e9671b607e9f8d7ebc154d1f93001682d04cab28a94496ee1df50a8ffb9d"
+        },
+        "warm-profile": {
+          "sha256": "1F8E97CF2D0DCB694750122463509E8FCCDD6EA67107314DFC1EEBC2D29BC291",
+          "median": -131.33609999999993,
+          "over50": 0,
+          "passed": true,
+          "cache": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "complete": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "prepared": true,
+          "plain": [
+            949.7019,
+            1022.8280000000001,
+            1076.2663,
+            1069.5110000000002,
+            1024.7813999999998,
+            1112.9133,
+            1091.2197999999999,
+            1116.8653,
+            1138.6267,
+            1179.1177
+          ],
+          "candidate": [
+            861.3126,
+            1020.1883,
+            940.7889,
+            916.5793,
+            1014.2044999999999,
+            913.5202,
+            959.6179000000001,
+            1071.4234000000001,
+            1007.5563999999999,
+            1006.1873999999999
+          ],
+          "plain_median": 1083.74305,
+          "candidate_median": 982.90265,
+          "samples": [
+            -88.38930000000005,
+            -2.6397000000000617,
+            -135.4774,
+            -152.9317000000002,
+            -10.57689999999991,
+            -199.3930999999999,
+            -131.60189999999977,
+            -45.441899999999805,
+            -131.0703000000001,
+            -172.9303000000001
+          ],
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 9.92
+          },
+          "context_sha256": "d1dfb54b88472286d5a9b244cf920f4847a929486ab7fbf1a30cf411d649cb79"
+        }
+      },
+      "idle": {
+        "sha256": "59294B7AFD167EDEF2E88CDC6B277E0E34FD24BBC90364C24E4DEDD99A59C78C",
+        "cpu": 0.25778796838135287,
+        "passed": true,
+        "raw": "288658895032ee1e554efe9caf799949b0465a2af946456dcaa6a171762f59c3",
+        "elapsed_seconds": 30.305914,
+        "context": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 6.655
+        },
+        "context_sha256": "2661a6f26aadfb7d667d522dec56c64d25b60f6d859ec66056aa27631094fdca"
+      },
+      "runtime": "7.7.0",
+      "bootstrap": {
+        "B": 2
+      },
+      "standalone_cache_created": false
+    }
+  }
+}
