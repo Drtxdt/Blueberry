@@ -1052,14 +1052,19 @@ mod tests {
         base
     }
 
-    fn project_updates() -> (Sources, Receiver<SourceUpdate>) {
+    fn project_updates() -> (Sources, Receiver<SourceUpdate>, Receiver<SourceUpdate>) {
         let (send, updates) = mpsc::channel();
-        let sources = Sources::new(move |update| {
-            if update.kind == SourceKind::Project {
+        let (events, notices) = mpsc::channel();
+        let sources = Sources::new(move |update| match update.kind {
+            SourceKind::Project => {
                 let _ = send.send(update);
             }
+            SourceKind::Invalidated => {
+                let _ = events.send(update);
+            }
+            SourceKind::Paths => {}
         });
-        (sources, updates)
+        (sources, updates, notices)
     }
 
     fn planned_git_request(root: &std::path::Path, line: &str, revision: u64) -> SourceRequest {
@@ -1090,12 +1095,34 @@ mod tests {
         let base = git_checkout();
         let root = base.path();
         let refs = root.join(".git/refs/heads");
-        fs::copy(refs.join("main"), refs.join("topic-zero")).unwrap();
+        // A delayed setup notification can invalidate the first snapshot.
+        // Observe the final rename independently before starting Sources.
+        // Neither warm the provider nor clear a live invalidation mask.
+        {
+            let (sent, ready) = mpsc::sync_channel(1);
+            let mut setup =
+                notify::recommended_watcher(move |result: notify::Result<notify::Event>| {
+                    if let Ok(event) = result
+                        && !event.kind.is_access()
+                        && event.paths.iter().any(|p| p.ends_with("topic-zero"))
+                    {
+                        let _ = sent.try_send(());
+                    }
+                })
+                .unwrap();
+            setup.watch(&refs, RecursiveMode::NonRecursive).unwrap();
+            let staging = refs.join("topic-zero.lock");
+            fs::copy(refs.join("main"), &staging).unwrap();
+            fs::rename(staging, refs.join("topic-zero")).unwrap();
+            ready
+                .recv_timeout(Duration::from_secs(5))
+                .expect("fixture ref was not published");
+        }
         // Check the fixture before subscribing. On Windows the first stat
         // after setup can deliver directory changes for these two paths.
         assert!(root.join(".git/objects").is_dir());
         assert!(refs.is_dir());
-        let (mut sources, recv) = project_updates();
+        let (mut sources, recv, notices) = project_updates();
         for (revision, line) in [(1, "git switch topic-"), (2, "git switch topic-z")] {
             sources.submit_active(planned_git_request(root, line, revision), false);
             assert_eq!(sources.watch_modes.get(&root.join(".git")), Some(&true));
@@ -1103,7 +1130,13 @@ mod tests {
             assert_eq!(result.revision, revision);
             assert!(!result.incomplete);
             assert!(result.candidates.iter().any(|c| c.label == "topic-zero"));
-            assert_eq!(result.project_cache_hit, revision == 2);
+            assert_eq!(
+                result.project_cache_hit,
+                revision == 2,
+                "revision {revision}, project epoch {}, pending mask {}",
+                sources.epochs[0].load(Ordering::Relaxed),
+                sources.invalidated_domains.load(Ordering::Relaxed)
+            );
             sources.set_provider_watches(
                 result.project_root.as_deref(),
                 &result.watch_paths,
@@ -1115,13 +1148,23 @@ mod tests {
             );
             sources.cancel();
         }
+        // A real rename while the menu is closed must invalidate the hit,
+        // even for a repeat of the exact same planned switch.
+        fs::rename(refs.join("topic-zero"), refs.join("topic-zen")).unwrap();
+        wait_for_invalidated(&notices);
+        sources.submit_active(planned_git_request(root, "git switch topic-z", 3), false);
+        let changed = recv.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(changed.revision, 3);
+        assert!(!changed.incomplete && !changed.project_cache_hit);
+        assert!(changed.candidates.iter().any(|c| c.label == "topic-zen"));
+        assert!(!changed.candidates.iter().any(|c| c.label == "topic-zero"));
     }
 
     #[test]
     fn redirected_switch_does_not_prewatch_the_local_checkout() {
         let base = git_checkout();
         let root = base.path();
-        let (mut sources, recv) = project_updates();
+        let (mut sources, recv, _) = project_updates();
         let nested = root.join("nested");
         fs::create_dir(&nested).unwrap();
         sources.submit_active(
@@ -1146,17 +1189,7 @@ mod tests {
     fn changes_while_menu_is_cancelled_reach_next_git_query() {
         let base = git_checkout();
         let root = base.path();
-        let (events, invalidations) = mpsc::channel();
-        let (send, results) = mpsc::channel();
-        let mut sources = Sources::new(move |update| match update.kind {
-            SourceKind::Project => {
-                let _ = send.send(update);
-            }
-            SourceKind::Invalidated => {
-                let _ = events.send(update);
-            }
-            SourceKind::Paths => {}
-        });
+        let (mut sources, results, invalidations) = project_updates();
         let line = "git switch topic";
         let mut request = SourceRequest {
             revision: 0,
