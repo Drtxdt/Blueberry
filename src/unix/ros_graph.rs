@@ -257,6 +257,7 @@ fn read_progress(path: &Path) -> Progress {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum JoinHint {
     Retry,
+    AfterEmptyTopic,
     FreshNodes,
 }
 
@@ -277,6 +278,7 @@ fn collect(
     if let Some(hint) = hint {
         cmd.arg(match hint {
             JoinHint::Retry => "--rejoin",
+            JoinHint::AfterEmptyTopic => "--after-empty-topic",
             JoinHint::FreshNodes => "--fresh-nodes",
         });
     }
@@ -701,7 +703,9 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
         let after_cancel = should_rejoin(kind, discarded_at.take(), start);
         let after_empty = empty_topic.take_for(kind, start);
         let node_after_topic = node_hint.is_some();
-        let hint = node_hint.or((after_cancel || after_empty).then_some(JoinHint::Retry));
+        let hint = node_hint
+            .or(after_empty.then_some(JoinHint::AfterEmptyTopic))
+            .or(after_cancel.then_some(JoinHint::Retry));
         let result = collect(kind, &vars, &stop, hint, &mut stages);
         let elapsed = start.elapsed().as_millis();
         let mut topic_counts = None;

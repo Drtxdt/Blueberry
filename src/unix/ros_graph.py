@@ -12,6 +12,7 @@ progress = None
 cancel_on_eof = False
 rejoining = False
 fresh_nodes = False
+after_empty_topic = False
 
 
 def mark(phase):
@@ -28,7 +29,9 @@ def mark(phase):
 if __name__ == "__main__":
     cancel_on_eof = sys.argv[3:4] == ["--cancel-on-eof"]
     fresh_nodes = cancel_on_eof and sys.argv[1] == "node" and sys.argv[4:] == ["--fresh-nodes"]
-    rejoining = fresh_nodes or (cancel_on_eof and sys.argv[4:] == ["--rejoin"])
+    after_empty_topic = (cancel_on_eof and sys.argv[1] == "topic"
+                         and sys.argv[4:] == ["--after-empty-topic"])
+    rejoining = fresh_nodes or after_empty_topic or (cancel_on_eof and sys.argv[4:] == ["--rejoin"])
     if len(sys.argv) >= 3:
         try:
             progress = open(sys.argv[2], "xb", buffering=0)
@@ -192,6 +195,12 @@ def observe(node, kind, *, started=None, include_related=False):
     # Keep normal timing for slow initialization and any visible node.
     recent = (kind == "node" and rejoining and fresh_nodes and started is not None
               and start - started <= .40)
+    # After an empty view only the final participant may receive a late
+    # publisher announcement. Bring its handshake forward within the same
+    # budget, unless startup was slow or another participant is visible.
+    empty = (kind == "topic" and after_empty_topic and started is not None
+             and start - started <= .40)
+    early_after = rejoin_after
     rejoin_until = None
     previous = set()
     nodes = [node]
@@ -201,6 +210,8 @@ def observe(node, kind, *, started=None, include_related=False):
         while not cancelled():
             current = snapshot(nodes, kind)
             now = time.monotonic()
+            if empty and ("/rosout" in current or has_application(kind, current)):
+                empty = False
             if current and recent:
                 recent = False
             if current != previous:
@@ -232,6 +243,7 @@ def observe(node, kind, *, started=None, include_related=False):
             # without passing the user's filter to the discovery process.
             # Offset the two discovery handshakes by two spin intervals.
             # Both still overlap for most of the initial observation.
+            join_after = early_after if empty else rejoin_after
             if (not attempted and now - start < .85
                     and (now - start >= .08 if kind == "node" else
                          now - start >= backup_after and not has_application(kind, current))):
@@ -241,6 +253,9 @@ def observe(node, kind, *, started=None, include_related=False):
                 mark("second")
                 try:
                     nodes.append(add_observer(stack, "_peer"))
+                    if empty:
+                        # Stagger by at least 80 ms when advancing the join.
+                        early_after = min(rejoin_after, max(.32, time.monotonic() - start + .08))
                 except (ImportError, AttributeError, RuntimeError, OSError):
                     # Some middleware permits only one context. Keep sampling
                     # the original observer if a second one is unavailable.
@@ -251,7 +266,7 @@ def observe(node, kind, *, started=None, include_related=False):
                     continue
             # One final staggered join at most, even if creation fails.
             elif (not attempted_rejoin and len(nodes) == 2
-                  and (.20 if recent else rejoin_after) <= now - start < .80
+                  and (.20 if recent else join_after) <= now - start < .80
                   and started is not None and now - started < 1.10
                   and needs_rejoin(kind, current, rejoining)):
                 attempted_rejoin = True
@@ -261,7 +276,7 @@ def observe(node, kind, *, started=None, include_related=False):
                 try:
                     nodes.append(add_observer(stack, "_rejoin"))
                     if rejoining:
-                        # After cancellation a fast topic rejoin may still
+                        # Even a fast topic rejoin may still
                         # have no application endpoints at the normal cutoff.
                         # Use the remaining observation budget only while
                         # that view is incomplete. Keep the teardown reserve.

@@ -196,7 +196,8 @@ with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/s
 
 
 def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
-                 cancelled_at=5., failed_peer=0, recovery_visible=True, recovery_delay=0.):
+                 cancelled_at=5., failed_peer=0, recovery_visible=True, recovery_delay=0.,
+                 after_empty=False, known_at=.46):
     clock.now = 0.0
     joins, closes = [], []
     active = [first]
@@ -224,7 +225,7 @@ def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
             return seen
         assert resource == "topic"
         values = {"/parameter_events"}
-        if known and clock.now >= .46:
+        if known and clock.now >= known_at:
             values.update({known} if isinstance(known, str) else known)
         if node is observers[2] and recovery_visible and clock.now >= .92:
             values.add("/camera")
@@ -242,7 +243,8 @@ def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
     with patch.dict(observe.__globals__, time=clock, names=sample,
                     rclpy=SimpleNamespace(spin_once=spin),
                     cancelled=lambda: clock.now >= cancelled_at,
-                    rejoining=hint, add_observer=join), redirect_stdout(output):
+                    rejoining=hint, after_empty_topic=after_empty,
+                    add_observer=join), redirect_stdout(output):
         observe(first, kind, started=-startup, include_related=kind == "topic")
     assert closes == [s for i, (s, _) in reversed(list(enumerate(joins, 1))) if i != failed_peer]
     if kind == "topic" and hint and len(active) == 3 and not recovery_visible:
@@ -307,7 +309,7 @@ assert rejoin_graph("node", cancelled_at=.96) == (two, set())
 
 
 def late_join(kind, *, delay=.60, cost=.12, startup=.30, cancel=5., listener=False,
-              recent=False, peer_cost=0., transient=False, hint=True):
+              recent=False, peer_cost=0., transient=False, hint=True, after_empty=False):
     # A real DDS participant can spend part of the observation window
     # joining. The 600 ms announcement interval starts after that call.
     now = SimpleNamespace(seconds=0.)
@@ -346,7 +348,8 @@ def late_join(kind, *, delay=.60, cost=.12, startup=.30, cancel=5., listener=Fal
 
     observe = probe["observe"]
     with patch.dict(observe.__globals__, time=now, names=sample, rejoining=hint, fresh_nodes=recent,
-                    rclpy=SimpleNamespace(spin_once=spin), add_observer=join,
+                    after_empty_topic=after_empty, rclpy=SimpleNamespace(spin_once=spin),
+                    add_observer=join,
                     cancelled=lambda: now.seconds >= cancel), redirect_stdout(output):
         observe(first, kind, started=-startup)
     assert len(joined) == 1 and closed == ["_rejoin", "_peer"]
@@ -373,6 +376,27 @@ assert late_join("topic", cost=.005, delay=.80) == (system, 1.25)
 assert late_join("topic", cost=.005, delay=.70, startup=.43)[0] == system
 # Ordinary /rosout discovery has no preceding cancellation.
 assert late_join("topic", cost=.04, listener=True, hint=False)[0] == both_system_topics
+
+
+# The first two participants never see a publisher after switching back
+# from an empty domain. The last one needs 800 ms after its own join.
+def after_empty_join(**options):
+    return late_join("topic", after_empty=True, cost=.005, **options)
+
+
+assert after_empty_join(delay=.80)[0] == system | {"/camera"}
+assert after_empty_join(delay=.80, cancel=1.05)[0] == set()
+assert after_empty_join(delay=.96) == (system, 1.25)
+assert after_empty_join(delay=.80, listener=True) == (both_system_topics, 1.25)
+assert after_empty_join(delay=.80, startup=.43)[0] == system
+# A slow peer still gets at least two spins before the earlier join.
+assert after_empty_join(delay=.80, peer_cost=.20) == (system, 1.25)
+assert rejoin_graph(after_empty=True, failed_peer=1) == (one, system)
+assert rejoin_graph(after_empty=True, failed_peer=2) == (two, system)
+assert rejoin_graph(after_empty=True, cancelled_at=.30) == (one, set())
+assert rejoin_graph(after_empty=True, cancelled_at=.44) == (two, set())
+assert rejoin_graph(after_empty=True, known="/fruit", known_at=.28) == (
+    one, system | {"/fruit", "node\t/orchard"})
 
 
 def late_node_join(**options):
