@@ -1,0 +1,2792 @@
+{
+  "diagnostic_only": true,
+  "package": {
+    "commit": "c085bd9244a18f91021015d53245bf6ac8726de7",
+    "tar": "f5a450849d766bfb811cf0da73a7b9d45331d43b49102967b794af49a79f6b82",
+    "linux": "6ebf72d5d28f45cd82d728649faa4de475828e33d93572c245db84facecde798"
+  },
+  "summary": "1600af9ab276795d98adb34096e3734e0d2eb05dd70054d4d69bfb9a2f8c0bbc",
+  "driver": "ee9ae35029d419c4f17d78ec71c3377aff4dfd26c052fd47417e93eb43c15b3a",
+  "audit": "ee26cef7a39e968ab670ea20588fdba35ae818dbe149e08afe37db6e438de0e8",
+  "scripts": {
+    "observe.py": "501745612a632d8eaecdc47ca11e5d0089808327c4fb85c8e52675e8d27799aa",
+    "blueberry": "6ebf72d5d28f45cd82d728649faa4de475828e33d93572c245db84facecde798",
+    "benchmark-unix.py": "0d214dd988cea9e369103688c772f43d8904c200129c71457ed66d01589e9d3c",
+    "test-unix-sessions.py": "98bd80170915c9e2bbcb5734d99a95fefb5e54c1ac02d83e1640227797b37380",
+    "test-overlay-ide.py": "65d5b59386981308c115f92792cedfc6f1d6e6419a73749de1619ab5cf994ec8",
+    "unix_pwsh_screen.py": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+    "unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b"
+  },
+  "images": [
+    "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+    "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+    "05199586aaca083df01f693ad390905ffc82de0f51f4f4ee9e04d8b010b01cbd",
+    "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+    "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+    "2b39b1ea38fe60d76138a6f338f093d8fd2fd487c17c86006d42bffe2d68ca9f"
+  ],
+  "versions": [
+    "3.3.1",
+    "3.7.0",
+    "4.2.1",
+    "3.6.0",
+    "4.0.2",
+    "4.9.3"
+  ],
+  "plan": [
+    "editor",
+    "fish_packet_recovery",
+    "fish_insert_context",
+    "fish_prompt_binding",
+    "fish_bindings",
+    "fish_commands",
+    "fish_trailing_line",
+    "fish_foreground_snapshot",
+    "fish_inline_preference",
+    "fish_vi_shortcuts",
+    "fish_orphan_reply",
+    "fish_partial_insert",
+    "fish_cancel_manual",
+    "fish_handoff_manual",
+    "fish_cancel_auto",
+    "fish_handoff_auto",
+    "check",
+    "automatic"
+  ],
+  "earlier": {
+    "connection": "46230a8366856973dde4bdfe0398f6c7ea93db13b910c0f19f5c0cfd49dfa5b1",
+    "service_guard": "003f71f33985ec1c50e0024ec6b156990f66456ce118328ceb02e9054b83ca06",
+    "completed": 0,
+    "exits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "rows": [
+    {
+      "index": 0,
+      "version": "3.3.1",
+      "shell": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+      "raw": "dc0f65a6a9ec8f9bd8b1d7dab7c108cd322dc7e20efbbe6f1c91b76accca4f5a",
+      "log": "fd579011d175c761056d148fb2e511a1659a284df0ebf21892242cbce363f95a",
+      "exit": 0,
+      "checks": [
+        {
+          "index": 0,
+          "case": "editor",
+          "trace": "261a94eac302a1fbe7828dca3798068bc2c4a3489b9afdae45d0d6579044f0c5",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 667,
+              "output_bytes": 337316,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 1,
+          "case": "fish_packet_recovery",
+          "trace": "6559125df5f668d4ba6c6bca4a8259919416c51515de56fdaddbd61337b91a86",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 18690,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 2,
+          "case": "fish_insert_context",
+          "trace": "c71c0ec17e651b49383e909892692627b8d1ae1fba7fdd7ea5f85794a8fa9fb1",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 24,
+              "output_bytes": 9699,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 3,
+          "case": "fish_prompt_binding",
+          "trace": "6d1fef30709f319f72d4ecdb25cae76bf4317960d8a98fab4bbaea65a54de7a9",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 5,
+              "output_bytes": 433,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "preserved": "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+          "passed": true
+        },
+        {
+          "index": 4,
+          "case": "fish_bindings",
+          "trace": "5490e30c0f4a73da80b9747ce541826cddb95e7bea0faacea76478adcd2231d3",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 16379,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 17955,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 41,
+              "output_bytes": 19630,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 5,
+          "case": "fish_commands",
+          "trace": "3e64d7a67ceb79a4f3c9b234d33c7921fb496942b09c773e7335981eeb18006f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 23,
+              "output_bytes": 17078,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 6,
+          "case": "fish_trailing_line",
+          "trace": "f81f261006c7513576a74d394e8f45f63f725c3605ca8617fa78fd2ce22eb798",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 45,
+              "output_bytes": 7712,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 7,
+          "case": "fish_foreground_snapshot",
+          "trace": "0a4de7212b8c646a30c1c5220078fd74626ae189e2920e48e744fd684a39fdfe",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 10536,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 56,
+              "output_bytes": 18904,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 8,
+          "case": "fish_inline_preference",
+          "trace": "07ef832123a7b6e33c52456777427e03cb2bdd9dbea17a367ebdbdb46c7be5c2",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2339,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2339,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2339,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2315,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 12,
+              "output_bytes": 2137,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2315,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 9,
+          "case": "fish_vi_shortcuts",
+          "trace": "80e873b823173658b140c56e10d5aca49dc1f60c57ba47573b6443d792ab08a9",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 39,
+              "output_bytes": 8357,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 35,
+              "output_bytes": 4010,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 21508,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 36,
+              "output_bytes": 11573,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "vi_exercised": true,
+          "passed": true
+        },
+        {
+          "index": 10,
+          "case": "fish_orphan_reply",
+          "trace": "39238a20d8331d5a6de6d56d75249f54139fe76ceee4884d4bb5b5b7d995fed1",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 33,
+              "output_bytes": 163978,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 11,
+          "case": "fish_partial_insert",
+          "trace": "20bd741220200d4d5700c6d1ac6390d85e1adaa1e3e20816a3af2d25c0b5557c",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 26,
+              "output_bytes": 116874,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 12,
+          "case": "fish_cancel_manual",
+          "trace": "cac9e679f5b7f481dc36e2cb16b8994e610057eb92338acf58d164c49964c5cf",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 9079,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 13,
+          "case": "fish_handoff_manual",
+          "trace": "fc433b3999e5e2a516ea6c6279946635077c7fa7e68628578c910d6516e0e664",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 7547,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 14,
+          "case": "fish_cancel_auto",
+          "trace": "c54fa0f2d0809d0db9c9b9d281e1d4261fe842bbc5b369e407f9877cfd8910ce",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 30,
+              "output_bytes": 73476,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 15,
+          "case": "fish_handoff_auto",
+          "trace": "dc6e57760ff12dab7b610a31ec51e6f0f036275c4c7599dfc23192e9aa51d4d3",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 24,
+              "output_bytes": 106972,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 16,
+          "case": "check",
+          "trace": "ba04996ce3f0db96e399ac14254c97d1994e57a5e2bdc473fc8143f5a8626615",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 62,
+              "output_bytes": 58944,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 17,
+          "case": "automatic",
+          "trace": "dc7566b8accd563523b5468293468e4a28950b46292326b2cde36a0817ab5b1f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 13,
+              "output_bytes": 16908,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "version": "3.7.0",
+      "shell": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+      "raw": "5c780dd79a3fc514cb2719c1592b45f145d8ea45e357d104a38d23726fe3b408",
+      "log": "fd579011d175c761056d148fb2e511a1659a284df0ebf21892242cbce363f95a",
+      "exit": 0,
+      "checks": [
+        {
+          "index": 0,
+          "case": "editor",
+          "trace": "a896b88517942890c21946dfc5eb714da28c1d34d2915aa80ab5311dc9dbbf12",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 667,
+              "output_bytes": 346586,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 1,
+          "case": "fish_packet_recovery",
+          "trace": "114e3e12a9b8335b011d82692223cbd74ef74ceb8919e8200d7f1cc954a2206b",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 6321,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 2,
+          "case": "fish_insert_context",
+          "trace": "b49d8d4bf006fdb6a4bcc4da2a32c8fdae3b2ea87ec2a0bda80aa478a6e3fd9a",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 24,
+              "output_bytes": 9350,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 3,
+          "case": "fish_prompt_binding",
+          "trace": "d66cbd31940a335039ca599daa1b4f50de62e120d99dce7a19295ec6b9afa8a5",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 5,
+              "output_bytes": 285,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "preserved": "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+          "passed": true
+        },
+        {
+          "index": 4,
+          "case": "fish_bindings",
+          "trace": "1d81f9e9f0e4f0a1a5fee405ed4eb762e156fe7e5f55cd1d7e2228261581d8cc",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 15820,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 18573,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 41,
+              "output_bytes": 19198,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 5,
+          "case": "fish_commands",
+          "trace": "be215f5b3ef2a5d61a7599a3ba67f3ada2c2043dd58e5af442e0cc37290954a6",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 23,
+              "output_bytes": 18128,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 6,
+          "case": "fish_trailing_line",
+          "trace": "c9d260a3f5095e4cdf23c0670604563771d728f22ae4926ba574e27320441a65",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 45,
+              "output_bytes": 6555,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 7,
+          "case": "fish_foreground_snapshot",
+          "trace": "d387c2e377d2594695651346f08bb1e6475f5d5be8fff860a43881a70b0b88ad",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 10246,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 56,
+              "output_bytes": 15995,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 8,
+          "case": "fish_inline_preference",
+          "trace": "895fbc7e0cf365bc701d95254b78e3825c01bd3e4655280dd196983b999de21b",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2096,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2096,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2096,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2127,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2127,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2127,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 9,
+          "case": "fish_vi_shortcuts",
+          "trace": "727fe6f5402df855702d340f25a443842a5e8b93fc501adc4dee41e14acace24",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 39,
+              "output_bytes": 8104,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 35,
+              "output_bytes": 3792,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 13481,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 36,
+              "output_bytes": 11829,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "vi_exercised": true,
+          "passed": true
+        },
+        {
+          "index": 10,
+          "case": "fish_orphan_reply",
+          "trace": "4c9a6ee96ba3bd823e49f8307c5c88be1ef889fefa6b91a1ea7aaaf637de28d4",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 165366,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 11,
+          "case": "fish_partial_insert",
+          "trace": "216f96c1c5e7f903f999c15a86c738b4f096caaf65fab7536e07934da822b6fb",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 27,
+              "output_bytes": 118187,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 12,
+          "case": "fish_cancel_manual",
+          "trace": "f6db05fafc809eb821d693d32417959880cc4b20471ba9e674a08cba9a39b0aa",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 9379,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 13,
+          "case": "fish_handoff_manual",
+          "trace": "d710fa2b06ec29ea81dc417ee341e26f4a8f0c93871dfa86d273f5bcc1ec998a",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 8093,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 14,
+          "case": "fish_cancel_auto",
+          "trace": "c014b8252439b94956ca1da5705fc5d38c9b40a4b2dbd2c48aad85dbd61f8c3f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 31,
+              "output_bytes": 76389,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 15,
+          "case": "fish_handoff_auto",
+          "trace": "e49bc53c3ae505b2333d7f2c38039dce715d8007906b9fec994680b578d9bfd4",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 24,
+              "output_bytes": 109850,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 16,
+          "case": "check",
+          "trace": "3ea7c94d45aba7539eae0d0f8020b4b4de8686a46eed135492e1d09f09364185",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 62,
+              "output_bytes": 59197,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 17,
+          "case": "automatic",
+          "trace": "89e63f476f3bfd22f36f3bd78b5f95149ba60b0ea4c7aa326d0ac0253250d588",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 13,
+              "output_bytes": 17165,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "version": "4.2.1",
+      "shell": "48bfac9823b58837af887691638e74c7a7f4186d884bfb5ab6d3fa1001fb9387",
+      "raw": "d2e8798b6519b05368e511d75174ba6590ecf25de00ca45dbf65a089e20452dd",
+      "log": "fd579011d175c761056d148fb2e511a1659a284df0ebf21892242cbce363f95a",
+      "exit": 0,
+      "checks": [
+        {
+          "index": 0,
+          "case": "editor",
+          "trace": "42e622d4b74b0353a0e3a426823e631e43875f546825d6c65ea4dfd0924a698e",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 667,
+              "output_bytes": 335721,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 1,
+          "case": "fish_packet_recovery",
+          "trace": "e0bb493bdc8f67c08f743709be4b12884d4adc70d1daa838f1c0967906e5a761",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 6948,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 2,
+          "case": "fish_insert_context",
+          "trace": "397acc0ed8cbfe8cbef9b7f1993f9ed5c355623089bc9410009cf605f5a346ae",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 30,
+              "output_bytes": 8903,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 3,
+          "case": "fish_prompt_binding",
+          "trace": "0c6c5b8ccff0fc049df4e3efb3ad1c26e4751153e0388da1ccba8865b5ff0863",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 5,
+              "output_bytes": 298,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "preserved": "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+          "passed": true
+        },
+        {
+          "index": 4,
+          "case": "fish_bindings",
+          "trace": "e062883bfb2a55cf9d90d31f315c1491e5dc8813fcbb471e9b530ad91bb18df7",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 15836,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 15849,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 41,
+              "output_bytes": 19389,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 5,
+          "case": "fish_commands",
+          "trace": "395a5a93eeae1fe87f65732001ab63d1f4e730009f76d1264bbb9b0ac5281f19",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 23,
+              "output_bytes": 11072,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 6,
+          "case": "fish_trailing_line",
+          "trace": "9e42f4232c2daafbea837897100443260412cb93356899db41a697e32201bf2e",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 45,
+              "output_bytes": 6819,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 7,
+          "case": "fish_foreground_snapshot",
+          "trace": "4f551fb6f23f2a7a9a501c46535a46a0fb77e717d0474d8892cf83a582d3edfb",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 10370,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 56,
+              "output_bytes": 16257,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 8,
+          "case": "fish_inline_preference",
+          "trace": "3f35c27dc43ef033245b64d8673e83a6499ee6dbe83ed3bebb172cdec2d97961",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2182,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2182,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2182,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 5198,
+              "missing_vi": false,
+              "history": true
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 5198,
+              "missing_vi": false,
+              "history": true
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 4644,
+              "missing_vi": false,
+              "history": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 9,
+          "case": "fish_vi_shortcuts",
+          "trace": "f9da7ffe96678f01d167748b0d6faa897daf74d245b49a6fa03e896164b7fb51",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 39,
+              "output_bytes": 8494,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 35,
+              "output_bytes": 4161,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 13660,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 36,
+              "output_bytes": 9327,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "vi_exercised": true,
+          "passed": true
+        },
+        {
+          "index": 10,
+          "case": "fish_orphan_reply",
+          "trace": "05e5529fdaa4ae18e91115b3e0efcaddf936c83a51ccaacdfdd242646a54c7a2",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 31,
+              "output_bytes": 34204,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 11,
+          "case": "fish_partial_insert",
+          "trace": "cbef2c61b3e79133bc8a84f7747c93374e80b7225a2f79a747df7622d78aea7e",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 26,
+              "output_bytes": 25953,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 12,
+          "case": "fish_cancel_manual",
+          "trace": "b29e22240bead8ecba84d0707c72962aba6ec5a5fb63b19397f4009f33323a1c",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 9656,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 13,
+          "case": "fish_handoff_manual",
+          "trace": "a87d0a800329d65d4aad2723c36f24704440dde6896a63541abfaf5ae895aee4",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 8431,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 14,
+          "case": "fish_cancel_auto",
+          "trace": "ec62dcd614cf47eb56eab73543f1c431318b5c08496ec8bab0b44d622fceb4a1",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 26236,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 15,
+          "case": "fish_handoff_auto",
+          "trace": "8c4f4f35ae3c7efd0388eb3889d4ecfe19490abdcf5eeb8a9fae6fc89363db76",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 26719,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 16,
+          "case": "check",
+          "trace": "847c6dc6973fc37dae7522e8ff1af1ebeba77940e38736fed3f913bac62a5d4f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 62,
+              "output_bytes": 59504,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 17,
+          "case": "automatic",
+          "trace": "e746941d80fc4e3efc4ce6ba75d2694db3f435c311bef9cd82008ca1450bfe5d",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 13,
+              "output_bytes": 12102,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "version": "3.6.0",
+      "shell": "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+      "raw": "be7b687e4559053cd23023fe169202aadcb269c13ef97e97d88358b75a4ec832",
+      "log": "fd579011d175c761056d148fb2e511a1659a284df0ebf21892242cbce363f95a",
+      "exit": 0,
+      "checks": [
+        {
+          "index": 0,
+          "case": "editor",
+          "trace": "3ac26b0abe97b8c19f6d9a679652e3084b4bf748788aa0f037d88d70d12dd9f9",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 667,
+              "output_bytes": 337698,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 1,
+          "case": "fish_packet_recovery",
+          "trace": "1092fb5a369cfddb19e6180253dc3a014c14a05a2fbc5e2da33afeeeb0808bf7",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 6424,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 2,
+          "case": "fish_insert_context",
+          "trace": "93ba17808c6d73775fdc37ea15998b026c4cd8aeb8377f8f6c4ab037ec1bd309",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 24,
+              "output_bytes": 9459,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 3,
+          "case": "fish_prompt_binding",
+          "trace": "b7c407d5ca89fb144e4079fc8200a0f307f859669b79930ac4194651223f5a2e",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 5,
+              "output_bytes": 388,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "preserved": "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+          "passed": true
+        },
+        {
+          "index": 4,
+          "case": "fish_bindings",
+          "trace": "8d12af02858f9dc13e7cff6deccb7cd4fdf38a558e0cf4bb095ea1fbc56c51d3",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 15929,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 15929,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 41,
+              "output_bytes": 19307,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 5,
+          "case": "fish_commands",
+          "trace": "4365d7a2400a6f209f7a38f22f93d48b3903dd69025a86c4e81c3750032f3e17",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 23,
+              "output_bytes": 18215,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 6,
+          "case": "fish_trailing_line",
+          "trace": "9b69b70a3bc89be223f1b5ba059f9956cce8075982177c6d52b5bf41db6f224c",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 45,
+              "output_bytes": 6658,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 7,
+          "case": "fish_foreground_snapshot",
+          "trace": "f283a9a8787de334f1fe31abe258963057c1d64476eb110d9589f1a07f57c15c",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 10355,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 56,
+              "output_bytes": 16110,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 8,
+          "case": "fish_inline_preference",
+          "trace": "2c096fe1d6a427cf76ec79ad4f0f6fada46a34736344723d09c591d111e29c8f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2199,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2199,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2199,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2230,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2230,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 11,
+              "output_bytes": 2230,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 9,
+          "case": "fish_vi_shortcuts",
+          "trace": "311dd8cc867691f6f5243b8390e4b9823214f4c0f65e9eca2ac00881cb64bac3",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 39,
+              "output_bytes": 8207,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 35,
+              "output_bytes": 3895,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 16375,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 36,
+              "output_bytes": 17438,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "vi_exercised": true,
+          "passed": true
+        },
+        {
+          "index": 10,
+          "case": "fish_orphan_reply",
+          "trace": "f2d99ac2db0da64b1dea41ac23b616a85e696765d9fd4a6a39c2f819842b1fb4",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 165469,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 11,
+          "case": "fish_partial_insert",
+          "trace": "db61e1984af81cad4749bd1db16c2ab489103de49dd2f9da9ad4aeb0261fabda",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 27,
+              "output_bytes": 118290,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 12,
+          "case": "fish_cancel_manual",
+          "trace": "aeb8d81ef5a291ef6f57839b26be89afaa4092a21aa76fb26036fe151b96ef24",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 9482,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 13,
+          "case": "fish_handoff_manual",
+          "trace": "cb71500eeaa1c1230ff4d58a7a8e17ae0860b5733c00dcde1b509bb922ee1c39",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 8196,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 14,
+          "case": "fish_cancel_auto",
+          "trace": "6f0e247f928bf705f2a609c3482bb6deb6dd6adbfa3c29d9cc8dcff2eb4b3f1b",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 31,
+              "output_bytes": 76492,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 15,
+          "case": "fish_handoff_auto",
+          "trace": "a008c968e2fb3efd540e58bc17a61e361ba622388dc8d86f6b9469ea0a83d1b3",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 24,
+              "output_bytes": 113037,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 16,
+          "case": "check",
+          "trace": "2bae69e0b5305ee5c3555b3ffa3232ee4d3630f7ce8572e9f718d6e56ef8ed3b",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 62,
+              "output_bytes": 59300,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 17,
+          "case": "automatic",
+          "trace": "457bdedf9f30957157729c13f31931f65de02ce38abd47ec3bce440eb724766e",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 13,
+              "output_bytes": 17268,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "version": "4.0.2",
+      "shell": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+      "raw": "e2e4d56744c108654717cd013b4705821b9da7cda6b678f18a19c5bee5fb352a",
+      "log": "fd579011d175c761056d148fb2e511a1659a284df0ebf21892242cbce363f95a",
+      "exit": 0,
+      "checks": [
+        {
+          "index": 0,
+          "case": "editor",
+          "trace": "b490158cc3ade28cc2a619b30f55e9cb7e849271dc10011ea3b8550125aa78f5",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 667,
+              "output_bytes": 446632,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 1,
+          "case": "fish_packet_recovery",
+          "trace": "56999eb0e297f7050ad4c8ae02c5635addac61a2f89b302a04177f12d92c5d33",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 8559,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 2,
+          "case": "fish_insert_context",
+          "trace": "d6a2a8740fcc91d15b2b6bebaa72fce4d6659b88737cd848fefcde553326ea8e",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 24,
+              "output_bytes": 11840,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 3,
+          "case": "fish_prompt_binding",
+          "trace": "f0b55b9ecc25bcd55d115d7709e5966d15269b991f91ecdb426a63efc2410924",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 5,
+              "output_bytes": 335,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "preserved": "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+          "passed": true
+        },
+        {
+          "index": 4,
+          "case": "fish_bindings",
+          "trace": "da273a5d746f179dc62dfb6bfeaff1b5f29ee65d6d138f1f0aa26fb70b98cb6b",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 19989,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 19989,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 41,
+              "output_bytes": 27909,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 5,
+          "case": "fish_commands",
+          "trace": "6d99147835707c2819524f3464f6e0335ad8d2956da613a1baa4ac5cbda9adb0",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 23,
+              "output_bytes": 29847,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 6,
+          "case": "fish_trailing_line",
+          "trace": "ac38a52ea93d872c82587850c024947d416fbac0df5cba6efa8b891a22abaa5b",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 45,
+              "output_bytes": 10804,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 7,
+          "case": "fish_foreground_snapshot",
+          "trace": "4164e52e5443e38c0260fd979d13d799a2b1fd495d225bcabcb1b94eb4b7506c",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 10828,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 56,
+              "output_bytes": 18304,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 8,
+          "case": "fish_inline_preference",
+          "trace": "9bcf704b58e8e71d197893d6eafed70331fa41e79d45ff144e63505070964100",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2534,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2534,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2534,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 5650,
+              "missing_vi": false,
+              "history": true
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 5650,
+              "missing_vi": false,
+              "history": true
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 5014,
+              "missing_vi": false,
+              "history": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 9,
+          "case": "fish_vi_shortcuts",
+          "trace": "2d383bd0ef82f55db9f01137e2d4e8334a73b3deb921f1355238c18d35e8edaf",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 39,
+              "output_bytes": 8857,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 35,
+              "output_bytes": 4496,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 22169,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 36,
+              "output_bytes": 12260,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "vi_exercised": true,
+          "passed": true
+        },
+        {
+          "index": 10,
+          "case": "fish_orphan_reply",
+          "trace": "7a3e5bb7ecb1e39ba8314fefe879477aab101ef90c8510d89f3efc3d357bfb97",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 33,
+              "output_bytes": 193526,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 11,
+          "case": "fish_partial_insert",
+          "trace": "7fbf15649dab64755b3a54bfaa72759d0355b02f693573a77ae5cd7709347a3a",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 26,
+              "output_bytes": 142151,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 12,
+          "case": "fish_cancel_manual",
+          "trace": "1f8e71f99f960914bc837aaf01394aaa5cde5bb646f1de72e311392c634272f7",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 10194,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 13,
+          "case": "fish_handoff_manual",
+          "trace": "3c3b025ef1e860a9e292a93b127bab485c10c03ae8c01ec0cf3732ba985a360f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 9138,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 14,
+          "case": "fish_cancel_auto",
+          "trace": "1b3e5afd717eeecebd597dc5b3cfc84be341e55c532486c2fd4fdb71048da075",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 31,
+              "output_bytes": 96833,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 15,
+          "case": "fish_handoff_auto",
+          "trace": "e59518497821398913e350fec33bd10ec5600dfeb64031f781a783b7cc337860",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 23,
+              "output_bytes": 138293,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 16,
+          "case": "check",
+          "trace": "25821aba5fad5b03e75ca99b339ed7d352ad1ef194648ec4f1fdb996f7a9d8d1",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 62,
+              "output_bytes": 60508,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 17,
+          "case": "automatic",
+          "trace": "7d89b993eed66cace42e704b103fd03e8a34bc94b996da9f1070ba36c5e17ad2",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 13,
+              "output_bytes": 24447,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "version": "4.9.3",
+      "shell": "a7f62f606704b055039e229d5a46e589b2b9c4a8699c95eedbcd656ccb876adc",
+      "raw": "202cf1ee33db6e94cf970a565228a90270e8114ea9788775371467bceae02215",
+      "log": "fd579011d175c761056d148fb2e511a1659a284df0ebf21892242cbce363f95a",
+      "exit": 0,
+      "checks": [
+        {
+          "index": 0,
+          "case": "editor",
+          "trace": "492488715f2ac8980590a9591e7e94bd83bee1c1113d9fff5f925060af104427",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 667,
+              "output_bytes": 370607,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 1,
+          "case": "fish_packet_recovery",
+          "trace": "e2810b14f27e18f75babd290f90c4d47d2c0d41c6cb205b31979eacc86c27195",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 7733,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 2,
+          "case": "fish_insert_context",
+          "trace": "4aa83f24e0fce34c63ec9f157287cd2b0b6550034a24ba54ada3887b5a9dde06",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 30,
+              "output_bytes": 9905,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 3,
+          "case": "fish_prompt_binding",
+          "trace": "77f733f28f10a574171956a3d216b4c14eabb6bb76b2aa61a869fac1634693cc",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 5,
+              "output_bytes": 403,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "preserved": "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+          "passed": true
+        },
+        {
+          "index": 4,
+          "case": "fish_bindings",
+          "trace": "494fd014ed0895a1271720094e0ef5a115fbc56b27728d90648ef3dd0d60312d",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 17378,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 34,
+              "output_bytes": 17378,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 41,
+              "output_bytes": 21600,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 5,
+          "case": "fish_commands",
+          "trace": "55feff24bc11cff4ccee7c6ecbeccc7ec31aec476eb2e4243470ad6cf78e6c96",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 23,
+              "output_bytes": 14473,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 6,
+          "case": "fish_trailing_line",
+          "trace": "74867e190a41a2bb0d6597d4352d3e19d49ce3d6876f431efda4c6c22408eca3",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 45,
+              "output_bytes": 7516,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 7,
+          "case": "fish_foreground_snapshot",
+          "trace": "6fa2d962e6322db48c932979e0016272b93554e0bd34ce581b1f74b59853d5e9",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 52,
+              "output_bytes": 10845,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 56,
+              "output_bytes": 17228,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 8,
+          "case": "fish_inline_preference",
+          "trace": "57c2a5de77a402226f221bb1d7dfab9e6c0dc165f6e4771756943c8d6b53719a",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2401,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2401,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 9,
+              "output_bytes": 2401,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 5560,
+              "missing_vi": false,
+              "history": true
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 5560,
+              "missing_vi": false,
+              "history": true
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 4982,
+              "missing_vi": false,
+              "history": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 9,
+          "case": "fish_vi_shortcuts",
+          "trace": "3049483e4f5cf16a1d424ea61f355bd58a2ef01bad3e9291748e671ddd737df8",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 39,
+              "output_bytes": 8943,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": false,
+              "closed": true,
+              "calls": 35,
+              "output_bytes": 4583,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 40,
+              "output_bytes": 14317,
+              "missing_vi": false,
+              "history": false
+            },
+            {
+              "kind": "editor",
+              "automatic": true,
+              "closed": true,
+              "calls": 36,
+              "output_bytes": 9957,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "vi_exercised": true,
+          "passed": true
+        },
+        {
+          "index": 10,
+          "case": "fish_orphan_reply",
+          "trace": "64923a671d89b4e7182f468d89f2aeca23294e8327c50d6600fdcdb1f2620006",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 31,
+              "output_bytes": 42911,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 11,
+          "case": "fish_partial_insert",
+          "trace": "d4e10fadd277bc985efa2768dd778046d012f174fe3d9751483e7450d5a97e7f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 25,
+              "output_bytes": 33055,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 12,
+          "case": "fish_cancel_manual",
+          "trace": "f769a5ca4764d2149e97661c3fb57161c410b128d0003ed23c7fd6833621cedc",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 9926,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 13,
+          "case": "fish_handoff_manual",
+          "trace": "d0f35d09ecd1d8b99d5db477167641f51fc12338816732d90a536a54af57209f",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 8744,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 14,
+          "case": "fish_cancel_auto",
+          "trace": "a9f8656e1460c56e6959e2f7a8e8e467f0a56575235876fbabdf558c5d82a6fb",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 29,
+              "output_bytes": 31656,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 15,
+          "case": "fish_handoff_auto",
+          "trace": "f05707a6179718b1e20c2a85256a00fe35bb1410ee928c19709bbcf35d3e2077",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 21,
+              "output_bytes": 34568,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 16,
+          "case": "check",
+          "trace": "f4e02c03076ed4ea98ce9d647b99defada96c5f28fcf0d5e6f1c6b4fa027d8ae",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": false,
+              "closed": true,
+              "calls": 62,
+              "output_bytes": 60166,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "index": 17,
+          "case": "automatic",
+          "trace": "ffc904a445a11d8b853b38084db993ed3ac572512ea7044a24ab853b4cb29ce8",
+          "status": "ok",
+          "locations": [],
+          "sessions": [
+            {
+              "kind": "session",
+              "automatic": true,
+              "closed": true,
+              "calls": 13,
+              "output_bytes": 14236,
+              "missing_vi": false,
+              "history": false
+            }
+          ],
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "ok": 108,
+  "sessions": 174,
+  "passed": true
+}
