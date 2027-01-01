@@ -1,0 +1,119 @@
+{
+  "diagnostic_only": true,
+  "head": "f84db74daff9135c2f24768ce15bbebe066945d1",
+  "base": "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+  "watch_commit": "634f4a9e2a3713af75b429182400d1a846d42159",
+  "unix_passed": 43,
+  "sources": "1bbc8e75f8f4e599578ef7246d7148632fe1567df393fc975e13a264377db8b5",
+  "fields": [
+    "status",
+    "passed",
+    "failed",
+    "ignored",
+    "measured",
+    "filtered"
+  ],
+  "windows": {
+    "red": {
+      "result": {
+        "sha256": "bb22c80d6ee6e2c17f473b2c24c09434c85881be63978ca8612fab3a15bece9f",
+        "counts": [
+          [
+            "FAILED",
+            1,
+            2,
+            0,
+            0,
+            223
+          ]
+        ],
+        "tests": {
+          "superseded_cache_hit_keeps_already_watched_snapshot": "FAILED",
+          "cancelled_cache_hit_keeps_already_watched_snapshot": "FAILED",
+          "static_result_cannot_approve_unwatched_project_entries": "ok"
+        }
+      },
+      "source": "18f6c64a15b2201fc9a9c674422b7454e8b5b0d404eb2c7df5f294c749888109"
+    },
+    "green": {
+      "result": {
+        "sha256": "e79bb36fc3349f24659aa3cc47c2ab8a0d4641af6545168534427838a3d1186a",
+        "counts": [
+          [
+            "ok",
+            223,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            "ok",
+            27,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "tests": {
+          "superseded_cache_hit_keeps_already_watched_snapshot": "ok",
+          "cancelled_cache_hit_keeps_already_watched_snapshot": "ok",
+          "static_result_cannot_approve_unwatched_project_entries": "ok"
+        }
+      },
+      "source": "1bbc8e75f8f4e599578ef7246d7148632fe1567df393fc975e13a264377db8b5"
+    }
+  },
+  "linux": {
+    "sha256": "c39a12f338e610c2a7ac28c2d3b5eddfa8d9737b8f5774468ce2ab3428090315",
+    "counts": [
+      [
+        "ok",
+        19,
+        0,
+        0,
+        0,
+        164
+      ],
+      [
+        "ok",
+        3,
+        0,
+        0,
+        0,
+        25
+      ]
+    ],
+    "tests": {
+      "superseded_cache_hit_keeps_already_watched_snapshot": "ok",
+      "cancelled_cache_hit_keeps_already_watched_snapshot": "ok",
+      "static_result_cannot_approve_unwatched_project_entries": "ok"
+    }
+  },
+  "drivers": {
+    "di-git-stage.py": "776b9a9702dec039e5b45ddaf435795ba1398d2ab167359b5e92a3f34bd08568",
+    "di-watch-run.py": "0f3cd4fb31af7b1c8dd75e37809722f1a64e503c117423c49cfd7e095fb30cb0",
+    "di-watch-linux.sh": "6ccc10803f8e481101edb0e6501dc8ce4e8988c73eacb9f957f83dc88de31816",
+    "di-watch-prepare.py": "090a21d381ceef272577de4f731b4b779899178ab1387cab42f1f0de7354c01d"
+  },
+  "logs": {
+    "di-watch-run.log": "5643211c2ebfe3def83e64bd1bbaebe48ca2e2eb35f42e7ba961835bb0e1aaad",
+    "di-watch-red.log": "bb22c80d6ee6e2c17f473b2c24c09434c85881be63978ca8612fab3a15bece9f",
+    "di-watch-green.log": "e79bb36fc3349f24659aa3cc47c2ab8a0d4641af6545168534427838a3d1186a",
+    "di-watch-clippy.log": "efc90bddcd4d8260be4bd6467f9a3c8e499f8df980b6be95eb85c44ff0f7145e",
+    "di-actual-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "di-actual-check.log": "5e6da167a0bd9ad40ef9cc19ae045bf0655077b2f446216ba5bf1a88474863d9",
+    "di-watch-linux.log": "64c13afda9ca84027a380b386c7f39c79c4e2a3bc0197348dc0bcedb5c167380",
+    "di-git-stage.log": "631314806f245295d84a544faeafb1f83347d398af4cf1ba963fec35604d7985",
+    "di-red-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "di-green-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "di-linux-watch.log": "c39a12f338e610c2a7ac28c2d3b5eddfa8d9737b8f5774468ce2ab3428090315",
+    "di-linux-unix.log": "caf4298d9cc75b61b16b825456f4ee4a58238e4db5dfd5f7f937ef6998cca57d",
+    "di-linux-clippy.log": "40fc4d13e7559c9668aeaf780dcc1c80775ded88dd7b7b27b2a705ca5e6e01eb",
+    "di-linux-build.log": "3f39abfc5bee18e099fb4f8c2b547651e7ce9919bda7be8024dc74d35d8bbff7"
+  },
+  "clippy": "5e6da167a0bd9ad40ef9cc19ae045bf0655077b2f446216ba5bf1a88474863d9",
+  "format": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "verifier": "d315779a55633572ca65be3cf56ffdfa40229f59a957c48cec78f5c4375b20a2"
+}
