@@ -1,0 +1,131 @@
+{
+  "diagnostic_only": true,
+  "parent": "c1d37f539bd0fe95cc0ded141883e3c35ba5cdb3",
+  "head": "d63001703b5d7a0026d9bfcfabe84f08dc0cc00e",
+  "test_changes": {
+    "red": {
+      "script": "92b0870653c15603fcd5ab6b8ee56bc02932a3faa37b2f3832ae60cc2ebbb9ff",
+      "test": "7d4116d2158dbd66b37f9086f3d4451679c59e462bfcbf3e40ba46ad01de44f5",
+      "results": [
+        {
+          "version": "5.1",
+          "sha256": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "status": 1,
+          "refers_to_function": true,
+          "log": "3d98d15d876d12cca6c593f487279719e8d2d9bd121f5390b12f47495fc1475d"
+        },
+        {
+          "version": "7.6.11",
+          "sha256": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "status": 1,
+          "refers_to_function": true,
+          "log": "e2fd61f3781c0a5438d39b36b00ce94d1658283de369555afcd52ab6b9987ee4"
+        },
+        {
+          "version": "7.7.0",
+          "sha256": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+          "status": 1,
+          "refers_to_function": true,
+          "log": "f7e93acfad213db5ace2c0e5c12d7ae08b520bee6e22e11c6a30d3ae83b1b165"
+        }
+      ]
+    },
+    "green": {
+      "script": "e854109eede10bfdb62d978ccd9fd7372c17501cf9aa3a3f1666dddc91291d32",
+      "test": "7d4116d2158dbd66b37f9086f3d4451679c59e462bfcbf3e40ba46ad01de44f5",
+      "results": [
+        {
+          "version": "5.1",
+          "sha256": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+          "status": 0,
+          "refers_to_function": false,
+          "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb"
+        },
+        {
+          "version": "7.6.11",
+          "sha256": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "status": 0,
+          "refers_to_function": false,
+          "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364"
+        },
+        {
+          "version": "7.7.0",
+          "sha256": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+          "status": 0,
+          "refers_to_function": false,
+          "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364"
+        }
+      ]
+    }
+  },
+  "test_harness": [
+    {
+      "source": "6cc961722ff87951de5f2c624d895834183945f9e9078ddb4a419fd9366fe4b1",
+      "archive": "37ee609ec8fece9b2d0dd47ea04609f36f0a22229560dddf2c2f9ef99c6b1e21",
+      "head": "c1d37f539bd0fe95cc0ded141883e3c35ba5cdb3",
+      "exe": "af26733cae3e4fcfca71e13139bc5730bc9e236d12f38cae3b1aa925eda85ae3"
+    },
+    {
+      "source": "8b3864d60f03e0f5d6788331d36abbc5f859905b5766f6892f94fee1abd70db7",
+      "archive": "37ee609ec8fece9b2d0dd47ea04609f36f0a22229560dddf2c2f9ef99c6b1e21",
+      "head": "c1d37f539bd0fe95cc0ded141883e3c35ba5cdb3",
+      "exe": "c09102edb8aced231cb84643d0e83993ea3bbb1d8939cd22cfeae240bce08f88"
+    }
+  ],
+  "instrumented": [
+    {
+      "archive": "37ee609ec8fece9b2d0dd47ea04609f36f0a22229560dddf2c2f9ef99c6b1e21",
+      "script": "a1542498f1894f00af3777fa8dc25c4d5f511f58e589eb769f30739de5d08520",
+      "exe": "812ad2a0038aed205e5c1aa9dbdf4813e687bfd50d82ff027631c9ff85fbc40f",
+      "baseline": "c1d37f539bd0fe95cc0ded141883e3c35ba5cdb3"
+    },
+    {
+      "adapter": "e854109eede10bfdb62d978ccd9fd7372c17501cf9aa3a3f1666dddc91291d32",
+      "archive": "37ee609ec8fece9b2d0dd47ea04609f36f0a22229560dddf2c2f9ef99c6b1e21",
+      "script": "afeb5f18defc83d46b4f729908ad00f1c22e121781464c53e716e28e166393eb",
+      "exe": "74e65b0d8e1218790928a18f5e0f6caa0fdfee27686341b46865480a177b74db",
+      "baseline": "c1d37f539bd0fe95cc0ded141883e3c35ba5cdb3"
+    }
+  ],
+  "release_build": {
+    "head": "d63001703b5d7a0026d9bfcfabe84f08dc0cc00e",
+    "base": "d63001703b5d7a0026d9bfcfabe84f08dc0cc00e",
+    "driver": "686c565a8b2161282ca35b24935a895f3f61f22247f89e8f47996b66082c96e2",
+    "build_script": "6183d0f30015864d430e62bb0cf6f8c164d3a0f83df5db43cacb9148f53be429",
+    "config": "ef97bbcd0d93c78e4a2cfceef974f637f739ecd2b53cfc7a95dc0f4c1bbb0a51",
+    "profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "exe": "7016e560c77f048262933b2a2adaadee58d5345a367b6f3f9e53eccfd7b98d03",
+    "artifact": "fc245356d39f5ad201a6c74ef4b91289690dcf73fd277cad969d09c28485f241",
+    "rustc": "9a8a529345c2377f0558d65a1327aa81c7f327e88bdfaade069e0d5f73e82064"
+  },
+  "source_digests": {
+    "dp-layout-review.py": "4ee0514830d4adaa06de5d8442c3bb66caa0b538ea8a24284476f1e468d78636",
+    "dp-resize-release-review.py": "e16de84384214d71d25fcada64d87f0eefd6eaf60f666ac132802089b471be39",
+    "dp-resize-review.py": "c509e31954fc3a93d0241393e96958aea45c5af71f49d87674f72651b2a3d752",
+    "dp-hist-verify.py": "f0755ae6461066fc033bcd9fc815ac7eef119e433b899817ea6c50d5bc009705",
+    "dp-resize-base.py": "8c7d405c2a113a61557092b945219b55395709854de60dbdd4a9c9f3d6230da9",
+    "dp-resize-same.py": "cf09d59cc0fcf770458800500b137e0237b3927d342a6be4881cdffe4eacdefb",
+    "dp-recount-screen2.py": "66c25c0764c765fea3adf77efd6514d8fe1d17991d5a6c63e1e58cdd0a78fd75"
+  },
+  "evidence_digests": {
+    "dp-resize-base.json": "e02037f137bf410e1acf53aad0049b9c7433abc82028e4e25e2a0aad0a1aee31",
+    "dp-resize-same.json": "ebb9f233b317986c7584e883baddc1eae9445d002ace91bd8fe768ffb15d0c8a",
+    "dp-layout-trace.json": "d338c5eba960da1173e93d063155a5d9d3dbbbe52c56c0931e81c265f1bb15f5",
+    "dp-layout-limit.json": "508741a7439c6f5df64cc62c2dd25002c411ff64f8c4adeb9e4f50a572031569",
+    "dp-a-clean-built.json": "5956f62607a8aa9c904135130770505440707a50fd6e13ac9787777b2b129f33",
+    "dp-a-clean-run.json": "9584eea8365a25cec6886eb5b835f4d4b73b83fa16a97ec391a398dd0ee22ff5",
+    "dp-adapter-red.json": "ca81a4df00b1e16dfb095ed5898eaadddc28effff603f4b4620d504820cf83f8",
+    "dp-adapter-green.json": "ff68796e7553e4f8ffe6e324b697342507d297f84ca9d788b794b0e91b493057",
+    "dp-verified-screen.json": "8747d95a8b3cb25abf6f2575db7c7441336d3e34215ebf409aa5ad157f0fc65c",
+    "dp-resize-historical.json": "9766d73ebc3a7c4e623878957554f5979c72bc15814837f33f7ecd07dc8704be",
+    "dp-layout-observed.json": "6327a0744941289725cf84f3a487308b6b168a8ce926f33659fcec362d9d5b4c",
+    "dp-resize-replay.json": "4f0f450cc712f3bf06f3daf4d12468e6f97b77ee68813d403f38541ebdc7dedc",
+    "dp-resize-confirmed.json": "281495909b76e4692ab914d3f240c1e38b5e0c54d971097bfbdfc798d5f36b91"
+  }
+}
