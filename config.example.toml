@@ -2,9 +2,11 @@ schema_version = 2
 # Blueberry configuration
 
 [ui]
+language = "auto" # auto | zh-CN | en-US
 max_rows = 8
 width = 0 # 0: adapt to the terminal width
-theme = "dark" # dark, light, high_contrast
+# Omit to inherit terminal text colors on Unix or use the dark theme on Windows.
+# theme = "dark" # dark, light, high_contrast, terminal
 status_bar = true
 descriptions = true
 border = "rounded" # "rounded", "square", or "none"
@@ -28,6 +30,37 @@ dynamic = true
 append_space = true
 up_arrow_history = true
 
+# Enabled categories apply to automatic requests. Ctrl+Space is always manual.
+[trigger]
+command = true
+subcommand = true
+option = true
+path = true
+environment = true
+history = true
+min_chars = 0
+delay_ms = 0
+characters = "" # e.g. "$-/ " to bypass min_chars for enabled categories
+vscode_light = false # turn off automatic requests only when TERM_PROGRAM=vscode
+
+# [tools.git]
+# language = "en-US"
+# [tools.git.trigger]
+# delay_ms = 25
+# option = false
+
+[diagnostics]
+project = true # check project names when explicitly explaining a command
+
+[quick_fix]
+observe = false # direct editor only, in-memory last command, directory and status
+
+# Only used with run --shell bash|zsh|fish --integration enhanced.
+[unix]
+trigger = "F6" # F5 through F12
+hub = "F7"
+automatic = true # Zsh line editor only
+
 [keys]
 trigger = "Ctrl+Space"
 native = "Ctrl+Alt+Space"
@@ -45,6 +78,7 @@ remote_on_demand = true # remote Docker/Kubernetes data requires Ctrl+Alt+D
 cache_seconds = 30
 
 [history]
+native = false # opt in to local shell history for this session
 record = false # opt in to the local per-project command journal
 private = false # disable history and learning in this session
 ignore_psreadline = false # isolate PSReadLine history from the journal
@@ -60,6 +94,10 @@ suggestion_limit = 6
 # dynamic = true
 # help = true
 # resources = "manual" # inherit | automatic | manual | off
+
+# [tools.ros2]
+# live_discovery = false # Linux only. Opt in to ROS graph traffic on the current domain.
+# Uses a temporary system rclpy node. No daemon or setup scripts are started.
 
 [help]
 enabled = true # background help for recognized installations

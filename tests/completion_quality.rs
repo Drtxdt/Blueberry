@@ -84,11 +84,11 @@ impl Suite<'_> {
         }
     }
 
-    fn finish(&mut self, group: &str) {
-        assert_eq!(self.attempted, 50, "{group}");
+    fn finish(&mut self, group: &str, expected: usize) {
+        assert_eq!(self.attempted, expected, "{group}");
         let hits = self.attempted - self.misses.len();
         eprintln!(
-            "{group} {hits}/50 top 3 {:?} {:?}",
+            "{group} {hits}/{expected} top 3 {:?} {:?}",
             self.misses, self.unsafe_edits
         );
         assert!(
@@ -102,6 +102,23 @@ impl Suite<'_> {
 
 #[test]
 fn ranked_commands_and_middle_edits() {
+    check_commands(
+        include_str!("fixtures/completion-quality.txt"),
+        &["[Git]", "[PowerShell]", "[Cargo]", "[Node]", "[Python]"],
+        50,
+    );
+}
+
+#[test]
+fn modules_environments_and_ros_in_powershell_pipelines() {
+    check_commands(
+        include_str!("fixtures/modules-quality.txt"),
+        &["[Python modules]", "[Conda]", "[ROS 2]"],
+        40,
+    );
+}
+
+fn check_commands(cases: &str, expected_groups: &[&str], attempts: usize) {
     let dir = tempfile::tempdir().unwrap();
     let mut suite = Suite {
         root: dir.path(),
@@ -111,13 +128,10 @@ fn ranked_commands_and_middle_edits() {
         unsafe_edits: vec![],
     };
     let mut groups = vec![];
-    for line in include_str!("fixtures/completion-quality.txt")
-        .lines()
-        .filter(|l| !l.is_empty())
-    {
+    for line in cases.lines().filter(|l| !l.is_empty()) {
         if line.starts_with('[') {
             if let Some(&last) = groups.last() {
-                suite.finish(last);
+                suite.finish(last, attempts);
             }
             groups.push(line);
             continue;
@@ -137,11 +151,8 @@ fn ranked_commands_and_middle_edits() {
             label,
         );
     }
-    suite.finish(groups.last().unwrap());
-    assert_eq!(
-        groups,
-        ["[Git]", "[PowerShell]", "[Cargo]", "[Node]", "[Python]"]
-    );
+    suite.finish(groups.last().unwrap(), attempts);
+    assert_eq!(groups, expected_groups);
 }
 
 #[test]
@@ -208,5 +219,5 @@ fn literal_paths_and_quoting() {
             );
         }
     }
-    suite.finish("Paths");
+    suite.finish("Paths", 50);
 }

@@ -17,6 +17,38 @@ struct Observation {
 }
 type ObservedChunk = std::result::Result<Observation, String>;
 
+/// The pinned ConPTY asks for both the inherited cursor and DA1 before
+/// starting its client. Without the latter it waits about a second. Match
+/// only the initial window, CPR, DA1, focus and Win32 input mode sequence.
+/// Never search application output for queries or filter any display bytes.
+#[cfg(any(windows, test))]
+#[derive(Default)]
+struct ConptyOpening(usize);
+
+#[cfg(any(windows, test))]
+impl ConptyOpening {
+    const OPEN: &[u8] = b"\x1b[1t\x1b[6n\x1b[c\x1b[?1004h\x1b[?9001h";
+
+    fn matched(&self) -> bool {
+        self.0 == Self::OPEN.len()
+    }
+
+    fn reply(&mut self, bytes: &[u8]) -> Option<&'static [u8]> {
+        if self.0 >= Self::OPEN.len() {
+            return None;
+        }
+        let rest = &Self::OPEN[self.0..];
+        let n = rest.len().min(bytes.len());
+        if rest[..n] != bytes[..n] {
+            self.0 = usize::MAX;
+            return None;
+        }
+        self.0 += n;
+        // VT100, no optional features.
+        self.matched().then_some(b"\x1b[?1;0c")
+    }
+}
+
 /// Keep the explicit benchmark environment consistent with its actual child.
 /// A requested native path without a frozen model is rejected before spawn.
 pub fn inherit_native_observer_environment(environment: &mut BTreeMap<String, String>) {
@@ -37,6 +69,7 @@ pub fn inherit_native_observer_environment(environment: &mut BTreeMap<String, St
     }
 }
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, VecDeque},
     io::{Read, Write},
     path::{Path, PathBuf},
@@ -44,6 +77,21 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+
+// The shell's prompt snapshot can contain the entire process environment.
+// Only the event and numeric process ID belong on the diagnostic channel.
+// Keep the original message intact for the host's session index.
+pub(crate) fn diagnostic_event(value: &Value) -> Cow<'_, Value> {
+    if value["event"] == "prompt_end" {
+        Cow::Owned(json!({"event":"prompt_end","pid":value["pid"].as_u64()}))
+    } else {
+        Cow::Borrowed(value)
+    }
+}
+
+fn event_evidence(events: &VecDeque<Value>) -> serde_json::Result<Vec<u8>> {
+    serde_json::to_vec_pretty(&events.iter().map(diagnostic_event).collect::<Vec<_>>())
+}
 
 pub struct Harness {
     session: pty::Session,
@@ -54,7 +102,11 @@ pub struct Harness {
     #[cfg(windows)]
     started_at: Instant,
     #[cfg(windows)]
+    opening: ConptyOpening,
+    #[cfg(windows)]
     pub(crate) spawn_qpc: Option<i64>,
+    #[cfg(windows)]
+    pub(crate) spawn_points: pty::SpawnPoints,
     last_output_arrival: Option<Instant>,
     last_output_qpc: Option<i64>,
     diagnostic: bool,
@@ -102,15 +154,25 @@ impl CompletedFrames {
 }
 
 impl Harness {
+    #[cfg(windows)]
+    pub(crate) fn answered_opening(&self) -> bool {
+        self.opening.matched()
+    }
+
     pub fn observe_completed_frames(&mut self) {
         self.completed_frames = Some(CompletedFrames::default());
     }
 
-    pub fn completed_frame(&self) -> Option<(u64, String)> {
+    /// Cursor and soft-wrap metadata from the same complete frame as the menu.
+    pub fn completed_screen(&self) -> Option<(u64, &vt100::Screen)> {
         let frames = self.completed_frames.as_ref()?;
-        let screen = frames.screen.as_ref()?;
+        Some((frames.sequence, frames.screen.as_ref()?))
+    }
+
+    pub fn completed_frame(&self) -> Option<(u64, String)> {
+        let (sequence, screen) = self.completed_screen()?;
         Some((
-            frames.sequence,
+            sequence,
             screen
                 .rows(0, screen.size().1)
                 .collect::<Vec<_>>()
@@ -130,11 +192,11 @@ impl Harness {
         std::fs::write(directory.join("probe-output-tail.bin"), &self.trace)?;
         std::fs::write(
             directory.join("probe-pending-events.json"),
-            serde_json::to_vec_pretty(&self.messages)?,
+            event_evidence(&self.messages)?,
         )?;
         std::fs::write(
             directory.join("probe-interaction-events.json"),
-            serde_json::to_vec_pretty(&self.interaction_events)?,
+            event_evidence(&self.interaction_events)?,
         )?;
         std::fs::write(
             directory.join("probe-capabilities.json"),
@@ -167,7 +229,16 @@ impl Harness {
         let spawn_qpc = diagnostic.then(crate::latency_layers::qpc).transpose()?;
         #[cfg(windows)]
         let started_at = Instant::now();
-        let mut session = pty::spawn(program, args, cwd, env, 30, 120)?;
+        let mut spawn_points = pty::SpawnPoints::default();
+        let mut session = pty::spawn_observed(
+            program,
+            args,
+            cwd,
+            env,
+            30,
+            120,
+            (cfg!(windows) && diagnostic).then_some(&mut spawn_points),
+        )?;
         let mut reader = std::mem::replace(&mut session.reader, Box::new(std::io::empty()));
         let (send, receive) = mpsc::channel();
         #[cfg(windows)]
@@ -247,9 +318,13 @@ impl Harness {
             #[cfg(windows)]
             native,
             #[cfg(windows)]
+            opening: ConptyOpening::default(),
+            #[cfg(windows)]
             started_at,
             #[cfg(windows)]
             spawn_qpc,
+            #[cfg(windows)]
+            spawn_points,
         })
     }
     pub fn send(&mut self, bytes: &[u8]) -> Result<()> {
@@ -385,6 +460,11 @@ impl Harness {
             for reply in replies {
                 self.session.writer.write_all(&reply)?;
             }
+            self.session.writer.flush()?;
+        } else if let Some(reply) = self.opening.reply(&bytes) {
+            // The decoder above must answer CPR first. Native parsers own
+            // their entire reply stream, including device attributes.
+            self.session.writer.write_all(reply)?;
             self.session.writer.flush()?;
         }
         Ok(())
@@ -584,11 +664,87 @@ impl Harness {
             }
             ensure!(
                 Instant::now() < deadline,
-                "Host did not exit normally before timeout; screen:\n{}",
-                self.viewport_contents()
+                "Host did not exit normally before timeout; screen:\n{}\nrecent cursor replies (newest first): {:?}",
+                self.viewport_contents(),
+                self.cursor_replies.iter().rev().take(8).collect::<Vec<_>>()
             );
             let _ = self.pump(Duration::from_millis(50));
         }
+    }
+}
+
+#[cfg(test)]
+mod evidence_tests {
+    use super::*;
+
+    #[test]
+    fn prompt_snapshots_stay_in_the_session() {
+        let prompt = json!({
+            "event":"prompt_end", "pid":42, "cwd":"private", "path":"private",
+            "environment":{"EXAMPLE":"private"}, "extra":"private"
+        });
+        let marker = json!({"event":"prompt_end","pid":42});
+        assert_eq!(diagnostic_event(&prompt).as_ref(), &marker);
+        let buffer = json!({"event":"buffer","line":"git sw","cursor":6});
+        let events = VecDeque::from([prompt, buffer.clone(), marker.clone()]);
+        let saved = event_evidence(&events).unwrap();
+        assert_eq!(
+            serde_json::from_slice::<Value>(&saved).unwrap(),
+            json!([marker, buffer, marker])
+        );
+        assert_eq!(events[0]["environment"]["EXAMPLE"], "private");
+        let invalid = json!({"event":"prompt_end","pid":"private"});
+        assert!(diagnostic_event(&invalid)["pid"].is_null());
+    }
+}
+
+#[cfg(test)]
+mod opening_tests {
+    use super::*;
+
+    #[test]
+    fn virtual_observer_replies_once_after_cpr_across_every_split() {
+        let mut input = ConptyOpening::OPEN.to_vec();
+        input.extend_from_slice(b"shell>\x1b[c");
+        for i in 0..=input.len() {
+            for j in i..=input.len() {
+                let mut opening = ConptyOpening::default();
+                let mut decoder = Decoder::new(String::new());
+                let mut replies = Vec::new();
+                let mut display = Vec::new();
+                for bytes in [&input[..i], &input[i..j], &input[j..]] {
+                    for part in decoder.feed(bytes) {
+                        match part {
+                            Part::Data(data) => display.extend(data),
+                            Part::CursorQuery(false) => replies.extend_from_slice(b"\x1b[1;1R"),
+                            _ => panic!("unexpected terminal control"),
+                        }
+                    }
+                    if let Some(reply) = opening.reply(bytes) {
+                        replies.extend_from_slice(reply);
+                    }
+                }
+                assert!(opening.matched());
+                assert_eq!(replies, b"\x1b[1;1R\x1b[?1;0c");
+                assert_eq!(display, b"\x1b[1t\x1b[c\x1b[?1004h\x1b[?9001hshell>\x1b[c");
+                assert_eq!(opening.reply(ConptyOpening::OPEN), None);
+            }
+        }
+    }
+
+    #[test]
+    fn later_application_queries_and_partial_or_modified_openings_get_no_da1() {
+        for i in 0..ConptyOpening::OPEN.len() {
+            let mut opening = ConptyOpening::default();
+            assert_eq!(opening.reply(&ConptyOpening::OPEN[..i]), None);
+            assert!(!opening.matched());
+            assert_eq!(opening.reply(b"x"), None);
+            assert_eq!(opening.reply(ConptyOpening::OPEN), None);
+            assert!(!opening.matched());
+        }
+        let mut opening = ConptyOpening::default();
+        assert_eq!(opening.reply(b"\x1b[c"), None);
+        assert_eq!(opening.reply(ConptyOpening::OPEN), None);
     }
 }
 

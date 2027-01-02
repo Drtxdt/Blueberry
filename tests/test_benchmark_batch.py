@@ -120,6 +120,56 @@ class BatchTests(unittest.TestCase):
             self.assertEqual(result["status"], "interrupted")
             self.assertFalse(result["measurement_complete"])
 
+    def test_inspection_does_not_guess_when_windows_refuses_identity(self):
+        for step in ("OpenProcess", "GetExitCodeProcess", "GetProcessTimes"):
+            with self.subTest(step=step), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                path = root / "batch.json"
+                BATCH.write(path, dict(status="running", owner=dict(pid=1234, created=1),
+                                       measurement_complete=False, results=[]))
+                before = path.read_bytes()
+                kernel = mock.Mock()
+                kernel.OpenProcess.return_value = None if step == "OpenProcess" else 42
+
+                def exit_code(handle, code):
+                    code._obj.value = 259
+                    return step != "GetExitCodeProcess"
+
+                kernel.GetExitCodeProcess.side_effect = exit_code
+                kernel.GetProcessTimes.return_value = False
+                with mock.patch.object(BATCH, "os", SimpleNamespace(name="nt", replace=os.replace)), \
+                        mock.patch.object(BATCH.ctypes, "WinDLL", create=True, return_value=kernel), \
+                        mock.patch.object(BATCH.ctypes, "get_last_error", create=True, return_value=5), \
+                        mock.patch.object(BATCH.ctypes, "WinError", create=True,
+                                          return_value=PermissionError("access denied")), \
+                        self.assertRaises(PermissionError):
+                    BATCH.inspect(root)
+                self.assertEqual(path.read_bytes(), before)
+                if step != "OpenProcess":
+                    kernel.CloseHandle.assert_called_once_with(42)
+
+    def test_procfs_denial_does_not_mean_process_exit(self):
+        with mock.patch.object(BATCH, "os", SimpleNamespace(name="posix")), \
+                mock.patch.object(Path, "read_text", side_effect=PermissionError), \
+                self.assertRaises(PermissionError):
+            BATCH.process_identity(1234)
+
+    def test_inspection_preserves_completion_during_owner_lookup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "batch.json"
+            owner = dict(pid=1234, created=1)
+            BATCH.write(path, dict(status="running", owner=owner, measurement_complete=False))
+            completed = dict(status="completed", owner=owner, measurement_complete=True)
+
+            def finished(pid):
+                BATCH.write(path, completed)
+                return None
+
+            with mock.patch.object(BATCH, "process_identity", side_effect=finished):
+                self.assertEqual(BATCH.inspect(root), completed)
+            self.assertEqual(BATCH.read(path), completed)
+
     def test_inspection_keeps_live_owner_and_rejects_recycled_identity(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

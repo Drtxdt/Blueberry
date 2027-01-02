@@ -308,6 +308,49 @@ fn ctrl_space_records() -> &'static [u8] {
     b"\x1b[32;5u"
 }
 
+// A timeout before the prompt can precede the mouse helper by several
+// seconds. Report only fixed stage counts, never the screen or event data.
+fn startup_counts(trace: &Path) -> Option<BTreeMap<&'static str, usize>> {
+    use std::io::{BufRead, BufReader, Read};
+    let mut counts = BTreeMap::from([
+        ("child_output_received", 0),
+        ("child_input_write", 0),
+        ("nested_message", 0),
+        ("command_snapshot", 0),
+        ("prompt_end", 0),
+    ]);
+    let file = fs::File::open(trace).ok()?;
+    for line in BufReader::new(file.take(1 << 20)).split(b'\n') {
+        // The producer may still be writing the last record.
+        if let Ok(value) = serde_json::from_slice::<Value>(&line.ok()?)
+            && let Some(name) = value["event"].as_str()
+            && let Some(count) = counts.get_mut(name)
+        {
+            *count += 1;
+        }
+    }
+    Some(counts)
+}
+
+#[test]
+fn startup_counts_ignore_payloads_and_incomplete_records() -> Result<()> {
+    let dir = tempdir()?;
+    let trace = dir.path().join("trace.jsonl");
+    assert!(startup_counts(&trace).is_none());
+    fs::write(
+        &trace,
+        r#"{"event":"child_output_received","data":"prompt_end"}
+{"event":"untrusted"}
+{"event":"child_output_received"}
+{"event":"prompt_end""#,
+    )?;
+    let counts = startup_counts(&trace).unwrap();
+    assert_eq!(counts["child_output_received"], 2);
+    assert_eq!(counts["prompt_end"], 0);
+    assert!(!counts.contains_key("untrusted"));
+    Ok(())
+}
+
 fn start_host() -> Result<RunningHost> {
     let transport = selected_transport()?;
     let cwd = tempdir().context("create terminal-modes working directory")?;
@@ -386,9 +429,21 @@ fn start_host() -> Result<RunningHost> {
     ];
     let mut harness = Harness::start(&program, &args, cwd.path(), &env, token)
         .with_context(|| format!("start {}", program.display()))?;
-    harness
-        .wait_text("PS ", PTY_TIMEOUT)
-        .context("startup phase initial prompt: waiting for PowerShell prompt")?;
+    if let Err(error) = harness.wait_text("PS ", PTY_TIMEOUT) {
+        let reason = match error.downcast_ref::<std::sync::mpsc::RecvTimeoutError>() {
+            Some(std::sync::mpsc::RecvTimeoutError::Timeout) => "timeout",
+            Some(std::sync::mpsc::RecvTimeoutError::Disconnected) => "disconnected",
+            None => "pump error",
+        };
+        let process = harness.process_status();
+        let state = process["state"].as_str().unwrap_or("unknown");
+        let ready = harness.capabilities().is_some_and(|v| v["ready"] == true);
+        let counts = startup_counts(&data_dir.path().join("trace.jsonl"));
+        bail!(
+            "startup phase initial prompt: waiting for PowerShell prompt, {reason}, \
+             transport={transport}, host={state}, ready={ready}, first MiB of trace={counts:?}"
+        );
+    }
     // Prompt and lazy command-snapshot events can arrive in either order.
     // Keep every readiness fact instead of discarding a snapshot while
     // waiting for the prompt. Only ready=true capabilities qualify.
@@ -839,7 +894,7 @@ fn conpty_native_mouse_passthrough_for_external_program() -> Result<()> {
 fn mouse_passthrough(native: bool) -> Result<()> {
     let mut host = start_host()?;
     let helper_executable = std::env::current_exe().context("locate terminal-modes test exe")?;
-    let log_path = host._cwd.path().join("mouse-input-records.log");
+    let log_path = host._data_dir.path().join("mouse-input-records.log");
     let command = format!(
         "$env:{MOUSE_HELPER_LOG_ENV} = {}; $env:{MOUSE_HELPER_MODE_ENV} = '{}'; & {} --exact --ignored --nocapture conpty_mouse_input_record_helper",
         ps_quote(&log_path),

@@ -1,6 +1,84 @@
+--- a/PSReadLine/ConsoleLib.cs
++++ b/PSReadLine/ConsoleLib.cs
+@@ -19,5 +19,8 @@
+         private static Lazy<Func<bool, ConsoleKeyInfo>> _readKeyMethod = new Lazy<Func<bool, ConsoleKeyInfo>>(
+             () => _readKeyOverride == null ? Console.ReadKey : _readKeyOverride);
+
++        internal static bool EditorReadsConsole =>
++            _readKeyOverride == null && _readKeyMethod.Value.Method.DeclaringType == typeof(Console);
++
+         public int CursorLeft
+         {
 --- a/PSReadLine/ReadLine.cs
 +++ b/PSReadLine/ReadLine.cs
-@@ -167,8 +167,11 @@
+@@ -87,29 +87,31 @@
+             return runspace?.ConnectionInfo != null;
+         }
+
+-        private void ReadOneOrMoreKeys()
++        private void ReadAvailableKeys(bool afterWake)
+         {
+             _readkeyStopwatch.Restart();
++            _editorRefillPending = false;
++            bool stop = false;
+-            while (_console.KeyAvailable)
++            int remaining = -1;
++            while (EditorInputAvailable(afterWake, ref remaining, out var head))
+             {
+-                // _charMap is only guaranteed to accumulate input while KeyAvailable
+-                // returns false. Make sure to check KeyAvailable after every ProcessKey call,
+-                // and clear it in a loop in case the input was something like ^[[1 which can
+-                // be 3, 2, or part of 1 key depending on timing.
+-                _charMap.ProcessKey(_console.ReadKey());
+-                while (_charMap.KeyAvailable)
+-                {
+-                    var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
+-                    _lastNKeys.Enqueue(key);
+-                    _queuedKeys.Enqueue(key);
+-                }
+-                if (_readkeyStopwatch.ElapsedMilliseconds > 2)
++                var input = _console.ReadKey();
++                stop = EditorQueueKey(input, afterWake);
++                if (!stop && head.Down != 0)
++                    stop = EditorReadPairs(head, input, afterWake, ref remaining);
++                if (stop || _readkeyStopwatch.ElapsedMilliseconds > 2)
+                 {
++                    _editorRefillPending = !stop && _editorReadBurst && _queuedKeys.Count > 1 && System.Environment.OSVersion.Platform == System.PlatformID.Win32NT;
+                     // Don't spend too long in this loop if there are lots of queued keys
+                     break;
+                 }
+             }
+-
++        }
++
++        private void ReadOneOrMoreKeys()
++        {
++            if (_editorTraceEnabled) _editorDecodedQpc = _editorDrainQpc = 0;
++            ReadAvailableKeys(_editorReadBurst && _editorRefillPending && _queuedKeys.Count == 1);
+             if (_queuedKeys.Count == 0)
+             {
+                 while (!_charMap.KeyAvailable)
+@@ -140,9 +142,18 @@
+                 while (_charMap.KeyAvailable)
+                 {
+-                    var key = PSKeyInfo.FromConsoleKeyInfo(_charMap.ReadKey());
++                    var key = EditorMapKey(_charMap.ReadKey(), _editorReadBurst ? _boundText : null);
+                     _lastNKeys.Enqueue(key);
+                     _queuedKeys.Enqueue(key);
+                 }
++                if (_editorTraceEnabled && _queuedKeys.Count == 1)
++                    _editorDecodedQpc = Stopwatch.GetTimestamp();
++                // A blocked ReadKey returns just the first character of a
++                // paste. Collect only keys already available, within the same
++                // bounded budget as the nonblocking read above.
++                if (_editorReadBurst && _queuedKeys.Count == 1 && EditorPrintable(_queuedKeys.Peek()))
++                    ReadAvailableKeys(true);
+             }
++            if (_editorTraceEnabled && _editorDecodedQpc != 0)
++                _editorDrainQpc = Stopwatch.GetTimestamp();
+         }
+
+@@ -167,8 +178,11 @@
              }
          }
  
@@ -8,21 +86,24 @@
 -        {
 +        internal static PSKeyInfo ReadKey(bool editorSafePoint = false)
 +        {
-+            if (editorSafePoint && _singleton.EditorHasQueuedKey())
++            if (editorSafePoint && _singleton.EditorCanDequeue())
 +                return _singleton._queuedKeys.Dequeue();
 +
              // Reading a key is handled on a different thread.  During process shutdown,
              // PowerShell will wait in it's ConsoleCtrlHandler until the pipeline has completed.
              // If we're running, we're most likely blocked waiting for user input.
-@@ -184,6 +187,7 @@
+@@ -182,8 +196,10 @@
+             // be unblocked and instead blocks on events we control.
+
              // First, set an event so the thread to read a key actually attempts to read a key.
++            _singleton._editorReadBurst = editorSafePoint && _singleton.EditorStartBurst();
              _singleton._readKeyWaitHandle.Set();
  
 +            var editorWaitHandles = _singleton.EditorWaitHandles(editorSafePoint);
              int handleId;
              System.Management.Automation.PowerShell ps = null;
  
-@@ -197,7 +201,12 @@
+@@ -197,7 +213,12 @@
                      //   - 300ms - to process events if we're idle
                      //   - processing of events is requested externally
                      //   - ReadLine cancellation is requested externally
@@ -36,7 +117,7 @@
                      if (handleId != WaitHandle.WaitTimeout && handleId != EventProcessingRequested)
                          break;
  
-@@ -237,12 +246,14 @@
+@@ -237,12 +258,14 @@
                              // and rerender if so.
                              var console = _singleton._console;
                              var y = console.CursorTop;
@@ -51,7 +132,7 @@
                          }
                      }
                  }
-@@ -361,7 +372,7 @@
+@@ -361,7 +384,7 @@
  
                      _singleton._cancelReadCancellationToken = cancellationToken;
                      _singleton._requestKeyWaitHandles[2] = _singleton._cancelReadCancellationToken.WaitHandle;
@@ -60,18 +141,19 @@
                  }
                  catch (OperationCanceledException)
                  {
-@@ -480,7 +491,8 @@
+@@ -480,8 +503,9 @@
                  var moveToLineCommandCount = _moveToLineCommandCount;
                  var moveToEndOfLineCommandCount = _moveToEndOfLineCommandCount;
  
 -                var key = ReadKey();
-+                var key = ReadKey(editorSafePoint: true);
-+                if (EditorProcessKey(key)) continue;
 -                ProcessOneKey(key, _dispatchTable, ignoreIfNoAction: false, arg: null);
-+                EditorDispatchKey(key);
++                var key = ReadKey(editorSafePoint: true);
++                if (EditorProcessKey(key, out var resolvedKey)) continue;
++                EditorDispatchKey(key, resolvedKey);
                  if (_inputAccepted)
                  {
-@@ -552,6 +564,7 @@
+                     return MaybeAddToHistory(_buffer.ToString(), _edits, _undoEditIndex);
+@@ -552,6 +576,7 @@
                          _moveToLineDesiredColumn = -1;
                      }
                  }
@@ -79,13 +161,102 @@
              }
          }
  
+@@ -581,5 +606,5 @@
+-        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg)
++        void ProcessOneKey(PSKeyInfo key, Dictionary<PSKeyInfo, KeyHandler> dispatchTable, bool ignoreIfNoAction, object arg, ConsoleKeyInfo? resolvedKey = null)
+         {
+-            var consoleKey = key.AsConsoleKeyInfo();
++            var consoleKey = resolvedKey ?? key.AsConsoleKeyInfo();
+
+             // Our dispatch tables are built as much as possible in a portable way, so for example,
 --- a/PSReadLine/Render.cs
 +++ b/PSReadLine/Render.cs
-@@ -107,6 +107,6 @@
+@@ -107,6 +107,7 @@
              // If there are a bunch of keys queued up, skip rendering if we've rendered
              // recently.
 -            if (_queuedKeys.Count > 10 && (_lastRenderTime.ElapsedMilliseconds < 50))
-+            if ((_queuedKeys.Count > 10 || _editorDeferTextRender) && (_lastRenderTime.ElapsedMilliseconds < 50))
++            if ((_queuedKeys.Count > 10 && _lastRenderTime.ElapsedMilliseconds < 50) ||
++                (_editorDeferTextRender && (_lastRenderTime.ElapsedMilliseconds < 50 || EditorInTextBurst())))
              {
                  // We won't render, but most likely the tokens will be different, so make
                  // sure we don't use old tokens, also allow garbage to get collected.
+@@ -634,6 +635,15 @@
+             lineInfoForRendering.PseudoPhysicalLineOffset = pseudoPhysicalLineOffset;
+         }
+
++        private bool EditorCanBatchPaint()
++        {
++            var registration = _editorIntegration;
++            return registration != null && registration.Active && registration.BatchText &&
++                registration.QueuedBefore != null && _options.EditMode == EditMode.Windows &&
++                Environment.OSVersion.Platform == PlatformID.Win32NT &&
++                _console.GetType() == typeof(Internal.VirtualTerminal);
++        }
++
+         private void ReallyRender(RenderData renderData, string defaultColor)
+         {
+             string activeColor = "";
+@@ -677,12 +687,19 @@
+             int logicalLineStartIndex = logicalLine;
+             int physicalLineStartCount = physicalLine;
+
++            // A single VT write can include the line, its trailing blanks and
++            // both color changes when no intervening cursor motion is needed.
++            bool batchLine = renderLines.Length == 1 && previousRenderLines.Length <= 1 &&
++                logicalLine == 0 && previousLogicalLine == 0 && physicalLine == 0 &&
++                previousPhysicalLine == 0 && EditorCanBatchPaint();
++            bool resetWritten = false;
++
+             for (; logicalLine < renderLines.Length; logicalLine++)
+             {
+                 if (logicalLine != logicalLineStartIndex) _console.Write("\n");
+
+                 var lineData = renderLines[logicalLine];
+-                _console.Write(lineData.line);
++                if (!batchLine) _console.Write(lineData.line);
+
+                 physicalLine += PhysicalLineCount(lineData.columns, logicalLine == 0, out int lenLastLine);
+
+@@ -725,6 +742,20 @@
+                     }
+                 }
+
++                if (batchLine)
++                {
++                    if (physicalLine == 1 && previousPhysicalLine <= physicalLine &&
++                        previousLogicalLine == previousRenderLines.Length)
++                    {
++                        _console.Write(string.Concat(lineData.line, defaultColor,
++                            lenToClear > 0 ? Spaces(lenToClear) : string.Empty, "\x1b[0m"));
++                        activeColor = defaultColor;
++                        resetWritten = true;
++                        continue;
++                    }
++                    _console.Write(lineData.line);
++                }
++
+                 if (lenToClear > 0)
+                 {
+                     UpdateColorsIfNecessary(defaultColor);
+@@ -763,7 +794,7 @@
+             physicalLine -= pseudoPhysicalLineOffset;
+
+             // Reset the colors after we've finished all our rendering.
+-            _console.Write("\x1b[0m");
++            if (!resetWritten) _console.Write("\x1b[0m");
+
+             if (_initialY + physicalLine > bufferHeight)
+             {
+@@ -1045,7 +1076,11 @@
+         internal Point ConvertOffsetToPoint(int offset)
+         {
++            return ConvertOffsetToPointForWidth(offset, _console.BufferWidth);
++        }
++
++        private Point ConvertOffsetToPointForWidth(int offset, int bufferWidth)
++        {
+             int x = _initialX;
+             int y = _initialY;
+
+-            int bufferWidth = _console.BufferWidth;
+             var continuationPromptLength = LengthInBufferCells(Options.ContinuationPrompt);

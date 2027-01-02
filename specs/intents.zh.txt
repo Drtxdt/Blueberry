@@ -1,0 +1,54 @@
+git-create 创建分支 新起分支 开分支 开个新分支 建分支 chuangjianfenzhi kaifenzhi
+git-switch 换分支 切分支 切到分支 切换到分支 huanfenzhi
+git-status 查看状态 工作区状态 仓库状态 看看状态 chakanzhuangtai ckzt
+git-log 看历史 提交记录 查询提交 提交历史 chakantijiaolishi tijiaojilu tjls
+git-diff 文件差异 看改动 对比改动 比较修改 chakanchayi chakangaidong
+git-stage 添加文件 暂存文件 加入暂存区 zancunwenjian zcwj
+git-undo 撤回提交 撤销提交 回退提交 chexiaotijiao cxtj
+cargo-test 跑测试 测试项目 单元测试 测试用例 yunxingceshi paoceshi danyuanceshi
+cargo-build 构建工程 编译工程 编译项目 bianyixiangmu goujianxiangmu gjxm
+cargo-check 检查编译 类型检查 检查项目 jianchabianyi jcby
+cargo-format 格式检查 代码格式 检查格式 jianchageshi jcgs
+cargo-release 发布构建 发布版 编译发行版 fabuban fbb
+cargo-tree 依赖关系 依赖树 查看依赖树 chakanyilaishu ckyls
+npm-run 执行脚本 跑脚本 项目脚本 启动脚本 运行项目脚本 yunxingjiaoben zhixingjiaoben zxjb
+pnpm-run 执行脚本 跑脚本 运行项目脚本 运行脚本 yunxingpnpmjiaoben yxpnpmjb
+npm-scripts 查看脚本 脚本列表 列出脚本 liechujiaoben lcjb
+npm-test 项目测试 测试脚本 运行测试 yunxingxiangmuceshi yxxmcs
+npm-deps 依赖列表 直接依赖 查看依赖 chakanzhijieyilai ckzjyl
+compose-up 启动服务 启动容器 拉起服务 启动编排 qidongfuwu qidongrongqi
+compose-logs 看容器日志 服务日志 跟踪服务日志 chakanrongqirizhi genzongrizhi fwrz
+compose-exec 进入服务 进入容器 容器终端 jinrufuwu jinrurongqi jrfw
+uv-venv 虚拟环境 创建环境 新建虚拟环境 chuangjianxunihuanjing xnhj
+uv-sync 同步包 安装依赖 同步依赖 tongbuyilai tbyl
+uv-run 跑脚本 运行脚本 执行脚本 yunxingpythonjiaoben yxpythonjb
+python-pip-list 已安装的包 列出包 查看安装包 liechubao lcb
+python-test 运行测试 跑测试 测试文件 yunxingzhidingceshi yxzdcs
+ps-find 搜文件 找文件 查文件 搜索文件 sousuowenjian sswj
+ps-search 搜内容 搜文本 查找内容 文件内搜索 chazhaoneirong cznr
+ps-location 进入目录 更换目录 切换路径 qiehuanmulu qhml
+ps-process 查看进程 进程列表 找进程 chazhaojincheng czjc
+ps-open 读文件 打开文件内容 读取文件 duquwenjian dqwj
+ps-tail 跟随日志 日志尾部 查看日志末尾 chakanrizhimowei ckrzmw
+ps-hash 文件校验 计算哈希 文件摘要 jisuanhaxi jshx
+rg-search 搜项目代码 全文检索 查代码 quanwenjiansuo qwjs
+codex-review 看代码 代码审查 代码评审 shenchadaima daimashencha
+files-ls-lah 点文件 隐藏目录 隐藏文件列表 目录列表
+files-pwd-p 当前路径 当前目录 真实路径 工作目录 目录的绝对路径
+files-find 递归文件列表 所有文件 目录内文件
+files-find-empty 空文件夹 目录为空 文件夹为空 空目录
+files-tree-l-2 文件夹结构 目录层次 树状目录 查看文件树
+files-du-sh 目录多大 目录容量 文件夹大小 目录有多大
+text-tail-n-50 末尾行 末尾内容 最后几行 文件尾部
+text-wc-l 文件总行数 多少行 行数统计
+text-sort-u 去掉重复行 去掉 重复行删除 排序去重
+system-uptime 运行时长 开机时长 启动多久 多长时间 负载均值
+system-pgrep-a 匹配进程 查找进程 进程命令 进程参数
+system-lsblk-f 文件系统类型 磁盘挂载 分区类型
+system-systemd-analyze-blame 开机慢 最慢 服务开机 启动慢 启动排行
+network-hostname-s 本机名称 主机叫什么 机器名字 什么名字 计算机名
+packages-apt-cache-policy 版本优先级 软件源优先级 可用版本 优先级
+packages-dpkg-s 提供文件 文件归属 软件提供 路径对应包 查找路径
+terminal-which-a 程序装在哪 命令在哪 命令路径 安装位置
+files-realpath 完整路径 文件全路径 路径规范化
+terminal-man 联机手册 帮助页 命令帮助 手册页

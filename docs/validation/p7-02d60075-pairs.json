@@ -1,0 +1,88 @@
+{
+  "diagnostic_only": true,
+  "units": "ms",
+  "order": "ABBABAAB",
+  "initial_summary": "63066b3c4e700d65d3ecf1584da3e808373a6bc0b6be2ba7073645cbde269859",
+  "initial_analysis": "9ba517bd18a890f34dbabbabd67e1845829a9eb5abf373ae355a512507245e02",
+  "trace": "811df87b40ac4acc4b9ae0442a9e97fcf69568b84af65864d60a8ab962086371",
+  "current_analysis": "422145a4c938c45670cccf78d35e9ca009e861d0c5e4c41f7eb9674a5fbbd248",
+  "current_probe": "b73f6d279b868a3a43fee82212217595465d6e71eda9298f1daec3ed6b239c84",
+  "all_prior_fields_unchanged": true,
+  "within_session_first_minus_median_later": {
+    "blocks": {
+      "1-A": {
+        "n": 36,
+        "median": 1.0438499999999997,
+        "p95": 5.4989,
+        "first_longer": 36,
+        "first_over_half_ms_longer": 35
+      },
+      "2-B": {
+        "n": 36,
+        "median": 0.014099999999999946,
+        "p95": 6.5348,
+        "first_longer": 21,
+        "first_over_half_ms_longer": 13
+      },
+      "3-B": {
+        "n": 36,
+        "median": 0.032800000000000024,
+        "p95": 0.34129999999999994,
+        "first_longer": 24,
+        "first_over_half_ms_longer": 0
+      },
+      "4-A": {
+        "n": 36,
+        "median": 0.9533000000000001,
+        "p95": 8.762,
+        "first_longer": 36,
+        "first_over_half_ms_longer": 36
+      },
+      "5-B": {
+        "n": 36,
+        "median": 0.04310000000000025,
+        "p95": 2.8412999999999995,
+        "first_longer": 21,
+        "first_over_half_ms_longer": 7
+      },
+      "6-A": {
+        "n": 36,
+        "median": 1.2935999999999996,
+        "p95": 8.7209,
+        "first_longer": 36,
+        "first_over_half_ms_longer": 36
+      },
+      "7-A": {
+        "n": 36,
+        "median": 1.1739,
+        "p95": 4.0264,
+        "first_longer": 36,
+        "first_over_half_ms_longer": 35
+      },
+      "8-B": {
+        "n": 36,
+        "median": 0.16544999999999999,
+        "p95": 1.7219,
+        "first_longer": 22,
+        "first_over_half_ms_longer": 7
+      }
+    },
+    "pool": {
+      "A": {
+        "n": 144,
+        "median": 1.1111499999999999,
+        "p95": 7.2101999999999995,
+        "first_longer": 144,
+        "first_over_half_ms_longer": 142
+      },
+      "B": {
+        "n": 144,
+        "median": 0.04125000000000001,
+        "p95": 2.3096,
+        "first_longer": 88,
+        "first_over_half_ms_longer": 27
+      }
+    }
+  },
+  "review": "f8892abdda35cbc7ec703f69999c54d84687c5c5a04f81ac9300b9f50a3c608a"
+}

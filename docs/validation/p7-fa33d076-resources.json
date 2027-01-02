@@ -1,0 +1,507 @@
+{
+  "source": "fa33d076335403cba04bdc9044a33395eb30c5d9",
+  "exe": "D34F2009025A929E566A81B2C5666408677D18F0553922CAFC6F9870B531813F",
+  "scope": "development-only, same isolated profiles as hot reports, ordered sessions per profile",
+  "editors": {
+    "ps51-2.0.0": {
+      "ps": "5.1.26100.10248",
+      "sessions": [
+        {
+          "mode": "plain",
+          "repeat": 0,
+          "duration_s": 30.313341,
+          "cpu_percent_one_core": 0.05154496133207513,
+          "working_set_median_bytes": 94097408,
+          "private_median_bytes": 73244672
+        },
+        {
+          "mode": "beta6",
+          "repeat": 0,
+          "duration_s": 30.237664,
+          "cpu_percent_one_core": 0.05167396460686957,
+          "working_set_median_bytes": 222461952,
+          "private_median_bytes": 180494336
+        },
+        {
+          "mode": "candidate",
+          "repeat": 0,
+          "duration_s": 30.267468,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 127184896,
+          "private_median_bytes": 93708288
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 0,
+          "duration_s": 30.039382,
+          "cpu_percent_one_core": 0.05201505144147107,
+          "working_set_median_bytes": 177983488,
+          "private_median_bytes": 156807168
+        },
+        {
+          "mode": "beta6",
+          "repeat": 1,
+          "duration_s": 30.054417,
+          "cpu_percent_one_core": 0.2079561224160699,
+          "working_set_median_bytes": 222724096,
+          "private_median_bytes": 180801536
+        },
+        {
+          "mode": "candidate",
+          "repeat": 1,
+          "duration_s": 30.340252,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 127725568,
+          "private_median_bytes": 94085120
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 1,
+          "duration_s": 30.309654,
+          "cpu_percent_one_core": 0.10310246229663378,
+          "working_set_median_bytes": 177201152,
+          "private_median_bytes": 157585408
+        },
+        {
+          "mode": "plain",
+          "repeat": 1,
+          "duration_s": 30.28855,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 94224384,
+          "private_median_bytes": 73629696
+        },
+        {
+          "mode": "candidate",
+          "repeat": 2,
+          "duration_s": 30.1069,
+          "cpu_percent_one_core": 0.15569520349662033,
+          "working_set_median_bytes": 127852544,
+          "private_median_bytes": 94384128
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 2,
+          "duration_s": 30.313257,
+          "cpu_percent_one_core": 0.3092706270395161,
+          "working_set_median_bytes": 178352128,
+          "private_median_bytes": 158740480
+        },
+        {
+          "mode": "plain",
+          "repeat": 2,
+          "duration_s": 30.258991,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 94273536,
+          "private_median_bytes": 73498624
+        },
+        {
+          "mode": "beta6",
+          "repeat": 2,
+          "duration_s": 30.338062,
+          "cpu_percent_one_core": 0.3090177653274987,
+          "working_set_median_bytes": 148951040,
+          "private_median_bytes": 106786816
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 3,
+          "duration_s": 30.28039,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 176984064,
+          "private_median_bytes": 156491776
+        },
+        {
+          "mode": "plain",
+          "repeat": 3,
+          "duration_s": 30.207651,
+          "cpu_percent_one_core": 0.051725305938384245,
+          "working_set_median_bytes": 93831168,
+          "private_median_bytes": 72916992
+        },
+        {
+          "mode": "beta6",
+          "repeat": 3,
+          "duration_s": 30.328074,
+          "cpu_percent_one_core": 0.051519921602934886,
+          "working_set_median_bytes": 150183936,
+          "private_median_bytes": 108134400
+        },
+        {
+          "mode": "candidate",
+          "repeat": 3,
+          "duration_s": 30.275877,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 127635456,
+          "private_median_bytes": 94216192
+        },
+        {
+          "mode": "plain",
+          "repeat": 4,
+          "duration_s": 30.047514,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 94195712,
+          "private_median_bytes": 73482240
+        },
+        {
+          "mode": "beta6",
+          "repeat": 4,
+          "duration_s": 30.344099,
+          "cpu_percent_one_core": 0.3089562848014332,
+          "working_set_median_bytes": 222318592,
+          "private_median_bytes": 180367360
+        },
+        {
+          "mode": "candidate",
+          "repeat": 4,
+          "duration_s": 30.30664,
+          "cpu_percent_one_core": 0.10311271823381989,
+          "working_set_median_bytes": 128036864,
+          "private_median_bytes": 94605312
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 4,
+          "duration_s": 30.280805,
+          "cpu_percent_one_core": 0.05160034498818299,
+          "working_set_median_bytes": 177635328,
+          "private_median_bytes": 156966912
+        }
+      ],
+      "passed": true
+    },
+    "ps51-2.4.5": {
+      "ps": "5.1.26100.10248",
+      "sessions": [
+        {
+          "mode": "plain",
+          "repeat": 0,
+          "duration_s": 30.160638,
+          "cpu_percent_one_core": 0.15541780087952914,
+          "working_set_median_bytes": 95338496,
+          "private_median_bytes": 73912320
+        },
+        {
+          "mode": "beta6",
+          "repeat": 0,
+          "duration_s": 30.260726,
+          "cpu_percent_one_core": 0.05163458421861585,
+          "working_set_median_bytes": 149348352,
+          "private_median_bytes": 106614784
+        },
+        {
+          "mode": "candidate",
+          "repeat": 0,
+          "duration_s": 30.103123,
+          "cpu_percent_one_core": 0.10380982592656814,
+          "working_set_median_bytes": 128372736,
+          "private_median_bytes": 93974528
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 0,
+          "duration_s": 30.292717,
+          "cpu_percent_one_core": 0.10316010940847598,
+          "working_set_median_bytes": 178139136,
+          "private_median_bytes": 157011968
+        },
+        {
+          "mode": "beta6",
+          "repeat": 1,
+          "duration_s": 30.290369,
+          "cpu_percent_one_core": 0.05158405334437526,
+          "working_set_median_bytes": 150454272,
+          "private_median_bytes": 107712512
+        },
+        {
+          "mode": "candidate",
+          "repeat": 1,
+          "duration_s": 30.360729,
+          "cpu_percent_one_core": 0.205858035924355,
+          "working_set_median_bytes": 129527808,
+          "private_median_bytes": 95141888
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 1,
+          "duration_s": 30.267116,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 179539968,
+          "private_median_bytes": 159358976
+        },
+        {
+          "mode": "plain",
+          "repeat": 1,
+          "duration_s": 30.234251,
+          "cpu_percent_one_core": 0.05167979800445728,
+          "working_set_median_bytes": 95432704,
+          "private_median_bytes": 74211328
+        },
+        {
+          "mode": "candidate",
+          "repeat": 2,
+          "duration_s": 30.01349,
+          "cpu_percent_one_core": 0.05205992441478714,
+          "working_set_median_bytes": 129097728,
+          "private_median_bytes": 95002624
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 2,
+          "duration_s": 30.309698,
+          "cpu_percent_one_core": 0.10310231296495617,
+          "working_set_median_bytes": 178958336,
+          "private_median_bytes": 158191616
+        },
+        {
+          "mode": "plain",
+          "repeat": 2,
+          "duration_s": 30.178061,
+          "cpu_percent_one_core": 0.15532806991590303,
+          "working_set_median_bytes": 95555584,
+          "private_median_bytes": 74153984
+        },
+        {
+          "mode": "beta6",
+          "repeat": 2,
+          "duration_s": 30.239629,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 150216704,
+          "private_median_bytes": 107409408
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 3,
+          "duration_s": 30.192362,
+          "cpu_percent_one_core": 0.20700599639403502,
+          "working_set_median_bytes": 179146752,
+          "private_median_bytes": 157855744
+        },
+        {
+          "mode": "plain",
+          "repeat": 3,
+          "duration_s": 30.265106,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 95416320,
+          "private_median_bytes": 74027008
+        },
+        {
+          "mode": "beta6",
+          "repeat": 3,
+          "duration_s": 30.260452,
+          "cpu_percent_one_core": 0.051635052096727294,
+          "working_set_median_bytes": 150401024,
+          "private_median_bytes": 107675648
+        },
+        {
+          "mode": "candidate",
+          "repeat": 3,
+          "duration_s": 30.200049,
+          "cpu_percent_one_core": 0.051738326992372276,
+          "working_set_median_bytes": 128638976,
+          "private_median_bytes": 94228480
+        },
+        {
+          "mode": "plain",
+          "repeat": 4,
+          "duration_s": 30.202898,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 95227904,
+          "private_median_bytes": 73818112
+        },
+        {
+          "mode": "beta6",
+          "repeat": 4,
+          "duration_s": 30.252033,
+          "cpu_percent_one_core": 0.10329884173438351,
+          "working_set_median_bytes": 223387648,
+          "private_median_bytes": 180920320
+        },
+        {
+          "mode": "candidate",
+          "repeat": 4,
+          "duration_s": 30.218162,
+          "cpu_percent_one_core": 0.051707314638840804,
+          "working_set_median_bytes": 128397312,
+          "private_median_bytes": 94490624
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 4,
+          "duration_s": 30.349988,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 179449856,
+          "private_median_bytes": 158035968
+        }
+      ],
+      "passed": true
+    },
+    "ps7-2.4.5": {
+      "ps": "7.7.0",
+      "sessions": [
+        {
+          "mode": "plain",
+          "repeat": 0,
+          "duration_s": 30.298788,
+          "cpu_percent_one_core": 0.051569719894866556,
+          "working_set_median_bytes": 111564800,
+          "private_median_bytes": 42047488
+        },
+        {
+          "mode": "beta6",
+          "repeat": 0,
+          "duration_s": 30.134272,
+          "cpu_percent_one_core": 0.15555378429802902,
+          "working_set_median_bytes": 190599168,
+          "private_median_bytes": 94691328
+        },
+        {
+          "mode": "candidate",
+          "repeat": 0,
+          "duration_s": 30.264834,
+          "cpu_percent_one_core": 0.10325514948133996,
+          "working_set_median_bytes": 145993728,
+          "private_median_bytes": 64909312
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 0,
+          "duration_s": 30.296313,
+          "cpu_percent_one_core": 0.36101752234976553,
+          "working_set_median_bytes": 194994176,
+          "private_median_bytes": 127053824
+        },
+        {
+          "mode": "beta6",
+          "repeat": 1,
+          "duration_s": 30.261591,
+          "cpu_percent_one_core": 0.3614317532601136,
+          "working_set_median_bytes": 175452160,
+          "private_median_bytes": 78901248
+        },
+        {
+          "mode": "candidate",
+          "repeat": 1,
+          "duration_s": 30.055527,
+          "cpu_percent_one_core": 0.10397422147330321,
+          "working_set_median_bytes": 146391040,
+          "private_median_bytes": 65064960
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 1,
+          "duration_s": 30.192223,
+          "cpu_percent_one_core": 0,
+          "working_set_median_bytes": 193009664,
+          "private_median_bytes": 124264448
+        },
+        {
+          "mode": "plain",
+          "repeat": 1,
+          "duration_s": 30.22905,
+          "cpu_percent_one_core": 0.10337737968359985,
+          "working_set_median_bytes": 106452992,
+          "private_median_bytes": 37269504
+        },
+        {
+          "mode": "candidate",
+          "repeat": 2,
+          "duration_s": 30.170994,
+          "cpu_percent_one_core": 0.05178815208720256,
+          "working_set_median_bytes": 146249728,
+          "private_median_bytes": 65171456
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 2,
+          "duration_s": 30.129355,
+          "cpu_percent_one_core": 0.10371944467062659,
+          "working_set_median_bytes": 197521408,
+          "private_median_bytes": 128225280
+        },
+        {
+          "mode": "plain",
+          "repeat": 2,
+          "duration_s": 30.260485,
+          "cpu_percent_one_core": 0.10326999225673336,
+          "working_set_median_bytes": 111695872,
+          "private_median_bytes": 42266624
+        },
+        {
+          "mode": "beta6",
+          "repeat": 2,
+          "duration_s": 30.260274,
+          "cpu_percent_one_core": 0.20654141990557376,
+          "working_set_median_bytes": 190709760,
+          "private_median_bytes": 94343168
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 3,
+          "duration_s": 30.262281,
+          "cpu_percent_one_core": 0.46468737459223663,
+          "working_set_median_bytes": 198148096,
+          "private_median_bytes": 128274432
+        },
+        {
+          "mode": "plain",
+          "repeat": 3,
+          "duration_s": 30.035076,
+          "cpu_percent_one_core": 0.20809003169374324,
+          "working_set_median_bytes": 111767552,
+          "private_median_bytes": 42340352
+        },
+        {
+          "mode": "beta6",
+          "repeat": 3,
+          "duration_s": 30.108728,
+          "cpu_percent_one_core": 0.10379050324335026,
+          "working_set_median_bytes": 190910464,
+          "private_median_bytes": 94773248
+        },
+        {
+          "mode": "candidate",
+          "repeat": 3,
+          "duration_s": 30.243276,
+          "cpu_percent_one_core": 0.10332875416666587,
+          "working_set_median_bytes": 145272832,
+          "private_median_bytes": 64233472
+        },
+        {
+          "mode": "plain",
+          "repeat": 4,
+          "duration_s": 30.253796,
+          "cpu_percent_one_core": 0.05164641191899629,
+          "working_set_median_bytes": 111013888,
+          "private_median_bytes": 41693184
+        },
+        {
+          "mode": "beta6",
+          "repeat": 4,
+          "duration_s": 30.26059,
+          "cpu_percent_one_core": 0.25817407713234836,
+          "working_set_median_bytes": 190210048,
+          "private_median_bytes": 93835264
+        },
+        {
+          "mode": "candidate",
+          "repeat": 4,
+          "duration_s": 30.279913,
+          "cpu_percent_one_core": 0.15480559823410586,
+          "working_set_median_bytes": 146538496,
+          "private_median_bytes": 65482752
+        },
+        {
+          "mode": "inshellisense",
+          "repeat": 4,
+          "duration_s": 30.239755,
+          "cpu_percent_one_core": 0.05167039302518147,
+          "working_set_median_bytes": 197025792,
+          "private_median_bytes": 127655936
+        }
+      ],
+      "passed": true
+    }
+  },
+  "public_beta6_sha256": "C27404F61D5C96AEB2EDF236DC0F25B033A45E50B825E7369D73521C73C7FB86",
+  "inshellisense_sha256": "9A4EB5F1C29C6A2E93852EAD46B999E284A6A5CA8BAB4D4E241D587D025A52DE"
+}

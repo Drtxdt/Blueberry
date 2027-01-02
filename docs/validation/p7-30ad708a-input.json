@@ -1,0 +1,223 @@
+{
+  "diagnostic_only": true,
+  "program": "f9ebfbe05e964f9e8928cfacb917ba42d4bfb939",
+  "base": "30ad708ac13e0c716d62cab449e405df04d901cc",
+  "driver": "07289DDEED705B1AD5A15643D4DFDAB99C86DD544B5D6F342A6BDF31F823019B",
+  "runner": "41c1d601ed3c92c0d7187e1428845510c98eb70b2f201330046683aa44716e01",
+  "binary_manifest": "46E9BA505473D68F252270B8ADB11384F6528CF90EA168E704A61322B2E6A094",
+  "package": "BE93C685565C42C5DF4D15288BC531CF25FF914DC2464FE8497CDA9E5AA35331",
+  "checks": {
+    "ps51-2.0.0": {
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "native_module": "56B02111F8C59A67AA10A06C6DED3C014FBC4C0BEE485C51AB71D2D6D81C6D26",
+      "program": "599A89905DF2F21E6EC9FB4272DC07161325A2B8674AFB81BA41526A7C34C52C",
+      "version": "2.0.0",
+      "tests": [
+        {
+          "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "exit": 0,
+          "passed": true,
+          "log": "AE67099470240F671B3F51EEF95718EBA09E1AA2526E56809EBD53EE0A3151AD",
+          "seconds": 2.2512771999999472
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "exit": 0,
+          "passed": true,
+          "log": "506360D8A39C05DE6612A819FBFF8D842E533798CE6B46D3AF7E8AD805010F56",
+          "seconds": 5.917712700000038
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+          "exit": 0,
+          "passed": true,
+          "log": "ADBDF454356EE3E2D12D3CFCC4F3FCA17EAB92E2D4E392501B77214E0595A8E1",
+          "seconds": 2.2583662999999774
+        },
+        {
+          "test": "direct_runtime_builtin_rebinding_takes_priority_over_menu_accept",
+          "exit": 0,
+          "passed": true,
+          "log": "AB26678817B26BFC80132A9D201BEB1C1E720494AE14AEEDB70512CC5B46216B",
+          "seconds": 1.254192900000021
+        },
+        {
+          "test": "direct_dismiss_external_program_and_ctrl_c_restore_shell",
+          "exit": 0,
+          "passed": true,
+          "log": "6DC4EDB42FD05CC15DD3005608249BC420913AAFC925D0AD160F92F82C1B2AA7",
+          "seconds": 1.2793162000000393
+        },
+        {
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "exit": 0,
+          "passed": true,
+          "log": "ED6C710C45E4C40A5AD01349EF7F9C1D7A448CECF762A9888772AC423794DB7F",
+          "seconds": 4.55379099999999
+        }
+      ]
+    },
+    "ps51-2.4.5": {
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "native_module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "program": "599A89905DF2F21E6EC9FB4272DC07161325A2B8674AFB81BA41526A7C34C52C",
+      "version": "2.4.5",
+      "tests": [
+        {
+          "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "exit": 0,
+          "passed": true,
+          "log": "9FCF6AC2329711B2E8DB5783826A276BC141A8AAAB6886E87559DE722D053D22",
+          "seconds": 1.5566709999999944
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "exit": 0,
+          "passed": true,
+          "log": "D9E3C1AFF3CF6A2B1D77E9CD51F8E443DD55B0B1DD652694C8E23BA0CF571DDB",
+          "seconds": 6.1762602000000015
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+          "exit": 0,
+          "passed": true,
+          "log": "F58EDF3F97B68CCA07E1053EA1516066891426D6CADFC96010A3D4EC372D2516",
+          "seconds": 2.4014574999999923
+        },
+        {
+          "test": "direct_runtime_builtin_rebinding_takes_priority_over_menu_accept",
+          "exit": 0,
+          "passed": true,
+          "log": "CCFC8CDE8E4464A002C5ABF25DFED2BFC9C28836CAA88102FE95C2FA019B4281",
+          "seconds": 1.1614569000000188
+        },
+        {
+          "test": "direct_dismiss_external_program_and_ctrl_c_restore_shell",
+          "exit": 0,
+          "passed": true,
+          "log": "67ADB3EBC546D6B00A2DE8175AA89CF8A99BD0A5BD840E6F06DA1E0E0995C6CB",
+          "seconds": 1.2511020999999687
+        },
+        {
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "exit": 0,
+          "passed": true,
+          "log": "ED69E55B43B9290CE3872E9FB6C4EB1BFEAE4F3D72154DF3F8E907315EEABF40",
+          "seconds": 4.246162999999967
+        }
+      ]
+    },
+    "ps7-2.4.5": {
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "native_module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "program": "599A89905DF2F21E6EC9FB4272DC07161325A2B8674AFB81BA41526A7C34C52C",
+      "version": "2.4.5",
+      "tests": [
+        {
+          "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "exit": 0,
+          "passed": true,
+          "log": "7677BBB097B27AAA38F2680C5A20D8BACF7272380AD539FF326A7DCF07AF61D2",
+          "seconds": 1.9380497000000219
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "exit": 0,
+          "passed": true,
+          "log": "D622F88C434F4C3D80FAB8D2D24BCAE9F28B2C9F98A9C22476E9A8339DF1FB6D",
+          "seconds": 6.470479099999977
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+          "exit": 0,
+          "passed": true,
+          "log": "999ECE254319AF980411D96D06FA4FDEEBBC997F4D27B4B09CEDFDEFE3D34AE4",
+          "seconds": 2.7932049000000347
+        },
+        {
+          "test": "direct_runtime_builtin_rebinding_takes_priority_over_menu_accept",
+          "exit": 0,
+          "passed": true,
+          "log": "914C7070FFBA78E5EF97C8B008591EDED4296F23DED27BF90A50697CA951DA7F",
+          "seconds": 1.399499599999956
+        },
+        {
+          "test": "direct_dismiss_external_program_and_ctrl_c_restore_shell",
+          "exit": 0,
+          "passed": true,
+          "log": "D4A907AEC29F92E25DD12A2193EA240C7A4C707710D9259752428FD18F463673",
+          "seconds": 1.396832800000027
+        },
+        {
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "exit": 0,
+          "passed": true,
+          "log": "1AF46FFE42049376A9F60B68C3F797ECDECF6C2241EDB971E29A1CE01B75E8AA",
+          "seconds": 4.893787999999972
+        }
+      ]
+    },
+    "ps77-2.4.5": {
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "native_module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "program": "599A89905DF2F21E6EC9FB4272DC07161325A2B8674AFB81BA41526A7C34C52C",
+      "version": "2.4.5",
+      "tests": [
+        {
+          "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "exit": 0,
+          "passed": true,
+          "log": "5EFBB0CAB1A9F25471A55D4A049C9C2B022475BE5F1DD4E35554F171ABD9B6B6",
+          "seconds": 1.768632700000012
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "exit": 0,
+          "passed": true,
+          "log": "C4F136E5FB4BE7A812B405963DB72A58FC134F1ACC631BE130FDD05AD0D1838D",
+          "seconds": 6.066378099999952
+        },
+        {
+          "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+          "exit": 0,
+          "passed": true,
+          "log": "9286FA3E073713A417819ECA905E78B58E084B7BC7FF2249B0A5B82192A652E5",
+          "seconds": 2.7147173999999836
+        },
+        {
+          "test": "direct_runtime_builtin_rebinding_takes_priority_over_menu_accept",
+          "exit": 0,
+          "passed": true,
+          "log": "AB26678817B26BFC80132A9D201BEB1C1E720494AE14AEEDB70512CC5B46216B",
+          "seconds": 1.2551164999999855
+        },
+        {
+          "test": "direct_dismiss_external_program_and_ctrl_c_restore_shell",
+          "exit": 0,
+          "passed": true,
+          "log": "67ADB3EBC546D6B00A2DE8175AA89CF8A99BD0A5BD840E6F06DA1E0E0995C6CB",
+          "seconds": 1.245476100000019
+        },
+        {
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "exit": 0,
+          "passed": true,
+          "log": "475D044C6848CD6592C0EC290623DE7A8157840F3166D715E72FE1D87E19FD3E",
+          "seconds": 4.746875700000032
+        }
+      ]
+    }
+  },
+  "failed": 0,
+  "planned": 24,
+  "interrupted_before_samples": true,
+  "inputs": {
+    "dn-try-editor.json": "8789adf94f6d63d29c883e24ff450cbeae59d0d8e4b49edaa06f437740f7e5e8",
+    "dn-try-stage.json": "f9c3e5fa8fac9ee3b617b1efff9501897861cb2b86a8bfb46ceff7d861ab4f91",
+    "dn-deploy-pair.py": "fff0f187478b7d37ecf8143188fbd4c8350556840d263ea3fd3bea0db3f9e2de",
+    "dn-conpty-binary.json": "46e9ba505473d68f252270b8adb11384f6528cf90ea168e704a61322b2e6a094",
+    "dn-try-text.json": "990bb97ff862f2d39cfb394266f0f51b4930d382211bbbd0722aac809cce40a7",
+    "dn-screen-conpty2/screen.json": "2ea10aa9ceb383d3b16b366b083d901f128a3dcb72a0397f5495cb45a0cd3cc1"
+  },
+  "review": "8a8d0c21e95ced39b331fe64dd71c0ac15861c11647927c1ed1f9cc001d62371"
+}

@@ -1,0 +1,212 @@
+{
+  "control": {
+    "commit": "9d06ba802720f990c8d9611954f0ba44f06c5f7f",
+    "win": "60335548F3CD38742627BF6A54D778FE409AB4CA5D0DB9BB9CE677D544857F0C",
+    "parent_only": true,
+    "editor": "blueberry-editor-v1.16",
+    "source": "91cdad2cb8b8843a7b9e00b63cb59cd2f79c1c805ad28244d596f5f867584490",
+    "candidate": "325a0ad803d63189129a1f45589b18bc8f3758d5",
+    "control_script": "dd8523261332038b4b3de0fc69c68e264485d01c21cdfcd9abbfb78d1e6f2468",
+    "log": "76c43f03dcf87770f5efce18b35e07719a656ca1b85c9d43196a099920205999"
+  },
+  "previous": {
+    "commit": "325a0ad803d63189129a1f45589b18bc8f3758d5",
+    "tar": "5d5149138785a7b5a8db00a52426bc8f9e6081c3c2b1227a0859115875fd5f68",
+    "linux": "f5bcf43a8c6ade4d985db34e126573a2471a15633c6fe2ddd0c99f66cf221135",
+    "win": "8930C7BDCB9424A5315FB237152BFB8C4ECB37F8427DCAFAC079FFCAAD2D1D90",
+    "zip": "64F2122DE022157A3742EE88C3CDB22E27BCC7E7B035A1339B55972A1916F88A"
+  },
+  "earlier_checks": {
+    "cargo.log": {
+      "sha": "077936f9f80ac2e279a79f84afc8a8505ef2a7b60c269f659675d215dc5fa1f3",
+      "groups": 19,
+      "passed": 367,
+      "ignored": 11
+    },
+    "clippy.log": {
+      "sha": "ad78dd1d4bf5156a3e21e3aa1d899efda0e813598d750dfcd61ac2c838d82e4b",
+      "incremental_cache_copy": 6
+    },
+    "desktop-2.0.0-disable-0.log": {
+      "sha": "10a3dc338c5257cbcbdd87f0866b2165c0cde4d84b1f44ee97bf3fe4a7a3c6f4",
+      "groups": 1,
+      "passed": 1,
+      "ignored": 0
+    },
+    "desktop-2.0.0-disable-1.log": {
+      "sha": "5ae595ed961a135893c65096e01728b2990b13e5b44315d5af7b602fbb0f7f1f",
+      "groups": 1,
+      "passed": 1,
+      "ignored": 0
+    },
+    "desktop-2.4.5-disable-0.log": {
+      "sha": "083b29f2395db17bd54fa054b6ef2d3c976a3f5c0cb6ba30ab39c0b4257a80be",
+      "groups": 1,
+      "passed": 1,
+      "ignored": 0
+    },
+    "desktop-2.4.5-disable-1.log": {
+      "sha": "1fd09e4348e3b6af8bca6c7d578117770ddb24f16b7f6d741eb9ec8e064ad60b",
+      "groups": 1,
+      "passed": 1,
+      "ignored": 0
+    },
+    "keys-2.0.0.log": {
+      "sha": "2ca03d2d3a9e454beb8b5213435becfaf3ec8d3c5b7bf4428856c5b4ac8ec8e9",
+      "groups": 1,
+      "passed": 3,
+      "ignored": 0
+    },
+    "keys-2.4.5.log": {
+      "sha": "34152fd357ba9bab341f00ffd0bd21ee667131f98a26de1d12f50311803b878a",
+      "groups": 1,
+      "passed": 3,
+      "ignored": 0
+    },
+    "long-ps51-200.log": {
+      "sha": "b8bf68cf21b0f6ae3d71080d66417e017b4ea6415cff781a53d74db68ef51c5b",
+      "groups": 1,
+      "passed": 1,
+      "ignored": 0
+    },
+    "long-ps51-245.log": {
+      "sha": "5394c6b6350040339cd17730bd44725dbb4f684042b7aa5054a8ec9471e88926",
+      "groups": 1,
+      "passed": 1,
+      "ignored": 0
+    },
+    "long-ps7-245.log": {
+      "sha": "1945b86403147d4d728655b36b3451078c3a93f1901e6c2a8de7493573b3d834",
+      "groups": 1,
+      "passed": 1,
+      "ignored": 0
+    },
+    "bn-python": {
+      "sha": "6495c9ea85fae9d477a32b19df92dfccb8374c2fbba736b083434c02ec25f786",
+      "passed": 213,
+      "skipped": 30
+    },
+    "bn-python-2": {
+      "sha": "0dc4eb2be4231b991815f05f85cce3c7cc7241ba6ce32d39fe62546115b77dec",
+      "passed": 213,
+      "skipped": 30
+    }
+  },
+  "current": {
+    "commit": "c45a1ce9d96b870e9fc029e56bdb9b78c5ddc92e",
+    "tar": "c9d128737548bb3574a361786c2867bb99aea38738290054356eeae108a4107b",
+    "linux": "a4750c795d1f9312d849ede3e395c36f77c7367cbc64617a9fec049c2c314d45",
+    "win": "A0D9E8A0ED5F5078F4AB1CDAF25716181433726B416B72C178ADE0D55EC122A5",
+    "zip": "99A4D9CAEDED30AA2BC36EAB95087379478EEA954A5DD427E6B7A6B60E31E812"
+  },
+  "current_checks": {
+    "bo-guard-core.log": {
+      "passed": 259,
+      "ignored": 3,
+      "sha": "edcc2efa7926f36e875db1c73c7eb2bc4d786cf51fde3b87fe08b6d632d2b5b6"
+    },
+    "bo-guard-burst.log": {
+      "passed": 1,
+      "ignored": 0,
+      "sha": "cef1cd3593775b6b193c21f7875ac03a56bf874029e71e7eacecbb179f3063bf"
+    },
+    "bo-linux-dev-core.log": {
+      "passed": 217,
+      "ignored": 0,
+      "sha": "82d62133931845b4b53fa62a0328effd841971ceeb7378d3524959a5323c2d94"
+    },
+    "python": {
+      "passed": 215,
+      "skipped": 30,
+      "sha": "9a617bd14d4d029267cbe9ab6b4618f3a06d0a0d21bcc0b88d892c1eac554a81"
+    },
+    "clippy": {
+      "passed": true,
+      "sha": "8a395097349f6a69d78bfd4c9218a8c39d91d9153bead636f447d875142514be",
+      "incremental_cache_copy": 6
+    },
+    "pwsh": {
+      "binary": "5552b9274a47967dde1945e13d4355c81b291f7d83b4c5f22584956a6c4cadef",
+      "checksums": "479325fc249877a774e86be8274c8b16528a56761ec175fc8934c932ce6a747e",
+      "steps": [
+        "core 0",
+        "build 0",
+        "editing 0",
+        "locales 0",
+        "collector 0"
+      ]
+    }
+  },
+  "pwsh": {
+    "bn": {
+      "pty": {
+        "loaded": "blueberry-editor-v1.17",
+        "expected": [
+          "blueberry-editor-v1.16"
+        ],
+        "private_bridge": false,
+        "warning": true,
+        "other_editor": true,
+        "version": true,
+        "raw": "2350b8d6c79a9620c6f00afbda1781d5d55b0f24f259f835f827b650f2f79081",
+        "exe": "f5bcf43a8c6ade4d985db34e126573a2471a15633c6fe2ddd0c99f66cf221135"
+      },
+      "probe": "e77f622cfdbfc8e5205ad7d965a446a988b84adfbeb6b016c10f8cf5119244ea",
+      "host": "7.6.6",
+      "checksums": "763153689c04af3b317daae2bb01623c284a03c1d17fd6d6479757f6cc4c2eba",
+      "suite": "52f9f119673c09f73247849fd55ec1b2b3ab22f6534beb5bc1b3de356d702caf",
+      "isolated": true,
+      "tests": {
+        "ubuntu 24.04": {
+          "image": "0a520c2f424aa79631969b0ab1baf83b0b769810f5eb810fb0a5890004ba23ee",
+          "log": "626f527404e62c7d720b857f28373e254c3c21ba6251e226da550cdb9df21360",
+          "editing_exit": 1,
+          "collector_exit": 1,
+          "locales_exit": 1
+        },
+        "debian 13": {
+          "image": "aadbce93fe47d8a7a13e6ee30c8db7e4b7c087824bb3d8d73e67190e89185fad",
+          "log": "cf32d9aec228e76529c6e18580efbb4e26d31475e6ee2c669abd9de6e689cb86",
+          "editing_exit": 1,
+          "collector_exit": 1,
+          "locales_exit": 1
+        }
+      }
+    },
+    "bo": {
+      "pty": {
+        "loaded": "blueberry-editor-v1.17",
+        "expected": [
+          "blueberry-editor-v1.17"
+        ],
+        "private_bridge": true,
+        "warning": false,
+        "other_editor": false,
+        "version": true,
+        "raw": "dbd36d4aec93b8fecdf5343431f9e44f1d7522119f94644871735452b9f08beb",
+        "exe": "a4750c795d1f9312d849ede3e395c36f77c7367cbc64617a9fec049c2c314d45"
+      },
+      "probe": "c6cdd866ed53eed2084b01f3b8542800e19599ba67f4634b35a977913d679f21",
+      "host": "7.6.6",
+      "checksums": "c46b912f2baa7766b37edd70419e04a3efd9c6a118ba58282eaec1365b8d37bd",
+      "suite": "576981becd829c379762f64d13a645953e09a3cd2b4208fe4b56c0d1de81a647",
+      "isolated": true,
+      "tests": {
+        "ubuntu 24.04": {
+          "image": "0a520c2f424aa79631969b0ab1baf83b0b769810f5eb810fb0a5890004ba23ee",
+          "log": "b0dce60fa2e084af705dd5610ef85a8bb545550ce7ec65f4762d7ce10ca1540b",
+          "editing_exit": 0,
+          "collector_exit": 0,
+          "locales_exit": 0
+        },
+        "debian 13": {
+          "image": "aadbce93fe47d8a7a13e6ee30c8db7e4b7c087824bb3d8d73e67190e89185fad",
+          "log": "909c50eee9bc207d1546720c95b226dba3083f992e26694e7ac8dad5cc4442eb",
+          "editing_exit": 0,
+          "collector_exit": 0,
+          "locales_exit": 0
+        }
+      }
+    }
+  }
+}

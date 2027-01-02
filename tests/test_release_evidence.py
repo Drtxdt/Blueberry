@@ -24,6 +24,114 @@ def statistics(value, count):
     return {"samples": [value] * count, "median": value, "p95": value, "unit": "ms"}
 
 
+def nested_probe(transport, variant, shell, editor, runtime, commit, digest):
+    """A short, complete beta-probe run that misses the direct host's reference limits."""
+    def series(latency, count=30):
+        return dict(statistics(latency, count), available=True)
+
+    scenarios = []
+    for name in sorted(validator.SCENARIOS):
+        dynamic = name in ("cargo", "git", "js", "path")
+        stages = dict(input_echo=1.0, first_menu=2.0, first_candidate_menu=6.0,
+                      complete_candidate_menu=32.0, navigation=0.5)
+        extra = series(32.0) if dynamic else dict(available=False, missing=True, samples=[], unit="ms")
+        group = dict(
+            queries=30, sessions=3, actual_host_mode=["nested"] * 3, actual_transport=[transport] * 3,
+            automatic_menu=[False] * 3, shell_versions=[shell] * 3, psreadline_versions=[editor] * 3,
+            native_observers=[None] * 3, hot_preparation_status=[{"source": "nested_adapter_readiness"}] * 3,
+            first_query=series(45.0, 3), first_dynamic_query=series(45.0, 3) if dynamic else extra,
+            editors=[dict(conpty=runtime, terminal_restore="reserved_below_input")] * 3,
+            transport_ineligible_hot_queries=0,
+            missing=dict(input_echo=0, first_menu=0, first_candidate_menu=0, dynamic_complete_menu=0),
+            observations=[dict(stages, dynamic_complete_menu=32.0 if dynamic else None)] * 30,
+            dynamic_complete_menu=extra, transport_eligible_dynamic_complete_menu=extra,
+            transport_eligible_complete_candidate_menu=series(32.0), transport_eligible_first_candidate_menu=series(6.0),
+            **{key: series(value) for key, value in stages.items()})
+        acceptance = dict(status="failed", metric="complete_candidate_menu", expected_samples=30,
+                          observed_samples=30, p95_limit_ms=20.0, first_candidate_p95_ms=6.0,
+                          navigation_p95_ms=0.5, statistics=series(32.0))
+        pairs = [dict(session=i, queries=10, miss_complete=True, hit_complete=True, rewritten_on_hit=False,
+                      miss_transport=[transport], hit_transport=[transport]) for i in range(3)]
+        scenarios.append(dict(name=name, dynamic=dynamic, cache=dict(pairs=pairs), cache_hit=group, cache_miss=group,
+                              acceptance=dict(cache_miss=acceptance, cache_hit=acceptance)))
+    return dict(
+        schema=2, candidate_stage_schema=2, scenarios=scenarios, diagnostic_only=False,
+        probe_source_commit=commit, probe_source_dirty=False, probe_build_profile="release",
+        probe_executable_sha256=digest, profile_mode="preserved", no_history=True,
+        descriptions=variant != "osc_without_descriptions", queries_per_session=10, samples_per_cache_mode=30,
+        sessions_per_cache_mode=3, minimum_acceptance_samples_per_cache_mode=300,
+        acceptance_sample_count_ok=False, actual_transports=[transport] * 36,
+        overall=dict(first_query=series(45.0, 36), first_dynamic_query=series(45.0, 24),
+                     input_echo=series(1.0, 360), complete_dynamic_menu=series(32.0, 240)),
+        target=dict(status="failed", reasons=["short batch", "slow aggregate"] + ["slow cell"] * 12,
+                    complete_dynamic_menu=series(32.0, 240), complete_dynamic_menu_p95_ms=32.0,
+                    hot_menu=series(32.0, 360), hot_menu_p95_ms=32.0,
+                    limits=dict(startup_increment_p50_ms=50.0, first_candidate_p95_ms=8.0,
+                                hot_menu_p95_ms=20.0, navigation_p95_ms=8.0)))
+
+
+class StandaloneEditorTests(unittest.TestCase):
+    def setUp(self):
+        def digest(data):
+            return hashlib.sha256(data).hexdigest()
+
+        self.members = {}
+        self.bridge = b"bridge"
+        self.editors = dict(direct_module_tree=1, files=[],
+                            standalone_cache={"version": 1, "bridge_sha256": digest(self.bridge)})
+        for version in ("2.0.0", "2.4.5"):
+            root = f"direct-editors/{version}/PSReadLine/{version}/"
+            self.members[root + "direct-bridge.dll"] = self.bridge
+            source = {"PSReadLine.psd1": b"@{\r\nRootModule = 'PSReadLine.psm1'\r\n}",
+                      "PSReadLine.psm1": b"# Original script\r\n",
+                      "netstd/support.dll": version.encode("ascii")}
+            for name, data in source.items():
+                self.editors["files"].append(dict(version=version, path=name, sha256=digest(data)))
+                self.members[root + name] = data
+            self.members[root + "PSReadLine.psd1"] = (
+                b"@{\r\nRequiredAssemblies = 'direct-bridge.dll'\r\nRootModule = 'PSReadLine.psm1'\r\n}")
+            self.members[root + "PSReadLine.psm1"] += (
+                b"\r\n[Blueberry.Direct.Bridge]::PrepareDirectModule([Microsoft.PowerShell.PSConsoleReadLine])\r\n")
+        self.root = "direct-editors/2.4.5/PSReadLine/2.4.5/"
+
+    @staticmethod
+    def check(files, editors):
+        from io import BytesIO
+        buf = BytesIO()
+        with zipfile.ZipFile(buf, "w") as output:
+            for path, content in files.items():
+                output.writestr(path, content)
+        with zipfile.ZipFile(buf) as archive:
+            validator.check_direct_editors(archive, editors)
+
+    def test_standalone_tree_or_legacy_package(self):
+        self.check(self.members, self.editors)
+        self.check({}, {})
+        with self.assertRaisesRegex(ValueError, "missing build identity"):
+            self.check(self.members, {})
+        with self.assertRaisesRegex(ValueError, "unknown standalone"):
+            self.check(self.members, dict(self.editors, direct_module_tree=2))
+
+    def test_exact_members_and_contents(self):
+        for name in ("PSReadLine.psd1", "PSReadLine.psm1", "netstd/support.dll", "direct-bridge.dll"):
+            key = self.root + name
+            with self.subTest(file=name):
+                contents = dict(self.members)
+                contents[key] = b"changed" + contents[key]
+                with self.assertRaisesRegex(ValueError, "content mismatch"):
+                    self.check(contents, self.editors)
+                del contents[key]
+                with self.assertRaisesRegex(ValueError, "files differ"):
+                    self.check(contents, self.editors)
+        with self.assertRaisesRegex(ValueError, "files differ"):
+            self.check({**self.members, self.root + "extra.psm1": b""}, self.editors)
+
+    def test_standalone_templates_must_load_the_bridge(self):
+        for name in ("PSReadLine.psd1", "PSReadLine.psm1"):
+            with self.subTest(file=name), self.assertRaisesRegex(ValueError, "missing"):
+                self.check({**self.members, self.root + name: b""}, self.editors)
+
+
 class ReleaseEvidenceTests(unittest.TestCase):
     def test_diagnostic_or_unfrozen_probe_cannot_qualify(self):
         environment = dict(machine_id='machine', power_policy='balanced', profile_sha256='a', terminal_rows=30, terminal_columns=120)
@@ -355,9 +463,14 @@ esac
                     "executable_sha256": self.exe_hash, "shell": "C:\\Windows\\" + shell,
                     "host_mode": "nested", "transport": transport, "transport_degraded": False,
                     "trace": "disabled", "os_cache_cleared": False,
-                    "correctness_status": "passed", "samples_per_group": 30,
-                    "groups": {name: {mode: statistics(32.0, 30) for mode in ("cache_hit", "cache_miss")} for name in validator.SCENARIOS},
                 }
+                if validator.V1_GATES:
+                    nested.update(nested_probe(transport, variant, shell_version, psreadline, self.runtime,
+                                               self.commit, self.exe_hash))
+                else:
+                    nested.update(correctness_status="passed", samples_per_group=30, groups={
+                        name: {mode: statistics(32.0, 30) for mode in ("cache_hit", "cache_miss")}
+                        for name in validator.SCENARIOS})
                 filename = f"nested-{profile}-{variant}.json"
                 (self.root / filename).write_text(json.dumps(nested), encoding="utf-8")
                 self.evidence["nested_compatibility_reports"][profile][variant] = filename
@@ -750,6 +863,43 @@ esac
         reason = "explicitly record" if validator.VERSION in validator.USER_TRIAL_WAIVERS else "No user trial waiver"
         with self.assertRaisesRegex(ValueError, reason):
             validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)
+
+    @unittest.skipUnless(validator.V1_GATES, "1.0 uses raw nested probe reports")
+    def test_nested_probe_rejects_incomplete_or_inconsistent_evidence(self):
+        profile, variant = "ps7-2.4.5", "osc_without_descriptions"
+        path = self.root / self.evidence["nested_compatibility_reports"][profile][variant]
+        raw = path.read_text(encoding="utf-8")
+        for field, bad in (
+            ("correctness_status", "passed"), ("probe_source_commit", "0" * 40),
+            ("descriptions", True), ("samples_per_cache_mode", 29), ("actual_transports.0", "pipe"),
+            ("samples_per_cache_mode", 10001), ("scenarios.0.cache_miss.first_query.samples", []),
+            ("scenarios.0.cache_hit.first_dynamic_query.median", 7), ("overall.first_query.p95", 14),
+            ("overall.first_dynamic_query.samples.0", 22), ("overall.input_echo.samples.2", 3),
+            ("overall.complete_dynamic_menu.median", 9), ("target.reasons", []),
+            ("scenarios.1.name", "cargo"), ("scenarios.0.cache.pairs.1.rewritten_on_hit", True),
+            ("scenarios.0.cache.pairs.1.hit_transport.0", "pipe"),
+            ("scenarios.0.cache_hit.shell_versions.1", "5.1"), ("scenarios.0.cache_hit.psreadline_versions.0", "2.0.0"),
+            ("scenarios.0.cache_miss.actual_host_mode.2", "direct"),
+            ("scenarios.0.cache_miss.editors.0.conpty.mode", "system"),
+            ("scenarios.0.cache_hit.hot_preparation_status", []), ("scenarios.0.cache_hit.missing.input_echo", 1),
+            ("scenarios.0.cache_hit.observations", []), ("scenarios.0.cache_hit.observations.0.navigation", None),
+            ("scenarios.0.cache_hit.observations.1.dynamic_complete_menu", None),
+            ("scenarios.0.cache_miss.first_candidate_menu.samples.2", 32.0),
+            ("scenarios.0.cache_miss.transport_eligible_complete_candidate_menu.samples.2", 1.0),
+            ("scenarios.0.cache_miss.navigation.p95", 2.0), ("scenarios.0.acceptance.cache_hit.status", "passed"),
+            ("target.hot_menu.samples.1", 17.0), ("target.complete_dynamic_menu_p95_ms", 19.0),
+            ("target.limits.hot_menu_p95_ms", 40.0), ("target.status", "passed"),
+        ):
+            with self.subTest(field=field):
+                report = json.loads(raw)
+                owner = report
+                parts = [int(k) if k.isdigit() else k for k in field.split(".")]
+                for key in parts[:-1]:
+                    owner = owner[key]
+                owner[parts[-1]] = bad
+                path.write_text(json.dumps(report), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    validator.check_nested(path, self.exe_hash, profile, variant)
 
     def test_nested_32_ms_is_reported_without_failing_direct_gate(self):
         validator.verify(self.evidence_path, self.package, self.commit, self.beta6_package)

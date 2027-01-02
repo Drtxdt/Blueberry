@@ -1,0 +1,397 @@
+[
+  [
+    "git sw",
+    "switch",
+    "shared"
+  ],
+  [
+    "git sta",
+    "status",
+    "shared"
+  ],
+  [
+    "cargo bu",
+    "build",
+    "shared"
+  ],
+  [
+    "cargo tes",
+    "test",
+    "shared"
+  ],
+  [
+    "npm ins",
+    "install",
+    "shared"
+  ],
+  [
+    "npm ru",
+    "run",
+    "shared"
+  ],
+  [
+    "uv sy",
+    "sync",
+    "shared"
+  ],
+  [
+    "uv ve",
+    "venv",
+    "shared"
+  ],
+  [
+    "docker ps",
+    "ps",
+    "shared"
+  ],
+  [
+    "docker im",
+    "images",
+    "shared"
+  ],
+  [
+    "pip ins",
+    "install",
+    "shared"
+  ],
+  [
+    "pip un",
+    "uninstall",
+    "shared"
+  ],
+  [
+    "tmux new-s",
+    "new-session",
+    "shared"
+  ],
+  [
+    "tmux list-s",
+    "list-sessions",
+    "shared"
+  ],
+  [
+    "ssh -p",
+    "-p",
+    "shared"
+  ],
+  [
+    "ssh -i",
+    "-i",
+    "shared"
+  ],
+  [
+    "curl.exe --out",
+    "--output",
+    "shared"
+  ],
+  [
+    "curl.exe --hea",
+    "--header",
+    "shared"
+  ],
+  [
+    "systemctl sta",
+    "status",
+    "shared"
+  ],
+  [
+    "systemctl res",
+    "restart",
+    "shared"
+  ],
+  [
+    "cmake --bu",
+    "--build",
+    "shared"
+  ],
+  [
+    "cmake --ins",
+    "--install",
+    "shared"
+  ],
+  [
+    "apt ins",
+    "install",
+    "shared"
+  ],
+  [
+    "apt upd",
+    "update",
+    "shared"
+  ],
+  [
+    "rg --hid",
+    "--hidden",
+    "shared"
+  ],
+  [
+    "rg --ig",
+    "--ignore-case",
+    "shared"
+  ],
+  [
+    "git rev-p",
+    "rev-parse",
+    "shared"
+  ],
+  [
+    "cargo cl",
+    "clippy",
+    "shared"
+  ],
+  [
+    "npm uni",
+    "uninstall",
+    "shared"
+  ],
+  [
+    "uv ru",
+    "run",
+    "shared"
+  ],
+  [
+    "docker pu",
+    "pull",
+    "shared"
+  ],
+  [
+    "pip li",
+    "list",
+    "shared"
+  ],
+  [
+    "tmux kill-s",
+    "kill-session",
+    "shared"
+  ],
+  [
+    "ssh -F",
+    "-F",
+    "shared"
+  ],
+  [
+    "curl.exe --loc",
+    "--location",
+    "shared"
+  ],
+  [
+    "systemctl ena",
+    "enable",
+    "shared"
+  ],
+  [
+    "cmake --pre",
+    "--preset",
+    "shared"
+  ],
+  [
+    "apt se",
+    "search",
+    "shared"
+  ],
+  [
+    "rg --fol",
+    "--follow",
+    "shared"
+  ],
+  [
+    "git log --one",
+    "--oneline",
+    "contexts"
+  ],
+  [
+    "git diff --sta",
+    "--stat",
+    "contexts"
+  ],
+  [
+    "git branch --show",
+    "--show-current",
+    "contexts"
+  ],
+  [
+    "cargo che",
+    "check",
+    "contexts"
+  ],
+  [
+    "cargo test --rel",
+    "--release",
+    "contexts"
+  ],
+  [
+    "cargo build --feat",
+    "--features",
+    "contexts"
+  ],
+  [
+    "npm vie",
+    "view",
+    "contexts"
+  ],
+  [
+    "npm ci --ignore",
+    "--ignore-scripts",
+    "contexts"
+  ],
+  [
+    "npm install --save-d",
+    "--save-dev",
+    "contexts"
+  ],
+  [
+    "uv ad",
+    "add",
+    "contexts"
+  ],
+  [
+    "uv pip ins",
+    "install",
+    "contexts"
+  ],
+  [
+    "uv tool ins",
+    "install",
+    "contexts"
+  ],
+  [
+    "docker bu",
+    "build",
+    "contexts"
+  ],
+  [
+    "docker compose bu",
+    "build",
+    "contexts"
+  ],
+  [
+    "docker run --na",
+    "--name",
+    "contexts"
+  ],
+  [
+    "pip fr",
+    "freeze",
+    "contexts"
+  ],
+  [
+    "pip sh",
+    "show",
+    "contexts"
+  ],
+  [
+    "pip install --no-c",
+    "--no-cache-dir",
+    "contexts"
+  ],
+  [
+    "tmux attach-s",
+    "attach-session",
+    "contexts"
+  ],
+  [
+    "tmux split-w",
+    "split-window",
+    "contexts"
+  ],
+  [
+    "tmux list-w",
+    "list-windows",
+    "contexts"
+  ],
+  [
+    "curl.exe --sil",
+    "--silent",
+    "contexts"
+  ],
+  [
+    "curl.exe --max-t",
+    "--max-time",
+    "contexts"
+  ],
+  [
+    "curl.exe --comp",
+    "--compressed",
+    "contexts"
+  ],
+  [
+    "systemctl list-un",
+    "list-units",
+    "contexts"
+  ],
+  [
+    "systemctl is-ac",
+    "is-active",
+    "contexts"
+  ],
+  [
+    "systemctl sho",
+    "show",
+    "contexts"
+  ],
+  [
+    "cmake --ver",
+    "--version",
+    "contexts"
+  ],
+  [
+    "cmake --help-com",
+    "--help-command",
+    "contexts"
+  ],
+  [
+    "cmake --list-pres",
+    "--list-presets",
+    "contexts"
+  ],
+  [
+    "apt sho",
+    "show",
+    "contexts"
+  ],
+  [
+    "apt li",
+    "list",
+    "contexts"
+  ],
+  [
+    "apt dep",
+    "depends",
+    "contexts"
+  ],
+  [
+    "rg --line-n",
+    "--line-number",
+    "contexts"
+  ],
+  [
+    "rg --smart",
+    "--smart-case",
+    "contexts"
+  ],
+  [
+    "rg --glob",
+    "--glob",
+    "contexts"
+  ],
+  [
+    "iwr -Hea",
+    "-Headers",
+    "cmdlet"
+  ],
+  [
+    "irm -Out",
+    "-OutFile",
+    "cmdlet"
+  ],
+  [
+    "Invoke-RestMethod -Method P",
+    "POST",
+    "cmdlet"
+  ],
+  [
+    "Invoke-WebRequest -Ur",
+    "-Uri",
+    "cmdlet"
+  ]
+]

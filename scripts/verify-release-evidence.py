@@ -92,6 +92,52 @@ def sha256_zip_member(archive, name):
     return digest.hexdigest().upper()
 
 
+def check_direct_editors(archive, editors):
+    """Bind the optional standalone files to the measured executable's editor identity."""
+    names = {item.filename for item in archive.infolist() if not item.is_dir()
+             and item.filename.casefold().startswith("direct-editors/")}
+    if "direct_module_tree" not in editors:
+        require(not names, "standalone editor tree missing build identity")
+        return
+    require(type(editors["direct_module_tree"]) is int and editors["direct_module_tree"] == 1,
+            "unknown standalone editor layout")
+    bridge = editors.get("standalone_cache", {}).get("bridge_sha256")
+    require(isinstance(bridge, str) and HEX64.fullmatch(bridge), "missing standalone bridge digest")
+    expected = {}
+    for version in ("2.0.0", "2.4.5"):
+        root = f"direct-editors/{version}/PSReadLine/{version}/"
+        expected[root + "direct-bridge.dll"] = bridge.upper()
+        for item in editors["files"]:
+            if item["version"] != version:
+                continue
+            path = item["path"]
+            require(path and path not in (".", "direct-bridge.dll") and "\\" not in path and ":" not in path
+                    and not PurePosixPath(path).is_absolute() and ".." not in PurePosixPath(path).parts
+                    and PurePosixPath(path).as_posix() == path, "invalid standalone editor asset path")
+            expected[root + path] = item["sha256"].upper()
+        require(all(root + name in expected for name in ("PSReadLine.psd1", "PSReadLine.psm1")),
+                "incomplete standalone editor templates")
+    require(names == set(expected) and len({name.casefold() for name in names}) == len(names),
+            "standalone editor files differ from build identity")
+    # Layout 1 uses exactly two edits to the original launch scripts.
+    # Verify the loader directives and compare the remaining bytes to the
+    # embedded sources, even if release.json matches a modified script.
+    header = b"RequiredAssemblies = 'direct-bridge.dll'\r\nRootModule ="
+    suffix = b"\r\n[Blueberry.Direct.Bridge]::PrepareDirectModule([Microsoft.PowerShell.PSConsoleReadLine])\r\n"
+    for name, digest in expected.items():
+        if name.endswith("/PSReadLine.psd1"):
+            data = archive.read(name)
+            require(data.count(header) == 1, "standalone manifest bridge missing")
+            actual = hashlib.sha256(data.replace(header, b"RootModule =", 1)).hexdigest().upper()
+        elif name.endswith("/PSReadLine.psm1"):
+            data = archive.read(name)
+            require(data.endswith(suffix), "standalone module initialization missing")
+            actual = hashlib.sha256(data.removesuffix(suffix)).hexdigest().upper()
+        else:
+            actual = sha256_zip_member(archive, name)
+        require(actual == digest, f"standalone editor content mismatch for {name}")
+
+
 def evidence_file_path(root, relative):
     require(isinstance(relative, str) and bool(relative), "evidence path must be a nonempty string")
     parts = PurePosixPath(relative).parts
@@ -283,11 +329,168 @@ def check_hot(path, executable_hash, profile, variant, enforce_gate=True):
     return missed
 
 
+def nested_latency(stats, values, label):
+    require(isinstance(stats, dict) and stats.get("available") is True and stats.get("unit") == "ms"
+            and stats.get("samples") == values, f"{label}: latency series differs from observations")
+    require(all(type(v) in (float, int) and math.isfinite(v) and v >= 0 for v in values),
+            f"{label}: missing or invalid observation")
+    return samples(stats, len(values), label)[1]
+
+
+def check_nested_group(group, acceptance, count, sessions, profile, transport, runtime, dynamic, label):
+    shell, editor = PROFILES[profile][1:]
+    require(isinstance(group, dict) and group.get("queries") == count and group.get("sessions") == sessions,
+            f"{label}: nested session count mismatch")
+    check_versions(group.get("shell_versions"), shell, sessions, f"{label} shell")
+    require(group.get("psreadline_versions") == [editor] * sessions, f"{label}: PSReadLine mismatch")
+    first = group.get("first_query")
+    require(isinstance(first, dict) and isinstance(first.get("samples"), list)
+            and len(first["samples"]) == sessions, f"{label}: first query missing")
+    nested_latency(first, first["samples"], f"{label}/first_query")
+    empty = {"available": False, "missing": True, "samples": [], "unit": "ms"}
+    require(group.get("first_dynamic_query") == (first if dynamic else empty),
+            f"{label}: inconsistent first dynamic query")
+    require(group.get("actual_host_mode") == ["nested"] * sessions
+            and group.get("actual_transport") == [transport] * sessions
+            and group.get("transport_ineligible_hot_queries") == 0,
+            f"{label}: nested host or transport mismatch")
+    for key in ("automatic_menu", "hot_preparation_status", "editors", "native_observers"):
+        require(isinstance(group.get(key), list) and len(group[key]) == sessions,
+                f"{label}: missing session data ({key})")
+    # A legacy adapter can omit automatic_menu. Observe the actual candidate
+    # and the change of selection instead of inferring either from that flag.
+    require(all(type(flag) is bool for flag in group["automatic_menu"])
+            and all(isinstance(s, dict) and s.get("source") == "nested_adapter_readiness"
+                    for s in group["hot_preparation_status"]), f"{label}: missing nested readiness")
+    for item in group["editors"]:
+        require(isinstance(item, dict) and item.get("terminal_restore") in ("reserved_below_input", "native_overlay_v4"),
+                f"{label}: missing nested restore mode")
+        actual = item.get("conpty")
+        require(isinstance(actual, dict) and actual.get("mode") == "pinned"
+                and all(actual.get(k) == runtime[k] for k in ("package", "version", "sha256", "files")),
+                f"{label}: editor ConPTY mismatch")
+    missing = group.get("missing")
+    require(isinstance(missing, dict) and all(missing.get(k) == 0 for k in (
+        "input_echo", "first_menu", "first_candidate_menu", "dynamic_complete_menu")),
+        f"{label}: missing nested samples")
+    rows = group.get("observations")
+    require(isinstance(rows, list) and len(rows) == count and all(isinstance(r, dict) for r in rows),
+            f"{label}: nested observations incomplete")
+    p95 = {}
+    for key in ("input_echo", "first_menu", "first_candidate_menu", "complete_candidate_menu", "navigation"):
+        p95[key] = nested_latency(group.get(key), [row.get(key) for row in rows], f"{label}/{key}")
+    require(all(row["input_echo"] <= row["first_menu"] <= row["first_candidate_menu"] <= row["complete_candidate_menu"]
+                for row in rows), f"{label}: invalid candidate stage timing order")
+    complete = group["complete_candidate_menu"]["samples"]
+    require(all(group.get("transport_eligible_" + k) == group[k]
+                for k in ("first_candidate_menu", "complete_candidate_menu")),
+            f"{label}: transport eligibility mismatch")
+    require(all("dynamic_complete_menu" in row and row["dynamic_complete_menu"] ==
+                (row["complete_candidate_menu"] if dynamic else None) for row in rows),
+            f"{label}: dynamic observation mismatch")
+    dynamic_stats = group.get("dynamic_complete_menu")
+    require(isinstance(dynamic_stats, dict) and dynamic_stats.get("available") is dynamic
+            and dynamic_stats.get("samples") == (complete if dynamic else [])
+            and group.get("transport_eligible_dynamic_complete_menu") == dynamic_stats,
+            f"{label}: dynamic menu series mismatch")
+    if dynamic:
+        nested_latency(dynamic_stats, complete, f"{label}/dynamic_complete_menu")
+    within = p95["first_candidate_menu"] <= 8 and p95["complete_candidate_menu"] <= 20 and p95["navigation"] <= 8
+    require(isinstance(acceptance, dict) and acceptance.get("metric") == "complete_candidate_menu"
+            and acceptance.get("expected_samples") == acceptance.get("observed_samples") == count
+            and acceptance.get("statistics") == group["complete_candidate_menu"]
+            and acceptance.get("p95_limit_ms") == 20 and acceptance.get("first_candidate_p95_ms") == p95["first_candidate_menu"]
+            and acceptance.get("navigation_p95_ms") == p95["navigation"]
+            and acceptance.get("status") == ("passed" if within else "failed"),
+            f"{label}: nested reference result disagrees with observations")
+    return within, complete, group["input_echo"]["samples"], first["samples"]
+
+
+def check_nested_probe(report, executable_hash, profile, variant):
+    """Check the original beta-probe report. Preserve its direct-host reference verdict."""
+    label = f"{profile}/{variant}"
+    transport = NESTED_VARIANTS[variant]
+    require(report.get("schema") == report.get("candidate_stage_schema") == 2
+            and "correctness_status" not in report and "groups" not in report
+            and report.get("descriptions") is (variant != "osc_without_descriptions")
+            and report.get("profile_mode") == "preserved" and report.get("no_history") is True
+            and report.get("diagnostic_only") is False and report.get("trace") == "disabled",
+            f"{label}: expected an unmodified nested beta-probe report")
+    require(report.get("probe_executable_sha256", "").upper() == executable_hash
+            and report.get("probe_source_commit") == report.get("source_commit")
+            and report.get("probe_source_dirty") is False and report.get("probe_build_profile") == "release",
+            f"{label}: nested probe identity mismatch")
+    runtime = report.get("product_conpty")
+    require(isinstance(runtime, dict) and all(runtime.get(k) for k in ("package", "version", "sha256", "files")),
+            f"{label}: nested product ConPTY missing")
+    count = report.get("samples_per_cache_mode")
+    require(type(count) is int and 30 <= count <= 10_000 and report.get("queries_per_session") == 10,
+            f"{label}: nested performance samples missing")
+    sessions = (count + 9) // 10
+    require(report.get("sessions_per_cache_mode") == sessions
+            and report.get("minimum_acceptance_samples_per_cache_mode") == 300
+            and report.get("acceptance_sample_count_ok") is (count >= 300)
+            and report.get("actual_transports") == [transport] * (2 * len(SCENARIOS) * sessions),
+            f"{label}: inconsistent nested batch")
+    scenarios = report.get("scenarios")
+    require(isinstance(scenarios, list) and len(scenarios) == len(SCENARIOS)
+            and all(isinstance(s, dict) for s in scenarios)
+            and {s.get("name") for s in scenarios} == SCENARIOS, f"{label}: nested scenarios missing")
+    hot, dynamic_hot, echoes, first, dynamic_first = [], [], [], [], []
+    failures = int(count < 300)
+    for scenario in scenarios:
+        name = scenario["name"]
+        dynamic = name in ("cargo", "git", "js", "path")
+        require(scenario.get("dynamic") is dynamic, f"{label}/{name}: wrong dynamic classification")
+        pairs = scenario.get("cache", {}).get("pairs")
+        require(isinstance(pairs, list) and len(pairs) == sessions, f"{label}/{name}: missing cache pairs")
+        for index, pair in enumerate(pairs):
+            require(isinstance(pair, dict) and pair.get("session") == index
+                    and pair.get("queries") == min(10, count - 10 * index)
+                    and pair.get("miss_complete") is True and pair.get("hit_complete") is True
+                    and pair.get("rewritten_on_hit") is False
+                    and pair.get("miss_transport") == pair.get("hit_transport") == [transport],
+                    f"{label}/{name}: invalid nested cache pair {index}")
+        for mode in ("cache_miss", "cache_hit"):
+            ok, values, echo, initial = check_nested_group(
+                scenario.get(mode), scenario.get("acceptance", {}).get(mode), count, sessions,
+                profile, transport, runtime, dynamic, f"{label}/{name}/{mode}")
+            failures += int(not ok)
+            echoes.extend(echo)
+            first.extend(initial)
+            hot.extend(values)
+            if dynamic:
+                dynamic_hot.extend(values)
+                dynamic_first.extend(initial)
+    overall = report.get("overall")
+    require(isinstance(overall, dict), f"{label}: missing nested totals")
+    for key, values in (("first_query", first), ("first_dynamic_query", dynamic_first),
+                        ("input_echo", echoes), ("complete_dynamic_menu", dynamic_hot)):
+        nested_latency(overall.get(key), values, f"{label}/overall/{key}")
+    target = report.get("target", {})
+    require(isinstance(target, dict), f"{label}: missing target")
+    for key, values in (("hot_menu", hot), ("complete_dynamic_menu", dynamic_hot)):
+        p95 = nested_latency(target.get(key), values, f"{label}/{key}")
+        require(target.get(key + "_p95_ms") == p95, f"{label}: nested aggregate P95 mismatch")
+        if key == "hot_menu":
+            failures += int(p95 > 20)
+    reasons = target.get("reasons")
+    require(isinstance(reasons, list) and len(reasons) == failures
+            and all(isinstance(reason, str) and reason.strip() for reason in reasons),
+            f"{label}: missing or inconsistent reference failure reasons")
+    require(target.get("limits") == {"startup_increment_p50_ms": 50, "first_candidate_p95_ms": 8,
+                                     "hot_menu_p95_ms": 20, "navigation_p95_ms": 8}
+            and target.get("status") == ("failed" if failures else "passed"),
+            f"{label}: nested target disagrees with observations")
+
+
 def check_nested(path, executable_hash, profile, variant):
     report = read_json(path)
     check_identity(report, executable_hash, profile)
     require(report.get("host_mode") == "nested" and report.get("transport") == NESTED_VARIANTS[variant]
             and report.get("transport_degraded") is False, f"{profile}/{variant}: nested compatibility transport mismatch")
+    if V1_GATES:
+        return check_nested_probe(report, executable_hash, profile, variant)
     require(report.get("correctness_status") == "passed", f"{profile}/{variant}: nested correctness failed")
     count = report.get("samples_per_group")
     require(type(count) is int and count >= 30, f"{profile}/{variant}: nested performance samples missing")
@@ -830,6 +1033,7 @@ def verify(evidence_path, package_path, commit, public_beta6_package, ci_run_id=
             require(item.get("sha256", "").upper() == sha256_zip_member(archive, path), f"package file hash mismatch: {path}")
             if "bytes" in item:
                 require(item["bytes"] == archive.getinfo(path).file_size, f"package file size mismatch: {path}")
+        check_direct_editors(archive, editors)
         records = [item for item in files if item.get("path") == "blueberry.exe"]
         require(len(records) == 1 and records[0].get("sha256", "").upper() == executable_hash, "manifest EXE SHA-256 mismatch")
     package_kind = manifest.get("package_kind", "legacy")

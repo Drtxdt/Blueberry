@@ -1,0 +1,1071 @@
+{
+  "base": "9f19b1081f73d49741dbc828f9c6286b84de94d1",
+  "baseline_probe": "08d31eb17af0aab4b112df1e47d38e48c73db587dba9248cad85b4a0ddb886c5",
+  "lab": "bac5c4db303f55221ced58750650b04060a118100fcae93f06d24cc379693c47",
+  "order": "ABBABAAB",
+  "delay_ms": 600,
+  "observer": 3,
+  "trials": {
+    "stage": {
+      "probe": "4f5702eea9526eddd1311acfdb1be62dbd3e0a75b8e2116a9331e941efad0f46",
+      "records": [
+        {
+          "arm": "A",
+          "record_sha256": "be0b63b941d8f8cc9385c2910df0fe1d24304c50cea9033fb83e69da215346f7",
+          "pre_ms": 1384,
+          "seen": false,
+          "elapsed_ms": 1623,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 48,
+            "participant": 52,
+            "observation": 290,
+            "second": 371,
+            "resumed": 1002,
+            "rejoin": 904,
+            "lab_start": 1002,
+            "snapshot": 1449,
+            "teardown": 1457,
+            "exit": 1461
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "27c8c56bd7c8ede9b7ecdde4995a433981119e9c2fdc473f257100160d04de1e",
+          "pre_ms": 1223,
+          "seen": true,
+          "elapsed_ms": 1671,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 56,
+            "participant": 58,
+            "observation": 298,
+            "second": 379,
+            "resumed": 875,
+            "rejoin": 789,
+            "lab_start": 875,
+            "joined": 875,
+            "lab_seen": 1482,
+            "snapshot": 1482,
+            "teardown": 1488,
+            "exit": 1491
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "f43ea6575234fe7d0020354ea6ff9c8f2f85b2d23e01daeb55bb08be37be9268",
+          "pre_ms": 1213,
+          "seen": false,
+          "elapsed_ms": 1673,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 60,
+            "participant": 63,
+            "observation": 290,
+            "second": 372,
+            "resumed": 905,
+            "rejoin": 783,
+            "lab_start": 905,
+            "joined": 905,
+            "snapshot": 1474,
+            "teardown": 1479,
+            "exit": 1480
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "d50e434bc3d213a947920155252f34acbaaf3148c26cf402b6c1e730ecb3205f",
+          "pre_ms": 1219,
+          "seen": false,
+          "elapsed_ms": 1621,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 52,
+            "participant": 55,
+            "observation": 277,
+            "second": 359,
+            "resumed": 1006,
+            "rejoin": 889,
+            "lab_start": 1006,
+            "snapshot": 1450,
+            "teardown": 1455,
+            "exit": 1456
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "4d45bdb261c39bc34737c78a0c5a29c9f7d4ee44f40ae00c22952e68fca9a990",
+          "pre_ms": 1208,
+          "seen": false,
+          "elapsed_ms": 1623,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 50,
+            "participant": 52,
+            "observation": 274,
+            "second": 355,
+            "resumed": 890,
+            "rejoin": 766,
+            "lab_start": 890,
+            "joined": 890,
+            "snapshot": 1459,
+            "teardown": 1464,
+            "exit": 1466
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "68011e48c69cfb9a8b41c4cd77af6a9d5dd4928fa992363dd5257e59ee0b121b",
+          "pre_ms": 1236,
+          "seen": false,
+          "elapsed_ms": 1624,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 47,
+            "participant": 50,
+            "observation": 277,
+            "second": 359,
+            "resumed": 983,
+            "rejoin": 895,
+            "lab_start": 982,
+            "snapshot": 1430,
+            "teardown": 1441,
+            "exit": 1444
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "e9e4c4d5b8096be584947c82b957d66bcd2ce9424995310abab7a2e2baaf84c2",
+          "pre_ms": 1226,
+          "seen": false,
+          "elapsed_ms": 1673,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 48,
+            "participant": 51,
+            "observation": 293,
+            "second": 374,
+            "resumed": 990,
+            "rejoin": 904,
+            "lab_start": 990,
+            "snapshot": 1478,
+            "teardown": 1483,
+            "exit": 1486
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "71079a1dc60820ad115c47bae0919b5f23089562a7290880a41da21b8d050fe7",
+          "pre_ms": 1235,
+          "seen": false,
+          "elapsed_ms": 1622,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 46,
+            "participant": 49,
+            "observation": 276,
+            "second": 357,
+            "resumed": 891,
+            "rejoin": 767,
+            "lab_start": 891,
+            "joined": 891,
+            "snapshot": 1459,
+            "teardown": 1463,
+            "exit": 1465
+          }
+        }
+      ]
+    },
+    "adaptive": {
+      "probe": "2706a53ed0b2f01544b49a228deb5fba1ac84266d2c3b422c4c5cd1803648b7d",
+      "records": [
+        {
+          "arm": "A",
+          "record_sha256": "b92d25093bf7d5f73a47fe233551a5a184429b6a90b89be387f5a8636e3b0fa0",
+          "pre_ms": 1296,
+          "seen": false,
+          "elapsed_ms": 1620,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 46,
+            "participant": 49,
+            "observation": 275,
+            "second": 355,
+            "resumed": 963,
+            "rejoin": 877,
+            "lab_start": 963,
+            "snapshot": 1449,
+            "teardown": 1457,
+            "exit": 1462
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "b16a030ef0f2020dc9806bc51e0910f12f68a0cc102cc64f1f61c411bca63e4d",
+          "pre_ms": 1194,
+          "seen": false,
+          "elapsed_ms": 1620,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 42,
+            "participant": 44,
+            "observation": 265,
+            "second": 346,
+            "resumed": 876,
+            "rejoin": 672,
+            "lab_start": 876,
+            "joined": 876,
+            "snapshot": 1443,
+            "teardown": 1453,
+            "exit": 1457
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "8cb7eb7462924e56cc1f8f918660e3612a319ad8b8455457244583e82fa39981",
+          "pre_ms": 1191,
+          "seen": false,
+          "elapsed_ms": 1619,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 48,
+            "participant": 51,
+            "observation": 267,
+            "second": 348,
+            "resumed": 873,
+            "rejoin": 675,
+            "lab_start": 873,
+            "joined": 873,
+            "snapshot": 1440,
+            "teardown": 1443,
+            "exit": 1444
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "a33e5098f1b2aadcc0c964b880a371f123e3bb6b08a5925544e7e28bb88917ee",
+          "pre_ms": 1218,
+          "seen": false,
+          "elapsed_ms": 1718,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 44,
+            "participant": 46,
+            "observation": 358,
+            "second": 439,
+            "resumed": 1052,
+            "rejoin": 967,
+            "lab_start": 1052,
+            "snapshot": 1537,
+            "teardown": 1541,
+            "exit": 1542
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "11b6af98d73a781424be750dbb7fa498483bc0d453f651735208357f8c146bd7",
+          "pre_ms": 1202,
+          "seen": false,
+          "elapsed_ms": 1619,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 44,
+            "participant": 47,
+            "observation": 272,
+            "second": 353,
+            "resumed": 890,
+            "rejoin": 680,
+            "lab_start": 890,
+            "joined": 890,
+            "snapshot": 1457,
+            "teardown": 1463,
+            "exit": 1466
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "8dd5f3d09e962ad070b3b976827281bcaf3cbce117316a0ebdb7fa3569d1ea32",
+          "pre_ms": 1205,
+          "seen": false,
+          "elapsed_ms": 1670,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 54,
+            "participant": 56,
+            "observation": 278,
+            "second": 358,
+            "resumed": 977,
+            "rejoin": 891,
+            "lab_start": 976,
+            "snapshot": 1463,
+            "teardown": 1472,
+            "exit": 1475
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "54901d922b85c0d8a542a14c28709168e50ca76d3442915c73ed1a80a9028fc2",
+          "pre_ms": 1213,
+          "seen": false,
+          "elapsed_ms": 1619,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 51,
+            "participant": 53,
+            "observation": 272,
+            "second": 353,
+            "resumed": 971,
+            "rejoin": 885,
+            "lab_start": 971,
+            "snapshot": 1456,
+            "teardown": 1459,
+            "exit": 1460
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "3c481f3d35e03e053a104a9dda94519a9bd0a8224f627391aac68232963bbbdf",
+          "pre_ms": 1186,
+          "seen": false,
+          "elapsed_ms": 1619,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 51,
+            "participant": 54,
+            "observation": 265,
+            "second": 346,
+            "resumed": 884,
+            "rejoin": 674,
+            "lab_start": 884,
+            "joined": 884,
+            "snapshot": 1451,
+            "teardown": 1455,
+            "exit": 1456
+          }
+        }
+      ]
+    },
+    "window": {
+      "probe": "fc61d62f2b8652db447b227cdd91a7edb030eca2d7d9a7b58cc6d634cfc7a0bc",
+      "records": [
+        {
+          "arm": "A",
+          "record_sha256": "ff26d8ca6acc4fda86b1779ce503f4430823b0fe59b2baf9b6dbaca33b4de8b5",
+          "pre_ms": 1318,
+          "seen": false,
+          "elapsed_ms": 1622,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 46,
+            "participant": 49,
+            "observation": 280,
+            "second": 361,
+            "resumed": 987,
+            "rejoin": 901,
+            "lab_start": 987,
+            "snapshot": 1434,
+            "teardown": 1438,
+            "exit": 1440
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "49b43d8a48bbc42fd1683c3f98cedc3232471004d97a37fa27bc2d0a0992f6d7",
+          "pre_ms": 1216,
+          "seen": false,
+          "elapsed_ms": 1623,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 47,
+            "participant": 50,
+            "observation": 283,
+            "second": 364,
+            "resumed": 891,
+            "rejoin": 535,
+            "lab_start": 891,
+            "joined": 891,
+            "snapshot": 1460,
+            "teardown": 1464,
+            "exit": 1465
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "86b736aacaf91f8402af145762b308e66eaaa079eb73da7770884669a405f349",
+          "pre_ms": 1226,
+          "seen": false,
+          "elapsed_ms": 1624,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 47,
+            "participant": 49,
+            "observation": 284,
+            "second": 365,
+            "resumed": 887,
+            "rejoin": 569,
+            "lab_start": 887,
+            "joined": 887,
+            "snapshot": 1454,
+            "teardown": 1458,
+            "exit": 1459
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "cd1d0db9cac58204ad53619b40a4b00454774a8d3d8a6a3d8758edc0f72f8f85",
+          "pre_ms": 1213,
+          "seen": false,
+          "elapsed_ms": 1623,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 52,
+            "participant": 55,
+            "observation": 281,
+            "second": 362,
+            "resumed": 985,
+            "rejoin": 896,
+            "lab_start": 985,
+            "snapshot": 1433,
+            "teardown": 1442,
+            "exit": 1446
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "7ad0718a30a8f3d93ce94748684b8f26951fd7f9839b5f23540858a37763a313",
+          "pre_ms": 1217,
+          "seen": false,
+          "elapsed_ms": 1622,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 46,
+            "participant": 48,
+            "observation": 286,
+            "second": 367,
+            "resumed": 895,
+            "rejoin": 535,
+            "lab_start": 895,
+            "joined": 895,
+            "snapshot": 1462,
+            "teardown": 1466,
+            "exit": 1467
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "30f200e546aa3f4fcfe7db49761c96d93e373b4d67e7cff83a4fbbf3749a38ba",
+          "pre_ms": 1211,
+          "seen": false,
+          "elapsed_ms": 1621,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 55,
+            "participant": 58,
+            "observation": 285,
+            "second": 366,
+            "resumed": 982,
+            "rejoin": 896,
+            "lab_start": 982,
+            "snapshot": 1466,
+            "teardown": 1469,
+            "exit": 1471
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "fb0a833002cd93b134dfd76caf60650982a1d99e0c2b420a9a9fd7b75244cf28",
+          "pre_ms": 1223,
+          "seen": false,
+          "elapsed_ms": 1621,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 48,
+            "participant": 51,
+            "observation": 294,
+            "second": 375,
+            "resumed": 999,
+            "rejoin": 911,
+            "lab_start": 999,
+            "snapshot": 1447,
+            "teardown": 1454,
+            "exit": 1455
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "586d0c8cdf623b698748a35fa9b0d23bc71858e844107c980b73e712aebf14a1",
+          "pre_ms": 1260,
+          "seen": false,
+          "elapsed_ms": 1621,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 47,
+            "participant": 50,
+            "observation": 277,
+            "second": 357,
+            "resumed": 878,
+            "rejoin": 563,
+            "lab_start": 878,
+            "joined": 878,
+            "snapshot": 1443,
+            "teardown": 1447,
+            "exit": 1449
+          }
+        }
+      ]
+    },
+    "joined": {
+      "probe": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+      "records": [
+        {
+          "arm": "A",
+          "record_sha256": "cebcd563fa22b3775c7895e57b276af578ddb8035a763fa6631d547b4334dbe2",
+          "pre_ms": 1324,
+          "seen": false,
+          "elapsed_ms": 1671,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 54,
+            "participant": 57,
+            "observation": 304,
+            "second": 385,
+            "resumed": 1017,
+            "rejoin": 919,
+            "lab_start": 1017,
+            "snapshot": 1463,
+            "teardown": 1472,
+            "exit": 1475
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "57461caaf4bf65335e078da0d714db1d18d49d1fbc859151c985fa9cac7fc119",
+          "pre_ms": 1220,
+          "seen": true,
+          "elapsed_ms": 1672,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 47,
+            "participant": 49,
+            "observation": 271,
+            "second": 351,
+            "resumed": 883,
+            "rejoin": 758,
+            "lab_start": 883,
+            "joined": 883,
+            "lab_seen": 1483,
+            "snapshot": 1483,
+            "teardown": 1488,
+            "exit": 1489
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "40642c6e22e91f3e7bc0fce19402ad98f22cf9046eb8a5dcfb88c1fd5e0c7654",
+          "pre_ms": 1213,
+          "seen": true,
+          "elapsed_ms": 1722,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 46,
+            "participant": 49,
+            "observation": 283,
+            "second": 364,
+            "resumed": 902,
+            "rejoin": 774,
+            "lab_start": 902,
+            "joined": 902,
+            "lab_seen": 1502,
+            "snapshot": 1502,
+            "teardown": 1510,
+            "exit": 1513
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "caaaa2c342523c27b05719a9b571eba6e581643026c39e14672d0ab7a18cda42",
+          "pre_ms": 2529,
+          "seen": false,
+          "elapsed_ms": 1671,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 47,
+            "participant": 50,
+            "observation": 293,
+            "second": 374,
+            "resumed": 992,
+            "rejoin": 906,
+            "lab_start": 992,
+            "snapshot": 1478,
+            "teardown": 1485,
+            "exit": 1487
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "2fe298ea8fa287996135d06b3488fc5e7ed7055372f5a5b1c74214bcb3501cd9",
+          "pre_ms": 1189,
+          "seen": true,
+          "elapsed_ms": 1621,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 46,
+            "participant": 49,
+            "observation": 269,
+            "second": 350,
+            "resumed": 882,
+            "rejoin": 758,
+            "lab_start": 882,
+            "joined": 882,
+            "lab_seen": 1482,
+            "snapshot": 1482,
+            "teardown": 1486,
+            "exit": 1487
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "c4759c43afaedbf0f1c65c63d1c904db03b0fb6a3d2bc737d41f3b4199ac153e",
+          "pre_ms": 1214,
+          "seen": false,
+          "elapsed_ms": 1673,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 47,
+            "participant": 50,
+            "observation": 277,
+            "second": 358,
+            "resumed": 979,
+            "rejoin": 891,
+            "lab_start": 979,
+            "snapshot": 1466,
+            "teardown": 1471,
+            "exit": 1473
+          }
+        },
+        {
+          "arm": "A",
+          "record_sha256": "0d90f866f3d21155124c727872700b09b291bd1cc95f5241e33c8f9f1cc520f1",
+          "pre_ms": 1207,
+          "seen": false,
+          "elapsed_ms": 1622,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 50,
+            "participant": 53,
+            "observation": 290,
+            "second": 371,
+            "resumed": 995,
+            "rejoin": 904,
+            "lab_start": 995,
+            "snapshot": 1441,
+            "teardown": 1445,
+            "exit": 1446
+          }
+        },
+        {
+          "arm": "B",
+          "record_sha256": "bc0a9e5c22f23e9616e2826e12c1b9fce7754590af0b26d0e399ec9e38426f36",
+          "pre_ms": 1232,
+          "seen": true,
+          "elapsed_ms": 1670,
+          "status": 0,
+          "marks": {
+            "imports": 0,
+            "init": 50,
+            "participant": 53,
+            "observation": 271,
+            "second": 352,
+            "resumed": 886,
+            "rejoin": 762,
+            "lab_start": 886,
+            "joined": 886,
+            "lab_seen": 1487,
+            "snapshot": 1487,
+            "teardown": 1493,
+            "exit": 1495
+          }
+        }
+      ]
+    }
+  },
+  "source": {
+    "src/unix/ros_graph.py": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+    "src/unix/ros_graph.rs": "c929092fbcbd3a658740ef6c90f39d7659793a4839ececd6b5b9c78485f06ddd",
+    "scripts/test-ros2-settle.py": "4d2f3fccb921598cfddd3947fa5a5193146f2887706168185585935efaf1e8b7",
+    "scripts/test-ros2-graph.py": "d4851dbdacb048629eb4c28417b9af7c914d008e47c788fd729e4b532f87cd7f"
+  },
+  "logs": {
+    "build.log": "71c7cb0b1c53f618a82bb2a7b959b833ce21dfd07536b17651ed620b2ea79efc",
+    "clippy.log": "83d31c4afbbd1cab0d5143d5ed9b93155136ec2bcc2129a0b5881dc4cc1d3eda",
+    "graph.log": "47f14cf8767f2d797a4184e4f6b885347a41a3cf50e3f7a25733213ce620d86d",
+    "readiness.log": "b1041454c8482d1c88ba7a305a289586858ae837d1364c913ca9a5f7fd5b2a00",
+    "settle.log": "92981f8d92edab50efc9e78e3fd4e002329a51739b573690f7897c82931e6aa0",
+    "unit.log": "6fdb3a9a9f5f62bf8e315f377fd5b87282551b36ac72b76ae608c58846e28a75"
+  },
+  "debug": "ec04641adf2089f4a2e637e529aec390fab0e0e5003cb13117e47258f7de82e6",
+  "matrix": {
+    "humble": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 1250,
+        "attempts": [
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1250
+          }
+        ],
+        "loopback_peer": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1441,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 817,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1448,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": 1883,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1520,
+        "observed": 13,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "elapsed_ms": 823,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "action",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1558,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 811,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "elapsed_ms": 624,
+        "last_stage": "participant",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 34,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 830,
+        "observed": 3,
+        "refresh_sent": false,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1559,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "not-sourced"
+      }
+    ],
+    "jazzy": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 1294,
+        "attempts": [
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1294
+          }
+        ],
+        "loopback_peer": true
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1436,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 822,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1429,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": 1865,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1186,
+        "observed": 15,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1595,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 1215,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "elapsed_ms": 421,
+        "last_stage": "exit",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 287,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 833,
+        "observed": 3,
+        "refresh_sent": false,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1549,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "not-sourced"
+      }
+    ],
+    "lyrical": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 1331,
+        "attempts": [
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1331
+          }
+        ],
+        "loopback_peer": true
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1762,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 866,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1484,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": 1918,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1229,
+        "observed": 15,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1605,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 857,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "elapsed_ms": 471,
+        "last_stage": "exit",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 330,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 869,
+        "observed": 3,
+        "refresh_sent": false,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1589,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready"
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "not-sourced"
+      }
+    ]
+  }
+}

@@ -1045,6 +1045,18 @@ detail = "将输出写入文件。"
 value_kind = "path"
 
 [[option_sets]]
+id = "GIT_RAW_DIFF_OPTIONS"
+options = [
+  { name = "--name-only", description = "仅显示变化的路径", detail = "仅显示变化的路径。", value_kind = "none" },
+  { name = "--name-status", description = "显示路径和变化类型", detail = "显示路径和变化类型。", value_kind = "none" },
+  { name = "--stat", description = "汇总每个文件的改动", detail = "汇总每个文件的改动。", value_kind = "none" },
+  { name = "--numstat", description = "按文件统计增删行数", detail = "按文件统计增删行数。", value_kind = "none" },
+  { name = "--patch", description = "生成补丁", detail = "生成补丁。", value_kind = "none" },
+  { name = "--raw", description = "使用原始格式列出差异", detail = "使用原始格式列出差异。", value_kind = "none" },
+  { name = "--quiet", description = "静默比较，用退出状态表示差异", detail = "静默比较，用退出状态表示差异。", value_kind = "none" },
+]
+
+[[option_sets]]
 id = "GIT_DIFF_OPTIONS"
 [[option_sets.options]]
 name = "--cached"
@@ -5768,7 +5780,7 @@ name = "git"
 description = "管理代码版本并协作开发"
 detail = "管理代码版本并协作开发。"
 positional = "none"
-children = ["git add", "git am", "git archive", "git bisect", "git branch", "git checkout", "git cherry-pick", "git clean", "git clone", "git commit", "git config", "git diff", "git fetch", "git format-patch", "git grep", "git init", "git log", "git merge", "git mv", "git pull", "git push", "git rebase", "git reflog", "git remote", "git reset", "git restore", "git revert", "git rm", "git show", "git sparse-checkout", "git stash", "git status", "git switch", "git tag", "git worktree"]
+children = ["git add", "git am", "git archive", "git bisect", "git branch", "git checkout", "git cherry-pick", "git clean", "git clone", "git commit", "git config", "git diff", "git diff-files", "git diff-index", "git diff-tree", "git fetch", "git format-patch", "git grep", "git init", "git log", "git merge", "git mv", "git pull", "git push", "git rebase", "git reflog", "git remote", "git reset", "git restore", "git rev-parse", "git revert", "git rm", "git show", "git sparse-checkout", "git stash", "git status", "git switch", "git tag", "git worktree"]
 option_sets = ["GIT_GLOBAL_OPTIONS"]
 examples = ["git status", "git log --oneline -10"]
 
@@ -5782,6 +5794,9 @@ children = []
 option_sets = ["GIT_ADD_OPTIONS"]
 examples = ["git add src/main.rs"]
 provider = "git"
+options = [
+  { name = "--interactive", names = ["-i"], description = "逐项交互式选择要暂存的变更", detail = "逐项交互式选择要暂存的变更。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "git am"
@@ -5867,6 +5882,41 @@ positional = "path"
 children = []
 option_sets = []
 examples = ["git clone https://example.com/team/project.git"]
+options = [
+  { name = "--branch", names = ["-b"], description = "克隆后检出指定分支或标签", detail = "克隆后检出指定分支或标签。", value_kind = "text", value_name = "BRANCH" },
+  { name = "--depth", description = "限制克隆的提交历史深度", detail = "限制克隆的提交历史深度。", value_kind = "text", value_name = "DEPTH", conflicts = ["--shallow-since","--shallow-exclude"] },
+  { name = "--single-branch", description = "只获取一个分支的历史", detail = "只获取一个分支的历史。", value_kind = "none" },
+  { name = "--recurse-submodules", names = ["--recursive"], description = "克隆后初始化并更新子模块", detail = "克隆后初始化并更新子模块。", value_kind = "text", value_name = "PATHSPEC", repeatable = true, optional = true, conflicts = ["--bare","--mirror","--no-checkout"] },
+  { name = "--shallow-submodules", description = "只克隆子模块的最新一层历史", detail = "只克隆子模块的最新一层历史。", value_kind = "none" },
+  { name = "--remote-submodules", description = "子模块跟随其远端跟踪分支", detail = "子模块跟随其远端跟踪分支。", value_kind = "none" },
+  { name = "--jobs", names = ["-j"], description = "并行获取子模块的数量", detail = "并行获取子模块的数量。", value_kind = "text", value_name = "COUNT" },
+  { name = "--filter", description = "按对象过滤条件执行部分克隆", detail = "按对象过滤条件执行部分克隆。", value_kind = "text", value_name = "FILTER", values = [{ name = "blob:none", description = "延后下载文件内容" }, { name = "tree:0", description = "延后下载目录树和文件内容" }] },
+  { name = "--sparse", description = "用稀疏检出初始化工作目录", detail = "用稀疏检出初始化工作目录。", value_kind = "none" },
+  { name = "--no-checkout", names = ["-n"], description = "克隆后暂不检出文件", detail = "克隆后暂不检出文件。", value_kind = "none", conflicts = ["--recurse-submodules"] },
+  { name = "--bare", description = "创建不含工作目录的裸仓库", detail = "创建不含工作目录的裸仓库。", value_kind = "none", conflicts = ["--recurse-submodules","--separate-git-dir"] },
+  { name = "--mirror", description = "镜像远端全部引用并创建裸仓库", detail = "镜像远端全部引用并创建裸仓库。", value_kind = "none", conflicts = ["--recurse-submodules","--separate-git-dir"] },
+  { name = "--origin", names = ["-o"], description = "自定义克隆后的远端名称", detail = "自定义克隆后的远端名称。", value_kind = "text", value_name = "REMOTE" },
+  { name = "--config", names = ["-c"], description = "在首次获取前写入仓库配置项", detail = "在首次获取前写入仓库配置项。", value_kind = "text", value_name = "KEY=VALUE", repeatable = true },
+  { name = "--no-tags", description = "不自动获取远端标签", detail = "不自动获取远端标签。", value_kind = "none" },
+  { name = "--shallow-since", description = "只获取指定日期以后的提交历史", detail = "只获取指定日期以后的提交历史。", value_kind = "text", value_name = "DATE", conflicts = ["--depth"] },
+  { name = "--shallow-exclude", description = "排除指定引用可达的历史", detail = "排除指定引用可达的历史。", value_kind = "text", value_name = "REF", repeatable = true, conflicts = ["--depth"] },
+  { name = "--reject-shallow", description = "当源仓库为浅仓库时停止", detail = "当源仓库为浅仓库时停止。", value_kind = "none" },
+  { name = "--local", names = ["-l"], description = "从本地仓库直接复制对象", detail = "从本地仓库直接复制对象。", value_kind = "none" },
+  { name = "--no-hardlinks", description = "本地克隆时复制对象文件", detail = "本地克隆时复制对象文件。", value_kind = "none" },
+  { name = "--shared", names = ["-s"], description = "借用本地源仓库的对象，源仓库清理可能影响副本", detail = "借用本地源仓库的对象，源仓库清理可能影响副本。", value_kind = "none" },
+  { name = "--reference", description = "从其他本地仓库借用对象", detail = "从其他本地仓库借用对象。", value_kind = "directory", value_name = "REPOSITORY", repeatable = true },
+  { name = "--reference-if-able", description = "尽可能从其他本地仓库借用对象", detail = "尽可能从其他本地仓库借用对象。", value_kind = "directory", value_name = "REPOSITORY", repeatable = true },
+  { name = "--dissociate", description = "克隆后解除对参考仓库的依赖", detail = "克隆后解除对参考仓库的依赖。", value_kind = "none" },
+  { name = "--template", description = "从指定模板目录复制初始文件", detail = "从指定模板目录复制初始文件。", value_kind = "directory", value_name = "DIRECTORY" },
+  { name = "--separate-git-dir", description = "将 Git 元数据放到独立目录", detail = "将 Git 元数据放到独立目录。", value_kind = "directory", value_name = "DIRECTORY", conflicts = ["--bare","--mirror"] },
+  { name = "--upload-pack", names = ["-u"], description = "指定远端的上传服务程序", detail = "指定远端的上传服务程序。", value_kind = "text", value_name = "PROGRAM" },
+  { name = "--server-option", description = "向协议版本二的服务端传递选项", detail = "向协议版本二的服务端传递选项。", value_kind = "text", value_name = "OPTION", repeatable = true },
+  { name = "--progress", description = "强制显示传输进度", detail = "强制显示传输进度。", value_kind = "none" },
+  { name = "--quiet", names = ["-q"], description = "减少克隆过程的消息", detail = "减少克隆过程的消息。", value_kind = "none", conflicts = ["--verbose"] },
+  { name = "--verbose", names = ["-v"], description = "显示克隆过程的详细信息", detail = "显示克隆过程的详细信息。", value_kind = "none", conflicts = ["--quiet"] },
+  { name = "--ipv4", names = ["-4"], description = "仅通过 IPv4 连接", detail = "仅通过 IPv4 连接。", value_kind = "none", conflicts = ["--ipv6"] },
+  { name = "--ipv6", names = ["-6"], description = "仅通过 IPv6 连接", detail = "仅通过 IPv6 连接。", value_kind = "none", conflicts = ["--ipv4"] },
+]
 
 [[nodes]]
 path = "git commit"
@@ -5887,6 +5937,42 @@ positional = "value"
 children = []
 option_sets = []
 examples = ["git config --get user.name"]
+options = [
+  { name = "--global", description = "读写当前用户的 Git 配置", detail = "读写当前用户的 Git 配置。", value_kind = "none", conflicts = ["--system","--local","--file","--worktree","--blob"] },
+  { name = "--local", description = "读写当前仓库的 Git 配置", detail = "读写当前仓库的 Git 配置。", value_kind = "none", conflicts = ["--system","--global","--file","--worktree","--blob"] },
+  { name = "--system", description = "读写系统范围的 Git 配置", detail = "读写系统范围的 Git 配置。", value_kind = "none", conflicts = ["--global","--local","--file","--worktree","--blob"] },
+  { name = "--worktree", description = "读写当前工作树的配置", detail = "读写当前工作树的配置。", value_kind = "none", conflicts = ["--system","--global","--local","--file","--blob"] },
+  { name = "--file", names = ["-f"], description = "使用指定文件作为 Git 配置", detail = "使用指定文件作为 Git 配置。", value_kind = "path", value_name = "FILE", conflicts = ["--system","--global","--local","--worktree","--blob"] },
+  { name = "--blob", description = "从仓库的文件对象读取配置", detail = "从仓库的文件对象读取配置。", value_kind = "text", value_name = "OBJECT", conflicts = ["--system","--global","--local","--worktree","--file"] },
+  { name = "--list", names = ["-l"], description = "列出此范围内的所有配置项", detail = "列出此范围内的所有配置项。", value_kind = "none" },
+  { name = "--get", description = "读取单个配置键的值", detail = "读取单个配置键的值。", value_kind = "text", value_name = "KEY" },
+  { name = "--get-all", description = "读取同一个键的所有值", detail = "读取同一个键的所有值。", value_kind = "text", value_name = "KEY" },
+  { name = "--get-regexp", description = "按正则表达式查找配置键", detail = "按正则表达式查找配置键。", value_kind = "text", value_name = "REGEX" },
+  { name = "--get-urlmatch", description = "按网址查找最匹配的配置", detail = "按网址查找最匹配的配置。", value_kind = "text", value_name = "SECTION" },
+  { name = "--get-color", description = "读取配置中的终端颜色", detail = "读取配置中的终端颜色。", value_kind = "text", value_name = "KEY" },
+  { name = "--get-colorbool", description = "检查对应的颜色设置是否启用", detail = "检查对应的颜色设置是否启用。", value_kind = "text", value_name = "KEY" },
+  { name = "--default", description = "配置键不存在时返回此值", detail = "配置键不存在时返回此值。", value_kind = "text", value_name = "VALUE" },
+  { name = "--add", description = "为可多值的配置键追加一个值", detail = "为可多值的配置键追加一个值。", value_kind = "text", value_name = "KEY" },
+  { name = "--replace-all", description = "替换一个配置键的所有匹配值", detail = "替换一个配置键的所有匹配值。", value_kind = "text", value_name = "KEY" },
+  { name = "--unset", description = "移除一条配置记录", detail = "移除一条配置记录。", value_kind = "text", value_name = "KEY" },
+  { name = "--unset-all", description = "移除一个配置键的所有匹配值", detail = "移除一个配置键的所有匹配值。", value_kind = "text", value_name = "KEY" },
+  { name = "--rename-section", description = "重命名整个配置节", detail = "重命名整个配置节。", value_kind = "text", value_name = "SECTION" },
+  { name = "--remove-section", description = "删除指定配置节及其内容", detail = "删除指定配置节及其内容。", value_kind = "text", value_name = "SECTION" },
+  { name = "--edit", names = ["-e"], description = "在编辑器里打开选定的配置文件", detail = "在编辑器里打开选定的配置文件。", value_kind = "none" },
+  { name = "--show-origin", description = "显示每项配置来自哪个文件或来源", detail = "显示每项配置来自哪个文件或来源。", value_kind = "none" },
+  { name = "--show-scope", description = "显示配置的生效范围", detail = "显示配置的生效范围。", value_kind = "none" },
+  { name = "--name-only", description = "只列出配置键名", detail = "只列出配置键名。", value_kind = "none" },
+  { name = "--null", names = ["-z"], description = "用 NUL 分隔配置记录", detail = "用 NUL 分隔配置记录。", value_kind = "none" },
+  { name = "--fixed-value", description = "按字面值而非正则表达式匹配配置值", detail = "按字面值而非正则表达式匹配配置值。", value_kind = "none" },
+  { name = "--includes", description = "读取配置文件引用的其他配置", detail = "读取配置文件引用的其他配置。", value_kind = "none" },
+  { name = "--type", description = "校验并规范化配置值的类型", detail = "校验并规范化配置值的类型。", value_kind = "text", value_name = "TYPE", values = [{ name = "bool", description = "按布尔值解释" }, { name = "int", description = "按整数解释" }, { name = "bool-or-int", description = "允许布尔值或整数" }, { name = "bool-or-str", description = "允许布尔值或字符串" }, { name = "path", description = "按路径展开" }, { name = "expiry-date", description = "解析为过期时间" }] },
+  { name = "--bool", description = "将配置值规范化为布尔值", detail = "将配置值规范化为布尔值。", value_kind = "none" },
+  { name = "--int", description = "将配置值规范化为整数", detail = "将配置值规范化为整数。", value_kind = "none" },
+  { name = "--bool-or-int", description = "允许布尔值或整数", detail = "允许布尔值或整数。", value_kind = "none" },
+  { name = "--bool-or-str", description = "允许布尔值或字符串", detail = "允许布尔值或字符串。", value_kind = "none" },
+  { name = "--path", description = "按路径展开配置值", detail = "按路径展开配置值。", value_kind = "none" },
+  { name = "--expiry-date", description = "解析为过期时间", detail = "解析为过期时间。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "git diff"
@@ -5898,6 +5984,73 @@ children = []
 option_sets = ["GIT_DIFF_OPTIONS"]
 examples = ["git diff --stat", "git diff -- src/main.rs"]
 provider = "git"
+options = [
+  { name = "--break-rewrites", names = ["-B"], description = "把完全重写的文件显示为删除后新增", detail = "把完全重写的文件显示为删除后新增。", value_kind = "text", value_name = "THRESHOLD", optional = true },
+  { name = "--check", description = "检查空白错误和遗留的冲突标记", detail = "检查空白错误和遗留的冲突标记。", value_kind = "none", conflicts = ["--exit-code"] },
+  { name = "--unified", names = ["-U"], description = "指定每段差异的上下文行数", detail = "指定每段差异的上下文行数。", value_kind = "text", value_name = "LINES", optional = true },
+  { name = "--function-context", names = ["-W"], description = "显示包含改动的完整函数", detail = "显示包含改动的完整函数。", value_kind = "none" },
+  { name = "--ext-diff", description = "允许调用外部差异比较程序", detail = "允许调用外部差异比较程序。", value_kind = "none", conflicts = ["--no-ext-diff"] },
+  { name = "--textconv", description = "允许用文本转换器比较二进制文件", detail = "允许用文本转换器比较二进制文件。", value_kind = "none" },
+  { name = "--pickaxe-all", description = "显示搜索条件命中提交的所有变化", detail = "显示搜索条件命中提交的所有变化。", value_kind = "none" },
+  { name = "--pickaxe-regex", description = "将字符串搜索条件作为正则表达式", detail = "将字符串搜索条件作为正则表达式。", value_kind = "none" },
+  { name = "--find-object", description = "查找改变指定对象出现次数的差异", detail = "查找改变指定对象出现次数的差异。", value_kind = "text", value_name = "OBJECT" },
+  { name = "--ignore-cr-at-eol", description = "忽略行尾的回车符", detail = "忽略行尾的回车符。", value_kind = "none" },
+  { name = "--ignore-matching-lines", description = "忽略匹配指定正则的行所产生的变化", detail = "忽略匹配指定正则的行所产生的变化。", value_kind = "text", value_name = "REGEX", repeatable = true },
+  { name = "--ita-invisible-in-index", description = "将标记为准备添加的文件视为未跟踪", detail = "将标记为准备添加的文件视为未跟踪。", value_kind = "none", conflicts = ["--ita-visible-in-index"] },
+  { name = "--ita-visible-in-index", description = "在暂存区展示标记为准备添加的文件", detail = "在暂存区展示标记为准备添加的文件。", value_kind = "none", conflicts = ["--ita-invisible-in-index"] },
+  { name = "--rename-empty", description = "允许将空文件作为重命名的来源", detail = "允许将空文件作为重命名的来源。", value_kind = "none" },
+  { name = "--stat-count", description = "限制差异统计显示的文件数量", detail = "限制差异统计显示的文件数量。", value_kind = "text", value_name = "COUNT" },
+  { name = "--stat-width", description = "限制差异统计的总宽度", detail = "限制差异统计的总宽度。", value_kind = "text", value_name = "WIDTH" },
+  { name = "--stat-name-width", description = "限制差异统计中文件名的宽度", detail = "限制差异统计中文件名的宽度。", value_kind = "text", value_name = "WIDTH" },
+  { name = "--stat-graph-width", description = "限制差异统计中图形部分的宽度", detail = "限制差异统计中图形部分的宽度。", value_kind = "text", value_name = "WIDTH" },
+  { name = "--ws-error-highlight", description = "选择需要标出空白错误的行", detail = "选择需要标出空白错误的行。", value_kind = "text", value_name = "KIND" },
+]
+
+[[nodes]]
+path = "git diff-files"
+name = "diff-files"
+description = "比较工作树和索引"
+detail = "列出已跟踪文件中还没有暂存的更改。"
+positional = "path"
+children = []
+option_sets = ["GIT_RAW_DIFF_OPTIONS"]
+options = [
+  { name = "-q", description = "不显示已删除的文件", detail = "不显示已删除的文件。", value_kind = "none" },
+]
+examples = ["git diff-files --name-only", "git diff-files --stat -- src/"]
+provider = "git"
+
+[[nodes]]
+path = "git diff-index"
+name = "diff-index"
+description = "比较指定树与工作树或索引"
+detail = "默认比较指定树和工作树。加 --cached 只检查索引。"
+positional = "value"
+children = []
+option_sets = ["GIT_RAW_DIFF_OPTIONS"]
+options = [
+  { name = "--cached", description = "只比较指定树和索引", detail = "只比较指定树和索引。", value_kind = "none" },
+  { name = "--merge-base", description = "从共同祖先开始比较", detail = "从共同祖先开始比较。", value_kind = "none" },
+]
+examples = ["git diff-index HEAD -- src/", "git diff-index --cached --name-only HEAD"]
+provider = "git.refs"
+
+[[nodes]]
+path = "git diff-tree"
+name = "diff-tree"
+description = "比较两个树对象"
+detail = "给出一次提交可与其父提交比较。用 -r 递归列出变化。"
+positional = "value"
+children = []
+option_sets = ["GIT_RAW_DIFF_OPTIONS"]
+options = [
+  { name = "-r", description = "递归进入子目录", detail = "递归进入子目录。", value_kind = "none" },
+  { name = "--root", description = "允许根提交与空树比较", detail = "允许根提交与空树比较。", value_kind = "none" },
+  { name = "--no-commit-id", description = "隐藏提交标识", detail = "隐藏提交标识。", value_kind = "none" },
+  { name = "--stdin", description = "从标准输入读取提交", detail = "从标准输入读取提交。", value_kind = "none" },
+]
+examples = ["git diff-tree -r HEAD~1 HEAD", "git diff-tree --root --no-commit-id --name-only -r HEAD"]
+provider = "git.refs"
 
 [[nodes]]
 path = "git fetch"
@@ -5909,6 +6062,13 @@ children = []
 option_sets = ["GIT_FETCH_OPTIONS"]
 examples = ["git fetch origin"]
 provider = "git"
+options = [
+  { name = "--filter", description = "按对象过滤条件执行部分获取", detail = "按对象过滤条件执行部分获取。", value_kind = "text", value_name = "FILTER" },
+  { name = "--refmap", description = "指定远端引用到本地引用的映射", detail = "指定远端引用到本地引用的映射。", value_kind = "text", value_name = "REFSPEC", repeatable = true },
+  { name = "--stdin", description = "从标准输入逐行读取引用规格", detail = "从标准输入逐行读取引用规格。", value_kind = "none" },
+  { name = "--write-commit-graph", description = "获取后更新提交图索引", detail = "获取后更新提交图索引。", value_kind = "none" },
+  { name = "--update-head-ok", description = "允许更新当前检出的分支，通常由 pull 使用", detail = "允许更新当前检出的分支，通常由 pull 使用。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "git format-patch"
@@ -5929,6 +6089,47 @@ positional = "value"
 children = []
 option_sets = []
 examples = ["git grep TODO"]
+options = [
+  { name = "--line-number", names = ["-n"], description = "显示命中行的行号", detail = "显示命中行的行号。", value_kind = "none" },
+  { name = "--ignore-case", names = ["-i"], description = "忽略匹配内容的大小写", detail = "忽略匹配内容的大小写。", value_kind = "none" },
+  { name = "--cached", description = "搜索暂存区的内容", detail = "搜索暂存区的内容。", value_kind = "none", conflicts = ["--no-index","--untracked"] },
+  { name = "--untracked", description = "同时搜索未跟踪文件", detail = "同时搜索未跟踪文件。", value_kind = "none", conflicts = ["--cached","--no-index"] },
+  { name = "--no-index", description = "直接搜索当前目录中的文件", detail = "直接搜索当前目录中的文件。", value_kind = "none", conflicts = ["--cached","--untracked"] },
+  { name = "--exclude-standard", description = "遵循标准的忽略规则", detail = "遵循标准的忽略规则。", value_kind = "none" },
+  { name = "--recurse-submodules", description = "同时搜索已检出的子模块", detail = "同时搜索已检出的子模块。", value_kind = "none" },
+  { name = "--full-name", description = "显示相对于仓库根目录的路径", detail = "显示相对于仓库根目录的路径。", value_kind = "none" },
+  { name = "--max-depth", description = "限制搜索子目录的深度", detail = "限制搜索子目录的深度。", value_kind = "text", value_name = "DEPTH" },
+  { name = "--threads", description = "指定搜索线程数", detail = "指定搜索线程数。", value_kind = "text", value_name = "COUNT" },
+  { name = "--fixed-strings", names = ["-F"], description = "按固定字符串搜索", detail = "按固定字符串搜索。", value_kind = "none" },
+  { name = "--extended-regexp", names = ["-E"], description = "按扩展正则表达式搜索", detail = "按扩展正则表达式搜索。", value_kind = "none" },
+  { name = "--basic-regexp", names = ["-G"], description = "使用基本正则表达式", detail = "使用基本正则表达式。", value_kind = "none" },
+  { name = "--perl-regexp", names = ["-P"], description = "按 Perl 兼容正则表达式搜索", detail = "按 Perl 兼容正则表达式搜索。", value_kind = "none" },
+  { name = "--invert-match", names = ["-v"], description = "选取不匹配的行", detail = "选取不匹配的行。", value_kind = "none" },
+  { name = "--word-regexp", names = ["-w"], description = "只匹配完整的单词", detail = "只匹配完整的单词。", value_kind = "none" },
+  { name = "--only-matching", names = ["-o"], description = "只输出匹配的部分", detail = "只输出匹配的部分。", value_kind = "none" },
+  { name = "--column", description = "显示命中位置的列号", detail = "显示命中位置的列号。", value_kind = "none" },
+  { name = "--files-with-matches", names = ["--name-only","-l"], description = "只列出有匹配的文件名", detail = "只列出有匹配的文件名。", value_kind = "none" },
+  { name = "--files-without-match", names = ["-L"], description = "只列出没有匹配的文件名", detail = "只列出没有匹配的文件名。", value_kind = "none" },
+  { name = "--count", names = ["-c"], description = "显示每个文件的匹配行数", detail = "显示每个文件的匹配行数。", value_kind = "none" },
+  { name = "--null", names = ["-z"], description = "用 NUL 分隔输出文件名", detail = "用 NUL 分隔输出文件名。", value_kind = "none" },
+  { name = "--before-context", names = ["-B"], description = "显示匹配行之前的上下文", detail = "显示匹配行之前的上下文。", value_kind = "text", value_name = "LINES" },
+  { name = "--after-context", names = ["-A"], description = "显示匹配行之后的上下文", detail = "显示匹配行之后的上下文。", value_kind = "text", value_name = "LINES" },
+  { name = "--context", names = ["-C"], description = "显示匹配行前后的上下文", detail = "显示匹配行前后的上下文。", value_kind = "text", value_name = "LINES" },
+  { name = "--function-context", names = ["-W"], description = "显示匹配行所在的整个函数", detail = "显示匹配行所在的整个函数。", value_kind = "none" },
+  { name = "--show-function", names = ["-p"], description = "显示匹配行所在的函数名", detail = "显示匹配行所在的函数名。", value_kind = "none" },
+  { name = "--break", description = "在不同文件的结果之间加入空行", detail = "在不同文件的结果之间加入空行。", value_kind = "none" },
+  { name = "--heading", description = "将文件名显示在每组结果上方", detail = "将文件名显示在每组结果上方。", value_kind = "none" },
+  { name = "--color", description = "选择何时为匹配内容着色", detail = "选择何时为匹配内容着色。", value_kind = "text", value_name = "WHEN", optional = true },
+  { name = "--quiet", names = ["-q"], description = "仅用退出状态表示是否命中", detail = "仅用退出状态表示是否命中。", value_kind = "none" },
+  { name = "--all-match", description = "要求文件包含全部指定模式", detail = "要求文件包含全部指定模式。", value_kind = "none" },
+  { name = "--and", description = "组合必须同时匹配的模式", detail = "组合必须同时匹配的模式。", value_kind = "none", repeatable = true },
+  { name = "--or", description = "组合任选其一的匹配模式", detail = "组合任选其一的匹配模式。", value_kind = "none", repeatable = true },
+  { name = "--not", description = "对下一个匹配模式取反", detail = "对下一个匹配模式取反。", value_kind = "none", repeatable = true },
+  { name = "-e", description = "添加一个搜索模式", detail = "添加一个搜索模式。", value_kind = "text", value_name = "PATTERN", repeatable = true },
+  { name = "-f", description = "从文件逐行读取匹配模式", detail = "从文件逐行读取匹配模式。", value_kind = "path", value_name = "FILE", repeatable = true },
+  { name = "--text", names = ["-a"], description = "将二进制文件按文本处理", detail = "将二进制文件按文本处理。", value_kind = "none" },
+  { name = "--textconv", description = "按文本转换规则搜索二进制文件", detail = "按文本转换规则搜索二进制文件。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "git init"
@@ -5939,6 +6140,15 @@ positional = "path"
 children = []
 option_sets = []
 examples = ["git init project"]
+options = [
+  { name = "--initial-branch", names = ["-b"], description = "指定新仓库的初始分支名", detail = "指定新仓库的初始分支名。", value_kind = "text", value_name = "BRANCH" },
+  { name = "--bare", description = "初始化不含工作目录的仓库", detail = "初始化不含工作目录的仓库。", value_kind = "none" },
+  { name = "--quiet", names = ["-q"], description = "只显示初始化错误和警告", detail = "只显示初始化错误和警告。", value_kind = "none" },
+  { name = "--template", description = "从指定模板目录复制初始文件", detail = "从指定模板目录复制初始文件。", value_kind = "directory", value_name = "DIRECTORY" },
+  { name = "--separate-git-dir", description = "将 Git 元数据放到独立目录", detail = "将 Git 元数据放到独立目录。", value_kind = "directory", value_name = "DIRECTORY" },
+  { name = "--shared", description = "设置共享仓库的访问权限", detail = "设置共享仓库的访问权限。", value_kind = "text", value_name = "MODE", optional = true },
+  { name = "--object-format", description = "选择仓库的对象格式，需确认协作工具兼容", detail = "选择仓库的对象格式，需确认协作工具兼容。", value_kind = "text", value_name = "FORMAT" },
+]
 
 [[nodes]]
 path = "git log"
@@ -5950,6 +6160,9 @@ children = []
 option_sets = ["GIT_LOG_OPTIONS"]
 examples = ["git log --oneline -10", "git log -- src/main.rs"]
 provider = "git"
+options = [
+  { name = "--quiet", description = "省略提交差异输出", detail = "省略提交差异输出。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "git merge"
@@ -5961,6 +6174,22 @@ children = []
 option_sets = ["GIT_MERGE_OPTIONS"]
 examples = ["git merge feature/new"]
 provider = "git"
+options = [
+  { name = "--abort", description = "中止本次合并并尝试还原合并前状态", detail = "中止本次合并并尝试还原合并前状态。", value_kind = "none", conflicts = ["--continue","--quit"] },
+  { name = "--continue", description = "冲突解决并暂存后继续合并", detail = "冲突解决并暂存后继续合并。", value_kind = "none", conflicts = ["--abort","--quit"] },
+  { name = "--quit", description = "结束合并流程并保留当前工作树和暂存区", detail = "结束合并流程并保留当前工作树和暂存区。", value_kind = "none", conflicts = ["--abort","--continue"] },
+  { name = "--message", names = ["-m"], description = "设置合并提交的说明", detail = "设置合并提交的说明。", value_kind = "text", value_name = "MESSAGE", conflicts = ["--file"] },
+  { name = "--file", names = ["-F"], description = "从文件读取合并提交说明", detail = "从文件读取合并提交说明。", value_kind = "path", value_name = "FILE", conflicts = ["--message"] },
+  { name = "--cleanup", description = "选择合并提交说明的清理方式", detail = "选择合并提交说明的清理方式。", value_kind = "text", value_name = "MODE" },
+  { name = "--signoff", description = "在合并说明中添加签署行", detail = "在合并说明中添加签署行。", value_kind = "none" },
+  { name = "--no-verify", description = "跳过合并前和提交信息钩子，谨慎使用", detail = "跳过合并前和提交信息钩子，谨慎使用。", value_kind = "none" },
+  { name = "--stat", names = ["--summary"], description = "显示合并后各文件的改动统计", detail = "显示合并后各文件的改动统计。", value_kind = "none" },
+  { name = "--rerere-autoupdate", description = "将复用的冲突解决结果写入暂存区", detail = "将复用的冲突解决结果写入暂存区。", value_kind = "none" },
+  { name = "--overwrite-ignore", description = "合并时允许覆盖被忽略的文件", detail = "合并时允许覆盖被忽略的文件。", value_kind = "none" },
+  { name = "--progress", description = "显示合并进度", detail = "显示合并进度。", value_kind = "none" },
+  { name = "--quiet", names = ["-q"], description = "减少合并过程的输出", detail = "减少合并过程的输出。", value_kind = "none", conflicts = ["--verbose"] },
+  { name = "--verbose", names = ["-v"], description = "显示合并的详细过程", detail = "显示合并的详细过程。", value_kind = "none", conflicts = ["--quiet"] },
+]
 
 [[nodes]]
 path = "git mv"
@@ -5983,6 +6212,19 @@ children = []
 option_sets = ["GIT_PULL_OPTIONS"]
 examples = ["git pull --ff-only origin main"]
 provider = "git"
+options = [
+  { name = "--deepen", description = "从当前浅克隆边界向前扩展提交历史", detail = "从当前浅克隆边界向前扩展提交历史。", value_kind = "text", value_name = "DEPTH", conflicts = ["--depth","--unshallow"] },
+  { name = "--dry-run", description = "预览要获取的引用", detail = "预览要获取的引用。", value_kind = "none" },
+  { name = "--force", names = ["-f"], description = "允许获取会覆盖本地引用的更新", detail = "允许获取会覆盖本地引用的更新。", value_kind = "none" },
+  { name = "--jobs", names = ["-j"], description = "设置并行获取的任务数", detail = "设置并行获取的任务数。", value_kind = "text", value_name = "COUNT" },
+  { name = "--keep", names = ["-k"], description = "保留获取到的对象包", detail = "保留获取到的对象包。", value_kind = "none" },
+  { name = "--refmap", description = "指定远端引用到本地引用的映射", detail = "指定远端引用到本地引用的映射。", value_kind = "text", value_name = "REFSPEC", repeatable = true },
+  { name = "--server-option", description = "向协议版本二的服务端传递选项", detail = "向协议版本二的服务端传递选项。", value_kind = "text", value_name = "OPTION", repeatable = true },
+  { name = "--show-forced-updates", description = "检查并显示被强制更新的分支", detail = "检查并显示被强制更新的分支。", value_kind = "none" },
+  { name = "--upload-pack", description = "指定远端的上传服务程序", detail = "指定远端的上传服务程序。", value_kind = "text", value_name = "PROGRAM" },
+  { name = "--ipv4", names = ["-4"], description = "仅通过 IPv4 连接", detail = "仅通过 IPv4 连接。", value_kind = "none", conflicts = ["--ipv6"] },
+  { name = "--ipv6", names = ["-6"], description = "仅通过 IPv6 连接", detail = "仅通过 IPv6 连接。", value_kind = "none", conflicts = ["--ipv4"] },
+]
 
 [[nodes]]
 path = "git push"
@@ -6005,6 +6247,28 @@ children = []
 option_sets = ["GIT_REBASE_OPTIONS"]
 examples = ["git rebase main"]
 provider = "git"
+options = [
+  { name = "--interactive", names = ["-i"], description = "打开提交列表，逐项安排变基操作", detail = "打开提交列表，逐项安排变基操作。", value_kind = "none" },
+  { name = "--continue", description = "解决当前冲突后继续变基", detail = "解决当前冲突后继续变基。", value_kind = "none", conflicts = ["--abort","--quit","--skip"] },
+  { name = "--abort", description = "中止变基并回到原分支状态", detail = "中止变基并回到原分支状态。", value_kind = "none", conflicts = ["--continue","--quit","--skip"] },
+  { name = "--quit", description = "退出变基，保留工作树和暂存区", detail = "退出变基，保留工作树和暂存区。", value_kind = "none", conflicts = ["--continue","--abort","--skip"] },
+  { name = "--skip", description = "跳过当前补丁并继续变基", detail = "跳过当前补丁并继续变基。", value_kind = "none", conflicts = ["--continue","--abort","--quit"] },
+  { name = "--show-current-patch", description = "显示正在变基的补丁", detail = "显示正在变基的补丁。", value_kind = "none" },
+  { name = "--edit-todo", description = "编辑余下的变基步骤", detail = "编辑余下的变基步骤。", value_kind = "none" },
+  { name = "--autosquash", description = "按 fixup 和 squash 标记排列提交", detail = "按 fixup 和 squash 标记排列提交。", value_kind = "none" },
+  { name = "--apply", description = "使用补丁应用方式变基", detail = "使用补丁应用方式变基。", value_kind = "none", conflicts = ["--merge","--interactive"] },
+  { name = "--merge", names = ["-m"], description = "使用合并方式重放提交", detail = "使用合并方式重放提交。", value_kind = "none", conflicts = ["--apply"] },
+  { name = "--ignore-whitespace", description = "应用提交时忽略空白变化", detail = "应用提交时忽略空白变化。", value_kind = "none" },
+  { name = "--whitespace", description = "选择补丁中空白错误的处理方式", detail = "选择补丁中空白错误的处理方式。", value_kind = "text", value_name = "ACTION" },
+  { name = "--committer-date-is-author-date", description = "将提交者日期设为作者日期", detail = "将提交者日期设为作者日期。", value_kind = "none" },
+  { name = "--reset-author-date", description = "用当前时间更新作者日期", detail = "用当前时间更新作者日期。", value_kind = "none" },
+  { name = "--rerere-autoupdate", description = "将复用的冲突解决结果写入暂存区", detail = "将复用的冲突解决结果写入暂存区。", value_kind = "none" },
+  { name = "--signoff", description = "为重放的提交添加签署行", detail = "为重放的提交添加签署行。", value_kind = "none" },
+  { name = "--gpg-sign", names = ["-S"], description = "使用指定密钥为重放的提交签名", detail = "使用指定密钥为重放的提交签名。", value_kind = "text", value_name = "KEY", optional = true },
+  { name = "--no-stat", description = "省略变基的文件改动统计", detail = "省略变基的文件改动统计。", value_kind = "none" },
+  { name = "--quiet", names = ["-q"], description = "隐藏常规变基消息", detail = "隐藏常规变基消息。", value_kind = "none", conflicts = ["--verbose"] },
+  { name = "--verbose", names = ["-v"], description = "显示变基操作与文件统计", detail = "显示变基操作与文件统计。", value_kind = "none", conflicts = ["--quiet"] },
+]
 
 [[nodes]]
 path = "git reflog"
@@ -6171,6 +6435,33 @@ children = []
 option_sets = ["GIT_RESTORE_OPTIONS"]
 examples = ["git restore --staged src/main.rs", "git restore --source=HEAD -- src/main.rs"]
 provider = "git"
+options = [
+  { name = "--ours", description = "在未合并路径中使用我方版本", detail = "在未合并路径中使用我方版本。", value_kind = "none", conflicts = ["--theirs","--merge","--source"] },
+  { name = "--theirs", description = "在未合并路径中使用对方版本", detail = "在未合并路径中使用对方版本。", value_kind = "none", conflicts = ["--ours","--merge","--source"] },
+  { name = "--merge", names = ["-m"], description = "重新生成未解决的合并冲突", detail = "重新生成未解决的合并冲突。", value_kind = "none", conflicts = ["--ours","--theirs","--source"] },
+  { name = "--ignore-skip-worktree-bits", description = "允许恢复稀疏检出范围之外的路径", detail = "允许恢复稀疏检出范围之外的路径。", value_kind = "none" },
+  { name = "--quiet", names = ["-q"], description = "隐藏文件恢复过程的消息", detail = "隐藏文件恢复过程的消息。", value_kind = "none" },
+  { name = "--progress", description = "强制显示文件恢复进度", detail = "强制显示文件恢复进度。", value_kind = "none" },
+]
+
+[[nodes]]
+path = "git rev-parse"
+name = "rev-parse"
+description = "解析提交引用或仓库路径"
+detail = "将分支、标签或提交解析为对象标识，也可查询工作树与 Git 目录。"
+positional = "value"
+provider = "git.refs"
+options = [
+  { name = "--show-toplevel", description = "显示工作树根目录", detail = "输出当前工作树顶层目录的绝对路径。", value_kind = "none" },
+  { name = "--show-prefix", description = "显示相对根目录的前缀", detail = "显示当前子目录相对于工作树顶层的路径前缀。", value_kind = "none" },
+  { name = "--git-dir", description = "显示 Git 目录", detail = "显示存储仓库元数据的目录。", value_kind = "none" },
+  { name = "--is-inside-work-tree", description = "检查是否位于工作树中", detail = "位于工作树内时输出 true。", value_kind = "none" },
+  { name = "--short", description = "缩写对象标识", detail = "输出可区分当前仓库对象的短标识。", value_kind = "none" },
+  { name = "--verify", description = "验证单个对象引用", detail = "只在参数可解析为一个对象时成功。", value_kind = "none" },
+  { name = "--abbrev-ref", description = "显示简短引用名称", detail = "将引用解析为无歧义的简短名称。", value_kind = "none" },
+  { name = "--symbolic-full-name", description = "显示完整引用名", detail = "使用 refs 开头的完整名称显示引用。", value_kind = "none" },
+]
+examples = ["git rev-parse --show-toplevel", "git rev-parse --short HEAD"]
 
 [[nodes]]
 path = "git revert"
@@ -6204,6 +6495,13 @@ children = []
 option_sets = ["GIT_SHOW_OPTIONS"]
 examples = ["git show HEAD --stat"]
 provider = "git"
+options = [
+  { name = "--decorate", description = "显示指向提交的分支和标签", detail = "显示指向提交的分支和标签。", value_kind = "text", value_name = "MODE", optional = true },
+  { name = "--decorate-refs", description = "仅装饰匹配指定模式的引用", detail = "仅装饰匹配指定模式的引用。", value_kind = "text", value_name = "PATTERN", repeatable = true },
+  { name = "--decorate-refs-exclude", description = "排除不需要装饰的引用", detail = "排除不需要装饰的引用。", value_kind = "text", value_name = "PATTERN", repeatable = true },
+  { name = "--use-mailmap", names = ["--mailmap"], description = "按 mailmap 规范作者和提交者名称", detail = "按 mailmap 规范作者和提交者名称。", value_kind = "none" },
+  { name = "--quiet", description = "省略提交差异输出", detail = "省略提交差异输出。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "git sparse-checkout"
@@ -6356,6 +6654,11 @@ children = []
 option_sets = ["GIT_SWITCH_OPTIONS"]
 examples = ["git switch main", "git switch -c feature/new"]
 provider = "git"
+options = [
+  { name = "--track", names = ["-t"], description = "创建分支并设置上游跟踪关系", detail = "创建分支并设置上游跟踪关系。", value_kind = "text", value_name = "MODE", optional = true, values = [{ name = "direct", description = "直接跟踪起点分支" }, { name = "inherit", description = "继承起点分支的上游" }] },
+  { name = "--ignore-other-worktrees", description = "允许切换到其他工作树正在使用的分支", detail = "允许切换到其他工作树正在使用的分支。", value_kind = "none" },
+  { name = "--overwrite-ignore", description = "切换时允许覆盖被忽略的文件", detail = "切换时允许覆盖被忽略的文件。", value_kind = "none" },
+]
 
 [[nodes]]
 path = "git tag"
@@ -6367,6 +6670,14 @@ children = []
 option_sets = ["GIT_TAG_OPTIONS"]
 examples = ["git tag --list", "git tag v1.0.0"]
 provider = "git"
+options = [
+  { name = "--file", names = ["-F"], description = "从文件读取附注标签的说明", detail = "从文件读取附注标签的说明。", value_kind = "path", value_name = "FILE", conflicts = ["--message"] },
+  { name = "--edit", names = ["-e"], description = "编辑标签说明", detail = "编辑标签说明。", value_kind = "none" },
+  { name = "--ignore-case", names = ["-i"], description = "忽略标签名称的大小写", detail = "忽略标签名称的大小写。", value_kind = "none" },
+  { name = "--merged", description = "只显示已合并到指定提交的标签", detail = "只显示已合并到指定提交的标签。", value_kind = "text", value_name = "COMMIT", optional = true },
+  { name = "--no-merged", description = "只显示尚未合并到指定提交的标签", detail = "只显示尚未合并到指定提交的标签。", value_kind = "text", value_name = "COMMIT", optional = true },
+  { name = "--color", description = "选择何时为标签着色", detail = "选择何时为标签着色。", value_kind = "text", value_name = "WHEN", optional = true },
+]
 
 [[nodes]]
 path = "git worktree"

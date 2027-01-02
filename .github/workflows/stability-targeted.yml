@@ -102,6 +102,8 @@ jobs:
           path: |
             target/input-protocol-evidence/
             target/nested-terminal-evidence/
+            !target/nested-terminal-evidence/**/shell-wire.log
+            !target/nested-terminal-evidence/**/child-*.bin
             target/overlay-resize-evidence/
             ${{ runner.temp }}/blueberry-direct-evidence/
           if-no-files-found: warn

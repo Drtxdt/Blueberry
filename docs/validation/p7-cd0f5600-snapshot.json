@@ -1,0 +1,95 @@
+{
+  "commit": "cd0f5600bd2bf32c7e28f3fa962e8d85f4724a2e",
+  "dirty": true,
+  "diagnostic_only": true,
+  "archive": "29dcafadbe1c5aa5e65a9b2c0ab2cc6d7daaa82fdff25e6bcbdc2bffe37d50d2",
+  "sha256": "166fb1cf5fa5bdf808b78aebe2311e700b7c60fdb802195cc9f9f112fab175a6",
+  "inputs": {
+    "co-snapshot-v1/install-common.ps1": "4859a364bda51721b814917c36fb42bb75c32dc49c6cabfc663a3bb297a43b52",
+    "co-snapshot-v1/new.ps1": "2d33301acacb66f4e89b462db7390f72a56315361c8b67d1afa3807d2f1685b5",
+    "co-snapshot-v1/old.ps1": "695424ffa62cb37494c2a02769f4b6570e363b356448e30ca07e4996c8639362",
+    "co1-copy.ps1": "12ef14b5f9be18b5fe08dfcfdeb46f7457b154ccf7a953848575198aef4a2db0"
+  },
+  "recount": "8f9ca074bb1b1da0a0e22795fe28f3fd4e34b60fdf567e291d9bb5d532196f30",
+  "cases": [
+    {
+      "index": 0,
+      "arm": "A",
+      "elapsed_ms": 5645.3448,
+      "count": 48,
+      "same_source": 0,
+      "verified_bytes": 24052850.0
+    },
+    {
+      "index": 1,
+      "arm": "B",
+      "elapsed_ms": 123.0035,
+      "count": 48,
+      "same_source": 48,
+      "verified_bytes": 24052850.0
+    },
+    {
+      "index": 2,
+      "arm": "B",
+      "elapsed_ms": 103.7089,
+      "count": 48,
+      "same_source": 48,
+      "verified_bytes": 24052850.0
+    },
+    {
+      "index": 3,
+      "arm": "A",
+      "elapsed_ms": 5597.1283,
+      "count": 48,
+      "same_source": 0,
+      "verified_bytes": 24052850.0
+    },
+    {
+      "index": 4,
+      "arm": "B",
+      "elapsed_ms": 111.1585,
+      "count": 48,
+      "same_source": 48,
+      "verified_bytes": 24052850.0
+    },
+    {
+      "index": 5,
+      "arm": "A",
+      "elapsed_ms": 6097.0917,
+      "count": 48,
+      "same_source": 0,
+      "verified_bytes": 24052850.0
+    },
+    {
+      "index": 6,
+      "arm": "A",
+      "elapsed_ms": 5796.2131,
+      "count": 48,
+      "same_source": 0,
+      "verified_bytes": 24052850.0
+    },
+    {
+      "index": 7,
+      "arm": "B",
+      "elapsed_ms": 107.4297,
+      "count": 48,
+      "same_source": 48,
+      "verified_bytes": 24052850.0
+    }
+  ],
+  "snapshot_files": 48,
+  "manifest_verified": true,
+  "modified_sources_rejected": [
+    "planning",
+    "copy"
+  ],
+  "logs": {
+    "run": "aa1e9c599cf73c6791649ffdaaa7dc7c7e6ce10540efc2597c5834652b9dd268",
+    "fixture": "7f86a257aa735dbc832005aea28678e9be6a9eb7f85a15914d329660226ac30e",
+    "series": "20db2b6449a834a3a7ea1eeb0c81e9830a2ba81a4e46716f12582bca4c842635"
+  },
+  "median_ms": {
+    "A": 5720.77895,
+    "B": 109.2941
+  }
+}

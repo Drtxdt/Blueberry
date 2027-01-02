@@ -1,0 +1,50 @@
+git switch|切换工作分支，-c 会从指定起点创建分支|git switch -c topic main|未提交改动可能随切换保留，请先检查工作区
+git checkout|切换引用或还原指定路径|git checkout main|路径模式会覆盖本地改动，先核对 -- 后的路径
+git add|把文件当前内容加入暂存区|git add -- README.md|后续修改需重新暂存，提交前检查暂存差异
+git status|比较工作区、暂存区和当前提交|git status --short|短格式首列表示暂存状态，次列表示工作区状态
+git diff|比较文件内容或两个提交|git diff --stat|默认只比较未暂存改动，--cached 查看已暂存改动
+git log|按提交历史列出作者和修改说明|git log --oneline --graph -10|用 -- 分隔引用与路径，避免同名歧义
+git show|查看指定提交的元数据和补丁|git show --stat HEAD|不指定引用时默认查看 HEAD
+git commit|把暂存区记录为本地提交|git commit -m '更新说明'|提交可能运行仓库钩子，先核对暂存区
+git branch|列出、创建或管理分支指针|git branch -vv|创建分支后仍留在原分支，-D 会强制删除
+git fetch|从远端获取对象和引用|git fetch origin|需要访问远程仓库，通常不会合并到当前分支
+git pull|获取远程更改并整合到当前分支|git pull --ff-only|分支分叉时仅快进模式会停止
+git push|发布本地引用到远端|git push --dry-run origin HEAD|会连接远端，实际推送前核对目标和权限
+git merge|将另一条历史合入当前分支|git merge --ff-only topic|当前分支是接收方，先检查未提交改动
+git rebase|将提交在新起点上重放|git rebase main|可能改写提交标识，避免改写共享历史
+git restore|从索引或指定提交恢复文件内容|git restore --staged README.md|省略 --staged 时可能覆盖工作区改动
+git stash|临时保存本地修改|git stash list|普通保存默认不包括未跟踪文件
+cargo build|编译选定的包与目标|cargo build --release|首次构建可下载依赖并执行构建脚本
+cargo test|构建并运行测试，-p 选择工作区包|cargo test --workspace --no-run|-- 后的参数由测试程序接收，编译也可能运行构建脚本
+cargo run|构建并启动一个可执行目标|cargo run --bin app -- --help|-- 后为程序参数，确认项目可信再运行
+cargo check|检查类型和依赖，省略最终链接|cargo check --all-targets|检查可能运行构建脚本，链接错误仍需构建验证
+cargo clean|清除构建产物|cargo clean --dry-run|实际清理前核对目标目录，随后需重新编译
+cargo update|更新锁文件中的依赖解析结果|cargo update -p serde --dry-run|可能访问注册表，更新后检查锁文件差异
+cargo add|把依赖加入清单|cargo add serde --features derive --dry-run|检查选中包、版本与启用的特性
+cargo install|构建并安装二进制工具|cargo install --list|安装新工具会执行依赖代码并写入安装目录
+cargo fmt|按 rustfmt 规则格式化项目|cargo fmt --all -- --check|省略检查模式时会改写源文件
+cargo clippy|运行 Rust 静态检查|cargo clippy --all-targets -- -D warnings|把警告当错误会使检查失败
+npm run|运行 package.json 中命名的脚本|npm run build -- --watch|脚本可执行任意项目代码，-- 后的参数传给脚本
+npm install|解析并安装项目依赖|npm install --dry-run|安装过程可能执行生命周期脚本并改写锁文件
+npm ci|依据锁文件执行干净安装|npm ci --ignore-scripts|会清空已有 node_modules，先确认锁文件一致
+npm test|运行项目定义的 test 脚本|npm test -- --help|选项由实际测试框架决定，先查看脚本内容
+npm publish|将当前包发布到注册表|npm publish --dry-run|预演也可能触发脚本，核对打包内容和目标注册表
+pnpm run|执行当前包的脚本|pnpm run dev|工作区中请确认过滤条件和当前包
+pnpm install|安装依赖并使用共享存储|pnpm install --frozen-lockfile|冻结模式遇到锁文件不一致会停止
+pnpm add|向目标包添加依赖|pnpm add -D typescript|可能改写清单和锁文件，先核对工作区范围
+docker run|从镜像创建并启动容器，-p 指定端口映射|docker run -p 127.0.0.1:8080:80 nginx|省略绑定地址可能向其他主机开放端口，--rm 在退出后删除容器
+docker ps|列出正在运行的容器|docker ps -a|加 -a 也会列出已经退出的容器
+docker build|从构建上下文生成镜像|docker build -t demo .|确认上下文不包含密钥，并审查 Dockerfile 中的指令
+docker exec|在运行中的容器里启动新进程|docker exec -it web sh|命令可能改写容器内文件，镜像可能没有 shell
+docker logs|显示容器标准输出和错误记录|docker logs --tail 100 web|日志可能含敏感信息，分享前先脱敏
+docker compose up|创建并启动配置中的服务|docker compose -f compose.dev.yml up -d web|未指定服务时可能启动整组服务或重建容器
+docker compose down|停止并移除项目容器和相关网络|docker compose down --dry-run|使用 -v 会删除相关卷，请先备份数据
+docker compose logs|查看指定服务的日志|docker compose logs -f web|logs 后的 -f 表示持续跟随，配置文件选项放在 logs 前
+docker compose exec|在运行中的指定服务内执行命令|docker compose exec web sh|首个位置参数是服务名，之后是容器内指令
+Get-Content|读取文件内容，可只看末尾几行|Get-Content -LiteralPath '.\应用.log' -Tail 20|含方括号的路径宜使用 -LiteralPath
+Get-ChildItem|列出目录项或其他提供器的子项|Get-ChildItem -File -Filter '*.rs'|大目录递归可能耗时，先缩小搜索范围
+Select-String|按照模式匹配文本行|Select-String -Path '*.log' -Pattern 'error' -SimpleMatch|默认按正则解析，需要按字面搜索时加 -SimpleMatch
+Get-Process|列出进程及资源占用|Get-Process -Name pwsh|同名进程可能有多个，进一步操作前核对进程 ID
+Get-Command|查询当前会话可用的命令及类型|Get-Command git -All|同名别名或函数可能优先于外部程序
+Get-Help|读取 PowerShell 帮助与示例|Get-Help Get-Content -Examples|本地没有安装完整帮助时内容可能有限
+Get-FileHash|按指定算法计算文件摘要|Get-FileHash .\archive.zip -Algorithm SHA256|核验时请使用可信来源提供的摘要

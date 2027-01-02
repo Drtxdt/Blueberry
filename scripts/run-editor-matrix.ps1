@@ -156,7 +156,7 @@ try {
             if(-not $descriptions) { $arguments+='--no-descriptions' }
             $hot=Invoke-Probe ($name+'-hot-descriptions-'+$descriptions.ToString().ToLowerInvariant()) $arguments
             if($hot.transport_degraded) { throw "$name transport degraded" }
-            if($Formal -and $hot.candidate_stage_schema -ne 1) { throw "$name first/complete candidate stage observations are missing" }
+            if($hot.candidate_stage_schema -ne 2) { throw "$name requires schema 2 candidate and navigation measurements" }
             $scenarioNames=@($hot.scenarios | ForEach-Object { $_.name } | Sort-Object)
             if(($scenarioNames -join ',') -ne 'cargo,fuzzy,git,js,path,root') { throw "$name scenario matrix incomplete" }
             foreach($scenario in $hot.scenarios) {
@@ -166,24 +166,31 @@ try {
                     if($acceptance.observed_samples -ne $Samples -or $acceptance.expected_samples -ne $Samples) { throw "$name observed samples incomplete" }
                     Assert-Statistics $acceptance.statistics $Samples "$name/$($scenario.name)/$cache"
                     if (@($acceptance.statistics.samples | Where-Object { $_ -lt 0 }).Count) { throw "$name negative hot latency" }
-                    if($hot.candidate_stage_schema -eq 1) {
-                        foreach($stage in @('input_echo','first_menu','first_candidate_menu','complete_candidate_menu')) {
-                            Assert-Statistics $scenario.$cache.$stage $Samples "$name/$($scenario.name)/$cache/$stage"
-                        }
-                        if (($acceptance.statistics.samples -join ',') -ne ($scenario.$cache.complete_candidate_menu.samples -join ',')) { throw "$name gate is not based on complete candidates" }
-                        for($sample=0;$sample -lt $Samples;$sample++) {
-                            $echo=$scenario.$cache.input_echo.samples[$sample]
-                            $menu=$scenario.$cache.first_menu.samples[$sample]
-                            $first=$scenario.$cache.first_candidate_menu.samples[$sample]
-                            $complete=$scenario.$cache.complete_candidate_menu.samples[$sample]
-                            if($echo -lt 0 -or $menu -lt $echo -or $first -lt $menu -or $complete -lt $first) { throw "$name candidate stage timing order is invalid" }
-                        }
+                    foreach($stage in @('input_echo','first_menu','first_candidate_menu','complete_candidate_menu','navigation')) {
+                        Assert-Statistics $scenario.$cache.$stage $Samples "$name/$($scenario.name)/$cache/$stage"
+                    }
+                    if (($acceptance.statistics.samples -join ',') -ne ($scenario.$cache.complete_candidate_menu.samples -join ',')) { throw "$name gate is not based on complete candidates" }
+                    for($sample=0;$sample -lt $Samples;$sample++) {
+                        $echo=$scenario.$cache.input_echo.samples[$sample]
+                        $menu=$scenario.$cache.first_menu.samples[$sample]
+                        $first=$scenario.$cache.first_candidate_menu.samples[$sample]
+                        $complete=$scenario.$cache.complete_candidate_menu.samples[$sample]
+                        if($echo -lt 0 -or $menu -lt $echo -or $first -lt $menu -or $complete -lt $first) { throw "$name candidate stage timing order is invalid" }
+                        if($scenario.$cache.navigation.samples[$sample] -lt 0) { throw "$name negative navigation latency" }
                     }
                     if ($acceptance.status -notin @('passed','failed')) { throw "$name ineligible acceptance status" }
-                    if($acceptance.statistics.p95 -gt 20) {
-                        if ($acceptance.status -eq 'passed') { throw "$name inconsistent acceptance status" }
-                        Record-GateFailure "$name descriptions=$descriptions $($scenario.name)/$cache P95 exceeds 20 ms"
-                    } elseif($Formal -and $acceptance.status -ne 'passed') { throw "$name inconsistent acceptance status" }
+                    # The probe combines all three budgets into one status.
+                    # Recompute the nearest-rank decision from the raw samples.
+                    $violations=@()
+                    foreach($stage in @('first_candidate_menu','complete_candidate_menu','navigation')) {
+                        $limit=if($stage -eq 'complete_candidate_menu') {20} else {8}
+                        $over=@($scenario.$cache.$stage.samples | Where-Object { $_ -gt $limit }).Count
+                        if($over -gt [Math]::Floor($Samples/20.0)) { $violations+="$stage P95 exceeds $limit ms" }
+                    }
+                    if(($acceptance.status -eq 'failed') -ne ($violations.Count -gt 0)) { throw "$name inconsistent acceptance status" }
+                    if($violations.Count) {
+                        Record-GateFailure "$name descriptions=$descriptions $($scenario.name)/$cache $($violations -join ', ')"
+                    }
                 }
             }
         }

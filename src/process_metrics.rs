@@ -2,7 +2,7 @@
 use serde_json::{Value, json};
 
 #[cfg(not(windows))]
-pub fn idle_tree(_root: u32) -> Value {
+pub fn idle_tree(_root: u32, _seconds: u64) -> Value {
     json!({"status":"unavailable", "reason":"Windows process counters required"})
 }
 
@@ -120,11 +120,11 @@ pub fn snapshot_tree(root: u32) -> Option<Value> {
 }
 
 #[cfg(windows)]
-pub fn idle_tree(root: u32) -> Value {
+pub fn idle_tree(root: u32, seconds: u64) -> Value {
     use std::time::{Duration, Instant};
     let before = snapshot_tree(root);
     let started = Instant::now();
-    std::thread::sleep(Duration::from_secs(1));
+    std::thread::sleep(Duration::from_secs(seconds));
     let after = snapshot_tree(root);
     let elapsed = started.elapsed().as_secs_f64();
     let mut cpu = 0u64;

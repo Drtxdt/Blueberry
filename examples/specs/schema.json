@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Blueberry CLI specification v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "option_sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/option"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/provider"
+      },
+      "maxItems": 64
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      },
+      "maxItems": 100
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version"
+  ],
+  "$defs": {
+    "option": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "value_kind": {
+          "enum": [
+            "none",
+            "text",
+            "path",
+            "directory"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "repeatable": {
+          "type": "boolean"
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "positional": {
+          "type": "boolean"
+        },
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "value_delimiter": {
+          "type": "string"
+        },
+        "append_space": {
+          "type": "boolean"
+        },
+        "short_cluster": {
+          "type": "boolean"
+        },
+        "value_name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "positional": {
+          "enum": [
+            "none",
+            "text",
+            "path",
+            "directory"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "option_sets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+$"
+        },
+        "value_delimiter": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ]
+    },
+    "provider": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^local\\.[A-Za-z0-9_-]{1,64}$"
+            },
+            "kind": {
+              "const": "json"
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 240,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:$?*<>|\\\"]+$"
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "kind",
+            "path",
+            "key"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^local\\.[A-Za-z0-9_-]{1,64}$"
+            },
+            "kind": {
+              "const": "toml"
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 240,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:$?*<>|\\\"]+$"
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "kind",
+            "path",
+            "key"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^local\\.[A-Za-z0-9_-]{1,64}$"
+            },
+            "kind": {
+              "const": "directory"
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 240,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:$?*<>|\\\"]+$"
+            },
+            "extension": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]{0,20}$"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "kind",
+            "path"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^local\\.[A-Za-z0-9_-]{1,64}$"
+            },
+            "kind": {
+              "const": "builtin"
+            },
+            "builtin": {
+              "enum": [
+                "git.branches",
+                "git.refs",
+                "git.worktrees",
+                "cargo.features",
+                "cargo.packages",
+                "npm.scripts",
+                "pnpm.scripts",
+                "docker.compose.service"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "kind",
+            "builtin"
+          ]
+        }
+      ]
+    },
+    "case": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "string"
+        },
+        "expect": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 240,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\:$?*<>|\\\"]+$"
+          },
+          "maxProperties": 16
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "expect"
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+schema_version = 1
+name = "cargo"
+version = "1.0.0"
+
+[[nodes]]
+path = "cargo nextest"
+description = "使用已安装的 cargo-nextest 扩展"
+
+[[nodes]]
+path = "cargo nextest run"
+description = "运行工作区测试"
+
+[[nodes]]
+path = "cargo nextest list"
+description = "列出测试"
+
+[[nodes]]
+path = "cargo nextest archive"
+description = "归档测试二进制文件"
+
+[[nodes]]
+path = "cargo nextest show-config"
+description = "查看测试配置"
+
+[[tests]]
+line = "cargo nextest ru"
+expect = ["run"]

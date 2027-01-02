@@ -1,8 +1,9 @@
 # PowerShell adapter
 
-The default host remains `nested`. The experimental `run --host-mode direct`
-uses a session-private PSReadLine 2.0.0 or 2.4.5 module when available.
-`--psreadline-version auto|2.0.0|2.4.5` is direct-only; `auto` follows supported
+Windows PowerShell sessions default to the direct host with pipe transport.
+An explicit `--transport osc` selects the nested compatibility host.
+The direct host uses a session-private PSReadLine 2.0.0 or 2.4.5 module when available.
+It accepts `--psreadline-version auto|2.0.0|2.4.5`. The default `auto` follows supported
 module discovery. The private module search root is set before child launch
 and removed from the session's exported search path after initialization.
 An already loaded assembly is never forcibly replaced. Interface or DLL
@@ -42,7 +43,7 @@ protocol frame is written directly to stdout as:
 ESC ] 7776 ; token ; compact-json BEL
 ```
 
-The explicit `run --transport pipe` experiment also supplies
+The explicit `run --host-mode nested --transport pipe` mode also supplies
 `BLUEBERRY_PIPE_NAME`. The adapter creates a local duplex
 `NamedPipeClientStream` and attempts `Connect(0)` once during bootstrap. A
 failed connection keeps OSC active. In pipe mode an event is first written as
@@ -50,12 +51,20 @@ one UTF-8 message-mode frame with the envelope
 `{"sequence":N,"payload":{...}}` and then acknowledged on stdout by the
 short OSC barrier `{"event":"pipe","sequence":N}`. The host consumes the
 matching sequence before processing the payload, preserving output and cursor
-ordering. A frame larger than 1 MiB or any pipe write failure is sent as the
-original OSC event after disposing the client stream. Authenticated OSC frames
+ordering. For a frame larger than 1 MiB the adapter sends just that event
+over OSC. Authenticated OSC frames
 allow up to 32 MiB because ASCII JSON encoding and the compact syntax context
 can expand a permitted 1 MiB paste; unrelated OSC retains a 1 MiB bound. The
-default transport is still OSC, and this experiment does not claim a
-performance improvement.
+default transport for the nested host is OSC.
+
+The adapter waits up to 50 ms for a pipe operation, then requests cancellation
+and waits up to 50 ms for the outcome. If the operation finished successfully
+during cancellation, the adapter consumes the read or emits the matching write
+barrier once. When a nested write is canceled on a connected stream, future
+events use OSC. The reverse pipe remains open for queued edits and requests.
+The session status reports `transport: osc` and `request_transport: pipe`
+in this case. A disconnected adapter reports `request_transport: file`.
+Direct sessions never send private protocol frames to terminal output.
 
 Host requests and edits use the opposite pipe direction as one frame of the
 form `{"kind":"request"|"edit","payload":{...}}`; the known `${prefix},n`,

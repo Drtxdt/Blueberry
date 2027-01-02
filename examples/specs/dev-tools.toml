@@ -1,0 +1,82 @@
+schema_version = 1
+name = "dev-tools"
+version = "0.1.0"
+
+[[providers]]
+name = "local.workspace-features"
+kind = "toml"
+path = "Cargo.toml"
+key = "features"
+
+[[providers]]
+name = "local.node-scripts"
+kind = "json"
+path = "package.json"
+key = "scripts"
+
+[[providers]]
+name = "local.python-scripts"
+kind = "toml"
+path = "pyproject.toml"
+key = "project.scripts"
+
+[[providers]]
+name = "local.integration"
+kind = "directory"
+path = "tests"
+extension = "rs"
+
+[[providers]]
+name = "local.branches"
+kind = "builtin"
+builtin = "git.branches"
+
+[[nodes]]
+path = "cargo hack"
+description = "运行特性组合检查"
+[[nodes.options]]
+name = "--features"
+names = ["-F"]
+description = "选择当前清单中的特性"
+value_kind = "text"
+provider = "local.workspace-features"
+
+[[nodes]]
+path = "nr"
+description = "按项目脚本名选择任务"
+provider = "local.node-scripts"
+
+[[nodes]]
+path = "uv run"
+description = "选择 Python 项目入口"
+provider = "local.python-scripts"
+
+[[nodes]]
+path = "rustfmt"
+description = "选择集成测试文件"
+provider = "local.integration"
+
+[[nodes]]
+path = "git-flow"
+description = "选择本地分支"
+provider = "local.branches"
+
+[[tests]]
+line = "cargo hack --features fa"
+expect = ["fast"]
+files = { "Cargo.toml" = "[features]\nfast = []" }
+
+[[tests]]
+line = "nr b"
+expect = ["build"]
+files = { "package.json" = '{"scripts":{"build":"echo unused"}}' }
+
+[[tests]]
+line = "uv run ser"
+expect = ["serve"]
+files = { "pyproject.toml" = "[project.scripts]\nserve = 'app:main'" }
+
+[[tests]]
+line = "rustfmt tests/sm"
+expect = ["tests/smoke.rs"]
+files = { "tests/smoke.rs" = "", "tests/notes.md" = "" }

@@ -1,0 +1,215 @@
+{
+  "commit": "5fdbe4362b857ea634c7d6c4872b64467de1ba05",
+  "ci_merge": "9f2bcd0172726719484aa88804ac792fe5a5ac63",
+  "workflows": {
+    "52734371102": [
+      {
+        "name": "format",
+        "id": 163211622669,
+        "status": "success"
+      },
+      {
+        "name": "quick",
+        "id": 163211623005,
+        "status": "success"
+      },
+      {
+        "name": "stability",
+        "id": 163211624617,
+        "status": "skipped"
+      },
+      {
+        "name": "review-stability",
+        "id": 163211625082,
+        "status": "skipped"
+      },
+      {
+        "name": "startup-cache",
+        "id": 163211625513,
+        "status": "skipped"
+      },
+      {
+        "name": "evidence-upload",
+        "id": 163211626286,
+        "status": "skipped"
+      },
+      {
+        "name": "ros-graph",
+        "id": 163212272869,
+        "status": "success"
+      },
+      {
+        "name": "GNU x86_64 package",
+        "id": 163212272884,
+        "status": "success"
+      },
+      {
+        "name": "preview-shells (ubuntu-24.04)",
+        "id": 163212272925,
+        "status": "success"
+      },
+      {
+        "name": "Core / ubuntu-24.04",
+        "id": 163212272946,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / fish",
+        "id": 163212273007,
+        "status": "failure"
+      },
+      {
+        "name": "preview-shells (macos-15)",
+        "id": 163212273010,
+        "status": "success"
+      },
+      {
+        "name": "Core / windows-2022",
+        "id": 163212273011,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / zsh",
+        "id": 163212273024,
+        "status": "success"
+      },
+      {
+        "name": "Core / macos-15",
+        "id": 163212273102,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.0.0",
+        "id": 163212273112,
+        "status": "success"
+      },
+      {
+        "name": "Native ConPTY mouse / windows-2025",
+        "id": 163212273137,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.4.5",
+        "id": 163212273148,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / osc",
+        "id": 163212273166,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "id": 163212273198,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / bash",
+        "id": 163212273227,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / pipe",
+        "id": 163212273233,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / hanging_version_and_help_leave_search_resize_and_exit_responsive",
+        "id": 163212273237,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_selected_frame_navigation_survives_resize_and_disconnect",
+        "id": 163212273266,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_empty_up_keeps_native_history_until_a_real_edit",
+        "id": 163212273298,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / Fish 4.9.3",
+        "id": 163213918478,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / eight editor modes",
+        "id": 163213918532,
+        "status": "failure"
+      },
+      {
+        "name": "GNU install / debian-12",
+        "id": 163213918539,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / arch-20261214",
+        "id": 163213918564,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-26.04",
+        "id": 163213918578,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / debian-13",
+        "id": 163213918580,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-24.04",
+        "id": 163213918647,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-22.04",
+        "id": 163213918698,
+        "status": "success"
+      },
+      {
+        "name": "package",
+        "id": 163216067398,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / stability",
+        "id": 163231014280,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-245, powershell.exe, 2.4.5)",
+        "id": 163231014426,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-200, powershell.exe, 2.0.0)",
+        "id": 163231014438,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps7-245, pwsh.exe, 2.4.5)",
+        "id": 163231014448,
+        "status": "success"
+      },
+      {
+        "name": "PR acceptance",
+        "id": 163250457779,
+        "status": "failure"
+      }
+    ],
+    "52734371133": [
+      {
+        "name": "native-buffer-proof",
+        "id": 163211622164,
+        "status": "success"
+      },
+      {
+        "name": "native-host-regressions",
+        "id": 163221775543,
+        "status": "failure"
+      }
+    ]
+  }
+}

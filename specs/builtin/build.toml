@@ -167,7 +167,22 @@ description = "配置和构建 CMake 项目"
 detail = "使用源码目录、构建目录或预设配置 CMake 项目。"
 positional = "directory"
 children = ["--build", "--install", "--workflow"]
-options = [{ name = "--preset", description = "选择配置预设", detail = "选择 CMakePresets.json 中的配置预设。", value_kind = "text", provider = "cmake.presets", value_name = "PRESET" }, { name = "--build", description = "构建生成目录", detail = "构建已经配置的 CMake 生成目录。", value_kind = "directory", value_name = "DIR" }]
+options = [
+  { name = "--preset", description = "选择配置预设", detail = "选择 CMakePresets.json 中的配置预设。", value_kind = "text", provider = "cmake.presets", value_name = "PRESET" },
+  { name = "--build", description = "构建生成目录", detail = "构建已经配置的 CMake 生成目录。", value_kind = "directory", value_name = "DIR" },
+  { name = "--version", description = "显示 CMake 版本", detail = "显示 CMake 版本。", value_kind = "none" },
+  { name = "--help", description = "查看命令行帮助", detail = "查看命令行帮助。", value_kind = "none", names = ["-h"] },
+  { name = "--help-command", description = "查阅指定 CMake 命令的文档", detail = "查阅指定 CMake 命令的文档。", value_kind = "text", value_name = "VALUE" },
+  { name = "--help-command-list", description = "列出可查询的 CMake 命令", detail = "列出可查询的 CMake 命令。", value_kind = "none" },
+  { name = "--help-variable", description = "查阅指定 CMake 变量", detail = "查阅指定 CMake 变量。", value_kind = "text", value_name = "VALUE" },
+  { name = "--help-module", description = "查阅指定 CMake 模块", detail = "查阅指定 CMake 模块。", value_kind = "text", value_name = "VALUE" },
+  { name = "--list-presets", description = "列出当前项目可用的预设", detail = "列出当前项目可用的预设。", value_kind = "none" },
+  { name = "-S", description = "指定源码目录", detail = "指定源码目录。", value_kind = "directory", value_name = "DIR" },
+  { name = "-B", description = "指定生成目录", detail = "指定生成目录。", value_kind = "directory", value_name = "DIR" },
+  { name = "-G", description = "选择构建系统生成器", detail = "选择构建系统生成器。", value_kind = "text", value_name = "VALUE" },
+  { name = "-D", description = "设置 CMake 缓存变量", detail = "设置 CMake 缓存变量。", value_kind = "text", value_name = "VALUE" },
+  { name = "--toolchain", description = "指定工具链文件", detail = "指定工具链文件。", value_kind = "path", value_name = "FILE" },
+]
 keywords = ["CMake", "配置", "构建"]
 examples = ["cmake --preset windows-debug"]
 
@@ -176,7 +191,13 @@ path = "cmake --build"
 description = "构建 CMake 生成目录"
 detail = "调用生成器构建已经配置的目录。"
 positional = "directory"
-options = [{ name = "--preset", description = "选择构建预设", detail = "选择 CMakePresets.json 中的构建预设。", value_kind = "text", provider = "cmake.build_presets", value_name = "PRESET" }, { name = "--target", names = ["-t"], description = "选择构建目标", detail = "只构建指定目标。", value_kind = "text", provider = "cmake.targets", value_name = "TARGET" }]
+options = [
+  { name = "--preset", description = "选择构建预设", detail = "选择 CMakePresets.json 中的构建预设。", value_kind = "text", provider = "cmake.build_presets", value_name = "PRESET" },
+  { name = "--target", names = ["-t"], description = "选择构建目标", detail = "只构建指定目标。", value_kind = "text", provider = "cmake.targets", value_name = "TARGET" },
+  { name = "--config", description = "选择构建配置", detail = "选择构建配置。", value_kind = "text", value_name = "VALUE" },
+  { name = "--clean-first", description = "先清理再构建", detail = "先清理再构建。", value_kind = "none" },
+  { name = "--verbose", description = "显示详细构建命令", detail = "显示详细构建命令。", value_kind = "none" },
+]
 examples = ["cmake --build --preset windows-debug"]
 
 [[nodes]]
@@ -185,6 +206,11 @@ description = "安装 CMake 构建产物"
 detail = "执行当前生成目录的安装规则。"
 positional = "directory"
 examples = ["cmake --install build"]
+options = [
+  { name = "--prefix", description = "覆盖本次安装的目标目录", detail = "覆盖本次安装的目标目录。", value_kind = "directory", value_name = "DIR" },
+  { name = "--config", description = "选择要安装的构建配置", detail = "选择要安装的构建配置。", value_kind = "text", value_name = "VALUE" },
+  { name = "--component", description = "只安装指定组件", detail = "只安装指定组件。", value_kind = "text", value_name = "VALUE" },
+]
 
 [[nodes]]
 path = "cmake --workflow"
@@ -204,3 +230,181 @@ options = [{ name = "--preset", description = "选择测试预设", detail = "�
 keywords = ["CMake 测试", "运行测试"]
 examples = ["ctest --preset unit"]
 
+[[nodes]]
+path = "rg"
+description = "用 ripgrep 搜索项目中的文本"
+detail = "用 ripgrep 搜索项目中的文本。"
+positional = "value"
+examples = ["rg -n main src"]
+keywords = ["用 ripgrep 搜索项目中的文本", "rg"]
+[[nodes.options]]
+name = "--line-number"
+description = "显示匹配所在行号"
+detail = "显示匹配所在行号。"
+value_kind = "none"
+[[nodes.options]]
+name = "-n"
+description = "在结果中显示行号"
+detail = "在结果中显示行号。"
+value_kind = "none"
+[[nodes.options]]
+name = "--ignore-case"
+description = "忽略大小写"
+detail = "忽略大小写。"
+value_kind = "none"
+[[nodes.options]]
+name = "-i"
+description = "忽略大小写"
+detail = "忽略大小写。"
+value_kind = "none"
+[[nodes.options]]
+name = "--smart-case"
+description = "仅当模式包含大写字母时区分大小写"
+detail = "仅当模式包含大写字母时区分大小写。"
+value_kind = "none"
+[[nodes.options]]
+name = "--fixed-strings"
+description = "把搜索词当作普通文本"
+detail = "把搜索词当作普通文本。"
+value_kind = "none"
+[[nodes.options]]
+name = "-F"
+description = "按普通文本匹配"
+detail = "按普通文本匹配。"
+value_kind = "none"
+[[nodes.options]]
+name = "--glob"
+description = "按文件名模式包含或排除文件"
+detail = "按文件名模式包含或排除文件。"
+value_kind = "text"
+[[nodes.options]]
+name = "-g"
+description = "按文件名模式筛选"
+detail = "按文件名模式筛选。"
+value_kind = "text"
+[[nodes.options]]
+name = "--type"
+description = "限制搜索的文件类型"
+detail = "限制搜索的文件类型。"
+value_kind = "text"
+values = [
+    { name = "rust", description = "Rust 源文件" },
+    { name = "py", description = "Python 文件" },
+    { name = "js", description = "JavaScript 文件" },
+    { name = "ts", description = "TypeScript 文件" },
+    { name = "json", description = "JSON 文件" },
+    { name = "toml", description = "TOML 文件" },
+    { name = "md", description = "Markdown 文件" },
+]
+[[nodes.options]]
+name = "-t"
+description = "按文件类型筛选"
+detail = "按文件类型筛选。"
+value_kind = "text"
+values = [
+    { name = "rust", description = "Rust 源文件" },
+    { name = "py", description = "Python 文件" },
+    { name = "js", description = "JavaScript 文件" },
+    { name = "ts", description = "TypeScript 文件" },
+    { name = "json", description = "JSON 文件" },
+    { name = "toml", description = "TOML 文件" },
+    { name = "md", description = "Markdown 文件" },
+]
+[[nodes.options]]
+name = "--hidden"
+description = "同时搜索隐藏文件"
+detail = "同时搜索隐藏文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "--files"
+description = "只列出可搜索的文件"
+detail = "只列出可搜索的文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "--files-with-matches"
+description = "只输出命中的文件名"
+detail = "只输出命中的文件名。"
+value_kind = "none"
+[[nodes.options]]
+name = "--context"
+description = "显示匹配行前后的内容"
+detail = "显示匹配行前后的内容。"
+value_kind = "text"
+[[nodes.options]]
+name = "--count"
+description = "输出每个文件中的匹配行数"
+detail = "输出每个文件中的匹配行数。"
+value_kind = "none"
+[[nodes.options]]
+name = "--word-regexp"
+description = "匹配完整单词"
+detail = "匹配完整单词。"
+value_kind = "none"
+[[nodes.options]]
+name = "--help"
+description = "查看搜索选项"
+detail = "查看搜索选项。"
+value_kind = "none"
+
+[[nodes]]
+path = "code"
+description = "用 VS Code 打开项目或文件"
+detail = "用 VS Code 打开项目或文件。"
+positional = "path"
+examples = ["code --reuse-window ."]
+keywords = ["用 VS Code 打开项目或文件", "code"]
+[[nodes.options]]
+name = "--reuse-window"
+description = "在已有窗口打开"
+detail = "在已有窗口打开。"
+value_kind = "none"
+[[nodes.options]]
+name = "-r"
+description = "复用现有窗口"
+detail = "复用现有窗口。"
+value_kind = "none"
+[[nodes.options]]
+name = "--new-window"
+description = "在新窗口打开"
+detail = "在新窗口打开。"
+value_kind = "none"
+[[nodes.options]]
+name = "-n"
+description = "新建编辑器窗口"
+detail = "新建编辑器窗口。"
+value_kind = "none"
+[[nodes.options]]
+name = "--wait"
+description = "等待打开的文件关闭"
+detail = "等待打开的文件关闭。"
+value_kind = "none"
+[[nodes.options]]
+name = "--goto"
+description = "跳转到文件中的行或列"
+detail = "跳转到文件中的行或列。"
+value_kind = "path"
+[[nodes.options]]
+name = "--diff"
+description = "比较两个文件"
+detail = "比较两个文件。"
+value_kind = "path"
+[[nodes.options]]
+name = "--list-extensions"
+description = "列出已安装扩展"
+detail = "列出已安装扩展。"
+value_kind = "none"
+[[nodes.options]]
+name = "--show-versions"
+description = "同时显示扩展版本"
+detail = "同时显示扩展版本。"
+value_kind = "none"
+[[nodes.options]]
+name = "--disable-extensions"
+description = "本次启动禁用所有扩展"
+detail = "本次启动禁用所有扩展。"
+value_kind = "none"
+[[nodes.options]]
+name = "--profile"
+description = "选择编辑器配置文件"
+detail = "选择编辑器配置文件。"
+value_kind = "text"

@@ -4,7 +4,11 @@
 
 ## 先试中文向导
 
-在独立 PowerShell 会话里按 Ctrl+Alt+P，输入“新建并切换分支”或 `xjbqhfz`。选中模板，填入 `feature/demo`，起点填 `main`。在表单里可以用 Shift+Tab 返回。确认后应在输入行看到 `git switch -c feature/demo main`，仍需你按 Enter 执行。Esc 取消填写。模板只做参数校验，无法判断一个分支在当前工作区是否适合切换。
+在开发版的独立 PowerShell 会话里按 Ctrl+Alt+P，输入“新建并切换分支”或 `xjbqhfz`。选中模板，填入 `feature/demo`，起点填 `main`。在表单里可以用 Shift+Tab 返回。确认后应在输入行看到 `git switch -c feature/demo main`，仍需你按 Enter 执行。Esc 取消填写。模板只做参数校验，无法判断一个分支在当前工作区是否适合切换。
+
+开发版把候选分行显示。标题栏的“参数 2/2”表示正在填写第二个字段，底部的“3/8”表示共有八个候选，当前高亮第三个。方向键切换时预览同步更新，PageUp 和 PageDown 翻页。输入片段后按 Tab 补全当前值，按 Enter 确认。手动输入和建议值分开显示，可选字段可以直接跳过，有默认值时会列出默认值。Git 分支、项目脚本等候选取自本地，每个动态字段最多返回 100 项。
+
+`blueberry hub`、`blueberry tools` 和 `blueberry config edit` 复用候选列表的配色、边框与选中标记。在设置中对主题、图标样式或边框按 Enter 展开选项，用 ↑ / ↓ 浏览，Enter 确认或 Esc 返回，Ctrl+S 保存配置。独立的 `blueberry hub` 确认后复制或打印命令。
 
 ```powershell
 blueberry guide 新建并切换分支 --set branch=feature/demo --set base=main
@@ -14,7 +18,7 @@ blueberry guide npm-run --set script=dev
 blueberry guide git-log --shell bash --set "path=src/my file.rs"
 ```
 
-56 个内置向导覆盖 Git 分支、工作树、日志和差异，Cargo 构建与测试，uv 虚拟环境、依赖、脚本与测试，npm、pnpm、Yarn、Bun，Compose，PowerShell 文件搜索和 Codex 分支审查。`--choices` 根据已提供的字段查询下一步的本地候选，例如 `package.json` 中的脚本名。拼音通过显式词表匹配，未接入在线翻译或语言模型。`--shell` 可以为 Bash、Zsh 或 PowerShell 渲染参数引号，模板本身依赖的命令仍需在相应环境中可用。
+开发版的 80 个内置向导覆盖 Git 分支、工作树、日志和差异，Cargo 构建与测试，uv 虚拟环境、依赖、脚本与测试，npm、pnpm、Yarn、Bun，Compose，PowerShell 文件搜索、ripgrep、pytest、Ruff、VS Code 和 Codex 分支审查。`--choices` 根据已提供的字段查询下一步的本地候选，例如 `package.json` 中的脚本名。拼音通过显式词表匹配，未接入在线翻译或语言模型。`--shell` 可以为 Bash、Zsh 或 PowerShell 渲染参数引号，模板本身依赖的命令仍需在相应环境中可用。
 
 ## 与同类工具的差距
 
@@ -41,7 +45,7 @@ blueberry guide git-log --shell bash --set "path=src/my file.rs"
 | `aws s3 `、`gcloud compute ` | 缺 | `cp`、`instances` 等静态子命令 |
 | `git log --format=` | 缺 | `--format=oneline` 等格式 |
 
-- 原生中文规格有 73 个根命令、756 个上下文。扩展数据来自 [Fig autocomplete](https://github.com/withfig/autocomplete) `@withfig/autocomplete@2.675.0`。可导入的 708 个根命令共 49,465 个上下文，包含 11 组手工补充的静态基础规则。两套数据存在重叠和别名，不应直接相加。
+- 开发版的原生中文规格有 100 个根命令、787 个上下文。扩展数据来自 [Fig autocomplete](https://github.com/withfig/autocomplete) `@withfig/autocomplete@2.675.0`。可导入的 708 个根命令共 49,465 个上下文，包含 11 组手工补充的静态基础规则。两套数据存在重叠和别名，不应直接相加。
 - [转换报告](../specs/fig/coverage.json) 标出 274 个含动态字段的命令。这个数字是静态扫描的结果，不代表 274 个命令均缺失，也不代表生成器已全部移植。对比不同工具时应比较具体输入和参数，不能用根命令数判断完整兼容性。
 - `specs list --json` 列出原生节点和未被原生名称或别名占用的扩展根。`imported_contexts` 给出扩展索引总数。`complete --explain` 可追踪候选来源，用户自定义规则优先。`aws`、`az`、`gcloud` 在原生默认节点上追加扩展子命令。离线规格不会自行登录或枚举云端账号。
 - 维护者可在仓库根运行以下命令重新生成索引源码，普通编译和运行无需 Node.js。导入器校验压缩包 SHA-512，用 Acorn 解析语法树，不导入或执行第三方 JavaScript。请审阅生成差异及来源声明后再分发。

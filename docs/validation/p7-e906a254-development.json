@@ -1,0 +1,359 @@
+{
+  "base": "e906a25482bd6997bebc8dbcd18cc9301f10f106",
+  "diagnostic_only": true,
+  "source": {
+    "shell/adapters/enhanced.zsh": "403e597001386067a4a8b075927bdc50ee1befc351a38e88fa530df7005de841",
+    "scripts/test-zsh-ide.py": "2f5135521daffd5feb0161cc5079fdafb4d85b7a2ab000f4451d10962a29d080",
+    "scripts/test-unix-sessions.py": "25d7e4339dd28598f19500c47192b08dc442df20ad0220402e8b49ccd674dd0c",
+    "src/unix/overlay.rs": "3e4ebcbb5a85e97d10f25540b72cea3f6efee956925bb1c41836bdc6cab58ed2"
+  },
+  "verifier_sha256": "14d02179967ec395cc0832e8019c1af40b10aa871b9c507cece68fb7e70c2a4a",
+  "overlay_only": {
+    "build": "656b7166c6540ccc037556737e99da72a8515ea8039374899ddb6774e08bbf04",
+    "checks": "ba0d195866dabf3ec684c12c064b5b42c7d8199dc828f8a2200bd8f042bad29a",
+    "binary": "ef8d0e5c93263bfa174b09362e15172f410a68fc10f1e49c391ba914b2bac45e",
+    "logs": {
+      "bash.log": "6d64d4460deb0ea2d0cc44cd97371b516e876bcad098a25dd1f9449b4cde09e6",
+      "editor.log": "6693b202bd93846d0d2631a1f347988256a585795fcd4ab401f05779ddb422f4",
+      "fish3.log": "19a765e1eb266a6d4d972f6e6d39ead9f18b37a3922f97a66dd8fd2fca61f620",
+      "fish4.log": "5fba68c46170237abac96f185093de73b530ecc2c85ae809c87b625387e2fa35",
+      "locale3.log": "6c1985ccd8822e3bfbab86e74af09744d369486fd1631967793356df6a4ace94",
+      "locale4.log": "6c1985ccd8822e3bfbab86e74af09744d369486fd1631967793356df6a4ace94",
+      "mux3.log": "3a114fbeca1be0faf553e415303b53a88d707ff270fb8671b0a1de8a097858c2",
+      "mux4.log": "3a114fbeca1be0faf553e415303b53a88d707ff270fb8671b0a1de8a097858c2",
+      "unix3.log": "a70641802ff8fb9f4762d7451e61d30316fffd06ca1247786a6f7b82c8fc5b20",
+      "unix4.log": "a70641802ff8fb9f4762d7451e61d30316fffd06ca1247786a6f7b82c8fc5b20",
+      "checks.txt": "94ad8799b4cc19060f7e0f8c349909038411b38ab0920ae6aa096b57573046d0"
+    },
+    "rust_logs": {
+      "fmt.log": "5bbfcd19b27f01f543e3c97ab1de71b6db4ab93dd04ef53edcc85d0056b2a3d7",
+      "clippy.log": "bd7b5368fb6e954dccca797b7e30028f24b04b1c7774efc18460c4625a0c3d50",
+      "unit.log": "8050f0d457434f1034109f307f08cedc0866598eb05bf02cb44228659ff1a0b0",
+      "rust.txt": "da37b53d18b08430e1b1ebc1178a00707601bd043e2168fbf9f36c19ecaed1a9",
+      "files.sha256": "e3f431b7513dbc2e93be6014f2af06a1c4e2875a3657ed320f1339cc35400342",
+      "diagnostic.patch": "ce666d6a103050c97669c496ff394917daad9b85596503bc52d5ed57d2512694"
+    },
+    "build_wrapper_exit": 2,
+    "wrapper_syntax_error_after_checks": true,
+    "fmt_missing_in_wsl": true,
+    "standalone_windows_rustfmt_passed": true,
+    "rust_lib": {
+      "passed": 163,
+      "failed": 0,
+      "ignored": 0
+    },
+    "clippy_exit": 0,
+    "versions": [
+      "3.3.1",
+      "4.9.3"
+    ],
+    "fish_each": {
+      "ide_scenarios": 30,
+      "pty_rounds": 3,
+      "tmux_rounds": 3,
+      "tmux_extra_selection": 1,
+      "locale_variants": 4
+    },
+    "bash_scenarios": 30
+  },
+  "gnu": {
+    "entry": "972d48b2863144862501aad141afd11bfbd6beaa557a4339fd157de538bdc593",
+    "pinned_binary": "fddb87480b9f7646524d08dbdbed053dbe126414e2aa1875018fa0b41156eb88",
+    "debug_after_unix_quality": "b0b71cfb068e1c15379eb3f23943407e58c3887f841b08c0672d6bc2f89ed3a6",
+    "steps_ok": 14,
+    "tests": {
+      "lib": {
+        "passed": 163,
+        "failed": 0,
+        "ignored": 0
+      },
+      "quality": {
+        "passed": 12,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    "logs": {
+      "status.txt": "8470beafda7ae538a2731050f380d7cbdc4aea0e95231d6b0eadb2d14cd4e480",
+      "daily.log": "5c6dfcc836285c24892bb583f1996e39a1730722b37451ad09c8b2111fe4f1f3",
+      "debug.log": "75770e00c7a438109db7757974b85aebd40756d04f6a4f34d79fb4a1655a906b",
+      "fish3.log": "fbb97630832a10b694f1e15099668a5fbc27f408bd78637c1a2aa0de255e09f8",
+      "fish4.log": "9c5c6a4e61820496e84ecc821dd2b777c835fefa66820aff8118c16468801433",
+      "lib.log": "cedfcef08f67969482e12997b8f124c931f7dfda5a11a4cff4a444f036060f8e",
+      "lint.log": "093334a9a3b4752bb983a0f04d636e4daaf4f4af0523d8b3719b2d243466f922",
+      "locales.log": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb",
+      "mux.log": "bb3f9becb39ae74551ae4e87d223e5c2e83031bb53c6b55a7c6131a00f6eec75",
+      "pwsh.log": "36d738c344e95d7c475a576955ffdd34c49f026e94ce432e0d51987d35ffdb82",
+      "quality.log": "c8f57c08f31ff0768f511af6e200e33e08910c2cfecec43058b5087eb95b946b",
+      "unix.log": "d908142e0eea523263ba2a36dbfd11327e20b60cd2985af0da7775ed27bb99eb",
+      "unix3.log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+      "unix4.log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+      "zsh.log": "dd09a8055ef7332c4d1eb1b09aea74ca4b1ec68678ee529918a253461b2f8b48",
+      "binary.sha256": "13751c1712cb41b9d3cde54559983b5e9dfa4f07dccc21a55e7397de245b342a",
+      "diagnostic.patch": "82ca99d5e348fd1750f7a6bd43aa6cce030e16c08403cabc4d5e6a03457ee257",
+      "debug-hashes.txt": "87a4186df717a72c20c6bcce5104211999c7ce2832eb34d83732f6844c8b2e67"
+    },
+    "locale_settings": 16,
+    "fish_overlay_scenarios_each": 30,
+    "fish_sessions_checks_each": 7
+  },
+  "windows_checks": {
+    "entry": "1c4a9e1a542b82bd1a3b1b21fa32db0903c98318873a6f7cac501b5e664db65c",
+    "inputs": "88e81c361a8b55916b67bfcba578196ae4273795c6039df899c19807d78921a4",
+    "outcomes": "8385ed8dd8ba1fad0963adcfd81a80f2ca391d46960a8e6feda5618a37e5badf",
+    "cases": {
+      "rustfmt": {
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exit_code": 0
+      },
+      "python": {
+        "log": "8efd996e3c6b02a25805d249bbda4f9de906d8cfa4457405bdda6029cdb1de6c",
+        "exit_code": 0,
+        "ran": 258,
+        "skipped": 30
+      },
+      "ros-settle": {
+        "log": "b497633b21824901001c556aca6ef69f734a1c3bd115f1a56ae74123f413ae9e",
+        "exit_code": 0
+      },
+      "docs": {
+        "log": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9",
+        "exit_code": 0
+      },
+      "archives": {
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exit_code": 0
+      },
+      "clippy": {
+        "log": "6396081fb82eb9d55133c48f1422087a03e8ac455ad2860f0c256622b4e41af6",
+        "exit_code": 0
+      },
+      "core": {
+        "log": "3b9fa4ca42b923e283ae28f4339f58bdbb535351ef1b513bd18e695ade37620f",
+        "exit_code": 0,
+        "passed": 414,
+        "failed": 0,
+        "ignored": 3
+      },
+      "metrics": {
+        "log": "fa7e6c9220a1ccb1e21d1a168efcebcfc4fa70b49617d6b25de6bc5ffd8e7492",
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      "wrap": {
+        "log": "7e183a57f657a4b092d2d1fceba29e6f61c71905127a10f32b2b4d0736c9b298",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "prompt": {
+        "log": "6ca0a4930d14be40981934ebbd96b16d5f02469657e18a14a3a65133c8eeeee9",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-reader": {
+        "log": "32e6d8413ccba6b78192b3f64dde271b8e5b141c94964edb7c20e7598b30b76a",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-codec": {
+        "log": "42bb198c9e53b5ab91b9ebc1ddbdd941ef2ea6c36cd21cce9859ea295812bf16",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-adapter": {
+        "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+        "exit_code": 0
+      },
+      "ps51-200-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps51-200-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      },
+      "ps51-245-reader": {
+        "log": "999ed85ab0d79f0d02fa70115ad1ce9c714d60d05d21d44950b599d527c82e5d",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-245-codec": {
+        "log": "f176b9fb1dff76c389f0d0c27bc60bede5984f6e629fa0ccb11a9e663040b065",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-245-adapter": {
+        "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+        "exit_code": 0
+      },
+      "ps51-245-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps51-245-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      },
+      "ps7-245-reader": {
+        "log": "fe0c49b9b345829956e5366694c6aeea265a8d0849a993b606d23cf23c800e99",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps7-245-codec": {
+        "log": "155655e074bfd4d0f4d90a7df79d39e04362269ebead6d1b533a4b428f3cf929",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps7-245-adapter": {
+        "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+        "exit_code": 0
+      },
+      "ps7-245-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps7-245-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      }
+    }
+  },
+  "windows_sessions": {
+    "entry": "9575f7b3ad67cd22036cfe7b2f202c329e596185fa3a4fe42e6f56ef0d3588ac",
+    "inputs": "09ad66e58fade4ba2e352713faf80736b8ba998432b959d697ac08b3a7710c7f",
+    "outcomes": "c64a862dee59828220ee4cec36eeb8fe0db98b83f43d5422b5f202e87efa04b1",
+    "cases": {
+      "ps51-200-host-osc": {
+        "log": "94c6d788565b75beb1e9e3b6c4543c56fae8ac4fbc05a260423d9e84c320be25",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-200-host-pipe": {
+        "log": "8e04a9055fbb32c73070ece8aeb296fb0bfd6bf2ccf56852173908bbf7b9e02b",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-200-direct": {
+        "log": "8e8bab41f883175ff97d3323af1d4655b5a28aabb7a29dcc344b1cc474851a00",
+        "exit_code": 0,
+        "passed": 66,
+        "failed": 0,
+        "ignored": 8
+      },
+      "ps51-245-host-osc": {
+        "log": "535f68e92d8d23f0890f963dd40219d861b46dfa318c4bed0b56c5221fa79f95",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-245-host-pipe": {
+        "log": "e29340b9c34daf9718aa0655ba5827121a0237660a460e5bccb7f9286e8fff55",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-245-direct": {
+        "log": "e8c4106b224649b53126fb9cba6fc444693ea6a7d8007c1fe0f05eb7d764b774",
+        "exit_code": 0,
+        "passed": 66,
+        "failed": 0,
+        "ignored": 8
+      },
+      "ps7-245-host-osc": {
+        "log": "7dd816aa19d73d913c0b6a1e7315ce312c2bedcb34c7c743a6caf496b827e2ab",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps7-245-host-pipe": {
+        "log": "95c31bf5c637dfa24251abac265f461329dac41a2021829c4c9b71bd8e95fae5",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps7-245-direct": {
+        "log": "dbfb9862f8b6da7c64737d97fc073165ca8f3d2c6f3562c060d39c9996ce4099",
+        "exit_code": 0,
+        "passed": 66,
+        "failed": 0,
+        "ignored": 8
+      }
+    }
+  },
+  "with_navigation": {
+    "sources": {
+      "shell/adapters/enhanced.zsh": "403e597001386067a4a8b075927bdc50ee1befc351a38e88fa530df7005de841",
+      "scripts/test-zsh-ide.py": "2f5135521daffd5feb0161cc5079fdafb4d85b7a2ab000f4451d10962a29d080",
+      "scripts/test-unix-sessions.py": "25d7e4339dd28598f19500c47192b08dc442df20ad0220402e8b49ccd674dd0c",
+      "src/unix/overlay.rs": "3e4ebcbb5a85e97d10f25540b72cea3f6efee956925bb1c41836bdc6cab58ed2",
+      "src/beta_metrics.rs": "7e9f01ec52b6653234552486799771ac7f36e3757244984467a2a802395ba65c",
+      "scripts/analyze-editor-trace.py": "c4ab02ea4df5415975442c85a556a853141e12003b4b55b60f936f32d01502cf",
+      "tests/test_editor_bursts.py": "b2c18d4f02f50d5a733d092dde5c1d81c11e9e27ca0a6488fe161ec4d2e3e691"
+    },
+    "cases": [
+      {
+        "exit_code": 0,
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "name": "rustfmt"
+      },
+      {
+        "exit_code": 0,
+        "sha256": "CE01A76717632BC4DCBBFFE8B41F68A0778E185B958BE740C7B3661E338A43C1",
+        "name": "traces"
+      },
+      {
+        "exit_code": 0,
+        "sha256": "727F8CB12E328881DDAB14309F7088CA82D4503E95BF04C0CCC654DE9AF61AE9",
+        "name": "docs"
+      },
+      {
+        "exit_code": 0,
+        "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "name": "archives"
+      },
+      {
+        "exit_code": 0,
+        "sha256": "A7509614ED9DE50221959B17EDC8578EF14E093863C6D109163DBBB8FF3096EE",
+        "name": "clippy"
+      },
+      {
+        "exit_code": 0,
+        "sha256": "DAC362517D563FC3EBAD3D871564996E34F465E73A13DD52DC998E6C5BFF07CD",
+        "name": "metrics"
+      }
+    ],
+    "analysis_tests": 13,
+    "rust_metrics": 5,
+    "runner": "300a6d3574963e13295e0c469a84c300cd0e16ac915d622f27e950673dc5538a",
+    "verifier": "2171784b37fb98c21f2e243025b35c9caa12204f405cc15f94e17faccf644f2d",
+    "previous": "98866af934bfbbded921a530e885fa5d9dd8312b320bbeb314227c99952ca7dd",
+    "inputs": "067d6ab838bbdd5fbb79d59fe432eda3b5b7492f1fa97c1dee786f08c8ace14a",
+    "outcomes": "b15815d95db16d26365b4cdbc09d188289a5d0b22312d35cbf1174ff54fd5e28"
+  }
+}

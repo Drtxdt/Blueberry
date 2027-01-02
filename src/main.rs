@@ -29,6 +29,30 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// 仅用手动提供的报错生成本地建议。不会执行命令。
+    Fix {
+        #[arg(long, value_enum, default_value = "pwsh")]
+        shell: blueberry_cli::Shell,
+        #[arg(long)]
+        line: String,
+        #[arg(long, default_value = "")]
+        error: String,
+        #[arg(long)]
+        json: bool,
+    },
+    /// 离线解释当前命令。cursor 按 UTF-8 字节计。
+    Inspect {
+        #[arg(long, value_enum, default_value = "pwsh")]
+        shell: blueberry_cli::Shell,
+        #[arg(long)]
+        line: String,
+        #[arg(long)]
+        cursor: Option<usize>,
+        #[arg(long, default_value = ".")]
+        cwd: PathBuf,
+        #[arg(long)]
+        json: bool,
+    },
     /// Print session-scoped native completions. Does not change startup files.
     Init {
         #[arg(long, value_enum)]
@@ -55,8 +79,9 @@ enum Command {
     /// Paired plain PowerShell vs complete product startup, with the same profiles.
     #[cfg(windows)]
     ProductProbe {
-        #[arg(long, default_value_os_t=blueberry::pty::default_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long,default_value_t=10,value_parser=clap::value_parser!(u16).range(1..1001))]
         iterations: u16,
         #[arg(long, value_enum, default_value = "direct")]
@@ -81,8 +106,9 @@ enum Command {
     /// Diagnose visible input latency across plain, nested and complete hosts.
     #[cfg(windows)]
     LayerProbe {
-        #[arg(long, default_value_os_t = blueberry::pty::default_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long, default_value_t = 30, value_parser=clap::value_parser!(u16).range(1..1001))]
         samples: u16,
         #[arg(long)]
@@ -106,8 +132,9 @@ enum Command {
     },
     /// Measure six complete-host scenarios with profile and explicit cache states.
     BetaProbe {
-        #[arg(long, default_value_os_t = blueberry::pty::default_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long, default_value_t = 300, value_parser=clap::value_parser!(u16).range(1..10001))]
         samples: u16,
         #[arg(long, value_enum, default_value = "osc")]
@@ -124,10 +151,13 @@ enum Command {
         #[arg(long)]
         output: Option<PathBuf>,
     },
-    /// Start one PowerShell session inside the native completion host.
+    /// Start a shell in an isolated completion session.
     Run {
-        #[arg(long, default_value_os_t = blueberry::adapters::default_shell())]
-        shell: PathBuf,
+        #[arg(long, value_enum)]
+        integration: Option<blueberry::adapters::Integration>,
+        /// Shell 名称或路径。省略时，Windows 自动查找 PowerShell，Unix 优先使用受支持的 $SHELL。
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long)]
         no_profile: bool,
         #[arg(long)]
@@ -207,6 +237,8 @@ enum Command {
     },
     /// Print runtime and configuration diagnostics.
     Doctor {
+        #[arg(long, value_enum)]
+        shell: Option<blueberry_cli::Shell>,
         #[arg(long)]
         json: bool,
     },
@@ -241,7 +273,7 @@ enum Command {
         #[arg(value_enum)]
         editor: host::PsReadLineVersion,
     },
-    /// Enable, disable, or inspect PowerShell profile startup hooks.
+    /// Prepare standalone PowerShell files or manage profile startup hooks.
     Startup {
         #[arg(value_enum)]
         action: StartupAction,
@@ -258,8 +290,9 @@ enum Command {
     },
     /// Exercise the real PowerShell adapter over ConPTY and report timings.
     Probe {
-        #[arg(long, default_value_os_t = blueberry::pty::default_shell())]
-        shell: PathBuf,
+        /// PowerShell executable. Auto-detected when omitted.
+        #[arg(long)]
+        shell: Option<PathBuf>,
         #[arg(long,default_value_t=3,value_parser=clap::value_parser!(u16).range(1..101))]
         iterations: u16,
         #[arg(long)]
@@ -284,6 +317,12 @@ enum Command {
 
 #[derive(Clone, clap::ValueEnum)]
 enum StartupAction {
+    /// Prepare standalone editor DLLs in the temporary cache without enabling a profile.
+    #[cfg(windows)]
+    Prepare,
+    #[cfg(windows)]
+    #[value(hide = true)]
+    StagePackage,
     #[value(hide = true)]
     PrepareRollback,
     Enable,
@@ -300,8 +339,59 @@ enum PacksCommand {
 
 #[derive(Subcommand)]
 enum SpecsCommand {
+    /// Search optional offline and installed packages.
+    Search {
+        #[arg(default_value = "")]
+        query: String,
+    },
+    /// Display source, version, schema and SHA-256.
+    Info {
+        name: String,
+    },
+    /// Install a bundled package, local file or SHA-256 pinned HTTPS document.
+    Add {
+        source: String,
+        #[arg(long)]
+        sha256: Option<String>,
+    },
+    /// Refresh bundled packages offline or supply a new source explicitly.
+    Update {
+        name: Option<String>,
+        #[arg(long)]
+        from: Option<String>,
+        #[arg(long)]
+        sha256: Option<String>,
+    },
+    Enable {
+        name: String,
+    },
+    Disable {
+        name: String,
+    },
+    Rollback {
+        name: String,
+    },
+    Remove {
+        name: String,
+    },
+    /// Browse and manage optional packages in the terminal.
+    Manage,
+    /// 创建带夹具的最小 TOML 规格，不覆盖现有文件。
+    Init {
+        name: String,
+    },
+    /// 在内置目录的副本中校验单个规格。
+    Validate {
+        file: PathBuf,
+    },
+    /// 在临时目录中验证规格的补全样例。
+    Test {
+        file: PathBuf,
+    },
     /// Install a local declarative TOML specification after validating the combined catalog.
-    Install { file: PathBuf },
+    Install {
+        file: PathBuf,
+    },
     /// Learn this installed executable's help into the local cache.
     Learn {
         command: String,
@@ -309,7 +399,9 @@ enum SpecsCommand {
         context: Vec<String>,
     },
     /// Forget cached help for a command.
-    Forget { command: String },
+    Forget {
+        command: String,
+    },
     /// Validate every user specification in the configured directory.
     Check {
         /// Read specifications from this directory instead of the configured path.
@@ -402,11 +494,12 @@ fn complete_line(
     } else {
         CommandIndex::default().input_context(line, cursor)
     };
-    let index = if adapter && !context.command_position {
-        CommandIndex::default()
-    } else {
-        CommandIndex::discover()
-    };
+    let index =
+        if !context.command_position && (adapter || !blueberry::knowledge::cache_dir().is_dir()) {
+            CommandIndex::default()
+        } else {
+            CommandIndex::discover()
+        };
     let command = if context.command_position {
         &context.prefix
     } else {
@@ -434,7 +527,7 @@ fn complete_line(
         }
     }
     let environment = Arc::new(env::vars().collect::<BTreeMap<_, _>>());
-    let (base, request) = completion::plan_for(
+    let (mut base, mut request) = completion::plan_for_shell(
         &index,
         &catalog,
         line,
@@ -446,8 +539,9 @@ fn complete_line(
         settings.completion.fuzzy,
         settings.completion.dynamic,
         &settings.descriptions,
-        posix,
+        shell,
     );
+    completion::apply_dialect(shell, &mut base, &mut request);
     let updates = sources::collect_once(&request);
     let project_incomplete = updates[0].incomplete;
     let paths_incomplete = updates[1].incomplete;
@@ -459,7 +553,7 @@ fn complete_line(
         .learning
         .enabled
         .then(|| blueberry::ranking::UsageSnapshot::load(&config::statistics_path()));
-    let completion = completion::merge(
+    let mut completion = completion::merge(
         base,
         &request,
         [Some(&updates[0]), Some(&updates[1])],
@@ -467,6 +561,11 @@ fn complete_line(
         settings.completion.max_results,
         &settings.descriptions,
     );
+    if settings.english(command) {
+        for row in &mut completion.candidates {
+            blueberry::locale::localize(row);
+        }
+    }
     Ok(CompletionRun {
         completion,
         request,
@@ -714,7 +813,58 @@ fn print_check_report(directory: &Path, report: &CheckReport, json: bool) -> Res
 
 fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Result<u32> {
     let settings = config::load(config_path)?;
+    use blueberry::spec_packages::{self, Op};
+    let dir = catalog_directory(&settings, config_path);
+    let action = |op: Op, name: &str| -> Result<u32> {
+        spec_packages::change(&dir, op, Some(name), None, None)?;
+        Ok(0)
+    };
     match command {
+        SpecsCommand::Search { query } => {
+            print!("{}", spec_packages::catalog(&dir, &query, false)?);
+            Ok(0)
+        }
+        SpecsCommand::Info { name } => {
+            print!("{}", spec_packages::catalog(&dir, &name, true)?);
+            Ok(0)
+        }
+        SpecsCommand::Add { source, sha256 } => {
+            spec_packages::change(&dir, Op::Add, Some(&source), None, sha256.as_deref())?;
+            Ok(0)
+        }
+        SpecsCommand::Update { name, from, sha256 } => {
+            spec_packages::change(
+                &dir,
+                Op::Update,
+                name.as_deref(),
+                from.as_deref(),
+                sha256.as_deref(),
+            )?;
+            Ok(0)
+        }
+        SpecsCommand::Enable { name } => action(Op::Enable, &name),
+        SpecsCommand::Disable { name } => action(Op::Disable, &name),
+        SpecsCommand::Rollback { name } => action(Op::Rollback, &name),
+        SpecsCommand::Remove { name } => action(Op::Remove, &name),
+        SpecsCommand::Manage => {
+            spec_packages::manage(&dir, &settings)?;
+            Ok(0)
+        }
+        SpecsCommand::Init { name } => {
+            let path = blueberry::sdk::init(&name)?;
+            println!("已创建 {}", path.display());
+            Ok(0)
+        }
+        SpecsCommand::Validate { file } => {
+            let count = blueberry::spec_catalog::sdk_check(&file, false)?;
+            println!("规格有效，包含 {count} 个用例");
+            Ok(0)
+        }
+        SpecsCommand::Test { file } => {
+            let count = blueberry::spec_catalog::sdk_check(&file, true)?;
+            println!("通过 {count} 个补全用例");
+            Ok(0)
+        }
         SpecsCommand::Install { file } => {
             let dir = catalog_directory(&settings, config_path);
             let name = file.file_name().context("需要规格文件名")?;
@@ -724,7 +874,7 @@ fn run_specs_command(command: SpecsCommand, config_path: Option<&Path>) -> Resul
                     && file.metadata()?.len() <= 2 * 1024 * 1024,
                 "需要不超过 2 MiB 的本地 .toml 文件"
             );
-            let data = std::fs::read(&file)?;
+            let data = blueberry::sdk::read_spec(&file)?.into_bytes();
             let stage = tempfile::tempdir()?;
             if dir.try_exists()? {
                 for entry in std::fs::read_dir(&dir)? {
@@ -917,7 +1067,15 @@ fn in_vscode() -> bool {
         || env::var_os("VSCODE_PID").is_some()
 }
 
-fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
+fn run_doctor(
+    config_path: Option<&Path>,
+    json: bool,
+    shell: Option<blueberry_cli::Shell>,
+) -> Result<u32> {
+    let capabilities = shell.map(blueberry::adapters::capabilities);
+    if !json && let Some(summary) = &capabilities {
+        println!("Shell  {summary}");
+    }
     let adapter = env::var_os("BLUEBERRY_SESSION_DIR")
         .and_then(|directory| std::fs::read(PathBuf::from(directory).join("adapter.json")).ok())
         .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok());
@@ -946,6 +1104,9 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             .map(Path::to_path_buf)
             .unwrap_or_else(config::default_path);
         let loaded = config::load(config_path);
+        let english = loaded
+            .as_ref()
+            .is_ok_and(|settings| settings.ui.language.english());
         let mut value = match loaded {
             Ok(settings) => {
                 serde_json::json!({"version":env!("CARGO_PKG_VERSION"),"platform":std::env::consts::OS,"arch":std::env::consts::ARCH,"config":path,"valid":true,"cache":config::cache_dir(),"dynamic":settings.completion.dynamic,"keys":settings.keys,"tool_registry":blueberry::tool_registry::TOOLS.iter().map(|tool|serde_json::json!({"name":tool.name,"help":tool.help,"providers":tool.providers,"resources":tool.resources,"required":tool.required})).collect::<Vec<_>>(),"help_cache":blueberry::knowledge::records(&blueberry::knowledge::cache_dir()).iter().map(|record|serde_json::json!({"command":record.entry.command,"context":record.context,"adapter":record.page.adapter,"commands_complete":record.page.commands_complete,"options_complete":record.page.options_complete,"stale":!blueberry::knowledge::current(record),"error":record.error})).collect::<Vec<_>>() })
@@ -959,6 +1120,7 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             .as_ref()
             .map(|status| status["conpty"].clone())
             .unwrap_or(serde_json::Value::Null);
+        value["shell_capabilities"] = capabilities.unwrap_or_default();
         value["shell"] = adapter
             .as_ref()
             .and_then(|status| status["shell_version"].as_str())
@@ -995,10 +1157,29 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
             .unwrap_or_default();
         value["command_index"] = sources["command_index"].clone();
-        value["recovery"] = adapter.as_ref().and_then(|s|{
-            s["disabled_reason"].as_str().filter(|reason| !reason.is_empty())
-                .map(|reason| serde_json::json!({"reason":reason,"action":"blueberry run --no-profile", "restore":"原生编辑仍可使用。退出当前子会话后可重新启动独立入口。"}))
-        }).unwrap_or_default();
+        value["recovery"] = adapter
+            .as_ref()
+            .and_then(|status| {
+                let reason = status["disabled_reason"].as_str().filter(|r| !r.is_empty())?;
+                let exited = status["editor_exit_code"].as_u64();
+                let restore = match (exited, english) {
+                    (Some(_), true) => "The shell exited. No commands were replayed. Open the same launcher again. Check the last command's effects before retrying.",
+                    (Some(_), false) => "Shell 已退出，未重放命令。请从原入口打开新会话，重试前先检查上一条命令是否已经生效。",
+                    (None, true) => "Native editing is still available. Exit this shell before restarting the standalone launcher.",
+                    (None, false) => "原生编辑仍可使用。退出当前子会话后可重新启动独立入口。",
+                };
+                let mut recovery = serde_json::json!({"reason":reason,"action":"blueberry run --no-profile","restore":restore});
+                if let Some(code) = exited {
+                    recovery["editor_exit_code"] = code.into();
+                    if code == u64::from(blueberry::status::CLR_EXCEPTION_EXIT) {
+                        recovery["check"] = blueberry::status::interrupt_check(english).into();
+                        recovery["reference"] =
+                            "https://github.com/PowerShell/PowerShell/issues/28299".into();
+                    }
+                }
+                Some(recovery)
+            })
+            .unwrap_or_default();
         value["providers"] = serde_json::json!({
             "active": sources["provider"], "lanes": sources["lanes"],
             "observed": !sources.is_null()
@@ -1070,6 +1251,15 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
             return Ok(1);
         }
     };
+    if adapter
+        .as_ref()
+        .and_then(|s| s["editor_exit_code"].as_u64())
+        == Some(u64::from(blueberry::status::CLR_EXCEPTION_EXIT))
+    {
+        let english = settings.ui.language.english();
+        println!("{}", blueberry::status::clr_exit_notice(english));
+        println!("{}", blueberry::status::interrupt_check(english));
+    }
     let specs = catalog_directory(&settings, config_path);
     let catalog = load_catalog(&specs)?;
     let report = match Catalog::check_dir(&specs) {
@@ -1196,10 +1386,17 @@ fn run_doctor(config_path: Option<&Path>, json: bool) -> Result<u32> {
 }
 
 fn execute() -> Result<u32> {
+    #[cfg(unix)]
+    if std::env::args_os().nth(1).is_some_and(|s| s == "__editor") {
+        return blueberry::unix::interact();
+    }
     let process_entry = blueberry::trace::qpc_now();
     let cli = Cli::parse();
+    // Clap builds the entire command tree. Resolve defaults only for the
+    // selected command so explicit paths and unrelated commands skip PATH I/O.
     match cli.command.unwrap_or(Command::Run {
-        shell: blueberry::adapters::default_shell(),
+        integration: None,
+        shell: None,
         no_profile: false,
         data_dir: None,
         trace: None,
@@ -1278,6 +1475,7 @@ fn execute() -> Result<u32> {
             diagnostic_trace_directory,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report = blueberry::product_probe::run_with_options(
                 &host_executable.unwrap_or(std::env::current_exe()?),
                 &shell,
@@ -1301,6 +1499,7 @@ fn execute() -> Result<u32> {
             Ok(0)
         }
         Command::Run {
+            integration,
             shell,
             no_profile,
             data_dir,
@@ -1309,7 +1508,9 @@ fn execute() -> Result<u32> {
             host_mode,
             psreadline_version,
         } => {
-            let shell = blueberry::adapters::executable(shell);
+            let shell = blueberry::adapters::executable(
+                shell.unwrap_or_else(blueberry::adapters::default_shell),
+            );
             if let Some(kind) = blueberry::adapters::standalone(&shell) {
                 anyhow::ensure!(
                     host_mode.is_none()
@@ -1319,7 +1520,22 @@ fn execute() -> Result<u32> {
                         && data_dir.is_none(),
                     "这些宿主选项仅支持 Windows PowerShell 专用会话"
                 );
-                return blueberry::adapters::run(&shell, kind, no_profile, cli.config.as_deref());
+                return blueberry::adapters::run(
+                    &shell,
+                    kind,
+                    no_profile,
+                    cli.config.as_deref(),
+                    integration.unwrap_or_else(|| blueberry::adapters::default_integration(kind)),
+                );
+            }
+            if integration == Some(blueberry::adapters::Integration::Native) {
+                return blueberry::adapters::run(
+                    &shell,
+                    blueberry_cli::Shell::Pwsh,
+                    no_profile,
+                    cli.config.as_deref(),
+                    blueberry::adapters::Integration::Native,
+                );
             }
             let trace = blueberry::trace::Trace::open(trace.as_deref())?;
             if trace.enabled()
@@ -1337,12 +1553,10 @@ fn execute() -> Result<u32> {
             trace.mark("run_maintenance_begin");
             blueberry::maintenance::resume_before_run()?;
             trace.mark("run_maintenance_end");
-            if !no_profile && blueberry::setup::take_first_hint() {
-                println!(
-                    "Blueberry 提示：首次使用可运行 `blueberry setup`，两分钟了解补全、图标和自动启动设置。"
-                );
-            }
             let (mode, transport) = host::resolve_host(host_mode, transport)?;
+            if !no_profile && mode == host::HostMode::Nested {
+                blueberry::setup::show_first_hint(&config::load(cli.config.as_deref())?);
+            }
             anyhow::ensure!(
                 psreadline_version.is_none() || mode == host::HostMode::Direct,
                 "--psreadline-version requires --host-mode direct"
@@ -1421,12 +1635,116 @@ fn execute() -> Result<u32> {
             owned_only,
         } => {
             let action = match action {
+                #[cfg(windows)]
+                StartupAction::Prepare => {
+                    anyhow::ensure!(
+                        profile.is_none() && !owned_only,
+                        "startup prepare does not accept profile options"
+                    );
+                    blueberry::editor::prepare_standalone()?;
+                    println!("Prepared standalone PowerShell editor DLLs.");
+                    return Ok(0);
+                }
+                #[cfg(windows)]
+                StartupAction::StagePackage => {
+                    anyhow::ensure!(
+                        profile.is_none() && !owned_only,
+                        "staging the standalone package does not accept profile options"
+                    );
+                    blueberry::editor::stage_package_editors()?;
+                    return Ok(0);
+                }
                 StartupAction::PrepareRollback => "prepare-rollback",
                 StartupAction::Enable => "enable",
                 StartupAction::Disable => "disable",
                 StartupAction::Status => "status",
             };
             blueberry::startup::run(action, profile.as_deref(), owned_only)
+        }
+        Command::Fix {
+            line,
+            error,
+            json,
+            shell,
+        } => {
+            let english = config::load(cli.config.as_deref())?.english(&line);
+            let mut rows = blueberry::fix::suggest_for(&line, &error, shell);
+            if english {
+                for row in &mut rows {
+                    row.english();
+                }
+            }
+            if json {
+                println!("{}", serde_json::to_string_pretty(&rows)?)
+            } else if rows.is_empty() {
+                println!(
+                    "{}",
+                    if english {
+                        "No reliable suggestion. Include the command and one error line."
+                    } else {
+                        "暂时没有可靠的建议。请提供对应命令和一行错误信息。"
+                    }
+                )
+            } else {
+                for row in rows {
+                    println!("{}", row.details());
+                    if let Some(command) = row.command {
+                        println!(
+                            "{}  {command}",
+                            if english {
+                                "Suggested check"
+                            } else {
+                                "建议检查"
+                            }
+                        )
+                    }
+                }
+            }
+            Ok(0)
+        }
+        Command::Inspect {
+            shell,
+            line,
+            cursor,
+            cwd,
+            json,
+        } => {
+            let cursor = cursor.unwrap_or(line.len());
+            validate_cursor(&line, cursor)?;
+            let settings = config::load(cli.config.as_deref())?;
+            let path = catalog_directory(&settings, cli.config.as_deref());
+            let custom = path
+                .try_exists()?
+                .then(|| load_catalog(&path))
+                .transpose()?;
+            let model = blueberry::command::CommandModel::parse_for(
+                &line,
+                cursor,
+                custom.as_ref().unwrap_or(Catalog::builtin()),
+                shell,
+            )
+            .context("无法可靠解析该命令或光标所在片段，保留原文")?;
+            let check_project =
+                settings.diagnostics.project && settings.dynamic_for(&model.command);
+            let mut result =
+                blueberry::inspect::inspect(model, check_project.then_some(cwd.as_path()));
+            if settings.english(&line) {
+                result.english();
+            }
+            if json {
+                println!("{}", serde_json::to_string_pretty(&result)?)
+            } else {
+                for row in result.explanation {
+                    println!("{row}")
+                }
+                for d in result.diagnostics {
+                    println!("[{}] {}  {}", d.severity, d.message, d.advice)
+                }
+                if let Some(h) = result.help {
+                    println!("{}", h.details(settings.english(&line)))
+                }
+            }
+            Ok(0)
         }
         Command::Complete {
             line,
@@ -1555,7 +1873,7 @@ fn execute() -> Result<u32> {
             println!("{}", serde_json::to_string_pretty(&output)?);
             Ok(0)
         }
-        Command::Doctor { json } => run_doctor(cli.config.as_deref(), json),
+        Command::Doctor { json, shell } => run_doctor(cli.config.as_deref(), json, shell),
         Command::Tools { json } => blueberry::tools_ui::run(cli.config.as_deref(), json),
         Command::Setup => blueberry::setup::run(cli.config.as_deref()),
         Command::Hub {
@@ -1603,6 +1921,7 @@ fn execute() -> Result<u32> {
             diagnostic_trace_directory,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report = blueberry::beta_metrics::run_traced(
                 &host_executable.unwrap_or(std::env::current_exe()?),
                 &shell,
@@ -1634,6 +1953,7 @@ fn execute() -> Result<u32> {
             samples,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report =
                 blueberry::latency_layers::run(&std::env::current_exe()?, &shell, samples)?;
             let text = serde_json::to_string_pretty(&report)?;
@@ -1663,6 +1983,7 @@ fn execute() -> Result<u32> {
             adapter_script,
             output,
         } => {
+            let shell = shell.unwrap_or_else(blueberry::pty::default_shell);
             let report = if host {
                 blueberry::metrics::host_probe_traced(
                     &host_executable.unwrap_or(std::env::current_exe()?),
@@ -1693,10 +2014,55 @@ fn execute() -> Result<u32> {
 }
 fn main() -> std::process::ExitCode {
     match execute() {
+        // ExitCode::from(u8) loses native Windows status values such as
+        // 0xE0434352. All session guards have been dropped by execute().
+        #[cfg(windows)]
+        Ok(code) if code > u8::MAX as u32 => std::process::exit(code as i32),
         Ok(code) => std::process::ExitCode::from(code.min(255) as u8),
         Err(error) => {
             eprintln!("blueberry: {error:#}");
             std::process::ExitCode::FAILURE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn parsing_does_not_resolve_shell_paths() {
+        let cli = Cli::command();
+        for name in [
+            "run",
+            "probe",
+            "beta-probe",
+            #[cfg(windows)]
+            "product-probe",
+            #[cfg(windows)]
+            "layer-probe",
+        ] {
+            let shell = cli
+                .find_subcommand(name)
+                .unwrap()
+                .get_arguments()
+                .find(|a| a.get_id() == "shell")
+                .unwrap();
+            assert!(
+                !shell.is_required_set() && shell.get_default_values().is_empty(),
+                "{name}"
+            );
+        }
+        let explicit = "tools/试用 shell/pwsh";
+        let parsed = Cli::try_parse_from(["blueberry", "run", "--shell", explicit]).unwrap();
+        assert!(
+            matches!(parsed.command, Some(Command::Run { shell: Some(p), .. }) if p == Path::new(explicit))
+        );
+        let omitted = Cli::try_parse_from(["blueberry", "run"]).unwrap();
+        assert!(matches!(
+            omitted.command,
+            Some(Command::Run { shell: None, .. })
+        ));
     }
 }

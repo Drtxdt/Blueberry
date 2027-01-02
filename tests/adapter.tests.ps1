@@ -64,6 +64,103 @@ try {
     [Console]::SetOut($consoleWriter)
 }
 
+# Widening from 40 to 95 columns while the legacy editor redraws its
+# wrapped input can leave the edit embedded in the middle of the prompt.
+$resizePrompt = 'PS ' + ('p' * 48) + ':\> '
+$damaged = 'PS ' + ('p' * 12) + 'gi' + ('p' * 34) + ':\> '
+foreach ($frame in @($damaged, ($damaged + 'gi'))) {
+    Assert-BlueberryTrue (Test-BlueberryOverwrittenPrompt $resizePrompt 'gi' 2 $frame.PadRight(95) 40 95 17) 'recover the exact overwritten prompt'
+}
+foreach ($case in @(
+    @($resizePrompt, 'gi', 2, $resizePrompt, 40, 95, 17),
+    @($resizePrompt, 'gi', 2, ($damaged + 'git'), 40, 95, 17),
+    @($resizePrompt, 'gi', 2, ('X' + $damaged.Substring(1)), 40, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged, 40, 95, 57),
+    @($resizePrompt, 'gi', 2, $damaged, 41, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged, 40, 57, 17),
+    @($resizePrompt, 'gi', 1, $damaged, 40, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged, 0, 95, 17),
+    @($resizePrompt, 'gi', 2, $damaged.Replace('gi', 'GI'), 40, 95, 17),
+    @($resizePrompt, 'K', 1, $resizePrompt.Remove(15,1).Insert(15,'K'), 40, 95, 16),
+    @($resizePrompt.Replace('p','K'), 'gi', 2, $damaged.Replace('p','K'), 40, 95, 17),
+    @($resizePrompt, '中', 1, $resizePrompt.Remove(15,1).Insert(15,'中'), 40, 95, 16),
+    @($resizePrompt.Replace('p','中'), 'gi', 2, $damaged.Replace('p','中'), 40, 95, 17)
+)) {
+    Assert-BlueberryTrue (-not (Test-BlueberryOverwrittenPrompt @case)) 'ambiguous console cells must not trigger a prompt redraw'
+}
+
+# Only a printable edit at its end has a known physical length in
+# the legacy host. Exercise the last cell and both adjacent columns.
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 57) -eq 1) 'last cell wraps the caret'
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 56) -eq 1) 'input crosses the margin'
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 55) -eq 1) 'prompt fills a row'
+Assert-BlueberryTrue ((Get-BlueberryLegacyWrap $resizePrompt 'gi' 2 19) -eq 3) 'multiple physical wraps'
+foreach ($case in @(
+    @($resizePrompt,'gi',2,58),
+    @($resizePrompt,'gi',2,0),
+    @($resizePrompt,'gi',2,-1),
+    @($resizePrompt,'gi',1,55),
+    @($resizePrompt,'gi',3,55),
+    @($resizePrompt,'',0,55),
+    @('','gi',2,2),
+    @($resizePrompt,'中',1,55),
+    @($resizePrompt.Replace('p','中'),'gi',2,55),
+    @($resizePrompt,"g`t",2,55),
+    @($resizePrompt,"g`n",2,55),
+    @(($resizePrompt+"`n"),'gi',2,55),
+    @(($resizePrompt+[char]27),'gi',2,55)
+)) {
+    Assert-BlueberryTrue ((Get-BlueberryLegacyWrap @case) -eq 0) 'do not infer legacy geometry for ambiguous input'
+}
+
+# A 40x12 viewport with a wrapped prompt on rows 0 and 1 has room for
+# ten menu rows. The initial single-row estimate asks to scroll by one.
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 1 0 0 1 1) 0 'keep a verified two-row edit at the top'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 2 8 8 10 2) 0 'account for a nonzero viewport origin'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 4 8 10 12 2) 2 'scroll only rows above a verified prompt'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 1 0 5 6 1) 1 'scroll only as much as the menu needs'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 1 0 5 5 2) 3 'preserve space for unverified wraps'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 2 8 9 9 2) 1 'bound unverified wraps by the viewport'
+
+# History can legitimately contain the same prompt and command. Require
+# the original two rows of this edit, followed by two exact single rows.
+$editText = $resizePrompt + 'gi'
+$wrappedCells = $editText.PadRight(80)
+$duplicated = $editText.PadRight(95) * 2
+$wrap = @{ width=40; prompt=$resizePrompt; line='gi' }
+Assert-BlueberryTrue (Test-BlueberryWrappedEdit $resizePrompt 'gi' 2 40 0 1 17 $wrappedCells) 'witness an exact narrow edit'
+foreach ($case in @(
+    @($resizePrompt,'gi',2,40,0,0,17,$wrappedCells),
+    @($resizePrompt,'gi',2,40,1,1,17,$wrappedCells),
+    @($resizePrompt,'gi',2,40,0,1,16,$wrappedCells),
+    @($resizePrompt,'gi',1,40,0,1,17,$wrappedCells),
+    @($resizePrompt,'gi',2,40,0,1,17,$wrappedCells.TrimEnd()),
+    @($resizePrompt,'gi',2,40,0,1,17,$wrappedCells.Replace('gi','GI')),
+    @($resizePrompt,'gi',2,40,0,1,17,($editText+'!').PadRight(80)),
+    @($resizePrompt,'中',1,40,0,1,16,($resizePrompt+'中').PadRight(80)),
+    @($resizePrompt.Replace('p','K'),'gi',2,40,0,1,17,$wrappedCells.Replace('p','K')),
+    @('PS> ','gi',2,40,0,1,6,('PS> gi').PadRight(80))
+)) {
+    Assert-BlueberryTrue (-not (Test-BlueberryWrappedEdit @case)) 'ignore unverifiable wraps'
+}
+Assert-BlueberryTrue (Test-BlueberryRepeatedEdit $wrap $resizePrompt 'gi' 2 40 95 0 1 57 $duplicated) 'identify a repeated copy after widening'
+foreach ($case in @(
+    @($null,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,39,95,0,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,57,0,1,57,($editText * 2)),
+    @($wrap,$resizePrompt,'gi',1,40,95,0,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,1,1,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,0,57,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,17,$duplicated),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated.Substring(1)),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated.Remove(58,1).Insert(58,'!')),
+    @($wrap,$resizePrompt,'gi',2,40,95,0,1,57,$duplicated.Remove(95,1).Insert(95,'p')),
+    @($wrap,$resizePrompt,'GI',2,40,95,0,1,57,$duplicated.Replace('gi','GI')),
+    @($wrap,$resizePrompt.Replace('p','q'),'gi',2,40,95,0,1,57,$duplicated.Replace('p','q'))
+)) {
+    Assert-BlueberryTrue (-not (Test-BlueberryRepeatedEdit @case)) 'preserve unrelated rows and ambiguous copies'
+}
+
 Assert-BlueberryTrue -Condition ([string]::IsNullOrEmpty([string]$env:BLUEBERRY_TOKEN)) -Message 'bootstrap token is removed from the process environment'
 $capabilityFrame = $capturedWriter.ToString()
 $framePrefix = [string]([char]27) + ']7776;adapter-test-token;'
@@ -182,6 +279,14 @@ $decodedEditPayload = ConvertFrom-BlueberryEditJson -Json $editJson
 $decodedEdit = $null
 Assert-BlueberryTrue -Condition (Test-BlueberryEditPayload -Payload $decodedEditPayload -CurrentLine $unicodeLine -CurrentCursor 3 -Edit ([ref]$decodedEdit)) -Message 'System.Text.Json edit payload preserves UTF-16 values'
 Assert-BlueberryEqual -Actual $decodedEdit.text -Expected 'X' -Message 'decoded edit text'
+$dirJson = '{"expectedLine":"cd x","expectedCursor":4,"start":3,"length":1,"text":"\"one two\\\"","cursorBack":1}'
+$dirPayload = ConvertFrom-BlueberryEditJson -Json $dirJson
+Assert-BlueberryTrue -Condition (Test-BlueberryEditPayload -Payload $dirPayload -CurrentLine 'cd x' -CurrentCursor 4 -Edit ([ref]$decodedEdit)) -Message 'quoted directory edit'
+Assert-BlueberryEqual -Actual $decodedEdit.cursorBack -Expected 1 -Message 'interior caret'
+foreach ($bad in @($dirJson.Replace('Back":1', 'Back":2'), $dirJson.Replace('two\\', 'two'), $dirJson.Replace('Back":1', 'Back":true'))) {
+    $malformed = ConvertFrom-BlueberryEditJson -Json $bad
+    Assert-BlueberryTrue -Condition (-not (Test-BlueberryEditPayload -Payload $malformed -CurrentLine 'cd x' -CurrentCursor 4 -Edit ([ref]$decodedEdit))) -Message 'invalid directory cursor offset'
+}
 Assert-BlueberryTrue -Condition ($null -eq (ConvertFrom-BlueberryEditJson -Json '[1,2,3]')) -Message 'non-object edit payload is rejected'
 
 # Bracketed paste payloads use their own strict, bounded protocol object. The

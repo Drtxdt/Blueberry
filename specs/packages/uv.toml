@@ -1,0 +1,35 @@
+schema_version = 1
+name = "uv"
+version = "1.0.0"
+
+[[nodes]]
+path = "uv tool"
+description = "管理隔离的 Python 工具"
+
+[[nodes]]
+path = "uv tool list"
+description = "列出已安装的工具"
+
+[[nodes]]
+path = "uv tool run"
+description = "在隔离环境运行工具"
+
+[[nodes]]
+path = "uv tool install"
+description = "安装工具"
+
+[[nodes]]
+path = "uv tool upgrade"
+description = "升级工具"
+
+[[nodes]]
+path = "uv tool uninstall"
+description = "移除工具"
+
+[[nodes]]
+path = "uv tool dir"
+description = "显示工具安装目录"
+
+[[tests]]
+line = "uv tool li"
+expect = ["list"]

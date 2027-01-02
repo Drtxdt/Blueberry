@@ -1,0 +1,100 @@
+git.repo|Outside a Git repository|Check the working directory and repository root.
+git.upstream|No upstream branch|Confirm the remote and target before setting an upstream.
+git.reject|Remote has newer changes|Compare local and remote commits before integrating changes.
+git.refspec|Unknown source ref|Check branch names and whether the first commit exists.
+git.conflict|Unresolved merge conflicts|Review conflicted files before continuing.
+git.dirty|Local edits would be overwritten|Review changes before switching branches.
+git.badref|Invalid ref|Verify the branch or tag name locally.
+git.duplicate|Branch already exists|Choose another name or switch to the existing branch.
+git.identity|Author identity missing|Check the email and name configured for this repository.
+git.empty|Nothing staged|Check staged changes and the current directory.
+git.diverged|Branches have diverged|Choose a reconciliation policy with your team.
+git.unmerged|Unmerged files|Finish resolving the previous merge before pulling.
+npm.script|Missing npm script|Check the scripts defined in package.json.
+npm.manifest|Missing package manifest|Open the directory containing package.json.
+npm.peer|Peer dependency mismatch|Check the supported package versions before changing dependencies.
+npm.registry|Package unavailable|Check the registry, package name and access rights.
+npm.lock|Lockfile differs from manifest|Verify both files before regenerating the lockfile.
+pnpm.script|Missing pnpm script|Check the selected workspace and its scripts.
+pnpm.lock|Frozen lockfile mismatch|Compare workspace manifests and the lockfile.
+pnpm.root|Workspace root selected|Confirm which package should receive this dependency.
+pnpm.manifest|No pnpm project found|Switch to a directory containing package.json.
+cargo.manifest|Missing Cargo manifest|Check the working directory or manifest path.
+cargo.feature|Unknown feature|Check the selected package and its declared features.
+cargo.package|Unknown workspace package|Use the package name from Cargo.toml.
+cargo.test|Unknown test target|Check integration test names and explicit targets.
+cargo.bin|Unknown binary target|Check the binary names defined by the package.
+cargo.multi|Multiple binaries available|Choose one with --bin.
+cargo.lock|Lockfile update required|Check manifest changes before updating Cargo.lock.
+cargo.tool|Unknown Cargo command|Check installed extensions and spelling.
+docker.daemon|Docker daemon unavailable|Check the current context and the local Docker service.
+docker.name|Container name in use|Choose another name or inspect the existing container.
+docker.port|Host port occupied|Choose a free host port or inspect active mappings.
+docker.image|Image unavailable|Check the registry name and repository access.
+docker.container|Container not found|Check all container names, including stopped ones.
+compose.service|Service not found|Check the selected Compose file and service names.
+compose.file|Compose file missing|Check the project directory and Compose file path.
+python.import|Python module missing|Check which interpreter and environment are active.
+python.file|Python file missing|Verify the filename and working directory.
+python.syntax|Invalid Python syntax|Check the indicated line and interpreter version.
+pip.version|No compatible distribution|Check Python version, package spelling and supported platforms.
+pip.managed|Environment managed by the OS|Use a project virtual environment.
+pip.requirements|Requirements file unavailable|Check the path passed to -r.
+uv.env|Virtual environment missing|Locate or create a project environment.
+uv.resolve|Dependency resolution failed|Review conflicting constraints and the Python version.
+ps.path|Path not found|Check the provider and the literal path.
+ps.parameter|Unknown parameter|Verify the command syntax for this version.
+ps.module|Module unavailable|Check module names and installed versions.
+ps.process|No matching process|Verify the process name or ID.
+ps.access|Access denied|Review permissions without automatic elevation.
+ps.regex|Invalid regular expression|For a literal search, consider -SimpleMatch.
+apt.missing|Package missing from the index|Verify package name and repository settings.
+apt.candidate|No installation candidate|Check the architecture and enabled repositories.
+apt.lock|Package database locked|Wait for the other updater. Never remove an active lock.
+apt.access|Cannot acquire the package lock|Check the current user and other update processes.
+apt.broken|Dependencies unsatisfied|Inspect dependency versions before changing packages.
+apt.dns|Repository lookup failed|Check network settings and DNS.
+apt.release|Missing repository release index|Check the distribution and repository. Keep verification enabled.
+apt.interrupted|Interrupted installation|Inspect packages awaiting configuration.
+dpkg.arch|Package architecture mismatch|Compare the package architecture with the host.
+dpkg.conflict|File owned by another package|Identify the owner before replacing anything.
+snap.missing|Snap not found|Check the application name and channel.
+system.unit|Service unit missing|Check the unit name and the user or system scope.
+system.boot|systemd is not PID 1|Check the container or WSL boot configuration.
+system.masked|Service masked|Find out why the unit was disabled before changing its state.
+system.failure|Service failed to start|Review failed units and service logs.
+system.auth|Interactive authorization required|Check privileges and the service scope.
+journal.none|Journal unavailable|Check log retention and read permissions.
+make.target|Unknown build target|Check Makefile targets and the current directory.
+make.file|Makefile missing|Verify the directory and any generation step.
+make.tab|Invalid Makefile separator|Check recipe tabs and target colons.
+make.permission|Build permission denied|Check file modes and output directory ownership.
+ninja.file|Missing Ninja build graph|Verify the build directory or -C argument.
+ninja.target|Unknown Ninja target|Inspect generated targets in a trusted project.
+cmake.source|CMake project entry missing|Point -S at the directory containing CMakeLists.txt.
+cmake.cache|CMake cache missing|Check the configured build directory and presets.
+cmake.preset|Cannot read preset|Check its name, file format and required CMake version.
+cmake.generator|CMake generator mismatch|Select a separate build directory.
+gcc.missing|Source file or header missing|Verify include paths and filename case.
+gcc.input|No input files|Check the source path and wildcard expansion.
+gcc.link|Unresolved symbol|Verify object files and library order.
+gcc.multiple|Duplicate symbol|Check for repeated objects or global definitions.
+gcc.flag|Unsupported compiler option|Check spelling and compiler version.
+ld.library|Library missing|Verify the library name and search directories.
+pkg.missing|Build metadata missing|Check the development package and PKG_CONFIG_PATH.
+ls.missing|No such path|Check directory and filename case.
+cd.missing|Directory missing|Check the starting directory and quote spaces.
+cd.file|Not a directory|Choose the parent directory or inspect the file type.
+cp.directory|Directory omitted|Review recursion and overwrite options.
+cp.same|Source and destination are identical|Check relative paths and symbolic links.
+mv.missing|Source unavailable|Check source names, permissions and wildcards.
+mkdir.exists|Path already exists|Verify that the existing object is a directory.
+mkdir.parent|Parent missing|Check the path before creating parent directories.
+access.path|Insufficient permissions|Check ownership, permissions and mount status.
+fs.full|No space left|Check free disk space and inode usage.
+fs.readonly|Read-only filesystem|Check mount options and choose a writable directory.
+tar.format|Unknown tar format|Verify the file type and archive integrity.
+gzip.format|Not a gzip stream|Check the compression format and extension.
+tmux.none|No active tmux sessions|Verify the server socket and current sessions.
+tmux.duplicate|Session name in use|Attach to it or choose a different name.
+tmux.target|Session not found|Check the session list and the target passed to -t.

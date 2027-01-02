@@ -1,0 +1,22 @@
+{
+  "head": "8dd46e9709c58ae25fada88106e2a5fc316119b8",
+  "merge": "514fc999f273c1cb9220332095cc6006b770dcf5",
+  "workflow": 53126492464,
+  "job": 164513561178,
+  "job_name": "Core / macos-15",
+  "job_conclusion": "failure",
+  "library": {
+    "passed": 180,
+    "failed": 1,
+    "ignored": 0,
+    "filtered": 0,
+    "cases": {
+      "replacing_a_project_fill_keeps_unrelated_watched_results": "failed",
+      "replacing_a_prefix_fill_keeps_unrelated_watched_results": "ok",
+      "changes_while_menu_is_cancelled_reach_next_git_query": "ok",
+      "target_created_before_first_registration_reaches_next_query": "ok"
+    },
+    "statement": "hit.project_cache_hit",
+    "site": "src/sources.rs:1329:9"
+  }
+}

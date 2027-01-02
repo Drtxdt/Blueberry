@@ -1,0 +1,93 @@
+{
+  "package": {
+    "commit": "740c8fa4060fa705f3210eab31f98e4c97745195",
+    "zip": "02BA0608CF6C2AF0848EB3EF11593A4D5D90D62F273868D313424D0EAAA733EF",
+    "win": "69CADF73276652153A994D5D09D739700856C39343841DF3A25A2392699BD0D1",
+    "tar": "2caffe1bac8995f5fe5da03b7d87636d7fb02e14ea84834d38ee46e1095e1151",
+    "linux": "03ad3ad4e1de37f62a9244f3059600fe857b95549fa564f6021c85da34edcfbf"
+  },
+  "windows": {
+    "blueberry": {
+      "sha256": "69cadf73276652153a994d5d09d739700856c39343841df3a25a2392699bd0d1",
+      "files": 1,
+      "mapping": true,
+      "current_paths": {
+        "workspace": 0,
+        "home": 0,
+        "cargo": 0
+      },
+      "static_crt": true,
+      "import_count": 13
+    },
+    "comparison_probe": {
+      "sha256": "8522ae99c3e7a41be3c5d7d4b59badd45e2505f473780ab8b5656d93d8307780",
+      "files": 1,
+      "mapping": true,
+      "current_paths": {
+        "workspace": 0,
+        "home": 0,
+        "cargo": 0
+      },
+      "static_crt": true,
+      "import_count": 9
+    },
+    "console_attributes_probe": {
+      "sha256": "40d17fd20307fe01e3f38fbf9f40575bbc9e44f88b1117a2869f3835cf7c4ab6",
+      "files": 1,
+      "mapping": true,
+      "current_paths": {
+        "workspace": 0,
+        "home": 0,
+        "cargo": 0
+      },
+      "static_crt": true,
+      "import_count": 9
+    }
+  },
+  "source": "44d3baaa462b4ab0ea32df971cbb1d436894df834ccd2eb6f6c0af828f9ef652",
+  "modules": {
+    "linux/bin/UnixBridge/release/UnixBridge.dll": {
+      "sha256": "20ef42cc52282f4747cced229f08eee6777d544e0050fd8855289c2fe61fb172",
+      "windows": false,
+      "gnu": true,
+      "source_build": true
+    },
+    "modules/2.0.0/PSReadLine/2.0.0/Microsoft.PowerShell.PSReadLine2.dll": {
+      "sha256": "f682b26411783a7e77cf82f0b119ca3747781b3a6f9cd95bdc496022451f0957",
+      "windows": true,
+      "gnu": false,
+      "source_build": true
+    },
+    "modules/2.0.0/PSReadLine/2.0.0/System.Runtime.InteropServices.RuntimeInformation.dll": {
+      "sha256": "76432f414458e93b54ceb02fc348e652a84744108102f3a83792d8a804040eb8",
+      "windows": true,
+      "gnu": false,
+      "source_build": false
+    },
+    "modules/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.PSReadLine.dll": {
+      "sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+      "windows": true,
+      "gnu": true,
+      "source_build": true
+    },
+    "modules/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.Pager.dll": {
+      "sha256": "451994c3d3e38d939b4fa5f8594d0207840f45e7a210aa75f81aef85aa17c592",
+      "windows": true,
+      "gnu": true,
+      "source_build": false
+    },
+    "modules/2.4.5/PSReadLine/2.4.5/net6plus/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": {
+      "sha256": "716d1668344e82113350ad16add1b36a04592a111f9f0a629a3f825d328f37a0",
+      "windows": true,
+      "gnu": true,
+      "source_build": true
+    },
+    "modules/2.4.5/PSReadLine/2.4.5/netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": {
+      "sha256": "269d33aef4def9fb69ce96836cc8f34838304a5ae51daad2ea9e28e1d66c1c10",
+      "windows": true,
+      "gnu": true,
+      "source_build": true
+    }
+  },
+  "runner_sha256": "09eedd1f2d59954aba736ed6d9f5bb5a3dc19b242ffb82cef21271d19ed9a65a"
+}

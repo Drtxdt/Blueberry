@@ -1,0 +1,771 @@
+{
+  "head": "5b0b87eee9b48b23e4b10c824f30604f66035d43",
+  "binary": "9a76f5a9ebea059ae05891dd51f8314ece10da6a0c177cd534ddce30e4c25fd6",
+  "images": [
+    "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+    "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+    "05199586aaca083df01f693ad390905ffc82de0f51f4f4ee9e04d8b010b01cbd",
+    "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+    "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+    "2b39b1ea38fe60d76138a6f338f093d8fd2fd487c17c86006d42bffe2d68ca9f"
+  ],
+  "versions": [
+    "3.3.1",
+    "3.7.0",
+    "4.2.1",
+    "3.6.0",
+    "4.0.2",
+    "4.9.3"
+  ],
+  "summary": "5daa28ad1352a30184442f7b4136789eb36f468d6b5b76c817c2bc73993a94b2",
+  "verification": "7314b04b2cac77df520c13e48ed1beb3887cff9c81a2467a2e1e4c45de63d4fa",
+  "adapter_sha256": [
+    "ecf2b2d43bf96d6251f67d8617bb2735627e656bace66972fd86d27fe8a91f7a",
+    "7fea9948d5e4864d6b2cb2b522f37176222c5e51d0c4094099f1af055413df06",
+    "7ce05c7347f46eb15268680d8c7593f00fe670719a7750cef8ac541517ae7369"
+  ],
+  "test_sha256": "65d5b59386981308c115f92792cedfc6f1d6e6419a73749de1619ab5cf994ec8",
+  "driver": "e4f93b99c4295cb1d457bfd683c2810de03cac73a17f5964bffa1ce5ea939ff3",
+  "probe": "785be1382b695b15aff5028428fd9e26ab31e3050a310206d603b770dd632e75",
+  "diagnostic_only": true,
+  "order": [
+    [
+      "A",
+      "fish_prompt_binding"
+    ],
+    [
+      "B",
+      "fish_prompt_binding"
+    ],
+    [
+      "C",
+      "fish_prompt_binding"
+    ],
+    [
+      "C",
+      "fish_prompt_binding"
+    ],
+    [
+      "B",
+      "fish_prompt_binding"
+    ],
+    [
+      "A",
+      "fish_prompt_binding"
+    ],
+    [
+      "C",
+      "fish_packet_recovery"
+    ],
+    [
+      "C",
+      "fish_insert_context"
+    ]
+  ],
+  "results": [
+    {
+      "index": 0,
+      "raw": "d1b2adfe43a8763ce759547893a6f5fee8cc674103a323869df1a1baf15cbad6",
+      "log": "2e6597a5990410fee9a03f7f9a5a5673399cb7b68eae8dc57017b0879e86fbbe",
+      "fish": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+      "runs": [
+        {
+          "index": 0,
+          "status": "ok",
+          "trace": "31488d273092530313ce80ed9a42b323c166bc5b90c961996794344f9a347852",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 1,
+          "status": "AssertionError",
+          "trace": "82178cbfe06e380879c083a41b253baa939623f5f43e7538e88fbd928c399694",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 2,
+          "status": "ok",
+          "trace": "4d6f3d34ae65be50a7e8e747f92657c4a8b769999ed773268b3a247fbdec037e",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 3,
+          "status": "ok",
+          "trace": "a2507853f0b8247fba999e91c5ca3415dc826759d207673535c00a60c0ffc361",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 4,
+          "status": "AssertionError",
+          "trace": "9a482b04e5caf77d9b26e9a8cc0287afb9b04338acf1240ffdcf6e8616aa0a15",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 5,
+          "status": "ok",
+          "trace": "710982ddd79cdd8b268eda4993b2794342b4622d889fa42bd173009f9e6693c3",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 6,
+          "status": "ok",
+          "trace": "5c90513bd8d88f15e60d66e723426a399d3f97610c634184eb2226ffb97461eb",
+          "calls": 53,
+          "reads": 52,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 7,
+          "status": "ok",
+          "trace": "7ce3ed5b2a6ddd6b4b0aee1f2486ebd56127a3254ee1f5f173b8e10b2d3f5df1",
+          "calls": 25,
+          "reads": 24,
+          "hook": true,
+          "closed": true
+        }
+      ],
+      "binding_digests": {
+        "B": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "0756427322b39f5de7571b41faf9902f0119f674113610358633c3089bab9fa9"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "0756427322b39f5de7571b41faf9902f0119f674113610358633c3089bab9fa9"
+          ]
+        ],
+        "A": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "C": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "raw": "ab6f3295d79f3fc0f33acf37c11b4d342f74f246756ad9b9dfa714de5183f0cb",
+      "log": "2e6597a5990410fee9a03f7f9a5a5673399cb7b68eae8dc57017b0879e86fbbe",
+      "fish": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+      "runs": [
+        {
+          "index": 0,
+          "status": "ok",
+          "trace": "d66cbd31940a335039ca599daa1b4f50de62e120d99dce7a19295ec6b9afa8a5",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 1,
+          "status": "AssertionError",
+          "trace": "56af44b2eba7d3e4971e57b8c37e5ba96adcb6d7590f0e99f44e1949dca21e0c",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 2,
+          "status": "ok",
+          "trace": "d66cbd31940a335039ca599daa1b4f50de62e120d99dce7a19295ec6b9afa8a5",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 3,
+          "status": "ok",
+          "trace": "d66cbd31940a335039ca599daa1b4f50de62e120d99dce7a19295ec6b9afa8a5",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 4,
+          "status": "AssertionError",
+          "trace": "56af44b2eba7d3e4971e57b8c37e5ba96adcb6d7590f0e99f44e1949dca21e0c",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 5,
+          "status": "ok",
+          "trace": "d66cbd31940a335039ca599daa1b4f50de62e120d99dce7a19295ec6b9afa8a5",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 6,
+          "status": "ok",
+          "trace": "bf2b88f249622056b88d720f7c84e917df1efcfa8cfd22d801839bd16dcf88ba",
+          "calls": 53,
+          "reads": 52,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 7,
+          "status": "ok",
+          "trace": "a125b46643508df624392778c8855e2e6911653cb3e336177fbf3e5196a441b8",
+          "calls": 25,
+          "reads": 24,
+          "hook": true,
+          "closed": true
+        }
+      ],
+      "binding_digests": {
+        "B": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "0756427322b39f5de7571b41faf9902f0119f674113610358633c3089bab9fa9"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "0756427322b39f5de7571b41faf9902f0119f674113610358633c3089bab9fa9"
+          ]
+        ],
+        "C": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "A": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "raw": "6d7f39d58446340f5fe1e4875cbf97ccc7d6471df6c802f0b141a756177695dd",
+      "log": "2e6597a5990410fee9a03f7f9a5a5673399cb7b68eae8dc57017b0879e86fbbe",
+      "fish": "48bfac9823b58837af887691638e74c7a7f4186d884bfb5ab6d3fa1001fb9387",
+      "runs": [
+        {
+          "index": 0,
+          "status": "ok",
+          "trace": "d58177c2ac03f30f340c3fde1cdd425f1f777e8a7ab4f43f065cf394a295bf0d",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 1,
+          "status": "AssertionError",
+          "trace": "87b418a4726300738a66222437e47bcbb74bfb4b69ac8e2f9b91ba4f23702ecd",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 2,
+          "status": "ok",
+          "trace": "00747271bf0d79ef0a9429cee4d77c0b46318a338e55de74f0d709faafef9ffc",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 3,
+          "status": "ok",
+          "trace": "fd62df98cb43ca597eae6ff6f59de4e14cb863119470bcd6fa634a771f2d80e3",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 4,
+          "status": "AssertionError",
+          "trace": "389b795d84663cc58adcaaf550930d8db3809d1d6a8787ed3e04e277e2b124b2",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 5,
+          "status": "ok",
+          "trace": "6c447ff8f18adb6168f9e82146fdbf383f50f8e6c7b691c0fcb4ad6840690508",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 6,
+          "status": "ok",
+          "trace": "288e79490de3cf80694cc93edede4d3890b3515ec59d3328286e1f93b922eb0d",
+          "calls": 53,
+          "reads": 52,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 7,
+          "status": "ok",
+          "trace": "8e08abf40b1d923d97f2ea6c6fefe6d043f6bcb052029c3c5034387821be1ef2",
+          "calls": 31,
+          "reads": 30,
+          "hook": true,
+          "closed": true
+        }
+      ],
+      "binding_digests": {
+        "C": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "A": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "B": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "6a55d608ef25dad4da3c0518e08081c2111981a7835d10f3e0e58207d39fcf48"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "6a55d608ef25dad4da3c0518e08081c2111981a7835d10f3e0e58207d39fcf48"
+          ]
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "raw": "3c38f48a68e1feee7a8470970ba627a7d2c26a3ab05deef1bf7139b2c5bb0d50",
+      "log": "2e6597a5990410fee9a03f7f9a5a5673399cb7b68eae8dc57017b0879e86fbbe",
+      "fish": "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+      "runs": [
+        {
+          "index": 0,
+          "status": "ok",
+          "trace": "b7c407d5ca89fb144e4079fc8200a0f307f859669b79930ac4194651223f5a2e",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 1,
+          "status": "AssertionError",
+          "trace": "5bceb0d53a16c9bb344fe4538982b9f0cf0b5b0aded4045d8a0a40759643e1ce",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 2,
+          "status": "ok",
+          "trace": "d1c6d0a086918bdf819c43a82c9db2febbf376a2f4f16852849157a4ed2e1569",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 3,
+          "status": "ok",
+          "trace": "b7c407d5ca89fb144e4079fc8200a0f307f859669b79930ac4194651223f5a2e",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 4,
+          "status": "AssertionError",
+          "trace": "5bceb0d53a16c9bb344fe4538982b9f0cf0b5b0aded4045d8a0a40759643e1ce",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 5,
+          "status": "ok",
+          "trace": "b7c407d5ca89fb144e4079fc8200a0f307f859669b79930ac4194651223f5a2e",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 6,
+          "status": "ok",
+          "trace": "1092fb5a369cfddb19e6180253dc3a014c14a05a2fbc5e2da33afeeeb0808bf7",
+          "calls": 53,
+          "reads": 52,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 7,
+          "status": "ok",
+          "trace": "6c66a12e54ff13d2f1eede138158a1ea7126a1a2c4401a1d36aa7ca4cd263ab3",
+          "calls": 25,
+          "reads": 24,
+          "hook": true,
+          "closed": true
+        }
+      ],
+      "binding_digests": {
+        "A": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "C": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "B": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "0756427322b39f5de7571b41faf9902f0119f674113610358633c3089bab9fa9"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "0756427322b39f5de7571b41faf9902f0119f674113610358633c3089bab9fa9"
+          ]
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "raw": "3fac8d1c313ea332cd6604138fbc98cf1e94273fa0cd47273766642949c464ea",
+      "log": "2e6597a5990410fee9a03f7f9a5a5673399cb7b68eae8dc57017b0879e86fbbe",
+      "fish": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+      "runs": [
+        {
+          "index": 0,
+          "status": "ok",
+          "trace": "e36d135ab01b7f8d2115946d5c2c0c3d69ce6422a6f5dd21ad92165b1641a6e3",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 1,
+          "status": "AssertionError",
+          "trace": "c0482c63941f90cdc1769a5ba85bb824682803e1ee72b0c8aeb96490a35d52be",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 2,
+          "status": "ok",
+          "trace": "b22adb46c00db72c1b8b5a694c0011eb76da9fa3a1b78c588e558fbd0099e20d",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 3,
+          "status": "ok",
+          "trace": "388611012261b41fdca063a25726d51c4493804809becc2acd5df42fb44f0776",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 4,
+          "status": "AssertionError",
+          "trace": "ec24df5a79f0c4bc65c0397a43348912aef5c9d3f00bd9738f545c095dbc1bfd",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 5,
+          "status": "ok",
+          "trace": "cd0ee1e9daa9b2844825ef8cb8b8448a247612124ac9c56cbeedc57b2b5df377",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 6,
+          "status": "ok",
+          "trace": "c780a632b3947524ad32cc0aa812667e3d4b9d409494d8e170f0181cbfb2a983",
+          "calls": 53,
+          "reads": 52,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 7,
+          "status": "ok",
+          "trace": "c539954e8514eb88bc93c04767166a60642022f281d14ebd9d91521668bf18ed",
+          "calls": 25,
+          "reads": 24,
+          "hook": true,
+          "closed": true
+        }
+      ],
+      "binding_digests": {
+        "C": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "A": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "B": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "77000c24f05d9fc9cd44a89cdfe9005cf14d3f0c4e58bff51bb9c80cc5e7f0ab"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "77000c24f05d9fc9cd44a89cdfe9005cf14d3f0c4e58bff51bb9c80cc5e7f0ab"
+          ]
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "raw": "522c1a581006fdaaf79bc24c70d1155a40bb759f5e48c6a84b393ec722025477",
+      "log": "2e6597a5990410fee9a03f7f9a5a5673399cb7b68eae8dc57017b0879e86fbbe",
+      "fish": "a7f62f606704b055039e229d5a46e589b2b9c4a8699c95eedbcd656ccb876adc",
+      "runs": [
+        {
+          "index": 0,
+          "status": "ok",
+          "trace": "f146de7902b8dc2c9d2130b2984418bc74220bb9f4b01e05ed7cc22cb79e3324",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 1,
+          "status": "AssertionError",
+          "trace": "a7ce841fd7cfd87281beb0e60b74347102fa4ba9ead9245adabd472899c8e7b4",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 2,
+          "status": "ok",
+          "trace": "159149c698cfe653110e4b3adcc46ef0a505177e7663bd598c2bb3a7da30a6ac",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 3,
+          "status": "ok",
+          "trace": "121c0a3c9041e86ec2ee0d10a02433ac72c32d795ca9aa61fa0e5b96f136ee5b",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 4,
+          "status": "AssertionError",
+          "trace": "b6480327113f25e6e3e71907ece97c185b3eb39a4f361c962153b2ec81995c39",
+          "calls": 4,
+          "reads": 3,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 5,
+          "status": "ok",
+          "trace": "dc33e19041cb42deed8d521977dec5360d8d65198ef29cdf0cee54c7e0955868",
+          "calls": 6,
+          "reads": 5,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 6,
+          "status": "ok",
+          "trace": "2e8397645ef1969b18d06c674099605913a3c27e1e37c622dcdfa7f76e877c77",
+          "calls": 53,
+          "reads": 52,
+          "hook": true,
+          "closed": true
+        },
+        {
+          "index": 7,
+          "status": "ok",
+          "trace": "7655cf9a6c7525d6624d13e602ac123e6aeb3a08ad1d671d6fca540e0e238edb",
+          "calls": 31,
+          "reads": 30,
+          "hook": true,
+          "closed": true
+        }
+      ],
+      "binding_digests": {
+        "B": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "6a55d608ef25dad4da3c0518e08081c2111981a7835d10f3e0e58207d39fcf48"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "6a55d608ef25dad4da3c0518e08081c2111981a7835d10f3e0e58207d39fcf48"
+          ]
+        ],
+        "C": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "A": [
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ],
+          [
+            "762fa072abfeb1e0824f651c796430c6a8ab9cd6a07f697cd8fc7349d48629b1",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ]
+      }
+    }
+  ],
+  "counts": [
+    [
+      "A",
+      "fish_prompt_binding",
+      "ok",
+      12
+    ],
+    [
+      "B",
+      "fish_prompt_binding",
+      "AssertionError",
+      12
+    ],
+    [
+      "C",
+      "fish_insert_context",
+      "ok",
+      6
+    ],
+    [
+      "C",
+      "fish_packet_recovery",
+      "ok",
+      6
+    ],
+    [
+      "C",
+      "fish_prompt_binding",
+      "ok",
+      12
+    ]
+  ]
+}

@@ -57,6 +57,8 @@ jobs:
           path: |
             artifacts/review-hardening/stability
             target/nested-terminal-evidence
+            !target/nested-terminal-evidence/**/shell-wire.log
+            !target/nested-terminal-evidence/**/child-*.bin
             ${{ runner.temp }}/blueberry-direct-evidence
           if-no-files-found: warn
   profile:
@@ -85,6 +87,7 @@ jobs:
           name: blueberry-windows-x64
           path: artifacts/candidate
       - name: Prepare verified baseline and editor
+        id: prepare
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
@@ -127,3 +130,53 @@ jobs:
           retention-days: 90
           path: ${{ runner.temp }}/review-entries
           if-no-files-found: warn
+      - name: Observe editor latency on the same Windows package (diagnostics only)
+        # A failed profile probe still fails this job. Keep the independent
+        # no-profile observations if the package and editor were prepared.
+        id: hot
+        if: "!cancelled() && github.event_name == 'pull_request' && steps.prepare.outcome == 'success'"
+        shell: pwsh
+        run: |
+          $shell=(Get-Command '${{ matrix.shell }}' -CommandType Application | Select-Object -First 1).Source
+          $profileName='${{ matrix.name }}'.Split('-')[0] + '-${{ matrix.editor }}'
+          python -B scripts/diagnose-windows-hot.py --profile $profileName --commit $env:GITHUB_SHA --shell $shell --exe "$env:RUNNER_TEMP/candidate/blueberry.exe" --output "$env:RUNNER_TEMP/hot-diagnostics.json"
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.hot.outcome == 'success'"
+        with:
+          name: hot-diagnostics-${{ matrix.name }}-${{ github.sha }}
+          retention-days: 30
+          path: ${{ runner.temp }}/hot-diagnostics.json
+          if-no-files-found: error
+      # A new process per session, after the untraced report has been
+      # published. Never upload the trace directory or the raw probe report.
+      - name: Correlate Windows editor timings in a separate diagnostic run
+        id: spans
+        if: "!cancelled() && github.event_name == 'pull_request' && steps.hot.outcome == 'success'"
+        shell: pwsh
+        run: |
+          $shell=(Get-Command '${{ matrix.shell }}' -CommandType Application | Select-Object -First 1).Source
+          $profileName='${{ matrix.name }}'.Split('-')[0] + '-${{ matrix.editor }}'
+          python -B scripts/diagnose-windows-hot.py --editor-spans --profile $profileName --commit $env:GITHUB_SHA --shell $shell --exe "$env:RUNNER_TEMP/candidate/blueberry.exe" --output "$env:RUNNER_TEMP/editor-spans.json"
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.spans.outcome == 'success'"
+        with:
+          name: editor-spans-${{ matrix.name }}-${{ github.sha }}
+          retention-days: 30
+          path: ${{ runner.temp }}/editor-spans.json
+          if-no-files-found: error
+      # Keep the runtime experiment after the original probes and uploads.
+      # Only B children request disabled tiered compilation.
+      - name: Compare PS7 tiered compilation in isolated processes
+        id: tiering
+        if: "!cancelled() && github.event_name == 'pull_request' && matrix.name == 'ps7-245' && steps.spans.outcome == 'success'"
+        shell: pwsh
+        run: |
+          $shell=(Get-Command pwsh.exe -CommandType Application | Select-Object -First 1).Source
+          python -B scripts/diagnose-windows-hot.py --tiering-comparison disabled --profile ps7-2.4.5 --commit $env:GITHUB_SHA --shell $shell --exe "$env:RUNNER_TEMP/candidate/blueberry.exe" --output "$env:RUNNER_TEMP/tiering-comparison.json"
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.tiering.outcome == 'success'"
+        with:
+          name: tiering-comparison-${{ matrix.name }}-${{ github.sha }}
+          retention-days: 30
+          path: ${{ runner.temp }}/tiering-comparison.json
+          if-no-files-found: error

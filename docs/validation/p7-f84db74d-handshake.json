@@ -1,0 +1,677 @@
+{
+  "production_head": "f84db74daff9135c2f24768ce15bbebe066945d1",
+  "diagnostic_only": true,
+  "delay_ms": 800,
+  "process_limit_ms": 2000,
+  "runner": "77b5c86cf18edbaf7bf2e3b9176cad9d40cd7d24a6994327491d1d38a1e0518d",
+  "verifier": "5af3a46ef7478dce66270d077ae86604356e6b888bad56a07d3ccf765fd051f6",
+  "variants": {
+    "A": "f84db74daff9135c2f24768ce15bbebe066945d1",
+    "B": "isolated_observer"
+  },
+  "cases": {
+    "smoke": {
+      "receipt": "7a28179d2b5caef146df4117bbbc69f85bc080a949b236a10e0ec7a790eb7538",
+      "events": "8964cf97aa34aa7d6949ed7ac72b05b0bbac461970233888678c722129a916e7",
+      "order": "AB",
+      "rows": [
+        {
+          "index": 0,
+          "arm": "A",
+          "code": 0,
+          "log": "ef4ada3fe7f824673a9fcb91f7866679e35cedcebd996455c558719c564c6538",
+          "result": {
+            "arm": "A",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1401,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1401
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "51267e741ba79d8b661e059af6ded95a7e2719e5e1ffa4bf42bfd1c7874a1352",
+              "elapsed": 1621,
+              "stages": {
+                "imports": 0,
+                "init": 46,
+                "participant": 48,
+                "observation": 264,
+                "second": 466,
+                "resumed": 533,
+                "snapshot": 1424,
+                "teardown": 1428,
+                "exit": 1432
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "6f9a99e1ec2620b47febf5d3d132b8cb8fe43cce8940d8c80259b58a2db537d4",
+              "elapsed": 1721,
+              "stages": {
+                "imports": 0,
+                "init": 50,
+                "participant": 53,
+                "observation": 289,
+                "second": 492,
+                "resumed": 1010,
+                "rejoin": 647,
+                "joined": 1010,
+                "snapshot": 1540,
+                "teardown": 1544,
+                "exit": 1545
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": false,
+              "count": 1,
+              "elapsed_after_join": 530
+            }
+          }
+        },
+        {
+          "index": 1,
+          "arm": "B",
+          "code": 0,
+          "log": "a763dd733afb3947fb16a13dadf99236db85048b528269e9c59266ec15f64909",
+          "result": {
+            "arm": "B",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1239,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1239
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+              "elapsed": 1622,
+              "stages": {
+                "imports": 0,
+                "init": 57,
+                "participant": 59,
+                "observation": 267,
+                "second": 470,
+                "resumed": 536,
+                "snapshot": 1428,
+                "teardown": 1432,
+                "exit": 1435
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "8e1369a925cfa218b6322e8be189964a7a8031f67320b01f2c651e3f9bcb597c",
+              "elapsed": 1723,
+              "stages": {
+                "imports": 0,
+                "init": 52,
+                "participant": 55,
+                "observation": 289,
+                "second": 411,
+                "resumed": 709,
+                "rejoin": 610,
+                "joined": 709,
+                "snapshot": 1522,
+                "teardown": 1533,
+                "exit": 1538
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": true,
+              "count": 3,
+              "elapsed_after_join": 813
+            }
+          }
+        }
+      ]
+    },
+    "profile": {
+      "receipt": "1ba0261b425b3650e46ecdf034fe27eddfb3dbf9ef305217de93939f6d3f02d5",
+      "events": "fcd566eb43cf159523e76f22ba752d94e12e2b5ea9e1db73acc4d85acfbb0644",
+      "order": "ABBABAAB",
+      "rows": [
+        {
+          "index": 0,
+          "arm": "A",
+          "code": 0,
+          "log": "a105948f8fc54f81560af0c4c089512b12d3aa44bf83f2c1155acea3e0148719",
+          "result": {
+            "arm": "A",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1230,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1230
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "51267e741ba79d8b661e059af6ded95a7e2719e5e1ffa4bf42bfd1c7874a1352",
+              "elapsed": 1622,
+              "stages": {
+                "imports": 0,
+                "init": 66,
+                "participant": 68,
+                "observation": 286,
+                "second": 490,
+                "resumed": 555,
+                "snapshot": 1448,
+                "teardown": 1452,
+                "exit": 1456
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "6f9a99e1ec2620b47febf5d3d132b8cb8fe43cce8940d8c80259b58a2db537d4",
+              "elapsed": 1722,
+              "stages": {
+                "imports": 0,
+                "init": 45,
+                "participant": 49,
+                "observation": 300,
+                "second": 504,
+                "resumed": 762,
+                "rejoin": 664,
+                "joined": 762,
+                "snapshot": 1551,
+                "teardown": 1557,
+                "exit": 1559
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": false,
+              "count": 1,
+              "elapsed_after_join": 789
+            }
+          }
+        },
+        {
+          "index": 1,
+          "arm": "B",
+          "code": 0,
+          "log": "02b6d37211c7eaa8b8a2699ab3d352f8da1a9e290aa79fb9ea85d40187c938fb",
+          "result": {
+            "arm": "B",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1229,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1229
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+              "elapsed": 1621,
+              "stages": {
+                "imports": 0,
+                "init": 49,
+                "participant": 52,
+                "observation": 254,
+                "second": 457,
+                "resumed": 522,
+                "snapshot": 1413,
+                "teardown": 1417,
+                "exit": 1420
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "8e1369a925cfa218b6322e8be189964a7a8031f67320b01f2c651e3f9bcb597c",
+              "elapsed": 1723,
+              "stages": {
+                "imports": 0,
+                "init": 45,
+                "participant": 48,
+                "observation": 295,
+                "second": 417,
+                "resumed": 713,
+                "rejoin": 616,
+                "joined": 713,
+                "snapshot": 1546,
+                "teardown": 1552,
+                "exit": 1555
+              },
+              "empty": false,
+              "stderr_bytes": 18,
+              "first_views": true,
+              "third_view": false,
+              "visible": false,
+              "count": 2,
+              "elapsed_after_join": 833
+            }
+          }
+        },
+        {
+          "index": 2,
+          "arm": "B",
+          "code": 0,
+          "log": "e7ef835649f57f97d0571b70620d6d922e248345127d1863f9f7294fad295bc6",
+          "result": {
+            "arm": "B",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1228,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1228
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+              "elapsed": 1622,
+              "stages": {
+                "imports": 0,
+                "init": 51,
+                "participant": 54,
+                "observation": 277,
+                "second": 480,
+                "resumed": 545,
+                "snapshot": 1436,
+                "teardown": 1440,
+                "exit": 1442
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "8e1369a925cfa218b6322e8be189964a7a8031f67320b01f2c651e3f9bcb597c",
+              "elapsed": 1723,
+              "stages": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 284,
+                "second": 405,
+                "resumed": 703,
+                "rejoin": 605,
+                "joined": 703,
+                "snapshot": 1516,
+                "teardown": 1520,
+                "exit": 1521
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": true,
+              "count": 3,
+              "elapsed_after_join": 813
+            }
+          }
+        },
+        {
+          "index": 3,
+          "arm": "A",
+          "code": 0,
+          "log": "09a72e9f8f838071b10f8d4910a51010d0f594358ce56d06131d6f641f32845a",
+          "result": {
+            "arm": "A",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1250,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1250
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "51267e741ba79d8b661e059af6ded95a7e2719e5e1ffa4bf42bfd1c7874a1352",
+              "elapsed": 1623,
+              "stages": {
+                "imports": 0,
+                "init": 51,
+                "participant": 53,
+                "observation": 261,
+                "second": 463,
+                "resumed": 529,
+                "snapshot": 1422,
+                "teardown": 1426,
+                "exit": 1430
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "6f9a99e1ec2620b47febf5d3d132b8cb8fe43cce8940d8c80259b58a2db537d4",
+              "elapsed": 1723,
+              "stages": {
+                "imports": 0,
+                "init": 48,
+                "participant": 51,
+                "observation": 288,
+                "second": 490,
+                "resumed": 747,
+                "rejoin": 650,
+                "joined": 747,
+                "snapshot": 1538,
+                "teardown": 1543,
+                "exit": 1544
+              },
+              "empty": false,
+              "stderr_bytes": 18,
+              "first_views": true,
+              "third_view": false,
+              "visible": false,
+              "count": 1,
+              "elapsed_after_join": 791
+            }
+          }
+        },
+        {
+          "index": 4,
+          "arm": "B",
+          "code": 0,
+          "log": "69795ff0a5101bb5847fd5639e91b9cb5c79d6a49c5b026bf59b7643d43bb110",
+          "result": {
+            "arm": "B",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1207,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1207
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+              "elapsed": 1570,
+              "stages": {
+                "imports": 0,
+                "init": 53,
+                "participant": 55,
+                "observation": 274,
+                "second": 477,
+                "resumed": 542,
+                "snapshot": 1432,
+                "teardown": 1434,
+                "exit": 1436
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "8e1369a925cfa218b6322e8be189964a7a8031f67320b01f2c651e3f9bcb597c",
+              "elapsed": 1722,
+              "stages": {
+                "imports": 0,
+                "init": 50,
+                "participant": 52,
+                "observation": 290,
+                "second": 412,
+                "resumed": 710,
+                "rejoin": 611,
+                "joined": 710,
+                "snapshot": 1524,
+                "teardown": 1531,
+                "exit": 1532
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": true,
+              "count": 3,
+              "elapsed_after_join": 814
+            }
+          }
+        },
+        {
+          "index": 5,
+          "arm": "A",
+          "code": 0,
+          "log": "14796917d0ee4f8bd6fc22b76f10ff71a835b97659246b7386eda52f5c4b681e",
+          "result": {
+            "arm": "A",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1221,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1221
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "51267e741ba79d8b661e059af6ded95a7e2719e5e1ffa4bf42bfd1c7874a1352",
+              "elapsed": 1621,
+              "stages": {
+                "imports": 0,
+                "init": 48,
+                "participant": 52,
+                "observation": 264,
+                "second": 466,
+                "resumed": 531,
+                "snapshot": 1422,
+                "teardown": 1425,
+                "exit": 1428
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "6f9a99e1ec2620b47febf5d3d132b8cb8fe43cce8940d8c80259b58a2db537d4",
+              "elapsed": 1721,
+              "stages": {
+                "imports": 0,
+                "init": 50,
+                "participant": 52,
+                "observation": 286,
+                "second": 489,
+                "resumed": 746,
+                "rejoin": 648,
+                "joined": 746,
+                "snapshot": 1536,
+                "teardown": 1544,
+                "exit": 1546
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": false,
+              "count": 1,
+              "elapsed_after_join": 790
+            }
+          }
+        },
+        {
+          "index": 6,
+          "arm": "A",
+          "code": 0,
+          "log": "215813b6694c8e2bec9c285c99d3b4e46747da6b6fe0cdd43031b6fd37b10cdd",
+          "result": {
+            "arm": "A",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1248,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1248
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "51267e741ba79d8b661e059af6ded95a7e2719e5e1ffa4bf42bfd1c7874a1352",
+              "elapsed": 1619,
+              "stages": {
+                "imports": 0,
+                "init": 46,
+                "participant": 48,
+                "observation": 262,
+                "second": 465,
+                "resumed": 533,
+                "snapshot": 1425,
+                "teardown": 1426,
+                "exit": 1427
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "6f9a99e1ec2620b47febf5d3d132b8cb8fe43cce8940d8c80259b58a2db537d4",
+              "elapsed": 1721,
+              "stages": {
+                "imports": 0,
+                "init": 47,
+                "participant": 49,
+                "observation": 296,
+                "second": 501,
+                "resumed": 753,
+                "rejoin": 658,
+                "joined": 753,
+                "snapshot": 1546,
+                "teardown": 1550,
+                "exit": 1551
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": false,
+              "count": 1,
+              "elapsed_after_join": 793
+            }
+          }
+        },
+        {
+          "index": 7,
+          "arm": "B",
+          "code": 0,
+          "log": "e23b8758133235d1190000b1dcd5e0e8491009f4c936da20cdbde7e46bdba8f8",
+          "result": {
+            "arm": "B",
+            "ready": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1220,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1220
+                }
+              ],
+              "loopback_peer": true
+            },
+            "previous": {
+              "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+              "elapsed": 1572,
+              "stages": {
+                "imports": 0,
+                "init": 46,
+                "participant": 48,
+                "observation": 248,
+                "second": 450,
+                "resumed": 518,
+                "snapshot": 1409,
+                "teardown": 1412,
+                "exit": 1414
+              },
+              "empty": true,
+              "stderr_bytes": 0,
+              "count": 1
+            },
+            "probe": {
+              "sha": "8e1369a925cfa218b6322e8be189964a7a8031f67320b01f2c651e3f9bcb597c",
+              "elapsed": 1673,
+              "stages": {
+                "imports": 0,
+                "init": 47,
+                "participant": 50,
+                "observation": 272,
+                "second": 394,
+                "resumed": 690,
+                "rejoin": 593,
+                "joined": 690,
+                "snapshot": 1501,
+                "teardown": 1506,
+                "exit": 1508
+              },
+              "empty": false,
+              "stderr_bytes": 17,
+              "first_views": true,
+              "third_view": true,
+              "visible": true,
+              "count": 3,
+              "elapsed_after_join": 811
+            }
+          }
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "baseline.py": "51267e741ba79d8b661e059af6ded95a7e2719e5e1ffa4bf42bfd1c7874a1352",
+    "candidate.py": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+    "driver.py": "7e04b346bdc5f612a1cf421bce11edf4257ed7f3fa048eba8bbb13fb115da189",
+    "test-ros2-graph.py": "0fd4ebc6662addd4871ab29d9b209c673f163b46115a02617f1cf28ab1f92d14",
+    "A.py": "6f9a99e1ec2620b47febf5d3d132b8cb8fe43cce8940d8c80259b58a2db537d4",
+    "B.py": "8e1369a925cfa218b6322e8be189964a7a8031f67320b01f2c651e3f9bcb597c"
+  },
+  "image": "4fe69270d4363c634d1a327663c2e331c23caf13adcb90025cf8ab95e4cbeed4"
+}

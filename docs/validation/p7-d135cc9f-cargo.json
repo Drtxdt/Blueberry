@@ -1,0 +1,171 @@
+{
+  "head": "d135cc9fb8b9166a0f424862dfa415bdc344c178",
+  "base": "26177baaf845c680b7147bd08be0da0d46dd2f5a",
+  "diagnostic_only": true,
+  "verifier": "fd5c2b037c139c92f46b335e6eb58f5a73e2a4c73320ec9e9fe50ada5815fc35",
+  "results": {
+    "de-cargo-red": {
+      "log": "5c66da2100fb5bce489c10dc9d7a784fa215b8ac5f5139af79afc00ffbc81cb3",
+      "cases": {
+        "sources::tests::cargo_watch_follows_created_and_recreated_bin_directory": "FAILED",
+        "cargo_watches_only_existing_target_directories_and_their_parents": "FAILED"
+      },
+      "results": [
+        [
+          "FAILED",
+          0,
+          1,
+          0,
+          0,
+          213
+        ],
+        [
+          "FAILED",
+          0,
+          1,
+          0,
+          0,
+          26
+        ]
+      ]
+    },
+    "de-cargo-green": {
+      "log": "80208b2960f62f176c10890ad8badc9e113d11101163b43321a76448578fe5e9",
+      "cases": {
+        "sources::tests::cargo_watch_follows_created_and_recreated_bin_directory": "ok",
+        "cargo_watches_only_existing_target_directories_and_their_parents": "ok"
+      },
+      "results": [
+        [
+          "ok",
+          211,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "ok",
+          27,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "de-cargo-gaptest": {
+      "log": "e17e42b21dc21f21a00846d47b14d17333440a6baf13b4e12673e76b97b9cb5e",
+      "cases": {
+        "sources::tests::cargo_watch_follows_created_and_recreated_bin_directory": "ok",
+        "sources::tests::cargo_watches_do_not_reuse_snapshots_from_before_a_gap": "FAILED",
+        "cargo_watches_only_existing_target_directories_and_their_parents": "ok"
+      },
+      "results": [
+        [
+          "FAILED",
+          1,
+          1,
+          0,
+          0,
+          213
+        ],
+        [
+          "ok",
+          1,
+          0,
+          0,
+          0,
+          26
+        ]
+      ]
+    },
+    "de-cargo-switch": {
+      "log": "a3e8c3e530bf683bf39ce766c21fb394c8f88803fcb3fb505aec0f87336f6e24",
+      "cases": {
+        "sources::tests::cargo_watch_follows_created_and_recreated_bin_directory": "ok",
+        "sources::tests::cargo_watches_do_not_reuse_snapshots_from_before_a_gap": "ok",
+        "cargo_watches_only_existing_target_directories_and_their_parents": "ok"
+      },
+      "results": [
+        [
+          "ok",
+          212,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          "ok",
+          27,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "df-linux-cargo": {
+      "log": "d1383ced17d8f7000626cc677d3a49f14c7c233f4c2f0ba7a02b5a7d7b12069c",
+      "cases": {
+        "sources::tests::cargo_watch_follows_created_and_recreated_bin_directory": "ok",
+        "sources::tests::cargo_watches_do_not_reuse_snapshots_from_before_a_gap": "ok",
+        "cargo_watches_only_existing_target_directories_and_their_parents": "ok"
+      },
+      "results": [
+        [
+          "ok",
+          2,
+          0,
+          0,
+          0,
+          170
+        ],
+        [
+          "ok",
+          1,
+          0,
+          0,
+          0,
+          27
+        ]
+      ]
+    }
+  },
+  "source_files": {
+    "negative": {
+      "src-sources.rs": "869999acdf7e20461650d3066152b542a3c7974878776d7763384f9d026b7bde",
+      "tests-providers.rs": "23cb02c8d000ee9f4d6e2c4f853624d49f6a1cdd5c5fd84e17335b8ffe661ce5"
+    },
+    "first": {
+      "src-providers.rs": "f276f9adff4d40dd2b3f1dadbc733bfc284ffcbaedfbf1999c96427f5dce3d6d",
+      "src-sources.rs": "869999acdf7e20461650d3066152b542a3c7974878776d7763384f9d026b7bde",
+      "tests-providers.rs": "abe13eabec1af44eea10ea1903aafc905648352f3eb85a5da74e780c481a1e27"
+    },
+    "gap": {
+      "src-sources.rs": "9dbaadf49036c45614f19b0cb07caf35e2b965e41a5bccc871cee21e40196e93"
+    },
+    "second": {
+      "src-providers.rs": "f276f9adff4d40dd2b3f1dadbc733bfc284ffcbaedfbf1999c96427f5dce3d6d",
+      "src-sources.rs": "a63441feece350cbad3a3e91ca2997ad23ddfc2331d042446b3f34032b513836",
+      "tests-providers.rs": "abe13eabec1af44eea10ea1903aafc905648352f3eb85a5da74e780c481a1e27"
+    }
+  },
+  "fields": [
+    "status",
+    "passed",
+    "failed",
+    "ignored",
+    "measured",
+    "filtered"
+  ],
+  "gnu": {
+    "commit": "d135cc9fb8b9166a0f424862dfa415bdc344c178",
+    "tar": "1a27841169666a5df8ea0ddca46c2dd4e57aabae1924dcee4771d6ee2ce0745c",
+    "linux": "4a1691443d5fcb80bed4c2da87e9a4530b53fffbbe20aa3d97fbdf3238318801"
+  },
+  "build": "29640a9d4fa8f6239a2164c5c8b49330cd1ead1c641f27ebee0104e5c52e87bd",
+  "linux_test": "4a641e1d5e6999f4e79ca35cb04859735dae39ad37e8c4b3f1bd03c36d3c7234",
+  "check": "62d083ecfd1fd1456dc3e21daa345f2a3cf8aed0671817b4f77d44234ad9ce52"
+}

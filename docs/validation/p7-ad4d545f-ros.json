@@ -1,0 +1,3985 @@
+{
+  "head": "ad4d545f2ea3e7c98ddbe328cccee7d2586f72b4",
+  "diagnostic_only": true,
+  "source_sha256": {
+    "scripts/test-ros2-settle.py": "3e844e2cba051d2fe0d8fad2a7adbd502a6722d19d1db7f55533c579d851a526",
+    "src/unix/ros_graph.py": "c7c8a050fee055fdfd9644dbbab549f1c5af7b0edc6db250171a524cf8582b99",
+    "scripts/test-ros2-graph.py": "97eab5bb2d53f68f65f4f64af43dd6dfab8a9b492c265dcb83cf84c369289597",
+    "scripts/test-ros2-matrix.sh": "7bff0c06e95cbf0bcd48347de94ddcf9888664a256d7a5e65755a42497334974",
+    "src/unix/ros_graph.rs": "22a9ffd23cff809b8ed7b109d7fef1dce7215a43cd756ff2e5a3c3f3177f8c76"
+  },
+  "changes": {
+    "src/unix/ros_graph.rs": "989d89cb858692575bd70a3d7fb647ef31948d45305735c1d8446c99dfecb711"
+  },
+  "files": {
+    "cm-ros-extra.sh": "557df979691dd06b3c56cbf0b41d88c543925ae047c488fba54fbcc915a14df8",
+    "cm-ros-build.sh": "02667fddf740d4fcd63a98a7124ba47f4754f75cefc973b574924dfc35bd1ac9",
+    "cm-ros-edits.json": "4546a78d9c491dfdc0d60cc8616f046433bd3fd77268c7a631f976ab1e6ce74c",
+    "cl-ros-ci.json": "d2c087307ff330e98b227353c2de4d38d79ea8f89b4567ad2022ad6b0591895a",
+    "cl-ros-base.sh": "57bc7ad8fb70748126b378709c8c6ea4fc60c96cc1f2ff2d1c103f6b1271e33d",
+    "cm-ros-new.sh": "527f6c34a3987e3e4da0e0494eca5a1769484c0c114a1b8e8eecd8ddbb5cfb57",
+    "cm-ros-filter.py": "dc7e217d413252f131388ebcc9296b093b8d8662fdd77fa595dd4b6be0219cc0",
+    "cm-ros-partial.sh": "d0541025341334a0e8a946bace1bf05187ad42d9066a900e300ee879e3a8f914"
+  },
+  "ci": {
+    "source": "ad4d545f2ea3e7c98ddbe328cccee7d2586f72b4",
+    "merge": "08d97f930c35fe65617e12eb69e49fa2480a7dc4",
+    "workflow": 52599316093,
+    "job": 162761430918,
+    "job_conclusion": "failure",
+    "executable": "5a3f6b3de49eb01987175bbf7fe511def1bca5dd0aa3811b162a14658642c38a",
+    "humble": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 1163,
+        "attempts": [
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1163
+          }
+        ],
+        "loopback_peer": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1358,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 750,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1361,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": 1793,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1111,
+        "observed": 13,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1517,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 754,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "elapsed_ms": 345,
+        "last_stage": "exit",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 204,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 1086,
+        "observed": 3,
+        "refresh_sent": false,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": true
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1525,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "not-sourced",
+        "topic_after_cancel": false
+      }
+    ],
+    "jazzy": {
+      "native_precondition": {
+        "resource": "native_precondition",
+        "elapsed_ms": 2583,
+        "attempts": [
+          {
+            "cli": false,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1284
+          },
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 2,
+            "elapsed_ms": 2583
+          },
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 2,
+            "elapsed_ms": 2583
+          }
+        ],
+        "loopback_peer": true
+      },
+      "topic_cli_after_failure": {
+        "listener": 1,
+        "cli": false
+      },
+      "node_cli_after_failure": {
+        "listener_node": true,
+        "listener_service": true,
+        "cli_node": true
+      },
+      "editor_diagnostic": {
+        "resource": "editor_diagnostic",
+        "menu_warning": false,
+        "previous": [
+          {
+            "additional_topics": 1,
+            "application_topics": 0,
+            "elapsed_ms": 1618,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          }
+        ],
+        "editor_socket": true,
+        "overlay_input": true,
+        "overlay_output": true,
+        "report_present": true,
+        "shell_foreground": true,
+        "canonical": false
+      },
+      "node_result": {
+        "additional_nodes": 0,
+        "elapsed_ms": 1622,
+        "node_after_topic": false,
+        "observed": 0,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      "failed_query_line": 410,
+      "missing_publisher_node": true
+    },
+    "lyrical": [
+      {
+        "resource": "native_precondition",
+        "elapsed_ms": 1311,
+        "attempts": [
+          {
+            "cli": true,
+            "listener": 1,
+            "concurrent": 1,
+            "elapsed_ms": 1311
+          }
+        ],
+        "loopback_peer": true
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1514,
+        "node_after_topic": false,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": null,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 902,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "additional_nodes": 0,
+        "elapsed_ms": 1518,
+        "node_after_topic": true,
+        "observed": 2,
+        "refresh_sent": true,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "related_nodes_age_ms": 1950,
+        "resource": "node",
+        "status": "ready"
+      },
+      {
+        "additional_services": 0,
+        "elapsed_ms": 1256,
+        "observed": 15,
+        "refresh_sent": true,
+        "resource": "service",
+        "status": "ready"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1669,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 1236,
+        "observed": 3,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "elapsed_ms": 178,
+        "last_stage": "exit",
+        "observed": null,
+        "refresh_sent": false,
+        "resource": "node",
+        "stage_started_ms": 141,
+        "status": "discarded"
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 1,
+        "elapsed_ms": 899,
+        "observed": 3,
+        "refresh_sent": false,
+        "rejoin_joined_ms": null,
+        "rejoin_started_ms": null,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": true
+      },
+      {
+        "additional_topics": 0,
+        "application_topics": 0,
+        "elapsed_ms": 1666,
+        "observed": 1,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "ready",
+        "topic_after_cancel": false
+      },
+      {
+        "elapsed_ms": 0,
+        "observed": null,
+        "refresh_sent": true,
+        "resource": "topic",
+        "status": "not-sourced",
+        "topic_after_cancel": false
+      }
+    ]
+  },
+  "matrix": {
+    "base": {
+      "executable": "6f1a7b654aae3cbda619987a49ade7ce27f79f8d319a1b1f8c407e5fa4341c4c",
+      "build": "release",
+      "images": "6494426fc3517f7cee5e7db5070c89d71db0c2f494501427ebddbcbcf6e98e98",
+      "trace": "8bb0fd27f703590baa9401f2d1d03be54a8c3df9ae5e73ab02597d38350ae69e",
+      "events": {
+        "jazzy": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1314,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1314
+              }
+            ],
+            "loopback_peer": true
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1440,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 817,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1462,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": 1910,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1210,
+            "observed": 15,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1559,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 837,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 409,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 274,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 1108,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1559,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 2,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ],
+        "lyrical": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1371,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1371
+              }
+            ],
+            "loopback_peer": true
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1786,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 1591,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1791,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": 2239,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1271,
+            "observed": 15,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1627,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 897,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 477,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 310,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 904,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1574,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 0,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ]
+      }
+    },
+    "new": {
+      "executable": "1261c732ccfc17ffdb4dc6a44b483fd4379430381bd2cc50cc91be58939e13b6",
+      "build": "debug",
+      "images": "6494426fc3517f7cee5e7db5070c89d71db0c2f494501427ebddbcbcf6e98e98",
+      "trace": "e5fdba97e83daae67e29e89c56b220b95b0a701f1a62b1267b3480e964f9de70",
+      "events": {
+        "humble": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1218,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1218
+              }
+            ],
+            "loopback_peer": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1470,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 876,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1461,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": 1924,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1244,
+            "observed": 13,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "elapsed_ms": 847,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "action",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1589,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 877,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 437,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 295,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 869,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1561,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 0,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ],
+        "jazzy": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1242,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1242
+              }
+            ],
+            "loopback_peer": true
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1457,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 867,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1504,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": 1954,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1210,
+            "observed": 15,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1586,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 853,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 446,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 301,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 867,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1524,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 0,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ],
+        "lyrical": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1254,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1254
+              }
+            ],
+            "loopback_peer": true
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1499,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 898,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1496,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": 1954,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1272,
+            "observed": 15,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1647,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 1146,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 465,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 309,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 905,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1625,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 0,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ]
+      }
+    }
+  },
+  "reviewer": "bf47368e85c7b92375aa1be884b3e60a93451d790ef50269001f481af82cf988",
+  "base_humble_failure": {
+    "native_precondition": {
+      "resource": "native_precondition",
+      "elapsed_ms": 1353,
+      "attempts": [
+        {
+          "cli": true,
+          "listener": 1,
+          "concurrent": 1,
+          "elapsed_ms": 1353
+        }
+      ],
+      "loopback_peer": false
+    },
+    "post_failure_topic": {
+      "listener": 1,
+      "cli": true
+    },
+    "post_failure_node": {
+      "listener_node": true,
+      "listener_service": true,
+      "cli_node": true
+    },
+    "editor": {
+      "resource": "editor_diagnostic",
+      "menu_warning": false,
+      "previous": [
+        {
+          "elapsed_ms": 624,
+          "last_stage": "participant",
+          "observed": null,
+          "refresh_sent": false,
+          "resource": "node",
+          "stage_started_ms": 32,
+          "status": "discarded"
+        }
+      ],
+      "editor_socket": true,
+      "overlay_input": true,
+      "overlay_output": true,
+      "report_present": true,
+      "shell_foreground": true,
+      "canonical": false
+    },
+    "topic": {
+      "elapsed_ms": 2005,
+      "last_stage": "participant",
+      "observed": null,
+      "refresh_sent": false,
+      "rejoin_joined_ms": null,
+      "rejoin_started_ms": null,
+      "resource": "topic",
+      "stage_started_ms": 28,
+      "status": "timeout",
+      "topic_after_cancel": true
+    },
+    "exit_code": 1
+  },
+  "build": {
+    "settle": {
+      "code": 0,
+      "log": "92981f8d92edab50efc9e78e3fd4e002329a51739b573690f7897c82931e6aa0"
+    },
+    "debug": {
+      "code": 0,
+      "log": "3ddf1ea1ddb7e95e2af7db16ea8f4e59e8528bf34bc4170263edb68b3ddb6907"
+    },
+    "lib": {
+      "code": 0,
+      "log": "78defd38ade719af0e3ac37b486bda67fa9edd6d1133119501680b8dff8f357e",
+      "passed": 166
+    },
+    "quality": {
+      "code": 0,
+      "log": "bcad5a5e5fa03ce855ecca8b14c5a9f69476101d5af54fa1db58316993b197bd",
+      "passed": 12
+    },
+    "lint": {
+      "code": 0,
+      "log": "f85ea883d7d7c013c71b85b61823c1c0376a2bbaeb39457d3afbc9e0b9f4ebc0"
+    },
+    "format": {
+      "wsl_exit": 101,
+      "reason": "cargo-fmt missing",
+      "wsl_log": "5bbfcd19b27f01f543e3c97ab1de71b6db4ab93dd04ef53edcc85d0056b2a3d7",
+      "fallback": "Windows rustfmt, edition 2024, same file",
+      "version": "rustfmt 1.8.0-stable (e408947bfd 2026-03-25)",
+      "code": 0
+    }
+  },
+  "regression": {
+    "before_code": 101,
+    "before_log": "5ebb88faa721a30a5c45fccd15ffdbff7a5450225cb36d39ceec4425e3331da5",
+    "before_source": "69cd9570099d5d2a4a16861568bce611d00acac3943cdcf273fec36331b89b9d",
+    "fixed_source": "989d89cb858692575bd70a3d7fb647ef31948d45305735c1d8446c99dfecb711",
+    "test": "a_supplemented_topic_allows_rediscovery_without_extending_any_name",
+    "before_hint": "None",
+    "after_hint": "Retry"
+  },
+  "partial_test": {
+    "order": "ABBABAAB",
+    "inputs": {
+      "A": "da16819496ff9245c13ad6c48b45b047259d947746f54aad089bd064925a9e07",
+      "B": "48ae4ee7088d85974da216278a94a9f0e54ae5acd71bd1808443fbebb4066db2"
+    },
+    "script": "1f73604c87b98d39ffacac8445c14c08e2fc822a2e8c582296d965b345b1b4cc",
+    "observer": "82e6089103a81808605c24903e21e93b4992a999253d0eb960ae4a0845efae2d",
+    "trials": [
+      {
+        "ordinal": 0,
+        "arm": "A",
+        "code": 1,
+        "trace": "ac9e7328a8fe17a6a462af69e666c9922023ca49c66621ec77f9db0cfba9cb89",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1372,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1372
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1445,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1594,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1623,
+          "node_after_topic": false,
+          "observed": 0,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": false
+      },
+      {
+        "ordinal": 1,
+        "arm": "B",
+        "code": 0,
+        "trace": "9ebe6105eb9eff879be57190443928970981179ffc8f12a1b5142e1d1476b6a7",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1257,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1257
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1477,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1643,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1641,
+          "node_after_topic": true,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": 897,
+          "rejoin_started_ms": 796,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": true
+      },
+      {
+        "ordinal": 2,
+        "arm": "B",
+        "code": 0,
+        "trace": "2fe237a689b7f27a58fc954383d6840d91d588ca1506b5569143471a43565463",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1249,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1249
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1481,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1597,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1668,
+          "node_after_topic": true,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": 918,
+          "rejoin_started_ms": 825,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": true
+      },
+      {
+        "ordinal": 3,
+        "arm": "A",
+        "code": 1,
+        "trace": "2b768f0efc8a1c34864ed924810e0e422741ec9f880d4fa254fecf4d44d3c7da",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1225,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1225
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1482,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1620,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1628,
+          "node_after_topic": false,
+          "observed": 0,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": false
+      },
+      {
+        "ordinal": 4,
+        "arm": "B",
+        "code": 0,
+        "trace": "0b679c0e38fa582b4b57920fad5ca4712d1e5b308bf6c1ac4a38e3abb4ad4a39",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1232,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1232
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1464,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1614,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1628,
+          "node_after_topic": true,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": 886,
+          "rejoin_started_ms": 790,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": true
+      },
+      {
+        "ordinal": 5,
+        "arm": "A",
+        "code": 1,
+        "trace": "74d340c0758e7bc540e95cff50a2e7ca4078018575ab4a44d1af80c74571b32d",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1215,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1215
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1479,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1609,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1604,
+          "node_after_topic": false,
+          "observed": 0,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": false
+      },
+      {
+        "ordinal": 6,
+        "arm": "A",
+        "code": 1,
+        "trace": "c837b0a02580313f8a6a0a905a5308a0ffdc2a925fc8c7ceda73eef693be475e",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1243,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1243
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1470,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1643,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1577,
+          "node_after_topic": false,
+          "observed": 0,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": false
+      },
+      {
+        "ordinal": 7,
+        "arm": "B",
+        "code": 0,
+        "trace": "28797182978be6b0f89c1dba0923db183c2a21760cbb22248919326c919a4011",
+        "native": {
+          "resource": "native_precondition",
+          "elapsed_ms": 1240,
+          "attempts": [
+            {
+              "cli": true,
+              "listener": 1,
+              "concurrent": 1,
+              "elapsed_ms": 1240
+            }
+          ],
+          "loopback_peer": true
+        },
+        "cold": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1489,
+          "node_after_topic": false,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": null,
+          "rejoin_started_ms": null,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "topic": {
+          "additional_topics": 1,
+          "application_topics": 0,
+          "elapsed_ms": 1608,
+          "observed": 2,
+          "refresh_sent": true,
+          "resource": "topic",
+          "status": "ready",
+          "topic_after_cancel": false
+        },
+        "after_topic": {
+          "additional_nodes": 0,
+          "elapsed_ms": 1560,
+          "node_after_topic": true,
+          "observed": 2,
+          "refresh_sent": true,
+          "rejoin_joined_ms": 1016,
+          "rejoin_started_ms": 916,
+          "related_nodes_age_ms": null,
+          "resource": "node",
+          "status": "ready"
+        },
+        "accepted": true
+      }
+    ]
+  },
+  "humble_cleanup": {
+    "files": {
+      "cm-shutdown.py": "a8729b192717374bd4610ebc37aa37b2272748b5090529d6449973856135604e",
+      "cm-shutdown2.py": "cd47dd237d6b6c74889e7997f806cc5ac057a1674e68f2661ff3463ff1a59bf3",
+      "cm-shutdown-1.sh": "009ec502fa710e5ef896dfd85bd00865d4df4b1bf999d092fbbdf76054c99d67",
+      "cm-shutdown-2.sh": "acee30556382b82a6f84e9520df9d3280a1ca20f6fa1c052688d838ef6dd09a2",
+      "cm-shutdown-3.sh": "702c88f0ce234404f2f5b8273986759b04b7ccdfb71f11f51b67cf2b8c114f06"
+    },
+    "reviewer": "116a593dc17709d2836837c89f3d9e67af76b3f058c7de4aeb5f4d296fc28804",
+    "runs": [
+      {
+        "id": 1,
+        "order": "AB",
+        "pilot": true,
+        "valid": false,
+        "checks": {
+          "test/cm-shutdown.py": "a8729b192717374bd4610ebc37aa37b2272748b5090529d6449973856135604e",
+          "test/ros_graph.py": "c7c8a050fee055fdfd9644dbbab549f1c5af7b0edc6db250171a524cf8582b99",
+          "test/test-ros2-graph.py": "97eab5bb2d53f68f65f4f64af43dd6dfab8a9b492c265dcb83cf84c369289597"
+        },
+        "image": "5e6da19ceec8b26fa4b4e223c31374209d331d4e934164d0cfff97007ea44705",
+        "cases": [
+          {
+            "idx": 0,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1305,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1305
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  26
+                ]
+              ],
+              "forced": false,
+              "exit": 1,
+              "elapsed_ms": 121.93142100113619,
+              "err_bytes": 873,
+              "target": null,
+              "cancel_ms": 121.84629799958202,
+              "cleanup_ms": 0.08512300155416597
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ]
+              ],
+              "forced": false,
+              "exit": 1,
+              "elapsed_ms": 56.314375999136246,
+              "err_bytes": 873,
+              "target": null
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "ad43b9b788832f2e7d78b8c6b8fdee10548c035a6fd4d427e377bbff1c53e4c1"
+          },
+          {
+            "idx": 1,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1226,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1226
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ]
+              ],
+              "forced": false,
+              "exit": 1,
+              "elapsed_ms": 121.80258899934415,
+              "err_bytes": 873,
+              "target": null,
+              "cancel_ms": 121.6939360001561,
+              "cleanup_ms": 0.10865299918805249
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  26
+                ]
+              ],
+              "forced": false,
+              "exit": 1,
+              "elapsed_ms": 55.62251999981527,
+              "err_bytes": 873,
+              "target": null
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "d5e25323ececea1c1ed82e496fc791d1c14a3d04bb25c6e01caf951e9499d1ab"
+          }
+        ],
+        "reason": "private HOME and ROS_HOME missing in test process, rclpy init failure"
+      },
+      {
+        "id": 2,
+        "order": "AB",
+        "pilot": true,
+        "valid": true,
+        "checks": {
+          "test/cm-shutdown.py": "cd47dd237d6b6c74889e7997f806cc5ac057a1674e68f2661ff3463ff1a59bf3",
+          "test/ros_graph.py": "c7c8a050fee055fdfd9644dbbab549f1c5af7b0edc6db250171a524cf8582b99",
+          "test/test-ros2-graph.py": "97eab5bb2d53f68f65f4f64af43dd6dfab8a9b492c265dcb83cf84c369289597"
+        },
+        "image": "5e6da19ceec8b26fa4b4e223c31374209d331d4e934164d0cfff97007ea44705",
+        "cases": [
+          {
+            "idx": 0,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1220,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1220
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  33
+                ],
+                [
+                  "participant",
+                  35
+                ]
+              ],
+              "forced": true,
+              "exit": -9,
+              "elapsed_ms": 627.8802360011468,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.4286610011186,
+              "cleanup_ms": 506.45157500002824
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  29
+                ],
+                [
+                  "participant",
+                  32
+                ]
+              ],
+              "forced": true,
+              "exit": -9,
+              "elapsed_ms": 2009.7298290002072,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null
+            },
+            "shm_initial": 12,
+            "additional": [
+              3,
+              3,
+              4
+            ],
+            "sha256": "4d241c200e4bb011bbd57248a75a1ee8af6006e0aada05ad2a066d2e81f5db43"
+          },
+          {
+            "idx": 1,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1223,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1223
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  26
+                ],
+                [
+                  "participant",
+                  28
+                ],
+                [
+                  "observation",
+                  299
+                ],
+                [
+                  "teardown",
+                  299
+                ],
+                [
+                  "exit",
+                  301
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 442.0442880000337,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.8451950007875,
+              "cleanup_ms": 320.1990929992462
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  29
+                ],
+                [
+                  "participant",
+                  32
+                ],
+                [
+                  "observation",
+                  617
+                ],
+                [
+                  "snapshot",
+                  1032
+                ],
+                [
+                  "teardown",
+                  1032
+                ],
+                [
+                  "exit",
+                  1035
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1191.5165690006688,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "c564c724221c05071e6b174bd8f6dea612afdf6db309c4942332242b5b729ac3"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "order": "ABBABAABBAABABBA",
+        "pilot": false,
+        "valid": true,
+        "checks": {
+          "test/cm-shutdown.py": "cd47dd237d6b6c74889e7997f806cc5ac057a1674e68f2661ff3463ff1a59bf3",
+          "test/ros_graph.py": "c7c8a050fee055fdfd9644dbbab549f1c5af7b0edc6db250171a524cf8582b99",
+          "test/test-ros2-graph.py": "97eab5bb2d53f68f65f4f64af43dd6dfab8a9b492c265dcb83cf84c369289597"
+        },
+        "image": "5e6da19ceec8b26fa4b4e223c31374209d331d4e934164d0cfff97007ea44705",
+        "cases": [
+          {
+            "idx": 0,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1236,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1236
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  303
+                ],
+                [
+                  "teardown",
+                  303
+                ],
+                [
+                  "exit",
+                  305
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 448.7119109999185,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.71330400087754,
+              "cleanup_ms": 326.99860699904093
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  30
+                ],
+                [
+                  "participant",
+                  32
+                ],
+                [
+                  "observation",
+                  614
+                ],
+                [
+                  "snapshot",
+                  1026
+                ],
+                [
+                  "teardown",
+                  1026
+                ],
+                [
+                  "exit",
+                  1028
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1166.2757840003906,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "c65f4e0cf5d3283d7f2f094ef0188bafde97204eaeb49c6d150baad3f5743695"
+          },
+          {
+            "idx": 1,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1215,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1215
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  41
+                ],
+                [
+                  "participant",
+                  44
+                ],
+                [
+                  "observation",
+                  306
+                ],
+                [
+                  "teardown",
+                  306
+                ],
+                [
+                  "exit",
+                  308
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 452.36646400007885,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.36576199918636,
+              "cleanup_ms": 331.0007020008925
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  28
+                ],
+                [
+                  "participant",
+                  30
+                ],
+                [
+                  "observation",
+                  643
+                ],
+                [
+                  "snapshot",
+                  1056
+                ],
+                [
+                  "teardown",
+                  1056
+                ],
+                [
+                  "exit",
+                  1058
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1200.3719290005392,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "7a8a3477580f8d7d37a7208d7d0a720978619e62fa8add19709e4799a2c55aaa"
+          },
+          {
+            "idx": 2,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1243,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1243
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  614
+                ],
+                [
+                  "teardown",
+                  614
+                ],
+                [
+                  "exit",
+                  620
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 775.735598999745,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.56899500041618,
+              "cleanup_ms": 654.1666039993288
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  30
+                ],
+                [
+                  "observation",
+                  308
+                ],
+                [
+                  "snapshot",
+                  722
+                ],
+                [
+                  "teardown",
+                  722
+                ],
+                [
+                  "exit",
+                  725
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 877.0361910010251,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "ac7acc4f265b234e34010662237d291a81428bcb62f5d2511bc5fbbea5897427"
+          },
+          {
+            "idx": 3,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1233,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1233
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  28
+                ],
+                [
+                  "participant",
+                  31
+                ],
+                [
+                  "observation",
+                  277
+                ],
+                [
+                  "teardown",
+                  277
+                ],
+                [
+                  "exit",
+                  278
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 424.30984299971897,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.74148300073284,
+              "cleanup_ms": 302.5683599989861
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  26
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  285
+                ],
+                [
+                  "snapshot",
+                  696
+                ],
+                [
+                  "teardown",
+                  696
+                ],
+                [
+                  "exit",
+                  698
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 841.9722090002324,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "f310c2a1826eef5d18526ed9e825f469b697d2e739dc35ec89d3e3183c8f0b71"
+          },
+          {
+            "idx": 4,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1232,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1232
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  28
+                ],
+                [
+                  "participant",
+                  31
+                ],
+                [
+                  "observation",
+                  281
+                ],
+                [
+                  "teardown",
+                  281
+                ],
+                [
+                  "exit",
+                  283
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 424.3919310010824,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.52139700083353,
+              "cleanup_ms": 302.8705340002489
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  28
+                ],
+                [
+                  "participant",
+                  30
+                ],
+                [
+                  "observation",
+                  631
+                ],
+                [
+                  "snapshot",
+                  1041
+                ],
+                [
+                  "teardown",
+                  1042
+                ],
+                [
+                  "exit",
+                  1043
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1183.168948000457,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "ae6940bad5adb47c592840c99d41f356ebb51cbc392a69aa566daf4de592f049"
+          },
+          {
+            "idx": 5,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1208,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1208
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  28
+                ],
+                [
+                  "participant",
+                  30
+                ],
+                [
+                  "observation",
+                  288
+                ],
+                [
+                  "teardown",
+                  288
+                ],
+                [
+                  "exit",
+                  289
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 424.5545609992405,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.54332200043427,
+              "cleanup_ms": 303.0112389988062
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  30
+                ],
+                [
+                  "observation",
+                  949
+                ],
+                [
+                  "snapshot",
+                  1362
+                ],
+                [
+                  "teardown",
+                  1362
+                ],
+                [
+                  "exit",
+                  1364
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1496.7507869987458,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "654a733cc8993110ab62858d5a1aca480272c49066eac311e155501170ca0f65"
+          },
+          {
+            "idx": 6,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1215,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1215
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  26
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  283
+                ],
+                [
+                  "teardown",
+                  283
+                ],
+                [
+                  "exit",
+                  284
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 416.0633860010421,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.61105199993472,
+              "cleanup_ms": 294.4523340011074
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  28
+                ],
+                [
+                  "participant",
+                  31
+                ],
+                [
+                  "observation",
+                  969
+                ],
+                [
+                  "snapshot",
+                  1382
+                ],
+                [
+                  "teardown",
+                  1382
+                ],
+                [
+                  "exit",
+                  1385
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1534.3338130005577,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "387ee747ac65af08d27af4c3aa38cd309d9af52001a015337d8a98fc80af061e"
+          },
+          {
+            "idx": 7,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1219,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1219
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  302
+                ],
+                [
+                  "teardown",
+                  302
+                ],
+                [
+                  "exit",
+                  304
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 445.2187759998196,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.92958900050144,
+              "cleanup_ms": 323.2891869993182
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  36
+                ],
+                [
+                  "participant",
+                  39
+                ],
+                [
+                  "observation",
+                  958
+                ],
+                [
+                  "snapshot",
+                  1372
+                ],
+                [
+                  "teardown",
+                  1373
+                ],
+                [
+                  "exit",
+                  1377
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1535.0841809995472,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "3b8f194ad3d9fa71b481f1037bd79c26f3cc84e72ac38ef16cb3c4830fcadda4"
+          },
+          {
+            "idx": 8,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1227,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1227
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  29
+                ],
+                [
+                  "participant",
+                  31
+                ],
+                [
+                  "observation",
+                  298
+                ],
+                [
+                  "teardown",
+                  298
+                ],
+                [
+                  "exit",
+                  299
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 444.7708269999566,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.72534399905999,
+              "cleanup_ms": 323.04548300089664
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  31
+                ],
+                [
+                  "participant",
+                  33
+                ],
+                [
+                  "observation",
+                  311
+                ],
+                [
+                  "snapshot",
+                  725
+                ],
+                [
+                  "teardown",
+                  725
+                ],
+                [
+                  "exit",
+                  730
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 890.5100259999017,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "cbd7ea546af934235d942ed394299b145b34cd1b1faae32918ed6514d2b5a0ec"
+          },
+          {
+            "idx": 9,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1220,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1220
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  29
+                ],
+                [
+                  "participant",
+                  33
+                ],
+                [
+                  "observation",
+                  296
+                ],
+                [
+                  "teardown",
+                  296
+                ],
+                [
+                  "exit",
+                  297
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 436.7651550001028,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.79120399923704,
+              "cleanup_ms": 314.9739510008658
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  305
+                ],
+                [
+                  "snapshot",
+                  718
+                ],
+                [
+                  "teardown",
+                  718
+                ],
+                [
+                  "exit",
+                  720
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 859.270593000474,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "12e227167455440e3f39df8bf1b88254a0dfa412a9df92d96f5fcd9f349bb095"
+          },
+          {
+            "idx": 10,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1766,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1766
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  298
+                ],
+                [
+                  "teardown",
+                  298
+                ],
+                [
+                  "exit",
+                  299
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 435.7103259990254,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.46014799873228,
+              "cleanup_ms": 314.2501780002931
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  25
+                ],
+                [
+                  "participant",
+                  27
+                ],
+                [
+                  "observation",
+                  305
+                ],
+                [
+                  "snapshot",
+                  718
+                ],
+                [
+                  "teardown",
+                  718
+                ],
+                [
+                  "exit",
+                  723
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 866.9830649996584,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "91834eb89c59fc2fa52bd8c3b2945b3ec292ac8be3d7491785e77c479037b2cb"
+          },
+          {
+            "idx": 11,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1254,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1254
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  34
+                ],
+                [
+                  "participant",
+                  36
+                ],
+                [
+                  "observation",
+                  986
+                ],
+                [
+                  "teardown",
+                  986
+                ],
+                [
+                  "exit",
+                  987
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1125.5837290009367,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 120.22176100072102,
+              "cleanup_ms": 1005.3619680002157
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  289
+                ],
+                [
+                  "snapshot",
+                  701
+                ],
+                [
+                  "teardown",
+                  701
+                ],
+                [
+                  "exit",
+                  705
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 839.5605900004739,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "5e03ee44227a77a6623fd94d0d707a8c257394a283a0f8307b093852c20a0fa1"
+          },
+          {
+            "idx": 12,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1213,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1213
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  30
+                ],
+                [
+                  "observation",
+                  292
+                ],
+                [
+                  "teardown",
+                  292
+                ],
+                [
+                  "exit",
+                  294
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 435.7258569998521,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.4958429991384,
+              "cleanup_ms": 314.2300140007137
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  31
+                ],
+                [
+                  "participant",
+                  33
+                ],
+                [
+                  "observation",
+                  638
+                ],
+                [
+                  "snapshot",
+                  1050
+                ],
+                [
+                  "teardown",
+                  1050
+                ],
+                [
+                  "exit",
+                  1053
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1188.7371669999993,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "fef12a91664532b498ef7277df0d35debd735bef34050e21f25861edad2d8a39"
+          },
+          {
+            "idx": 13,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1220,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1220
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  32
+                ],
+                [
+                  "participant",
+                  35
+                ],
+                [
+                  "observation",
+                  294
+                ],
+                [
+                  "teardown",
+                  294
+                ],
+                [
+                  "exit",
+                  295
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 436.83244600106264,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 121.30134000108228,
+              "cleanup_ms": 315.53110599998035
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  26
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  960
+                ],
+                [
+                  "snapshot",
+                  1373
+                ],
+                [
+                  "teardown",
+                  1373
+                ],
+                [
+                  "exit",
+                  1377
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1516.7238610010827,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "4d3dad821c92e604bf5cb39b11adbe0f2adf003043177b7807699cf8de6f1790"
+          },
+          {
+            "idx": 14,
+            "arm": "B",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1201,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1201
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  28
+                ],
+                [
+                  "participant",
+                  30
+                ],
+                [
+                  "observation",
+                  296
+                ],
+                [
+                  "teardown",
+                  296
+                ],
+                [
+                  "exit",
+                  299
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 440.87164600023243,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 122.07988800037128,
+              "cleanup_ms": 318.79175799986115
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  29
+                ],
+                [
+                  "participant",
+                  31
+                ],
+                [
+                  "observation",
+                  641
+                ],
+                [
+                  "snapshot",
+                  1054
+                ],
+                [
+                  "teardown",
+                  1054
+                ],
+                [
+                  "exit",
+                  1059
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1203.4844209993025,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "81f90a561700da8f1ccb20eece2516ca2e2054da88ede3066b189c1a75cd2055"
+          },
+          {
+            "idx": 15,
+            "arm": "A",
+            "native": {
+              "resource": "native_precondition",
+              "elapsed_ms": 1238,
+              "attempts": [
+                {
+                  "cli": true,
+                  "listener": 1,
+                  "concurrent": 1,
+                  "elapsed_ms": 1238
+                }
+              ],
+              "loopback_peer": false
+            },
+            "node": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  27
+                ],
+                [
+                  "participant",
+                  29
+                ],
+                [
+                  "observation",
+                  282
+                ],
+                [
+                  "teardown",
+                  282
+                ],
+                [
+                  "exit",
+                  283
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 421.90281200055324,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": null,
+              "cancel_ms": 120.7741439993697,
+              "cleanup_ms": 301.12866800118354
+            },
+            "topic": {
+              "stages": [
+                [
+                  "imports",
+                  0
+                ],
+                [
+                  "init",
+                  26
+                ],
+                [
+                  "participant",
+                  28
+                ],
+                [
+                  "observation",
+                  639
+                ],
+                [
+                  "snapshot",
+                  1051
+                ],
+                [
+                  "teardown",
+                  1051
+                ],
+                [
+                  "exit",
+                  1054
+                ]
+              ],
+              "forced": false,
+              "exit": 0,
+              "elapsed_ms": 1186.7872650000209,
+              "err_bytes": 0,
+              "failed_stage_exception": null,
+              "target": true
+            },
+            "shm_initial": 12,
+            "additional": [
+              0,
+              0,
+              0
+            ],
+            "sha256": "78fe1b356dbbb137de18f2c1a67aedf00949de2431764c6a716a43f5836cb8f1"
+          }
+        ]
+      }
+    ],
+    "interval_s": 1.8,
+    "budget_s": 2,
+    "closure_ms": 120,
+    "arm_A_grace_ms": 500,
+    "arm_B_grace": "remaining budget",
+    "shm_counts": "new entries relative to before node query at node exit, before topic, after topic",
+    "diagnostic_only": true
+  },
+  "combined": {
+    "changes": {
+      "crates/providers/src/bounded_process.rs": "6d8abaf717755cff28c84dcbbe2ff92cf0522af7a9bc8433f450abe84476c62b",
+      "src/unix/ros_graph.rs": "6e3b67e04534278560dc1c80ad6121adf20d1e08f72f76391928695223464e50"
+    },
+    "helpers": {
+      "cn-ros-build.sh": "c6dd20959629c6e979145bef0ce46db8392101015d0c58a01bad6565b7381306",
+      "cn-ros-new.sh": "a0ecb62956c348c2c9f09ffc417e34e0af0c824b2d6e15828e1a9d5aa16b20f0"
+    },
+    "build": {
+      "red": {
+        "sha256": "af80f0ec0bd5b4e0c43ec4776a71bd30d2a2b04bdd1a49dd531835362f3ef095",
+        "code": 101
+      },
+      "providers": {
+        "sha256": "a53acf0fd531825d90414d951482c83d7d3b4be12a91e8e24854a79434736313",
+        "code": 0,
+        "passed": 4
+      },
+      "settle": {
+        "sha256": "92981f8d92edab50efc9e78e3fd4e002329a51739b573690f7897c82931e6aa0",
+        "code": 0
+      },
+      "debug": {
+        "sha256": "af4d6e271c232e28fc2bafa739529d8da53d70c289f9a406d1b706618b4565b2",
+        "code": 0
+      },
+      "lib": {
+        "sha256": "0094871eb3a8d96b818cbd095faf54ddd92eebc9fee20c88663121daae56925b",
+        "code": 0,
+        "passed": 167
+      },
+      "quality": {
+        "sha256": "33a3b99f73077bc8304c69604368eb5fe0d33e6290581916c30bc7023fdc317a",
+        "code": 0,
+        "passed": 12
+      },
+      "lint": {
+        "sha256": "e90eac8e29d9c83e2604fc5737b18e92b7fc1663bb3680303bca82103abb57d6",
+        "code": 0
+      }
+    },
+    "red_source": "943f8283cda1dd6300cacf1ad811c3e5400fa73d894efe7075f2f9fb97700952",
+    "reviewer": "339c158fc9e0d4d314420cd3a74642ac12b944e98fa81de1c5d4ebb22124ac25",
+    "matrix": {
+      "executable": "999cf1626394573ea123ca524ebc91135e646b9a79f5323cb992bdab0fea9b97",
+      "build": "debug",
+      "images": "6494426fc3517f7cee5e7db5070c89d71db0c2f494501427ebddbcbcf6e98e98",
+      "trace": "76427af21726a46a742f63b51559db4d956d9b4394f2dba060b5a55f18aeefaf",
+      "events": {
+        "humble": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1305,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1305
+              }
+            ],
+            "loopback_peer": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1743,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 823,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1478,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": 1920,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1225,
+            "observed": 13,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "elapsed_ms": 1531,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "action",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1575,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 1532,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 426,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 286,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 880,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1588,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 0,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ],
+        "jazzy": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1305,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1305
+              }
+            ],
+            "loopback_peer": true
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1479,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 862,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1466,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": 1022,
+            "rejoin_started_ms": 490,
+            "related_nodes_age_ms": 1907,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1255,
+            "observed": 15,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1575,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 1120,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 451,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 305,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 862,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1583,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 0,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ],
+        "lyrical": [
+          {
+            "resource": "native_precondition",
+            "elapsed_ms": 1338,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1338
+              }
+            ],
+            "loopback_peer": true
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1808,
+            "node_after_topic": false,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": null,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 1134,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_nodes": 0,
+            "elapsed_ms": 1513,
+            "node_after_topic": true,
+            "observed": 2,
+            "refresh_sent": true,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "related_nodes_age_ms": 1974,
+            "resource": "node",
+            "status": "ready"
+          },
+          {
+            "additional_services": 0,
+            "elapsed_ms": 1559,
+            "observed": 15,
+            "refresh_sent": true,
+            "resource": "service",
+            "status": "ready"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1603,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 925,
+            "observed": 3,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 461,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 311,
+            "status": "discarded"
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 1,
+            "elapsed_ms": 913,
+            "observed": 3,
+            "refresh_sent": false,
+            "rejoin_joined_ms": null,
+            "rejoin_started_ms": null,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": true
+          },
+          {
+            "additional_topics": 0,
+            "application_topics": 0,
+            "elapsed_ms": 1585,
+            "observed": 1,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "ready",
+            "topic_after_cancel": false
+          },
+          {
+            "elapsed_ms": 0,
+            "observed": null,
+            "refresh_sent": true,
+            "resource": "topic",
+            "status": "not-sourced",
+            "topic_after_cancel": false
+          }
+        ]
+      }
+    },
+    "windows": {
+      "tests": [
+        "cancellation_prevents_spawn_and_interrupts_running_capture",
+        "streams_remain_separate_and_share_one_output_budget",
+        "timeout_terminates_descendants"
+      ],
+      "standalone_ignored": "output_fixture",
+      "trace": "08562fcd2be45f987b4e56d7a447a558d7aa596f38ef2a0e80cb6a8014a772cc"
+    },
+    "delayed_observer": {
+      "diagnostic_only": true,
+      "helpers": {
+        "cn-delay.sh": "131d4e69d002da2904dbc15d219f39293057d556ffccee3ae46e4de84d45e0a1",
+        "cn-delay.py": "7cff2a0ab14f8c09c0675fc63451edf867f85e8e9e2b83a0ee2dff8a4a4d4a38"
+      },
+      "source": {
+        "crates/providers/src/bounded_process.rs": "6d8abaf717755cff28c84dcbbe2ff92cf0522af7a9bc8433f450abe84476c62b",
+        "scripts/test-ros2-graph.py": "97eab5bb2d53f68f65f4f64af43dd6dfab8a9b492c265dcb83cf84c369289597",
+        "scripts/test-ros2-matrix.sh": "7bff0c06e95cbf0bcd48347de94ddcf9888664a256d7a5e65755a42497334974",
+        "src/unix/ros_graph.rs": "6e3b67e04534278560dc1c80ad6121adf20d1e08f72f76391928695223464e50",
+        "src/unix/ros_graph.py": "aec1e5f2b82a7aedf5696a3eeb7366f4f976b0d529be633ae0eb9defeab74c2f",
+        "target/fixture/test-delay.py": "7e47b4a838b3ac1cc0d4d9a596fd0cc9c834b2b8d6514ed02611c52a7a68fa81"
+      },
+      "executable": "0c4091f4dd9587a9e15d0a98b66e9447a2111932be489c7be22846c0023b5ed8",
+      "build": "f9e9ddabf641799971b61239d703fb27cb1f0726a57e2d55a9c23d0faa95ce31",
+      "trials": [
+        {
+          "index": 0,
+          "native": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1220,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1220
+              }
+            ],
+            "loopback_peer": false
+          },
+          "following": [
+            {
+              "additional_topics": 0,
+              "application_topics": 1,
+              "elapsed_ms": 878,
+              "observed": 3,
+              "refresh_sent": false,
+              "rejoin_joined_ms": null,
+              "rejoin_started_ms": null,
+              "resource": "topic",
+              "status": "ready",
+              "topic_after_cancel": true
+            }
+          ],
+          "trace": "06da1f645d81a8af5171c2ff57f3cc75d2e5edd93275fecb0e29d037128fffa9",
+          "mode": "slow",
+          "entered_ms": 320,
+          "after_cancel_ms": 915,
+          "discard": {
+            "elapsed_ms": 1220,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 1069,
+            "status": "discarded"
+          }
+        },
+        {
+          "index": 1,
+          "native": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1228,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1228
+              }
+            ],
+            "loopback_peer": false
+          },
+          "following": [],
+          "trace": "a4dbda9f71602cdc9eb367e05502b171885e7e75c8ed07b8fb6cf960b3f3abe7",
+          "mode": "observe",
+          "entered_ms": 298,
+          "after_cancel_ms": 533,
+          "discard": {
+            "elapsed_ms": 801,
+            "last_stage": "observation",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 281,
+            "status": "discarded"
+          }
+        },
+        {
+          "index": 2,
+          "native": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1226,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1226
+              }
+            ],
+            "loopback_peer": false
+          },
+          "following": [],
+          "trace": "9a83a6dc1f871464793526bc768a845ff0f3a04632d27e85b5f6f2027dc5ab87",
+          "mode": "stuck",
+          "entered_ms": 326,
+          "after_cancel_ms": 1699,
+          "discard": {
+            "elapsed_ms": 2002,
+            "last_stage": "participant",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 32,
+            "status": "discarded"
+          }
+        },
+        {
+          "index": 3,
+          "native": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1215,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1215
+              }
+            ],
+            "loopback_peer": false
+          },
+          "following": [
+            {
+              "additional_topics": 0,
+              "application_topics": 1,
+              "elapsed_ms": 868,
+              "observed": 3,
+              "refresh_sent": false,
+              "rejoin_joined_ms": null,
+              "rejoin_started_ms": null,
+              "resource": "topic",
+              "status": "ready",
+              "topic_after_cancel": true
+            }
+          ],
+          "trace": "85f88e0746cd9d96f68bf1a7f94b04f124b87ed2cb27546fcac37a587c430e3b",
+          "mode": "slow",
+          "entered_ms": 324,
+          "after_cancel_ms": 914,
+          "discard": {
+            "elapsed_ms": 1210,
+            "last_stage": "exit",
+            "observed": null,
+            "refresh_sent": false,
+            "resource": "node",
+            "stage_started_ms": 1073,
+            "status": "discarded"
+          }
+        }
+      ],
+      "reviewer": "8ecd61f791ea59abbfa25e71b2f88880142549261c4e440e7eb990ee43a146b6"
+    }
+  }
+}

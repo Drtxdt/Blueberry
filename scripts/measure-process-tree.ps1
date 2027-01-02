@@ -13,14 +13,7 @@ $rootStarted=$rootProcess.StartTime.ToUniversalTime().ToString('o')
 . (Join-Path $PSScriptRoot 'resource-readiness.ps1')
 function Read-TreeSample {
     $all=@(Get-CimInstance Win32_Process)
-    $ids=[Collections.Generic.HashSet[int]]::new()
-    $null=$ids.Add($RootProcessId)
-    do {
-        $changed=$false
-        foreach ($item in $all) {
-            if ($ids.Contains([int]$item.ParentProcessId) -and $ids.Add([int]$item.ProcessId)) { $changed=$true }
-        }
-    } while ($changed)
+    $ids=Get-ResourceProcessTreeIds -RootProcessId $RootProcessId -Processes $all
     $threads=@()
     $threadError=$null
     # The performance-counter provider took about 11 seconds even with a

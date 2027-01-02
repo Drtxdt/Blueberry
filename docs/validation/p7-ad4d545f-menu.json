@@ -1,0 +1,213 @@
+{
+  "commit": "ad4d545f2ea3e7c98ddbe328cccee7d2586f72b4",
+  "build": "release",
+  "exe": "6f1a7b654aae3cbda619987a49ade7ce27f79f8d319a1b1f8c407e5fa4341c4c",
+  "fish": {
+    "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+    "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c"
+  },
+  "script": "7af404d0cfb2d8043e1c7efc9630ed034a5d37cdd5a7608fa640b180e4b6dae3",
+  "sources": {
+    "scripts/test-overlay-ide.py": "01484acea0ed48e8677be68ecad927ba5c7803b0e61a9097fe644d91ae093c24",
+    "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+    "shell/adapters/enhanced.fish": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+    "src/unix/client.rs": "8c64e65e7a393ce081a02608580241d4e7fc793c5237732a646ba21898d56c68",
+    "src/unix.rs": "543f4a8241154f21f4fbd7138622f6158466dd8274f8bf5d4991c3d87deca0df",
+    "src/unix/context.rs": "3fdb58c9a68a6a5750b7754f09716bb668c771be97b0f44a508c6b293aa4919b",
+    "src/unix/panel.rs": "bc7c6d23f31f749261be4fe2ac7d168fe365c1017e9ce99d9773ca645a86852c"
+  },
+  "scope": "F8 replacement in F6, F9 restore, cancel, then current automatic preview or F6",
+  "diagnostic_only": true,
+  "sessions": [
+    {
+      "number": 0,
+      "fish": "4.9.3",
+      "mode": "manual",
+      "screens_sha256": [
+        "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+        "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+        "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    },
+    {
+      "number": 1,
+      "fish": "4.9.3",
+      "mode": "auto",
+      "screens_sha256": [
+        "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+        "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+        "af6cc1f0407ac6ee9578a83f02921913373ee16986f7014c2fb574817925238a"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    },
+    {
+      "number": 2,
+      "fish": "4.9.3",
+      "mode": "auto",
+      "screens_sha256": [
+        "c25f3edea5f2183772258b6d85841591d74ebf07f296f676bbf65d718e76510c",
+        "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+        "af6cc1f0407ac6ee9578a83f02921913373ee16986f7014c2fb574817925238a"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    },
+    {
+      "number": 3,
+      "fish": "4.9.3",
+      "mode": "manual",
+      "screens_sha256": [
+        "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e",
+        "2fd96bce8c93c56406f3aa695dc09cd48308b16e4671c79cf68f653b373dfb0f",
+        "d1034558162ea54b90b6a5ed2274f6d3d0bac66f7a38e1533832ecb60256385e"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    },
+    {
+      "number": 4,
+      "fish": "3.3.1",
+      "mode": "manual",
+      "screens_sha256": [
+        "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+        "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+        "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    },
+    {
+      "number": 5,
+      "fish": "3.3.1",
+      "mode": "auto",
+      "screens_sha256": [
+        "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+        "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+        "0041569d964ce1391f64f046ab6135fe05794fb82a190e54d4244295e7705738"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    },
+    {
+      "number": 6,
+      "fish": "3.3.1",
+      "mode": "auto",
+      "screens_sha256": [
+        "70752d0e6b476a08dc53cdccfc16582f93c9ac28b30b2bd09a2586e8f346d2c3",
+        "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+        "e4f52d8fe8b42e10cdaab9e3ae9468f81b239e2dd6d7a814d4cf6865037ca354"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    },
+    {
+      "number": 7,
+      "fish": "3.3.1",
+      "mode": "manual",
+      "screens_sha256": [
+        "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e",
+        "9fc964e4b8c6304675a148f8b91a26f5f4b0b7dc0889b1c2df30641b91500d08",
+        "161996e927c5840c5d98c1530a91f8883cb82f867af99a572808c7378bb2757e"
+      ],
+      "visible": [
+        [
+          "apricot"
+        ],
+        [
+          "plum"
+        ],
+        [
+          "apricot"
+        ]
+      ],
+      "same_input": true,
+      "passed": true
+    }
+  ],
+  "log_sha256": "b7939beb1e157afbc8c88f5da5585d62fb09c43d740013575d1b103efc2895ff",
+  "summary_sha256": "fc50ccf01412ef9fd28673eb25806883c154bcba44fda910550c4b309d5aa190",
+  "verifier": "a883aa6c0ecd2fc38289e2d952118f4ce99328bdb43c75c1eb13509d796a6f87",
+  "debug_comparison_sha256": "895f3761c1bfe7ed501509bf9b72df9ba35c0207b4731ddc8f1fb1bbfa5d1907",
+  "linux_package": "2ac78b463d0d03c7957609f5b8525083e4748b44b77e50a44c714acc900b5292",
+  "functional_only": true
+}

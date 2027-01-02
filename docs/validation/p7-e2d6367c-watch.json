@@ -1,0 +1,116 @@
+{
+  "diagnostic_only": true,
+  "head": "e2d6367c775a884e8a5472a62bb64d4fddf66c53",
+  "base": "e6c908c708e56b355233d73b74d86722d242e45a",
+  "sources": "13937fb46a5b5f225b3f36f84d19010fc119515d8e26504d89cf48fce7c5c7c4",
+  "fields": [
+    "status",
+    "passed",
+    "failed",
+    "ignored",
+    "measured",
+    "filtered"
+  ],
+  "windows": {
+    "red": {
+      "result": {
+        "sha256": "29b27c5e59b779d152d425e52debb368bf8179a9a9c697be0887dfbf7233ab13",
+        "counts": [
+          [
+            "FAILED",
+            0,
+            4,
+            0,
+            0,
+            219
+          ]
+        ],
+        "tests": {
+          "cancelled_result_before_watch_install_cannot_seed_the_next_query": "FAILED",
+          "superseded_result_before_watch_install_cannot_seed_the_next_query": "FAILED",
+          "cargo_watch_survives_static_edits_and_delivers_new_targets": "FAILED",
+          "static_edits_keep_only_a_bounded_local_workspace": "FAILED"
+        }
+      },
+      "source": "894ccb1d24a673f0037a24be33a7ed799394e26d0a4ad322d2beb86f148de380"
+    },
+    "green": {
+      "result": {
+        "sha256": "27c29c064c4cc98c9b8a0f165550da7734da4a142e86f927a6b65d002892faeb",
+        "counts": [
+          [
+            "ok",
+            220,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            "ok",
+            27,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "tests": {
+          "cancelled_result_before_watch_install_cannot_seed_the_next_query": "ok",
+          "superseded_result_before_watch_install_cannot_seed_the_next_query": "ok",
+          "cargo_watch_survives_static_edits_and_delivers_new_targets": "ok",
+          "static_edits_keep_only_a_bounded_local_workspace": "ok"
+        }
+      },
+      "source": "13937fb46a5b5f225b3f36f84d19010fc119515d8e26504d89cf48fce7c5c7c4"
+    }
+  },
+  "linux": {
+    "sha256": "e9883b11842e141d0bef1d1a05bb7a73bd9c6e83d10942de4177c02ca911856c",
+    "counts": [
+      [
+        "ok",
+        16,
+        0,
+        0,
+        0,
+        164
+      ],
+      [
+        "ok",
+        3,
+        0,
+        0,
+        0,
+        25
+      ]
+    ],
+    "tests": {
+      "cancelled_result_before_watch_install_cannot_seed_the_next_query": "ok",
+      "superseded_result_before_watch_install_cannot_seed_the_next_query": "ok",
+      "cargo_watch_survives_static_edits_and_delivers_new_targets": "ok",
+      "static_edits_keep_only_a_bounded_local_workspace": "ok"
+    }
+  },
+  "drivers": {
+    "dh-git-stage.py": "6da5d818f0443aa22934f4f5b4d1604eee0ad8579cb58633005718f54c5f6e68",
+    "dh-watch-run.py": "5071943b96b93c9535b6cf18b592fcfc58438a0a7b3aff35885a1aac1b52437e",
+    "dh-watch-linux.sh": "fd950223d42d487bc64374ac620dc5d2167436574e539fc3bf1ebe77831e68e7",
+    "dh-watch-prepare.py": "24c3c61832f1ce0811f13c2024332fbf64e1e07adcc6cea171080ec5bde4f3af"
+  },
+  "logs": {
+    "dh-watch-run.log": "b2064b1a3f55ae3932820f924601d699660c1d37a9ae8b8eab31f25186a355e8",
+    "dh-watch-red.log": "29b27c5e59b779d152d425e52debb368bf8179a9a9c697be0887dfbf7233ab13",
+    "dh-watch-green.log": "27c29c064c4cc98c9b8a0f165550da7734da4a142e86f927a6b65d002892faeb",
+    "dh-watch-clippy.log": "14d665707d91833d1e192a090dd65499e2d1da426b9afdfcbe3cd537aed06b4c",
+    "dh-actual-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dh-actual-check.log": "b76f70df1a2c6531d1404b155f8079f6d79b7efaf5bdd0a323b6cd19779ee746",
+    "dh-watch-linux.log": "e9883b11842e141d0bef1d1a05bb7a73bd9c6e83d10942de4177c02ca911856c",
+    "dh-git-stage.log": "44a64bab58b63973f9946467310efc3969b58909d8baa8d0bc3c53367b8babab",
+    "dh-red-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dh-green-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "clippy": "b76f70df1a2c6531d1404b155f8079f6d79b7efaf5bdd0a323b6cd19779ee746",
+  "format": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "verifier": "8a99c19ddbf85293cfb0e8c1ebd020d993eec3ed5252b7fc92a20375f5d50c51"
+}

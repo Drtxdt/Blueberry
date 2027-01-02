@@ -1,0 +1,414 @@
+{
+  "commit": "5b0b87eee9b48b23e4b10c824f30604f66035d43",
+  "ci_merge": "3d130d19c0bc985e0cb74e138da697a176c310f0",
+  "workflows": {
+    "53136276579": [
+      {
+        "name": "native-buffer-proof",
+        "id": 164543727699,
+        "status": "success"
+      },
+      {
+        "name": "native-host-regressions",
+        "id": 164550317747,
+        "status": "success"
+      }
+    ],
+    "53136276657": [
+      {
+        "name": "format",
+        "id": 164543728098,
+        "status": "success"
+      },
+      {
+        "name": "quick",
+        "id": 164543728299,
+        "status": "success"
+      },
+      {
+        "name": "startup-cache",
+        "id": 164543729763,
+        "status": "skipped"
+      },
+      {
+        "name": "review-stability",
+        "id": 164543729840,
+        "status": "skipped"
+      },
+      {
+        "name": "stability",
+        "id": 164543729965,
+        "status": "skipped"
+      },
+      {
+        "name": "evidence-upload",
+        "id": 164543730072,
+        "status": "skipped"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.4.5",
+        "id": 164544198905,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.0.0",
+        "id": 164544198910,
+        "status": "success"
+      },
+      {
+        "name": "preview-shells (ubuntu-24.04)",
+        "id": 164544198920,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / fish",
+        "id": 164544198925,
+        "status": "failure"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / bash",
+        "id": 164544198926,
+        "status": "success"
+      },
+      {
+        "name": "GNU x86_64 package",
+        "id": 164544198935,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / zsh",
+        "id": 164544198937,
+        "status": "success"
+      },
+      {
+        "name": "Core / ubuntu-24.04",
+        "id": 164544198938,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_selected_frame_navigation_survives_resize_and_disconnect",
+        "id": 164544198939,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "id": 164544198958,
+        "status": "success"
+      },
+      {
+        "name": "Native ConPTY mouse / windows-2025",
+        "id": 164544198965,
+        "status": "success"
+      },
+      {
+        "name": "preview-shells (macos-15)",
+        "id": 164544198966,
+        "status": "success"
+      },
+      {
+        "name": "ros-graph",
+        "id": 164544198980,
+        "status": "failure"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / osc",
+        "id": 164544198981,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / pipe",
+        "id": 164544198986,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / hanging_version_and_help_leave_search_resize_and_exit_responsive",
+        "id": 164544198994,
+        "status": "success"
+      },
+      {
+        "name": "Core / macos-15",
+        "id": 164544199011,
+        "status": "success"
+      },
+      {
+        "name": "Core / windows-2022",
+        "id": 164544199043,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_empty_up_keeps_native_history_until_a_real_edit",
+        "id": 164544199057,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / eight editor modes",
+        "id": 164544951442,
+        "status": "failure"
+      },
+      {
+        "name": "GNU install / arch-20261214",
+        "id": 164544951474,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-24.04",
+        "id": 164544951477,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / debian-12",
+        "id": 164544951484,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-26.04",
+        "id": 164544951510,
+        "status": "success"
+      },
+      {
+        "name": "package",
+        "id": 164546090666,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / Fish 4.9.3",
+        "id": 164544951547,
+        "status": "success"
+      },
+      {
+        "name": "PR acceptance",
+        "id": 164570504206,
+        "status": "failure"
+      },
+      {
+        "name": "GNU install / ubuntu-22.04",
+        "id": 164544951514,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / debian-13",
+        "id": 164544951521,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / stability",
+        "id": 164557455336,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps7-245, pwsh.exe, 2.4.5)",
+        "id": 164557455246,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-200, powershell.exe, 2.0.0)",
+        "id": 164557455300,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-245, powershell.exe, 2.4.5)",
+        "id": 164557455293,
+        "status": "success"
+      }
+    ]
+  },
+  "verification": {
+    "first_page": "workflow jobs",
+    "additional_jobs": "run page links, job steps and PR acceptance group results",
+    "additional_count": 9,
+    "links": "93c5beceb84b7b080fd66d2bb8fe4ee674a852e402e489a8eba2bbe064e2dd3d",
+    "steps": {
+      "164546090666": {
+        "name": "package",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success"
+        ]
+      },
+      "164544951547": {
+        "name": "GNU package / Fish 4.9.3",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success"
+        ]
+      },
+      "164570504206": {
+        "name": "PR acceptance",
+        "status": "failure",
+        "steps": [
+          "success",
+          "failure",
+          "success"
+        ]
+      },
+      "164544951514": {
+        "name": "GNU install / ubuntu-22.04",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success"
+        ]
+      },
+      "164544951521": {
+        "name": "GNU install / debian-13",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success"
+        ]
+      },
+      "164557455336": {
+        "name": "review-profile-ab / stability",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success"
+        ]
+      },
+      "164557455246": {
+        "name": "review-profile-ab / profile (ps7-245, pwsh.exe, 2.4.5)",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success"
+        ]
+      },
+      "164557455300": {
+        "name": "review-profile-ab / profile (ps51-200, powershell.exe, 2.0.0)",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "skipped",
+          "skipped",
+          "success",
+          "success"
+        ]
+      },
+      "164557455293": {
+        "name": "review-profile-ab / profile (ps51-245, powershell.exe, 2.4.5)",
+        "status": "success",
+        "steps": [
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "success",
+          "skipped",
+          "skipped",
+          "success",
+          "success"
+        ]
+      }
+    },
+    "needs": {
+      "quick": "success",
+      "format": "success",
+      "core": "success",
+      "powershell-51": "success",
+      "powershell-7": "success",
+      "native-mouse": "success",
+      "package": "success",
+      "review-profile-ab": "success",
+      "preview-shells": "success",
+      "terminal-endurance": "success",
+      "unix-endurance": "failure",
+      "ros-graph": "failure",
+      "linux-package": "success",
+      "linux-install": "success",
+      "linux-measure": "failure",
+      "linux-fish4": "success"
+    }
+  }
+}

@@ -106,6 +106,9 @@ pub struct UsageSnapshot {
     schema: u32,
     salt: String,
     entries: BTreeMap<String, Selection>,
+    /// Ephemeral counts of approved command IDs. No history is written to usage.json.
+    #[serde(skip)]
+    native: BTreeMap<String, u64>,
 }
 impl Default for UsageSnapshot {
     fn default() -> Self {
@@ -113,6 +116,7 @@ impl Default for UsageSnapshot {
             schema: 1,
             salt: uuid::Uuid::new_v4().to_string(),
             entries: BTreeMap::new(),
+            native: BTreeMap::new(),
         }
     }
 }
@@ -169,14 +173,15 @@ impl UsageSnapshot {
     fn score(&self, candidate: &Candidate, project: &Path) -> (u64, u64) {
         self.score_id(candidate.identity(), project)
     }
-    fn score_id(&self, identity: &str, project: &Path) -> (u64, u64) {
+    pub fn score_id(&self, identity: &str, project: &Path) -> (u64, u64) {
+        let bonus = self.native.get(identity).copied().unwrap_or(0).min(8);
         if self.entries.is_empty() {
-            return (0, 0);
+            return (bonus, 0);
         }
         self.entries
             .get(&self.key(identity, project))
-            .map(|e| (e.count, e.last))
-            .unwrap_or_default()
+            .map(|e| (e.count.saturating_add(bonus.min(4)), e.last))
+            .unwrap_or((bonus, 0))
     }
 }
 
@@ -260,6 +265,7 @@ pub fn sort(
 
 enum Event {
     Accepted(String, PathBuf),
+    Native(BTreeMap<String, u64>),
     Clear(mpsc::Sender<std::io::Result<()>>),
     Refresh,
     Stop,
@@ -325,6 +331,10 @@ impl Learning {
                         dirty = true;
                         *shared.write().unwrap() = Arc::new(store.clone());
                     }
+                    Ok(Event::Native(prior)) => {
+                        store.native = prior;
+                        *shared.write().unwrap() = Arc::new(store.clone());
+                    }
                     Ok(Event::Refresh) => {}
                     Ok(Event::Clear(done)) => {
                         let result = clear_usage(&path, &mut gate);
@@ -360,6 +370,9 @@ impl Learning {
     }
     pub fn snapshot(&self) -> Arc<UsageSnapshot> {
         self.snapshot.read().unwrap().clone()
+    }
+    pub fn set_history(&self, counts: BTreeMap<String, u64>) {
+        let _ = self.sender.send(Event::Native(counts));
     }
     pub fn accepted(&self, id: &str, project: &Path) {
         let _ = self.sender.send(Event::Accepted(id.into(), project.into()));

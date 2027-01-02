@@ -1,0 +1,4910 @@
+{
+  "program": "30ad708ac13e0c716d62cab449e405df04d901cc",
+  "base": "bc959d33184d76bb89b713e65e2c97bf0eba3fbb",
+  "diagnostic_only": true,
+  "driver": "07f50009f5b7e196465887fdb0c9bec5af28c81431d1fb0770d0e9c2cdb9c71a",
+  "sampler": "4d10067294c7cf9e9412ade5c2d92584610098c3e14c913515fd9764ff364d29",
+  "review": "6f1fd512311e45af00c6ec4e6bdef31f0f147296535b39f3d6850f5447b0a42b",
+  "readiness": "af8cfb64b4f8de353ae590a2c27f03b76e3b51a58fd994bed510a94bf9404a72",
+  "groups": {
+    "smoke": {
+      "plan": {
+        "diagnostic_only": true,
+        "product": "30ad708ac13e0c716d62cab449e405df04d901cc",
+        "base": "bc959d33184d76bb89b713e65e2c97bf0eba3fbb",
+        "program": "3B571DD77C6AD6B3F3EE73C0A3111127C0A6C719650DF0A29C7A42B505EB0604",
+        "order": "AB",
+        "roles": {
+          "A": "plain",
+          "B": "candidate"
+        },
+        "private": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "original": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "pwsh": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+        "sampler": "4D10067294C7CF9E9412ADE5C2D92584610098C3E14C913515FD9764FF364D29",
+        "driver": "07F50009F5B7E196465887FDB0C9BEC5AF28C81431D1FB0770D0E9C2CDB9C71A",
+        "probe": "8D59501B2CB7133C9E0CB8B91321AB2C4C5C5C9B486CD6114C51B3F860BE1A70",
+        "plan": "348A185F3B6F9B7571746CE97EC48A88C274109C4A2D45B1269CEA4E878866B1",
+        "readiness": "AF8CFB64B4F8DE353AE590A2C27F03B76E3B51A58FD994BED510A94BF9404A72"
+      },
+      "source": "1df006dc8158c50d82158aefde9e1f502ba3d345b4477a583493cd786f2f6069",
+      "sessions": [
+        {
+          "index": 1,
+          "arm": "A",
+          "raw": "07A09724D52B85C3B2166A9FB6D507B13A62E9ADB513AE13AB0759B397482D5B",
+          "report": "2539B59E4D2E42E8D050E3D43AF2742D27E2BBA1A97D241A329E11C83E6D57E9",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.674
+          },
+          "elapsed": 30.2854585,
+          "cpu_percent": 0.2063696674758944,
+          "procs": [
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2625.0,
+                2671.875,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5,
+                2687.5
+              ],
+              "cpu_ms": 62.5,
+              "snapshot_threads": [
+                [
+                  27,
+                  27
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  26,
+                  26
+                ],
+                [
+                  26,
+                  26
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ]
+              ],
+              "entered_at": [
+                7
+              ],
+              "left_after": [
+                13,
+                16,
+                6,
+                16,
+                6,
+                14,
+                6,
+                6,
+                4,
+                10
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 49347
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 664015
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 46.875,
+                  "cpu_ms": 46.875,
+                  "cycles": 100506791
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 21070959
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 174652
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 46.875,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 46.875,
+              "cycles": 100506791
+            }
+          ],
+          "over": false
+        },
+        {
+          "index": 2,
+          "arm": "B",
+          "raw": "C28E0A121837488D80F40D023589C82AF0BB5F1A21E740CA4D0EE0BD9EE0993B",
+          "report": "7B72A26B2089ED07A73BE45667A540B0CC9A1C27F5E51712776B9AB74870DFF4",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.932
+          },
+          "elapsed": 30.3010518,
+          "cpu_percent": 0.2062634670655228,
+          "procs": [
+            {
+              "name": "blueberry.exe",
+              "ticks": [
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5
+              ],
+              "cpu_ms": 0.0,
+              "snapshot_threads": [
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ]
+              ],
+              "entered_at": [
+                14,
+                14
+              ],
+              "left_after": [
+                13,
+                13,
+                13
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 0.0,
+              "highest_cycles": "other",
+              "highest_cycles_ms": 0.0,
+              "cycles": 0
+            },
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2421.875,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375,
+                2484.375
+              ],
+              "cpu_ms": 62.5,
+              "snapshot_threads": [
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  25,
+                  25
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ]
+              ],
+              "entered_at": [
+                7
+              ],
+              "left_after": [
+                13,
+                4,
+                16,
+                16,
+                7,
+                6,
+                13,
+                6,
+                6,
+                9
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 47170
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 824152
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 46.875,
+                  "cpu_ms": 46.875,
+                  "cycles": 107666307
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 24132902
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 101599
+                },
+                {
+                  "role": "frame_receiver",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 46.875,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 46.875,
+              "cycles": 107666307
+            }
+          ],
+          "over": false
+        }
+      ]
+    },
+    "study": {
+      "plan": {
+        "diagnostic_only": true,
+        "product": "30ad708ac13e0c716d62cab449e405df04d901cc",
+        "base": "bc959d33184d76bb89b713e65e2c97bf0eba3fbb",
+        "program": "3B571DD77C6AD6B3F3EE73C0A3111127C0A6C719650DF0A29C7A42B505EB0604",
+        "order": "ABBABAAB",
+        "roles": {
+          "A": "plain",
+          "B": "candidate"
+        },
+        "private": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "original": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "pwsh": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+        "sampler": "4D10067294C7CF9E9412ADE5C2D92584610098C3E14C913515FD9764FF364D29",
+        "driver": "07F50009F5B7E196465887FDB0C9BEC5AF28C81431D1FB0770D0E9C2CDB9C71A",
+        "probe": "8D59501B2CB7133C9E0CB8B91321AB2C4C5C5C9B486CD6114C51B3F860BE1A70",
+        "plan": "348A185F3B6F9B7571746CE97EC48A88C274109C4A2D45B1269CEA4E878866B1",
+        "readiness": "AF8CFB64B4F8DE353AE590A2C27F03B76E3B51A58FD994BED510A94BF9404A72"
+      },
+      "source": "2cc8ee836e98f4ce2e14993ef889808b0cbf2f9f4785d0ef33b4870f042222c5",
+      "sessions": [
+        {
+          "index": 1,
+          "arm": "A",
+          "raw": "79F1844BD6B8861C07FE70F28C176CF563EC1E4D34DC714C2FE48E40F1930698",
+          "report": "C42C9AF2427BB03C8C30E033DC866360CE8C4546C8B54E438C6E6AE7FB18FF57",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.313
+          },
+          "elapsed": 30.2798681,
+          "cpu_percent": 0.5676213629213265,
+          "procs": [
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2265.625,
+                2265.625,
+                2375.0,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2437.5,
+                2437.5,
+                2437.5,
+                2437.5,
+                2437.5,
+                2437.5,
+                2437.5,
+                2437.5,
+                2437.5,
+                2437.5
+              ],
+              "cpu_ms": 171.875,
+              "snapshot_threads": [
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ]
+              ],
+              "entered_at": [
+                8
+              ],
+              "left_after": [
+                14,
+                5,
+                17,
+                7,
+                17,
+                7,
+                14,
+                7,
+                7,
+                7,
+                10
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 149979
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1320772
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 31.25,
+                  "kernel_ms": 78.125,
+                  "cpu_ms": 109.375,
+                  "cycles": 179681859
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 15.625,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 15.625,
+                  "cycles": 23774175
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 520810
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 125.0,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 109.375,
+              "cycles": 179681859
+            }
+          ],
+          "over": true
+        },
+        {
+          "index": 2,
+          "arm": "B",
+          "raw": "2AB8A7FE9FCD02DB913C895B2D481B6BF2D523A89EEC11DBC13B332DDCBA37E7",
+          "report": "043DB3EC4632C311056E281DDE8401C3152BE8375E39716DDFAC55FE9B22F83A",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.823
+          },
+          "elapsed": 30.1604395,
+          "cpu_percent": 0.4144501939369949,
+          "procs": [
+            {
+              "name": "blueberry.exe",
+              "ticks": [
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125,
+                328.125
+              ],
+              "cpu_ms": 0.0,
+              "snapshot_threads": [
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ]
+              ],
+              "entered_at": [
+                15,
+                15
+              ],
+              "left_after": [
+                14,
+                14,
+                14
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 0.0,
+              "highest_cycles": "other",
+              "highest_cycles_ms": 0.0,
+              "cycles": 0
+            },
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2171.875,
+                2250.0,
+                2281.25,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875
+              ],
+              "cpu_ms": 125.0,
+              "snapshot_threads": [
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  26,
+                  26
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ]
+              ],
+              "entered_at": [
+                8
+              ],
+              "left_after": [
+                14,
+                5,
+                17,
+                7,
+                8,
+                7,
+                14,
+                17,
+                7,
+                8,
+                10
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1895044
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1034361
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 46.875,
+                  "kernel_ms": 31.25,
+                  "cpu_ms": 78.125,
+                  "cycles": 177407527
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 23006859
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 81278
+                },
+                {
+                  "role": "frame_receiver",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 78.125,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 78.125,
+              "cycles": 177407527
+            }
+          ],
+          "over": false
+        },
+        {
+          "index": 3,
+          "arm": "B",
+          "raw": "A1C17D77FAE7A9E760636E00785B9AF77E385D1FC20168B361E196F6108BC8DB",
+          "report": "2EAE879B0A5E37E92B17D854EFB419EA09BFA806E4D7EAFF537BD9AC526A6B71",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.881
+          },
+          "elapsed": 30.3300533,
+          "cpu_percent": 0.20606623859774092,
+          "procs": [
+            {
+              "name": "blueberry.exe",
+              "ticks": [
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875,
+                296.875
+              ],
+              "cpu_ms": 0.0,
+              "snapshot_threads": [
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ]
+              ],
+              "entered_at": [
+                15,
+                15
+              ],
+              "left_after": [
+                14,
+                14,
+                14
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 0.0,
+              "highest_cycles": "other",
+              "highest_cycles_ms": 0.0,
+              "cycles": 0
+            },
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2125.0,
+                2140.625,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2171.875,
+                2187.5,
+                2187.5,
+                2187.5,
+                2187.5,
+                2187.5,
+                2187.5,
+                2187.5,
+                2187.5
+              ],
+              "cpu_ms": 62.5,
+              "snapshot_threads": [
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  25,
+                  25
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ]
+              ],
+              "entered_at": [
+                8
+              ],
+              "left_after": [
+                14,
+                5,
+                17,
+                7,
+                17,
+                7,
+                14,
+                7,
+                8,
+                7,
+                7,
+                10
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 58298
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1227403
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 31.25,
+                  "cpu_ms": 31.25,
+                  "cycles": 101825629
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 15.625,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 15.625,
+                  "cycles": 24535675
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 106919
+                },
+                {
+                  "role": "frame_receiver",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 46.875,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 31.25,
+              "cycles": 101825629
+            }
+          ],
+          "over": false
+        },
+        {
+          "index": 4,
+          "arm": "A",
+          "raw": "6798D64DDF861DCE4C0C4DEA65D81011166260E5017773B56CC12A98D22DDADA",
+          "report": "87695463FAC46B3C275CBFF380F0DF30C85833BF1C14BA6E83B83BEF83A295C5",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 10.779
+          },
+          "elapsed": 30.3108928,
+          "cpu_percent": 0.3092947496419505,
+          "procs": [
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2546.875,
+                2593.75,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2625.0,
+                2640.625,
+                2640.625,
+                2640.625,
+                2640.625,
+                2640.625,
+                2640.625,
+                2640.625,
+                2640.625,
+                2640.625
+              ],
+              "cpu_ms": 93.75,
+              "snapshot_threads": [
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ]
+              ],
+              "entered_at": [
+                8
+              ],
+              "left_after": [
+                17,
+                7,
+                17,
+                7,
+                14,
+                7,
+                7,
+                7,
+                5,
+                10
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 71359
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1601859
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 31.25,
+                  "kernel_ms": 15.625,
+                  "cpu_ms": 46.875,
+                  "cycles": 88390263
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 15.625,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 15.625,
+                  "cycles": 22966722
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 246738
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 62.5,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 46.875,
+              "cycles": 88390263
+            }
+          ],
+          "over": false
+        },
+        {
+          "index": 5,
+          "arm": "B",
+          "raw": "FEE6E02136388A74F6483EAB54BB951C9A07B516A3C49B736BD23FC2EF2D568B",
+          "report": "3E4198B7399B8AD15E64B1FFD49FF9520F772D24F43074B110B71896596A9991",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 10.177
+          },
+          "elapsed": 30.04728,
+          "cpu_percent": 0.36400965411844266,
+          "procs": [
+            {
+              "name": "blueberry.exe",
+              "ticks": [
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125,
+                453.125
+              ],
+              "cpu_ms": 0.0,
+              "snapshot_threads": [
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ]
+              ],
+              "entered_at": [
+                14,
+                14
+              ],
+              "left_after": [
+                13,
+                13,
+                13
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 0.0,
+              "highest_cycles": "other",
+              "highest_cycles_ms": 0.0,
+              "cycles": 0
+            },
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2328.125,
+                2406.25,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2437.5,
+                2437.5
+              ],
+              "cpu_ms": 109.375,
+              "snapshot_threads": [
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  26,
+                  26
+                ],
+                [
+                  25,
+                  25
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ]
+              ],
+              "entered_at": [
+                7
+              ],
+              "left_after": [
+                13,
+                4,
+                7,
+                16,
+                16,
+                8,
+                13,
+                6,
+                6,
+                6,
+                10
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 68699
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 931314
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 78.125,
+                  "cpu_ms": 78.125,
+                  "cycles": 219483607
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 15.625,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 15.625,
+                  "cycles": 24210329
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 161589
+                },
+                {
+                  "role": "frame_receiver",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 23,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 93.75,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 78.125,
+              "cycles": 219483607
+            }
+          ],
+          "over": false
+        },
+        {
+          "index": 6,
+          "arm": "A",
+          "raw": "9DE33F3D55789F91F9371C172A9B922ED11C617F2D8F5FFEFE305F09544EE0F2",
+          "report": "B49677246AAB17AA5E0FCAA5105D9BC402E36B35E8ADF4BAF50FF939A05A6F9A",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.786
+          },
+          "elapsed": 30.0077766,
+          "cpu_percent": 0.15620950737149916,
+          "procs": [
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2375.0,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875,
+                2421.875
+              ],
+              "cpu_ms": 46.875,
+              "snapshot_threads": [
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  27,
+                  27
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ]
+              ],
+              "entered_at": [
+                7
+              ],
+              "left_after": [
+                14,
+                17,
+                6,
+                17,
+                6,
+                14,
+                6,
+                6,
+                6,
+                5,
+                10
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 2083244
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1120964
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 31.25,
+                  "kernel_ms": 15.625,
+                  "cpu_ms": 46.875,
+                  "cycles": 125773970
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 25141634
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 106436
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 46.875,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 46.875,
+              "cycles": 125773970
+            }
+          ],
+          "over": false
+        },
+        {
+          "index": 7,
+          "arm": "A",
+          "raw": "B5EB166B618D4931F19125DBC1AD08BC3CD0585E4EC6C8098D7760D7580F3604",
+          "report": "182AAC9D7A2A6F6D4E92875FA3C0929388C8FAC5E46B104E2CBB9786310AC933",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.701
+          },
+          "elapsed": 30.3333621,
+          "cpu_percent": 0.566620341765544,
+          "procs": [
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2437.5,
+                2453.125,
+                2484.375,
+                2515.625,
+                2515.625,
+                2515.625,
+                2515.625,
+                2515.625,
+                2593.75,
+                2593.75,
+                2593.75,
+                2593.75,
+                2593.75,
+                2593.75,
+                2593.75,
+                2593.75,
+                2593.75,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375,
+                2609.375
+              ],
+              "cpu_ms": 171.875,
+              "snapshot_threads": [
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  28,
+                  28
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  22,
+                  22
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ]
+              ],
+              "entered_at": [
+                8
+              ],
+              "left_after": [
+                14,
+                5,
+                17,
+                7,
+                17,
+                7,
+                14,
+                7,
+                7,
+                7,
+                7,
+                11
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 110548
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1384146
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 31.25,
+                  "cpu_ms": 31.25,
+                  "cycles": 88828823
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 31.25,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 31.25,
+                  "cycles": 21789631
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 172473
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 25,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 62.5,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 31.25,
+              "cycles": 88828823
+            }
+          ],
+          "over": true
+        },
+        {
+          "index": 8,
+          "arm": "B",
+          "raw": "486CA14F0105E954434616E74B49E21429F7ECD475D9123E19556A14E8633806",
+          "report": "576AD07F9DF1A3A4A75DECB795F026EB458D49D5D25F4EF9056EF8A413061719",
+          "context": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.352
+          },
+          "elapsed": 30.3874657,
+          "cpu_percent": 0.35993458974105896,
+          "procs": [
+            {
+              "name": "blueberry.exe",
+              "ticks": [
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5,
+                312.5
+              ],
+              "cpu_ms": 0.0,
+              "snapshot_threads": [
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  18,
+                  18
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ],
+                [
+                  17,
+                  17
+                ]
+              ],
+              "entered_at": [
+                15,
+                15
+              ],
+              "left_after": [
+                14,
+                14,
+                14
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 0.0,
+              "highest_cycles": "other",
+              "highest_cycles_ms": 0.0,
+              "cycles": 0
+            },
+            {
+              "name": "pwsh.exe",
+              "ticks": [
+                2234.375,
+                2234.375,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2296.875,
+                2312.5,
+                2312.5,
+                2312.5,
+                2328.125,
+                2328.125,
+                2328.125,
+                2343.75
+              ],
+              "cpu_ms": 109.375,
+              "snapshot_threads": [
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  29,
+                  29
+                ],
+                [
+                  25,
+                  25
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  24,
+                  24
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  23,
+                  23
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  21,
+                  21
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  20,
+                  20
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ],
+                [
+                  19,
+                  19
+                ]
+              ],
+              "entered_at": [
+                8,
+                18
+              ],
+              "left_after": [
+                14,
+                5,
+                17,
+                7,
+                17,
+                8,
+                14,
+                7,
+                7,
+                7,
+                7,
+                10,
+                20
+              ],
+              "matched": [
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "finalizer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 78617
+                },
+                {
+                  "role": "pool_gate",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 1202241
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "unnamed",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 15.625,
+                  "kernel_ms": 31.25,
+                  "cpu_ms": 46.875,
+                  "cycles": 92048028
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other_dotnet",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "other",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "powershell",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 46.875,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 46.875,
+                  "cycles": 22510731
+                },
+                {
+                  "role": "timer",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 160138
+                },
+                {
+                  "role": "frame_receiver",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                },
+                {
+                  "role": "readline",
+                  "role_changed": false,
+                  "matches": 24,
+                  "user_ms": 0.0,
+                  "kernel_ms": 0.0,
+                  "cpu_ms": 0.0,
+                  "cycles": 0
+                }
+              ],
+              "matched_ms": 93.75,
+              "highest_cycles": "unnamed",
+              "highest_cycles_ms": 46.875,
+              "cycles": 92048028
+            }
+          ],
+          "over": false
+        }
+      ]
+    }
+  }
+}

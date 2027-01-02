@@ -1,0 +1,255 @@
+{
+  "commit": "02913f2c56d3412e744c8434c87b421a8ee76491",
+  "linux": "84177d917a029f26df6e664906f03fb781907b102b246bc4f69700f802a8dba7",
+  "host": "3c6e4d629571429cf6cc86db94278e2ce17349edbbfe0a0de007bb6bccdbc208",
+  "test": "55d1e413ef186478e4b447cee5a29091beeabe0d6510dd085427eae4bbe1b3de",
+  "initial": {
+    "log": "9cb1b751f5c6d7231956052daf5e78ea3b9715caf22a3fa08df2a1b633bc4099",
+    "failed": "abrupt_exit.initial_prompt",
+    "reason": "banner without marker",
+    "policy": "unknown",
+    "elapsed_ms": null
+  },
+  "runs": [
+    {
+      "summary": "8491282062c1c889c5da96c7de061b7ddef6ba8c55166699bacb0905f3399e2c",
+      "plan": "af7b8506155514455fd544e6bda338f8cf779622fdd5d34eb4eb662215cfd769",
+      "probe": "91895fb066259ad1b7311ec9749c5a75c3c30f4dde2a65cc76cf0bc6186299b5",
+      "sessions": 7,
+      "prompt": 7,
+      "expected_exit": 7,
+      "abrupt_exit": 5,
+      "once": 5,
+      "full_echo": 5,
+      "scenario_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "observations": [],
+      "prompt_max_ms": 661.4899,
+      "prompt_median_ms": 438.6345,
+      "exit_max_verified_ms": 52.0742,
+      "query_replay": {
+        "queries": 371,
+        "wrong_position": 0,
+        "count_mismatch": 0
+      }
+    },
+    {
+      "summary": "4d4a2b0e2068b8cd328c02bd6427eb9ff1321d9e4f07f1e0d0a802f28cac5b92",
+      "plan": "516157bd671e179fabb19b4fadee7e3da6e8db6efacb4e877ef14d2f9ad9157c",
+      "probe": "498374180e6ffea3bb60a3adddb4b6070b2c4fc5bd501f1205bc498c914a725a",
+      "sessions": 50,
+      "prompt": 50,
+      "expected_exit": 49,
+      "abrupt_exit": 50,
+      "once": 49,
+      "full_echo": 49,
+      "scenario_order": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        3,
+        4,
+        5,
+        6,
+        2,
+        4,
+        5,
+        6,
+        2,
+        3,
+        5,
+        6,
+        2,
+        3,
+        4,
+        6,
+        2,
+        3,
+        4,
+        5,
+        6,
+        5,
+        4,
+        3,
+        2,
+        5,
+        4,
+        3,
+        2,
+        6,
+        4,
+        3,
+        2,
+        6,
+        5,
+        3,
+        2,
+        6,
+        5,
+        4,
+        2,
+        6,
+        5,
+        4,
+        3
+      ],
+      "observations": [
+        {
+          "ordinal": 24,
+          "policy": [
+            "COMPlus_TC_CallCountingDelayMs"
+          ],
+          "ready_ms": 527.7668,
+          "exit_observed_ms": 44.1883,
+          "code": 47,
+          "marker": true,
+          "longest_echo": 61,
+          "input_chars": 61,
+          "last_read_ms": 8.2143,
+          "echo_progress": [],
+          "terminal": "0d5710046996107349c178bec44785c8f850571104367cd2810044c9b0889d79",
+          "reads": "ec1a27a196ec12064a1bed5f8eed2614b4b486e6865f7942f092f9c763cf3336"
+        },
+        {
+          "ordinal": 25,
+          "policy": [
+            "DOTNET_TC_CallCountThreshold"
+          ],
+          "ready_ms": 654.9639,
+          "exit_observed_ms": 3510.7562,
+          "code": null,
+          "marker": false,
+          "longest_echo": 54,
+          "input_chars": 61,
+          "last_read_ms": 1740.5153,
+          "echo_progress": [
+            [
+              74.9708,
+              1
+            ],
+            [
+              102.1492,
+              2
+            ],
+            [
+              305.5627,
+              53
+            ],
+            [
+              1740.5153,
+              54
+            ]
+          ],
+          "terminal": "ed5376f5b52e2860379efdb84926a952310d64b3ad0a4c093e6a6da6f0d69e3d",
+          "reads": "f403c093dcc5ec74d55bc15b1ee64e5284a3648df425fcaf48c90987d2514162"
+        },
+        {
+          "ordinal": 26,
+          "policy": [
+            "COMPlus_TC_CallCountThreshold"
+          ],
+          "ready_ms": 671.5289,
+          "exit_observed_ms": 29.8865,
+          "code": 47,
+          "marker": true,
+          "longest_echo": 61,
+          "input_chars": 61,
+          "last_read_ms": 4.7512,
+          "echo_progress": [],
+          "terminal": "0d5710046996107349c178bec44785c8f850571104367cd2810044c9b0889d79",
+          "reads": "c20c425da8462fb75068aaa644919c56e6451cb528f6f6a7e2fb3657ab49f07a"
+        }
+      ],
+      "prompt_max_ms": 671.5289,
+      "prompt_median_ms": 421.7808,
+      "exit_max_verified_ms": 44.1883,
+      "query_replay": {
+        "queries": 351,
+        "aborted_queries": 8,
+        "wrong_position": 0,
+        "count_mismatch": 0
+      }
+    }
+  ],
+  "order": [
+    [
+      "run",
+      []
+    ],
+    [
+      "changed_endpoint",
+      [
+        "BB_TEST_DETACH"
+      ]
+    ],
+    [
+      "abrupt_exit",
+      [
+        "DOTNET_TieredPGO"
+      ]
+    ],
+    [
+      "abrupt_exit",
+      [
+        "DOTNET_TC_CallCountingDelayMs"
+      ]
+    ],
+    [
+      "abrupt_exit",
+      [
+        "COMPlus_TC_CallCountingDelayMs"
+      ]
+    ],
+    [
+      "abrupt_exit",
+      [
+        "DOTNET_TC_CallCountThreshold"
+      ]
+    ],
+    [
+      "abrupt_exit",
+      [
+        "COMPlus_TC_CallCountThreshold"
+      ]
+    ]
+  ],
+  "audit": "be8de9fd2998a612dc0b793ece42545cc78db6ef85732ad238688433d7b4e548",
+  "replay": "4b0d0c23663bcc34d9cb0a3d0d0a586410a8dfb38845c1e43e201f34a17a7e15",
+  "diagnostic_changes": {
+    "observer": "5222b49268253619ad06c177c633fbd60fb594901f96309695a131d681939b37",
+    "synthetic_cases": 6,
+    "probe": "cdfb3f462f9f5171f95d88a3ea5991ecd54db743b8ea04427fca5f9c6c1f5bb6",
+    "rejected_fixture": {
+      "probe": "eeca54df63b62744d4dbf76ee412b3f526730e1d6686e84937ccedfd3e9229d4",
+      "log": "f1a3adb8fd61518bcc0c557902324aa1672717021e3229758979ae49c7f46b2c",
+      "stage": "invalid assumption about DSR and text in same read"
+    },
+    "log": "b1554dd5f3cf3336c5fc6e6a93be8f93bdeff623a683dcfcbf1d9610adb83073",
+    "summary": "2e2fa0fd37cf30a900228097819e1d4853da31d32e1bbe6da16d689ce191cda2",
+    "policy_checks": 14,
+    "expected_exit": 7,
+    "query_replay": {
+      "queries": 371,
+      "wrong_position": 0,
+      "count_mismatch": 0
+    },
+    "prompt_ms": [
+      585.176,
+      454.0996,
+      398.8539,
+      411.0136,
+      393.6252,
+      388.3333,
+      426.9107
+    ]
+  }
+}

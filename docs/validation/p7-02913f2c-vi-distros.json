@@ -1,0 +1,604 @@
+{
+  "source_commit": "02913f2c56d3412e744c8434c87b421a8ee76491",
+  "exe": "84177d917a029f26df6e664906f03fb781907b102b246bc4f69700f802a8dba7",
+  "original": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+  "reviewer": "ca9f462a9200dd5e85d638ba4db4f2dbdc1494462c1d9474033f02b88c4fa765",
+  "batches": [
+    {
+      "name": "vi",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "test_body": "9909c096b3f28d42e140febe6bcb685af15df07fdfbbce5a375848fbf2cf1cf9",
+      "driver": "9445bb3dd9f8b4fafebe5470e8e00abd8d98e7ece853f82dec9b017bea124cef",
+      "plan": "b628af76a3c3f143d792b1c8c39334c151e866b034a2edc1ebd5e4a405b520f6",
+      "summary": "f106e5480687cae4ae9db7451e0342c641437d8fe0df6ea959508d897b9c8ed9",
+      "probe": "f75d1f1d241460bc29de7607aa72df1f83c0ae699224a1565ea7e2e88b4403a9",
+      "results": [
+        {
+          "os": "Ubuntu 22.04",
+          "image": "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+          "fish": "3.3.1",
+          "binary": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+          "raw": "5c7e0aa9204c8c1161dccb3d0bf8171150a7fe877e2b3db3cbeb215c22b54c4c",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "1f008adfa682ed256747f2912f61529a99dadb95a9ce923ada561ca027baa190"
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "c3e574bea0775f5317be36d41f3f485ac572abbb2be026997482ac0fadc5e83e"
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "f0486dd61175d92efd885d88fc104205c7d68928bd3fd29b084e1cb92ced99c3"
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "79d73a6a350c1e63dbf9e2f2435dce3f8fa54b7212cb5d15e9fba3fb9b6bd47d"
+            }
+          ]
+        },
+        {
+          "os": "Ubuntu 24.04",
+          "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+          "fish": "3.7.0",
+          "binary": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+          "raw": "5da6047cc2f043cf301b8cffab9be099dfb440576e0fbc100ea4a4b38fca02a3",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "493b9f2fe3472a6807ef9ae124ad20fb099ac28491f3d230a11379f245fa6674"
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "82576324107a7cb3a474179dcd36146c11ad3812cc55dc0e10d882a866c82ae8"
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "5ea2ff58ed42af2ef53b612c10858346121f72ccf153a709c9fd33d466483b27"
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "4dd2695c85a17334c9ecf1ce0443fbbe8ecb0203bae2bf10fecc6e56f5c64b09"
+            }
+          ]
+        },
+        {
+          "os": "Ubuntu 26.04",
+          "image": "05199586aaca083df01f693ad390905ffc82de0f51f4f4ee9e04d8b010b01cbd",
+          "fish": "4.2.1",
+          "binary": "48bfac9823b58837af887691638e74c7a7f4186d884bfb5ab6d3fa1001fb9387",
+          "raw": "0b03dade80153c597902a9814d44e10401fd4cf8cfb097c08bbb63f75cc3472f",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "d6932b0b56f97cb64266e05fd7556030e570863a51581e49dc6e1db3fff5a9fc"
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "8d51abfa92d42223d325992261c077692ccb5dce5684b8f79633e0738cf69956"
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "a8e591b4ea96f9f16b79aeee567646328641c0d0f6ddd9a6b325d67ee8526a1a"
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "d1d7f0baab1dfa0b2694983e925ac254ac62a2132753bd5182d57794dd383a38"
+            }
+          ]
+        },
+        {
+          "os": "Debian 12",
+          "image": "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+          "fish": "3.6.0",
+          "binary": "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+          "raw": "5fcabc712f30a7ceab5bae96de32ae92c4f650f9038c6fc53c165e3860bfcff9",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "6a3be092b9bfad43f86dfcfaa11980517aa309bed7b355c284e1aeeec480eb18"
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "76883c730d9810d8655d1e6ee6fc11f2f4acc78a13e665f3896998892eb8b728"
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "a72eae6ecd730a1bcf652d8068af2d1a211775d003de4cf8d0ba78e44fba14f6"
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "26703864508b15a4a72ce18f3dfdbec02cec2ffc1f2874e4bc7e6ebc02751f07"
+            }
+          ]
+        },
+        {
+          "os": "Debian 13",
+          "image": "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+          "fish": "4.0.2",
+          "binary": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+          "raw": "fe8df8fa40ceadf66a6eb8f0586e2c0ca24f9d39a94b4dbcc7d7ec6e9ab0b0dc",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "e7f3e0e04907c8a43b190f89b8ceeb51f549994965cdba9381d13c7c6e4a28d5"
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "67811404f9834bd8c1a8e06716f8a5cc57889cdef4fe0ca72f80bc735d3786b4"
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "1c639183556c5c99fe0e00c5ffc60f4977cf90fff8cd67217d9044aa7db18bc4"
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "c55e80a867225118a157cdfbf4e9b0b3b71e98b3f39b977df8bdd05866043423"
+            }
+          ]
+        },
+        {
+          "os": "Arch Linux 20261213.0.638843",
+          "image": "2b39b1ea38fe60d76138a6f338f093d8fd2fd487c17c86006d42bffe2d68ca9f",
+          "fish": "4.9.3",
+          "binary": "a7f62f606704b055039e229d5a46e589b2b9c4a8699c95eedbcd656ccb876adc",
+          "raw": "5b66c54aa1c358ec1b7b36f8436663bb412f789a66f19d315ebd52bbc4affb3f",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "886835a9e4fd6d1bd4dabf8a5f66cd4d86124cffeab77b0c8c767fd9052d910a"
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "db8850a58824a26d001edfd38f6db3b791a85854141d49ab54257a1019bc1d54"
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "ad65cff27622c8a418edf28d78b1b99f81ebd2da3b8e5b6b930949da83d22b67"
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "2a1ebb2ff512ef6f8022efa6f905a0eb54a84a7f74df67101b3228ea3d3cd303"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "resize",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "test_body": "1186bc3f7ba1541ee6feea1721417b1c300c8ad858f54636a5bc2eb1356290d3",
+      "driver": "6f8d22f5fd06d48af36db1ac683fcf1b70cec904f480285a1400e8d14c1f9216",
+      "plan": "efc5542f80df1ad2acdfe033786c9995ab28f4488e0dbbf7d16ae23a0ce8fa06",
+      "summary": "8aaa6e875c67689aa25bebfed673bb626a0aa7b2690a797d8b9f2d31ba26e68a",
+      "probe": "49c914d91a80a6d99f000196474dffb92184eece7d1664da87bedce26a3ceb1a",
+      "results": [
+        {
+          "os": "Ubuntu 22.04",
+          "image": "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+          "fish": "3.3.1",
+          "binary": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+          "raw": "523f1c13a1fe1fc1cd0912357dfaed8a9adacf4fcdda20649928d7b2c0e07aeb",
+          "sessions": 1,
+          "passed": 1,
+          "checks": [
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "fb100df073b48abe06a684d65eeca82e097cff45c3c9f0c2511f3da8a30ab568",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Ubuntu 24.04",
+          "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+          "fish": "3.7.0",
+          "binary": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+          "raw": "d55f20b58440d9bb5d7ea0bd84623fbd2dc00d6ae9dd5da8f11fa86b904dbf76",
+          "sessions": 1,
+          "passed": 1,
+          "checks": [
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "fbf603eb06e5f427eab0663a650ff2914f9d8652590128307b02c240146de757",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Ubuntu 26.04",
+          "image": "05199586aaca083df01f693ad390905ffc82de0f51f4f4ee9e04d8b010b01cbd",
+          "fish": "4.2.1",
+          "binary": "48bfac9823b58837af887691638e74c7a7f4186d884bfb5ab6d3fa1001fb9387",
+          "raw": "3f16fe71ac30d9b07be97623e5cf89b66d018c1099b867d325c0b4c58e20af4b",
+          "sessions": 1,
+          "passed": 0,
+          "checks": [
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "1f8e3472351293e6ff64f071e17d7a3abc57b97207fa2b40185165083b602765",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            }
+          ]
+        },
+        {
+          "os": "Debian 12",
+          "image": "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+          "fish": "3.6.0",
+          "binary": "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+          "raw": "a068d6719c87d4fabd3126e53a29e2011b5627d86611095a1bff5f02a25ec604",
+          "sessions": 1,
+          "passed": 1,
+          "checks": [
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "64e201b326d2785ebf58fbe606fdb45b548a23596879468905fd54e9807d897a",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Debian 13",
+          "image": "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+          "fish": "4.0.2",
+          "binary": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+          "raw": "2bfbf7d8a1b3762f500946dbf2d4b913bd7b40a683f64326674e3e3b8d04d158",
+          "sessions": 1,
+          "passed": 1,
+          "checks": [
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "34190e138b57ad5da730dfc441cb02dad2b0ffbffe64300d7b7d345ed9e28174",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Arch Linux 20261213.0.638843",
+          "image": "2b39b1ea38fe60d76138a6f338f093d8fd2fd487c17c86006d42bffe2d68ca9f",
+          "fish": "4.9.3",
+          "binary": "a7f62f606704b055039e229d5a46e589b2b9c4a8699c95eedbcd656ccb876adc",
+          "raw": "96c7a5c9f8ed96f801c63aa2ad2e4cef3cba34f669455b59ef50bc8ccd311b27",
+          "sessions": 1,
+          "passed": 0,
+          "checks": [
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "0f435dc18796c421af0dbe69abfd9e7620baba8180c41073790d33f0152413f6",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clear_resize",
+      "adapter": "8c0106b3ac7de613835d831b06415496c0278ca4f977e2fbe3ec2dbf42585073",
+      "test_body": "bf591b972b7cd6cdfd21029b2b5425f21ff4ebdd8242775e9108a6a2d6fb2766",
+      "driver": "3fd2dcfc36eced279bf80f3ddf2ba1d82b863b2b9290064cac96fa29c8f2798a",
+      "plan": "0d793a6fe2c3b55647701044428a5a8b370a804424af43640825b6fb777a77a5",
+      "summary": "86c3e185468803c82d9e08487136d8146a007bf233a6418ffe362edaf85f09d6",
+      "probe": "607722e075024d8c202afd4fabc1a64da82f56a15c63580d3a05e86e466de6ce",
+      "results": [
+        {
+          "os": "Ubuntu 22.04",
+          "image": "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+          "fish": "3.3.1",
+          "binary": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+          "raw": "2dd056eecd2f5e6487de743b381e9d22ac31e1525a9e8630da17315013979fdd",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "72dbc7450a25103c4b9a9ec62a4fbeb9ddaa8b54aff76b5948cc0c0e216b11ef",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "b10d5064c87c72043baa94c0568803dff374bc9c675c2c89feee80dc3baf09cb",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "37abb68f535183810f4d7096f842fc039d2d3a3d2577cdafc697ad30b1508772",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "308605c7ad9ef8dd6b20cc9d8d84970880721305aa874228129c69e0b1b0f3d0",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Ubuntu 24.04",
+          "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+          "fish": "3.7.0",
+          "binary": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+          "raw": "b6e52a2350758f32a43230ad881e647be6f6a30566527072e27e9501a8f9304e",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "43335534684a3929279c501cffbc0fb6364b77587148d01e6e39c679fef68b8a",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "410db6d045f9732ca9f273f43a49250d184b938409735f09c46cdf1aa5fc2c7a",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "ce5dc62ff9868d482664676cd24e17c210eef5443e9f3056431a94a48b1f2d6b",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "ea32415d441ac2c4a7060268cc89fe6f8aeb3bb0d6c4cb4ccf38a7937ff90581",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Ubuntu 26.04",
+          "image": "05199586aaca083df01f693ad390905ffc82de0f51f4f4ee9e04d8b010b01cbd",
+          "fish": "4.2.1",
+          "binary": "48bfac9823b58837af887691638e74c7a7f4186d884bfb5ab6d3fa1001fb9387",
+          "raw": "c24d8a42893df3d4e03a6573ec6e261c9c6b42298360cc90a6d9d6eef853cab2",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "304388d891eedd86e8ffd6bf1e6a17771dc53062a0c1f8585191e0e60a868af6",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "fd8d679f967c10f57b9e5992c87cfe164552ccc8cd562f2ad2216f9dca0ce528",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "ef2a69a7455e54ff2900c4d509239fb8f0e03fd967e640fc57566412c44e6162",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "2af68ea54c6b71a907e3d330140156f11e3d9a43a0abce587b86d0ca8e2828a8",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Debian 12",
+          "image": "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+          "fish": "3.6.0",
+          "binary": "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+          "raw": "b08287a092c91d409d2eb750e74410cac204619dbf1bb5b1b0a913687a5cd2da",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "3f37a554c1dd3300bafd18d266e39c44b8819449ea8805d85a2ed485944000c4",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "a796fa8e921cf63fc9ca9d9af1c350253462fd5cfa024e0e8972c35314a5351e",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "9566490a02ca6d1968028d56423776b07abeb2754d8116f08cf5b7ce55aef471",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "39eb5f30ef94d4f94ca8f4144b99bfa934a07e187c8774c0a83570fee34e5afe",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Debian 13",
+          "image": "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+          "fish": "4.0.2",
+          "binary": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+          "raw": "617b70c517b715a472fc7043bd5482b2a26c4f3ca02c270bc122e2c8ef31a341",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "9767ea7e71cd08ef91df52fac4f508b94677669b3fccc7592c7ca1769c6d6da6",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "d8e73d9470426467c33a5b9aaf6e9e0260781fedae15433285ef469daa4d52b8",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "e76b07a6055bb6c107a5b7743516c72a8160b350c362e018d03ea959ab3f78ec",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "45622451dff0dfd2f75b1618574dc3bd4a1f6913f2b0f7719fe874509f5901d3",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        },
+        {
+          "os": "Arch Linux 20261213.0.638843",
+          "image": "2b39b1ea38fe60d76138a6f338f093d8fd2fd487c17c86006d42bffe2d68ca9f",
+          "fish": "4.9.3",
+          "binary": "a7f62f606704b055039e229d5a46e589b2b9c4a8699c95eedbcd656ccb876adc",
+          "raw": "31c673385a94dde580f0ca10eff73418d77dd28a5c02ceec370e90b199a70bfa",
+          "sessions": 4,
+          "passed": 4,
+          "checks": [
+            {
+              "automatic": false,
+              "custom": false,
+              "screen": "2496f4f1afed227c97aa280648c8ffb3caf9cf48ae8a65e3e2f16b6af26325c2",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": false,
+              "custom": true,
+              "screen": "719d1beddf81feef01f41e65e2377aa6cd116389cacdcf715ac27cc16b4c7567",
+              "after_normal_resize": false,
+              "after_first_insert": false
+            },
+            {
+              "automatic": true,
+              "custom": false,
+              "screen": "696a849161fff3333ba783ee484bc6ce6d5681ed8f82e904a8a034e1192992fa",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            },
+            {
+              "automatic": true,
+              "custom": true,
+              "screen": "5d72b3296620621231de36f95a0da34e81a4d79770a8a44c653fdf01cf5a5015",
+              "after_normal_resize": false,
+              "after_first_insert": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "wsl": {
+    "summary": "c08ceac00756a2b8b1547b0d012aca03b91562aac5ff5c98d738c28beb95f688",
+    "probe": "ac4f4dc6a799beed387e0d140625abb0e86e9ab15e89ac6700c080fca3eea07f",
+    "test_body": "bf591b972b7cd6cdfd21029b2b5425f21ff4ebdd8242775e9108a6a2d6fb2766",
+    "adapter": "8c0106b3ac7de613835d831b06415496c0278ca4f977e2fbe3ec2dbf42585073",
+    "sessions": 8,
+    "results": [
+      {
+        "group": 0,
+        "shell": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+        "count": 4,
+        "markers": 4,
+        "trace_digests": [
+          "8259eb465a1153f46f3260ac471948f703a13bcba289fc21d8da27578a022fe3",
+          "8af326e3f01cf88a69a90888b66888b5af3d905660c60046d85b24d4c92babb1",
+          "e347d4f34534c263065ff4d0e31a923f0ed4ac1029b69edf414dfd29cfc343d8",
+          "faa4f025ad77350ccbc8804b299a9b17305cc7f1f55e779860cc6d3ce2accbfd"
+        ],
+        "status": "success"
+      },
+      {
+        "group": 1,
+        "shell": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+        "count": 4,
+        "markers": 4,
+        "trace_digests": [
+          "4af308fb3de0bfdf923706e5661d8039cddf0b1649c210868f8f3894fbd8e2cf",
+          "7c44d89b81fb8ab0d02192c479698559c3c195a143f7b37ef172472dc9a3c6ec",
+          "b07a1e28b6c363db03d4be39d1b5071cf59044eaa863f29e3ef8d5f1acd334dc",
+          "0ca194a3005c19ff233a2fb7ad7742f4226f3308334d4e174268a35c2835c620"
+        ],
+        "status": "success"
+      }
+    ]
+  }
+}

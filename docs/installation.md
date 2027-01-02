@@ -18,6 +18,8 @@
 
 Windows 默认 direct／pipe；`blueberry run --host-mode nested --transport osc` 或 `--transport pipe` 进入 ConPTY 兼容模式。支持矩阵为 PS5.1／PSReadLine 2.0.0、PS5.1／2.4.5、PS7／2.4.5；direct 使用随包提供的对应私有编辑器。
 
+独立启动时建议保留 ZIP 内的 `direct-editors` 目录。这能减少首次准备 PSReadLine 文件的等待。Blueberry 会核对选中版本的目录和文件内容。单独复制 `blueberry.exe`、对应模块不完整或安装路径含分号、方括号等特殊字符时，会在临时目录使用内嵌副本。独立启动不会改写随包模块或启用 Profile 自动启动。
+
 1.0 首次安装推荐直接运行 `blueberry`，按回车跳过自动启动。重复安装时保留已有选择，只有明确要求才启用自动启动。核心包可单独使用。推荐在官方 Windows Terminal 中注册专用入口：`blueberry terminal-profile --install --shell pwsh.exe`；`--status` 查看状态，`--remove` 移除受管 fragment，无参数继续打印配置。已有 profile 自动启动不会因注册入口而自动移除。
 
 修改版 Terminal 是可选增强包，安装在 `<InstallRoot>/components/terminal`。使用 `blueberry terminal install --package <增强包.zip>` 安装；`upgrade --package <增强包.zip>`、`rollback`、`uninstall`、`status` 分别管理其升级、回滚、卸载和状态。组件采用独立版本清单与历史，核心升级保留组件文件及设置；组件回滚携带最新设置。维护前退出该组件的窗口，占用或修改过的文件会报告错误并保留。`blueberry-terminal`（或安装目录的 `blueberry-terminal.cmd`）启动增强组件。旧捆绑目录仍保留启动兼容入口。
@@ -52,6 +54,12 @@ if ((Get-FileHash -Algorithm SHA256 $zip).Hash -ne $expected) { throw 'SHA-256 m
 ```powershell
 .\install.ps1 -PackagePath C:\Downloads\blueberry-v1.0.0-beta.3-windows-x64.zip
 ```
+
+### 1.0 开发版的 Windows 独立入口
+
+支持 `startup prepare` 的开发版会在安装脚本完成安装或交互式设置结束时，提前把两套私有 PSReadLine 的主 DLL 和对应的桥接 DLL 写入当前用户的临时目录。便携版也可以在解压目录运行 `.\blueberry.exe startup prepare`。Beta 3 没有这个命令。
+
+这条命令不会启动 PowerShell、修改 PATH、写入个人配置或启用自动启动。重复执行时会校验已有文件，发现内容冲突会报错并保留原文件。跳过准备或临时目录被清空后，独立入口仍会在启动时自行检查并补齐所需文件。需要自动启动时再单独选择 `startup enable`。
 
 ## 升级、回滚与卸载
 

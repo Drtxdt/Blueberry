@@ -1,0 +1,86 @@
+{
+  "package": {
+    "commit": "02913f2c56d3412e744c8434c87b421a8ee76491",
+    "zip": "56108A68F6A57848C0B8B85309BD5FB01DBB4654A7D724056241988C60BB0756",
+    "win": "C826C888B5E07724CA2871BFFC872813234EA770E13DC59A75A4EDA520C92DBE",
+    "tar": "4847c815057c888c584c2e949314f739437f1be6e2c230d4736c2681e2885458",
+    "linux": "84177d917a029f26df6e664906f03fb781907b102b246bc4f69700f802a8dba7"
+  },
+  "diagnostic_only": true,
+  "sources": {
+    "scripts/repeat-rust-test.ps1": "4f64c45597fc4df950d8704c6ce4cfc5f8da657545c9c57bdbf794711f997bb9",
+    ".github/workflows/ci.yml": "4712e631afa839c10b340ea897ab0d27a6f0c95c5eb8ff72266a3d999c000a20",
+    "tests/direct_terminal.rs": "21be019d8d4d8a91657347e541e4928af3da98edd0f53df39830a21d4e5e0331"
+  },
+  "product_driver": "69e4ef878a4cb52d772c481c73cb5edd68856ec51eb530ca4b97fd806cb190a2",
+  "control_driver": "139d652daf6bf7cb814a649a5420c8a70ec4e6580ae451b4e9209c20c6b64161",
+  "verifier": "faa00c252d9d65cba4a2ddd716ca640aba7471a00abbc96a4b6cb2f4715838f8",
+  "results": {
+    "current": {
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "cases": [
+        {
+          "record_sha256": "11A4C38CC4E944F8F389A05791ECF9A9EA112FD45247B22F4A4C204A849F1A1D",
+          "name": "interrupt",
+          "target": "direct_terminal",
+          "count": 60,
+          "success": true,
+          "attempted": 60,
+          "sha256": "F48C256FA1484A975EE4F3118C8EC9CFECFAEF790089A69A1C63150BA35FA742",
+          "helper": "F90E24D3954F7C57AC86F31DC68287F96C1A6F794F3DEEA38EE655C87CAC0083",
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "test_exe_sha256": "f90e24d3954f7c57ac86f31dc68287f96c1a6f794f3deea38ee655c87cac0083"
+        }
+      ],
+      "pwsh": "7.7.0",
+      "commit": "02913f2c56d3412e744c8434c87b421a8ee76491",
+      "product": "C826C888B5E07724CA2871BFFC872813234EA770E13DC59A75A4EDA520C92DBE",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "interrupt_sessions": {
+        "sessions": 120,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+        "failures": [],
+        "sorted_trace_adapter_pairs_sha256": "b12415790f069390e2250df6cea9764b9a7a70c57853cf0745eea89864a33aa7"
+      },
+      "metadata_sha256": "46c991f958a0adcafcb59b2fada7a6f1b15278cd7da0d19003ac407e83089bac"
+    },
+    "lts": {
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "cases": [
+        {
+          "count": 60,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "sha256": "445321E17E006A005CF94A0828E27B1C7D3DFFA28CE8F7F28895C380B2DAC98B",
+          "helper": "F90E24D3954F7C57AC86F31DC68287F96C1A6F794F3DEEA38EE655C87CAC0083",
+          "target": "direct_terminal",
+          "success": true,
+          "record_sha256": "11A4C38CC4E944F8F389A05791ECF9A9EA112FD45247B22F4A4C204A849F1A1D",
+          "name": "interrupt",
+          "attempted": 60,
+          "test_exe_sha256": "f90e24d3954f7c57ac86f31dc68287f96c1a6f794f3deea38ee655c87cac0083"
+        }
+      ],
+      "pwsh": "7.6.11",
+      "product": "C826C888B5E07724CA2871BFFC872813234EA770E13DC59A75A4EDA520C92DBE",
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "commit": "02913f2c56d3412e744c8434c87b421a8ee76491",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "interrupt_sessions": {
+        "sessions": 120,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+        "failures": [],
+        "sorted_trace_adapter_pairs_sha256": "575b72698e593da6c2f20a731b0224048d6454ed9746f3116f3781ffc0101cfc"
+      },
+      "metadata_sha256": "471122fb5dfdea770a376106e38367fbc63f440b06c22c6ca1373ba8f99e6382"
+    }
+  },
+  "controls": [],
+  "matched_test_executable": true
+}

@@ -1,0 +1,1397 @@
+{
+  "head": "01ec9abab9727b8fa338957159528da7d0341d4d",
+  "run": 52296295366,
+  "merge": "daee05de6c7dec47914fb17db88c256d1a06b0d3",
+  "artifacts": {
+    "18055961113": {
+      "name": "review-entry-diagnostics-ps51-245-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 77632,
+      "sha256": "ec2bc8db9f804a6a44ed8e9e85620bfc9d7440fdd28fcf40af7f5d39c4454047"
+    },
+    "18054933734": {
+      "name": "hot-diagnostics-ps51-245-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 6604,
+      "sha256": "59577257bac685347135112ff3bc59339a3d280b436247fb3650726c032cb8a9"
+    },
+    "18053937433": {
+      "name": "hot-diagnostics-ps7-245-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 6662,
+      "sha256": "39c253d6b6230ffef6079dc5045372c149624b6162d5e767ceb0f0eddb30f031"
+    },
+    "18055625457": {
+      "name": "review-entry-diagnostics-ps51-200-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 76902,
+      "sha256": "cccf46709d9f91ae57d246572dbfa9dd28c427b63f0c4e045585d5f8f0553252"
+    },
+    "18054832456": {
+      "name": "review-profile-ps51-245-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 2765477,
+      "sha256": "364b74b478a8b19e8a8c0dc0f3ee585446b260e225670478eb0009051dbb25e3"
+    },
+    "18053763058": {
+      "name": "review-profile-ps7-245-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 2760443,
+      "sha256": "18a16064567052bb2b813caed2baa21a91d8010e7334456882f43c2d57e73ee5"
+    },
+    "18055436717": {
+      "name": "hot-diagnostics-ps51-200-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 6184,
+      "sha256": "2c80158637c1f49bbccc307589daf2cf7a74386e0f3040114d457eeca2169cdf"
+    },
+    "18053935625": {
+      "name": "review-stability-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 4597749,
+      "sha256": "0c30eaa80930f3919256c39b2d7a6140ba4126730c21babbcd37bf481a7dbbc5"
+    },
+    "18054990808": {
+      "name": "review-entry-diagnostics-ps7-245-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 76292,
+      "sha256": "a2b86b0153a77b69c5b8c3df2e03259ff5a3941cc493dc962e126b7f6bfd9728"
+    },
+    "18053728294": {
+      "name": "review-profile-ps51-200-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 2772318,
+      "sha256": "ed055f531aea459a82c90610fe92579b0a21573a47009d875c27ff9d78bb158c"
+    },
+    "18051059065": {
+      "name": "linux-fish4-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 125228,
+      "sha256": "747e18be20a5644bbcf2ea5db4b0f90452172ca23e7c782517e9ead2e8e7ac34"
+    },
+    "18053443150": {
+      "name": "linux-package-metrics-daee05de6c7dec47914fb17db88c256d1a06b0d3",
+      "size": 407460,
+      "sha256": "74858be9bd03ba3b1b34cad2f315fda11248dd43e31a5cbc7cde82e8061c1b40"
+    },
+    "18052861419": {
+      "name": "blueberry-windows-x64",
+      "size": 11010672,
+      "sha256": "fefcf779f5f1f4cdeef3ee11bac146c3214763bd1871d42e0b2c8cb64a4df780"
+    },
+    "18053350680": {
+      "name": "blueberry-installation-evidence",
+      "size": 215006,
+      "sha256": "0f34ac1ba7609e340461838f79b53a9b6119669eaddf3d95f05c904d77be8d6b"
+    },
+    "18052461541": {
+      "name": "blueberry-packaged-interaction",
+      "size": 776741,
+      "sha256": "2e681f93f70e280d71d116c2a30ab328ebdd84f9bf60acf9ec84b3cd837c6e48"
+    },
+    "18051036221": {
+      "name": "blueberry-linux-x86_64-gnu",
+      "size": 9761743,
+      "sha256": "8cb00b4d8898be132e167ac697d008c3f7d521ccc07c24ecf0b452bdc70451a3"
+    },
+    "18052207154": {
+      "name": "blueberry-packaged-profile",
+      "size": 86830,
+      "sha256": "0fd57c9992ea2d49c15eb9bc81c411ea98b8b569710e4d54abc05d4187320ab9"
+    }
+  },
+  "gnu": {
+    "tar": "9157cab6add8d2d097ed4a75ae6883c31ef4cef7213a1cfdc557f475902927cf",
+    "exe": "7e838a501e1b321e6743eef5a3faf34391da95b4fa2fe9b116d3a24af0a667c4",
+    "fish4": {
+      "fish-auto": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              10.646528,
+              10.716610999999999
+            ],
+            "p95_ms": {
+              "root": [
+                1.581325,
+                1.581325,
+                0.455459
+              ],
+              "git": [
+                2.387424,
+                2.387424,
+                0.435181
+              ],
+              "cargo": [
+                3.70002,
+                3.70002,
+                0.462518
+              ],
+              "js": [
+                2.053655,
+                2.053655,
+                0.427395
+              ],
+              "path": [
+                1.865991,
+                1.865991,
+                0.430514
+              ],
+              "fuzzy": [
+                1.014766,
+                1.014766,
+                0.557656
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              10.697430500000001,
+              10.815546000000001
+            ],
+            "p95_ms": {
+              "root": [
+                1.558806,
+                1.558806,
+                0.474524
+              ],
+              "git": [
+                2.385183,
+                2.385183,
+                0.442524
+              ],
+              "cargo": [
+                3.766625,
+                3.766625,
+                0.502941
+              ],
+              "js": [
+                2.060754,
+                2.060754,
+                0.461792
+              ],
+              "path": [
+                1.843003,
+                1.843003,
+                0.434562
+              ],
+              "fuzzy": [
+                1.084148,
+                1.084148,
+                0.577558
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "fish": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              5.853812000000001,
+              5.690437500000001
+            ],
+            "p95_ms": {
+              "root": [
+                1.846219,
+                1.846219,
+                0.10513
+              ],
+              "git": [
+                2.295002,
+                2.295002,
+                0.115964
+              ],
+              "cargo": [
+                1.720051,
+                1.720051,
+                0.129096
+              ],
+              "js": [
+                1.648271,
+                1.648271,
+                0.126329
+              ],
+              "path": [
+                1.683083,
+                1.683083,
+                0.134755
+              ],
+              "fuzzy": [
+                1.865362,
+                1.865362,
+                0.10695
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              5.642482,
+              5.3952290000000005
+            ],
+            "p95_ms": {
+              "root": [
+                1.790728,
+                1.790728,
+                0.105244
+              ],
+              "git": [
+                2.155703,
+                2.155703,
+                0.111344
+              ],
+              "cargo": [
+                1.676875,
+                1.676875,
+                0.132494
+              ],
+              "js": [
+                1.591076,
+                1.591076,
+                0.124741
+              ],
+              "path": [
+                1.644409,
+                1.644409,
+                0.133569
+              ],
+              "fuzzy": [
+                1.799689,
+                1.799689,
+                0.106592
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.03333261056789426,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "system": {
+      "bash-auto": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              10.509872000000001,
+              10.3514565
+            ],
+            "p95_ms": {
+              "root": [
+                1.516901,
+                1.516901,
+                0.130447
+              ],
+              "git": [
+                1.37068,
+                1.37068,
+                0.122496
+              ],
+              "cargo": [
+                1.523973,
+                1.523973,
+                0.137198
+              ],
+              "js": [
+                1.406165,
+                1.406165,
+                0.126141
+              ],
+              "path": [
+                1.321236,
+                1.321236,
+                0.122445
+              ],
+              "fuzzy": [
+                1.55473,
+                1.55473,
+                0.130637
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              10.281602,
+              10.974172
+            ],
+            "p95_ms": {
+              "root": [
+                1.534969,
+                1.534969,
+                0.135195
+              ],
+              "git": [
+                1.365513,
+                1.365513,
+                0.124899
+              ],
+              "cargo": [
+                1.518995,
+                1.518995,
+                0.139331
+              ],
+              "js": [
+                1.401188,
+                1.401188,
+                0.126821
+              ],
+              "path": [
+                1.342609,
+                1.342609,
+                0.126841
+              ],
+              "fuzzy": [
+                1.601788,
+                1.601788,
+                0.137954
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "bash": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              8.578504,
+              8.6770455
+            ],
+            "p95_ms": {
+              "root": [
+                2.914014,
+                2.914014,
+                0.114333
+              ],
+              "git": [
+                2.727062,
+                2.727062,
+                0.112139
+              ],
+              "cargo": [
+                2.777798,
+                2.777798,
+                0.111739
+              ],
+              "js": [
+                2.748964,
+                2.748964,
+                0.111338
+              ],
+              "path": [
+                2.70688,
+                2.70688,
+                0.117017
+              ],
+              "fuzzy": [
+                2.982763,
+                2.982763,
+                0.110237
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              8.402924,
+              8.7523845
+            ],
+            "p95_ms": {
+              "root": [
+                2.915146,
+                2.915146,
+                0.110067
+              ],
+              "git": [
+                2.697387,
+                2.697387,
+                0.111859
+              ],
+              "cargo": [
+                2.767763,
+                2.767763,
+                0.110968
+              ],
+              "js": [
+                2.733385,
+                2.733385,
+                0.109786
+              ],
+              "path": [
+                2.649435,
+                2.649435,
+                0.108634
+              ],
+              "fuzzy": [
+                2.956077,
+                2.956077,
+                0.112801
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "fish-auto": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              11.893218999999998,
+              11.786129999999998
+            ],
+            "p95_ms": {
+              "root": [
+                2.163521,
+                2.163521,
+                0.57557
+              ],
+              "git": [
+                2.790309,
+                2.790309,
+                0.440406
+              ],
+              "cargo": [
+                3.973168,
+                3.973168,
+                0.433084
+              ],
+              "js": [
+                2.50754,
+                2.50754,
+                0.420666
+              ],
+              "path": [
+                2.143116,
+                2.143116,
+                0.418723
+              ],
+              "fuzzy": [
+                3.285066,
+                3.285066,
+                0.583533
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              11.782902,
+              11.602355999999999
+            ],
+            "p95_ms": {
+              "root": [
+                2.138592,
+                2.138592,
+                0.588178
+              ],
+              "git": [
+                2.800014,
+                2.800014,
+                0.434295
+              ],
+              "cargo": [
+                3.981858,
+                3.981858,
+                0.44059
+              ],
+              "js": [
+                2.478239,
+                2.478239,
+                0.426137
+              ],
+              "path": [
+                2.14247,
+                2.14247,
+                0.43095
+              ],
+              "fuzzy": [
+                2.777791,
+                2.777791,
+                0.579133
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "fish": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              5.389457,
+              5.2995865
+            ],
+            "p95_ms": {
+              "root": [
+                2.545414,
+                2.545414,
+                0.131108
+              ],
+              "git": [
+                2.226533,
+                2.226533,
+                0.117207
+              ],
+              "cargo": [
+                2.395353,
+                2.395353,
+                0.116586
+              ],
+              "js": [
+                2.170235,
+                2.170235,
+                0.110466
+              ],
+              "path": [
+                2.097971,
+                2.097971,
+                0.109906
+              ],
+              "fuzzy": [
+                2.552985,
+                2.552985,
+                0.137077
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              5.805329499999999,
+              5.3541685
+            ],
+            "p95_ms": {
+              "root": [
+                2.453346,
+                2.453346,
+                0.126291
+              ],
+              "git": [
+                2.193018,
+                2.193018,
+                0.11259
+              ],
+              "cargo": [
+                2.371417,
+                2.371417,
+                0.111679
+              ],
+              "js": [
+                2.130827,
+                2.130827,
+                0.110517
+              ],
+              "path": [
+                2.071548,
+                2.071548,
+                0.104548
+              ],
+              "fuzzy": [
+                2.531504,
+                2.531504,
+                0.131648
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "pwsh-auto": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              3.6593990000000076,
+              4.404200500000002
+            ],
+            "p95_ms": {
+              "root": [
+                1.782934,
+                1.782934,
+                0.791942
+              ],
+              "git": [
+                1.777786,
+                1.777786,
+                0.758457
+              ],
+              "cargo": [
+                1.784296,
+                1.784296,
+                0.810645
+              ],
+              "js": [
+                1.467528,
+                1.467528,
+                0.768091
+              ],
+              "path": [
+                1.67417,
+                1.67417,
+                0.738696
+              ],
+              "fuzzy": [
+                1.813902,
+                1.813902,
+                0.82053
+              ]
+            },
+            "idle_percent": [
+              0.03333228675730512,
+              0.06666473153839467,
+              0.03333230971921232,
+              0.03333228550738366,
+              0.03333234784469205
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              7.745606999999978,
+              5.5851354999999785
+            ],
+            "p95_ms": {
+              "root": [
+                1.770531,
+                1.770531,
+                0.803986
+              ],
+              "git": [
+                1.789264,
+                1.789264,
+                0.797275
+              ],
+              "cargo": [
+                1.811157,
+                1.811157,
+                0.821887
+              ],
+              "js": [
+                1.542211,
+                1.542211,
+                0.828292
+              ],
+              "path": [
+                1.717926,
+                1.717926,
+                0.80065
+              ],
+              "fuzzy": [
+                1.816881,
+                1.816881,
+                0.774911
+              ]
+            },
+            "idle_percent": [
+              0.03333238935451142,
+              0.033332274330312356,
+              0.033332314205604036,
+              0.033332341451737975,
+              0.06666458787815578
+            ]
+          }
+        }
+      },
+      "pwsh": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              3.2982830000000263,
+              7.571190500000029
+            ],
+            "p95_ms": {
+              "root": [
+                2.584602,
+                2.584602,
+                0.183658
+              ],
+              "git": [
+                2.437644,
+                2.437644,
+                0.189226
+              ],
+              "cargo": [
+                2.372806,
+                2.372806,
+                0.190869
+              ],
+              "js": [
+                2.314078,
+                2.314078,
+                0.188525
+              ],
+              "path": [
+                2.245594,
+                2.245594,
+                0.176717
+              ],
+              "fuzzy": [
+                2.502663,
+                2.502663,
+                0.183328
+              ]
+            },
+            "idle_percent": [
+              0.03333211519229543,
+              0.033332163761038425,
+              0.03333223682162688,
+              0.06666450197029093,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              -0.935639999999978,
+              14.743660500000004
+            ],
+            "p95_ms": {
+              "root": [
+                2.636815,
+                2.636815,
+                0.177789
+              ],
+              "git": [
+                2.266766,
+                2.266766,
+                0.177598
+              ],
+              "cargo": [
+                2.319611,
+                2.319611,
+                0.184629
+              ],
+              "js": [
+                2.371974,
+                2.371974,
+                0.193141
+              ],
+              "path": [
+                2.21339,
+                2.21339,
+                0.187674
+              ],
+              "fuzzy": [
+                2.529859,
+                2.529859,
+                0.193031
+              ]
+            },
+            "idle_percent": [
+              0.03333214217923363,
+              0.03333145557245221,
+              0.06666439267756805,
+              0.03333212977568032,
+              0.03333223682829311
+            ]
+          }
+        }
+      },
+      "zle": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              9.8621675,
+              9.669004000000001
+            ],
+            "p95_ms": {
+              "root": [
+                1.34297,
+                1.34297,
+                0.541604
+              ],
+              "git": [
+                1.49576,
+                1.49576,
+                0.539605
+              ],
+              "cargo": [
+                2.043288,
+                2.043288,
+                0.547787
+              ],
+              "js": [
+                1.363069,
+                1.363069,
+                0.52242
+              ],
+              "path": [
+                1.223208,
+                1.223208,
+                0.527778
+              ],
+              "fuzzy": [
+                1.114695,
+                1.114695,
+                0.531763
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              10.8557575,
+              10.662324000000002
+            ],
+            "p95_ms": {
+              "root": [
+                1.318352,
+                1.318352,
+                0.525735
+              ],
+              "git": [
+                1.466005,
+                1.466005,
+                0.526005
+              ],
+              "cargo": [
+                1.951058,
+                1.951058,
+                0.547598
+              ],
+              "js": [
+                1.323991,
+                1.323991,
+                0.520387
+              ],
+              "path": [
+                1.174926,
+                1.174926,
+                0.518563
+              ],
+              "fuzzy": [
+                1.039301,
+                1.039301,
+                0.512424
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "zsh": {
+        "passed": true,
+        "measurements": {
+          "cold": {
+            "startup_p50_ms": [
+              3.7619340000000006,
+              3.788688
+            ],
+            "p95_ms": {
+              "root": [
+                3.088772,
+                3.088772,
+                0.121073
+              ],
+              "git": [
+                2.924089,
+                2.924089,
+                0.115234
+              ],
+              "cargo": [
+                2.961085,
+                2.961085,
+                0.116817
+              ],
+              "js": [
+                2.876396,
+                2.876396,
+                0.115033
+              ],
+              "path": [
+                2.844122,
+                2.844122,
+                0.111769
+              ],
+              "fuzzy": [
+                3.111502,
+                3.111502,
+                0.116225
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "warm": {
+            "startup_p50_ms": [
+              4.021552000000001,
+              3.7318795
+            ],
+            "p95_ms": {
+              "root": [
+                2.937179,
+                2.937179,
+                0.114142
+              ],
+              "git": [
+                2.761014,
+                2.761014,
+                0.109705
+              ],
+              "cargo": [
+                2.78572,
+                2.78572,
+                0.110517
+              ],
+              "js": [
+                2.760852,
+                2.760852,
+                0.109816
+              ],
+              "path": [
+                2.696182,
+                2.696182,
+                0.108374
+              ],
+              "fuzzy": [
+                2.939968,
+                2.939968,
+                0.11214
+              ]
+            },
+            "idle_percent": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "dispatch": {
+      "f6-hot": {
+        "count": 300,
+        "over_8": 0,
+        "p95_key_ms": 0.468566,
+        "max_key_ms": 0.58369,
+        "p95_first_ms": 2.22293
+      },
+      "f6-warmup": {
+        "count": 30,
+        "over_8": 3,
+        "p95_key_ms": 29.199423,
+        "max_key_ms": 29.303649
+      },
+      "native-f6-hot": {
+        "count": 300,
+        "over_8": 2,
+        "p95_key_ms": 0.498371,
+        "max_key_ms": 29.596603
+      },
+      "native-f6-warmup": {
+        "count": 30,
+        "over_8": 2,
+        "p95_key_ms": 29.313953,
+        "max_key_ms": 30.145539
+      },
+      "profile-counts-hot": {
+        "count": 120,
+        "over_8": 0,
+        "p95_key_ms": 0.422743,
+        "max_key_ms": 2.022537,
+        "p95_first_ms": 2.139826
+      },
+      "profile-counts-warmup": {
+        "count": 12,
+        "over_8": 2,
+        "p95_key_ms": 30.312295,
+        "max_key_ms": 30.312295
+      },
+      "native-counts-hot": {
+        "count": 120,
+        "over_8": 1,
+        "p95_key_ms": 0.520712,
+        "max_key_ms": 30.701699
+      },
+      "native-counts-warmup": {
+        "count": 12,
+        "over_8": 0,
+        "p95_key_ms": 0.220408,
+        "max_key_ms": 0.220408
+      }
+    }
+  },
+  "windows": {
+    "zip": "8296ddc1ccd6cee5eac2e197bd6c12d88a797ab9e81b16dc372895862f7bf32f",
+    "exe": "08936b3a7382fb80303013179f5e1f13526e59c67c217053d7dcb2ea8aafee1f",
+    "workflows": [
+      12,
+      12,
+      12
+    ],
+    "cold_warm_restored": 6,
+    "installations": 3,
+    "stability": [
+      {
+        "case": "ps7-osc-resize",
+        "trace_disabled": "0",
+        "repetitions": 15
+      },
+      {
+        "case": "ps7-osc-resize",
+        "trace_disabled": "1",
+        "repetitions": 15
+      },
+      {
+        "case": "ps51-navigation",
+        "trace_disabled": "0",
+        "repetitions": 15
+      },
+      {
+        "case": "ps51-navigation",
+        "trace_disabled": "1",
+        "repetitions": 15
+      }
+    ],
+    "profiles": {
+      "ps51-2.0.0": {
+        "diagnostic_p95_ms": [
+          3.2665,
+          3.5643,
+          1.0902
+        ],
+        "startup_p50_ms": [
+          24.586,
+          25.1733,
+          23.1611,
+          21.6184
+        ],
+        "over50": 1,
+        "invalid": 0
+      },
+      "ps51-2.4.5": {
+        "diagnostic_p95_ms": [
+          5.0496,
+          5.6552,
+          1.9295
+        ],
+        "startup_p50_ms": [
+          28.4284,
+          24.83435,
+          26.68925,
+          23.3326
+        ],
+        "over50": 4,
+        "invalid": 0
+      },
+      "ps7-2.4.5": {
+        "diagnostic_p95_ms": [
+          5.4763,
+          6.1313,
+          2.9217
+        ],
+        "startup_p50_ms": [
+          -3.89025,
+          -7.5972,
+          -3.0222,
+          -8.31835
+        ],
+        "over50": 0,
+        "invalid": 0
+      }
+    }
+  },
+  "jobs": {
+    "52296295366": [
+      {
+        "name": "quick",
+        "id": 161731815996,
+        "status": "success"
+      },
+      {
+        "name": "format",
+        "id": 161731816457,
+        "status": "success"
+      },
+      {
+        "name": "review-stability",
+        "id": 161731818548,
+        "status": "skipped"
+      },
+      {
+        "name": "startup-cache",
+        "id": 161731818730,
+        "status": "skipped"
+      },
+      {
+        "name": "stability",
+        "id": 161731818771,
+        "status": "skipped"
+      },
+      {
+        "name": "evidence-upload",
+        "id": 161731819007,
+        "status": "skipped"
+      },
+      {
+        "name": "preview-shells (macos-15)",
+        "id": 161732454014,
+        "status": "success"
+      },
+      {
+        "name": "ros-graph",
+        "id": 161732454073,
+        "status": "success"
+      },
+      {
+        "name": "Core / macos-15",
+        "id": 161732454096,
+        "status": "success"
+      },
+      {
+        "name": "preview-shells (ubuntu-24.04)",
+        "id": 161732454112,
+        "status": "success"
+      },
+      {
+        "name": "GNU x86_64 package",
+        "id": 161732454123,
+        "status": "success"
+      },
+      {
+        "name": "Core / windows-2022",
+        "id": 161732454136,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / fish",
+        "id": 161732454140,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / osc",
+        "id": 161732454152,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_empty_up_keeps_native_history_until_a_real_edit",
+        "id": 161732454172,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / pipe",
+        "id": 161732454180,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.4.5",
+        "id": 161732454224,
+        "status": "success"
+      },
+      {
+        "name": "Core / ubuntu-24.04",
+        "id": 161732454232,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.0.0",
+        "id": 161732454249,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / bash",
+        "id": 161732454265,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / zsh",
+        "id": 161732454274,
+        "status": "success"
+      },
+      {
+        "name": "Native ConPTY mouse / windows-2025",
+        "id": 161732454275,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_selected_frame_navigation_survives_resize_and_disconnect",
+        "id": 161732454285,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / hanging_version_and_help_leave_search_resize_and_exit_responsive",
+        "id": 161732454301,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "id": 161732454304,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / Fish 4.9.3",
+        "id": 161733862619,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / eight editor modes",
+        "id": 161733862654,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-24.04",
+        "id": 161733862718,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / debian-13",
+        "id": 161733862766,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-26.04",
+        "id": 161733862780,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-22.04",
+        "id": 161733862837,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / debian-12",
+        "id": 161733862940,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / arch-20261214",
+        "id": 161733862982,
+        "status": "success"
+      },
+      {
+        "name": "package",
+        "id": 161736081704,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-200, powershell.exe, 2.0.0)",
+        "id": 161751149436,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / stability",
+        "id": 161751149448,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps7-245, pwsh.exe, 2.4.5)",
+        "id": 161751149480,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-245, powershell.exe, 2.4.5)",
+        "id": 161751149512,
+        "status": "success"
+      },
+      {
+        "name": "PR acceptance",
+        "id": 161771748673,
+        "status": "success"
+      }
+    ],
+    "52296295382": [
+      {
+        "name": "native-buffer-proof",
+        "id": 161731815321,
+        "status": "success"
+      },
+      {
+        "name": "native-host-regressions",
+        "id": 161741021197,
+        "status": "success"
+      }
+    ]
+  },
+  "jobs_sha256": "3c06e4f96fd0ced763ba011806e3fb397368987f7fe3a62b8577e74a772052a2",
+  "receipt_sha256": "055dac7fb744f0d3ed782898f3db5fdc2089c383dcf08f9bcdbba7a508248161",
+  "artifact_verifier": "ac3fa1b07fbd64944e221982c10cdf20885b1ad43eb3ba6369ddf94039f6cbfc",
+  "review": "6b10921c62d8dd539e704879b48dac0b7f394619a5bac7ff909b0f5c7084a1a5"
+}

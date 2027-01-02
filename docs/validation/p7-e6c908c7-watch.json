@@ -1,0 +1,223 @@
+{
+  "diagnostic_only": true,
+  "head": "e6c908c708e56b355233d73b74d86722d242e45a",
+  "base": "d135cc9fb8b9166a0f424862dfa415bdc344c178",
+  "sources": "0e837c1096eb22a469103d4bbe87eaa22ac9de3c7525177ba150dc2099b6de18",
+  "fields": [
+    "status",
+    "passed",
+    "failed",
+    "ignored",
+    "measured",
+    "filtered"
+  ],
+  "windows": {
+    "watch": {
+      "red": {
+        "result": {
+          "sha256": "f3363636721f4cf975c2a84b98a212e1434f88d0073af41fd984a19dc7eaf760",
+          "counts": [
+            [
+              "FAILED",
+              0,
+              4,
+              0,
+              0,
+              215
+            ]
+          ],
+          "tests": {
+            "git_metadata_stays_live_during_static_edits_in_the_same_checkout": "FAILED",
+            "failed_project_watch_registration_does_not_leave_a_reusable_cache": "FAILED",
+            "changes_while_menu_is_cancelled_reach_next_git_query": "FAILED",
+            "git_ref_names_are_not_ignored_as_build_output": "FAILED"
+          }
+        },
+        "source": "66ffde0d7ef36e2637746fa1b730dc1ff9e08351e64912719b114ec96e8d7240"
+      },
+      "green": {
+        "result": {
+          "sha256": "c90002c1e3dc32414379372cbd4de54cf1da68de782cac515ac51f51ba13c2ce",
+          "counts": [
+            [
+              "FAILED",
+              215,
+              1,
+              3,
+              0,
+              0
+            ],
+            [
+              "ok",
+              27,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "tests": {
+            "git_metadata_stays_live_during_static_edits_in_the_same_checkout": "FAILED",
+            "failed_project_watch_registration_does_not_leave_a_reusable_cache": "ok",
+            "changes_while_menu_is_cancelled_reach_next_git_query": "ok",
+            "git_ref_names_are_not_ignored_as_build_output": "ok"
+          }
+        },
+        "source": "9db5bd76e94a7354222cffa6220c04236393b70bde71ac9a8ba207ded78771d2"
+      }
+    },
+    "checkout": {
+      "red": {
+        "result": {
+          "sha256": "e65f98509522b793a9eccb7dbf989bb6499a7d83d0181b12dbbf7ef7ec4a4359",
+          "counts": [
+            [
+              "FAILED",
+              0,
+              4,
+              0,
+              0,
+              215
+            ]
+          ],
+          "tests": {
+            "git_metadata_stays_live_during_static_edits_in_the_same_checkout": "FAILED",
+            "failed_project_watch_registration_does_not_leave_a_reusable_cache": "FAILED",
+            "changes_while_menu_is_cancelled_reach_next_git_query": "FAILED",
+            "git_ref_names_are_not_ignored_as_build_output": "FAILED"
+          }
+        },
+        "source": "54c2fe256613b767e6aea753d2044661ac933742987d9313e3d2939394513322"
+      },
+      "green": {
+        "result": {
+          "sha256": "0f77422cfc81900dd8d0e0a3fedf4cabeca805acb512c5f1362959dafdd9bc1a",
+          "counts": [
+            [
+              "ok",
+              216,
+              0,
+              3,
+              0,
+              0
+            ],
+            [
+              "ok",
+              27,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "tests": {
+            "git_metadata_stays_live_during_static_edits_in_the_same_checkout": "ok",
+            "failed_project_watch_registration_does_not_leave_a_reusable_cache": "ok",
+            "changes_while_menu_is_cancelled_reach_next_git_query": "ok",
+            "git_ref_names_are_not_ignored_as_build_output": "ok"
+          }
+        },
+        "source": "0e837c1096eb22a469103d4bbe87eaa22ac9de3c7525177ba150dc2099b6de18"
+      }
+    }
+  },
+  "events": [
+    {
+      "sha256": "7e84b1c2bd6ca62f8077ad8bfbcc04ca2ebddc75bea61703047778d1fc8a3c7e",
+      "through_registration_check": [
+        "watch-root true",
+        "watch-dispatch force=false domain=0",
+        "watch-prune 0",
+        "watch-event Modify(Any) n=1 paths=[\"metadata\"]",
+        "watch-mask 3",
+        "watch-cover true",
+        "watch-dispatch force=false domain=3",
+        "watch-kept"
+      ]
+    },
+    {
+      "sha256": "d8a6b5490380ea1647cf9ba5f36352804195fc43824cea7ada164cd24d6d354e",
+      "through_registration_check": [
+        "watch-root true",
+        "watch-dispatch force=false domain=0",
+        "watch-prune 0",
+        "watch-event Modify(Any) n=1 paths=[\"metadata\"]",
+        "watch-mask 3",
+        "watch-cover true",
+        "watch-dispatch force=false domain=3",
+        "watch-kept"
+      ]
+    },
+    {
+      "sha256": "42d966aa118213ea25f911942b4f4c274366d615f805ec4e31d1ef3d113bdb3e",
+      "through_registration_check": [
+        "watch-root true",
+        "watch-dispatch force=false domain=0",
+        "watch-event Modify(Any) n=1 paths=[\"metadata\"]",
+        "watch-mask 3",
+        "watch-prune 0",
+        "watch-cover true",
+        "watch-dispatch force=false domain=3",
+        "watch-kept"
+      ]
+    },
+    {
+      "sha256": "1268ab9240dbe5addfb92064cfe844c7ad3cf658612c2319328d2a5326aad187",
+      "through_registration_check": [
+        "watch-root true",
+        "watch-dispatch force=false domain=0",
+        "watch-event Modify(Any) n=1 paths=[\"metadata\"]",
+        "watch-mask 3",
+        "watch-prune 0",
+        "watch-cover true",
+        "watch-dispatch force=false domain=3",
+        "watch-kept"
+      ]
+    }
+  ],
+  "linux": {
+    "sha256": "9abdd528918cb9339bd9eeddf84baeb35dc5a8e4effef5968ae8a269087f64ab",
+    "counts": [
+      [
+        "ok",
+        12,
+        0,
+        0,
+        0,
+        164
+      ],
+      [
+        "ok",
+        3,
+        0,
+        0,
+        0,
+        25
+      ]
+    ],
+    "tests": {
+      "git_metadata_stays_live_during_static_edits_in_the_same_checkout": "ok",
+      "failed_project_watch_registration_does_not_leave_a_reusable_cache": "ok",
+      "changes_while_menu_is_cancelled_reach_next_git_query": "ok",
+      "git_ref_names_are_not_ignored_as_build_output": "ok"
+    }
+  },
+  "drivers": {
+    "dg-event-trace.py": "f5d72d1771a3278a534fa298ab567132a05d0dea1f5d0d760762ce50f2afb1f2",
+    "dg-watch-run.py": "6d18e0bed886c861f0a8c88b39a983472e2c13399d50216d16e229340e1bb65f",
+    "dg-checkout-run.py": "9725975f0d251e6d9ca835dd38013843d7c0c0106a877bf9e84012484c8b4eb0",
+    "dg-watch-linux.sh": "08d42704959456b93e8e9b05fe7bbf72c1b969586fb909f9e296b7bdb87f9c0f",
+    "dg-watch-prepare.py": "a3ee5373d16618e972376a05ec3fd00d1ed6af83bf94deb6eeb7d5d424215cba"
+  },
+  "logs": {
+    "dg-watch-green.log": "c90002c1e3dc32414379372cbd4de54cf1da68de782cac515ac51f51ba13c2ce",
+    "dg-watch-red.log": "f3363636721f4cf975c2a84b98a212e1434f88d0073af41fd984a19dc7eaf760",
+    "dg-checkout-red.log": "e65f98509522b793a9eccb7dbf989bb6499a7d83d0181b12dbbf7ef7ec4a4359",
+    "dg-checkout-green.log": "0f77422cfc81900dd8d0e0a3fedf4cabeca805acb512c5f1362959dafdd9bc1a",
+    "dg-checkout-clippy.log": "8c1be1684be67ead9d10ac6602cf243fb5fd40e2452f373ad5f274cbbf22898a",
+    "dg-event-trace.rs": "dbfe24b44142afc46c812531cf260206f0e98077ab58b1b185176fbc767a6449"
+  },
+  "clippy": "c5e862dfcca53058be92fd59f7ebabf2b0aca8ac0794ecfab2e4614b47ed5d2d",
+  "format": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "verifier": "fe090f6cafa857ca74b931c6a55ffb4b5487b70d215c9425282a236fcccdeaea"
+}

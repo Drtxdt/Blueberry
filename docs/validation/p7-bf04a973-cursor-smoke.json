@@ -1,0 +1,2501 @@
+{
+  "diagnostic_only": true,
+  "commit": "3197a885f09bfb441c04a3a3db1697401b1201fe",
+  "archive": "c95c1b10764ab1d4089bec3d21735afe5c7da7d599c94184bd37535895a9240a",
+  "executable": "181a648d2be697596161fed2001935c14e75807de2f4d0119ae761d10b6297e0",
+  "summary": "877339a266382274cef1c7365b684d9c287c2530593afcaee9edec5df8c94b2e",
+  "plan": "933031ffd666af86367d8674480b2b9bf948939aa4c572d580b3b7941cec487f",
+  "order": "ABBA",
+  "samples": 3,
+  "conditions": "smoke",
+  "driver": "10a28c93939f3794215b450c70452aea7cd4392c8689f4ab3bcaa10d784c933e",
+  "sources": {
+    "observe.py": "36730def33b9b4aa31d1ee176f10e321f26b6b9cd0867e52d7b7dfa001633772",
+    "blueberry": "181a648d2be697596161fed2001935c14e75807de2f4d0119ae761d10b6297e0",
+    "diagnose-fish-input.py": "04583670c1487d048745ccf62eea14207db2b294b4ef2b46da32101b2a0b727c",
+    "benchmark-unix.py": "583f75c5e1f91984c3127dab8b411860fa56094178c3145f6a2f2e3759f0d436",
+    "test-overlay-ide.py": "97aac17e17d97615192ca8af8e514e0000d1f73ec0755911bbc32677128011d5",
+    "diagnose-fish-cancel.py": "8a2a726d68abb46f4417d23d8da7d907b3a190be5580c6ed69830b91d3b8572d",
+    "unix_pwsh_screen.py": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+    "unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b"
+  },
+  "auditor": "821f99efd683d8dd92200de04bc7a2fa3f77be04012376886f2806202efa5bff",
+  "systems": [
+    {
+      "editor": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+      "version": "3.3.1",
+      "image": "d044a5e13496f080861fd20dcb6660299271555924b30fec6c0489988f6ff01b",
+      "record": "d38b997f9fb4369eb83d4694e96675b6b8f2592e0dc00ab8a214968025e55612",
+      "log": "fade26c303a580c1a44573ffeb9d154f526d7a4a6e7983a02a1e159f6f38a8aa",
+      "sessions": [
+        {
+          "arm": "A",
+          "trace": "731ff1ea089e8a335c90dfcc213c2fec5228e3e87cefb4034aaa03f5e6c927c7",
+          "warmup": [
+            [
+              "git",
+              5.309681,
+              [
+                9.576806,
+                9.576806,
+                0.725352
+              ]
+            ],
+            [
+              "cargo",
+              8.75551,
+              [
+                9.24843,
+                9.24843,
+                0.606513
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              4.994466,
+              [
+                5.520405,
+                5.520405,
+                0.597773
+              ]
+            ],
+            [
+              "cargo",
+              8.079199,
+              [
+                8.675057,
+                8.675057,
+                0.60713
+              ]
+            ],
+            [
+              "git",
+              4.743228,
+              [
+                5.198471,
+                5.198471,
+                0.732667
+              ]
+            ],
+            [
+              "cargo",
+              8.625033,
+              [
+                9.048866,
+                9.048866,
+                0.502518
+              ]
+            ],
+            [
+              "git",
+              5.091463,
+              [
+                5.554302,
+                5.554302,
+                0.544837
+              ]
+            ],
+            [
+              "cargo",
+              8.790933,
+              [
+                9.087531,
+                9.087531,
+                0.61199
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "e94e7b2bbee63fd7cea160825c5d8138fa7224c19c0c2e19c91c7dac7311113a",
+          "warmup": [
+            [
+              "git",
+              4.890305,
+              [
+                7.291266,
+                7.291266,
+                0.559466
+              ]
+            ],
+            [
+              "cargo",
+              8.566308,
+              [
+                9.392892,
+                9.392892,
+                0.608381
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              4.84407,
+              [
+                5.219354,
+                5.219354,
+                0.494697
+              ]
+            ],
+            [
+              "cargo",
+              7.621386,
+              [
+                7.961806,
+                7.961806,
+                0.628936
+              ]
+            ],
+            [
+              "git",
+              4.925522,
+              [
+                5.341765,
+                5.341765,
+                0.601038
+              ]
+            ],
+            [
+              "cargo",
+              8.685882,
+              [
+                8.975782,
+                8.975782,
+                0.568943
+              ]
+            ],
+            [
+              "git",
+              4.895735,
+              [
+                5.336465,
+                5.336465,
+                0.579219
+              ]
+            ],
+            [
+              "cargo",
+              8.813539,
+              [
+                9.086866,
+                9.086866,
+                0.684618
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "04d2f29c7cd8e663b96fa6ae8d5c5c137a03027cb2685800725c56ddf5fe4523",
+          "warmup": [
+            [
+              "git",
+              5.1724,
+              [
+                7.731434,
+                7.731434,
+                0.551694
+              ]
+            ],
+            [
+              "cargo",
+              8.15125,
+              [
+                8.744031,
+                8.744031,
+                0.529764
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              4.333709,
+              [
+                4.717325,
+                4.717325,
+                0.487415
+              ]
+            ],
+            [
+              "cargo",
+              7.693349,
+              [
+                8.147334,
+                8.147334,
+                0.521273
+              ]
+            ],
+            [
+              "git",
+              4.847933,
+              [
+                5.217932,
+                5.217932,
+                0.573359
+              ]
+            ],
+            [
+              "cargo",
+              7.513739,
+              [
+                7.849094,
+                7.849094,
+                0.500763
+              ]
+            ],
+            [
+              "git",
+              4.466694,
+              [
+                4.841929,
+                4.841929,
+                0.544864
+              ]
+            ],
+            [
+              "cargo",
+              8.707411,
+              [
+                9.248709,
+                9.248709,
+                0.525908
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "A",
+          "trace": "e5e6a7442767835bd2da9ef8eff4830171bcec153f5ccfc7684fd719099db8b6",
+          "warmup": [
+            [
+              "git",
+              6.24862,
+              [
+                8.793912,
+                8.793912,
+                0.549501
+              ]
+            ],
+            [
+              "cargo",
+              8.983381,
+              [
+                9.481696,
+                9.481696,
+                0.618603
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.797847,
+              [
+                6.205882,
+                6.205882,
+                0.570875
+              ]
+            ],
+            [
+              "cargo",
+              8.406981,
+              [
+                8.776333,
+                8.776333,
+                0.580739
+              ]
+            ],
+            [
+              "git",
+              5.730583,
+              [
+                6.193356,
+                6.193356,
+                0.54119
+              ]
+            ],
+            [
+              "cargo",
+              8.690658,
+              [
+                9.183302,
+                9.183302,
+                0.490565
+              ]
+            ],
+            [
+              "git",
+              5.352062,
+              [
+                5.720063,
+                5.720063,
+                0.600588
+              ]
+            ],
+            [
+              "cargo",
+              8.80914,
+              [
+                9.173274,
+                9.173274,
+                0.571066
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        }
+      ],
+      "statistics": {
+        "A_git": [
+          {
+            "median": 5.2217625000000005,
+            "p95": 5.797847,
+            "over": 0
+          },
+          {
+            "median": 5.6371825,
+            "p95": 6.205882,
+            "over": 0
+          },
+          {
+            "median": 5.6371825,
+            "p95": 6.205882,
+            "over": 0
+          },
+          {
+            "median": 0.5843240000000001,
+            "p95": 0.732667,
+            "over": 0
+          }
+        ],
+        "A_cargo": [
+          {
+            "median": 8.6578455,
+            "p95": 8.80914,
+            "over": 6
+          },
+          {
+            "median": 9.068198500000001,
+            "p95": 9.183302,
+            "over": 6
+          },
+          {
+            "median": 9.068198500000001,
+            "p95": 9.183302,
+            "over": 0
+          },
+          {
+            "median": 0.5759025,
+            "p95": 0.61199,
+            "over": 0
+          }
+        ],
+        "B_git": [
+          {
+            "median": 4.8460015,
+            "p95": 4.925522,
+            "over": 0
+          },
+          {
+            "median": 5.218643,
+            "p95": 5.341765,
+            "over": 0
+          },
+          {
+            "median": 5.218643,
+            "p95": 5.341765,
+            "over": 0
+          },
+          {
+            "median": 0.5591115,
+            "p95": 0.601038,
+            "over": 0
+          }
+        ],
+        "B_cargo": [
+          {
+            "median": 8.1896155,
+            "p95": 8.813539,
+            "over": 3
+          },
+          {
+            "median": 8.561558000000002,
+            "p95": 9.248709,
+            "over": 4
+          },
+          {
+            "median": 8.561558000000002,
+            "p95": 9.248709,
+            "over": 0
+          },
+          {
+            "median": 0.5474255,
+            "p95": 0.684618,
+            "over": 0
+          }
+        ]
+      }
+    },
+    {
+      "editor": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+      "version": "3.7.0",
+      "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+      "record": "b532b9ce3a19d45c82962671d7b3135b22d0012be33602ed31ec773e6b1ad8c8",
+      "log": "fade26c303a580c1a44573ffeb9d154f526d7a4a6e7983a02a1e159f6f38a8aa",
+      "sessions": [
+        {
+          "arm": "A",
+          "trace": "18f38078a4621f3a0f9fab869e735e8ea5fa0b7f666c0af47a2299234d80544c",
+          "warmup": [
+            [
+              "git",
+              5.07814,
+              [
+                8.273809,
+                8.273809,
+                0.690514
+              ]
+            ],
+            [
+              "cargo",
+              8.502956,
+              [
+                8.913685,
+                8.913685,
+                0.415847
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.51848,
+              [
+                5.889403,
+                5.889403,
+                0.438858
+              ]
+            ],
+            [
+              "cargo",
+              8.585564,
+              [
+                9.026105,
+                9.026105,
+                0.556573
+              ]
+            ],
+            [
+              "git",
+              5.541498,
+              [
+                5.817804,
+                5.817804,
+                0.671932
+              ]
+            ],
+            [
+              "cargo",
+              8.647044,
+              [
+                9.12011,
+                9.12011,
+                0.585284
+              ]
+            ],
+            [
+              "git",
+              5.51816,
+              [
+                5.875572,
+                5.875572,
+                0.505315
+              ]
+            ],
+            [
+              "cargo",
+              8.551477,
+              [
+                9.051677,
+                9.051677,
+                0.561382
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "e96ea3bb55f9e0c0c2fd88e595d32e963ace846f557fa1b84350a157392ad7f0",
+          "warmup": [
+            [
+              "git",
+              4.453062,
+              [
+                5.961654,
+                5.961654,
+                0.530181
+              ]
+            ],
+            [
+              "cargo",
+              7.796916,
+              [
+                8.287055,
+                8.287055,
+                0.472344
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.07739,
+              [
+                5.354469,
+                5.354469,
+                0.439868
+              ]
+            ],
+            [
+              "cargo",
+              8.062864,
+              [
+                8.479201,
+                8.479201,
+                0.560846
+              ]
+            ],
+            [
+              "git",
+              5.512342,
+              [
+                6.017421,
+                6.017421,
+                0.539388
+              ]
+            ],
+            [
+              "cargo",
+              8.01878,
+              [
+                8.54131,
+                8.54131,
+                0.476191
+              ]
+            ],
+            [
+              "git",
+              5.216902,
+              [
+                5.677305,
+                5.677305,
+                0.582136
+              ]
+            ],
+            [
+              "cargo",
+              7.389567,
+              [
+                7.708526,
+                7.708526,
+                0.506492
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "ccd91703f3cea2c420f01ec7ae0441f26f6b49f579efdd9937575ea21ef9a93a",
+          "warmup": [
+            [
+              "git",
+              4.443732,
+              [
+                6.322179,
+                6.322179,
+                0.660135
+              ]
+            ],
+            [
+              "cargo",
+              7.465969,
+              [
+                8.086556,
+                8.086556,
+                0.520375
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.16602,
+              [
+                5.450722,
+                5.450722,
+                0.555151
+              ]
+            ],
+            [
+              "cargo",
+              7.58926,
+              [
+                8.009618,
+                8.009618,
+                0.502841
+              ]
+            ],
+            [
+              "git",
+              4.806458,
+              [
+                5.181583,
+                5.181583,
+                0.499305
+              ]
+            ],
+            [
+              "cargo",
+              7.644427,
+              [
+                7.943543,
+                7.943543,
+                0.548163
+              ]
+            ],
+            [
+              "git",
+              5.316024,
+              [
+                5.851982,
+                5.851982,
+                0.622066
+              ]
+            ],
+            [
+              "cargo",
+              8.136858,
+              [
+                8.670489,
+                8.670489,
+                0.567493
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "A",
+          "trace": "1a9ec44107eeee555f49060cea547aa68c3844c52cb615302a87d0cd207c9445",
+          "warmup": [
+            [
+              "git",
+              5.642322,
+              [
+                7.259823,
+                7.259823,
+                0.47388
+              ]
+            ],
+            [
+              "cargo",
+              8.827515,
+              [
+                9.317727,
+                9.317727,
+                0.413329
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.41969,
+              [
+                5.719289,
+                5.719289,
+                0.502761
+              ]
+            ],
+            [
+              "cargo",
+              9.471862,
+              [
+                9.866814,
+                9.866814,
+                0.451314
+              ]
+            ],
+            [
+              "git",
+              5.321402,
+              [
+                5.59225,
+                5.59225,
+                0.542889
+              ]
+            ],
+            [
+              "cargo",
+              8.632333,
+              [
+                9.02315,
+                9.02315,
+                0.490804
+              ]
+            ],
+            [
+              "git",
+              6.113342,
+              [
+                6.641396,
+                6.641396,
+                0.441739
+              ]
+            ],
+            [
+              "cargo",
+              9.88187,
+              [
+                10.321142,
+                10.321142,
+                0.626052
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        }
+      ],
+      "statistics": {
+        "A_git": [
+          {
+            "median": 5.51832,
+            "p95": 6.113342,
+            "over": 0
+          },
+          {
+            "median": 5.846688,
+            "p95": 6.641396,
+            "over": 0
+          },
+          {
+            "median": 5.846688,
+            "p95": 6.641396,
+            "over": 0
+          },
+          {
+            "median": 0.504038,
+            "p95": 0.671932,
+            "over": 0
+          }
+        ],
+        "A_cargo": [
+          {
+            "median": 8.639688499999998,
+            "p95": 9.88187,
+            "over": 6
+          },
+          {
+            "median": 9.085893500000001,
+            "p95": 10.321142,
+            "over": 6
+          },
+          {
+            "median": 9.085893500000001,
+            "p95": 10.321142,
+            "over": 0
+          },
+          {
+            "median": 0.5589775,
+            "p95": 0.626052,
+            "over": 0
+          }
+        ],
+        "B_git": [
+          {
+            "median": 5.191461,
+            "p95": 5.512342,
+            "over": 0
+          },
+          {
+            "median": 5.5640135,
+            "p95": 6.017421,
+            "over": 0
+          },
+          {
+            "median": 5.5640135,
+            "p95": 6.017421,
+            "over": 0
+          },
+          {
+            "median": 0.5472695,
+            "p95": 0.622066,
+            "over": 0
+          }
+        ],
+        "B_cargo": [
+          {
+            "median": 7.8316035,
+            "p95": 8.136858,
+            "over": 3
+          },
+          {
+            "median": 8.2444095,
+            "p95": 8.670489,
+            "over": 4
+          },
+          {
+            "median": 8.2444095,
+            "p95": 8.670489,
+            "over": 0
+          },
+          {
+            "median": 0.5273275,
+            "p95": 0.567493,
+            "over": 0
+          }
+        ]
+      }
+    },
+    {
+      "editor": "f69a739675e436b3d4355226a77c8bd4c554d52f44802773ad5d661e4a37d9c5",
+      "version": "3.6.0",
+      "image": "404d222db99c3db6936a5e25b1ca1415cf492c3f9fb56ea24d19674872465a72",
+      "record": "06e4b01cfbad76e12fedcc0015daef1c18dcd13eff7358857bda31a2080fe792",
+      "log": "fade26c303a580c1a44573ffeb9d154f526d7a4a6e7983a02a1e159f6f38a8aa",
+      "sessions": [
+        {
+          "arm": "A",
+          "trace": "4e9fa79599369c871414393c894fa683971d5718d77e2be950eea88f9804ce47",
+          "warmup": [
+            [
+              "git",
+              5.782232,
+              [
+                7.839126,
+                7.839126,
+                0.60936
+              ]
+            ],
+            [
+              "cargo",
+              8.627818,
+              [
+                9.067462,
+                9.067462,
+                0.574135
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.666849,
+              [
+                6.217731,
+                6.217731,
+                0.543318
+              ]
+            ],
+            [
+              "cargo",
+              9.317064,
+              [
+                9.811434,
+                9.811434,
+                0.475093
+              ]
+            ],
+            [
+              "git",
+              5.52735,
+              [
+                5.943097,
+                5.943097,
+                0.525026
+              ]
+            ],
+            [
+              "cargo",
+              9.141762,
+              [
+                9.551683,
+                9.551683,
+                0.553175
+              ]
+            ],
+            [
+              "git",
+              6.278288,
+              [
+                6.776323,
+                6.776323,
+                0.488306
+              ]
+            ],
+            [
+              "cargo",
+              9.130409,
+              [
+                9.603402,
+                9.603402,
+                0.563108
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "edfbdbbadc532ca569d078894d5383359fd345acb48203e7cefa7b0780c9ebb6",
+          "warmup": [
+            [
+              "git",
+              5.226009,
+              [
+                6.935827,
+                6.935827,
+                0.496026
+              ]
+            ],
+            [
+              "cargo",
+              8.10632,
+              [
+                8.514796,
+                8.514796,
+                0.807238
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              6.059954,
+              [
+                6.318879,
+                6.318879,
+                0.670492
+              ]
+            ],
+            [
+              "cargo",
+              8.265565,
+              [
+                8.769263,
+                8.769263,
+                0.555854
+              ]
+            ],
+            [
+              "git",
+              5.168785,
+              [
+                5.61905,
+                5.61905,
+                0.549004
+              ]
+            ],
+            [
+              "cargo",
+              8.105405,
+              [
+                8.56615,
+                8.56615,
+                0.442118
+              ]
+            ],
+            [
+              "git",
+              5.449797,
+              [
+                5.82915,
+                5.82915,
+                0.537911
+              ]
+            ],
+            [
+              "cargo",
+              8.117386,
+              [
+                8.467494,
+                8.467494,
+                0.511833
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "e9cb7fa626340aaf782de7686cb3760a67a13c7950c3242927ad212fbe3c25fb",
+          "warmup": [
+            [
+              "git",
+              5.530375,
+              [
+                7.064069,
+                7.064069,
+                0.583832
+              ]
+            ],
+            [
+              "cargo",
+              8.842377,
+              [
+                9.28755,
+                9.28755,
+                0.521018
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.666588,
+              [
+                5.9775,
+                5.9775,
+                0.643128
+              ]
+            ],
+            [
+              "cargo",
+              10.695338,
+              [
+                11.14542,
+                11.14542,
+                0.643016
+              ]
+            ],
+            [
+              "git",
+              5.19334,
+              [
+                5.759614,
+                5.759614,
+                0.534541
+              ]
+            ],
+            [
+              "cargo",
+              8.714609,
+              [
+                9.23491,
+                9.23491,
+                0.643252
+              ]
+            ],
+            [
+              "git",
+              5.235011,
+              [
+                5.697395,
+                5.697395,
+                0.737742
+              ]
+            ],
+            [
+              "cargo",
+              8.728992,
+              [
+                9.100153,
+                9.100153,
+                0.506892
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 0,
+              "tail": true,
+              "right": false,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "A",
+          "trace": "6365d37a1a1c5e9a551fbdde6bcd836f25ee464d6adfc15e6eab101afbdee68b",
+          "warmup": [
+            [
+              "git",
+              5.613392,
+              [
+                7.281909,
+                7.281909,
+                0.59492
+              ]
+            ],
+            [
+              "cargo",
+              9.601535,
+              [
+                10.135866,
+                10.135866,
+                0.506497
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              6.491211,
+              [
+                8.169421,
+                8.169421,
+                0.544314
+              ]
+            ],
+            [
+              "cargo",
+              9.588498,
+              [
+                10.029932,
+                10.029932,
+                0.544356
+              ]
+            ],
+            [
+              "git",
+              5.989528,
+              [
+                6.47166,
+                6.47166,
+                0.562799
+              ]
+            ],
+            [
+              "cargo",
+              9.94523,
+              [
+                10.402998,
+                10.402998,
+                0.491846
+              ]
+            ],
+            [
+              "git",
+              5.954353,
+              [
+                6.361521,
+                6.361521,
+                0.51997
+              ]
+            ],
+            [
+              "cargo",
+              9.521272,
+              [
+                9.843636,
+                9.843636,
+                0.474256
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        }
+      ],
+      "statistics": {
+        "A_git": [
+          {
+            "median": 5.9719405000000005,
+            "p95": 6.491211,
+            "over": 0
+          },
+          {
+            "median": 6.4165905,
+            "p95": 8.169421,
+            "over": 1
+          },
+          {
+            "median": 6.4165905,
+            "p95": 8.169421,
+            "over": 0
+          },
+          {
+            "median": 0.534172,
+            "p95": 0.562799,
+            "over": 0
+          }
+        ],
+        "A_cargo": [
+          {
+            "median": 9.419167999999999,
+            "p95": 9.94523,
+            "over": 6
+          },
+          {
+            "median": 9.827535000000001,
+            "p95": 10.402998,
+            "over": 6
+          },
+          {
+            "median": 9.827535000000001,
+            "p95": 10.402998,
+            "over": 0
+          },
+          {
+            "median": 0.5181009999999999,
+            "p95": 0.563108,
+            "over": 0
+          }
+        ],
+        "B_git": [
+          {
+            "median": 5.342404,
+            "p95": 6.059954,
+            "over": 0
+          },
+          {
+            "median": 5.794382000000001,
+            "p95": 6.318879,
+            "over": 0
+          },
+          {
+            "median": 5.794382000000001,
+            "p95": 6.318879,
+            "over": 0
+          },
+          {
+            "median": 0.596066,
+            "p95": 0.737742,
+            "over": 0
+          }
+        ],
+        "B_cargo": [
+          {
+            "median": 8.490086999999999,
+            "p95": 10.695338,
+            "over": 6
+          },
+          {
+            "median": 8.934708,
+            "p95": 11.14542,
+            "over": 6
+          },
+          {
+            "median": 8.934708,
+            "p95": 11.14542,
+            "over": 0
+          },
+          {
+            "median": 0.5338434999999999,
+            "p95": 0.643252,
+            "over": 0
+          }
+        ]
+      }
+    },
+    {
+      "editor": "c34487ae348686f38f586ba3355eae87d47a66716c01f0bd001371073bef25f8",
+      "version": "4.0.2",
+      "image": "de3c3f0c796661deb161dbff2ac88690cbf8e67cce3b67b0206fd6cd853e0428",
+      "record": "c2a6796ac6dee324968867535fc6e7af6c25bc53097147cb62523dd02fd44bd4",
+      "log": "fade26c303a580c1a44573ffeb9d154f526d7a4a6e7983a02a1e159f6f38a8aa",
+      "sessions": [
+        {
+          "arm": "A",
+          "trace": "08bb17aa0225dcef467da40c5f365da16fdd2d4ca001a2015f2565249e5ebbb0",
+          "warmup": [
+            [
+              "git",
+              5.126397,
+              [
+                8.646048,
+                8.646048,
+                0.479128
+              ]
+            ],
+            [
+              "cargo",
+              8.183479,
+              [
+                8.624039,
+                8.624039,
+                0.537892
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              5.844671,
+              [
+                7.377838,
+                7.377838,
+                0.541665
+              ]
+            ],
+            [
+              "cargo",
+              8.888496,
+              [
+                9.170767,
+                9.170767,
+                0.485093
+              ]
+            ],
+            [
+              "git",
+              5.450074,
+              [
+                5.903851,
+                5.903851,
+                0.521581
+              ]
+            ],
+            [
+              "cargo",
+              8.86261,
+              [
+                9.213569,
+                9.213569,
+                0.483829
+              ]
+            ],
+            [
+              "git",
+              5.306025,
+              [
+                5.705197,
+                5.705197,
+                0.494325
+              ]
+            ],
+            [
+              "cargo",
+              8.588146,
+              [
+                9.039098,
+                9.039098,
+                0.489581
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "b20fba9f8779b4d996aecea4952870b6ef48ae96e7a0250b2929c19539018bf2",
+          "warmup": [
+            [
+              "git",
+              4.124047,
+              [
+                5.832575,
+                5.832575,
+                0.479833
+              ]
+            ],
+            [
+              "cargo",
+              6.436539,
+              [
+                6.985538,
+                6.985538,
+                0.427209
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              4.176771,
+              [
+                4.374763,
+                4.374763,
+                0.454192
+              ]
+            ],
+            [
+              "cargo",
+              7.062341,
+              [
+                7.348366,
+                7.348366,
+                0.362484
+              ]
+            ],
+            [
+              "git",
+              4.174462,
+              [
+                4.61157,
+                4.61157,
+                0.491655
+              ]
+            ],
+            [
+              "cargo",
+              7.253559,
+              [
+                7.586564,
+                7.586564,
+                0.458278
+              ]
+            ],
+            [
+              "git",
+              4.182255,
+              [
+                4.665929,
+                4.665929,
+                0.498929
+              ]
+            ],
+            [
+              "cargo",
+              8.482923,
+              [
+                8.774534,
+                8.774534,
+                0.382787
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "B",
+          "trace": "ca180c2e79ee18081325a5c4d0feaba39cac3457fa63ac59faa191b7e9a2bf1e",
+          "warmup": [
+            [
+              "git",
+              4.218839,
+              [
+                6.324095,
+                6.324095,
+                0.583793
+              ]
+            ],
+            [
+              "cargo",
+              7.867313,
+              [
+                8.333038,
+                8.333038,
+                0.559597
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              4.58453,
+              [
+                5.120656,
+                5.120656,
+                0.536509
+              ]
+            ],
+            [
+              "cargo",
+              7.596622,
+              [
+                8.122258,
+                8.122258,
+                0.596147
+              ]
+            ],
+            [
+              "git",
+              4.687725,
+              [
+                5.202982,
+                5.202982,
+                0.428629
+              ]
+            ],
+            [
+              "cargo",
+              7.576987,
+              [
+                8.097574,
+                8.097574,
+                0.557648
+              ]
+            ],
+            [
+              "git",
+              5.223916,
+              [
+                5.569489,
+                5.569489,
+                0.478207
+              ]
+            ],
+            [
+              "cargo",
+              8.004437,
+              [
+                8.357661,
+                8.357661,
+                0.456535
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        },
+        {
+          "arm": "A",
+          "trace": "0737af733383b832b9dc0d415104083c06ad3fc2ff729bfdca0060908420fb83",
+          "warmup": [
+            [
+              "git",
+              4.507966,
+              [
+                6.197815,
+                6.197815,
+                0.491777
+              ]
+            ],
+            [
+              "cargo",
+              7.488144,
+              [
+                7.76763,
+                7.76763,
+                0.526131
+              ]
+            ]
+          ],
+          "times": [
+            [
+              "git",
+              4.792329,
+              [
+                5.27788,
+                5.27788,
+                0.497183
+              ]
+            ],
+            [
+              "cargo",
+              7.666649,
+              [
+                8.163712,
+                8.163712,
+                0.446605
+              ]
+            ],
+            [
+              "git",
+              4.66413,
+              [
+                5.161977,
+                5.161977,
+                0.478384
+              ]
+            ],
+            [
+              "cargo",
+              7.217734,
+              [
+                7.666765,
+                7.666765,
+                0.444602
+              ]
+            ],
+            [
+              "git",
+              4.873815,
+              [
+                5.199178,
+                5.199178,
+                0.484549
+              ]
+            ],
+            [
+              "cargo",
+              7.36326,
+              [
+                7.746041,
+                7.746041,
+                0.520723
+              ]
+            ]
+          ],
+          "cursor": [
+            {
+              "step": 1,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 2,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 3,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 4,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 5,
+              "column": 38,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            },
+            {
+              "step": 6,
+              "column": 39,
+              "tail": true,
+              "right": true,
+              "menu": true,
+              "ignore_case": true
+            }
+          ]
+        }
+      ],
+      "statistics": {
+        "A_git": [
+          {
+            "median": 5.089919999999999,
+            "p95": 5.844671,
+            "over": 0
+          },
+          {
+            "median": 5.4915385,
+            "p95": 7.377838,
+            "over": 0
+          },
+          {
+            "median": 5.4915385,
+            "p95": 7.377838,
+            "over": 0
+          },
+          {
+            "median": 0.49575400000000003,
+            "p95": 0.541665,
+            "over": 0
+          }
+        ],
+        "A_cargo": [
+          {
+            "median": 8.1273975,
+            "p95": 8.888496,
+            "over": 3
+          },
+          {
+            "median": 8.601405,
+            "p95": 9.213569,
+            "over": 4
+          },
+          {
+            "median": 8.601405,
+            "p95": 9.213569,
+            "over": 0
+          },
+          {
+            "median": 0.48446100000000003,
+            "p95": 0.520723,
+            "over": 0
+          }
+        ],
+        "B_git": [
+          {
+            "median": 4.383392499999999,
+            "p95": 5.223916,
+            "over": 0
+          },
+          {
+            "median": 4.8932925,
+            "p95": 5.569489,
+            "over": 0
+          },
+          {
+            "median": 4.8932925,
+            "p95": 5.569489,
+            "over": 0
+          },
+          {
+            "median": 0.484931,
+            "p95": 0.536509,
+            "over": 0
+          }
+        ],
+        "B_cargo": [
+          {
+            "median": 7.5868044999999995,
+            "p95": 8.482923,
+            "over": 2
+          },
+          {
+            "median": 8.109916,
+            "p95": 8.774534,
+            "over": 4
+          },
+          {
+            "median": 8.109916,
+            "p95": 8.774534,
+            "over": 0
+          },
+          {
+            "median": 0.45740650000000005,
+            "p95": 0.596147,
+            "over": 0
+          }
+        ]
+      }
+    }
+  ]
+}

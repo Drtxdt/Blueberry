@@ -1,0 +1,347 @@
+{
+  "scope": "Ubuntu 22.04 WSL, offline Humble ros-core-jammy diagnostic only",
+  "initial": "7fb741b11af25bc7be8327a7defe4920201dbcc5",
+  "injected": "Observation starts at 1050 ms or later. Only the secondary view can report application topics. Query cap 2000 ms. Durations include process termination.",
+  "first_shared_container": {
+    "test_n": 24,
+    "visible": 0,
+    "after_last_phase": [
+      "participant 30",
+      "participant 29",
+      "participant 30",
+      "participant 33",
+      "participant 33",
+      "participant 30",
+      "participant 33",
+      "participant 48",
+      "participant 28",
+      "participant 35",
+      "participant 36",
+      "participant 28"
+    ]
+  },
+  "individual_containers": [
+    {
+      "version": "after",
+      "test_ms": 1785,
+      "test_visible": true,
+      "stages": [
+        "imports 0",
+        "init 27",
+        "participant 29",
+        "observation 1050",
+        "second 1252",
+        "resumed 1395",
+        "snapshot 1639",
+        "teardown 1643",
+        "exit 1646"
+      ],
+      "following_ms": [825,824],
+      "following_visible": [
+        true,
+        true
+      ],
+      "following_stage": [
+        "exit 683",
+        "exit 688"
+      ]
+    },
+    {
+      "version": "before",
+      "test_ms": 2008,
+      "test_visible": false,
+      "stages": [
+        "init",
+        "created",
+        "second",
+        "ready",
+        "snapshot"
+      ],
+      "following_ms": [2006,2007],
+      "following_visible": [
+        false,
+        false
+      ],
+      "following_stage": [
+        "participant 36",
+        "participant 25"
+      ]
+    },
+    {
+      "version": "before",
+      "test_ms": 2005,
+      "test_visible": false,
+      "stages": [
+        "init",
+        "created",
+        "second",
+        "ready",
+        "snapshot",
+        "shutdown"
+      ],
+      "following_ms": [849,879],
+      "following_visible": [
+        true,
+        true
+      ],
+      "following_stage": [
+        "exit 700",
+        "exit 734"
+      ]
+    },
+    {
+      "version": "after",
+      "test_ms": 1789,
+      "test_visible": true,
+      "stages": [
+        "imports 0",
+        "init 27",
+        "participant 29",
+        "observation 1050",
+        "second 1254",
+        "resumed 1402",
+        "snapshot 1646",
+        "teardown 1650",
+        "exit 1653"
+      ],
+      "following_ms": [847,857],
+      "following_visible": [
+        true,
+        true
+      ],
+      "following_stage": [
+        "exit 696",
+        "exit 706"
+      ]
+    },
+    {
+      "version": "before",
+      "test_ms": 2003,
+      "test_visible": false,
+      "stages": [
+        "init",
+        "created",
+        "second",
+        "ready",
+        "snapshot"
+      ],
+      "following_ms": [2008,2006],
+      "following_visible": [
+        false,
+        false
+      ],
+      "following_stage": [
+        "participant 31",
+        "observation 1685"
+      ]
+    },
+    {
+      "version": "after",
+      "test_ms": 1809,
+      "test_visible": true,
+      "stages": [
+        "imports 0",
+        "init 30",
+        "participant 32",
+        "observation 1050",
+        "second 1254",
+        "resumed 1403",
+        "snapshot 1647",
+        "teardown 1653",
+        "exit 1656"
+      ],
+      "following_ms": [858,886],
+      "following_visible": [
+        true,
+        true
+      ],
+      "following_stage": [
+        "exit 718",
+        "exit 735"
+      ]
+    },
+    {
+      "version": "after",
+      "test_ms": 1951,
+      "test_visible": true,
+      "stages": [
+        "imports 0",
+        "init 27",
+        "participant 29",
+        "observation 1050",
+        "second 1253",
+        "resumed 1397",
+        "snapshot 1640",
+        "teardown 1807",
+        "exit 1811"
+      ],
+      "following_ms": [824,870],
+      "following_visible": [
+        true,
+        true
+      ],
+      "following_stage": [
+        "exit 691",
+        "exit 743"
+      ]
+    },
+    {
+      "version": "before",
+      "test_ms": 2008,
+      "test_visible": false,
+      "stages": [
+        "init",
+        "created",
+        "second",
+        "ready",
+        "snapshot"
+      ],
+      "following_ms": [2004,2003],
+      "following_visible": [
+        false,
+        false
+      ],
+      "following_stage": [
+        "participant 29",
+        "participant 26"
+      ]
+    }
+  ],
+  "baseline_quotas_core": {
+    "unlimited": {
+      "observations": 15,
+      "success": 15,
+      "timeout": [],
+      "cancel": 3
+    },
+    "0.45": {
+      "observations": 10,
+      "success": 10,
+      "timeout": [],
+      "cancel": 2
+    },
+    "0.25": {
+      "observations": 15,
+      "success": 13,
+      "timeout": [
+        {
+          "kind": "topic",
+          "domain": "72",
+          "elapsed": 2005,
+          "entered_ms": {
+            "imports": 94,
+            "init": 178,
+            "node": 743,
+            "system": 743,
+            "second": 1267,
+            "ready": 1370,
+            "emit": 1894,
+            "peer_exit": 1897,
+            "destroyed": 1900,
+            "shutdown": 1900
+          }
+        },
+        {
+          "kind": "topic",
+          "domain": "72",
+          "elapsed": 2010,
+          "entered_ms": {
+            "imports": 298,
+            "init": 371,
+            "node": 1093,
+            "system": 1093,
+            "second": 1623,
+            "ready": 1731
+          }
+        }
+      ],
+      "cancel": 3
+    }
+  },
+  "cancel_then_next": {
+    "120": {
+      "interrupted_ms": [122,122,122,122],
+      "next_topic_success_ms": [823,851,822,831]
+    },
+    "160": {
+      "interrupted_ms": [165,165,164,165],
+      "next_topic_success_ms": [844,796,837,835]
+    },
+    "190": {
+      "interrupted_ms": [195,193,194,195],
+      "next_topic_success_ms": [831,840,870,821]
+    },
+    "220": {
+      "interrupted_ms": [225,225,225,226],
+      "next_topic_success_ms": [821,846,846,833]
+    },
+    "270": {
+      "interrupted_ms": [274,274,273,275],
+      "next_topic_success_ms": [831,824,818,852]
+    },
+    "330": {
+      "interrupted_ms": [333,335,337,334],
+      "next_topic_success_ms": [834,853,1164,838]
+    }
+  },
+  "programs": {
+    "previous_linux": "fa7e7b3dea4d7ecc1251d3279075210486437eac5cad9ca1739a45499a10e413",
+    "development_linux": "a22ab970d521d5978b30804dd512f8d9fcc8f7479437a2c87ccec2b4560f10ee"
+  },
+  "live_checks": {
+    "previous": {
+      "sha256": "fa7e7b3dea4d7ecc1251d3279075210486437eac5cad9ca1739a45499a10e413",
+      "humble": {
+        "completed_ms": [1769,840,1748,1206,852,1565,852,1191,1565],
+        "cancelled_ms": 121,
+        "manual_topic_ms": 1191
+      },
+      "jazzy": {
+        "completed_ms": [1438,849,1469,1224,1593,818,830,1539],
+        "cancelled_ms": 120,
+        "manual_topic_ms": 830
+      },
+      "lyrical": {
+        "completed_ms": [1762,1060,1462,1232,1604,869,852,1584],
+        "cancelled_ms": 119,
+        "manual_topic_ms": 852
+      }
+    },
+    "debug": {
+      "sha256": "6eca4d9d268e193a4a126bab1c2709ce3af5fab2425dc4b3cd4319a33303de38",
+      "humble": {
+        "completed_ms": [1752,828,1776,1286,865,1548,835,1158,1565],
+        "cancelled_ms": 120,
+        "manual_topic_ms": 1158
+      },
+      "jazzy": {
+        "completed_ms": [1483,925,1438,1205,1594,837,856,1588],
+        "cancelled_ms": 121,
+        "manual_topic_ms": 856
+      },
+      "lyrical": {
+        "completed_ms": [1484,841,1470,1514,1574,906,845,1578],
+        "cancelled_ms": 120,
+        "manual_topic_ms": 845
+      }
+    },
+    "release": {
+      "sha256": "a22ab970d521d5978b30804dd512f8d9fcc8f7479437a2c87ccec2b4560f10ee",
+      "humble": {
+        "completed_ms": [1750,864,1476,1200,1193,1561,833,846,1547],
+        "cancelled_ms": 124,
+        "manual_topic_ms": 846
+      },
+      "jazzy": {
+        "completed_ms": [1444,816,1446,1212,1562,805,795,1551],
+        "cancelled_ms": 124,
+        "manual_topic_ms": 795
+      },
+      "lyrical": {
+        "completed_ms": [1427,854,1461,1219,1588,847,875,1573],
+        "cancelled_ms": 124,
+        "manual_topic_ms": 875
+      }
+    }
+  }
+}

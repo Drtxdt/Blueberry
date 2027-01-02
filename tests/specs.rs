@@ -661,15 +661,26 @@ fn root_lookup_indexes_tools_without_declared_aliases_and_keeps_case_behavior() 
         .into_iter()
         .filter(|entry| !entry.path.contains(' '))
     {
+        // Default is the PowerShell view. The POSIX aliases are validated as distinct executable roots in unix_quality.
+        let expected = match root.path.as_str() {
+            "ls" => "Get-ChildItem",
+            "cd" => "Set-Location",
+            "man" => "Get-Help",
+            name => name,
+        };
         assert_eq!(
             catalog
                 .canonical_command(&root.path.to_ascii_uppercase())
                 .as_deref(),
-            Some(root.path.as_str())
+            Some(expected)
         );
         assert_eq!(
             catalog.describe_command(&root.path.to_ascii_uppercase()),
-            Some(root.description.as_str())
+            if expected == root.path {
+                Some(root.description.as_str())
+            } else {
+                catalog.describe_command(expected)
+            }
         );
     }
     assert!(

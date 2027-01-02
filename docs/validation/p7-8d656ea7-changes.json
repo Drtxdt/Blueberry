@@ -1,0 +1,202 @@
+{
+  "zle": {
+    "sha256": "f171d8bddcef59829b0e5a83f01502ccfce8b6c401a59f6aecea74f56fda829d",
+    "diagnostic_only": true,
+    "status": "passed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 1,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 1.559887,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": 16.738861,
+          "stale_ms": null,
+          "prompt_ms": 1.035146
+        },
+        "restore": {
+          "first_ms": 7.603514,
+          "stale_ms": null,
+          "prompt_ms": 1.069543
+        },
+        "large_first": {
+          "first_ms": 4.085722,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 1.498316,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "wsl-jammy",
+      "package": "7976fd5be773115855e31605b2f62defaaaa007227009d739b2828fcf2f0010a",
+      "commit": "8d656ea7d2014bab931facc2925599b53927459c",
+      "editor": "zsh",
+      "version": "zsh 5.8.1 (x86_64-ubuntu-linux-gnu)",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T07:07:32.511851+00:00"
+    }
+  },
+  "bash-auto": {
+    "sha256": "f171d8bddcef59829b0e5a83f01502ccfce8b6c401a59f6aecea74f56fda829d",
+    "diagnostic_only": true,
+    "status": "failed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 1,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 1.66699,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": null,
+          "stale_ms": null,
+          "prompt_ms": 1.764843
+        },
+        "restore": {
+          "first_ms": null,
+          "stale_ms": null,
+          "prompt_ms": 2.075209
+        },
+        "large_first": {
+          "first_ms": 10.019875,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 3.05652,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "wsl-jammy",
+      "package": "7976fd5be773115855e31605b2f62defaaaa007227009d739b2828fcf2f0010a",
+      "commit": "8d656ea7d2014bab931facc2925599b53927459c",
+      "editor": "bash",
+      "version": "GNU bash, version 5.1.16(1)-release (x86_64-pc-linux-gnu)",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T07:07:34.734029+00:00"
+    }
+  },
+  "fish-auto": {
+    "sha256": "f171d8bddcef59829b0e5a83f01502ccfce8b6c401a59f6aecea74f56fda829d",
+    "diagnostic_only": true,
+    "status": "failed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 1,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 3.453274,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": null,
+          "stale_ms": null,
+          "prompt_ms": 11.525157
+        },
+        "restore": {
+          "first_ms": null,
+          "stale_ms": null,
+          "prompt_ms": 19.183228
+        },
+        "large_first": {
+          "first_ms": 13.651115,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 5.305554,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "wsl-jammy",
+      "package": "7976fd5be773115855e31605b2f62defaaaa007227009d739b2828fcf2f0010a",
+      "commit": "8d656ea7d2014bab931facc2925599b53927459c",
+      "editor": "fish",
+      "version": "fish, version 4.9.3",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T07:07:43.016473+00:00"
+    }
+  },
+  "pwsh-auto": {
+    "sha256": "f171d8bddcef59829b0e5a83f01502ccfce8b6c401a59f6aecea74f56fda829d",
+    "diagnostic_only": true,
+    "status": "failed",
+    "entries": 8192,
+    "timeout_ms": 3000,
+    "samples": 1,
+    "trials": [
+      {
+        "baseline": {
+          "first_ms": 2.071253,
+          "stale_ms": null
+        },
+        "switch": {
+          "first_ms": null,
+          "stale_ms": null,
+          "prompt_ms": 39.668325
+        },
+        "restore": {
+          "first_ms": null,
+          "stale_ms": null,
+          "prompt_ms": 9.201318
+        },
+        "large_first": {
+          "first_ms": 8.196989,
+          "stale_ms": null
+        },
+        "large_repeat": {
+          "first_ms": 2.75937,
+          "stale_ms": null
+        }
+      }
+    ],
+    "context": {
+      "schema": 1,
+      "rig": "wsl-jammy",
+      "package": "7976fd5be773115855e31605b2f62defaaaa007227009d739b2828fcf2f0010a",
+      "commit": "8d656ea7d2014bab931facc2925599b53927459c",
+      "editor": "pwsh",
+      "version": "PowerShell 7.6.6",
+      "terminal": "pty/xterm-256color",
+      "language": "zh-CN",
+      "columns": 120,
+      "rows": 30,
+      "distro": "Ubuntu 22.04.5 LTS",
+      "machine_arch": "x86_64",
+      "scenario_order": ["baseline","switch","restore","large_first","large_repeat"],
+      "started_utc": "2026-12-21T07:07:52.283876+00:00"
+    }
+  }
+}

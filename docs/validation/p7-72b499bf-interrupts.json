@@ -1,0 +1,166 @@
+{
+  "diagnostic_only": true,
+  "commit": "72b499bf03803c0b0242d3065c888fa1b4cc48a0",
+  "package": "a96c142ee353df1f46e6ee8c571bf018e1d4e5cb1e62815739f7e54fd8fcc5c4",
+  "exe": "dfe43222fe8d583c57955e7b143859e25c740c090f168bc0d278a6c7dba72c84",
+  "collector": "ef604f43977ef7878fcccea3b1a182149aea2bf5b7d60f71eeba3091abc56295",
+  "driver": "6431757d87c6ac266b48f928f1f2876d6f5d5f57493c83772d35365bb9c85acd",
+  "results": {
+    "plain": {
+      "log": "8b3064429b724970e68471d76c14c0d68623b406303031216b6d0d3519e4aebd",
+      "raw": "1ad5f9357d3db0a0fc9ac81a4b327cc0ab989829cca329907f9d6454b3915975",
+      "exit": 1,
+      "shell": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+      "sums": {
+        "native": {
+          "timed": {
+            "samples": 84,
+            "residual": 16,
+            "appended": 16,
+            "next_unclean": 16,
+            "vintr": 84
+          },
+          "echo": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12
+          }
+        },
+        "manual": {
+          "timed": {
+            "samples": 84,
+            "residual": 20,
+            "appended": 20,
+            "next_unclean": 20,
+            "vintr": 84
+          },
+          "echo": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12
+          }
+        },
+        "auto": {
+          "timed": {
+            "samples": 84,
+            "residual": 59,
+            "appended": 59,
+            "next_unclean": 59,
+            "vintr": 84
+          },
+          "echo": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12
+          },
+          "menu": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12
+          }
+        }
+      },
+      "unsafe": 95
+    },
+    "events": {
+      "log": "4d97b6a807796b44c2dda7ac46494e27dd8399aac49908e4aaebc2a74c67709e",
+      "raw": "d2d842f7f4a9dc70cef75fb9fd7a303411520ace15d4f1656f7c1a1bde1e9e55",
+      "exit": 1,
+      "shell": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+      "sums": {
+        "native": {
+          "timed": {
+            "samples": 84,
+            "residual": 17,
+            "appended": 17,
+            "next_unclean": 17,
+            "vintr": 84,
+            "foreground": 84,
+            "events": 67,
+            "residual_with_event": 0,
+            "late_events": 0
+          },
+          "echo": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12,
+            "foreground": 12,
+            "events": 12,
+            "residual_with_event": 0,
+            "late_events": 0
+          }
+        },
+        "manual": {
+          "timed": {
+            "samples": 84,
+            "residual": 18,
+            "appended": 18,
+            "next_unclean": 18,
+            "vintr": 84,
+            "foreground": 84,
+            "events": 66,
+            "residual_with_event": 0,
+            "late_events": 0
+          },
+          "echo": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12,
+            "foreground": 12,
+            "events": 12,
+            "residual_with_event": 0,
+            "late_events": 0
+          }
+        },
+        "auto": {
+          "timed": {
+            "samples": 84,
+            "residual": 62,
+            "appended": 62,
+            "next_unclean": 62,
+            "vintr": 84,
+            "foreground": 84,
+            "events": 22,
+            "residual_with_event": 0,
+            "late_events": 0
+          },
+          "echo": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12,
+            "foreground": 12,
+            "events": 12,
+            "residual_with_event": 0,
+            "late_events": 0
+          },
+          "menu": {
+            "samples": 12,
+            "residual": 0,
+            "appended": 0,
+            "next_unclean": 0,
+            "vintr": 12,
+            "foreground": 12,
+            "events": 12,
+            "residual_with_event": 0,
+            "late_events": 0
+          }
+        }
+      },
+      "unsafe": 97
+    }
+  }
+}

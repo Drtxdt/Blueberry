@@ -38,18 +38,19 @@ class ResourceSamplerTests(unittest.TestCase):
                     argv += ['-ReadyAdapterDirectory', folder]
                 result = subprocess.run(argv, capture_output=True, timeout=55)
                 report = json.loads(output.read_text(encoding='utf-8-sig'))
-                if result.returncode:
+                idle_tree_matches = all([item['pid'] for item in sample['processes']] == [pid]
+                                        for sample in report['samples'])
+                if result.returncode or not idle_tree_matches:
                     evidence = root / 'target/resource-sampler-evidence'
                     evidence.mkdir(parents=True, exist_ok=True)
                     retained = evidence / (str(uuid.uuid4()) + '.json')
                     shutil.copyfile(output, retained)
-                    self.fail(f"{report.get('collection_errors')}; raw snapshots: {retained}")
+                    self.fail(f"Expected idle tree matched={idle_tree_matches}, "
+                              f"errors={report.get('collection_errors')}, snapshots saved in {retained}")
                 self.assertTrue(report['warmup_complete'])
                 self.assertTrue(report['measurement_complete'])
                 self.assertGreaterEqual(report['elapsed_seconds'], 10)
                 self.assertTrue(any(len(sample['processes']) > 1 for sample in report['warmup_samples']))
-                self.assertTrue(all([item['pid'] for item in sample['processes']] == [pid]
-                                    for sample in report['samples']))
                 self.assertEqual(report['collection_errors'], [])
                 if require_metadata:
                     self.assertTrue(any(not sample['initialization']['ready']

@@ -27,7 +27,7 @@ pub struct SpecCandidate {
 }
 
 /// The result of applying a command specification to an invocation prefix.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SpecResult {
     pub candidates: Vec<SpecCandidate>,
     pub context: String,

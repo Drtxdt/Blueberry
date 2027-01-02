@@ -1,0 +1,616 @@
+{
+  "diagnostic_only": true,
+  "commit": "221712c48b2f8c2a962152d52c3b3a03b69910ae",
+  "public": {
+    "windows": {
+      "bilingual_edits": 144,
+      "terminal_checks": {
+        "powershell.exe-2.0.0-input": 1,
+        "powershell.exe-2.0.0-startup": 8,
+        "powershell.exe-2.0.0-workflows": 1,
+        "powershell.exe-2.4.5-input": 1,
+        "powershell.exe-2.4.5-startup": 8,
+        "powershell.exe-2.4.5-workflows": 1,
+        "pwsh.exe-2.4.5-input": 1,
+        "pwsh.exe-2.4.5-startup": 8,
+        "pwsh.exe-2.4.5-workflows": 1,
+        "ui": 3
+      },
+      "sha256": {
+        "live": "a74516c9288472c95f40ec4473d913846524ea9ebc4d290d1dc58ed44f0ba459",
+        "powershell.exe-2.0.0-input": "003fc61e1e03ac4a4a21c98de6df1ca44ce2d9d7e7723e11e67146e627abce40",
+        "powershell.exe-2.0.0-startup": "c0192502fc61763f2485722bc8f4fc4ecf0314040468b99f39ff530cbfe8d95d",
+        "powershell.exe-2.0.0-workflows": "437befd1dee6a336f2641103057ac348473908ad9c8578b3590b1a228bfa93fd",
+        "powershell.exe-2.4.5-input": "b10764088443d517c5dc7cb0e08d0a4df25f78c8d77ade5727782349d5cfc5f6",
+        "powershell.exe-2.4.5-startup": "f32fd4a06596651b3fbf165d17676e753a624892c552b051d99cd98a542e7b37",
+        "powershell.exe-2.4.5-workflows": "e1b30a778f82b67a5c4a96994a61ba480a7509b0b4556e599f519a4fc5fa6924",
+        "pwsh.exe-2.4.5-input": "7778193bec6b84347239b5124a6be9a1cd629dcaa42c6135d53e3b1e8239e36f",
+        "pwsh.exe-2.4.5-startup": "5a0c1bee08af3d4776b3db78f7f78877ebf9fd74620510715f3fbe185bbf8bb0",
+        "pwsh.exe-2.4.5-workflows": "8c4f4323dcdbda3ed3a554580846483903c6a90ecebfce4790fa8f54ad23e412",
+        "ui": "1b87bcdffd5146ca2d6fb691d90e1143594708bf16255241ca19bfbffe5fa1de"
+      }
+    },
+    "gnu": {
+      "bilingual_edits": 224,
+      "checks": {
+        "collector": 0,
+        "cpwsh": 0,
+        "clean": 0,
+        "daily": 0,
+        "bash": 0,
+        "fish3": 0,
+        "fish4": 0,
+        "pwsh": 0,
+        "locales": 0,
+        "unix": 0,
+        "unix3": 1,
+        "mux": 0,
+        "mux3": 0
+      },
+      "sha256": {
+        "bash.log": "1480614f4f874258c0750dd189ed1b45af8a65a86cb5d86ec4a4105d070e355e",
+        "clean.log": "256b3525189245119e397f11e13c222af78c9438fafbff7eb1672496de6a2c28",
+        "collector.log": "04f17cfbf77232234d91c63a72b51e69b0c6aa60b7340e450dfd96db0ef74db4",
+        "cpwsh.log": "38bfa5538bec7ea379f66efcce093db1e2c524e1e0d6d9a07467ded64371da2d",
+        "daily.log": "3c1e8b9eb9cddd8e9ed2b312a4dc43411aa1a2427992d283babe78b925bab2a4",
+        "fish3.log": "611cd0f802ef729a42f7889f672da60d9f9e4c14fb5a9c1541fe060c80de5fb9",
+        "fish4.log": "098c7e227b3900b6db448fc58f14d49234cbd0643644e953f6a2b8670242e4ed",
+        "locales.log": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb",
+        "mux.log": "bb3f9becb39ae74551ae4e87d223e5c2e83031bb53c6b55a7c6131a00f6eec75",
+        "mux3.log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+        "pwsh.log": "4aa0d1d6dd56c0ebbda3bc63f54ba56d300f3c7d4b2aec99b3bd7f672c7be3ba",
+        "unix.log": "54e1825eb8f03cd3d8524659f71922c173755141a7439ee3d62c2cc81a90e683",
+        "unix3.log": "84f134bdb6363198871c7618ab8b4917d0e737fffba3268d78e7a676474fcf90",
+        "checks.txt": "762ead4228e98960c389776668c3901422ef11733befb13ac064f1cb7114fb16"
+      },
+      "unix3_failure": "Fish 3 probe marker interrupted by terminal drawing before abandoned Tab reply was checked"
+    }
+  },
+  "fish_witness": {
+    "test_source_sha256": "5e6d298dd5717cd346d6c969ac0457e646c6a81ae9f528b7810e13602deb9cb5",
+    "versions": [
+      "3.3.1",
+      "4.9.3"
+    ],
+    "full_tests_per_version": 7,
+    "initial_sessions_per_version": 1,
+    "additional_sessions_per_version": 12,
+    "abandoned_requests_per_session": 3,
+    "checksums": {
+      "fish3-stale.log": "b2ea389f5f0b1a9e2fa2683ca97626be9ba6d7e6ba7ed7e897529be29ae9bced",
+      "fish3.log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+      "fish4-stale.log": "b2ea389f5f0b1a9e2fa2683ca97626be9ba6d7e6ba7ed7e897529be29ae9bced",
+      "fish4.log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+      "status.txt": "d6e84d37575f0ee9e47638419356a3fe2d62bc3cdd1649c070685c0fbe87625c"
+    }
+  },
+  "nested_release": {
+    "release_exe_sha256": "eaa49fb9d74fface35df5b7c5cf1f6a3064f8cb5e4516679675f5cb36fa79d56",
+    "harness_sha256": "cc49d912e1eb7cc3484e4af061491f15b0996855b4117c268bd152e29b461267",
+    "native_model_sha256": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+    "adapter_sha256": "44e8a6c9c48c10936e9837ffa598463590d6651ad331fceaee387800fd457cd4",
+    "test_source_sha256": "d3403894904f44b7218c3221a2d8263d9f1b58ddab2e9fc2247ba0d64a32f224",
+    "cases": {
+      "ps51-2.0.0-osc": {
+        "attempts": 11,
+        "passed": 11,
+        "immediate_child_incomplete": {
+          "40": 7,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 33,
+        "history": 11,
+        "restored_editor": 11
+      },
+      "ps51-2.0.0-pipe": {
+        "attempts": 11,
+        "passed": 11,
+        "immediate_child_incomplete": {
+          "40": 3,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 33,
+        "history": 11,
+        "restored_editor": 11
+      },
+      "ps51-2.4.5-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 1,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps51-2.4.5-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 1,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps7-2.4.5-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 1,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps7-2.4.5-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 1,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      }
+    },
+    "release_test_source_sha256": "d6da753a00628d3971c09d7a5671c0ad90b340905701af1f6c1b7b742a580b23",
+    "conpty_sha256": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+    "evidence_sha256": "103b6139ec4bd120672724a809bcac38201ef9541a6b94b953de64272283eff1",
+    "observation": "public adapter state, foreground script PID, independent native screen and history",
+    "incompatible_debug_fixture": {
+      "startup_timeouts": 7,
+      "interrupted": 1,
+      "counted_as_resize_trials": 0
+    }
+  },
+  "ci_nested_debug": {
+    "artifact": 18029605040,
+    "workflow": 52239159355,
+    "sha256": "9986b82d174a602bc42d30bc9b72bc9e7b4adf5780ca5c7e9dcd3a6070c0de4d",
+    "model_sha256": "7ffce3f6869584a70b068c88c4296e0b6ea8aa9ae808ad3ba59eae57a540a56d",
+    "cases": {
+      "5.1.20348.6016/2.4.5/pipe": {
+        "debug_exe_sha256": "803e8711c9d30b823d4403ee111d67958fdc5276f6f62c9ab4386bc0771d55a9",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "5.1.20348.6016/2.4.5/osc": {
+        "debug_exe_sha256": "fc474cb2ca48bfd1535dfa773647c8d82f90aed9d64f78f0180037f821f64c61",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "5.1.20348.6016/2.0.0/pipe": {
+        "debug_exe_sha256": "40d56bd793b3fef3e12ed8d9760e4bc3b211866b9c3556cbd913e693bce13f6c",
+        "immediate_child_incomplete_columns": [],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "7.6.11/2.4.5/osc": {
+        "debug_exe_sha256": "35c0c67ed35587f9cc6178fb30b46b562b793fcfa0f45e5a69d47e58c2b9c57b",
+        "immediate_child_incomplete_columns": [],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "5.1.20348.6016/2.0.0/osc": {
+        "debug_exe_sha256": "e5fc720c6d3c6f0698326c7f764843450af7ac7647b815e2a706430c3c0b3501",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      },
+      "7.6.11/2.4.5/pipe": {
+        "debug_exe_sha256": "2c68c52f48f6a0a754435bba7e812551c3c46b12157caf8ed0b162939d11729f",
+        "immediate_child_incomplete_columns": [
+          40
+        ],
+        "verified_pairs": 3,
+        "history": true,
+        "edit_after_resize": true
+      }
+    }
+  },
+  "ci_store": {
+    "archive_sha256": "1c8ab885117244fe849c64e54442decf3cf9a3c097600e26695ecdae50fbf369",
+    "size": 209723,
+    "artifact": 18028031150,
+    "runs": 21,
+    "writers": 336,
+    "released": 1,
+    "denied": 1,
+    "external": 1
+  },
+  "stability": {
+    "current": {
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "product": "EAA49FB9D74FFACE35DF5B7C5CF1F6A3064F8CB5E4516679675F5CB36FA79D56",
+      "commit": "221712c48b2f8c2a962152d52c3b3a03b69910ae",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "pwsh": "7.7.0",
+      "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+      "cases": [
+        {
+          "count": 49,
+          "attempted": 50,
+          "sha256": "530BF53DFFC1D9DF148F16986103A95F7A180C6CB4A0866F00A8B4F7FD035D3B",
+          "success": false,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "name": "interrupt",
+          "target": "direct_terminal",
+          "test_exe_sha256": "372216019ec348358825f6e1697aa864ac0481be14dcc8197e729a50df4d798b"
+        },
+        {
+          "count": 60,
+          "attempted": 60,
+          "sha256": "E89DE8677DBE269A259CE210B6EFFC61065A8DD44A275C25E6002986168398B1",
+          "success": true,
+          "test": "direct_selected_frame_navigation_survives_resize_and_disconnect",
+          "name": "resize",
+          "target": "direct_terminal",
+          "test_exe_sha256": "e9c6363603082df935927fa84411415607ac7277a153ffac333dd3c78f69f688"
+        },
+        {
+          "count": 60,
+          "attempted": 60,
+          "sha256": "6A3F0C1D39C651431EDC5FC7BD743DB77E47A5D5F19CBEB70705A3580D347B57",
+          "success": true,
+          "test": "direct_empty_up_keeps_native_history_until_a_real_edit",
+          "name": "history",
+          "target": "direct_terminal",
+          "test_exe_sha256": "20fe667d02c74853e4a36dd352916c0b6ec6240d326a74cd11bd419445cd755d"
+        },
+        {
+          "count": 60,
+          "attempted": 60,
+          "sha256": "3FF5769457253F7E74B2F014EAB35D8229D9597ECF291A89B873B428F9BC261C",
+          "success": true,
+          "test": "hanging_version_and_help_leave_search_resize_and_exit_responsive",
+          "name": "timeout",
+          "target": "tools_terminal",
+          "test_exe_sha256": "3bb1150b492d3cb93bee27d8dde01b9151e53174bee687a8df118e756a3c708a"
+        }
+      ],
+      "interrupt_sessions": {
+        "sessions": 100,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "bd4c7f35f4bb8ee3f16395a5d1d4e58e23602c0800829399a7cdc5e15aa199cd",
+        "failures": [
+          {
+            "code": "0xE0434352",
+            "matches_powershell_28299_stack": true,
+            "screen_sha256": "1b44be6ccf428cd57c125334380d58cc6cc97d34f080ba66ae1f5c0265539493",
+            "exception_to_handlebreak_sha256": "897237cde5173aafc559e178097f5e0a9d101d7d362d8cd029d29b6829709ee7",
+            "unhandled_to_thread_sha256": "a874f20d1473fa421d41a35e2d2bec352dae113fcdc7e18680ea10f44fdb66a1",
+            "same_as_25bd0735": true,
+            "attempt": 50,
+            "session": 2,
+            "expected": 3,
+            "observed": 2,
+            "menu_enabled": false,
+            "report_sha256": "08bbf657716960a3f5347948a4d977c5d35cb1626acbf1aaf496cf8afdd87eee",
+            "trace_sha256": "3c43668d9cc8b518104650c90f718b22c5b6251ffc1d13e806a08ba59099e474",
+            "adapter_sha256": "e29ec01abddfd5e5eae1730473876e6d807dac90b79e48dc56a3f9efa701751f"
+          }
+        ],
+        "sorted_trace_adapter_pairs_sha256": "e657872722c654a581f0c5697fe9b6f44cad849808eacdb0ece11d435890447e"
+      },
+      "native_control": {
+        "rc": 0,
+        "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+        "commit": "221712c48b2f8c2a962152d52c3b3a03b69910ae",
+        "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "log": "E8CFE99BFA2440E0567C1ED9E9F047DEB880D9FFF5D354CB31E796D0D6687B9D",
+        "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+        "test": "20fe667d02c74853e4a36dd352916c0b6ec6240d326a74cd11bd419445cd755d",
+        "pwsh": "7.7.0",
+        "sessions": 60
+      }
+    },
+    "lts": {
+      "product": "EAA49FB9D74FFACE35DF5B7C5CF1F6A3064F8CB5E4516679675F5CB36FA79D56",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+      "pwsh": "7.6.11",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "commit": "221712c48b2f8c2a962152d52c3b3a03b69910ae",
+      "cases": [
+        {
+          "sha256": "BD705AB5053C759C803C73BBADA131C305E52D22E7847B8BAFD449BEF993A0C3",
+          "count": 20,
+          "attempted": 21,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "name": "interrupt",
+          "target": "direct_terminal",
+          "success": false,
+          "test_exe_sha256": "1e6155fe05b64244e3cf2f0a8a7aa6f4cceb008dead3c91be8d228450133d297"
+        }
+      ],
+      "interrupt_sessions": {
+        "sessions": 41,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "bd4c7f35f4bb8ee3f16395a5d1d4e58e23602c0800829399a7cdc5e15aa199cd",
+        "failures": [
+          {
+            "code": "0xE0434352",
+            "matches_powershell_28299_stack": true,
+            "screen_sha256": "91414ae7061fa3a90de0de9c1bd939cb4bf92c957d93e39bfd74c04f5adb2290",
+            "exception_to_handlebreak_sha256": "897237cde5173aafc559e178097f5e0a9d101d7d362d8cd029d29b6829709ee7",
+            "unhandled_to_thread_sha256": "10ceb711fec35342be1d2e81d9eca0cc6da48b179f16afccabb694b015210b33",
+            "attempt": 21,
+            "session": 1,
+            "expected": 3,
+            "observed": 2,
+            "menu_enabled": false,
+            "report_sha256": "1e5a3848878828f9f6bb7de5b8c25a298fadd295b06b0af5024d5cea791d7a6a",
+            "trace_sha256": "0a32958efc00486c77b5dc48f6d38d9559ff64e12902bf4eb9b90dc6efae5214",
+            "adapter_sha256": "0daa83a2abb6a992fccca11a8ab3058de43494ce35780d282a66ceed2dce35a8"
+          }
+        ],
+        "sorted_trace_adapter_pairs_sha256": "000f5c0e9846eb51d4a9ff1931322ae4e1d8f435f037696f38fb2b1c2093642a"
+      },
+      "native_control": {
+        "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+        "pwsh": "7.6.11",
+        "log": "4153FE6A4521263B99D26B5813B5325C47F55194D5797A85497DC3B4BEEC971A",
+        "rc": 0,
+        "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+        "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "test": "20fe667d02c74853e4a36dd352916c0b6ec6240d326a74cd11bd419445cd755d",
+        "commit": "221712c48b2f8c2a962152d52c3b3a03b69910ae",
+        "sessions": 60
+      }
+    },
+    "ps51-200": {
+      "psrl_dll": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+      "psrl": "56B02111F8C59A67AA10A06C6DED3C014FBC4C0BEE485C51AB71D2D6D81C6D26",
+      "commit": "221712c48b2f8c2a962152d52c3b3a03b69910ae",
+      "cases": [
+        {
+          "attempted": 60,
+          "success": true,
+          "target": "direct_terminal",
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "count": 60,
+          "name": "interrupt",
+          "sha256": "32BD678DD8BC649BC4887423D54D2EC99966C63A11C2DDEDFE9D8C3F3EF2705B",
+          "test_exe_sha256": "8e5b558af06e20fdf9abae64df02a4870977865ee4167845d7766b34a8abe57f"
+        }
+      ],
+      "pwsh": "5.1.26100.10248",
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "product": "EAA49FB9D74FFACE35DF5B7C5CF1F6A3064F8CB5E4516679675F5CB36FA79D56",
+      "interrupt_sessions": {
+        "sessions": 120,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "c6ec4318a052512f0d83b6d3b8090506f3596d81918a28d36a21e3f489ab32e9",
+        "failures": [],
+        "sorted_trace_adapter_pairs_sha256": "5d5ee915ac78f178ea0203e89e6937f2056c39f3b8d178adee6cee9423cf33b6"
+      }
+    },
+    "ps51-245": {
+      "product": "EAA49FB9D74FFACE35DF5B7C5CF1F6A3064F8CB5E4516679675F5CB36FA79D56",
+      "pwsh": "5.1.26100.10248",
+      "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+      "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+      "commit": "221712c48b2f8c2a962152d52c3b3a03b69910ae",
+      "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+      "cases": [
+        {
+          "success": true,
+          "sha256": "69B72A88A4D16662923D28E30579CD3F2179D370FC0342B9A83E8C128BCEECAD",
+          "name": "interrupt",
+          "count": 60,
+          "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+          "attempted": 60,
+          "target": "direct_terminal",
+          "test_exe_sha256": "19ffeb9af2b40d2b5e9d4f92e64c75b227be2f25c58b153eb66ce2359a7edcd5"
+        }
+      ],
+      "interrupt_sessions": {
+        "sessions": 120,
+        "success_readline_begins": 9,
+        "success_exit_code": 0,
+        "transport": "pipe",
+        "editor_dll_sha256": "bd4c7f35f4bb8ee3f16395a5d1d4e58e23602c0800829399a7cdc5e15aa199cd",
+        "failures": [],
+        "sorted_trace_adapter_pairs_sha256": "dd13e82850c03ec94501692f7cafed7c9a39246a136538918979420d9f07e6ba"
+      }
+    }
+  },
+  "revised_nested_observer_debug": {
+    "exe_sha256": "6148c153344b3f8c18ac2971d7977bc63ec7aeb3e9dc62ca2188577d55ff28c6",
+    "harness_sha256": "dffc8d93c4ac538fc00cbfe5ae9f234b3631f0374010d0331429b4bef672b947",
+    "native_model_sha256": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+    "adapter_sha256": "44e8a6c9c48c10936e9837ffa598463590d6651ad331fceaee387800fd457cd4",
+    "test_source_sha256": "c66ae266ccb392c6a9b758be09d04d12511660196fce8a2144a7af6bc78e64a4",
+    "cases": {
+      "ps51-2.0.0-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 1,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps51-2.0.0-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps51-2.4.5-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps51-2.4.5-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps7-2.4.5-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps7-2.4.5-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      }
+    },
+    "private_events": true,
+    "conpty_sha256": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+    "evidence_sha256": "cf2e3234887f0d5ccf614bfc8c34f0b5e31b804c0e7e4da539ce293257f50d3f"
+  },
+  "revised_nested_observer_product": {
+    "exe_sha256": "eaa49fb9d74fface35df5b7c5cf1f6a3064f8cb5e4516679675f5cb36fa79d56",
+    "harness_sha256": "a0a97068621c33694d6b9cdfc5fa91d3c77193caad3cfb80c632aa8dbaf025c5",
+    "native_model_sha256": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+    "adapter_sha256": "44e8a6c9c48c10936e9837ffa598463590d6651ad331fceaee387800fd457cd4",
+    "test_source_sha256": "c66ae266ccb392c6a9b758be09d04d12511660196fce8a2144a7af6bc78e64a4",
+    "cases": {
+      "ps51-2.0.0-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps51-2.0.0-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps51-2.4.5-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps51-2.4.5-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps7-2.4.5-osc": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 1,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      },
+      "ps7-2.4.5-pipe": {
+        "attempts": 1,
+        "passed": 1,
+        "immediate_child_incomplete": {
+          "40": 0,
+          "95": 0,
+          "60": 0
+        },
+        "verified_inner_outer_pairs": 3,
+        "history": 1,
+        "restored_editor": 1
+      }
+    },
+    "private_events": false,
+    "conpty_sha256": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+    "evidence_sha256": "9e4dec3231e9bce53c2c968df512d67e706eeca4a8192de17bce250e4aef4cd1"
+  }
+}

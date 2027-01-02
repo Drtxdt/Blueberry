@@ -472,6 +472,17 @@ try {
 
     $buildIdentity = (& (Join-Path $stagePayload 'blueberry.exe') doctor --json | ConvertFrom-Json).build
     if ($LASTEXITCODE -ne 0 -or -not $buildIdentity.private_editors) { throw 'Executable has no private editor build identity' }
+    # Older executables may still be used to build a rollback package.
+    $editorTree = $buildIdentity.private_editors.PSObject.Properties['direct_module_tree']
+    if ($editorTree) {
+        if ($editorTree.Value -ne 1) { throw 'Unsupported standalone module format' }
+        & (Join-Path $stagePayload 'blueberry.exe') startup stage-package
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot stage the standalone modules' }
+        foreach ($versionName in @('2.0.0','2.4.5')) {
+            $root = "direct-editors/$versionName/PSReadLine/$versionName"
+            $requiredPayload += "$root/direct-bridge.dll", "$root/PSReadLine.psd1", "$root/PSReadLine.psm1"
+        }
+    }
     Copy-ToStage -Source (Join-Path $PSScriptRoot 'blueberry-terminal.cmd') -Stage $stagePayload -RelativePath 'blueberry-terminal.cmd'
     $terminalDependency = $null
     if ($PackageKind -eq 'bundled') {

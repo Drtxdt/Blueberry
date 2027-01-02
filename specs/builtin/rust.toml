@@ -1343,3 +1343,55 @@ positional = "value"
 provider = "rustup.toolchains"
 examples = ["rustup override set nightly"]
 
+[[nodes]]
+path = "rustfmt"
+description = "按 Rust 代码风格格式化源文件"
+detail = "按 Rust 代码风格格式化源文件。"
+positional = "path"
+examples = ["rustfmt --check src/main.rs"]
+keywords = ["按 Rust 代码风格格式化源文件", "rustfmt"]
+[[nodes.options]]
+name = "--check"
+description = "检查格式并保留原文件"
+detail = "检查格式并保留原文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "--edition"
+description = "指定 Rust 语言版本"
+detail = "指定 Rust 语言版本。"
+value_kind = "text"
+values = [
+    { name = "2024", description = "使用 Rust 2024 版语法" },
+    { name = "2021", description = "使用 Rust 2021 版语法" },
+    { name = "2018", description = "使用 Rust 2018 版语法" },
+    { name = "2015", description = "使用 Rust 2015 版语法" },
+]
+[[nodes.options]]
+name = "--config-path"
+description = "读取指定配置文件或目录"
+detail = "读取指定配置文件或目录。"
+value_kind = "path"
+[[nodes.options]]
+name = "--emit"
+description = "设置格式化结果的输出方式"
+detail = "设置格式化结果的输出方式。"
+value_kind = "text"
+values = [
+    { name = "stdout", description = "把结果写到标准输出" },
+    { name = "files", description = "写入源文件" },
+]
+[[nodes.options]]
+name = "--verbose"
+description = "显示处理的文件"
+detail = "显示处理的文件。"
+value_kind = "none"
+[[nodes.options]]
+name = "--version"
+description = "查看版本"
+detail = "查看版本。"
+value_kind = "none"
+[[nodes.options]]
+name = "--help"
+description = "查看可用参数"
+detail = "查看可用参数。"
+value_kind = "none"

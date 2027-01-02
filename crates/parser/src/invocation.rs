@@ -12,6 +12,7 @@ pub enum ArgumentMode {
     #[default]
     PowerShell,
     Posix,
+    Fish,
     NativeStandard,
     NativeLegacy,
 }
@@ -122,6 +123,9 @@ impl Invocation {
 }
 
 pub fn literal(value: &str, mode: ArgumentMode) -> String {
+    if mode == ArgumentMode::Fish {
+        return crate::unix_line::fish_quote(value);
+    }
     if mode == ArgumentMode::Posix {
         return crate::posix::quote(value);
     }

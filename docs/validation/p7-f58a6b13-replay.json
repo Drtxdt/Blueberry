@@ -1,0 +1,13 @@
+{
+  "old_digest": "6d03e3913638de0f5ef89bcf27422c73698cdb627997605b274a2482b41dd340",
+  "source": "3f4d0341f8feec38a86e2d846f0d2200a361213c6f69a6b188e1cef77b6f386a",
+  "new_tool": "a9028ac0401fcf51f11c9d4e438e7b04bcb6ceb52eaa008962d9de7e8fb43d6d",
+  "previous": "caae3f40d5f88b52389a566a47ef083977491e9b09fb81bf29087173d11a7eea",
+  "checker": "b97b3f793db3d7a795ea928a91c4bcfb7ee4877c82693628e6f256e8f6f691fc",
+  "equal": true,
+  "profiles": [
+    "ps7-2.4.5",
+    "ps51-2.0.0",
+    "ps51-2.4.5"
+  ]
+}

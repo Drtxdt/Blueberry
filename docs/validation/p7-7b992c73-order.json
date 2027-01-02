@@ -1,0 +1,6591 @@
+{
+  "diagnostic_only": true,
+  "package": {
+    "commit": "72b499bf03803c0b0242d3065c888fa1b4cc48a0",
+    "tar": "a96c142ee353df1f46e6ee8c571bf018e1d4e5cb1e62815739f7e54fd8fcc5c4",
+    "linux": "dfe43222fe8d583c57955e7b143859e25c740c090f168bc0d278a6c7dba72c84"
+  },
+  "history_sha256": "b3eb54d6bda3fd10166d938f00e2f183114221f3af78cef27d81df7ceba27a23",
+  "sources": {
+    "scripts/diagnose-fish-cancel.py": "ef604f43977ef7878fcccea3b1a182149aea2bf5b7d60f71eeba3091abc56295",
+    "tests/test_unix_benchmark.py": "ae99e8af470a28942869fee0747f3969d1c570b6edb7c3a4f6ae4076f2b9b888",
+    "scripts/benchmark-unix.py": "583f75c5e1f91984c3127dab8b411860fa56094178c3145f6a2f2e3759f0d436",
+    "scripts/unix_pwsh_screen.py": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+    "scripts/unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b",
+    "scripts/diagnose-fish-f6.py": "f758ddfca841942ff28f9f5324ee7e68975a5ad85280acb27b8220c59fef0f4c",
+    "scripts/diagnose-fish-input.py": "04583670c1487d048745ccf62eea14207db2b294b4ef2b46da32101b2a0b727c",
+    "scripts/test-pwsh-ide.py": "5222b49268253619ad06c177c633fbd60fb594901f96309695a131d681939b37",
+    "scripts/check-fish4-package.py": "1f66831572e8d641766d9404ba109b0beb8029e7eb1f1f71af46b12a1fcd0428",
+    "scripts/test-unix-benchmarks.py": "ec2f2e96a6a73575dd6ec91b2a4cf665222785445e9d606866b3a76a6e3f025d",
+    "scripts/diagnose-fish-order.py": "ce52761d5665be6b0472cd51699a42b3dd448ccd1db8095b92997014a5b30efe",
+    "scripts/measure-linux-package.py": "cf682568c7c2c65983371d4ca7a5755569717564f7d3a67aa8214934019ec0d7",
+    "scripts/verify-unix-benchmarks.py": "c5e0d6ac9cede8ca10e4233538a0ce1f89be0d51c0abf396c5408f98907839f1"
+  },
+  "auditor": "26411d605762d3bd0c2849ec5589af1bc2eaff34b74a7ef1fd23fa4e41e76974",
+  "tests": {
+    "collector": 18,
+    "package": 9
+  },
+  "batches": {
+    "clocks": {
+      "sha256": "60cc72f05c020394d6230de26c118055a6c876552796e86b4f74b9af39f338ea",
+      "order": "ABDCBCADCDBADACBBCADABDCDACBCDBA",
+      "arms": {
+        "A": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 41,
+            "per_position_median": [
+              8.027387,
+              9.380386000000001,
+              9.652984499999999,
+              8.907049,
+              6.312711999999999,
+              7.321947,
+              6.595822500000001,
+              8.271545,
+              8.131407,
+              8.028986999999999
+            ],
+            "metrics": {
+              "first": {
+                "slower": 4,
+                "median_difference": 0.17288749999999964,
+                "median": 8.2143175
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": 0.2638109999999998,
+                "median": 7.51263
+              },
+              "gap": {
+                "slower": 2,
+                "median_difference": -0.06184100000000026,
+                "median": 0.5533259999999998
+              }
+            }
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              4.0230585,
+              5.5258305,
+              6.1124025,
+              5.027713,
+              5.0198875,
+              3.7990025,
+              3.868074,
+              4.807384,
+              4.1247275,
+              4.045128
+            ],
+            "metrics": {
+              "first": {
+                "slower": 5,
+                "median_difference": 0.7175285000000002,
+                "median": 4.6368275
+              },
+              "echo": {
+                "slower": 5,
+                "median_difference": 0.5339825000000001,
+                "median": 4.0126185
+              },
+              "gap": {
+                "slower": 6,
+                "median_difference": 0.09141949999999999,
+                "median": 0.6163714999999999
+              }
+            }
+          }
+        },
+        "B": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 56,
+            "per_position_median": [
+              9.130958,
+              9.215800000000002,
+              9.8724475,
+              10.2081115,
+              10.9247725,
+              9.1639745,
+              9.863432,
+              10.044341,
+              9.261496,
+              9.3125785
+            ],
+            "metrics": {
+              "first": {
+                "slower": 6,
+                "median_difference": 1.6799005000000005,
+                "median": 9.4093935
+              },
+              "echo": {
+                "slower": 6,
+                "median_difference": 1.8462959999999988,
+                "median": 8.889666
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.08102549999999953,
+                "median": 0.6569910000000005
+              }
+            }
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 1,
+            "per_position_median": [
+              4.377363000000001,
+              5.43843,
+              4.9079,
+              5.1376314999999995,
+              4.787043499999999,
+              4.918433,
+              4.678811,
+              5.276955,
+              5.748773,
+              5.6655895
+            ],
+            "metrics": {
+              "first": {
+                "slower": 3,
+                "median_difference": -0.33288350000000033,
+                "median": 5.1577965
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": -0.14628050000000004,
+                "median": 4.4352925
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.09646050000000028,
+                "median": 0.6393655000000003
+              }
+            }
+          }
+        },
+        "D": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 47,
+            "per_position_median": [
+              8.861206,
+              7.976050000000001,
+              6.667536,
+              7.9457965,
+              10.6331125,
+              8.884281,
+              7.945997,
+              9.6486175,
+              8.7913545,
+              8.8396715
+            ],
+            "metrics": {
+              "first": {
+                "slower": 7,
+                "median_difference": 2.5408400000000007,
+                "median": 8.382794
+              },
+              "echo": {
+                "slower": 7,
+                "median_difference": 2.4921359999999995,
+                "median": 7.683369000000001
+              },
+              "gap": {
+                "slower": 5,
+                "median_difference": 0.02673649999999972,
+                "median": 0.601159
+              }
+            }
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              5.113518,
+              4.4466625,
+              4.5598735,
+              3.9270265,
+              5.297082,
+              4.9108135,
+              4.469268,
+              4.9672395,
+              5.147190999999999,
+              4.982839
+            ],
+            "metrics": {
+              "first": {
+                "slower": 7,
+                "median_difference": 0.4485234999999994,
+                "median": 4.790511
+              },
+              "echo": {
+                "slower": 7,
+                "median_difference": 0.46267449999999943,
+                "median": 4.168359499999999
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.07682749999999938,
+                "median": 0.6307675000000001
+              }
+            }
+          }
+        },
+        "C": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 56,
+            "per_position_median": [
+              9.0775995,
+              7.9292485,
+              9.3902375,
+              8.4610045,
+              8.921052,
+              10.42099,
+              10.592312,
+              9.6432985,
+              10.5193945,
+              10.3335395
+            ],
+            "metrics": {
+              "first": {
+                "slower": 4,
+                "median_difference": -0.4972279999999998,
+                "median": 9.6225335
+              },
+              "echo": {
+                "slower": 3,
+                "median_difference": -0.5358239999999999,
+                "median": 8.96917
+              },
+              "gap": {
+                "slower": 4,
+                "median_difference": -0.02527999999999997,
+                "median": 0.6646344999999996
+              }
+            }
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 3,
+            "per_position_median": [
+              5.7882315,
+              5.2199095,
+              4.9385415,
+              5.7463355,
+              6.030277,
+              5.838214499999999,
+              6.342773,
+              6.1916255,
+              6.1105355,
+              5.383528
+            ],
+            "metrics": {
+              "first": {
+                "slower": 5,
+                "median_difference": 0.79487,
+                "median": 5.8591394999999995
+              },
+              "echo": {
+                "slower": 5,
+                "median_difference": 0.8223919999999998,
+                "median": 5.088194
+              },
+              "gap": {
+                "slower": 2,
+                "median_difference": -0.1255879999999996,
+                "median": 0.7493145000000001
+              }
+            }
+          }
+        }
+      },
+      "sessions": [
+        {
+          "index": 1,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.381798,
+                "other_nine": 5.190462
+              },
+              "echo": {
+                "fifth": 5.972481,
+                "other_nine": 4.587535
+              },
+              "gap": {
+                "fifth": 0.4093169999999997,
+                "other_nine": 0.4498879999999996
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.837872,
+                "other_nine": 3.365847
+              },
+              "echo": {
+                "fifth": 2.417991,
+                "other_nine": 2.867354
+              },
+              "gap": {
+                "fifth": 0.41988100000000017,
+                "other_nine": 0.5713320000000002
+              }
+            }
+          },
+          "raw_sha256": "7aee4e997cf250c3c62210e586bfbc6ee026e417c0e2ed21a80ea2ec99e7afda"
+        },
+        {
+          "index": 2,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.112838,
+                "other_nine": 9.284316
+              },
+              "echo": {
+                "fifth": 7.6847,
+                "other_nine": 8.439915
+              },
+              "gap": {
+                "fifth": 0.4281379999999997,
+                "other_nine": 0.5562339999999999
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.838087,
+                "other_nine": 5.396969
+              },
+              "echo": {
+                "fifth": 4.202194,
+                "other_nine": 4.656556
+              },
+              "gap": {
+                "fifth": 0.6358929999999994,
+                "other_nine": 0.7515290000000006
+              }
+            }
+          },
+          "raw_sha256": "6cbd3a99577a4e2247896ce411003467308a8b220169b2b87b042613d7049bba"
+        },
+        {
+          "index": 3,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.243714,
+                "other_nine": 7.04216
+              },
+              "echo": {
+                "fifth": 6.674852,
+                "other_nine": 6.53606
+              },
+              "gap": {
+                "fifth": 0.5688620000000002,
+                "other_nine": 0.5061
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.123072,
+                "other_nine": 3.971517
+              },
+              "echo": {
+                "fifth": 2.630887,
+                "other_nine": 3.306187
+              },
+              "gap": {
+                "fifth": 0.4921850000000001,
+                "other_nine": 0.66533
+              }
+            }
+          },
+          "raw_sha256": "ee433a6b264f9069d63690c8361f956dc8b8dd12d767cbfb16fd62f4827be837"
+        },
+        {
+          "index": 4,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.142213,
+                "other_nine": 7.951407
+              },
+              "echo": {
+                "fifth": 7.497184,
+                "other_nine": 7.328433
+              },
+              "gap": {
+                "fifth": 0.6450290000000001,
+                "other_nine": 0.6044370000000008
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.067268,
+                "other_nine": 5.009658
+              },
+              "echo": {
+                "fifth": 5.405053,
+                "other_nine": 4.333794
+              },
+              "gap": {
+                "fifth": 0.6622150000000007,
+                "other_nine": 0.7307009999999998
+              }
+            }
+          },
+          "raw_sha256": "cf7718c2e1d920dfee55fb89ceccc3d3672e81fc853ae42c4c4afdf55514b6e6"
+        },
+        {
+          "index": 5,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 11.961866,
+                "other_nine": 9.24269
+              },
+              "echo": {
+                "fifth": 11.427768,
+                "other_nine": 8.469494
+              },
+              "gap": {
+                "fifth": 0.5340980000000002,
+                "other_nine": 0.568052999999999
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.833029,
+                "other_nine": 4.827591
+              },
+              "echo": {
+                "fifth": 4.992183,
+                "other_nine": 4.228562
+              },
+              "gap": {
+                "fifth": 0.840846,
+                "other_nine": 0.5633090000000003
+              }
+            }
+          },
+          "raw_sha256": "5d729d25143d9c9327b155bdd9615575a1f2ae2dd003cd0a26175cfc5f5f96e9"
+        },
+        {
+          "index": 6,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 12.192701,
+                "other_nine": 10.401092
+              },
+              "echo": {
+                "fifth": 11.521085,
+                "other_nine": 9.490567
+              },
+              "gap": {
+                "fifth": 0.6716160000000002,
+                "other_nine": 0.7420299999999997
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.957918,
+                "other_nine": 6.094737
+              },
+              "echo": {
+                "fifth": 4.431816,
+                "other_nine": 5.33248
+              },
+              "gap": {
+                "fifth": 0.5261019999999998,
+                "other_nine": 0.7728050000000004
+              }
+            }
+          },
+          "raw_sha256": "4274644f2276a5955799e7e09e9b64201b05fd046e78e6b35f37d92186066936"
+        },
+        {
+          "index": 7,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.152709,
+                "other_nine": 8.371261
+              },
+              "echo": {
+                "fifth": 7.545217,
+                "other_nine": 7.73561
+              },
+              "gap": {
+                "fifth": 0.6074919999999997,
+                "other_nine": 0.6198670000000002
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.415955,
+                "other_nine": 5.302571
+              },
+              "echo": {
+                "fifth": 2.787168,
+                "other_nine": 4.853119
+              },
+              "gap": {
+                "fifth": 0.628787,
+                "other_nine": 0.5671109999999999
+              }
+            }
+          },
+          "raw_sha256": "0206d4c52e3f66239f9d52c8492f65334a5801b11c06260da7f02360f445daf4"
+        },
+        {
+          "index": 8,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.031994,
+                "other_nine": 8.057261
+              },
+              "echo": {
+                "fifth": 6.429616,
+                "other_nine": 7.602742
+              },
+              "gap": {
+                "fifth": 0.6023779999999999,
+                "other_nine": 0.5607160000000002
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.874152,
+                "other_nine": 4.310099
+              },
+              "echo": {
+                "fifth": 4.170417,
+                "other_nine": 3.560143
+              },
+              "gap": {
+                "fifth": 0.703735,
+                "other_nine": 0.5639209999999997
+              }
+            }
+          },
+          "raw_sha256": "c585d15880b8ce14dce39ee1467a8adf9f2bda033d85c1bcfda4f503fac3e72d"
+        },
+        {
+          "index": 9,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.358892,
+                "other_nine": 9.400813
+              },
+              "echo": {
+                "fifth": 9.491867,
+                "other_nine": 8.744531
+              },
+              "gap": {
+                "fifth": 0.8670250000000017,
+                "other_nine": 0.6612339999999994
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.993286,
+                "other_nine": 5.422047
+              },
+              "echo": {
+                "fifth": 5.310772,
+                "other_nine": 4.737247
+              },
+              "gap": {
+                "fifth": 0.6825140000000003,
+                "other_nine": 0.6848000000000001
+              }
+            }
+          },
+          "raw_sha256": "2fd363c639494464e4baec76c562ecea6e15c6c8afb80b4bb1ee007484248be5"
+        },
+        {
+          "index": 10,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.975573,
+                "other_nine": 8.597152
+              },
+              "echo": {
+                "fifth": 10.418826,
+                "other_nine": 8.05821
+              },
+              "gap": {
+                "fifth": 0.5567470000000014,
+                "other_nine": 0.6368400000000003
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.239951,
+                "other_nine": 5.144529
+              },
+              "echo": {
+                "fifth": 4.689153,
+                "other_nine": 4.45416
+              },
+              "gap": {
+                "fifth": 0.5507979999999995,
+                "other_nine": 0.6903690000000005
+              }
+            }
+          },
+          "raw_sha256": "0493efed1088a595905b3066320bae9828304cf0f0a6bb73e22fb8a5072f5c08"
+        },
+        {
+          "index": 11,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 14.220178,
+                "other_nine": 10.460622
+              },
+              "echo": {
+                "fifth": 13.154981,
+                "other_nine": 9.602789
+              },
+              "gap": {
+                "fifth": 1.0651970000000013,
+                "other_nine": 0.7116579999999999
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.228735,
+                "other_nine": 5.971653
+              },
+              "echo": {
+                "fifth": 5.246257,
+                "other_nine": 5.207063
+              },
+              "gap": {
+                "fifth": 0.9824780000000004,
+                "other_nine": 0.7243769999999996
+              }
+            }
+          },
+          "raw_sha256": "11b4a4686ef7a472251b357743bbb8de339341fd3525c549ac015e676269dbaf"
+        },
+        {
+          "index": 12,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.281948,
+                "other_nine": 9.618299
+              },
+              "echo": {
+                "fifth": 3.86841,
+                "other_nine": 8.803742
+              },
+              "gap": {
+                "fifth": 0.41353799999999996,
+                "other_nine": 0.5317990000000012
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.62382,
+                "other_nine": 5.868999
+              },
+              "echo": {
+                "fifth": 5.611256,
+                "other_nine": 5.099574
+              },
+              "gap": {
+                "fifth": 1.0125640000000002,
+                "other_nine": 0.7358750000000001
+              }
+            }
+          },
+          "raw_sha256": "8a855d69d6c4f678ba4cdcd9aaf7bc3dc679aba75304ce4f9d98689ae2fe8d70"
+        },
+        {
+          "index": 13,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 11.919465,
+                "other_nine": 7.94018
+              },
+              "echo": {
+                "fifth": 11.212718,
+                "other_nine": 7.198529
+              },
+              "gap": {
+                "fifth": 0.706747,
+                "other_nine": 0.6949360000000002
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.354213,
+                "other_nine": 5.021219
+              },
+              "echo": {
+                "fifth": 4.750227,
+                "other_nine": 4.435152
+              },
+              "gap": {
+                "fifth": 0.6039859999999999,
+                "other_nine": 0.6591869999999993
+              }
+            }
+          },
+          "raw_sha256": "aaea0c978207a8f9ad46023aaa9824f77be8da6a3b4b7f9368927e7b0ebe2558"
+        },
+        {
+          "index": 14,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 5.54886,
+                "other_nine": 10.273185
+              },
+              "echo": {
+                "fifth": 5.133605,
+                "other_nine": 9.385101
+              },
+              "gap": {
+                "fifth": 0.41525500000000015,
+                "other_nine": 0.6860909999999993
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.679775,
+                "other_nine": 4.723838
+              },
+              "echo": {
+                "fifth": 5.923065,
+                "other_nine": 4.031766
+              },
+              "gap": {
+                "fifth": 0.75671,
+                "other_nine": 0.6998489999999995
+              }
+            }
+          },
+          "raw_sha256": "e907048992cf8c2020f698882cbfaa165f67993dc159752a76e62427fede08d3"
+        },
+        {
+          "index": 15,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.259315,
+                "other_nine": 10.452123
+              },
+              "echo": {
+                "fifth": 3.824433,
+                "other_nine": 9.545085
+              },
+              "gap": {
+                "fifth": 0.434882,
+                "other_nine": 0.7965800000000005
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 7.733775,
+                "other_nine": 4.255527
+              },
+              "echo": {
+                "fifth": 6.734183,
+                "other_nine": 3.67161
+              },
+              "gap": {
+                "fifth": 0.9995919999999998,
+                "other_nine": 0.6852110000000002
+              }
+            }
+          },
+          "raw_sha256": "49a88226e91d728ca8344dfee59e96953c73b5622fc5699dc3c9323a378cc9bb"
+        },
+        {
+          "index": 16,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.887679,
+                "other_nine": 9.247054
+              },
+              "echo": {
+                "fifth": 9.404257,
+                "other_nine": 8.469718
+              },
+              "gap": {
+                "fifth": 0.4834220000000009,
+                "other_nine": 0.7474290000000003
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.736,
+                "other_nine": 5.483838
+              },
+              "echo": {
+                "fifth": 4.115588,
+                "other_nine": 4.433025
+              },
+              "gap": {
+                "fifth": 0.620412,
+                "other_nine": 0.7353480000000001
+              }
+            }
+          },
+          "raw_sha256": "cf5f46008b36e60db76efe27cf1126037cacff79aed9ba6319f5729d23df1a6b"
+        },
+        {
+          "index": 17,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.777463,
+                "other_nine": 9.71916
+              },
+              "echo": {
+                "fifth": 4.255991,
+                "other_nine": 8.805436
+              },
+              "gap": {
+                "fifth": 0.5214720000000002,
+                "other_nine": 0.7419250000000002
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.237294,
+                "other_nine": 5.240156
+              },
+              "echo": {
+                "fifth": 1.95563,
+                "other_nine": 4.43756
+              },
+              "gap": {
+                "fifth": 0.2816639999999999,
+                "other_nine": 0.7193809999999994
+              }
+            }
+          },
+          "raw_sha256": "819f310f653738263eb285e596b5ab72939571dc4fd2421fc8de3fb3d68386b5"
+        },
+        {
+          "index": 18,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.659449,
+                "other_nine": 10.643239
+              },
+              "echo": {
+                "fifth": 9.858634,
+                "other_nine": 9.975204
+              },
+              "gap": {
+                "fifth": 0.800815,
+                "other_nine": 0.7715840000000007
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 8.441595,
+                "other_nine": 6.115512
+              },
+              "echo": {
+                "fifth": 7.453695,
+                "other_nine": 5.361719
+              },
+              "gap": {
+                "fifth": 0.9878999999999998,
+                "other_nine": 0.7537929999999999
+              }
+            }
+          },
+          "raw_sha256": "5088605905075cd18be28700bbb3ae774bee1b425fb6b1129d6eaa740cd11ecd"
+        },
+        {
+          "index": 19,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 13.144497,
+                "other_nine": 10.59796
+              },
+              "echo": {
+                "fifth": 12.39292,
+                "other_nine": 9.763272
+              },
+              "gap": {
+                "fifth": 0.7515769999999993,
+                "other_nine": 0.8346879999999999
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 7.593363,
+                "other_nine": 6.257521
+              },
+              "echo": {
+                "fifth": 6.679225,
+                "other_nine": 5.424181
+              },
+              "gap": {
+                "fifth": 0.9141380000000003,
+                "other_nine": 0.7432240000000006
+              }
+            }
+          },
+          "raw_sha256": "ac357b147e9b170e979f28c4dfaf49cc5decdf720e626a1ab97dd1d50df919e9"
+        },
+        {
+          "index": 20,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 13.061809,
+                "other_nine": 8.055077
+              },
+              "echo": {
+                "fifth": 12.273572,
+                "other_nine": 7.425289
+              },
+              "gap": {
+                "fifth": 0.7882370000000005,
+                "other_nine": 0.623227
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.400393,
+                "other_nine": 5.495464
+              },
+              "echo": {
+                "fifth": 5.854895,
+                "other_nine": 4.845047
+              },
+              "gap": {
+                "fifth": 0.5454980000000003,
+                "other_nine": 0.788297
+              }
+            }
+          },
+          "raw_sha256": "801b78579fc4cb694af4e2844667aa3afc2d9c9bb22b0bd8cc5cefe4e9dbda4a"
+        },
+        {
+          "index": 21,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 13.282605,
+                "other_nine": 9.104103
+              },
+              "echo": {
+                "fifth": 12.261784,
+                "other_nine": 8.616433
+              },
+              "gap": {
+                "fifth": 1.0208209999999998,
+                "other_nine": 0.5494199999999996
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 7.938523,
+                "other_nine": 5.395859
+              },
+              "echo": {
+                "fifth": 6.862674,
+                "other_nine": 4.52233
+              },
+              "gap": {
+                "fifth": 1.0758489999999998,
+                "other_nine": 0.6726580000000002
+              }
+            }
+          },
+          "raw_sha256": "230671f38e10087012a83d3f37ef402a36de39442e959ad2dfce7772349d8109"
+        },
+        {
+          "index": 22,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 13.582179,
+                "other_nine": 10.838348
+              },
+              "echo": {
+                "fifth": 12.589265,
+                "other_nine": 9.831212
+              },
+              "gap": {
+                "fifth": 0.9929140000000007,
+                "other_nine": 0.7185290000000002
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 8.442796,
+                "other_nine": 4.783035
+              },
+              "echo": {
+                "fifth": 7.513348,
+                "other_nine": 4.022689
+              },
+              "gap": {
+                "fifth": 0.9294479999999998,
+                "other_nine": 0.790953
+              }
+            }
+          },
+          "raw_sha256": "5c1ae1748122fb671bf09ed980cd8863db737ae9b3080a045cd7b5784aba0b5f"
+        },
+        {
+          "index": 23,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 14.754161,
+                "other_nine": 10.09506
+              },
+              "echo": {
+                "fifth": 14.052976,
+                "other_nine": 9.305833
+              },
+              "gap": {
+                "fifth": 0.7011850000000006,
+                "other_nine": 0.7287800000000004
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.252836,
+                "other_nine": 4.787472
+              },
+              "echo": {
+                "fifth": 5.378704,
+                "other_nine": 4.163324
+              },
+              "gap": {
+                "fifth": 0.8741320000000004,
+                "other_nine": 0.5425139999999997
+              }
+            }
+          },
+          "raw_sha256": "9261ebbb0f54b964b2f2abe481f194a78a154109d788901875feee4dfdb4eb55"
+        },
+        {
+          "index": 24,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.115399,
+                "other_nine": 10.046506
+              },
+              "echo": {
+                "fifth": 6.676392,
+                "other_nine": 9.359468
+              },
+              "gap": {
+                "fifth": 0.43900700000000015,
+                "other_nine": 0.6513359999999988
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 7.63315,
+                "other_nine": 6.614649
+              },
+              "echo": {
+                "fifth": 6.994735,
+                "other_nine": 5.799666
+              },
+              "gap": {
+                "fifth": 0.6384149999999993,
+                "other_nine": 0.8248480000000002
+              }
+            }
+          },
+          "raw_sha256": "1a50bfbdff8908080e2e281363aa4ed8cfd37830e52b3f4612994bd38b232647"
+        },
+        {
+          "index": 25,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.290652,
+                "other_nine": 9.715486
+              },
+              "echo": {
+                "fifth": 9.952639,
+                "other_nine": 9.142482
+              },
+              "gap": {
+                "fifth": 0.3380130000000001,
+                "other_nine": 0.7096679999999989
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.723478,
+                "other_nine": 5.463938
+              },
+              "echo": {
+                "fifth": 5.137718,
+                "other_nine": 4.926212
+              },
+              "gap": {
+                "fifth": 0.5857600000000005,
+                "other_nine": 0.6842139999999999
+              }
+            }
+          },
+          "raw_sha256": "085712ad121e4468a1544b35d4b42eba644e454bdf50991f21907b378847b7c4"
+        },
+        {
+          "index": 26,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.243626,
+                "other_nine": 8.755109
+              },
+              "echo": {
+                "fifth": 5.631918,
+                "other_nine": 8.226775
+              },
+              "gap": {
+                "fifth": 0.6117080000000001,
+                "other_nine": 0.5697489999999998
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.9462,
+                "other_nine": 4.370301
+              },
+              "echo": {
+                "fifth": 2.406914,
+                "other_nine": 3.820717
+              },
+              "gap": {
+                "fifth": 0.5392860000000002,
+                "other_nine": 0.6053389999999998
+              }
+            }
+          },
+          "raw_sha256": "c51788d27a565e65ad4ef67d0d4b2f2743a9cfcf025f073686c03e77f333a352"
+        },
+        {
+          "index": 27,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.466603,
+                "other_nine": 9.477269
+              },
+              "echo": {
+                "fifth": 7.898001,
+                "other_nine": 8.960575
+              },
+              "gap": {
+                "fifth": 0.5686019999999994,
+                "other_nine": 0.5638570000000005
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.928201,
+                "other_nine": 5.757398
+              },
+              "echo": {
+                "fifth": 4.364676,
+                "other_nine": 5.078052
+              },
+              "gap": {
+                "fifth": 0.5635249999999994,
+                "other_nine": 0.7462149999999994
+              }
+            }
+          },
+          "raw_sha256": "0326d0354155440114cc0a60f5ebdd97cc09ffa94868daeb346a7c4e43c1ee06"
+        },
+        {
+          "index": 28,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 13.540115,
+                "other_nine": 10.485337
+              },
+              "echo": {
+                "fifth": 12.519259,
+                "other_nine": 9.545469
+              },
+              "gap": {
+                "fifth": 1.0208560000000002,
+                "other_nine": 0.9071090000000002
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.667108,
+                "other_nine": 5.512329
+              },
+              "echo": {
+                "fifth": 2.106131,
+                "other_nine": 4.679828
+              },
+              "gap": {
+                "fifth": 0.5609769999999998,
+                "other_nine": 0.6389620000000003
+              }
+            }
+          },
+          "raw_sha256": "f8241cf15b6711f6ee1b5f12ae8cb72f8a677390c74817af18da9c785a53997e"
+        },
+        {
+          "index": 29,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.375501,
+                "other_nine": 10.637697
+              },
+              "echo": {
+                "fifth": 8.733524,
+                "other_nine": 9.688602
+              },
+              "gap": {
+                "fifth": 0.6419770000000007,
+                "other_nine": 0.6972819999999995
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.112058,
+                "other_nine": 5.463736
+              },
+              "echo": {
+                "fifth": 3.608869,
+                "other_nine": 4.597582
+              },
+              "gap": {
+                "fifth": 0.5031890000000003,
+                "other_nine": 0.7924560000000005
+              }
+            }
+          },
+          "raw_sha256": "40bb8cab56ba206e97b6d9b4d8e31667b3e047e57d1fc476c49fef8b452c84f7"
+        },
+        {
+          "index": 30,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.55155,
+                "other_nine": 4.848291
+              },
+              "echo": {
+                "fifth": 7.106638,
+                "other_nine": 4.482982
+              },
+              "gap": {
+                "fifth": 0.44491199999999953,
+                "other_nine": 0.3653089999999999
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.046497,
+                "other_nine": 2.983728
+              },
+              "echo": {
+                "fifth": 3.438648,
+                "other_nine": 2.676412
+              },
+              "gap": {
+                "fifth": 0.6078489999999994,
+                "other_nine": 0.3916400000000002
+              }
+            }
+          },
+          "raw_sha256": "65422082bc6bd7716a338fb6fad78414abb5584413cb3a682ed068019ecbcb19"
+        },
+        {
+          "index": 31,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.338794,
+                "other_nine": 4.053177
+              },
+              "echo": {
+                "fifth": 4.045424,
+                "other_nine": 3.442726
+              },
+              "gap": {
+                "fifth": 0.29337000000000035,
+                "other_nine": 0.5146480000000002
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.221062,
+                "other_nine": 2.327947
+              },
+              "echo": {
+                "fifth": 1.969741,
+                "other_nine": 1.944865
+              },
+              "gap": {
+                "fifth": 0.2513209999999999,
+                "other_nine": 0.46282999999999985
+              }
+            }
+          },
+          "raw_sha256": "cfee73b39550f8fe9f7de1f0c8ed6b2de55a37cd2a059a3a982435f437e0fad3"
+        },
+        {
+          "index": 32,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.381101,
+                "other_nine": 3.816774
+              },
+              "echo": {
+                "fifth": 4.132089,
+                "other_nine": 3.414074
+              },
+              "gap": {
+                "fifth": 0.24901200000000046,
+                "other_nine": 0.41778400000000016
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.95916,
+                "other_nine": 2.278924
+              },
+              "echo": {
+                "fifth": 2.4084,
+                "other_nine": 1.852117
+              },
+              "gap": {
+                "fifth": 0.5507599999999999,
+                "other_nine": 0.429597
+              }
+            }
+          },
+          "raw_sha256": "e3a84e6d3ea35934dbb872a33f4016af7c16e92ff6439eb5fb9cfb87b1639ad6"
+        }
+      ],
+      "replayer": "c8080774d644758f8499ca30cf196d193a6320d61cabbfd2e23b51d7d315e189",
+      "probe": "50904fd27ec99b682e3a30f361eadaf1bc98a069644455fb9a37b4f0cd2e5f43",
+      "plan": "df7ca95491aef054f381f8e79d5d2819426dbd0649049c6fb162e19bd7e16462",
+      "index": "bb0cf8a2b7338ccfde9688075a0a65fb84cc7b5ec68a2f139db2a9360d0e5a1b"
+    },
+    "counters": {
+      "sha256": "1906e0799d2d14702d4c952bc829a9e1b23067ca458feeec28427d5805849e50",
+      "order": "ABDCBCADCDBADACBBCADABDCDACBCDBA",
+      "arms": {
+        "A": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 20,
+            "per_position_median": [
+              5.6235075000000005,
+              4.865249,
+              6.157489,
+              5.227378,
+              4.6097909999999995,
+              4.587820000000001,
+              5.7108095,
+              6.8361625,
+              6.5023409999999995,
+              6.61097
+            ],
+            "metrics": {
+              "first": {
+                "slower": 4,
+                "median_difference": -0.30437349999999963,
+                "median": 5.430103
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": -0.0065390000000000725,
+                "median": 4.9473325
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.07416849999999986,
+                "median": 0.4876885000000002
+              },
+              "cpu": {
+                "slower": 4,
+                "median_difference": 0.028999999999999693,
+                "median": 4.94115
+              },
+              "wait": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              4.575393500000001,
+              3.380326,
+              3.017017,
+              3.1249070000000003,
+              3.0461739999999997,
+              2.5363844999999996,
+              3.330484,
+              3.6719524999999997,
+              4.0603915,
+              3.9281505
+            ],
+            "metrics": {
+              "first": {
+                "slower": 4,
+                "median_difference": 0.03258849999999991,
+                "median": 3.2471500000000004
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": 0.10660299999999978,
+                "median": 2.7885035
+              },
+              "gap": {
+                "slower": 2,
+                "median_difference": -0.062068500000000304,
+                "median": 0.5686384999999999
+              },
+              "cpu": {
+                "slower": 4,
+                "median_difference": 0.07850000000000013,
+                "median": 2.69735
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        },
+        "B": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 18,
+            "per_position_median": [
+              6.1626335,
+              6.2434765,
+              6.382791,
+              4.864727500000001,
+              7.1643194999999995,
+              3.811109,
+              3.8549984999999998,
+              4.569827999999999,
+              5.183361,
+              6.2396735
+            ],
+            "metrics": {
+              "first": {
+                "slower": 7,
+                "median_difference": 1.2692325000000002,
+                "median": 5.346553999999999
+              },
+              "echo": {
+                "slower": 7,
+                "median_difference": 1.3281745000000003,
+                "median": 4.8201339999999995
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.038190999999999864,
+                "median": 0.4830314999999994
+              },
+              "cpu": {
+                "slower": 8,
+                "median_difference": 1.4103499999999993,
+                "median": 4.768700000000001
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              3.9279545000000002,
+              3.106724,
+              4.5249655,
+              3.929748,
+              4.816973000000001,
+              4.018238,
+              2.6604905,
+              3.1332345000000004,
+              2.7287654999999997,
+              3.997076
+            ],
+            "metrics": {
+              "first": {
+                "slower": 6,
+                "median_difference": 0.5975910000000002,
+                "median": 3.414836
+              },
+              "echo": {
+                "slower": 7,
+                "median_difference": 0.6928690000000002,
+                "median": 2.96173
+              },
+              "gap": {
+                "slower": 5,
+                "median_difference": 0.015571500000000293,
+                "median": 0.529677
+              },
+              "cpu": {
+                "slower": 7,
+                "median_difference": 0.6919999999999998,
+                "median": 2.93745
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 2,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        },
+        "D": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 13,
+            "per_position_median": [
+              4.4624175,
+              5.344868,
+              6.969193499999999,
+              5.683091,
+              6.5747785,
+              5.939026500000001,
+              6.1844355,
+              4.980395,
+              7.085307,
+              6.6062785
+            ],
+            "metrics": {
+              "first": {
+                "slower": 6,
+                "median_difference": 0.7941395,
+                "median": 5.939026500000001
+              },
+              "echo": {
+                "slower": 7,
+                "median_difference": 0.7699515000000003,
+                "median": 5.422376
+              },
+              "gap": {
+                "slower": 2,
+                "median_difference": -0.016152000000000166,
+                "median": 0.49838100000000063
+              },
+              "cpu": {
+                "slower": 7,
+                "median_difference": 0.7984499999999999,
+                "median": 5.35655
+              },
+              "wait": {
+                "slower": 2,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              2.657119,
+              2.9643575,
+              3.9040795,
+              4.0242305,
+              3.777044,
+              2.9685045,
+              4.174187,
+              3.2706435000000003,
+              3.8618185,
+              3.8170615
+            ],
+            "metrics": {
+              "first": {
+                "slower": 3,
+                "median_difference": -0.20999199999999996,
+                "median": 3.667346
+              },
+              "echo": {
+                "slower": 2,
+                "median_difference": -0.08684199999999964,
+                "median": 3.159163
+              },
+              "gap": {
+                "slower": 4,
+                "median_difference": -0.03168199999999999,
+                "median": 0.5237494999999999
+              },
+              "cpu": {
+                "slower": 3,
+                "median_difference": -0.0351999999999999,
+                "median": 3.12585
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 2,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        },
+        "C": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 17,
+            "per_position_median": [
+              6.022774500000001,
+              5.016033999999999,
+              6.9507955,
+              6.471309,
+              5.094324,
+              4.8962955,
+              6.592357,
+              6.775202500000001,
+              5.9084645,
+              5.880967999999999
+            ],
+            "metrics": {
+              "first": {
+                "slower": 4,
+                "median_difference": 0.0909479999999998,
+                "median": 6.2075885
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": 0.14145849999999993,
+                "median": 5.6997345
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.14440000000000075,
+                "median": 0.5582595000000006
+              },
+              "cpu": {
+                "slower": 4,
+                "median_difference": 0.11699999999999999,
+                "median": 5.6136
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              3.0097899999999997,
+              3.336002,
+              3.059305,
+              3.5285814999999996,
+              3.764311,
+              3.039158,
+              3.270934,
+              4.3800475,
+              2.9115245,
+              3.0377755
+            ],
+            "metrics": {
+              "first": {
+                "slower": 6,
+                "median_difference": 0.41015350000000006,
+                "median": 3.353088
+              },
+              "echo": {
+                "slower": 7,
+                "median_difference": 0.30070649999999977,
+                "median": 2.759983
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.05356300000000047,
+                "median": 0.5617960000000003
+              },
+              "cpu": {
+                "slower": 7,
+                "median_difference": 0.35524999999999995,
+                "median": 2.70125
+              },
+              "wait": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        }
+      },
+      "sessions": [
+        {
+          "index": 1,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.294034,
+                "other_nine": 4.925701
+              },
+              "echo": {
+                "fifth": 6.898661,
+                "other_nine": 4.615119
+              },
+              "gap": {
+                "fifth": 0.3953730000000002,
+                "other_nine": 0.4175089999999999
+              },
+              "cpu": {
+                "fifth": 6.873,
+                "other_nine": 4.615
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.217528,
+                "other_nine": 2.707627
+              },
+              "echo": {
+                "fifth": 3.788116,
+                "other_nine": 2.252883
+              },
+              "gap": {
+                "fifth": 0.4294119999999997,
+                "other_nine": 0.5111590000000001
+              },
+              "cpu": {
+                "fifth": 3.7764,
+                "other_nine": 2.2505
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "72cb3edbe9b82d6b77baf7ddf82b517a1613f1bcf50adb7f2f66338ecf976b4b"
+        },
+        {
+          "index": 2,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.061002,
+                "other_nine": 6.20835
+              },
+              "echo": {
+                "fifth": 6.734352,
+                "other_nine": 5.816877
+              },
+              "gap": {
+                "fifth": 0.3266499999999999,
+                "other_nine": 0.3914730000000004
+              },
+              "cpu": {
+                "fifth": 6.6107,
+                "other_nine": 5.7422
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.055348,
+                "other_nine": 4.374454
+              },
+              "echo": {
+                "fifth": 4.625496,
+                "other_nine": 3.715881
+              },
+              "gap": {
+                "fifth": 0.42985200000000034,
+                "other_nine": 0.5544570000000002
+              },
+              "cpu": {
+                "fifth": 4.5739,
+                "other_nine": 3.7402
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "03ec6414de5438f94e8483a88a566bcfa7b355e0a84e3cf1aca730543bea67b9"
+        },
+        {
+          "index": 3,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.031639,
+                "other_nine": 4.041535
+              },
+              "echo": {
+                "fifth": 3.588121,
+                "other_nine": 3.463947
+              },
+              "gap": {
+                "fifth": 0.4435180000000001,
+                "other_nine": 0.5248650000000001
+              },
+              "cpu": {
+                "fifth": 3.6176,
+                "other_nine": 3.3603
+              },
+              "wait": {
+                "fifth": 0.011,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.32932,
+                "other_nine": 2.638195
+              },
+              "echo": {
+                "fifth": 2.060225,
+                "other_nine": 2.1039
+              },
+              "gap": {
+                "fifth": 0.2690950000000001,
+                "other_nine": 0.46879899999999974
+              },
+              "cpu": {
+                "fifth": 1.9682,
+                "other_nine": 2.0119
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 21,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "858794eeed6dea53a95296c340928d24da5d9bd392836545150a13981620d419"
+        },
+        {
+          "index": 4,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 3.976231,
+                "other_nine": 4.023537
+              },
+              "echo": {
+                "fifth": 3.537149,
+                "other_nine": 3.625072
+              },
+              "gap": {
+                "fifth": 0.439082,
+                "other_nine": 0.43188999999999966
+              },
+              "cpu": {
+                "fifth": 3.475,
+                "other_nine": 3.4772
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.363404,
+                "other_nine": 2.425373
+              },
+              "echo": {
+                "fifth": 2.942352,
+                "other_nine": 1.870722
+              },
+              "gap": {
+                "fifth": 0.421052,
+                "other_nine": 0.5154810000000001
+              },
+              "cpu": {
+                "fifth": 2.7077,
+                "other_nine": 1.8328
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "5cb1f7dd1076b4ef89873320926edc9ecaf0e6d236796f96db9702c4e7621e6c"
+        },
+        {
+          "index": 5,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.402711,
+                "other_nine": 3.988733
+              },
+              "echo": {
+                "fifth": 3.990514,
+                "other_nine": 3.591714
+              },
+              "gap": {
+                "fifth": 0.4121969999999999,
+                "other_nine": 0.4409839999999998
+              },
+              "cpu": {
+                "fifth": 3.9872,
+                "other_nine": 3.5022
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.476161,
+                "other_nine": 2.490693
+              },
+              "echo": {
+                "fifth": 2.051572,
+                "other_nine": 1.973121
+              },
+              "gap": {
+                "fifth": 0.42458899999999966,
+                "other_nine": 0.5827669999999998
+              },
+              "cpu": {
+                "fifth": 2.0314,
+                "other_nine": 1.9114
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "ab4ca09b890c37246156ca724cac363a6d55933eaf4edeb683ff585c7363eec2"
+        },
+        {
+          "index": 6,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.404465,
+                "other_nine": 4.175263
+              },
+              "echo": {
+                "fifth": 3.994639,
+                "other_nine": 3.623799
+              },
+              "gap": {
+                "fifth": 0.40982600000000025,
+                "other_nine": 0.5514640000000002
+              },
+              "cpu": {
+                "fifth": 3.7748,
+                "other_nine": 3.5386
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.898834,
+                "other_nine": 2.459646
+              },
+              "echo": {
+                "fifth": 2.209125,
+                "other_nine": 1.893468
+              },
+              "gap": {
+                "fifth": 0.6897090000000001,
+                "other_nine": 0.5514949999999998
+              },
+              "cpu": {
+                "fifth": 2.2086,
+                "other_nine": 1.7844
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "071ec3c4c028a5f72609fcf541ae7d831a2dc53288f33db7cb734771d52ecd36"
+        },
+        {
+          "index": 7,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.764669,
+                "other_nine": 4.179124
+              },
+              "echo": {
+                "fifth": 4.272111,
+                "other_nine": 3.529011
+              },
+              "gap": {
+                "fifth": 0.49255799999999983,
+                "other_nine": 0.48320399999999974
+              },
+              "cpu": {
+                "fifth": 4.3268,
+                "other_nine": 3.4843
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.002726,
+                "other_nine": 2.456502
+              },
+              "echo": {
+                "fifth": 2.318715,
+                "other_nine": 2.00471
+              },
+              "gap": {
+                "fifth": 0.6840109999999999,
+                "other_nine": 0.4582860000000002
+              },
+              "cpu": {
+                "fifth": 2.2368,
+                "other_nine": 1.9734
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "3657a302ab2dede8514b630c835fa476c73f10128ecf132f6984b73d5206df94"
+        },
+        {
+          "index": 8,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.171938,
+                "other_nine": 5.440347
+              },
+              "echo": {
+                "fifth": 5.695056,
+                "other_nine": 5.092899
+              },
+              "gap": {
+                "fifth": 0.4768819999999998,
+                "other_nine": 0.49266600000000027
+              },
+              "cpu": {
+                "fifth": 5.6727,
+                "other_nine": 5.0238
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.767735,
+                "other_nine": 3.269734
+              },
+              "echo": {
+                "fifth": 2.566914,
+                "other_nine": 2.819042
+              },
+              "gap": {
+                "fifth": 0.20082099999999992,
+                "other_nine": 0.5701859999999999
+              },
+              "cpu": {
+                "fifth": 2.4228,
+                "other_nine": 2.8073
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "3181310e25599f102423d7a15f78383f86dc5475d75e5c9a21873db586ed38b3"
+        },
+        {
+          "index": 9,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 3.399595,
+                "other_nine": 6.614763
+              },
+              "echo": {
+                "fifth": 3.099656,
+                "other_nine": 6.118475
+              },
+              "gap": {
+                "fifth": 0.2999390000000002,
+                "other_nine": 0.5062110000000004
+              },
+              "cpu": {
+                "fifth": 3.0907,
+                "other_nine": 6.1564
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.05771,
+                "other_nine": 3.965627
+              },
+              "echo": {
+                "fifth": 3.607193,
+                "other_nine": 3.338844
+              },
+              "gap": {
+                "fifth": 0.45051700000000006,
+                "other_nine": 0.5934819999999998
+              },
+              "cpu": {
+                "fifth": 3.6192,
+                "other_nine": 3.348
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "50527457f115925e54c880939613f5e152cad3e6d9f7ae154095aa931af66867"
+        },
+        {
+          "index": 10,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.977619,
+                "other_nine": 6.120931
+              },
+              "echo": {
+                "fifth": 6.58879,
+                "other_nine": 5.651044
+              },
+              "gap": {
+                "fifth": 0.3888289999999994,
+                "other_nine": 0.612406
+              },
+              "cpu": {
+                "fifth": 6.454,
+                "other_nine": 5.506
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.756659,
+                "other_nine": 3.149402
+              },
+              "echo": {
+                "fifth": 2.065583,
+                "other_nine": 2.6133
+              },
+              "gap": {
+                "fifth": 0.6910759999999998,
+                "other_nine": 0.514281
+              },
+              "cpu": {
+                "fifth": 1.9529,
+                "other_nine": 2.5683
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 21,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "40e4c6aa75922ccc75a1129dfdf8e24d88931f95514640a81f984e3d00799a58"
+        },
+        {
+          "index": 11,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.864228,
+                "other_nine": 8.200467
+              },
+              "echo": {
+                "fifth": 7.427108,
+                "other_nine": 7.623799
+              },
+              "gap": {
+                "fifth": 0.4371200000000002,
+                "other_nine": 0.484715
+              },
+              "cpu": {
+                "fifth": 7.4238,
+                "other_nine": 7.3217
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.578598,
+                "other_nine": 4.314886
+              },
+              "echo": {
+                "fifth": 4.02274,
+                "other_nine": 3.790383
+              },
+              "gap": {
+                "fifth": 0.5558580000000006,
+                "other_nine": 0.5245030000000006
+              },
+              "cpu": {
+                "fifth": 4.0088,
+                "other_nine": 3.7762
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "2fdc91de5f5f7b3a8b098680a5015c74618e64a1501fa2461473d766c3e7685f"
+        },
+        {
+          "index": 12,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.454913,
+                "other_nine": 4.389709
+              },
+              "echo": {
+                "fifth": 4.216948,
+                "other_nine": 3.93057
+              },
+              "gap": {
+                "fifth": 0.23796499999999998,
+                "other_nine": 0.5553909999999997
+              },
+              "cpu": {
+                "fifth": 4.1217,
+                "other_nine": 3.8062
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.693809,
+                "other_nine": 3.244308
+              },
+              "echo": {
+                "fifth": 2.046371,
+                "other_nine": 2.866971
+              },
+              "gap": {
+                "fifth": 0.6474379999999997,
+                "other_nine": 0.6678529999999998
+              },
+              "cpu": {
+                "fifth": 2.0227,
+                "other_nine": 2.6808
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 152
+              }
+            }
+          },
+          "raw_sha256": "adcc1f7bba483e1d6757ce0677af102f039fdcea9c8875d891d4b49750f6236f"
+        },
+        {
+          "index": 13,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 11.102195,
+                "other_nine": 6.771603
+              },
+              "echo": {
+                "fifth": 10.44254,
+                "other_nine": 6.174378
+              },
+              "gap": {
+                "fifth": 0.6596550000000008,
+                "other_nine": 0.5972249999999999
+              },
+              "cpu": {
+                "fifth": 10.4961,
+                "other_nine": 6.0732
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.900496,
+                "other_nine": 5.011605
+              },
+              "echo": {
+                "fifth": 4.385938,
+                "other_nine": 4.515947
+              },
+              "gap": {
+                "fifth": 0.5145580000000001,
+                "other_nine": 0.6012759999999995
+              },
+              "cpu": {
+                "fifth": 4.4357,
+                "other_nine": 4.4624
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "b4aa6feac2bb7664d94c7d82016d2ec236fe86008dc9d0320c5be87aa0305726"
+        },
+        {
+          "index": 14,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.645568,
+                "other_nine": 8.983172
+              },
+              "echo": {
+                "fifth": 7.044953,
+                "other_nine": 8.427897
+              },
+              "gap": {
+                "fifth": 0.6006150000000003,
+                "other_nine": 0.555275
+              },
+              "cpu": {
+                "fifth": 7.0212,
+                "other_nine": 8.3958
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.014961,
+                "other_nine": 4.945327
+              },
+              "echo": {
+                "fifth": 5.302348,
+                "other_nine": 4.213606
+              },
+              "gap": {
+                "fifth": 0.7126129999999993,
+                "other_nine": 0.7550029999999994
+              },
+              "cpu": {
+                "fifth": 5.2089,
+                "other_nine": 4.1763
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "2fcea3917e30f0de00054ba983f5ef3603cddc987accdc4b680b2cf4cd175b88"
+        },
+        {
+          "index": 15,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.057629,
+                "other_nine": 7.524809
+              },
+              "echo": {
+                "fifth": 8.6675,
+                "other_nine": 6.975583
+              },
+              "gap": {
+                "fifth": 0.39012899999999995,
+                "other_nine": 0.5971070000000003
+              },
+              "cpu": {
+                "fifth": 8.5066,
+                "other_nine": 6.9469
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.510771,
+                "other_nine": 4.283583
+              },
+              "echo": {
+                "fifth": 4.935142,
+                "other_nine": 3.640461
+              },
+              "gap": {
+                "fifth": 0.5756290000000002,
+                "other_nine": 0.5640220000000005
+              },
+              "cpu": {
+                "fifth": 4.9258,
+                "other_nine": 3.582
+              },
+              "wait": {
+                "fifth": 0.0099,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "d1c5112999406ad27c71018c8f753f7f2182e550e59fd744e711ab3cd0a6a8d1"
+        },
+        {
+          "index": 16,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.448536,
+                "other_nine": 4.957062
+              },
+              "echo": {
+                "fifth": 8.437759,
+                "other_nine": 4.557934
+              },
+              "gap": {
+                "fifth": 1.010777000000001,
+                "other_nine": 0.5355349999999994
+              },
+              "cpu": {
+                "fifth": 8.5312,
+                "other_nine": 4.5745
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.570626,
+                "other_nine": 2.88633
+              },
+              "echo": {
+                "fifth": 4.761265,
+                "other_nine": 2.461429
+              },
+              "gap": {
+                "fifth": 0.809361,
+                "other_nine": 0.4343710000000005
+              },
+              "cpu": {
+                "fifth": 4.7582,
+                "other_nine": 2.5302
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "12c26344dbe103e4a98059fcc1573ac3cb9b2c3f0083121390db0fe92a62eda4"
+        },
+        {
+          "index": 17,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.251847,
+                "other_nine": 4.601042
+              },
+              "echo": {
+                "fifth": 6.669977,
+                "other_nine": 4.092427
+              },
+              "gap": {
+                "fifth": 0.5818699999999994,
+                "other_nine": 0.4602719999999998
+              },
+              "cpu": {
+                "fifth": 6.6867,
+                "other_nine": 3.9029
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.271931,
+                "other_nine": 3.408786
+              },
+              "echo": {
+                "fifth": 4.717337,
+                "other_nine": 3.031214
+              },
+              "gap": {
+                "fifth": 0.5545940000000007,
+                "other_nine": 0.4926020000000002
+              },
+              "cpu": {
+                "fifth": 4.6348,
+                "other_nine": 3.0005
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 152
+              }
+            }
+          },
+          "raw_sha256": "cfaa2907f1a717f479c6b44959c8fe6d40697215ac4cafaeae251aed0c7a8960"
+        },
+        {
+          "index": 18,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 5.784183,
+                "other_nine": 6.715212
+              },
+              "echo": {
+                "fifth": 5.173359,
+                "other_nine": 5.988569
+              },
+              "gap": {
+                "fifth": 0.610824,
+                "other_nine": 0.5945369999999999
+              },
+              "cpu": {
+                "fifth": 5.1512,
+                "other_nine": 6.0896
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.470912,
+                "other_nine": 3.089793
+              },
+              "echo": {
+                "fifth": 2.889604,
+                "other_nine": 2.603848
+              },
+              "gap": {
+                "fifth": 0.5813080000000004,
+                "other_nine": 0.483673
+              },
+              "cpu": {
+                "fifth": 2.949,
+                "other_nine": 2.6627
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "684975a63f76fcd7204d010909bed8f1ca0f487666a0d0a75dae6efb563492c9"
+        },
+        {
+          "index": 19,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.277203,
+                "other_nine": 4.951154
+              },
+              "echo": {
+                "fifth": 3.883927,
+                "other_nine": 4.148942
+              },
+              "gap": {
+                "fifth": 0.3932760000000002,
+                "other_nine": 0.5194770000000002
+              },
+              "cpu": {
+                "fifth": 3.8732,
+                "other_nine": 4.0726
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.571986,
+                "other_nine": 3.169496
+              },
+              "echo": {
+                "fifth": 2.139142,
+                "other_nine": 2.701395
+              },
+              "gap": {
+                "fifth": 0.4328439999999998,
+                "other_nine": 0.624924
+              },
+              "cpu": {
+                "fifth": 2.0892,
+                "other_nine": 2.691
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "ee1ef2cdc35ddec28f5861240d2ec54f8ca2a92cfeeb54d77c1437f65a76b859"
+        },
+        {
+          "index": 20,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.649688,
+                "other_nine": 6.60191
+              },
+              "echo": {
+                "fifth": 7.133512,
+                "other_nine": 6.03834
+              },
+              "gap": {
+                "fifth": 0.5161760000000006,
+                "other_nine": 0.48079499999999964
+              },
+              "cpu": {
+                "fifth": 7.0357,
+                "other_nine": 5.9815
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.518719,
+                "other_nine": 3.768819
+              },
+              "echo": {
+                "fifth": 3.967978,
+                "other_nine": 3.2482
+              },
+              "gap": {
+                "fifth": 0.5507409999999999,
+                "other_nine": 0.5206189999999999
+              },
+              "cpu": {
+                "fifth": 3.9562,
+                "other_nine": 3.229
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "c0607c36bd4bce8496a397c1e0cf6a0302df83a101d67992716f131736ca3d45"
+        },
+        {
+          "index": 21,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 5.618266,
+                "other_nine": 5.502611
+              },
+              "echo": {
+                "fifth": 5.19231,
+                "other_nine": 4.940373
+              },
+              "gap": {
+                "fifth": 0.4259560000000002,
+                "other_nine": 0.3818380000000001
+              },
+              "cpu": {
+                "fifth": 5.1948,
+                "other_nine": 4.9374
+              },
+              "wait": {
+                "fifth": 0.0042,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.089622,
+                "other_nine": 3.350486
+              },
+              "echo": {
+                "fifth": 2.720042,
+                "other_nine": 2.820841
+              },
+              "gap": {
+                "fifth": 0.36958,
+                "other_nine": 0.5523959999999999
+              },
+              "cpu": {
+                "fifth": 2.7037,
+                "other_nine": 2.8101
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "92e6a55a9b6b3e79d2627cd8c20f77b0a3e42be42781346bbf48e73456b923ba"
+        },
+        {
+          "index": 22,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 5.160248,
+                "other_nine": 4.334555
+              },
+              "echo": {
+                "fifth": 4.636081,
+                "other_nine": 3.86551
+              },
+              "gap": {
+                "fifth": 0.5241670000000003,
+                "other_nine": 0.487981
+              },
+              "cpu": {
+                "fifth": 4.5606,
+                "other_nine": 3.764
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.105101,
+                "other_nine": 2.590813
+              },
+              "echo": {
+                "fifth": 2.514346,
+                "other_nine": 2.038223
+              },
+              "gap": {
+                "fifth": 0.5907549999999997,
+                "other_nine": 0.5837359999999996
+              },
+              "cpu": {
+                "fifth": 2.5157,
+                "other_nine": 1.9654
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "db124bd56098cb8544903602ae56472a5ad02bb9349500fdaf06a7ba74e96809"
+        },
+        {
+          "index": 23,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 5.8193,
+                "other_nine": 5.591249
+              },
+              "echo": {
+                "fifth": 5.336227,
+                "other_nine": 5.245352
+              },
+              "gap": {
+                "fifth": 0.4830730000000001,
+                "other_nine": 0.49959299999999995
+              },
+              "cpu": {
+                "fifth": 5.2481,
+                "other_nine": 5.2101
+              },
+              "wait": {
+                "fifth": 0.0038,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.761244,
+                "other_nine": 3.634336
+              },
+              "echo": {
+                "fifth": 3.317885,
+                "other_nine": 3.346826
+              },
+              "gap": {
+                "fifth": 0.44335900000000006,
+                "other_nine": 0.5224490000000004
+              },
+              "cpu": {
+                "fifth": 3.3585,
+                "other_nine": 3.309
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "e22aa289758a4a5eee1c883229319a13880b7587849b06b867b41e37ea09616c"
+        },
+        {
+          "index": 24,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.616756,
+                "other_nine": 6.273778
+              },
+              "echo": {
+                "fifth": 7.907614,
+                "other_nine": 5.702178
+              },
+              "gap": {
+                "fifth": 0.7091420000000008,
+                "other_nine": 0.5764870000000002
+              },
+              "cpu": {
+                "fifth": 7.8251,
+                "other_nine": 5.6555
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.763405,
+                "other_nine": 3.507452
+              },
+              "echo": {
+                "fifth": 4.206991,
+                "other_nine": 3.026603
+              },
+              "gap": {
+                "fifth": 0.5564139999999993,
+                "other_nine": 0.6177029999999997
+              },
+              "cpu": {
+                "fifth": 4.2479,
+                "other_nine": 2.9379
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "560c1c46d34f19b5f2c7b40994f26c6dd98724a7920a016b218bd5de4e38ebcb"
+        },
+        {
+          "index": 25,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.123448,
+                "other_nine": 6.118895
+              },
+              "echo": {
+                "fifth": 6.672873,
+                "other_nine": 5.577501
+              },
+              "gap": {
+                "fifth": 0.4505749999999997,
+                "other_nine": 0.5413940000000004
+              },
+              "cpu": {
+                "fifth": 6.5784,
+                "other_nine": 5.5419
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.884134,
+                "other_nine": 3.727853
+              },
+              "echo": {
+                "fifth": 4.107016,
+                "other_nine": 3.218973
+              },
+              "gap": {
+                "fifth": 0.7771180000000006,
+                "other_nine": 0.5178310000000002
+              },
+              "cpu": {
+                "fifth": 4.0835,
+                "other_nine": 3.1509
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "fe45e0277809fbe6d2d0e0b850ed01f5792e2d880fcfb00fa545f81c708dcc16"
+        },
+        {
+          "index": 26,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.294741,
+                "other_nine": 7.67473
+              },
+              "echo": {
+                "fifth": 3.97497,
+                "other_nine": 7.083386
+              },
+              "gap": {
+                "fifth": 0.31977100000000025,
+                "other_nine": 0.5913440000000003
+              },
+              "cpu": {
+                "fifth": 3.9694,
+                "other_nine": 6.8028
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.232958,
+                "other_nine": 3.906917
+              },
+              "echo": {
+                "fifth": 3.631295,
+                "other_nine": 3.194088
+              },
+              "gap": {
+                "fifth": 0.6016629999999998,
+                "other_nine": 0.5439980000000002
+              },
+              "cpu": {
+                "fifth": 3.6337,
+                "other_nine": 3.1676
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "6d6be42995c273f4becccd0601082c1e12a489304bc860c48ef94e7c3f7a548a"
+        },
+        {
+          "index": 27,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.053648,
+                "other_nine": 7.286828
+              },
+              "echo": {
+                "fifth": 3.76607,
+                "other_nine": 6.568064
+              },
+              "gap": {
+                "fifth": 0.2875779999999999,
+                "other_nine": 0.5614410000000003
+              },
+              "cpu": {
+                "fifth": 3.7181,
+                "other_nine": 6.4804
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.127177,
+                "other_nine": 4.214136
+              },
+              "echo": {
+                "fifth": 3.556623,
+                "other_nine": 3.491448
+              },
+              "gap": {
+                "fifth": 0.5705539999999996,
+                "other_nine": 0.6163910000000001
+              },
+              "cpu": {
+                "fifth": 3.4986,
+                "other_nine": 3.4876
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "f7a0c53481585bd80d3cc353e0762df8c38d9a4d3318d4099fed61a2a4f36619"
+        },
+        {
+          "index": 28,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.076792,
+                "other_nine": 5.390979
+              },
+              "echo": {
+                "fifth": 6.617576,
+                "other_nine": 4.878702
+              },
+              "gap": {
+                "fifth": 0.4592160000000005,
+                "other_nine": 0.5405629999999997
+              },
+              "cpu": {
+                "fifth": 6.7588,
+                "other_nine": 4.8066
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 295,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.414359,
+                "other_nine": 3.564644
+              },
+              "echo": {
+                "fifth": 2.949575,
+                "other_nine": 3.128315
+              },
+              "gap": {
+                "fifth": 0.4647840000000003,
+                "other_nine": 0.44065999999999983
+              },
+              "cpu": {
+                "fifth": 2.9413,
+                "other_nine": 3.0948
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "b08a4e82a59c07287915b6fd0fdd366d9eacc3f70f27f4ea138ec9ea69524959"
+        },
+        {
+          "index": 29,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.24584,
+                "other_nine": 7.083819
+              },
+              "echo": {
+                "fifth": 8.806563,
+                "other_nine": 6.416355
+              },
+              "gap": {
+                "fifth": 0.4392769999999988,
+                "other_nine": 0.5864390000000004
+              },
+              "cpu": {
+                "fifth": 8.6766,
+                "other_nine": 6.2204
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.420988,
+                "other_nine": 5.196344
+              },
+              "echo": {
+                "fifth": 2.983298,
+                "other_nine": 4.608748
+              },
+              "gap": {
+                "fifth": 0.4376899999999999,
+                "other_nine": 0.6273500000000001
+              },
+              "cpu": {
+                "fifth": 3.0671,
+                "other_nine": 4.5249
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "08e4aac0e479db6149c830a587f53db8ee187375c97736f85e16364a93212391"
+        },
+        {
+          "index": 30,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.960124,
+                "other_nine": 7.201138
+              },
+              "echo": {
+                "fifth": 4.462317,
+                "other_nine": 6.659172
+              },
+              "gap": {
+                "fifth": 0.4978070000000008,
+                "other_nine": 0.5090069999999995
+              },
+              "cpu": {
+                "fifth": 4.4308,
+                "other_nine": 6.5113
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.792844,
+                "other_nine": 4.143285
+              },
+              "echo": {
+                "fifth": 3.218833,
+                "other_nine": 3.625545
+              },
+              "gap": {
+                "fifth": 0.574011,
+                "other_nine": 0.5582849999999997
+              },
+              "cpu": {
+                "fifth": 3.1801,
+                "other_nine": 3.6324
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "166cbb3eb5a0aa18a75271f6562decf4308c517e1ef482cbcc7ee9468e38657a"
+        },
+        {
+          "index": 31,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.371032,
+                "other_nine": 6.695106
+              },
+              "echo": {
+                "fifth": 9.888775,
+                "other_nine": 5.885147
+              },
+              "gap": {
+                "fifth": 0.4822569999999988,
+                "other_nine": 0.5940450000000004
+              },
+              "cpu": {
+                "fifth": 9.8891,
+                "other_nine": 5.822
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.498981,
+                "other_nine": 4.55754
+              },
+              "echo": {
+                "fifth": 4.97002,
+                "other_nine": 4.032995
+              },
+              "gap": {
+                "fifth": 0.5289609999999998,
+                "other_nine": 0.599558
+              },
+              "cpu": {
+                "fifth": 4.902,
+                "other_nine": 3.9664
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 152
+              }
+            }
+          },
+          "raw_sha256": "8e4181daf5e783669682d4e2937e9d7c76039bda8dfd1edeffce3c93640dce3d"
+        },
+        {
+          "index": 32,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.33684,
+                "other_nine": 6.374152
+              },
+              "echo": {
+                "fifth": 4.025282,
+                "other_nine": 5.910963
+              },
+              "gap": {
+                "fifth": 0.3115579999999998,
+                "other_nine": 0.5186670000000007
+              },
+              "cpu": {
+                "fifth": 4.0242,
+                "other_nine": 5.7783
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.148205,
+                "other_nine": 4.668791
+              },
+              "echo": {
+                "fifth": 1.807136,
+                "other_nine": 4.146125
+              },
+              "gap": {
+                "fifth": 0.34106899999999984,
+                "other_nine": 0.5226660000000001
+              },
+              "cpu": {
+                "fifth": 1.8113,
+                "other_nine": 4.0041
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          },
+          "raw_sha256": "33d76c2c41d5eb347f4d553949e8356e822d193c464c9cf83028b3ffb901f44d"
+        }
+      ],
+      "replayer": "af546476f84092afaec35b749a6ebc1c9903e02fc83cb15c9b18c432a5c42427",
+      "probe": "fc37ea9dc888e4dbf11fe644c5f764fd5186d6346b9ee89b7c5b2f191d830593",
+      "plan": "4accb9c398cfb8cc2b1cebe9cb6dd3779781d3c23f232e7deaf5de40bea0116f",
+      "index": "cef8af1f8c76f2bfab57a00fb482ff7a5b4460a3ac17d3f255784a59bd5f02c4"
+    },
+    "collector": {
+      "sha256": "f15656c4ecb3f04e9cff586246e15fc63b825738ef7205f484487100fb26e6f4",
+      "order": "ABDCBCADCDBADACBBCADABDCDACBCDBA",
+      "arms": {
+        "A": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 35,
+            "per_position_median": [
+              5.7646215,
+              6.8361795,
+              8.725243500000001,
+              8.098134,
+              7.3093175,
+              6.443609,
+              6.045749,
+              9.3357885,
+              8.2487875,
+              7.8303015
+            ],
+            "metrics": {
+              "first": {
+                "slower": 4,
+                "median_difference": 0.022609499999999283,
+                "median": 7.745281
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": -0.01910400000000001,
+                "median": 7.1205685
+              },
+              "gap": {
+                "slower": 5,
+                "median_difference": 0.08523149999999946,
+                "median": 0.5707415000000005
+              },
+              "cpu": {
+                "slower": 4,
+                "median_difference": -0.07579999999999965,
+                "median": 6.9712499999999995
+              },
+              "wait": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              4.3525765,
+              4.0520065,
+              4.9018295,
+              4.622025000000001,
+              4.8044125,
+              4.319758500000001,
+              4.9713805,
+              5.254417,
+              4.532524,
+              4.179944
+            ],
+            "metrics": {
+              "first": {
+                "slower": 3,
+                "median_difference": -0.08958999999999984,
+                "median": 4.535735000000001
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": 0.044483999999999746,
+                "median": 3.9299795
+              },
+              "gap": {
+                "slower": 3,
+                "median_difference": -0.03904299999999994,
+                "median": 0.6011254999999998
+              },
+              "cpu": {
+                "slower": 5,
+                "median_difference": 0.22649999999999992,
+                "median": 3.89805
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        },
+        "B": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 28,
+            "per_position_median": [
+              6.5894935,
+              8.268031,
+              7.6651915,
+              7.2757355,
+              7.0408729999999995,
+              7.281826,
+              7.5971385,
+              7.151232,
+              6.9508035,
+              6.986196
+            ],
+            "metrics": {
+              "first": {
+                "slower": 6,
+                "median_difference": 0.500915,
+                "median": 7.1890125000000005
+              },
+              "echo": {
+                "slower": 5,
+                "median_difference": 0.2918995000000004,
+                "median": 6.729226499999999
+              },
+              "gap": {
+                "slower": 6,
+                "median_difference": 0.14181299999999997,
+                "median": 0.5723670000000007
+              },
+              "cpu": {
+                "slower": 6,
+                "median_difference": 0.44475,
+                "median": 6.7064
+              },
+              "wait": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              4.216480499999999,
+              3.9078939999999998,
+              4.076521,
+              4.2278165,
+              3.81593,
+              4.2501315,
+              3.8530740000000003,
+              3.8296835,
+              3.652959,
+              3.1884025
+            ],
+            "metrics": {
+              "first": {
+                "slower": 5,
+                "median_difference": 0.11207899999999982,
+                "median": 4.0574575
+              },
+              "echo": {
+                "slower": 5,
+                "median_difference": 0.336635,
+                "median": 3.4699574999999996
+              },
+              "gap": {
+                "slower": 4,
+                "median_difference": -0.05961950000000005,
+                "median": 0.5952215000000001
+              },
+              "cpu": {
+                "slower": 5,
+                "median_difference": 0.3449500000000001,
+                "median": 3.4584
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        },
+        "D": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 33,
+            "per_position_median": [
+              6.825398,
+              8.889212,
+              8.356087500000001,
+              7.600764,
+              7.308851499999999,
+              7.465236,
+              8.722592,
+              8.079461,
+              7.359972,
+              5.9962745
+            ],
+            "metrics": {
+              "first": {
+                "slower": 5,
+                "median_difference": 0.3529999999999993,
+                "median": 7.568791
+              },
+              "echo": {
+                "slower": 5,
+                "median_difference": 0.48667499999999997,
+                "median": 7.008495
+              },
+              "gap": {
+                "slower": 2,
+                "median_difference": -0.020941499999999724,
+                "median": 0.5743564999999999
+              },
+              "cpu": {
+                "slower": 5,
+                "median_difference": 0.4462999999999999,
+                "median": 6.9075500000000005
+              },
+              "wait": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 0,
+            "per_position_median": [
+              4.152249,
+              4.686135999999999,
+              4.707169,
+              4.0864365,
+              3.9845885,
+              3.8218635,
+              4.881022,
+              4.234341000000001,
+              4.5325305,
+              4.2619795
+            ],
+            "metrics": {
+              "first": {
+                "slower": 4,
+                "median_difference": -0.10734500000000002,
+                "median": 4.3288255
+              },
+              "echo": {
+                "slower": 4,
+                "median_difference": -0.22288050000000004,
+                "median": 3.7734395
+              },
+              "gap": {
+                "slower": 2,
+                "median_difference": -0.04869299999999965,
+                "median": 0.6036414999999997
+              },
+              "cpu": {
+                "slower": 4,
+                "median_difference": -0.13660000000000005,
+                "median": 3.67995
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        },
+        "C": {
+          "cargo": {
+            "samples": 80,
+            "over_8": 42,
+            "per_position_median": [
+              6.4000765,
+              8.0113915,
+              6.5096775000000004,
+              7.770531500000001,
+              7.7161100000000005,
+              8.5762525,
+              8.37898,
+              7.722244,
+              9.9393435,
+              8.9936825
+            ],
+            "metrics": {
+              "first": {
+                "slower": 2,
+                "median_difference": -0.1450720000000003,
+                "median": 8.0237145
+              },
+              "echo": {
+                "slower": 2,
+                "median_difference": -0.11400049999999995,
+                "median": 7.406434
+              },
+              "gap": {
+                "slower": 4,
+                "median_difference": 0.006979499999999472,
+                "median": 0.6351225
+              },
+              "cpu": {
+                "slower": 2,
+                "median_difference": -0.11014999999999997,
+                "median": 7.253299999999999
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 38.0
+              },
+              "writes": {
+                "slower": 1,
+                "median_difference": 0.0,
+                "median": 297.0
+              }
+            },
+            "wait_over1": 0
+          },
+          "js": {
+            "samples": 80,
+            "over_8": 1,
+            "per_position_median": [
+              4.407927000000001,
+              4.236702,
+              5.103872,
+              4.2557655,
+              4.334245,
+              5.2413004999999995,
+              4.6823765,
+              5.1337625,
+              5.3298775,
+              6.0030339999999995
+            ],
+            "metrics": {
+              "first": {
+                "slower": 3,
+                "median_difference": -0.2962874999999996,
+                "median": 4.8523475000000005
+              },
+              "echo": {
+                "slower": 3,
+                "median_difference": -0.3139605000000001,
+                "median": 4.2285035
+              },
+              "gap": {
+                "slower": 5,
+                "median_difference": 0.005253000000000174,
+                "median": 0.6492450000000003
+              },
+              "cpu": {
+                "slower": 3,
+                "median_difference": -0.25734999999999997,
+                "median": 4.21105
+              },
+              "wait": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 0.0
+              },
+              "reads": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 20.0
+              },
+              "writes": {
+                "slower": 0,
+                "median_difference": 0.0,
+                "median": 153.0
+              }
+            },
+            "wait_over1": 0
+          }
+        }
+      },
+      "sessions": [
+        {
+          "index": 1,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.597312,
+                "other_nine": 6.063023
+              },
+              "echo": {
+                "fifth": 4.274265,
+                "other_nine": 5.630366
+              },
+              "gap": {
+                "fifth": 0.32304699999999986,
+                "other_nine": 0.5097079999999998
+              },
+              "cpu": {
+                "fifth": 4.1967,
+                "other_nine": 5.6307
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.620106,
+                "other_nine": 4.528481
+              },
+              "echo": {
+                "fifth": 2.083417,
+                "other_nine": 4.143298
+              },
+              "gap": {
+                "fifth": 0.536689,
+                "other_nine": 0.5297749999999999
+              },
+              "cpu": {
+                "fifth": 2.0321,
+                "other_nine": 4.0406
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 2,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.650028,
+                "other_nine": 7.62178
+              },
+              "echo": {
+                "fifth": 5.926093,
+                "other_nine": 6.902877
+              },
+              "gap": {
+                "fifth": 0.723935,
+                "other_nine": 0.5970360000000001
+              },
+              "cpu": {
+                "fifth": 5.8622,
+                "other_nine": 6.8975
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.622839,
+                "other_nine": 4.047107
+              },
+              "echo": {
+                "fifth": 3.153801,
+                "other_nine": 3.583029
+              },
+              "gap": {
+                "fifth": 0.46903799999999984,
+                "other_nine": 0.6189979999999999
+              },
+              "cpu": {
+                "fifth": 3.2471,
+                "other_nine": 3.5689
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 3,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.041077,
+                "other_nine": 7.466838
+              },
+              "echo": {
+                "fifth": 6.513474,
+                "other_nine": 6.870255
+              },
+              "gap": {
+                "fifth": 0.5276029999999992,
+                "other_nine": 0.5520559999999994
+              },
+              "cpu": {
+                "fifth": 6.4748,
+                "other_nine": 6.7085
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.784541,
+                "other_nine": 4.252524
+              },
+              "echo": {
+                "fifth": 3.074472,
+                "other_nine": 3.657501
+              },
+              "gap": {
+                "fifth": 0.7100689999999998,
+                "other_nine": 0.5835410000000003
+              },
+              "cpu": {
+                "fifth": 3.0815,
+                "other_nine": 3.6577
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 4,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.710895,
+                "other_nine": 8.218574
+              },
+              "echo": {
+                "fifth": 7.221495,
+                "other_nine": 7.416559
+              },
+              "gap": {
+                "fifth": 0.48939999999999984,
+                "other_nine": 0.5313540000000003
+              },
+              "cpu": {
+                "fifth": 7.1518,
+                "other_nine": 7.2737
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.450135,
+                "other_nine": 4.916777
+              },
+              "echo": {
+                "fifth": 3.950487,
+                "other_nine": 4.390917
+              },
+              "gap": {
+                "fifth": 0.49964800000000054,
+                "other_nine": 0.6522239999999999
+              },
+              "cpu": {
+                "fifth": 3.9783,
+                "other_nine": 4.3655
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 5,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 5.108556,
+                "other_nine": 7.680765
+              },
+              "echo": {
+                "fifth": 4.826377,
+                "other_nine": 7.270716
+              },
+              "gap": {
+                "fifth": 0.2821790000000002,
+                "other_nine": 0.5736850000000011
+              },
+              "cpu": {
+                "fifth": 4.7591,
+                "other_nine": 7.233
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.90609,
+                "other_nine": 4.170566
+              },
+              "echo": {
+                "fifth": 2.643583,
+                "other_nine": 3.59814
+              },
+              "gap": {
+                "fifth": 0.2625069999999998,
+                "other_nine": 0.5968820000000004
+              },
+              "cpu": {
+                "fifth": 2.6198,
+                "other_nine": 3.6107
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 6,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 4.707355,
+                "other_nine": 7.951049
+              },
+              "echo": {
+                "fifth": 4.281749,
+                "other_nine": 7.245976
+              },
+              "gap": {
+                "fifth": 0.42560600000000015,
+                "other_nine": 0.541640000000001
+              },
+              "cpu": {
+                "fifth": 4.2103,
+                "other_nine": 7.1419
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.139326,
+                "other_nine": 4.959938
+              },
+              "echo": {
+                "fifth": 1.571371,
+                "other_nine": 4.274085
+              },
+              "gap": {
+                "fifth": 0.567955,
+                "other_nine": 0.5998790000000005
+              },
+              "cpu": {
+                "fifth": 1.5901,
+                "other_nine": 4.3345
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 7,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.259756,
+                "other_nine": 8.134942
+              },
+              "echo": {
+                "fifth": 7.575259,
+                "other_nine": 7.452126
+              },
+              "gap": {
+                "fifth": 0.6844969999999995,
+                "other_nine": 0.5975160000000006
+              },
+              "cpu": {
+                "fifth": 7.5361,
+                "other_nine": 7.4831
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.437613,
+                "other_nine": 4.568139
+              },
+              "echo": {
+                "fifth": 4.852065,
+                "other_nine": 3.904391
+              },
+              "gap": {
+                "fifth": 0.5855480000000002,
+                "other_nine": 0.6357819999999998
+              },
+              "cpu": {
+                "fifth": 4.8521,
+                "other_nine": 3.8533
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 8,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.580144,
+                "other_nine": 6.158709
+              },
+              "echo": {
+                "fifth": 6.056461,
+                "other_nine": 5.714434
+              },
+              "gap": {
+                "fifth": 0.5236830000000001,
+                "other_nine": 0.5284609999999992
+              },
+              "cpu": {
+                "fifth": 5.9849,
+                "other_nine": 5.6533
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.184636,
+                "other_nine": 3.893912
+              },
+              "echo": {
+                "fifth": 3.627087,
+                "other_nine": 3.203431
+              },
+              "gap": {
+                "fifth": 0.5575490000000003,
+                "other_nine": 0.5838749999999999
+              },
+              "cpu": {
+                "fifth": 3.5312,
+                "other_nine": 3.1736
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 9,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.721325,
+                "other_nine": 7.578499
+              },
+              "echo": {
+                "fifth": 7.035326,
+                "other_nine": 7.052079
+              },
+              "gap": {
+                "fifth": 0.6859989999999998,
+                "other_nine": 0.5264199999999999
+              },
+              "cpu": {
+                "fifth": 6.9894,
+                "other_nine": 7.0878
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.170608,
+                "other_nine": 3.776596
+              },
+              "echo": {
+                "fifth": 3.53061,
+                "other_nine": 3.052284
+              },
+              "gap": {
+                "fifth": 0.6399979999999998,
+                "other_nine": 0.632425
+              },
+              "cpu": {
+                "fifth": 3.5988,
+                "other_nine": 2.9708
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 10,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.75578,
+                "other_nine": 5.446574
+              },
+              "echo": {
+                "fifth": 6.383144,
+                "other_nine": 5.030403
+              },
+              "gap": {
+                "fifth": 0.37263599999999997,
+                "other_nine": 0.47122200000000003
+              },
+              "cpu": {
+                "fifth": 6.3036,
+                "other_nine": 4.8981
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 2.293385,
+                "other_nine": 3.965829
+              },
+              "echo": {
+                "fifth": 1.848166,
+                "other_nine": 3.331328
+              },
+              "gap": {
+                "fifth": 0.4452189999999998,
+                "other_nine": 0.5316450000000001
+              },
+              "cpu": {
+                "fifth": 1.7227,
+                "other_nine": 3.2949
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 11,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.930605,
+                "other_nine": 7.904723
+              },
+              "echo": {
+                "fifth": 8.370484,
+                "other_nine": 7.297352
+              },
+              "gap": {
+                "fifth": 0.5601210000000005,
+                "other_nine": 0.5508249999999997
+              },
+              "cpu": {
+                "fifth": 8.2662,
+                "other_nine": 7.1996
+              },
+              "wait": {
+                "fifth": 0.0064,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.409528,
+                "other_nine": 4.42547
+              },
+              "echo": {
+                "fifth": 2.929678,
+                "other_nine": 3.66911
+              },
+              "gap": {
+                "fifth": 0.4798499999999999,
+                "other_nine": 0.6418379999999999
+              },
+              "cpu": {
+                "fifth": 2.9672,
+                "other_nine": 3.6768
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 12,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.021304,
+                "other_nine": 7.963142
+              },
+              "echo": {
+                "fifth": 6.428846,
+                "other_nine": 7.295018
+              },
+              "gap": {
+                "fifth": 0.5924579999999997,
+                "other_nine": 0.5089759999999997
+              },
+              "cpu": {
+                "fifth": 6.433,
+                "other_nine": 7.143
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.18029,
+                "other_nine": 4.343974
+              },
+              "echo": {
+                "fifth": 3.517724,
+                "other_nine": 3.680717
+              },
+              "gap": {
+                "fifth": 0.6625660000000004,
+                "other_nine": 0.6052779999999998
+              },
+              "cpu": {
+                "fifth": 3.7324,
+                "other_nine": 3.6454
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 13,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.109357,
+                "other_nine": 7.824792
+              },
+              "echo": {
+                "fifth": 7.558579,
+                "other_nine": 6.927256
+              },
+              "gap": {
+                "fifth": 0.5507779999999993,
+                "other_nine": 0.5487799999999998
+              },
+              "cpu": {
+                "fifth": 7.5016,
+                "other_nine": 6.9406
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.587204,
+                "other_nine": 4.333911
+              },
+              "echo": {
+                "fifth": 4.089674,
+                "other_nine": 3.952406
+              },
+              "gap": {
+                "fifth": 0.49753000000000025,
+                "other_nine": 0.5048579999999996
+              },
+              "cpu": {
+                "fifth": 4.0212,
+                "other_nine": 3.6104
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 14,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.597331,
+                "other_nine": 6.789661
+              },
+              "echo": {
+                "fifth": 7.034588,
+                "other_nine": 6.282731
+              },
+              "gap": {
+                "fifth": 0.5627429999999993,
+                "other_nine": 0.44417600000000057
+              },
+              "cpu": {
+                "fifth": 6.9697,
+                "other_nine": 6.1638
+              },
+              "wait": {
+                "fifth": 0.019,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.386259,
+                "other_nine": 4.071378
+              },
+              "echo": {
+                "fifth": 2.820563,
+                "other_nine": 3.455479
+              },
+              "gap": {
+                "fifth": 0.565696,
+                "other_nine": 0.5935480000000002
+              },
+              "cpu": {
+                "fifth": 2.8266,
+                "other_nine": 3.4692
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 15,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.277491,
+                "other_nine": 8.033494
+              },
+              "echo": {
+                "fifth": 6.828724,
+                "other_nine": 7.494159
+              },
+              "gap": {
+                "fifth": 0.44876700000000014,
+                "other_nine": 0.6636450000000007
+              },
+              "cpu": {
+                "fifth": 6.7953,
+                "other_nine": 7.3857
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.266368,
+                "other_nine": 4.974737
+              },
+              "echo": {
+                "fifth": 4.440245,
+                "other_nine": 4.270241
+              },
+              "gap": {
+                "fifth": 0.8261229999999999,
+                "other_nine": 0.555736
+              },
+              "cpu": {
+                "fifth": 4.4455,
+                "other_nine": 4.3303
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 151,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 16,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.060536,
+                "other_nine": 8.013769
+              },
+              "echo": {
+                "fifth": 7.339314,
+                "other_nine": 7.327631
+              },
+              "gap": {
+                "fifth": 0.7212220000000009,
+                "other_nine": 0.5644950000000009
+              },
+              "cpu": {
+                "fifth": 7.3908,
+                "other_nine": 7.2658
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.535989,
+                "other_nine": 4.323989
+              },
+              "echo": {
+                "fifth": 4.073354,
+                "other_nine": 3.633766
+              },
+              "gap": {
+                "fifth": 0.4626349999999997,
+                "other_nine": 0.690223
+              },
+              "cpu": {
+                "fifth": 4.0098,
+                "other_nine": 3.5524
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 17,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.341132,
+                "other_nine": 5.715051
+              },
+              "echo": {
+                "fifth": 7.005957,
+                "other_nine": 5.136827
+              },
+              "gap": {
+                "fifth": 0.33517499999999956,
+                "other_nine": 0.5911529999999998
+              },
+              "cpu": {
+                "fifth": 6.8609,
+                "other_nine": 5.0992
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.009021,
+                "other_nine": 3.996863
+              },
+              "echo": {
+                "fifth": 3.435957,
+                "other_nine": 3.202275
+              },
+              "gap": {
+                "fifth": 0.5730639999999996,
+                "other_nine": 0.4872550000000002
+              },
+              "cpu": {
+                "fifth": 3.4365,
+                "other_nine": 3.204
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 18,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 8.336606,
+                "other_nine": 6.255472
+              },
+              "echo": {
+                "fifth": 7.402573,
+                "other_nine": 5.798824
+              },
+              "gap": {
+                "fifth": 0.9340329999999994,
+                "other_nine": 0.5827329999999997
+              },
+              "cpu": {
+                "fifth": 7.2257,
+                "other_nine": 5.7363
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.034274,
+                "other_nine": 2.710595
+              },
+              "echo": {
+                "fifth": 5.251242,
+                "other_nine": 2.410417
+              },
+              "gap": {
+                "fifth": 0.7830319999999995,
+                "other_nine": 0.47688200000000025
+              },
+              "cpu": {
+                "fifth": 5.1209,
+                "other_nine": 2.394
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 19,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.851414,
+                "other_nine": 6.931009
+              },
+              "echo": {
+                "fifth": 6.28059,
+                "other_nine": 6.441931
+              },
+              "gap": {
+                "fifth": 0.570824,
+                "other_nine": 0.5822380000000003
+              },
+              "cpu": {
+                "fifth": 6.1538,
+                "other_nine": 6.3584
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.67529,
+                "other_nine": 4.171018
+              },
+              "echo": {
+                "fifth": 4.093423,
+                "other_nine": 3.529523
+              },
+              "gap": {
+                "fifth": 0.5818670000000008,
+                "other_nine": 0.6385079999999999
+              },
+              "cpu": {
+                "fifth": 4.0748,
+                "other_nine": 3.5202
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 20,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.252226,
+                "other_nine": 8.851795
+              },
+              "echo": {
+                "fifth": 9.383625,
+                "other_nine": 8.156328
+              },
+              "gap": {
+                "fifth": 0.868601,
+                "other_nine": 0.6352229999999999
+              },
+              "cpu": {
+                "fifth": 9.2863,
+                "other_nine": 8.0335
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 294,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.814504,
+                "other_nine": 5.060815
+              },
+              "echo": {
+                "fifth": 5.205801,
+                "other_nine": 4.500442
+              },
+              "gap": {
+                "fifth": 0.6087030000000002,
+                "other_nine": 0.8070320000000004
+              },
+              "cpu": {
+                "fifth": 4.585,
+                "other_nine": 4.3719
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 152
+              }
+            }
+          }
+        },
+        {
+          "index": 21,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.069973,
+                "other_nine": 10.324894
+              },
+              "echo": {
+                "fifth": 8.147718,
+                "other_nine": 9.532947
+              },
+              "gap": {
+                "fifth": 0.9222549999999998,
+                "other_nine": 0.7919470000000004
+              },
+              "cpu": {
+                "fifth": 8.0701,
+                "other_nine": 9.3085
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.375584,
+                "other_nine": 5.904989
+              },
+              "echo": {
+                "fifth": 4.327627,
+                "other_nine": 4.972217
+              },
+              "gap": {
+                "fifth": 1.0479570000000002,
+                "other_nine": 0.7216049999999994
+              },
+              "cpu": {
+                "fifth": 4.3479,
+                "other_nine": 4.98
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 152
+              }
+            }
+          }
+        },
+        {
+          "index": 22,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.112096,
+                "other_nine": 9.367121
+              },
+              "echo": {
+                "fifth": 9.203523,
+                "other_nine": 8.631407
+              },
+              "gap": {
+                "fifth": 0.9085729999999987,
+                "other_nine": 0.6334359999999997
+              },
+              "cpu": {
+                "fifth": 9.1173,
+                "other_nine": 8.3718
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.540549,
+                "other_nine": 4.505287
+              },
+              "echo": {
+                "fifth": 4.647405,
+                "other_nine": 3.743429
+              },
+              "gap": {
+                "fifth": 0.8931440000000004,
+                "other_nine": 0.5485660000000001
+              },
+              "cpu": {
+                "fifth": 4.6044,
+                "other_nine": 3.6625
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 23,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.875863,
+                "other_nine": 9.670417
+              },
+              "echo": {
+                "fifth": 6.500767,
+                "other_nine": 8.98053
+              },
+              "gap": {
+                "fifth": 0.3750960000000001,
+                "other_nine": 0.6837949999999999
+              },
+              "cpu": {
+                "fifth": 6.4129,
+                "other_nine": 8.84
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.718331,
+                "other_nine": 5.467669
+              },
+              "echo": {
+                "fifth": 3.07091,
+                "other_nine": 4.705483
+              },
+              "gap": {
+                "fifth": 0.647421,
+                "other_nine": 0.876639
+              },
+              "cpu": {
+                "fifth": 3.0448,
+                "other_nine": 4.6753
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 24,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.119323,
+                "other_nine": 9.268439
+              },
+              "echo": {
+                "fifth": 8.375724,
+                "other_nine": 8.486881
+              },
+              "gap": {
+                "fifth": 0.7435989999999997,
+                "other_nine": 0.6876860000000002
+              },
+              "cpu": {
+                "fifth": 8.4103,
+                "other_nine": 8.4286
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 296
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.318302,
+                "other_nine": 5.790964
+              },
+              "echo": {
+                "fifth": 2.895459,
+                "other_nine": 4.783854
+              },
+              "gap": {
+                "fifth": 0.4228430000000003,
+                "other_nine": 0.8328689999999996
+              },
+              "cpu": {
+                "fifth": 2.8771,
+                "other_nine": 4.9993
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 25,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 7.576626,
+                "other_nine": 6.429288
+              },
+              "echo": {
+                "fifth": 7.163143,
+                "other_nine": 5.641932
+              },
+              "gap": {
+                "fifth": 0.41348300000000027,
+                "other_nine": 0.5042460000000002
+              },
+              "cpu": {
+                "fifth": 6.8745,
+                "other_nine": 5.4967
+              },
+              "wait": {
+                "fifth": 0.012,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.582264,
+                "other_nine": 4.244607
+              },
+              "echo": {
+                "fifth": 3.013686,
+                "other_nine": 3.599741
+              },
+              "gap": {
+                "fifth": 0.568578,
+                "other_nine": 0.6396379999999997
+              },
+              "cpu": {
+                "fifth": 3.0741,
+                "other_nine": 3.5604
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 26,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.424403,
+                "other_nine": 8.553281
+              },
+              "echo": {
+                "fifth": 9.777062,
+                "other_nine": 8.059375
+              },
+              "gap": {
+                "fifth": 0.6473409999999991,
+                "other_nine": 0.4974690000000006
+              },
+              "cpu": {
+                "fifth": 9.4036,
+                "other_nine": 7.919
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 295,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.926365,
+                "other_nine": 4.081009
+              },
+              "echo": {
+                "fifth": 5.465415,
+                "other_nine": 3.618664
+              },
+              "gap": {
+                "fifth": 0.4609499999999995,
+                "other_nine": 0.5894590000000002
+              },
+              "cpu": {
+                "fifth": 5.1936,
+                "other_nine": 3.537
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 27,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 10.502741,
+                "other_nine": 10.542186
+              },
+              "echo": {
+                "fifth": 9.775344,
+                "other_nine": 9.573401
+              },
+              "gap": {
+                "fifth": 0.7273969999999998,
+                "other_nine": 0.8235910000000004
+              },
+              "cpu": {
+                "fifth": 9.586,
+                "other_nine": 9.0452
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 5.351054,
+                "other_nine": 6.647537
+              },
+              "echo": {
+                "fifth": 4.507993,
+                "other_nine": 5.520654
+              },
+              "gap": {
+                "fifth": 0.8430610000000005,
+                "other_nine": 0.840128
+              },
+              "cpu": {
+                "fifth": 4.6215,
+                "other_nine": 5.4259
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 152,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 28,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.740614,
+                "other_nine": 6.483759
+              },
+              "echo": {
+                "fifth": 5.965238,
+                "other_nine": 6.001328
+              },
+              "gap": {
+                "fifth": 0.7753759999999996,
+                "other_nine": 0.441611
+              },
+              "cpu": {
+                "fifth": 5.6336,
+                "other_nine": 5.4896
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.909358,
+                "other_nine": 3.773443
+              },
+              "echo": {
+                "fifth": 5.790076,
+                "other_nine": 3.249476
+              },
+              "gap": {
+                "fifth": 1.119282,
+                "other_nine": 0.5935609999999998
+              },
+              "cpu": {
+                "fifth": 5.2916,
+                "other_nine": 3.1208
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 29,
+          "arm": "C",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.506967,
+                "other_nine": 6.647995
+              },
+              "echo": {
+                "fifth": 5.875219,
+                "other_nine": 5.992063
+              },
+              "gap": {
+                "fifth": 0.631748,
+                "other_nine": 0.5666779999999996
+              },
+              "cpu": {
+                "fifth": 5.492,
+                "other_nine": 5.7104
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.218355,
+                "other_nine": 4.344288
+              },
+              "echo": {
+                "fifth": 3.546383,
+                "other_nine": 3.733874
+              },
+              "gap": {
+                "fifth": 0.6719719999999998,
+                "other_nine": 0.6491419999999999
+              },
+              "cpu": {
+                "fifth": 3.2603,
+                "other_nine": 3.3878
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 30,
+          "arm": "D",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 9.450373,
+                "other_nine": 10.077369
+              },
+              "echo": {
+                "fifth": 8.825801,
+                "other_nine": 9.149258
+              },
+              "gap": {
+                "fifth": 0.6245720000000006,
+                "other_nine": 0.6420019999999997
+              },
+              "cpu": {
+                "fifth": 8.2801,
+                "other_nine": 8.4837
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 6.128388,
+                "other_nine": 5.805257
+              },
+              "echo": {
+                "fifth": 5.376426,
+                "other_nine": 4.841312
+              },
+              "gap": {
+                "fifth": 0.7519619999999998,
+                "other_nine": 0.646395
+              },
+              "cpu": {
+                "fifth": 4.9665,
+                "other_nine": 4.473
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 31,
+          "arm": "B",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.610907,
+                "other_nine": 5.090479
+              },
+              "echo": {
+                "fifth": 6.027529,
+                "other_nine": 4.716958
+              },
+              "gap": {
+                "fifth": 0.5833779999999997,
+                "other_nine": 0.3735210000000002
+              },
+              "cpu": {
+                "fifth": 6.0311,
+                "other_nine": 4.544
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 296,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 3.517523,
+                "other_nine": 2.501667
+              },
+              "echo": {
+                "fifth": 3.032103,
+                "other_nine": 2.119506
+              },
+              "gap": {
+                "fifth": 0.48541999999999996,
+                "other_nine": 0.45469899999999996
+              },
+              "cpu": {
+                "fifth": 2.9932,
+                "other_nine": 2.0795
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        },
+        {
+          "index": 32,
+          "arm": "A",
+          "by_task": {
+            "cargo": {
+              "first": {
+                "fifth": 6.999746,
+                "other_nine": 5.735913
+              },
+              "echo": {
+                "fifth": 6.668333,
+                "other_nine": 5.057713
+              },
+              "gap": {
+                "fifth": 0.3314130000000004,
+                "other_nine": 0.4945029999999999
+              },
+              "cpu": {
+                "fifth": 6.4202,
+                "other_nine": 5.0198
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 38,
+                "other_nine": 38
+              },
+              "writes": {
+                "fifth": 297,
+                "other_nine": 297
+              }
+            },
+            "js": {
+              "first": {
+                "fifth": 4.933535,
+                "other_nine": 4.949031
+              },
+              "echo": {
+                "fifth": 4.653562,
+                "other_nine": 4.401601
+              },
+              "gap": {
+                "fifth": 0.279973,
+                "other_nine": 0.550135
+              },
+              "cpu": {
+                "fifth": 4.5137,
+                "other_nine": 4.1477
+              },
+              "wait": {
+                "fifth": 0.0,
+                "other_nine": 0.0
+              },
+              "reads": {
+                "fifth": 20,
+                "other_nine": 20
+              },
+              "writes": {
+                "fifth": 153,
+                "other_nine": 153
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

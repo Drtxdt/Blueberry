@@ -1,0 +1,2078 @@
+{
+  "commit": "cd0f5600bd2bf32c7e28f3fa962e8d85f4724a2e",
+  "source_dirty": true,
+  "product": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+  "zip": "29DCAFADBE1C5AA5E65A9B2C0AB2CC6D7DAAA82FDFF25E6BCBDC2BFFE37D50D2",
+  "probe": "63322f74e8316afb55f36d12e25155ce36c22c328f8391fcb6d063bf793e04de",
+  "changes_sha256": {
+    "src/editor.rs": "372029c66a8eef36654b25ddcfc0c90bed1bd111eebceaeed73aa0df3b313f9a",
+    "src/main.rs": "5a3a501074ed411e22c378c51cc61aa8f8229d7e0dba98ac5b12a28b064f29f1",
+    "scripts/release.ps1": "7d90e426898323673cd751d289ab9b02f10a20f251b587157e0be67dbbbd39b4",
+    "scripts/test-release.ps1": "7d9f7e4c3d75053e75b672b1312382a472584f7e4fec871db5547e72077b8a50"
+  },
+  "recount": "2bd3209791fb41adf8a44195c889afc1ed184814aba7dc4619e5cb15d9a7205e",
+  "diagnostic_only": true,
+  "unit": "ms",
+  "os_cache_cleared": false,
+  "entry": "direct_executable",
+  "cache": "cold",
+  "layout": {
+    "A": "embedded",
+    "B": "packaged"
+  },
+  "pilot": {
+    "plan": "8F051BD2C796F60D003FE8DBB80D18D196C8F202092C4A3E24E4A4F1FFFA3C1E",
+    "summary": "5d9ba29a94dee682e0e92be78d8a98cc192295dfe641118159d91f6afc122e6e",
+    "runs": [
+      {
+        "index": 0,
+        "label": "ps7-2.4.5",
+        "arm": "A",
+        "copied_to_temp": 1,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+        "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "report": "788C01DA19C2A214F230BB905AA85F24924D0C0E6105A954383F314F5028D1D2",
+        "context": "B36EA556B785AFB957EBC531FB60CBC69F9F6E381C058D3F6131791BCF4EB270",
+        "pairs": 2,
+        "first": 694.0832000000001,
+        "median": 351.7472,
+        "over50": 1,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 10.883
+        },
+        "shell_version": "7.7.0",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          536.1204,
+          556.3592000000001
+        ],
+        "candidate_first_prompt": [
+          1233.542,
+          569.5616
+        ],
+        "plain_first_input": [
+          556.9653,
+          577.6004
+        ],
+        "candidate_first_input": [
+          1251.0485,
+          587.0115999999999
+        ],
+        "paired_first_input_delta": [
+          694.0832000000001,
+          9.411199999999894
+        ],
+        "prompt_delta": [
+          697.4215999999999,
+          13.202399999999898
+        ],
+        "after_prompt_delta": [
+          -3.3383999999997513,
+          -3.7912000000000035
+        ]
+      },
+      {
+        "index": 1,
+        "label": "ps7-2.4.5",
+        "arm": "B",
+        "copied_to_temp": 0,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+        "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "report": "E693FE0659975BEBEBE4B616701049330101A41E9EE03149BAC73C84C17062CD",
+        "context": "418DE67EB61A1FCF8E1F816CD2B1CE6568B2D38BD9878A9799F7C722FAF188E1",
+        "pairs": 2,
+        "first": 4.601799999999912,
+        "median": -11.013850000000048,
+        "over50": 0,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 10.8
+        },
+        "shell_version": "7.7.0",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          508.9392,
+          503.8407
+        ],
+        "candidate_first_prompt": [
+          513.925,
+          483.515
+        ],
+        "plain_first_input": [
+          533.0989000000001,
+          526.0825
+        ],
+        "candidate_first_input": [
+          537.7007,
+          499.453
+        ],
+        "paired_first_input_delta": [
+          4.601799999999912,
+          -26.629500000000007
+        ],
+        "prompt_delta": [
+          4.9857999999999265,
+          -20.32570000000004
+        ],
+        "after_prompt_delta": [
+          -0.38400000000001455,
+          -6.303799999999967
+        ]
+      },
+      {
+        "index": 2,
+        "label": "ps51-2.0.0",
+        "arm": "A",
+        "copied_to_temp": 1,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "A47B6D5D46587E5804AEDF44B366DE15D6AA307770A845FFA77781363D24D404",
+        "context": "3DEE16575991998650AC8FA40A9DA4D7607CEC510820EFAD77ECF93F8ED10C96",
+        "pairs": 2,
+        "first": 863.0014000000001,
+        "median": 461.85510000000005,
+        "over50": 2,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.946
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          353.26439999999997,
+          328.7525
+        ],
+        "candidate_first_prompt": [
+          1223.4860999999999,
+          401.6041
+        ],
+        "plain_first_input": [
+          377.97560000000004,
+          354.543
+        ],
+        "candidate_first_input": [
+          1240.977,
+          415.2518
+        ],
+        "paired_first_input_delta": [
+          863.0014000000001,
+          60.7088
+        ],
+        "prompt_delta": [
+          870.2216999999998,
+          72.85160000000002
+        ],
+        "after_prompt_delta": [
+          -7.220299999999725,
+          -12.142800000000022
+        ]
+      },
+      {
+        "index": 3,
+        "label": "ps51-2.0.0",
+        "arm": "B",
+        "copied_to_temp": 0,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "0C9D08C68C8D78C75548860D47BD570FBEEBFFB8B5400096CB9244BC8D82AE8C",
+        "context": "9BB6842202B31EC3FD43D64A10EF88AF3F7208FE715796AFCC64F1B62505A077",
+        "pairs": 2,
+        "first": 5.074299999999994,
+        "median": 44.95750000000004,
+        "over50": 1,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.995
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          373.8651,
+          336.0435
+        ],
+        "candidate_first_prompt": [
+          388.12669999999997,
+          431.6501
+        ],
+        "plain_first_input": [
+          399.1271,
+          360.75829999999996
+        ],
+        "candidate_first_input": [
+          404.2014,
+          445.59900000000005
+        ],
+        "paired_first_input_delta": [
+          5.074299999999994,
+          84.84070000000008
+        ],
+        "prompt_delta": [
+          14.261599999999987,
+          95.60660000000001
+        ],
+        "after_prompt_delta": [
+          -9.187299999999993,
+          -10.765899999999931
+        ]
+      },
+      {
+        "index": 4,
+        "label": "ps51-2.4.5",
+        "arm": "A",
+        "copied_to_temp": 1,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "report": "ADAC33687BC3D18BD7C78C29DBA9FF8810CA54C469FF1A138B065D42F7FD44DB",
+        "context": "1C85EFBA96477B340AEE6D376E08EC07F963FF150A2BA3C96E8C331B35B3129C",
+        "pairs": 2,
+        "first": 839.5451,
+        "median": 420.54345,
+        "over50": 1,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 7.419
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          409.6403,
+          377.6857
+        ],
+        "candidate_first_prompt": [
+          1258.8011999999999,
+          392.7142
+        ],
+        "plain_first_input": [
+          439.9472,
+          407.5444
+        ],
+        "candidate_first_input": [
+          1279.4923000000001,
+          409.0862
+        ],
+        "paired_first_input_delta": [
+          839.5451,
+          1.5418000000000234
+        ],
+        "prompt_delta": [
+          849.1608999999999,
+          15.028500000000008
+        ],
+        "after_prompt_delta": [
+          -9.615799999999808,
+          -13.486699999999985
+        ]
+      },
+      {
+        "index": 5,
+        "label": "ps51-2.4.5",
+        "arm": "B",
+        "copied_to_temp": 0,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+        "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+        "report": "0DE05955A3BE05D88FC44876FBBDCA8E4E185DE5AE8C0606EBBF51B0173D5DD2",
+        "context": "A07E6B7B65F4889284915A1D02C937FBCEB3739BCB89D08E3AC9A584261245B1",
+        "pairs": 2,
+        "first": 15.253599999999949,
+        "median": 3.549299999999988,
+        "over50": 0,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 7.3
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          393.5539,
+          378.73269999999997
+        ],
+        "candidate_first_prompt": [
+          415.7364,
+          383.3056
+        ],
+        "plain_first_input": [
+          424.331,
+          407.85339999999997
+        ],
+        "candidate_first_input": [
+          439.58459999999997,
+          399.6984
+        ],
+        "paired_first_input_delta": [
+          15.253599999999949,
+          -8.154999999999973
+        ],
+        "prompt_delta": [
+          22.182500000000005,
+          4.572900000000061
+        ],
+        "after_prompt_delta": [
+          -6.928900000000056,
+          -12.727900000000034
+        ]
+      }
+    ]
+  },
+  "primary": {
+    "plan": "B525B8D0EF5C1F257083DDD7C95735BEF8B3C0650C3DB1FDABD42221DFBB22B9",
+    "summary": "ddfcf962bb845256a5becbbe57f401e3a3d817c40771a7677106c1710dab02b2",
+    "runs": [
+      {
+        "index": 0,
+        "label": "ps51-2.0.0",
+        "arm": "A",
+        "copied_to_temp": 1,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "1B8936A7957BAB59204AD3E108B4A27B76DBA1B52CD71697FBA77882FDE3801A",
+        "context": "2B4BA2E445CD1C25ABE51C29BDCFDA15B04B5451AAA87A3CFE7E6B5748AE2BF3",
+        "pairs": 10,
+        "first": 719.0833,
+        "median": 38.428500000000014,
+        "over50": 5,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 7.979
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          388.5032,
+          375.0731,
+          376.6017,
+          359.0951,
+          327.9538,
+          329.96930000000003,
+          322.8553,
+          359.71930000000003,
+          315.421,
+          348.9787
+        ],
+        "candidate_first_prompt": [
+          1115.606,
+          366.2438,
+          397.64660000000003,
+          390.22,
+          391.4233,
+          408.8679,
+          385.1687,
+          358.9591,
+          399.5156,
+          375.7218
+        ],
+        "plain_first_input": [
+          413.3258,
+          399.38439999999997,
+          397.7335,
+          384.8053,
+          345.072,
+          354.3481,
+          343.6701,
+          383.6512,
+          340.8913,
+          374.1497
+        ],
+        "candidate_first_input": [
+          1132.4091,
+          381.6363,
+          414.925,
+          403.482,
+          409.4022,
+          424.882,
+          401.8504,
+          371.8308,
+          415.9017,
+          388.19890000000004
+        ],
+        "paired_first_input_delta": [
+          719.0833,
+          -17.748099999999965,
+          17.19150000000002,
+          18.67670000000004,
+          64.33019999999999,
+          70.53390000000002,
+          58.18029999999999,
+          -11.820400000000006,
+          75.0104,
+          14.049200000000042
+        ],
+        "prompt_delta": [
+          727.1028,
+          -8.82929999999999,
+          21.04490000000004,
+          31.124900000000025,
+          63.46949999999998,
+          78.89859999999999,
+          62.3134,
+          -0.7602000000000544,
+          84.09460000000001,
+          26.74309999999997
+        ],
+        "after_prompt_delta": [
+          -8.019499999999994,
+          -8.918799999999976,
+          -3.853400000000022,
+          -12.448199999999986,
+          0.8607000000000085,
+          -8.36469999999997,
+          -4.133100000000013,
+          -11.060199999999952,
+          -9.08420000000001,
+          -12.693899999999928
+        ]
+      },
+      {
+        "index": 1,
+        "label": "ps51-2.0.0",
+        "arm": "B",
+        "copied_to_temp": 0,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "1A1F12BA3CF17B176D791810E41C9EBABA21ADE90C80B14CB795FD014AAC7EDF",
+        "context": "024D2561EB9BEA49EF7665629567CA1A986E2D77BF0224AAB4B187654A1F47B2",
+        "pairs": 10,
+        "first": -25.32049999999998,
+        "median": 37.01679999999999,
+        "over50": 2,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.873
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          383.2671,
+          326.8102,
+          348.8536,
+          341.2691,
+          344.1234,
+          344.46389999999997,
+          324.5433,
+          363.84499999999997,
+          347.5487,
+          334.9294
+        ],
+        "candidate_first_prompt": [
+          365.8562,
+          369.72339999999997,
+          398.9703,
+          359.048,
+          408.40070000000003,
+          392.05620000000005,
+          414.2724,
+          409.43420000000003,
+          386.32480000000004,
+          392.87460000000004
+        ],
+        "plain_first_input": [
+          407.5986,
+          351.6029,
+          368.6214,
+          366.6301,
+          359.25629999999995,
+          370.01230000000004,
+          340.46349999999995,
+          395.3831,
+          362.1543,
+          360.1003
+        ],
+        "candidate_first_input": [
+          382.2781,
+          384.2785,
+          415.29,
+          373.2162,
+          426.0356,
+          403.36129999999997,
+          431.1482,
+          423.6513,
+          402.8389,
+          408.1339
+        ],
+        "paired_first_input_delta": [
+          -25.32049999999998,
+          32.67560000000003,
+          46.668600000000026,
+          6.586099999999988,
+          66.77930000000003,
+          33.34899999999993,
+          90.68470000000002,
+          28.26819999999998,
+          40.684600000000046,
+          48.03359999999998
+        ],
+        "prompt_delta": [
+          -17.410900000000026,
+          42.91319999999996,
+          50.11670000000004,
+          17.77890000000002,
+          64.27730000000003,
+          47.59230000000008,
+          89.72910000000002,
+          45.58920000000006,
+          38.77610000000004,
+          57.94520000000006
+        ],
+        "after_prompt_delta": [
+          -7.909599999999955,
+          -10.23759999999993,
+          -3.448100000000011,
+          -11.192800000000034,
+          2.5020000000000095,
+          -14.243300000000147,
+          0.955600000000004,
+          -17.321000000000083,
+          1.9085000000000036,
+          -9.911600000000078
+        ]
+      },
+      {
+        "index": 2,
+        "label": "ps51-2.0.0",
+        "arm": "B",
+        "copied_to_temp": 0,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "C26418D71AD6D47F9AD684B87304745114AAB9C3C64F069356363A60A56487CB",
+        "context": "DD72ED8F05E544F105F132ED64C546F0B265B32485DF80083EA025AD1E023B30",
+        "pairs": 10,
+        "first": -48.689599999999984,
+        "median": 28.155749999999983,
+        "over50": 4,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.047
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          423.6414,
+          343.4056,
+          331.39099999999996,
+          415.6819,
+          326.6946,
+          348.8715,
+          327.25759999999997,
+          353.10089999999997,
+          315.875,
+          347.5089
+        ],
+        "candidate_first_prompt": [
+          388.6354,
+          384.0671,
+          419.2988,
+          373.4479,
+          441.5072,
+          383.3147,
+          410.21639999999996,
+          388.7428,
+          390.8916,
+          378.8315
+        ],
+        "plain_first_input": [
+          453.17229999999995,
+          367.4895,
+          355.2035,
+          442.83070000000004,
+          343.68559999999997,
+          373.1166,
+          343.1011,
+          378.6094,
+          335.28229999999996,
+          374.5245
+        ],
+        "candidate_first_input": [
+          404.48269999999997,
+          399.9022,
+          435.4905,
+          385.8687,
+          458.8202,
+          395.64549999999997,
+          426.3595,
+          402.5082,
+          408.7694,
+          393.8668
+        ],
+        "paired_first_input_delta": [
+          -48.689599999999984,
+          32.41269999999997,
+          80.28699999999998,
+          -56.962000000000046,
+          115.13460000000003,
+          22.528899999999965,
+          83.25840000000005,
+          23.898799999999994,
+          73.48710000000005,
+          19.342300000000023
+        ],
+        "prompt_delta": [
+          -35.00599999999997,
+          40.66149999999999,
+          87.90780000000007,
+          -42.23399999999998,
+          114.81260000000003,
+          34.44319999999999,
+          82.9588,
+          35.64190000000002,
+          75.01659999999998,
+          31.322600000000023
+        ],
+        "after_prompt_delta": [
+          -13.683600000000013,
+          -8.248800000000017,
+          -7.620800000000088,
+          -14.728000000000065,
+          0.32200000000000273,
+          -11.914300000000026,
+          0.29960000000005493,
+          -11.743100000000027,
+          -1.5294999999999277,
+          -11.9803
+        ]
+      },
+      {
+        "index": 3,
+        "label": "ps51-2.0.0",
+        "arm": "A",
+        "copied_to_temp": 1,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "FB1838FE5A96D85DD2F4997F370749F9D50E97700F4223E414E4776DDE8FF166",
+        "context": "2067724E6CF3FB0C1BA506537DEEF4326265A5B6C97204D13757050A9C706282",
+        "pairs": 10,
+        "first": 659.3300999999999,
+        "median": 39.75414999999998,
+        "over50": 3,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.263
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          366.6073,
+          370.3939,
+          343.4517,
+          367.17719999999997,
+          312.46659999999997,
+          369.10310000000004,
+          315.86310000000003,
+          357.4989,
+          335.51599999999996,
+          346.882
+        ],
+        "candidate_first_prompt": [
+          1033.4969,
+          390.94960000000003,
+          389.3935,
+          376.2734,
+          390.0321,
+          384.6562,
+          401.6604,
+          394.50059999999996,
+          383.2225,
+          393.76660000000004
+        ],
+        "plain_first_input": [
+          390.8549,
+          396.0643,
+          359.0723,
+          391.0675,
+          328.0178,
+          393.9071,
+          338.0911,
+          383.5042,
+          356.46,
+          372.831
+        ],
+        "candidate_first_input": [
+          1050.185,
+          403.6124,
+          406.71259999999995,
+          392.3014,
+          406.9859,
+          399.1195,
+          417.03770000000003,
+          410.511,
+          399.7754,
+          409.02389999999997
+        ],
+        "paired_first_input_delta": [
+          659.3300999999999,
+          7.548099999999977,
+          47.64029999999997,
+          1.2339000000000055,
+          78.96809999999999,
+          5.212400000000002,
+          78.94660000000005,
+          27.0068,
+          43.31540000000001,
+          36.19289999999995
+        ],
+        "prompt_delta": [
+          666.8896000000001,
+          20.55570000000006,
+          45.9418,
+          9.09620000000001,
+          77.56550000000004,
+          15.553099999999972,
+          85.79729999999995,
+          37.00169999999997,
+          47.70650000000006,
+          46.884600000000034
+        ],
+        "after_prompt_delta": [
+          -7.559500000000185,
+          -13.007600000000082,
+          1.6984999999999673,
+          -7.862300000000005,
+          1.4025999999999499,
+          -10.34069999999997,
+          -6.850699999999904,
+          -9.994899999999973,
+          -4.391100000000051,
+          -10.691700000000083
+        ]
+      },
+      {
+        "index": 4,
+        "label": "ps51-2.0.0",
+        "arm": "B",
+        "copied_to_temp": 0,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "AA4123D362628AB9CB4D15CAD46971658AC8FE1469BE244E4E28326448D85153",
+        "context": "212B12B205DFF7D7F3E66C3B2528CD73B0707CD870137A9C13C5F969BA0ED0C0",
+        "pairs": 10,
+        "first": 37.97370000000001,
+        "median": 41.05545000000001,
+        "over50": 3,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.966
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          374.9822,
+          372.7454,
+          321.206,
+          359.221,
+          329.1714,
+          314.39660000000003,
+          314.4381,
+          397.8655,
+          333.9831,
+          344.46
+        ],
+        "candidate_first_prompt": [
+          420.6413,
+          375.3314,
+          440.80170000000004,
+          411.8102,
+          381.1438,
+          363.9714,
+          411.46529999999996,
+          369.4827,
+          401.9158,
+          378.4309
+        ],
+        "plain_first_input": [
+          399.3397,
+          398.5014,
+          338.49129999999997,
+          384.0824,
+          351.87829999999997,
+          339.01619999999997,
+          339.0194,
+          423.779,
+          355.1006,
+          369.307
+        ],
+        "candidate_first_input": [
+          437.3134,
+          390.3842,
+          457.0882,
+          425.8531,
+          397.77139999999997,
+          379.3564,
+          428.3727,
+          382.3354,
+          418.2053,
+          394.1177
+        ],
+        "paired_first_input_delta": [
+          37.97370000000001,
+          -8.117199999999968,
+          118.5969,
+          41.77069999999998,
+          45.893100000000004,
+          40.34020000000004,
+          89.35329999999999,
+          -41.4436,
+          63.10470000000004,
+          24.810699999999997
+        ],
+        "prompt_delta": [
+          45.659100000000024,
+          2.585999999999956,
+          119.59570000000002,
+          52.589200000000005,
+          51.97239999999999,
+          49.57479999999998,
+          97.02719999999994,
+          -28.382799999999975,
+          67.93270000000001,
+          33.97090000000003
+        ],
+        "after_prompt_delta": [
+          -7.6854000000000156,
+          -10.703199999999924,
+          -0.998800000000017,
+          -10.818500000000029,
+          -6.079299999999989,
+          -9.234599999999944,
+          -7.673899999999946,
+          -13.060800000000029,
+          -4.8279999999999745,
+          -9.160200000000032
+        ]
+      },
+      {
+        "index": 5,
+        "label": "ps51-2.0.0",
+        "arm": "A",
+        "copied_to_temp": 1,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "A370718535EBD7F218ACB53C0F1DFDE2C6B7E599B09F4D16022C80ADBBEA18AD",
+        "context": "82F35CD4AB0A89D0ABCAE3EB273A038D6F8D1867C3E16B9A265C53A3CBAD12FE",
+        "pairs": 10,
+        "first": 770.8983999999999,
+        "median": 39.839650000000006,
+        "over50": 4,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 7.653
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          349.0198,
+          375.01230000000004,
+          335.0937,
+          405.08880000000005,
+          330.3677,
+          351.59639999999996,
+          334.04679999999996,
+          348.72760000000005,
+          354.6998,
+          372.8915
+        ],
+        "candidate_first_prompt": [
+          1127.7007,
+          387.1827,
+          405.58,
+          374.1103,
+          411.375,
+          399.4085,
+          400.2263,
+          398.46549999999996,
+          395.434,
+          387.61899999999997
+        ],
+        "plain_first_input": [
+          374.4533,
+          399.6415,
+          360.6086,
+          430.2633,
+          352.6173,
+          376.2004,
+          355.83779999999996,
+          374.7045,
+          371.3111,
+          398.2612
+        ],
+        "candidate_first_input": [
+          1145.3517,
+          402.401,
+          421.15500000000003,
+          387.8584,
+          428.74640000000005,
+          413.2031,
+          416.5548,
+          412.7234,
+          412.9715,
+          401.1879
+        ],
+        "paired_first_input_delta": [
+          770.8983999999999,
+          2.7595000000000027,
+          60.546400000000006,
+          -42.4049,
+          76.12910000000005,
+          37.002700000000004,
+          60.71700000000004,
+          38.01890000000003,
+          41.66039999999998,
+          2.9267000000000394
+        ],
+        "prompt_delta": [
+          778.6809000000001,
+          12.170399999999972,
+          70.48629999999997,
+          -30.978500000000054,
+          81.00729999999999,
+          47.812100000000044,
+          66.17950000000002,
+          49.73789999999991,
+          40.734200000000044,
+          14.727499999999964
+        ],
+        "after_prompt_delta": [
+          -7.782500000000141,
+          -9.41089999999997,
+          -9.939899999999966,
+          -11.426399999999944,
+          -4.878199999999936,
+          -10.80940000000004,
+          -5.462499999999977,
+          -11.71899999999988,
+          0.9261999999999375,
+          -11.800799999999924
+        ]
+      },
+      {
+        "index": 6,
+        "label": "ps51-2.0.0",
+        "arm": "A",
+        "copied_to_temp": 1,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "98C8F45FC30EEE5CC54173AFC2C011B454B9D6E2BFD8695BC66731EE0742B66C",
+        "context": "769E04CE5AAB2C3C18636ABE9A8E96C8CC09E3DD893909D24D07C72193435D7C",
+        "pairs": 10,
+        "first": 824.8095000000001,
+        "median": 42.49934999999999,
+        "over50": 3,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.011
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          365.20799999999997,
+          373.4672,
+          339.2709,
+          335.4442,
+          352.7268,
+          357.5571,
+          371.2297,
+          360.8961,
+          343.65430000000003,
+          385.6751
+        ],
+        "candidate_first_prompt": [
+          1196.9025,
+          391.05269999999996,
+          381.3962,
+          385.536,
+          415.3367,
+          394.4266,
+          406.6349,
+          420.2724,
+          411.775,
+          400.6226
+        ],
+        "plain_first_input": [
+          389.40049999999997,
+          398.4044,
+          354.4329,
+          359.3297,
+          368.7188,
+          382.4964,
+          394.3463,
+          385.5365,
+          359.3803,
+          409.9792
+        ],
+        "candidate_first_input": [
+          1214.21,
+          404.5054,
+          398.13280000000003,
+          400.6285,
+          432.07050000000004,
+          406.3486,
+          422.8859,
+          434.5524,
+          429.04429999999996,
+          415.0131
+        ],
+        "paired_first_input_delta": [
+          824.8095000000001,
+          6.100999999999999,
+          43.699900000000014,
+          41.29879999999997,
+          63.35170000000005,
+          23.852199999999982,
+          28.539600000000007,
+          49.01589999999999,
+          69.66399999999999,
+          5.033900000000017
+        ],
+        "prompt_delta": [
+          831.6945,
+          17.585499999999968,
+          42.12530000000004,
+          50.09179999999998,
+          62.60989999999998,
+          36.869500000000016,
+          35.405200000000036,
+          59.376300000000015,
+          68.12069999999994,
+          14.947499999999991
+        ],
+        "after_prompt_delta": [
+          -6.884999999999877,
+          -11.484499999999969,
+          1.5745999999999754,
+          -8.793000000000006,
+          0.7418000000000688,
+          -13.017300000000034,
+          -6.865600000000029,
+          -10.360400000000027,
+          1.5433000000000447,
+          -9.913599999999974
+        ]
+      },
+      {
+        "index": 7,
+        "label": "ps51-2.0.0",
+        "arm": "B",
+        "copied_to_temp": 0,
+        "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+        "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+        "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+        "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+        "report": "E00C8C658E0EB5FBC5BF81F1DDB972FCCBFBCFCAC534475D32BB17B2F621E732",
+        "context": "3194A7BAE564727C21B268B8E6A6536EF23F603769CA5DAB95A391D19E2F2F54",
+        "pairs": 10,
+        "first": 58.95580000000001,
+        "median": 56.71490000000003,
+        "over50": 6,
+        "host": {
+          "diagnostic_only": true,
+          "completed": true,
+          "start": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "end": {
+            "supply": "ac",
+            "energy_saver": false,
+            "configured": "performance",
+            "overlay": "efficiency"
+          },
+          "system_cpu_percent": 8.613
+        },
+        "shell_version": "5.1.26100.10248",
+        "geometry": [
+          120,
+          30
+        ],
+        "order": [
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ],
+          [
+            "plain",
+            "candidate"
+          ],
+          [
+            "candidate",
+            "plain"
+          ]
+        ],
+        "plain_first_prompt": [
+          361.8269,
+          346.5992,
+          347.18559999999997,
+          392.6531,
+          327.907,
+          349.9543,
+          344.3793,
+          337.872,
+          336.36539999999997,
+          360.4731
+        ],
+        "candidate_first_prompt": [
+          428.2916,
+          441.58160000000004,
+          444.596,
+          383.7636,
+          426.43550000000005,
+          384.2985,
+          404.3972,
+          389.6764,
+          400.2234,
+          384.8064
+        ],
+        "plain_first_input": [
+          385.76919999999996,
+          370.76750000000004,
+          362.0505,
+          418.20410000000004,
+          349.75469999999996,
+          374.19419999999997,
+          366.73879999999997,
+          363.267,
+          355.25600000000003,
+          385.4607
+        ],
+        "candidate_first_input": [
+          444.72499999999997,
+          457.1443,
+          462.54810000000003,
+          397.3141,
+          443.3088,
+          397.6089,
+          421.2128,
+          400.8179,
+          416.9604,
+          400.8435
+        ],
+        "paired_first_input_delta": [
+          58.95580000000001,
+          86.37679999999995,
+          100.49760000000003,
+          -20.890000000000043,
+          93.55410000000006,
+          23.41470000000004,
+          54.474000000000046,
+          37.55090000000001,
+          61.704399999999964,
+          15.382800000000032
+        ],
+        "prompt_delta": [
+          66.4647,
+          94.98240000000004,
+          97.41040000000004,
+          -8.889499999999998,
+          98.52850000000007,
+          34.3442,
+          60.0179,
+          51.80439999999999,
+          63.85800000000006,
+          24.33330000000001
+        ],
+        "after_prompt_delta": [
+          -7.508899999999983,
+          -8.605600000000095,
+          3.0871999999999957,
+          -12.000500000000045,
+          -4.974400000000003,
+          -10.929499999999962,
+          -5.543899999999951,
+          -14.253499999999974,
+          -2.1536000000000968,
+          -8.950499999999977
+        ]
+      }
+    ]
+  },
+  "descriptive": {
+    "A": {
+      "median": 41.47959999999998,
+      "over50": 15,
+      "first_p50": 744.9908499999999,
+      "remaining_p50": 37.51080000000002,
+      "first_prompt_p50": 752.89185,
+      "first_after_prompt_p50": -7.671000000000163,
+      "groups_over50": 0,
+      "plain_first_order_p50": 63.84095000000002,
+      "candidate_first_order_p50": 10.79865000000001
+    },
+    "B": {
+      "median": 40.51240000000004,
+      "over50": 15,
+      "first_p50": 6.326600000000013,
+      "remaining_p50": 41.22765000000001,
+      "first_prompt_p50": 14.124099999999999,
+      "first_after_prompt_p50": -7.797499999999985,
+      "groups_over50": 1,
+      "plain_first_order_p50": 64.94200000000004,
+      "candidate_first_order_p50": 24.354749999999996
+    }
+  },
+  "checked_zip": {
+    "commit": "cd0f5600bd2bf32c7e28f3fa962e8d85f4724a2e",
+    "source_dirty": true,
+    "archive": "29dcafadbe1c5aa5e65a9b2c0ab2cc6d7daaa82fdff25e6bcbdc2bffe37d50d2",
+    "archive_bytes": 11393134,
+    "sha256": "166fb1cf5fa5bdf808b78aebe2311e700b7c60fdb802195cc9f9f112fab175a6",
+    "editors": {
+      "direct-editors/2.0.0/PSReadLine/2.0.0/License.txt": "2c679724a13cec8a7589034b5725c749a304cef4a8ce4dc474f508095e627f4b",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/Microsoft.PowerShell.PSReadLine2.dll": "1ccf696da4c46b15566d68163e524714f47bb229afcb41dec3c95681db67cc4a",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.format.ps1xml": "da79d15c91edd0559d70dbcda76f9b41ef1b17a141d137a485027971a08df1bb",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psd1": "eefd05f3629f3650130d23a9553486aed46e75126c8c8333cd036d8adf5eade3",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psm1": "84127ad42d4175968a24a9084c9ddfa87df4bbd93e5d094d577d1490417f62a4",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-LICENSE.txt": "b7d43d08f59637129c482c63dcd4811077101ac41cc763b3b58490137f741977",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-NOTICES.txt": "fd880d29a522f238c178452b38cbf196bb5c0dab7ebfdc590b02b8e5019ebc71",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/System.Runtime.InteropServices.RuntimeInformation.dll": "76432f414458e93b54ceb02fc348e652a84744108102f3a83792d8a804040eb8",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/License.txt": "577273b040bdddb01b02768d9ad07fcb40415479fc2e65c8287294c6abf56de6",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.Pager.dll": "451994c3d3e38d939b4fa5f8594d0207840f45e7a210aa75f81aef85aa17c592",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.PSReadLine.dll": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/net6plus/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "bab3bde97570168c0b21bbd0fb75f4a75d93eec06b71edc8e9c08b0a22067953",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "888ca22cc4098064f44f1af8e07fecdbd5f4bcb9eab192a834afe8edeb82d297",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/Pager-LICENSE.txt": "ac40d0ffe53b81204451b78b6772b5bb53c5c9ea7d32f694596fae5b9150c9b9",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.format.ps1xml": "9676711e5883b8aeea5affae7868c6b651e5250a132691ec26a6e94c79702e22",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psd1": "a61350f62fdc0cfffbc7af13754596545e8c28fb3204f04675d7cc63df1b7738",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psm1": "173603bcbfd95d9182b095f8e4af22a22077f178ebe8cd16b023b5054b67aa1c",
+      "direct-editors/2.0.0/PSReadLine/2.0.0/direct-bridge.dll": "6e79acf611441f8305fc21bd4a11bf85eef5c5007c66bb6b7a4a9e37e128b861",
+      "direct-editors/2.4.5/PSReadLine/2.4.5/direct-bridge.dll": "6e79acf611441f8305fc21bd4a11bf85eef5c5007c66bb6b7a4a9e37e128b861"
+    },
+    "files": 47,
+    "verifier": "5ad463b4b2e87c924afca9c0f978ad2f30825dd9f1055389d5a3eb79c46ad890"
+  },
+  "receipts": {
+    "tests": "e97efdb3df4e678ebd888b46b7159540a3b343a0566c3355d8a1d8443e36c3a3",
+    "clippy": "4141a12889c38800e216e55f39991f5e5283a7c19724e32e1eb39e8d219884b8",
+    "fmt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "manage": "201b700b5d915bfad815175832b5460ce86cabdddd20464ea8c82ba175256e02",
+    "legacy": "6e64346ab1124c940e2b63489fdaffe4b5e446a3826620c89ac5a784aa46e497",
+    "bundle": "31ba6b7ac1b35b456c4ca4bb0e42ddcf8c2f67fa82d76882e4e6ef477112e4d5",
+    "bundle2": "28f8aa6b99e6f3bf96c6a5d65ff56b345fa3f1e4367e3e34a983706e45512ee3",
+    "build": "a602df79b6d25132acc4aaba90785bc1132e8918364e1acf61bbe0499bf63597",
+    "co1-build.ps1": "5712a7f63edcc257ac54ddc602747889529f880a6ecf5037a14e9747506c1bee",
+    "co1-check.ps1": "3e1f78230c5166de891ea4a2c150a9d7f5b9334d203ad245c71161c47c5d8363",
+    "co1-manage.ps1": "5282d596b07e60ebaf7e855793c253b59859880bead5ba9f1daa3d9eaf5b2311",
+    "co1-legacy.ps1": "bbe129982634fefb710b7ae5387705f017e1b6378a9fc332981aafb128c96c86",
+    "co1-bundle.py": "c5d98150c272d04412954f0b4578fa0086962d39c2d8bdb46e9a4a6d4156276e",
+    "co1-bundle2.py": "5ad463b4b2e87c924afca9c0f978ad2f30825dd9f1055389d5a3eb79c46ad890"
+  },
+  "preflight_error": "first_verifier_counted_4_parent_directories_as_files",
+  "directories": [
+    "direct-editors/2.0.0/",
+    "direct-editors/2.0.0/PSReadLine/",
+    "direct-editors/2.4.5/",
+    "direct-editors/2.4.5/PSReadLine/"
+  ],
+  "standalone_checks": {
+    "checks": {
+      "diagnostic_only": true,
+      "phase": "fallback",
+      "plan": "56F91526136E50BC11CCED5F3414836A8B5BCC11776B7F7E386B671689256810",
+      "records": [
+        {
+          "index": 0,
+          "label": "ps7-2.4.5",
+          "arm": "intact",
+          "copied_to_temp": 0,
+          "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+          "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+          "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+          "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+          "report": "EBF3896A5D9FD25E03C027281617C3C4FA4B3C4143C5422B435D04DE6C2E55FF",
+          "context": "E72D70F15BFD2F2815F9237B11EADEA9ED6C173928680666F0555AFA674CE0F2",
+          "pairs": 2,
+          "first": -13.94029999999998,
+          "median": 10.044750000000022,
+          "over50": 0,
+          "timing_not_for_performance_gate": true,
+          "startup_orders": [
+            [
+              "plain",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "plain"
+            ]
+          ],
+          "observations": [
+            -13.94029999999998,
+            34.02980000000002
+          ]
+        },
+        {
+          "index": 1,
+          "label": "ps51-2.0.0",
+          "arm": "extra",
+          "copied_to_temp": 1,
+          "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+          "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+          "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+          "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+          "report": "C3A274430228A1B7E5E4549442315F29A4122320EE62F483326793B3EFA5D9A6",
+          "context": "4718182362448105804F304877CC215A13194F701F9CD9A164F37FE619CE54C8",
+          "pairs": 2,
+          "first": 379.90979999999996,
+          "median": 204.66469999999998,
+          "over50": 1,
+          "timing_not_for_performance_gate": true,
+          "startup_orders": [
+            [
+              "plain",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "plain"
+            ]
+          ],
+          "observations": [
+            379.90979999999996,
+            29.419600000000003
+          ]
+        },
+        {
+          "index": 2,
+          "label": "ps51-2.4.5",
+          "arm": "absent",
+          "copied_to_temp": 1,
+          "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+          "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+          "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+          "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+          "report": "BB9363F5CF10BDC31B95A5FB71E4C2503828B6E1E5E67C6128C6F7249D48CABC",
+          "context": "80FF1110BA4866389E2BD9A6DC912E594F15A0C880B4FF1E50A78A1ABA0B53E1",
+          "pairs": 2,
+          "first": 792.9543000000001,
+          "median": 392.5912000000001,
+          "over50": 1,
+          "timing_not_for_performance_gate": true,
+          "startup_orders": [
+            [
+              "plain",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "plain"
+            ]
+          ],
+          "observations": [
+            792.9543000000001,
+            -7.77189999999996
+          ]
+        },
+        {
+          "index": 3,
+          "label": "ps7-2.4.5",
+          "arm": "changed",
+          "copied_to_temp": 1,
+          "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+          "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+          "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+          "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+          "report": "2D80636A596C225E11CDF1509DF285B7862F615EE879158FDB9442B7CF0FB325",
+          "context": "1ACC0F7FD5D4C0568CB569B9EC2B80C30D1497314166BEFC8F67159D582FDDFA",
+          "pairs": 2,
+          "first": 639.7781000000001,
+          "median": 319.59355000000005,
+          "over50": 1,
+          "timing_not_for_performance_gate": true,
+          "startup_orders": [
+            [
+              "plain",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "plain"
+            ]
+          ],
+          "observations": [
+            639.7781000000001,
+            -0.5910000000000082
+          ]
+        },
+        {
+          "index": 4,
+          "label": "ps51-2.0.0",
+          "arm": "dir[1]",
+          "copied_to_temp": 1,
+          "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+          "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+          "reference": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+          "editor": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+          "report": "54AF1FB9DA4BE793603FD49B5CDE6E9B84818A215095046275E210D0908742B1",
+          "context": "78D615A2A071CD06C5F6BBED3892920042961F0C294DF56462073482A34F4637",
+          "pairs": 2,
+          "first": 783.6353,
+          "median": 404.92690000000005,
+          "over50": 1,
+          "timing_not_for_performance_gate": true,
+          "startup_orders": [
+            [
+              "plain",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "plain"
+            ]
+          ],
+          "observations": [
+            783.6353,
+            26.218500000000006
+          ]
+        },
+        {
+          "index": 5,
+          "label": "ps7-2.4.5",
+          "arm": "left;right",
+          "copied_to_temp": 1,
+          "exe": "166FB1CF5FA5BDF808B78AEBE2311E700B7C60FDB802195CC9F9F112FAB175A6",
+          "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+          "reference": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+          "editor": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+          "report": "65A4639AFE60E7E46949B91D76895EEAEF34D3BDFE67125BD175808FE1F2E49A",
+          "context": "6B5E133FBF0C0DA4B7D9680C0BB9D4B17BB6EF9331E03553629029BFF35825FA",
+          "pairs": 2,
+          "first": 696.3949999999999,
+          "median": 364.60024999999996,
+          "over50": 1,
+          "timing_not_for_performance_gate": true,
+          "startup_orders": [
+            [
+              "plain",
+              "candidate"
+            ],
+            [
+              "candidate",
+              "plain"
+            ]
+          ],
+          "observations": [
+            696.3949999999999,
+            32.80550000000005
+          ]
+        }
+      ]
+    },
+    "driver": "dcc45111608a58f87e3dbbd10d3dc3b1b008ec14427d742347378352e434404a",
+    "receipt": "7537607dd82d05db5a721a0d5044aaee4d5f9a7e27d581ce29e3f6e8ae72c7ec"
+  }
+}

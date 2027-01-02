@@ -1,0 +1,2463 @@
+{
+  "head": "c93d36292bbf5e7b6e7259d740de3e227cf832fd",
+  "run": 52638484540,
+  "merge": "3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+  "artifacts": {
+    "18199140253": {
+      "name": "hot-diagnostics-ps51-200-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "8aea511b837058202bbf0c5575b7d38efe8aa9a4ae3c106ac6ceb418064e0fa2",
+      "size": 6470
+    },
+    "18198488264": {
+      "name": "hot-diagnostics-ps51-245-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "7c0ec415e7b724423ff707c7647901c1dd825d21b00db79ba73dcdde154a8ad1",
+      "size": 6240
+    },
+    "18198391910": {
+      "name": "review-entry-diagnostics-ps51-245-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "80093955b234de3938b76c9e63488ac49e85b2ddb49712aa075784539df7b908",
+      "size": 78967
+    },
+    "18198326365": {
+      "name": "review-entry-diagnostics-ps7-245-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "5d3014b09f952c4f9f0f4464c983d4409692464dfb0bf0325fe459ab0532d91d",
+      "size": 74709
+    },
+    "18198266754": {
+      "name": "review-entry-diagnostics-ps51-200-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "138e5e692c9195610d6cf3d7cda4bc2596350062b01c351ae6b5737be68110b3",
+      "size": 78051
+    },
+    "18198172475": {
+      "name": "review-profile-ps51-245-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "54b80e9517849f3a39d37d85e9217e0deeaf2929a514cd665e04b34d915b5934",
+      "size": 2784952
+    },
+    "18198166272": {
+      "name": "linux-package-metrics-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "8701630b0c72681e5ab73a0f15c4a82c0a9e9d5d01b5b3c1c4bd7cdef55f4cd8",
+      "size": 411306
+    },
+    "18197818066": {
+      "name": "review-profile-ps7-245-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "decf65b030e3fe03d5e1258d522848b68bddf1498123cdc047fad4711bc9e337",
+      "size": 2785779
+    },
+    "18197682796": {
+      "name": "review-profile-ps51-200-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "6cfece45b5999a70fb50fa6855db27385e2671bf68b51ebfcd1c73442eda75d8",
+      "size": 2799870
+    },
+    "18197546871": {
+      "name": "hot-diagnostics-ps7-245-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "827e3078beb4751d63c149855ad6fe28b9135414be9213d1d35309f3ad2b0dfd",
+      "size": 6292
+    },
+    "18196339064": {
+      "name": "review-stability-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "d9c86d602e032506d04cf38934852bdab5bfdcf62e6e484a27ed2cd4b38f0218",
+      "size": 4540517
+    },
+    "18196100752": {
+      "name": "blueberry-packaged-interaction",
+      "sha256": "6543160ef36a3e6222e243cc00b2000042afcf0263fbfcb14d79a0889b3bb0dc",
+      "size": 776171
+    },
+    "18195964018": {
+      "name": "linux-fish4-3ce8c8ab386c5244ebbd3b0b5cdf5378c6ffecea",
+      "sha256": "9e98c9edfc6db6bf7419941a2a88e7112e5c0561a3fc4b3eadfc9948eae4858d",
+      "size": 127412
+    },
+    "18195508128": {
+      "name": "blueberry-packaged-profile",
+      "sha256": "a379256a5b8029c49b587fd066584d881f77236544ede636f69b16f1f541321c",
+      "size": 78920
+    },
+    "18195395738": {
+      "name": "linux-install-ubuntu-26.04",
+      "sha256": "d735b144c0e806812148f727050575da65f6257c3751c027080a2c0081c1f9b5",
+      "size": 1004
+    },
+    "18195219079": {
+      "name": "blueberry-windows-x64",
+      "sha256": "35df882008d9f507715af174a522ed127e922a36cb3e6b9cf700467c523494ae",
+      "size": 11380075
+    },
+    "18194964715": {
+      "name": "blueberry-installation-evidence",
+      "sha256": "85d367b88e3403c5994b26c2c27d5e7d36b34deea2bf176283d538c0c9ee71db",
+      "size": 235860
+    },
+    "18194721258": {
+      "name": "linux-install-debian-12",
+      "sha256": "ddde7b15d83026b320b9d3ee7f5f22bff8102b3fd0d719d9340f6e77ee9828a7",
+      "size": 902
+    },
+    "18194397209": {
+      "name": "linux-install-ubuntu-24.04",
+      "sha256": "5e6c83f57616aa7f1cd72da26d3bbb18171985a5b632f1d180e80a2f771363f3",
+      "size": 1003
+    },
+    "18194276854": {
+      "name": "linux-install-ubuntu-22.04",
+      "sha256": "5ddada1d826958f7ab1be4d32c5e737525685836e4663a43afa53701a98be6b9",
+      "size": 991
+    },
+    "18194169570": {
+      "name": "linux-install-arch-20261214",
+      "sha256": "09e776261ad8fd459f67ecd7078b5f319cbfd36a38464013bb2088b2ee2feb54",
+      "size": 989
+    },
+    "18193974825": {
+      "name": "linux-install-debian-13",
+      "sha256": "7cc2e0ad12000e02bf9278c4baf8f378631a27599e64a951627b1089cdc42509",
+      "size": 918
+    },
+    "18193453906": {
+      "name": "blueberry-linux-x86_64-gnu",
+      "sha256": "8c800f84e9ed2fecf03e6f7e6563685d71de2b3f527447b7bc3a969dcaa5f6b8",
+      "size": 9766413
+    }
+  },
+  "standalone_editor_files": {
+    "direct-editors/2.0.0/PSReadLine/2.0.0/direct-bridge.dll": "5c6f6939ae77487fafb9b2ac35a38f3abe5085518ecee52dabc71cddce59d335",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/License.txt": "2c679724a13cec8a7589034b5725c749a304cef4a8ce4dc474f508095e627f4b",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/Microsoft.PowerShell.PSReadLine2.dll": "1ccf696da4c46b15566d68163e524714f47bb229afcb41dec3c95681db67cc4a",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.format.ps1xml": "da79d15c91edd0559d70dbcda76f9b41ef1b17a141d137a485027971a08df1bb",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psd1": "eefd05f3629f3650130d23a9553486aed46e75126c8c8333cd036d8adf5eade3",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psm1": "84127ad42d4175968a24a9084c9ddfa87df4bbd93e5d094d577d1490417f62a4",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-LICENSE.txt": "b7d43d08f59637129c482c63dcd4811077101ac41cc763b3b58490137f741977",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-NOTICES.txt": "fd880d29a522f238c178452b38cbf196bb5c0dab7ebfdc590b02b8e5019ebc71",
+    "direct-editors/2.0.0/PSReadLine/2.0.0/System.Runtime.InteropServices.RuntimeInformation.dll": "76432f414458e93b54ceb02fc348e652a84744108102f3a83792d8a804040eb8",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/direct-bridge.dll": "5c6f6939ae77487fafb9b2ac35a38f3abe5085518ecee52dabc71cddce59d335",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/License.txt": "577273b040bdddb01b02768d9ad07fcb40415479fc2e65c8287294c6abf56de6",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.Pager.dll": "451994c3d3e38d939b4fa5f8594d0207840f45e7a210aa75f81aef85aa17c592",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.PSReadLine.dll": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/Pager-LICENSE.txt": "ac40d0ffe53b81204451b78b6772b5bb53c5c9ea7d32f694596fae5b9150c9b9",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.format.ps1xml": "9676711e5883b8aeea5affae7868c6b651e5250a132691ec26a6e94c79702e22",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psd1": "a61350f62fdc0cfffbc7af13754596545e8c28fb3204f04675d7cc63df1b7738",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psm1": "173603bcbfd95d9182b095f8e4af22a22077f178ebe8cd16b023b5054b67aa1c",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/net6plus/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "bab3bde97570168c0b21bbd0fb75f4a75d93eec06b71edc8e9c08b0a22067953",
+    "direct-editors/2.4.5/PSReadLine/2.4.5/netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "888ca22cc4098064f44f1af8e07fecdbd5f4bcb9eab192a834afe8edeb82d297"
+  },
+  "windows": {
+    "zip": "fd1293ebd47ec87a4672a61be9909359de4b05421be76ce018d88c8b289a725f",
+    "exe": "9681aa1b793288318da11f9d2915fcd030be6a0aaa04301bb52006125dd483d7",
+    "workflows": [
+      12,
+      12,
+      12
+    ],
+    "cold_warm_restored": 6,
+    "installations": 3,
+    "stability": [
+      {
+        "case": "ps7-osc-resize",
+        "trace_disabled": "0",
+        "repetitions": 15
+      },
+      {
+        "case": "ps7-osc-resize",
+        "trace_disabled": "1",
+        "repetitions": 15
+      },
+      {
+        "case": "ps51-navigation",
+        "trace_disabled": "0",
+        "repetitions": 15
+      },
+      {
+        "case": "ps51-navigation",
+        "trace_disabled": "1",
+        "repetitions": 15
+      }
+    ],
+    "profiles": {
+      "ps51-2.0.0": {
+        "diagnostic_p95_ms": [
+          4.1576,
+          4.6622,
+          1.8796
+        ],
+        "startup_p50_ms": [
+          33.62895,
+          31.4519,
+          35.4145,
+          32.2223
+        ],
+        "over50": 0,
+        "invalid": 0
+      },
+      "ps51-2.4.5": {
+        "diagnostic_p95_ms": [
+          3.4483,
+          4.044,
+          2.0155
+        ],
+        "startup_p50_ms": [
+          26.50105,
+          28.20115,
+          31.11895,
+          25.9039
+        ],
+        "over50": 3,
+        "invalid": 0
+      },
+      "ps7-2.4.5": {
+        "diagnostic_p95_ms": [
+          19.7146,
+          19.8944,
+          1.5463
+        ],
+        "startup_p50_ms": [
+          -2.5416,
+          -3.1726,
+          2.04855,
+          -5.567
+        ],
+        "over50": 1,
+        "invalid": 0
+      }
+    }
+  },
+  "ros_success_sha256": "17c5c3fd4154bd4b4efc4f17247a14588dfdf6d2b5ed4c6c9caf2a395a6bd61f",
+  "diagnostic_only": true,
+  "gnu_package": "c1d93186112fb3fc0e93058f42ea4ef2f4b76f89d8eb3ba8278273da5ce40ae4",
+  "gnu_summary_sha256": "ecad2c61bbb4d834ff75bedf950b853621017ffab2649c6f14844d9139e57a42",
+  "installations_sha256": "6127d6090359d30e148acec7b4a6cd6a6477da9000704d04e1b58c9e9b8e17e9",
+  "workflows": {
+    "52638484540": [
+      {
+        "name": "format",
+        "id": 162894056016,
+        "status": "success"
+      },
+      {
+        "name": "quick",
+        "id": 162894056427,
+        "status": "success"
+      },
+      {
+        "name": "evidence-upload",
+        "id": 162894058407,
+        "status": "skipped"
+      },
+      {
+        "name": "review-stability",
+        "id": 162894058448,
+        "status": "skipped"
+      },
+      {
+        "name": "startup-cache",
+        "id": 162894058499,
+        "status": "skipped"
+      },
+      {
+        "name": "stability",
+        "id": 162894058706,
+        "status": "skipped"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / zsh",
+        "id": 162894649145,
+        "status": "success"
+      },
+      {
+        "name": "preview-shells (macos-15)",
+        "id": 162894649169,
+        "status": "success"
+      },
+      {
+        "name": "ros-graph",
+        "id": 162894649208,
+        "status": "success"
+      },
+      {
+        "name": "GNU x86_64 package",
+        "id": 162894649209,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / bash",
+        "id": 162894649226,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.0.0",
+        "id": 162894649227,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "id": 162894649230,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / pipe",
+        "id": 162894649237,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_empty_up_keeps_native_history_until_a_real_edit",
+        "id": 162894649242,
+        "status": "success"
+      },
+      {
+        "name": "Core / ubuntu-24.04",
+        "id": 162894649243,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / hanging_version_and_help_leave_search_resize_and_exit_responsive",
+        "id": 162894649246,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / fish",
+        "id": 162894649253,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / osc",
+        "id": 162894649260,
+        "status": "success"
+      },
+      {
+        "name": "Native ConPTY mouse / windows-2025",
+        "id": 162894649284,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_selected_frame_navigation_survives_resize_and_disconnect",
+        "id": 162894649304,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.4.5",
+        "id": 162894649315,
+        "status": "success"
+      },
+      {
+        "name": "preview-shells (ubuntu-24.04)",
+        "id": 162894649332,
+        "status": "success"
+      },
+      {
+        "name": "Core / macos-15",
+        "id": 162894649349,
+        "status": "success"
+      },
+      {
+        "name": "Core / windows-2022",
+        "id": 162894649405,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / eight editor modes",
+        "id": 162896244133,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / Fish 4.9.3",
+        "id": 162896244167,
+        "status": "failure"
+      },
+      {
+        "name": "GNU install / debian-13",
+        "id": 162896244270,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-22.04",
+        "id": 162896244285,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-26.04",
+        "id": 162896244290,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / arch-20261214",
+        "id": 162896244308,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / debian-12",
+        "id": 162896244311,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-24.04",
+        "id": 162896244457,
+        "status": "success"
+      },
+      {
+        "name": "package",
+        "id": 162898154726,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / stability",
+        "id": 162911903580,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps7-245, pwsh.exe, 2.4.5)",
+        "id": 162911903625,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-245, powershell.exe, 2.4.5)",
+        "id": 162911903628,
+        "status": "success"
+      },
+      {
+        "name": "review-profile-ab / profile (ps51-200, powershell.exe, 2.0.0)",
+        "id": 162911903680,
+        "status": "success"
+      },
+      {
+        "name": "PR acceptance",
+        "id": 162929956241,
+        "status": "failure"
+      }
+    ],
+    "52638484411": [
+      {
+        "name": "native-buffer-proof",
+        "id": 162894055360,
+        "status": "success"
+      },
+      {
+        "name": "native-host-regressions",
+        "id": 162903007823,
+        "status": "success"
+      }
+    ]
+  },
+  "ci_status": "failure",
+  "optional_status": "success",
+  "checked_repetitions": {
+    "162894649145": {
+      "group": "zsh",
+      "checks": {
+        "counts": {
+          "PASS zsh native Tab / menu / inspect / edit / resize / interrupt": 60,
+          "PASS zsh automatic / accept without execution / cancel": 60,
+          "PASS tmux zsh manual git switch resize / accept / interrupt / exit": 60,
+          "PASS tmux zsh automatic git switch resize / accept / interrupt / exit": 60
+        },
+        "native_pairs": true,
+        "tmux_pairs": true
+      }
+    },
+    "162894649226": {
+      "group": "bash",
+      "checks": {
+        "counts": {
+          "PASS bash native Tab / menu / inspect / edit / resize / interrupt": 60,
+          "PASS English workbench, field preview and Git Chinese override": 60,
+          "PASS bash automatic / accept without execution / cancel": 60,
+          "PASS tmux bash manual git switch resize / accept / interrupt / exit": 60,
+          "PASS tmux bash automatic git switch resize / accept / interrupt / exit": 60
+        },
+        "native_pairs": true,
+        "tmux_pairs": true
+      }
+    },
+    "162894649230": {
+      "group": "terminal",
+      "checks": {
+        "repetitions": 60,
+        "ordered": true,
+        "passed": 60
+      }
+    },
+    "162894649242": {
+      "group": "terminal",
+      "checks": {
+        "repetitions": 60,
+        "ordered": true,
+        "passed": 60
+      }
+    },
+    "162894649246": {
+      "group": "terminal",
+      "checks": {
+        "repetitions": 60,
+        "ordered": true,
+        "passed": 60
+      }
+    },
+    "162894649253": {
+      "group": "fish",
+      "checks": {
+        "counts": {
+          "PASS fish Tab and navigation after abandoned replies and Ctrl+C": 1,
+          "PASS fish slow prompt / F6 cancellation / Ctrl+C False": 1,
+          "PASS fish menu handoff / custom interrupt / tty restore False": 1,
+          "PASS fish slow prompt / F6 cancellation / Ctrl+C True": 1,
+          "PASS fish menu handoff / custom interrupt / tty restore True": 1,
+          "PASS fish native Tab / menu / inspect / edit / resize / interrupt": 60,
+          "PASS fish automatic / accept without execution / cancel": 60,
+          "PASS tmux fish manual git switch resize / accept / interrupt / exit": 60,
+          "PASS tmux fish automatic git switch resize / accept / interrupt / exit": 60,
+          "PASS tmux fish automatic git show resize / accept / interrupt / exit": 1
+        },
+        "native_pairs": true,
+        "tmux_pairs": true
+      }
+    },
+    "162894649304": {
+      "group": "terminal",
+      "checks": {
+        "repetitions": 60,
+        "ordered": true,
+        "passed": 60
+      }
+    }
+  },
+  "recomputed_sha256": "20a96e125e8dc093544935548f2f8cc9912e80d56952564dca4d7df8fb0b94a0",
+  "verifier": "db5b5b66fe033672170af8a8a2464895d2dd6cfdb00b75dd28bb3dd09e3003ea",
+  "receipt": "8a568da459d5f6d5cf5d5e871220737db9f73456f6c27110039ce7a0bdcbb212",
+  "derived": {
+    "reviewer": "a286fe5cbb2ee68e71c179c783444283af514dffa1d4cb7bacbb5de02e4d532d",
+    "receipt_sha256": "a23dbf4249b5d6f5b919d63cd0907b124d90981487158fab1baed6958a69df72",
+    "diagnostic_only": true,
+    "collector": "b73f6d279b868a3a43fee82212217595465d6e71eda9298f1daec3ed6b239c84",
+    "queries_per_session": 10,
+    "profiles": {
+      "ps51-2.0.0": {
+        "shell": "5.1.20348.6016",
+        "descriptions": false,
+        "artifact": 18199140253,
+        "over_limit_cells": {
+          "first_candidate_menu": 0,
+          "complete_candidate_menu": 0,
+          "navigation": 0
+        },
+        "groups": {
+          "root/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.9615,
+                "first_menu": 3.572,
+                "first_candidate_menu": 3.572,
+                "complete_candidate_menu": 4.1253,
+                "navigation": 1.6633,
+                "first_minus_echo": 1.7006
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.8137999999999999,
+                "first_menu": 3.1751,
+                "first_candidate_menu": 3.1751,
+                "complete_candidate_menu": 3.6979,
+                "navigation": 1.643,
+                "ordinal": 1,
+                "first_minus_echo": 1.3613
+              },
+              {
+                "input_echo": 1.3597,
+                "first_menu": 2.6298,
+                "first_candidate_menu": 2.6298,
+                "complete_candidate_menu": 3.0385999999999997,
+                "navigation": 1.5023,
+                "ordinal": 11,
+                "first_minus_echo": 1.2701
+              },
+              {
+                "input_echo": 1.5594999999999999,
+                "first_menu": 3.2361999999999997,
+                "first_candidate_menu": 3.2361999999999997,
+                "complete_candidate_menu": 3.7521,
+                "navigation": 1.5561,
+                "ordinal": 21,
+                "first_minus_echo": 1.6767
+              }
+            ],
+            "overruns": []
+          },
+          "root/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.9043,
+                "first_menu": 3.5394,
+                "first_candidate_menu": 3.5394,
+                "complete_candidate_menu": 4.0833,
+                "navigation": 1.7255,
+                "first_minus_echo": 1.7873
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.8840000000000001,
+                "first_menu": 3.2994,
+                "first_candidate_menu": 3.2994,
+                "complete_candidate_menu": 3.8354,
+                "navigation": 1.8881,
+                "ordinal": 1,
+                "first_minus_echo": 1.4154
+              },
+              {
+                "input_echo": 1.6019999999999999,
+                "first_menu": 3.0519000000000003,
+                "first_candidate_menu": 3.0519000000000003,
+                "complete_candidate_menu": 3.558,
+                "navigation": 1.71,
+                "ordinal": 11,
+                "first_minus_echo": 1.4499
+              },
+              {
+                "input_echo": 1.5836,
+                "first_menu": 3.0344,
+                "first_candidate_menu": 3.0344,
+                "complete_candidate_menu": 3.4908,
+                "navigation": 1.4372,
+                "ordinal": 21,
+                "first_minus_echo": 1.4508
+              }
+            ],
+            "overruns": []
+          },
+          "git/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.9782,
+                "first_menu": 3.5401,
+                "first_candidate_menu": 3.5401,
+                "complete_candidate_menu": 4.0892,
+                "navigation": 1.5815,
+                "first_minus_echo": 1.7594
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.557,
+                "first_menu": 3.0071,
+                "first_candidate_menu": 3.0071,
+                "complete_candidate_menu": 3.4185000000000003,
+                "navigation": 1.5432,
+                "ordinal": 1,
+                "first_minus_echo": 1.4501
+              },
+              {
+                "input_echo": 1.728,
+                "first_menu": 3.1738999999999997,
+                "first_candidate_menu": 3.1738999999999997,
+                "complete_candidate_menu": 3.5221,
+                "navigation": 1.4996,
+                "ordinal": 11,
+                "first_minus_echo": 1.4459
+              },
+              {
+                "input_echo": 2.1676,
+                "first_menu": 3.927,
+                "first_candidate_menu": 3.927,
+                "complete_candidate_menu": 4.4501,
+                "navigation": 1.6011,
+                "ordinal": 21,
+                "first_minus_echo": 1.7594
+              }
+            ],
+            "overruns": []
+          },
+          "git/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.9841,
+                "first_menu": 3.277,
+                "first_candidate_menu": 3.277,
+                "complete_candidate_menu": 3.791,
+                "navigation": 1.5893,
+                "first_minus_echo": 1.4451
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.7097,
+                "first_menu": 3.3869,
+                "first_candidate_menu": 3.3869,
+                "complete_candidate_menu": 3.9413,
+                "navigation": 1.5893000000000002,
+                "ordinal": 1,
+                "first_minus_echo": 1.6772
+              },
+              {
+                "input_echo": 1.5544,
+                "first_menu": 2.9762999999999997,
+                "first_candidate_menu": 2.9762999999999997,
+                "complete_candidate_menu": 3.5738,
+                "navigation": 1.4607,
+                "ordinal": 11,
+                "first_minus_echo": 1.4219
+              },
+              {
+                "input_echo": 1.6333,
+                "first_menu": 3.0784,
+                "first_candidate_menu": 3.0784,
+                "complete_candidate_menu": 3.5482,
+                "navigation": 1.5987,
+                "ordinal": 21,
+                "first_minus_echo": 1.4451
+              }
+            ],
+            "overruns": []
+          },
+          "cargo/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.9412,
+                "first_menu": 3.6823,
+                "first_candidate_menu": 3.6823,
+                "complete_candidate_menu": 4.1491,
+                "navigation": 1.6165,
+                "first_minus_echo": 2.0269
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.3441,
+                "first_menu": 3.2755,
+                "first_candidate_menu": 3.2755,
+                "complete_candidate_menu": 3.6619,
+                "navigation": 1.2972000000000001,
+                "ordinal": 1,
+                "first_minus_echo": 1.9314
+              },
+              {
+                "input_echo": 2.2829,
+                "first_menu": 4.6488,
+                "first_candidate_menu": 4.6488,
+                "complete_candidate_menu": 4.9944999999999995,
+                "navigation": 1.7308,
+                "ordinal": 11,
+                "first_minus_echo": 2.3659
+              },
+              {
+                "input_echo": 1.6554,
+                "first_menu": 3.6822999999999997,
+                "first_candidate_menu": 3.6822999999999997,
+                "complete_candidate_menu": 4.1491,
+                "navigation": 1.2886,
+                "ordinal": 21,
+                "first_minus_echo": 2.0269
+              }
+            ],
+            "overruns": []
+          },
+          "cargo/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 2.2404,
+                "first_menu": 4.1576,
+                "first_candidate_menu": 4.1576,
+                "complete_candidate_menu": 4.6622,
+                "navigation": 1.8796,
+                "first_minus_echo": 2.1675
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.6469,
+                "first_menu": 3.7958000000000003,
+                "first_candidate_menu": 3.7958000000000003,
+                "complete_candidate_menu": 4.3776,
+                "navigation": 1.9168,
+                "ordinal": 1,
+                "first_minus_echo": 2.1489
+              },
+              {
+                "input_echo": 1.8209000000000002,
+                "first_menu": 4.2449,
+                "first_candidate_menu": 4.2449,
+                "complete_candidate_menu": 4.7475,
+                "navigation": 1.8796,
+                "ordinal": 11,
+                "first_minus_echo": 2.424
+              },
+              {
+                "input_echo": 1.6824999999999999,
+                "first_menu": 3.7845999999999997,
+                "first_candidate_menu": 3.7845999999999997,
+                "complete_candidate_menu": 4.2622,
+                "navigation": 1.4407999999999999,
+                "ordinal": 21,
+                "first_minus_echo": 2.1021
+              }
+            ],
+            "overruns": []
+          },
+          "js/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 2.0027,
+                "first_menu": 3.6002,
+                "first_candidate_menu": 3.6002,
+                "complete_candidate_menu": 3.8979,
+                "navigation": 1.6311,
+                "first_minus_echo": 1.4726
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.649,
+                "first_menu": 3.1016,
+                "first_candidate_menu": 3.1016,
+                "complete_candidate_menu": 3.575,
+                "navigation": 1.506,
+                "ordinal": 1,
+                "first_minus_echo": 1.4526
+              },
+              {
+                "input_echo": 1.8609,
+                "first_menu": 3.3335,
+                "first_candidate_menu": 3.3335,
+                "complete_candidate_menu": 3.7123,
+                "navigation": 1.6311,
+                "ordinal": 11,
+                "first_minus_echo": 1.4726
+              },
+              {
+                "input_echo": 2.0005,
+                "first_menu": 3.6127,
+                "first_candidate_menu": 3.6127,
+                "complete_candidate_menu": 3.8979000000000004,
+                "navigation": 1.5611,
+                "ordinal": 21,
+                "first_minus_echo": 1.6122
+              }
+            ],
+            "overruns": []
+          },
+          "js/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 2.0396,
+                "first_menu": 3.5731,
+                "first_candidate_menu": 3.5731,
+                "complete_candidate_menu": 4.0733,
+                "navigation": 1.5853,
+                "first_minus_echo": 1.564
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.9403000000000001,
+                "first_menu": 3.5731,
+                "first_candidate_menu": 3.5731,
+                "complete_candidate_menu": 4.073300000000001,
+                "navigation": 1.5192,
+                "ordinal": 1,
+                "first_minus_echo": 1.6328
+              },
+              {
+                "input_echo": 2.024,
+                "first_menu": 3.588,
+                "first_candidate_menu": 3.588,
+                "complete_candidate_menu": 3.9420999999999995,
+                "navigation": 1.6107,
+                "ordinal": 11,
+                "first_minus_echo": 1.564
+              },
+              {
+                "input_echo": 1.5460999999999998,
+                "first_menu": 3.0231,
+                "first_candidate_menu": 3.0231,
+                "complete_candidate_menu": 3.5052,
+                "navigation": 1.5616,
+                "ordinal": 21,
+                "first_minus_echo": 1.477
+              }
+            ],
+            "overruns": []
+          },
+          "path/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 2.044,
+                "first_menu": 3.0303,
+                "first_candidate_menu": 3.0303,
+                "complete_candidate_menu": 3.1672,
+                "navigation": 1.5526,
+                "first_minus_echo": 1.0759
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.3512000000000002,
+                "first_menu": 2.1497,
+                "first_candidate_menu": 2.1497,
+                "complete_candidate_menu": 2.2586,
+                "navigation": 1.2358,
+                "ordinal": 1,
+                "first_minus_echo": 0.7985
+              },
+              {
+                "input_echo": 1.5668,
+                "first_menu": 2.5631999999999997,
+                "first_candidate_menu": 2.5631999999999997,
+                "complete_candidate_menu": 2.7182,
+                "navigation": 1.4067,
+                "ordinal": 11,
+                "first_minus_echo": 0.9964
+              },
+              {
+                "input_echo": 1.5838,
+                "first_menu": 2.7997,
+                "first_candidate_menu": 2.7997,
+                "complete_candidate_menu": 3.0649,
+                "navigation": 1.4572,
+                "ordinal": 21,
+                "first_minus_echo": 1.2159
+              }
+            ],
+            "overruns": []
+          },
+          "path/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 2.0325,
+                "first_menu": 3.1259,
+                "first_candidate_menu": 3.1259,
+                "complete_candidate_menu": 3.2913,
+                "navigation": 1.6368,
+                "first_minus_echo": 1.066
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.7233999999999998,
+                "first_menu": 2.6224999999999996,
+                "first_candidate_menu": 2.6224999999999996,
+                "complete_candidate_menu": 2.7536,
+                "navigation": 1.5343,
+                "ordinal": 1,
+                "first_minus_echo": 0.8991
+              },
+              {
+                "input_echo": 1.5948,
+                "first_menu": 2.5553,
+                "first_candidate_menu": 2.5553,
+                "complete_candidate_menu": 2.6326,
+                "navigation": 1.4296,
+                "ordinal": 11,
+                "first_minus_echo": 0.9605
+              },
+              {
+                "input_echo": 1.4032,
+                "first_menu": 2.2701000000000002,
+                "first_candidate_menu": 2.2701000000000002,
+                "complete_candidate_menu": 2.4799,
+                "navigation": 1.4567,
+                "ordinal": 21,
+                "first_minus_echo": 0.8669
+              }
+            ],
+            "overruns": []
+          },
+          "fuzzy/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 2.0621,
+                "first_menu": 3.4228,
+                "first_candidate_menu": 3.4228,
+                "complete_candidate_menu": 3.59,
+                "navigation": 1.5913,
+                "first_minus_echo": 1.3993
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.8629,
+                "first_menu": 3.0397000000000003,
+                "first_candidate_menu": 3.0397000000000003,
+                "complete_candidate_menu": 3.2174,
+                "navigation": 1.5436,
+                "ordinal": 1,
+                "first_minus_echo": 1.1768
+              },
+              {
+                "input_echo": 1.5328,
+                "first_menu": 2.6884,
+                "first_candidate_menu": 2.6884,
+                "complete_candidate_menu": 2.8482999999999996,
+                "navigation": 1.5594999999999999,
+                "ordinal": 11,
+                "first_minus_echo": 1.1556
+              },
+              {
+                "input_echo": 1.3595,
+                "first_menu": 2.4694000000000003,
+                "first_candidate_menu": 2.4694000000000003,
+                "complete_candidate_menu": 2.5785,
+                "navigation": 1.3649,
+                "ordinal": 21,
+                "first_minus_echo": 1.1099
+              }
+            ],
+            "overruns": []
+          },
+          "fuzzy/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.9617,
+                "first_menu": 3.1613,
+                "first_candidate_menu": 3.1613,
+                "complete_candidate_menu": 3.3218,
+                "navigation": 1.5883,
+                "first_minus_echo": 1.224
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.5942,
+                "first_menu": 2.7659,
+                "first_candidate_menu": 2.7659,
+                "complete_candidate_menu": 2.9053999999999998,
+                "navigation": 1.4751,
+                "ordinal": 1,
+                "first_minus_echo": 1.1717
+              },
+              {
+                "input_echo": 1.6599,
+                "first_menu": 2.8565,
+                "first_candidate_menu": 2.8565,
+                "complete_candidate_menu": 3.005,
+                "navigation": 1.5547,
+                "ordinal": 11,
+                "first_minus_echo": 1.1966
+              },
+              {
+                "input_echo": 1.4962,
+                "first_menu": 2.6279,
+                "first_candidate_menu": 2.6279,
+                "complete_candidate_menu": 2.7981,
+                "navigation": 1.5636999999999999,
+                "ordinal": 21,
+                "first_minus_echo": 1.1317
+              }
+            ],
+            "overruns": []
+          }
+        },
+        "first_in_session": {
+          "n": 36,
+          "p95_ms": {
+            "input_echo": 2.1676,
+            "first_menu": 4.2449,
+            "first_candidate_menu": 4.2449,
+            "complete_candidate_menu": 4.7475,
+            "navigation": 1.8881,
+            "first_minus_echo": 2.3659
+          },
+          "above": {
+            "echo": 0,
+            "first": 0,
+            "complete": 0,
+            "nav": 0
+          }
+        },
+        "rest": {
+          "n": 324,
+          "p95_ms": {
+            "input_echo": 2.0027,
+            "first_menu": 3.5339,
+            "first_candidate_menu": 3.5339,
+            "complete_candidate_menu": 4.0509,
+            "navigation": 1.637,
+            "first_minus_echo": 1.6035
+          },
+          "above": {
+            "echo": 0,
+            "first": 0,
+            "complete": 0,
+            "nav": 0
+          }
+        }
+      },
+      "ps51-2.4.5": {
+        "shell": "5.1.20348.6016",
+        "descriptions": true,
+        "artifact": 18198488264,
+        "over_limit_cells": {
+          "first_candidate_menu": 0,
+          "complete_candidate_menu": 0,
+          "navigation": 0
+        },
+        "groups": {
+          "root/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.3311,
+                "first_menu": 2.7651,
+                "first_candidate_menu": 2.7651,
+                "complete_candidate_menu": 3.3278,
+                "navigation": 1.8448,
+                "first_minus_echo": 1.4403
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.1488,
+                "first_menu": 2.3590999999999998,
+                "first_candidate_menu": 2.3590999999999998,
+                "complete_candidate_menu": 2.9214,
+                "navigation": 1.5831,
+                "ordinal": 1,
+                "first_minus_echo": 1.2103
+              },
+              {
+                "input_echo": 1.2829,
+                "first_menu": 2.5089,
+                "first_candidate_menu": 2.5089,
+                "complete_candidate_menu": 3.0667,
+                "navigation": 1.5602,
+                "ordinal": 11,
+                "first_minus_echo": 1.226
+              },
+              {
+                "input_echo": 1.1785999999999999,
+                "first_menu": 2.3665000000000003,
+                "first_candidate_menu": 2.3665000000000003,
+                "complete_candidate_menu": 2.9038,
+                "navigation": 1.5047000000000001,
+                "ordinal": 21,
+                "first_minus_echo": 1.1879
+              }
+            ],
+            "overruns": []
+          },
+          "root/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.351,
+                "first_menu": 2.6897,
+                "first_candidate_menu": 2.6897,
+                "complete_candidate_menu": 3.249,
+                "navigation": 1.6269,
+                "first_minus_echo": 1.4207
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.2479,
+                "first_menu": 2.4874,
+                "first_candidate_menu": 2.4874,
+                "complete_candidate_menu": 3.0389000000000004,
+                "navigation": 1.5553,
+                "ordinal": 1,
+                "first_minus_echo": 1.2395
+              },
+              {
+                "input_echo": 1.1704,
+                "first_menu": 2.4485,
+                "first_candidate_menu": 2.4485,
+                "complete_candidate_menu": 3.0453,
+                "navigation": 1.5666,
+                "ordinal": 11,
+                "first_minus_echo": 1.2781
+              },
+              {
+                "input_echo": 1.1488,
+                "first_menu": 2.3665000000000003,
+                "first_candidate_menu": 2.3665000000000003,
+                "complete_candidate_menu": 2.9734000000000003,
+                "navigation": 1.6995,
+                "ordinal": 21,
+                "first_minus_echo": 1.2177
+              }
+            ],
+            "overruns": []
+          },
+          "git/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.4371,
+                "first_menu": 2.6789,
+                "first_candidate_menu": 2.6789,
+                "complete_candidate_menu": 3.2713,
+                "navigation": 1.5991,
+                "first_minus_echo": 1.3396
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.4371,
+                "first_menu": 2.8773,
+                "first_candidate_menu": 2.8773,
+                "complete_candidate_menu": 3.5745999999999998,
+                "navigation": 1.6363,
+                "ordinal": 1,
+                "first_minus_echo": 1.4402
+              },
+              {
+                "input_echo": 1.3151,
+                "first_menu": 2.6547,
+                "first_candidate_menu": 2.6547,
+                "complete_candidate_menu": 3.2713,
+                "navigation": 1.4703,
+                "ordinal": 11,
+                "first_minus_echo": 1.3396
+              },
+              {
+                "input_echo": 1.3246,
+                "first_menu": 2.565,
+                "first_candidate_menu": 2.565,
+                "complete_candidate_menu": 3.1072,
+                "navigation": 1.4413,
+                "ordinal": 21,
+                "first_minus_echo": 1.2404
+              }
+            ],
+            "overruns": []
+          },
+          "git/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.4115,
+                "first_menu": 2.647,
+                "first_candidate_menu": 2.647,
+                "complete_candidate_menu": 3.2167,
+                "navigation": 1.6298,
+                "first_minus_echo": 1.3213
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.4863000000000002,
+                "first_menu": 2.9217,
+                "first_candidate_menu": 2.9217,
+                "complete_candidate_menu": 3.4414,
+                "navigation": 1.6193,
+                "ordinal": 1,
+                "first_minus_echo": 1.4354
+              },
+              {
+                "input_echo": 1.3473000000000002,
+                "first_menu": 2.6416999999999997,
+                "first_candidate_menu": 2.6416999999999997,
+                "complete_candidate_menu": 3.1909,
+                "navigation": 1.4909999999999999,
+                "ordinal": 11,
+                "first_minus_echo": 1.2944
+              },
+              {
+                "input_echo": 1.2910000000000001,
+                "first_menu": 2.6123000000000003,
+                "first_candidate_menu": 2.6123000000000003,
+                "complete_candidate_menu": 3.202,
+                "navigation": 1.6298000000000001,
+                "ordinal": 21,
+                "first_minus_echo": 1.3213
+              }
+            ],
+            "overruns": []
+          },
+          "cargo/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.4652,
+                "first_menu": 3.3356,
+                "first_candidate_menu": 3.3356,
+                "complete_candidate_menu": 3.9422,
+                "navigation": 1.7021,
+                "first_minus_echo": 2.0276
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.3175000000000001,
+                "first_menu": 3.4307,
+                "first_candidate_menu": 3.4307,
+                "complete_candidate_menu": 4.069299999999999,
+                "navigation": 1.6107,
+                "ordinal": 1,
+                "first_minus_echo": 2.1132
+              },
+              {
+                "input_echo": 1.2531,
+                "first_menu": 3.2442,
+                "first_candidate_menu": 3.2442,
+                "complete_candidate_menu": 3.8544,
+                "navigation": 1.7206000000000001,
+                "ordinal": 11,
+                "first_minus_echo": 1.9911
+              },
+              {
+                "input_echo": 1.3079999999999998,
+                "first_menu": 3.3356000000000003,
+                "first_candidate_menu": 3.3356000000000003,
+                "complete_candidate_menu": 3.9421999999999997,
+                "navigation": 1.5148,
+                "ordinal": 21,
+                "first_minus_echo": 2.0276
+              }
+            ],
+            "overruns": []
+          },
+          "cargo/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.4939,
+                "first_menu": 3.4483,
+                "first_candidate_menu": 3.4483,
+                "complete_candidate_menu": 4.044,
+                "navigation": 1.605,
+                "first_minus_echo": 2.1706
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.3036,
+                "first_menu": 3.5749000000000004,
+                "first_candidate_menu": 3.5749000000000004,
+                "complete_candidate_menu": 4.3704,
+                "navigation": 1.5946,
+                "ordinal": 1,
+                "first_minus_echo": 2.2713
+              },
+              {
+                "input_echo": 1.2893,
+                "first_menu": 3.3287,
+                "first_candidate_menu": 3.3287,
+                "complete_candidate_menu": 3.9026,
+                "navigation": 1.4584000000000001,
+                "ordinal": 11,
+                "first_minus_echo": 2.0394
+              },
+              {
+                "input_echo": 1.2777,
+                "first_menu": 3.4483,
+                "first_candidate_menu": 3.4483,
+                "complete_candidate_menu": 4.044,
+                "navigation": 1.526,
+                "ordinal": 21,
+                "first_minus_echo": 2.1706
+              }
+            ],
+            "overruns": []
+          },
+          "js/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.3994,
+                "first_menu": 2.564,
+                "first_candidate_menu": 2.564,
+                "complete_candidate_menu": 3.1202,
+                "navigation": 2.0155,
+                "first_minus_echo": 1.2962
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.2264000000000002,
+                "first_menu": 2.564,
+                "first_candidate_menu": 2.564,
+                "complete_candidate_menu": 3.1202,
+                "navigation": 1.4886000000000001,
+                "ordinal": 1,
+                "first_minus_echo": 1.3376
+              },
+              {
+                "input_echo": 1.2059,
+                "first_menu": 2.4765,
+                "first_candidate_menu": 2.4765,
+                "complete_candidate_menu": 3.063,
+                "navigation": 1.3719999999999999,
+                "ordinal": 11,
+                "first_minus_echo": 1.2706
+              },
+              {
+                "input_echo": 1.0684,
+                "first_menu": 2.3646000000000003,
+                "first_candidate_menu": 2.3646000000000003,
+                "complete_candidate_menu": 2.9012000000000002,
+                "navigation": 1.7478,
+                "ordinal": 21,
+                "first_minus_echo": 1.2962
+              }
+            ],
+            "overruns": []
+          },
+          "js/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.4162,
+                "first_menu": 2.6051,
+                "first_candidate_menu": 2.6051,
+                "complete_candidate_menu": 3.1621,
+                "navigation": 1.5141,
+                "first_minus_echo": 1.3163
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.2914,
+                "first_menu": 2.6050999999999997,
+                "first_candidate_menu": 2.6050999999999997,
+                "complete_candidate_menu": 3.2328,
+                "navigation": 1.5141,
+                "ordinal": 1,
+                "first_minus_echo": 1.3137
+              },
+              {
+                "input_echo": 1.0423,
+                "first_menu": 2.3586,
+                "first_candidate_menu": 2.3586,
+                "complete_candidate_menu": 2.8967,
+                "navigation": 1.4216,
+                "ordinal": 11,
+                "first_minus_echo": 1.3163
+              },
+              {
+                "input_echo": 1.2769000000000001,
+                "first_menu": 2.5966,
+                "first_candidate_menu": 2.5966,
+                "complete_candidate_menu": 3.1397999999999997,
+                "navigation": 1.5740999999999998,
+                "ordinal": 21,
+                "first_minus_echo": 1.3197
+              }
+            ],
+            "overruns": []
+          },
+          "path/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.363,
+                "first_menu": 2.2757,
+                "first_candidate_menu": 2.2757,
+                "complete_candidate_menu": 2.5064,
+                "navigation": 1.63,
+                "first_minus_echo": 0.9122
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.2602,
+                "first_menu": 2.0633,
+                "first_candidate_menu": 2.0633,
+                "complete_candidate_menu": 2.2682,
+                "navigation": 1.4804,
+                "ordinal": 1,
+                "first_minus_echo": 0.8031
+              },
+              {
+                "input_echo": 1.2080000000000002,
+                "first_menu": 2.0218,
+                "first_candidate_menu": 2.0218,
+                "complete_candidate_menu": 2.2319,
+                "navigation": 1.296,
+                "ordinal": 11,
+                "first_minus_echo": 0.8138
+              },
+              {
+                "input_echo": 1.1438,
+                "first_menu": 2.0151000000000003,
+                "first_candidate_menu": 2.0151000000000003,
+                "complete_candidate_menu": 2.2296,
+                "navigation": 1.5001,
+                "ordinal": 21,
+                "first_minus_echo": 0.8713
+              }
+            ],
+            "overruns": []
+          },
+          "path/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.397,
+                "first_menu": 2.3429,
+                "first_candidate_menu": 2.3429,
+                "complete_candidate_menu": 2.5619,
+                "navigation": 1.6599,
+                "first_minus_echo": 0.8988
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.1794,
+                "first_menu": 1.9926000000000001,
+                "first_candidate_menu": 1.9926000000000001,
+                "complete_candidate_menu": 2.1973000000000003,
+                "navigation": 1.6100999999999999,
+                "ordinal": 1,
+                "first_minus_echo": 0.8132
+              },
+              {
+                "input_echo": 1.1713,
+                "first_menu": 1.9703,
+                "first_candidate_menu": 1.9703,
+                "complete_candidate_menu": 2.1792000000000002,
+                "navigation": 1.4566,
+                "ordinal": 11,
+                "first_minus_echo": 0.799
+              },
+              {
+                "input_echo": 1.3718000000000001,
+                "first_menu": 2.2706,
+                "first_candidate_menu": 2.2706,
+                "complete_candidate_menu": 2.5247,
+                "navigation": 1.6599,
+                "ordinal": 21,
+                "first_minus_echo": 0.8988
+              }
+            ],
+            "overruns": []
+          },
+          "fuzzy/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.3545,
+                "first_menu": 2.6687,
+                "first_candidate_menu": 2.6687,
+                "complete_candidate_menu": 2.8745,
+                "navigation": 1.5349,
+                "first_minus_echo": 1.3058
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.3086,
+                "first_menu": 2.4624,
+                "first_candidate_menu": 2.4624,
+                "complete_candidate_menu": 2.6729000000000003,
+                "navigation": 1.4505,
+                "ordinal": 1,
+                "first_minus_echo": 1.1538
+              },
+              {
+                "input_echo": 1.1177,
+                "first_menu": 2.169,
+                "first_candidate_menu": 2.169,
+                "complete_candidate_menu": 2.382,
+                "navigation": 1.4659,
+                "ordinal": 11,
+                "first_minus_echo": 1.0513
+              },
+              {
+                "input_echo": 1.1229,
+                "first_menu": 2.1673999999999998,
+                "first_candidate_menu": 2.1673999999999998,
+                "complete_candidate_menu": 2.3807,
+                "navigation": 1.4716,
+                "ordinal": 21,
+                "first_minus_echo": 1.0445
+              }
+            ],
+            "overruns": []
+          },
+          "fuzzy/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.2728,
+                "first_menu": 2.3803,
+                "first_candidate_menu": 2.3803,
+                "complete_candidate_menu": 2.5942,
+                "navigation": 1.541,
+                "first_minus_echo": 1.1075
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.0995,
+                "first_menu": 2.1323000000000003,
+                "first_candidate_menu": 2.1323000000000003,
+                "complete_candidate_menu": 2.3449,
+                "navigation": 1.4906,
+                "ordinal": 1,
+                "first_minus_echo": 1.0328
+              },
+              {
+                "input_echo": 1.1264999999999998,
+                "first_menu": 2.1573,
+                "first_candidate_menu": 2.1573,
+                "complete_candidate_menu": 2.3678000000000003,
+                "navigation": 1.4464000000000001,
+                "ordinal": 11,
+                "first_minus_echo": 1.0308
+              },
+              {
+                "input_echo": 1.2728,
+                "first_menu": 2.3736,
+                "first_candidate_menu": 2.3736,
+                "complete_candidate_menu": 2.5865,
+                "navigation": 1.5007,
+                "ordinal": 21,
+                "first_minus_echo": 1.1008
+              }
+            ],
+            "overruns": []
+          }
+        },
+        "first_in_session": {
+          "n": 36,
+          "p95_ms": {
+            "input_echo": 1.4371,
+            "first_menu": 3.4483,
+            "first_candidate_menu": 3.4483,
+            "complete_candidate_menu": 4.0693,
+            "navigation": 1.7206,
+            "first_minus_echo": 2.1706
+          },
+          "above": {
+            "echo": 0,
+            "first": 0,
+            "complete": 0,
+            "nav": 0
+          }
+        },
+        "rest": {
+          "n": 324,
+          "p95_ms": {
+            "input_echo": 1.4061,
+            "first_menu": 2.7391,
+            "first_candidate_menu": 2.7391,
+            "complete_candidate_menu": 3.3349,
+            "navigation": 1.6148,
+            "first_minus_echo": 1.3708
+          },
+          "above": {
+            "echo": 0,
+            "first": 0,
+            "complete": 0,
+            "nav": 0
+          }
+        }
+      },
+      "ps7-2.4.5": {
+        "shell": "7.6.11",
+        "descriptions": true,
+        "artifact": 18197546871,
+        "over_limit_cells": {
+          "first_candidate_menu": 7,
+          "complete_candidate_menu": 0,
+          "navigation": 0
+        },
+        "groups": {
+          "root/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 0.9267,
+                "first_menu": 2.0367,
+                "first_candidate_menu": 2.0367,
+                "complete_candidate_menu": 2.3867,
+                "navigation": 1.2887,
+                "first_minus_echo": 1.1543
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.9267000000000001,
+                "first_menu": 1.9763,
+                "first_candidate_menu": 1.9763,
+                "complete_candidate_menu": 2.3064,
+                "navigation": 1.5805,
+                "ordinal": 1,
+                "first_minus_echo": 1.0496
+              },
+              {
+                "input_echo": 0.7853,
+                "first_menu": 1.7902,
+                "first_candidate_menu": 1.7902,
+                "complete_candidate_menu": 2.127,
+                "navigation": 1.2887,
+                "ordinal": 11,
+                "first_minus_echo": 1.0049
+              },
+              {
+                "input_echo": 0.7588999999999999,
+                "first_menu": 1.7772000000000001,
+                "first_candidate_menu": 1.7772000000000001,
+                "complete_candidate_menu": 2.1071000000000004,
+                "navigation": 1.2183000000000002,
+                "ordinal": 21,
+                "first_minus_echo": 1.0183
+              }
+            ],
+            "overruns": []
+          },
+          "root/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 16.0632,
+                "first_menu": 17.4571,
+                "first_candidate_menu": 17.4571,
+                "complete_candidate_menu": 17.8813,
+                "navigation": 1.2991,
+                "first_minus_echo": 1.3939
+              },
+              "above": {
+                "echo": 2,
+                "first": 2,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.8549,
+                "first_menu": 1.8882,
+                "first_candidate_menu": 1.8882,
+                "complete_candidate_menu": 2.2349,
+                "navigation": 1.3805,
+                "ordinal": 1,
+                "first_minus_echo": 1.0333
+              },
+              {
+                "input_echo": 16.0632,
+                "first_menu": 17.4571,
+                "first_candidate_menu": 17.4571,
+                "complete_candidate_menu": 17.8813,
+                "navigation": 1.2421000000000002,
+                "ordinal": 11,
+                "first_minus_echo": 1.3939
+              },
+              {
+                "input_echo": 16.7972,
+                "first_menu": 18.2221,
+                "first_candidate_menu": 18.2221,
+                "complete_candidate_menu": 18.511799999999997,
+                "navigation": 1.2834999999999999,
+                "ordinal": 21,
+                "first_minus_echo": 1.4249
+              }
+            ],
+            "overruns": [
+              11,
+              21
+            ]
+          },
+          "git/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 0.9469,
+                "first_menu": 18.6604,
+                "first_candidate_menu": 18.6604,
+                "complete_candidate_menu": 18.8872,
+                "navigation": 1.1602,
+                "first_minus_echo": 17.8156
+              },
+              "above": {
+                "echo": 0,
+                "first": 3,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.8448,
+                "first_menu": 18.6604,
+                "first_candidate_menu": 18.6604,
+                "complete_candidate_menu": 18.8872,
+                "navigation": 1.1554,
+                "ordinal": 1,
+                "first_minus_echo": 17.8156
+              },
+              {
+                "input_echo": 0.8603000000000001,
+                "first_menu": 18.6771,
+                "first_candidate_menu": 18.6771,
+                "complete_candidate_menu": 18.9044,
+                "navigation": 1.1602,
+                "ordinal": 11,
+                "first_minus_echo": 17.8168
+              },
+              {
+                "input_echo": 0.9396,
+                "first_menu": 17.9329,
+                "first_candidate_menu": 17.9329,
+                "complete_candidate_menu": 18.1587,
+                "navigation": 1.191,
+                "ordinal": 21,
+                "first_minus_echo": 16.9933
+              }
+            ],
+            "overruns": [
+              1,
+              11,
+              21
+            ]
+          },
+          "git/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 0.9688,
+                "first_menu": 18.5132,
+                "first_candidate_menu": 18.5132,
+                "complete_candidate_menu": 18.7408,
+                "navigation": 1.1866,
+                "first_minus_echo": 17.6466
+              },
+              "above": {
+                "echo": 0,
+                "first": 3,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.8642,
+                "first_menu": 18.1729,
+                "first_candidate_menu": 18.1729,
+                "complete_candidate_menu": 18.3936,
+                "navigation": 1.1502999999999999,
+                "ordinal": 1,
+                "first_minus_echo": 17.3087
+              },
+              {
+                "input_echo": 0.8666,
+                "first_menu": 18.5132,
+                "first_candidate_menu": 18.5132,
+                "complete_candidate_menu": 18.7408,
+                "navigation": 1.1865999999999999,
+                "ordinal": 11,
+                "first_minus_echo": 17.6466
+              },
+              {
+                "input_echo": 0.9625,
+                "first_menu": 19.585600000000003,
+                "first_candidate_menu": 19.585600000000003,
+                "complete_candidate_menu": 19.8184,
+                "navigation": 1.2203,
+                "ordinal": 21,
+                "first_minus_echo": 18.6231
+              }
+            ],
+            "overruns": [
+              1,
+              11,
+              21
+            ]
+          },
+          "cargo/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.2243,
+                "first_menu": 19.0229,
+                "first_candidate_menu": 19.0229,
+                "complete_candidate_menu": 19.2583,
+                "navigation": 1.3782,
+                "first_minus_echo": 17.953
+              },
+              "above": {
+                "echo": 0,
+                "first": 3,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.0433000000000001,
+                "first_menu": 19.3826,
+                "first_candidate_menu": 19.3826,
+                "complete_candidate_menu": 19.627100000000002,
+                "navigation": 1.3782,
+                "ordinal": 1,
+                "first_minus_echo": 18.3393
+              },
+              {
+                "input_echo": 1.0698999999999999,
+                "first_menu": 19.0229,
+                "first_candidate_menu": 19.0229,
+                "complete_candidate_menu": 19.2583,
+                "navigation": 1.2806,
+                "ordinal": 11,
+                "first_minus_echo": 17.953
+              },
+              {
+                "input_echo": 0.9509,
+                "first_menu": 18.031599999999997,
+                "first_candidate_menu": 18.031599999999997,
+                "complete_candidate_menu": 18.3979,
+                "navigation": 1.2264000000000002,
+                "ordinal": 21,
+                "first_minus_echo": 17.0807
+              }
+            ],
+            "overruns": [
+              1,
+              11,
+              21
+            ]
+          },
+          "cargo/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 16.9911,
+                "first_menu": 19.1316,
+                "first_candidate_menu": 19.1316,
+                "complete_candidate_menu": 19.3157,
+                "navigation": 1.2264,
+                "first_minus_echo": 2.1405
+              },
+              "above": {
+                "echo": 2,
+                "first": 3,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 17.4528,
+                "first_menu": 19.519000000000002,
+                "first_candidate_menu": 19.519000000000002,
+                "complete_candidate_menu": 19.95,
+                "navigation": 1.2359,
+                "ordinal": 1,
+                "first_minus_echo": 2.0662
+              },
+              {
+                "input_echo": 0.9399000000000001,
+                "first_menu": 18.4876,
+                "first_candidate_menu": 18.4876,
+                "complete_candidate_menu": 18.804100000000002,
+                "navigation": 1.2059,
+                "ordinal": 11,
+                "first_minus_echo": 17.5477
+              },
+              {
+                "input_echo": 16.9911,
+                "first_menu": 19.1316,
+                "first_candidate_menu": 19.1316,
+                "complete_candidate_menu": 19.315700000000003,
+                "navigation": 1.2264000000000002,
+                "ordinal": 21,
+                "first_minus_echo": 2.1405
+              }
+            ],
+            "overruns": [
+              1,
+              11,
+              21
+            ]
+          },
+          "js/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.1285,
+                "first_menu": 17.7168,
+                "first_candidate_menu": 17.7168,
+                "complete_candidate_menu": 17.9398,
+                "navigation": 1.151,
+                "first_minus_echo": 16.7724
+              },
+              "above": {
+                "echo": 0,
+                "first": 3,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.8538,
+                "first_menu": 17.751800000000003,
+                "first_candidate_menu": 17.751800000000003,
+                "complete_candidate_menu": 17.971999999999998,
+                "navigation": 1.1509999999999998,
+                "ordinal": 1,
+                "first_minus_echo": 16.898
+              },
+              {
+                "input_echo": 0.909,
+                "first_menu": 17.0452,
+                "first_candidate_menu": 17.0452,
+                "complete_candidate_menu": 17.282700000000002,
+                "navigation": 1.1776,
+                "ordinal": 11,
+                "first_minus_echo": 16.1362
+              },
+              {
+                "input_echo": 0.9444,
+                "first_menu": 17.716800000000003,
+                "first_candidate_menu": 17.716800000000003,
+                "complete_candidate_menu": 17.939799999999998,
+                "navigation": 1.1326,
+                "ordinal": 21,
+                "first_minus_echo": 16.7724
+              }
+            ],
+            "overruns": [
+              1,
+              11,
+              21
+            ]
+          },
+          "js/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.1928,
+                "first_menu": 19.7146,
+                "first_candidate_menu": 19.7146,
+                "complete_candidate_menu": 19.8944,
+                "navigation": 1.2154,
+                "first_minus_echo": 1.7686
+              },
+              "above": {
+                "echo": 1,
+                "first": 2,
+                "complete": 1,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.1189,
+                "first_menu": 2.6286,
+                "first_candidate_menu": 2.6286,
+                "complete_candidate_menu": 3.0048000000000004,
+                "navigation": 1.2952000000000001,
+                "ordinal": 1,
+                "first_minus_echo": 1.5097
+              },
+              {
+                "input_echo": 0.8566999999999999,
+                "first_menu": 19.714599999999997,
+                "first_candidate_menu": 19.714599999999997,
+                "complete_candidate_menu": 19.8944,
+                "navigation": 1.2154,
+                "ordinal": 11,
+                "first_minus_echo": 18.8579
+              },
+              {
+                "input_echo": 18.7517,
+                "first_menu": 20.520300000000002,
+                "first_candidate_menu": 20.520300000000002,
+                "complete_candidate_menu": 20.7116,
+                "navigation": 1.1467,
+                "ordinal": 21,
+                "first_minus_echo": 1.7686
+              }
+            ],
+            "overruns": [
+              11,
+              21
+            ]
+          },
+          "path/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.1969,
+                "first_menu": 1.8644,
+                "first_candidate_menu": 1.8644,
+                "complete_candidate_menu": 2.0032,
+                "navigation": 1.3031,
+                "first_minus_echo": 0.7188
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.9924999999999999,
+                "first_menu": 1.7213,
+                "first_candidate_menu": 1.7213,
+                "complete_candidate_menu": 1.8545,
+                "navigation": 1.1326,
+                "ordinal": 1,
+                "first_minus_echo": 0.7288
+              },
+              {
+                "input_echo": 0.9319000000000001,
+                "first_menu": 1.6434,
+                "first_candidate_menu": 1.6434,
+                "complete_candidate_menu": 1.7625,
+                "navigation": 1.3031,
+                "ordinal": 11,
+                "first_minus_echo": 0.7115
+              },
+              {
+                "input_echo": 0.8756,
+                "first_menu": 1.5537,
+                "first_candidate_menu": 1.5537,
+                "complete_candidate_menu": 1.6982,
+                "navigation": 1.3477000000000001,
+                "ordinal": 21,
+                "first_minus_echo": 0.6781
+              }
+            ],
+            "overruns": []
+          },
+          "path/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 1.0992,
+                "first_menu": 1.7912,
+                "first_candidate_menu": 1.7912,
+                "complete_candidate_menu": 1.9395,
+                "navigation": 1.1846,
+                "first_minus_echo": 0.7516
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 1.0013999999999998,
+                "first_menu": 1.7154,
+                "first_candidate_menu": 1.7154,
+                "complete_candidate_menu": 1.8500999999999999,
+                "navigation": 1.4238,
+                "ordinal": 1,
+                "first_minus_echo": 0.714
+              },
+              {
+                "input_echo": 0.8402999999999999,
+                "first_menu": 1.6946999999999999,
+                "first_candidate_menu": 1.6946999999999999,
+                "complete_candidate_menu": 1.8140999999999998,
+                "navigation": 1.1458,
+                "ordinal": 11,
+                "first_minus_echo": 0.8544
+              },
+              {
+                "input_echo": 0.8868,
+                "first_menu": 1.6363,
+                "first_candidate_menu": 1.6363,
+                "complete_candidate_menu": 1.7144000000000001,
+                "navigation": 1.101,
+                "ordinal": 21,
+                "first_minus_echo": 0.7495
+              }
+            ],
+            "overruns": []
+          },
+          "fuzzy/cache_hit": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 0.8612,
+                "first_menu": 1.7555,
+                "first_candidate_menu": 1.7555,
+                "complete_candidate_menu": 1.8902,
+                "navigation": 1.5463,
+                "first_minus_echo": 0.8795
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 1
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.7722,
+                "first_menu": 1.6517000000000002,
+                "first_candidate_menu": 1.6517000000000002,
+                "complete_candidate_menu": 1.7796999999999998,
+                "navigation": 1.5051999999999999,
+                "ordinal": 1,
+                "first_minus_echo": 0.8795
+              },
+              {
+                "input_echo": 0.755,
+                "first_menu": 1.5640999999999998,
+                "first_candidate_menu": 1.5640999999999998,
+                "complete_candidate_menu": 1.6988999999999999,
+                "navigation": 1.5463,
+                "ordinal": 11,
+                "first_minus_echo": 0.8091
+              },
+              {
+                "input_echo": 0.7926,
+                "first_menu": 1.6296,
+                "first_candidate_menu": 1.6296,
+                "complete_candidate_menu": 1.7650000000000001,
+                "navigation": 17.3374,
+                "ordinal": 21,
+                "first_minus_echo": 0.837
+              }
+            ],
+            "overruns": [
+              21
+            ]
+          },
+          "fuzzy/cache_miss": {
+            "overall": {
+              "n": 30,
+              "p95_ms": {
+                "input_echo": 0.9115,
+                "first_menu": 1.7499,
+                "first_candidate_menu": 1.7499,
+                "complete_candidate_menu": 1.8797,
+                "navigation": 1.413,
+                "first_minus_echo": 0.8769
+              },
+              "above": {
+                "echo": 0,
+                "first": 0,
+                "complete": 0,
+                "nav": 0
+              }
+            },
+            "session_first": [
+              {
+                "input_echo": 0.7657999999999999,
+                "first_menu": 1.6427,
+                "first_candidate_menu": 1.6427,
+                "complete_candidate_menu": 1.7786,
+                "navigation": 1.5784,
+                "ordinal": 1,
+                "first_minus_echo": 0.8769
+              },
+              {
+                "input_echo": 0.9115,
+                "first_menu": 1.8098,
+                "first_candidate_menu": 1.8098,
+                "complete_candidate_menu": 1.9418,
+                "navigation": 1.413,
+                "ordinal": 11,
+                "first_minus_echo": 0.8983
+              },
+              {
+                "input_echo": 0.789,
+                "first_menu": 1.6179000000000001,
+                "first_candidate_menu": 1.6179000000000001,
+                "complete_candidate_menu": 1.7527000000000001,
+                "navigation": 1.1781000000000001,
+                "ordinal": 21,
+                "first_minus_echo": 0.8289
+              }
+            ],
+            "overruns": []
+          }
+        },
+        "first_in_session": {
+          "n": 36,
+          "p95_ms": {
+            "input_echo": 17.4528,
+            "first_menu": 19.7146,
+            "first_candidate_menu": 19.7146,
+            "complete_candidate_menu": 19.95,
+            "navigation": 1.5805,
+            "first_minus_echo": 18.6231
+          },
+          "above": {
+            "echo": 5,
+            "first": 19,
+            "complete": 1,
+            "nav": 1
+          }
+        },
+        "rest": {
+          "n": 324,
+          "p95_ms": {
+            "input_echo": 1.0992,
+            "first_menu": 2.0586,
+            "first_candidate_menu": 2.0586,
+            "complete_candidate_menu": 2.4249,
+            "navigation": 1.1546,
+            "first_minus_echo": 1.1101
+          },
+          "above": {
+            "echo": 0,
+            "first": 0,
+            "complete": 0,
+            "nav": 0
+          }
+        }
+      }
+    }
+  }
+}

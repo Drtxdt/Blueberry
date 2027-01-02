@@ -1,0 +1,117 @@
+{
+  "commit": "8d656ea7d2014bab931facc2925599b53927459c",
+  "exe": "F799D28F467BF805E55E95ABA307C2048DE13F1A065160553CDDFEA2F9374C34",
+  "scope": "Interrupted before the last hot group finished. Development diagnostics only. Do not pool or resume.",
+  "columns": ["first","complete","navigation"],
+  "completed": 18000,
+  "editors": {
+    "ps51-2.0.0": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": 38.11009999999999,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.1288,2.209,0.5984999999999999],
+            "root/cache_miss": [2.1123000000000003,2.1832000000000003,0.6057],
+            "git/cache_hit": [2.6679999999999997,2.7373,0.5860000000000001],
+            "git/cache_miss": [2.6787,2.7474000000000003,0.5825],
+            "cargo/cache_hit": [3.7696,3.8634,0.6034999999999999],
+            "cargo/cache_miss": [3.8267,3.8899999999999997,0.6214999999999999],
+            "js/cache_hit": [2.4345999999999997,2.5011,0.5775],
+            "js/cache_miss": [2.4951,2.5867,0.5856],
+            "path/cache_hit": [2.1247000000000003,2.1569,0.6486000000000001],
+            "path/cache_miss": [2.141,2.1803999999999997,0.6407],
+            "fuzzy/cache_hit": [1.6983,1.7374,0.621],
+            "fuzzy/cache_miss": [1.5604,1.6006,0.6071]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.1567000000000003,2.2416,0.6154],
+            "root/cache_miss": [2.1226000000000003,2.2041999999999997,0.6158],
+            "git/cache_hit": [2.6710000000000003,2.7365,0.5937],
+            "git/cache_miss": [2.7710999999999997,2.8714999999999997,0.5978],
+            "cargo/cache_hit": [3.7922,3.8428,0.6243000000000001],
+            "cargo/cache_miss": [3.7841,3.8790999999999998,0.6412],
+            "js/cache_hit": [2.5167,2.5833000000000004,0.5971000000000001],
+            "js/cache_miss": [2.5433,2.6071000000000004,0.5992999999999999],
+            "path/cache_hit": [2.1938999999999997,2.2148,0.67],
+            "path/cache_miss": [2.1506,2.1706999999999996,0.6636],
+            "fuzzy/cache_hit": [1.5778,1.6018000000000001,0.5991],
+            "fuzzy/cache_miss": [1.5455,1.5663,0.6095]
+          }
+        }
+      }
+    },
+    "ps51-2.4.5": {
+      "ps": "5.1.26100.10248",
+      "delta_p50_ms": 33.027749999999855,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.0349,2.1047000000000002,0.5915],
+            "root/cache_miss": [2.0271999999999997,2.1325,0.6428999999999999],
+            "git/cache_hit": [2.5877,2.6567000000000003,0.6045],
+            "git/cache_miss": [2.5256,2.6096,0.5992000000000001],
+            "cargo/cache_hit": [3.558,3.6376999999999997,0.6231],
+            "cargo/cache_miss": [3.6227,3.7095000000000002,0.6191],
+            "js/cache_hit": [2.3308,2.4398000000000004,0.6038],
+            "js/cache_miss": [2.3634,2.4326,0.5849],
+            "path/cache_hit": [2.0533,2.099,0.6653],
+            "path/cache_miss": [2.0215,2.063,0.6412],
+            "fuzzy/cache_hit": [1.4959,1.5442,0.594],
+            "fuzzy/cache_miss": [1.4413,1.4881,0.5971000000000001]
+          }
+        },
+        "pipe_without_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.0490999999999997,2.1380000000000003,0.6071],
+            "root/cache_miss": [2.0186,2.0976,0.6086],
+            "git/cache_hit": [2.564,2.6369000000000002,0.5926],
+            "git/cache_miss": [2.5431999999999997,2.6106,0.5909],
+            "cargo/cache_hit": [3.7413,3.8327999999999998,0.6382],
+            "cargo/cache_miss": [3.6281999999999996,3.729,0.6314],
+            "js/cache_hit": [2.3080000000000003,2.3852,0.6107],
+            "js/cache_miss": [2.314,2.3968000000000003,0.5954],
+            "path/cache_hit": [2.0524,2.0892,0.656],
+            "path/cache_miss": [1.9982,2.0211,0.6449999999999999],
+            "fuzzy/cache_hit": [1.4443,1.4784,0.5955],
+            "fuzzy/cache_miss": [1.4712,1.4922,0.6093000000000001]
+          }
+        }
+      }
+    },
+    "ps7-2.4.5": {
+      "ps": "7.7.0",
+      "delta_p50_ms": 45.476150000000075,
+      "startup_passed": true,
+      "variants": {
+        "pipe_with_descriptions": {
+          "passed": true,
+          "p95_ms": {
+            "root/cache_hit": [2.0493,2.1362,1.0646],
+            "root/cache_miss": [2.0505,2.1329000000000002,1.1473],
+            "git/cache_hit": [2.6411,2.7185,1.0908],
+            "git/cache_miss": [2.6068,2.6961,1.0792],
+            "cargo/cache_hit": [3.7469,3.8299,1.1360999999999999],
+            "cargo/cache_miss": [3.8684000000000003,3.9610000000000003,1.156],
+            "js/cache_hit": [2.4134,2.4887,1.0807],
+            "js/cache_miss": [2.4909,2.5595000000000003,1.0805],
+            "path/cache_hit": [2.1494,2.1982999999999997,1.1341999999999999],
+            "path/cache_miss": [2.1641,2.2017,1.1432],
+            "fuzzy/cache_hit": [1.4768999999999999,1.5292999999999999,1.0633000000000001],
+            "fuzzy/cache_miss": [1.4936,1.5367,1.0727]
+          }
+        }
+      }
+    }
+  },
+  "measurement_complete": false,
+  "interrupted_group": "ps7-245-hot-descriptions-false"
+}

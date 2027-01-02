@@ -1,0 +1,132 @@
+{
+  "diagnostic_only": true,
+  "head": "8dd46e9709c58ae25fada88106e2a5fc316119b8",
+  "base": "f84db74daff9135c2f24768ce15bbebe066945d1",
+  "watch_commit": "4e0c66672bf5a91b294a18ee9ad908fc880a46bb",
+  "inputs": {
+    "src/sources.rs": "2fc3a1f25a27096616d802f9889fedd989cea2af0f33d872970cd2eae21e9c2f",
+    "src/providers.rs": "34a943272b8893a7e581ea2add083387e9694892b0de9ed662cb692c765a0d5f",
+    "src/unix/ros_graph.py": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+    "scripts/test-ros2-settle.py": "ac70ad8ab1959feab56b35ff4439ac592bfcb41b787bded55e4bf2b33ac90ccf",
+    "scripts/diagnose-windows-hot.py": "0f2c9d1e5e6dcc40e0468ff1792ba0e6b463f010e44570738133fbccf74f832a",
+    "tests/test_windows_hot_diagnostic.py": "82e0789da68e9b04ee477f6be85bbf7ba56b394a849d135814d68fe145278933",
+    ".github/workflows/review-profile-ab.yml": "9756d23b432c17fdc3c967298ba3248622590ca585bfcb6db9bf658789c29c28"
+  },
+  "cases": [
+    "replacing_a_project_fill_keeps_unrelated_watched_results",
+    "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+    "target_created_before_first_registration_reaches_next_query",
+    "changes_while_menu_is_cancelled_reach_next_git_query"
+  ],
+  "original_failures": [
+    "replacing_a_project_fill_keeps_unrelated_watched_results",
+    "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+    "changes_while_menu_is_cancelled_reach_next_git_query"
+  ],
+  "followup_failures": [
+    "replacing_a_project_fill_keeps_unrelated_watched_results",
+    "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+    "target_created_before_first_registration_reaches_next_query",
+    "changes_while_menu_is_cancelled_reach_next_git_query"
+  ],
+  "columns": [
+    "passed",
+    "failed",
+    "ignored",
+    "measured",
+    "filtered"
+  ],
+  "results": {
+    "dk-watch-red": [
+      [
+        1,
+        3,
+        0,
+        0,
+        225
+      ]
+    ],
+    "dk2-watch-red": [
+      [
+        0,
+        4,
+        0,
+        0,
+        225
+      ]
+    ],
+    "dk2-watch-green": [
+      [
+        226,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        27,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "dk-linux-watch": [
+      [
+        22,
+        0,
+        0,
+        0,
+        164
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        25
+      ]
+    ],
+    "dk-linux-unix": [
+      [
+        43,
+        0,
+        0,
+        0,
+        143
+      ]
+    ]
+  },
+  "windows_hot_diagnostic_tests": 16,
+  "windows_fmt": true,
+  "clippy": [
+    "windows",
+    "linux"
+  ],
+  "proof": {
+    "dk-watch-red.log": "3c17752255242a3b091b37552726a24ae84c83311c2236a87fa2e267be86c24e",
+    "dk-watch-run.log": "5c12b2f9b77303ec76f9730999d28179001d90f9e465ea89faec080ffefd23a9",
+    "dk2-watch-red.log": "f319b8c010d015e658e4486794c942035a5a6d11a91aa84a01be3092dd2f0ce4",
+    "dk2-watch-green.log": "414a73489875fb6d5a30a70de05559e61b0b11b0e120d32e9feb53a3ec4861b4",
+    "dk2-watch-clippy.log": "4d7d9c7cf0ea779ede317a708875f5afa7c7ca3844721ea16d35d9c31ef00b0f",
+    "dk2-watch-run.log": "b93487505a134e41498ec57873c5a8bfe211c31c0d8ac04ebf2af5fad7e8bf45",
+    "dk-actual-check.log": "cbec9ca0adcbb6fb5385d34ddd315e18ea77dcb1e1fab5a3fe0dba454b7cf9b7",
+    "dk-actual-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dk-diag-real.log": "c5a5b79f237f4a3b55d97f3cf2c807eccbc86d22e0f742df62d1135290228d66",
+    "dk-linux-watch.log": "ed8bef707613c565dedb056c6796dac0e39da4c187b1b143dbc206d4955a1377",
+    "dk-linux-unix.log": "08d08efa0cbc83d2bc505793b169750f004ad68c8d598155f83454e1ac81d9da",
+    "dk-linux-clippy.log": "ec0eb49ce5e0d235c4026bf4e301b8d67a9e5782b1daad34d4491200d95c99fd",
+    "dk-linux-build.log": "e9613bd8d32d23870d16206a5285c6042b6e5048699854ba441750b149514e07",
+    "dk-watch-linux.log": "256fd7484a7570dd5a9d6a2d44db22e3eff8256c226ac74090b9c0ef223ed5dc",
+    "dk-watch-linux-b.log": "9556dfbcb0cb020e5d55c24625f9891079349bc543213b3c70ac184b6a9b4b38",
+    "dk-watch-run.py": "14702765e77c458e675fc67246074d13ed0638757dfdf8304660f0600f3847c5",
+    "dk2-watch-run.py": "245b188447db4e2d7ea3338a8ecaf6ee624c92d083264232616756dc35e1706c",
+    "dk-watch-linux-b.sh": "db1f02523c19483f491aff2322d899dd8d0b91f6271b40d6a704ea7396ad9f71",
+    "dk-sources-red-formatted.rs": "e1413a7d03c14a6a280530f7f8b1ca2a719a650946ca9e6334ecfa211a309ce7",
+    "dk2-sources-red-formatted.rs": "a079fb9c5d8ad573064be4afcf246b72b4ad96139fe578463de5b587f39ba31e",
+    "dk2-sources-green-formatted.rs": "2fc3a1f25a27096616d802f9889fedd989cea2af0f33d872970cd2eae21e9c2f",
+    "dk2-providers-red-formatted.rs": "f276f9adff4d40dd2b3f1dadbc733bfc284ffcbaedfbf1999c96427f5dce3d6d",
+    "dk2-providers-green-formatted.rs": "34a943272b8893a7e581ea2add083387e9694892b0de9ed662cb692c765a0d5f"
+  },
+  "verifier": "cc3e9926991f4affdbe695ad6fbfb9e2f0350a1e4b4353aa43a8af9331fd703d"
+}

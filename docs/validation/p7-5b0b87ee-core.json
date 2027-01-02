@@ -1,0 +1,116 @@
+{
+  "head": "5b0b87eee9b48b23e4b10c824f30604f66035d43",
+  "merge": "3d130d19c0bc985e0cb74e138da697a176c310f0",
+  "workflow": 53136276657,
+  "diagnostic_only": true,
+  "jobs": [
+    {
+      "name": "Core / macos-15",
+      "id": 164544199011,
+      "status": "success",
+      "library": {
+        "passed": 183,
+        "ignored": 0,
+        "failed": 0
+      },
+      "source_cases_passed": [
+        "cancelled_cache_hit_keeps_already_watched_snapshot",
+        "cancelled_result_before_watch_install_cannot_seed_the_next_query",
+        "cargo_watch_follows_created_and_recreated_bin_directory",
+        "cargo_watch_survives_static_edits_and_delivers_new_targets",
+        "cargo_watches_do_not_reuse_snapshots_from_before_a_gap",
+        "changes_while_menu_is_cancelled_reach_next_git_query",
+        "edit_revisions_keep_the_same_watch_registrations",
+        "failed_project_watch_registration_does_not_leave_a_reusable_cache",
+        "filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent",
+        "generated_paths_are_relative_to_each_watched_root",
+        "git_metadata_stays_live_during_static_edits_in_the_same_checkout",
+        "git_ref_names_are_not_ignored_as_build_output",
+        "latest_request_gets_complete_directory_snapshot_and_cancel_stops_followups",
+        "planned_switch_reuses_the_first_snapshot_after_cancel",
+        "recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots",
+        "redirected_switch_does_not_prewatch_the_local_checkout",
+        "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+        "replacing_a_project_fill_keeps_unrelated_watched_results",
+        "static_edits_keep_only_a_bounded_local_workspace",
+        "static_queries_complete_inline_and_reactivate_only_requested_sources",
+        "static_result_cannot_approve_unwatched_project_entries",
+        "superseded_cache_hit_keeps_already_watched_snapshot",
+        "superseded_result_before_watch_install_cannot_seed_the_next_query",
+        "target_created_before_first_registration_reaches_next_query"
+      ]
+    },
+    {
+      "name": "Core / windows-2022",
+      "id": 164544199043,
+      "status": "success",
+      "library": {
+        "passed": 228,
+        "ignored": 3,
+        "failed": 0
+      },
+      "source_cases_passed": [
+        "cancelled_cache_hit_keeps_already_watched_snapshot",
+        "cancelled_result_before_watch_install_cannot_seed_the_next_query",
+        "cargo_watch_follows_created_and_recreated_bin_directory",
+        "cargo_watch_survives_static_edits_and_delivers_new_targets",
+        "cargo_watches_do_not_reuse_snapshots_from_before_a_gap",
+        "changes_while_menu_is_cancelled_reach_next_git_query",
+        "edit_revisions_keep_the_same_watch_registrations",
+        "failed_project_watch_registration_does_not_leave_a_reusable_cache",
+        "filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent",
+        "generated_paths_are_relative_to_each_watched_root",
+        "git_metadata_stays_live_during_static_edits_in_the_same_checkout",
+        "git_ref_names_are_not_ignored_as_build_output",
+        "latest_request_gets_complete_directory_snapshot_and_cancel_stops_followups",
+        "planned_switch_reuses_the_first_snapshot_after_cancel",
+        "recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots",
+        "redirected_switch_does_not_prewatch_the_local_checkout",
+        "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+        "replacing_a_project_fill_keeps_unrelated_watched_results",
+        "static_edits_keep_only_a_bounded_local_workspace",
+        "static_queries_complete_inline_and_reactivate_only_requested_sources",
+        "static_result_cannot_approve_unwatched_project_entries",
+        "superseded_cache_hit_keeps_already_watched_snapshot",
+        "superseded_result_before_watch_install_cannot_seed_the_next_query",
+        "target_created_before_first_registration_reaches_next_query"
+      ]
+    },
+    {
+      "name": "Core / ubuntu-24.04",
+      "id": 164544198938,
+      "status": "success",
+      "library": {
+        "passed": 187,
+        "ignored": 0,
+        "failed": 0
+      },
+      "source_cases_passed": [
+        "cancelled_cache_hit_keeps_already_watched_snapshot",
+        "cancelled_result_before_watch_install_cannot_seed_the_next_query",
+        "cargo_watch_follows_created_and_recreated_bin_directory",
+        "cargo_watch_survives_static_edits_and_delivers_new_targets",
+        "cargo_watches_do_not_reuse_snapshots_from_before_a_gap",
+        "changes_while_menu_is_cancelled_reach_next_git_query",
+        "edit_revisions_keep_the_same_watch_registrations",
+        "failed_project_watch_registration_does_not_leave_a_reusable_cache",
+        "filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent",
+        "generated_paths_are_relative_to_each_watched_root",
+        "git_metadata_stays_live_during_static_edits_in_the_same_checkout",
+        "git_ref_names_are_not_ignored_as_build_output",
+        "latest_request_gets_complete_directory_snapshot_and_cancel_stops_followups",
+        "planned_switch_reuses_the_first_snapshot_after_cancel",
+        "recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots",
+        "redirected_switch_does_not_prewatch_the_local_checkout",
+        "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+        "replacing_a_project_fill_keeps_unrelated_watched_results",
+        "static_edits_keep_only_a_bounded_local_workspace",
+        "static_queries_complete_inline_and_reactivate_only_requested_sources",
+        "static_result_cannot_approve_unwatched_project_entries",
+        "superseded_cache_hit_keeps_already_watched_snapshot",
+        "superseded_result_before_watch_install_cannot_seed_the_next_query",
+        "target_created_before_first_registration_reaches_next_query"
+      ]
+    }
+  ]
+}

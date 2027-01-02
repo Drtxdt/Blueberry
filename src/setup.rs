@@ -42,6 +42,28 @@ fn save(state: &State) -> Result<()> {
     fs::write(&path, toml::to_string_pretty(state)?)
         .with_context(|| format!("无法写入 {}", path.display()))
 }
+pub fn show_first_hint(settings: &config::Config) {
+    if take_first_hint() {
+        let entry = std::env::current_exe().ok();
+        let name = if config::development_root().is_some() {
+            entry
+                .as_deref()
+                .and_then(Path::file_stem)
+                .and_then(|s| s.to_str())
+                .unwrap_or("blueberry")
+        } else {
+            "blueberry"
+        };
+        if settings.english("") {
+            println!("Blueberry: run {name} setup to configure completion, icons and startup.");
+        } else {
+            println!(
+                "Blueberry 提示：首次使用可运行 `{name} setup`，两分钟了解补全、图标和自动启动设置。"
+            );
+        }
+    }
+}
+
 pub fn take_first_hint() -> bool {
     let mut state = load();
     if state.setup_hint_seen && state.setup_version >= SETUP_VERSION {
@@ -122,6 +144,10 @@ pub fn run(config_path: Option<&Path>) -> Result<u32> {
     if choice.startup {
         let code = crate::startup::run("enable", None, false).context("配置自动启动失败")?;
         anyhow::ensure!(code == 0, "配置自动启动失败（退出码 {code}）");
+    }
+    #[cfg(windows)]
+    if let Err(err) = crate::editor::prepare_standalone() {
+        eprintln!("独立入口将在启动时重新核对编辑器文件。提前准备未完成（{err}）。");
     }
     let mut state = load();
     state.setup_hint_seen = true;

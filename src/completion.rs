@@ -58,6 +58,41 @@ pub fn plan_for(
     descriptions: &BTreeMap<String, String>,
     posix: bool,
 ) -> (Completion, SourceRequest) {
+    plan_for_shell(
+        index,
+        catalog,
+        line,
+        cursor,
+        cwd,
+        context,
+        revision,
+        environment,
+        fuzzy,
+        dynamic,
+        descriptions,
+        if posix {
+            blueberry_cli::Shell::Bash
+        } else {
+            blueberry_cli::Shell::Pwsh
+        },
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn plan_for_shell(
+    index: &CommandIndex,
+    catalog: &Catalog,
+    line: &str,
+    cursor: usize,
+    cwd: &Path,
+    context: Option<&InputContext>,
+    revision: u64,
+    environment: Arc<BTreeMap<String, String>>,
+    fuzzy: bool,
+    dynamic: bool,
+    descriptions: &BTreeMap<String, String>,
+    shell: blueberry_cli::Shell,
+) -> (Completion, SourceRequest) {
     plan_window(
         index,
         catalog,
@@ -70,7 +105,7 @@ pub fn plan_for(
         fuzzy,
         dynamic,
         descriptions,
-        posix,
+        shell,
         MenuWindow::default(),
     )
 }
@@ -95,23 +130,27 @@ pub(crate) fn plan_window(
     fuzzy: bool,
     dynamic: bool,
     descriptions: &BTreeMap<String, String>,
-    posix: bool,
+    shell: blueberry_cli::Shell,
     window: MenuWindow<'_>,
 ) -> (Completion, SourceRequest) {
+    let posix = !shell.powershell() && shell != blueberry_cli::Shell::Cmd;
     let mut context = blueberry_parser::nested(
         context
             .cloned()
             .unwrap_or_else(|| index.input_context(line, cursor)),
     );
-    if !posix
-        && let Some(result) = crate::environment::complete(
+    let variables = if posix {
+        crate::environment::posix(line, cursor, &context, &environment)
+    } else {
+        crate::environment::complete(
             line,
             cursor,
             &mut context,
             &environment,
             window.environment_history,
         )
-    {
+    };
+    if let Some(result) = variables {
         return (
             result,
             SourceRequest {
@@ -125,6 +164,7 @@ pub(crate) fn plan_window(
                 paths: false,
                 directories_only: false,
                 project: false,
+                declaration: None,
                 provider: None,
                 fuzzy: false,
             },
@@ -133,24 +173,37 @@ pub(crate) fn plan_window(
     let spec = if posix
         && !context.suppressed
         && !context.command_position
+        && catalog.shell_root(&context.command, true) != catalog.canonical_command(&context.command)
+    {
+        catalog.complete_root(context.command.clone(), &context.arguments, &context.prefix)
+    } else if posix
+        && !context.suppressed
+        && !context.command_position
         && catalog
             .canonical_command(&context.command)
-            .is_some_and(|target| target != context.command)
+            .is_some_and(|target| {
+                target != context.command && !matches!(target.as_str(), "python" | "pip" | "conda")
+            })
         && blueberry_catalog::contains(&context.command)
     {
         crate::spec_catalog::imported(&context.command, &context.arguments, &context.prefix)
     } else {
-        index.resolve_spec(&context, catalog, true)
+        index.resolve_spec(&context, catalog, true, shell)
     };
     let provider = spec.as_ref().and_then(|s| s.provider.clone());
     let folded_prefix = context.prefix.to_ascii_lowercase();
     let expression = folded_prefix.starts_with("$env:") || folded_prefix.starts_with("${env:");
     let explicit_path = (context.prefix.contains(['/', '\\']) || context.prefix.starts_with('~'))
         && (context.command_position
+            || (posix
+                && ["./", "../", "/", "~/"]
+                    .iter()
+                    .any(|p| context.prefix.starts_with(p)))
             || spec
                 .as_ref()
                 .is_none_or(|s| s.path_values || s.options_ended));
-    let paths = !context.suppressed
+    let paths = (!posix || context.command != "grep" || grep_path_slot(&context.arguments))
+        && !context.suppressed
         && (expression
             || explicit_path
             || (!context.command_position
@@ -213,10 +266,63 @@ pub(crate) fn plan_window(
             paths,
             directories_only,
             project,
+            declaration: provider
+                .as_ref()
+                .and_then(|id| catalog.sources.get(id).cloned()),
             provider,
             fuzzy,
         },
     )
+}
+
+// A pattern can look like a path. Account for --, option arguments and
+// bundled short options before touching the directory at the cursor.
+fn grep_path_slot(args: &[String]) -> bool {
+    let mut pattern = false;
+    let mut options = true;
+    let mut pending = None;
+    for arg in args {
+        if pending.take().is_some() {
+            continue;
+        }
+        if options && arg == "--" {
+            options = false;
+        } else if options && arg.starts_with("--") {
+            let (key, attached) = arg
+                .split_once('=')
+                .map_or((arg.as_str(), false), |(k, _)| (k, true));
+            match key {
+                "--regexp" | "--file" => {
+                    pattern = true;
+                    if !attached {
+                        pending = Some(key == "--file");
+                    }
+                }
+                "--after-context" | "--before-context" | "--context" | "--max-count"
+                | "--exclude" | "--exclude-dir" | "--include" | "--devices" | "--directories"
+                | "--label" | "--group-separator" | "--binary-files" | "--exclude-from"
+                    if !attached =>
+                {
+                    pending = Some(key == "--exclude-from")
+                }
+                _ => {}
+            }
+        } else if options && arg.starts_with('-') && arg != "-" {
+            let mut flags = arg[1..].chars();
+            while let Some(c) = flags.next() {
+                if "efABCmDd".contains(c) {
+                    pattern |= matches!(c, 'e' | 'f');
+                    if flags.as_str().is_empty() {
+                        pending = Some(c == 'f');
+                    }
+                    break;
+                }
+            }
+        } else {
+            pattern = true;
+        }
+    }
+    pending.unwrap_or(pattern)
 }
 
 pub fn merge(
@@ -245,6 +351,14 @@ pub fn merge(
                 request.paths
             };
         }
+    }
+    if base
+        .candidates
+        .first()
+        .is_some_and(|c| c.source == "shell.env")
+    {
+        base.candidates.truncate(limit);
+        return base;
     }
     let mut paths = Vec::new();
     for candidate in std::mem::take(&mut base.candidates) {
@@ -372,6 +486,30 @@ impl PublishedCompletion {
         }
         self.previous = Some((request.clone(), current.clone()));
         current
+    }
+}
+
+/// Shells with different escaping must agree for static and dynamic rows.
+pub fn apply_dialect(
+    shell: blueberry_cli::Shell,
+    base: &mut Completion,
+    request: &mut SourceRequest,
+) {
+    if shell == blueberry_cli::Shell::Fish {
+        request.argument_mode = crate::invocation::ArgumentMode::Fish;
+        for c in &mut base.candidates {
+            if c.source == "shell.env" {
+                if let Some(name) = c
+                    .insert_text
+                    .strip_prefix("${")
+                    .and_then(|s| s.strip_suffix('}'))
+                {
+                    c.insert_text = format!("${name}");
+                }
+                continue;
+            }
+            c.insert_text = blueberry_parser::unix_line::fish_quote(&c.label);
+        }
     }
 }
 

@@ -1,0 +1,4936 @@
+{
+  "shell": "bash",
+  "build": "3522575114a13140af4193ed95b499f4a479ff6d96c6d856aea63af3da9f09c4",
+  "peer": "PSCompletions 8.0.6",
+  "peer_hash": {
+    "psc": "452ca70b844aeff07a69f1b355fb867bd9af5f98b16520a5516becd8e8143e0b",
+    "psc-menu": "d03fd86d5f78c4910b96d9ea9c50fa484ad96c332cb69355966e6afc2bce0f9b"
+  },
+  "peer_catalog_count": 866,
+  "peer_bridge": "b1eda9c4f68426022830df62d2d7c5f15a5374ddb3e77a205a18e974d0ed5c3f",
+  "packages": {
+    "cmake": "97435959bdcdb443d26e6f4e6b4e521cb947347b14cfd24d55d61354954e1f97",
+    "systemctl": "abe0221b8d1cb1a3a99263f0f9f958c2c07b7e9f442d61fdef381b88b3925ae5",
+    "curl": "dfd2d03b364bfe64cd73731ab8b6d76f23b13f26c2226c36c0da9ad9bebf8260",
+    "rg": "5d42d788b2e72bd54aa9c8d906ace6abbb9c30208c4f7d0651ec459d5484cafe",
+    "apt": "48553ea278bcc7491c2c4406c7b3889e6d35552b7e4045e5739bff0273246c4c",
+    "cargo": "a0cfd5885375ad630fea0b5a10daaa6cad2fa79178a917dcc8f231381e4910d0",
+    "ssh": "fdb890d6817d63cc318526670a097dae9dd4cbaefbccef8f3bd86e7b56c166a5",
+    "tmux": "812e26e33761e7e9e6e28b8b532c80ce56cc70b7119fe7f8a2b6a57500d6eda9",
+    "docker": "9c906908aa772ebdc2af82a93d94ec5509d714ba01b289157cade6414b0d19f7",
+    "npm": "a5e781137802386ea7269a0cfe8e92fe9803da3bb54fa58b0998de4bca818e9f",
+    "pip": "bc5e0afda8d889260416bbc5095872e307951f6cb842dc7763a1b2f30f3d8acd",
+    "uv": "fc4cbb8c81278d470f7f7b579e5f061ab0f6ad78fce3e7decfac2b720177718a",
+    "git": "81d2ca4450dcca4f221086f5b2f57903302ee0218e780082f5a6ded8d24dbd8f"
+  },
+  "sessions": [
+    {
+      "language": "zh-CN",
+      "round": 1,
+      "tool": "Blueberry",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch",
+            "show"
+          ],
+          "rank": 1,
+          "first_ms": 2.128579,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.811327,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stash",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 1.671005,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.367611,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 1.861166,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.521221,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 1.619792,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.169131,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "install",
+            "install-ci-test",
+            "install-test",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.866743,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.487896,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run",
+            "run-script",
+            "prune",
+            "rebuild"
+          ],
+          "rank": 1,
+          "first_ms": 1.625702,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.171626,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 1.87736,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.47484,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "remove"
+          ],
+          "rank": 1,
+          "first_ms": 1.514258,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.040319,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps",
+            "compose",
+            "pause",
+            "push",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.666207,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.228808,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images"
+          ],
+          "rank": 2,
+          "first_ms": 1.479706,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.344223,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "install",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.64582,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.274667,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.867805,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.501398,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 1.65764,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.182466,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions",
+            "list-buffers",
+            "list-clients",
+            "list-commands",
+            "list-keys",
+            "list-panes",
+            "list-windows"
+          ],
+          "rank": 1,
+          "first_ms": 1.834922,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.401356,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p"
+          ],
+          "rank": 1,
+          "first_ms": 1.685251,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.161405,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i"
+          ],
+          "rank": 1,
+          "first_ms": 1.717471,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.254028,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--output",
+            "--connect-timeout",
+            "--continue-at",
+            "--write-out",
+            "--expect100-timeout",
+            "--ftp-account",
+            "--happy-eyeballs-timeout-ms",
+            "--location-trusted"
+          ],
+          "rank": 1,
+          "first_ms": 1.87011,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.460676,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header",
+            "--dump-header",
+            "--remote-header-name",
+            "--happy-eyeballs-timeout-ms",
+            "--oauth2-bearer",
+            "--proxy-header",
+            "--suppress-connect-headers"
+          ],
+          "rank": 2,
+          "first_ms": 1.86704,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.675407,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "status",
+            "start",
+            "restart",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "reset-failed",
+            "set-default"
+          ],
+          "rank": 1,
+          "first_ms": 1.76781,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.304499,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "restart",
+            "reset-failed",
+            "rescue",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "preset",
+            "preset-all"
+          ],
+          "rank": 1,
+          "first_ms": 1.520621,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.117012,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 1.531183,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.078954,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install"
+          ],
+          "rank": 1,
+          "first_ms": 1.396221,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 1.958138,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install",
+            "reinstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.590725,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.122601,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update",
+            "upgrade",
+            "full-upgrade"
+          ],
+          "rank": 1,
+          "first_ms": 1.636586,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.177967,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden",
+            "--auto-hybrid-regex"
+          ],
+          "rank": 1,
+          "first_ms": 1.821648,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.43966,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--ignore-case",
+            "--iglob",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--fixed-strings",
+            "--auto-hybrid-regex",
+            "--encoding",
+            "--heading"
+          ],
+          "rank": 1,
+          "first_ms": 1.729276,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.468218,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 1.619579,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.177928,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy",
+            "generate-lockfile"
+          ],
+          "rank": 2,
+          "first_ms": 1.809732,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.609017,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall",
+            "run-script",
+            "unpublish"
+          ],
+          "rank": 1,
+          "first_ms": 1.726643,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.28577,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 1.633597,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.213424,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push",
+            "pause",
+            "plugin",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.588565,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.161145,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 1.610572,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.16487,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session",
+            "kill-ses"
+          ],
+          "rank": 2,
+          "first_ms": 1.682702,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.613387,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-F"
+          ],
+          "rank": 1,
+          "first_ms": 1.573294,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.105596,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--location",
+            "--local-port",
+            "--location-trusted",
+            "--ssl-auto-client-cert"
+          ],
+          "rank": 1,
+          "first_ms": 1.838252,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.385426,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable",
+            "is-enabled",
+            "reenable",
+            "daemon-reload",
+            "hibernate",
+            "suspend-then-hibernate"
+          ],
+          "rank": 1,
+          "first_ms": 1.636397,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.350029,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset"
+          ],
+          "rank": 1,
+          "first_ms": 1.870628,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.456691,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search",
+            "edit-sources",
+            "source"
+          ],
+          "rank": 1,
+          "first_ms": 1.577884,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.187729,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 1.600171,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.198921,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "language": "zh-CN",
+      "round": 1,
+      "tool": "PSCompletions",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch"
+          ],
+          "rank": 1,
+          "first_ms": 72.937947,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 89.978282,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stage",
+            "stash",
+            "status"
+          ],
+          "rank": 3,
+          "first_ms": 66.628261,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 83.096943,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 47.152268,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 59.422457,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 45.732178,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 59.1074,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "ins",
+            "install-clean",
+            "install-ci-test",
+            "install-scripts",
+            "install-test",
+            "install",
+            "instal",
+            "insta",
+            "inst"
+          ],
+          "rank": 6,
+          "first_ms": 46.546222,
+          "top3": false,
+          "keys": 7,
+          "complete_ms": 61.349377,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run-script",
+            "run",
+            "rum"
+          ],
+          "rank": 2,
+          "first_ms": 49.159422,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 63.142603,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 50.459364,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 63.893017,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "version"
+          ],
+          "rank": 1,
+          "first_ms": 48.575872,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 62.269433,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps"
+          ],
+          "rank": 1,
+          "first_ms": 45.949563,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 58.690989,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images",
+            "import"
+          ],
+          "rank": 2,
+          "first_ms": 46.055597,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 59.147529,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "inspect",
+            "install"
+          ],
+          "rank": 2,
+          "first_ms": 47.003319,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 60.996438,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 48.254816,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 62.063562,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 51.343229,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 65.452132,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions"
+          ],
+          "rank": 1,
+          "first_ms": 52.209827,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.702164,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p",
+            "-P"
+          ],
+          "rank": 1,
+          "first_ms": 49.825654,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 63.300887,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i",
+            "-I"
+          ],
+          "rank": 1,
+          "first_ms": 50.16266,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 63.846058,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--out-null",
+            "--output",
+            "--output-dir"
+          ],
+          "rank": 2,
+          "first_ms": 51.720322,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 66.026068,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header"
+          ],
+          "rank": 2,
+          "first_ms": 52.544738,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 66.794997,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "start",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 50.184047,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 63.498555,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "rescue",
+            "reset-failed",
+            "restart"
+          ],
+          "rank": 3,
+          "first_ms": 50.298697,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 64.9834,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 38.752091,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 52.449472,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install",
+            "--install-prefix"
+          ],
+          "rank": 1,
+          "first_ms": 38.342449,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 51.951253,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install"
+          ],
+          "rank": 1,
+          "first_ms": 50.329182,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 64.112108,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update"
+          ],
+          "rank": 1,
+          "first_ms": 51.231242,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 65.608154,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden"
+          ],
+          "rank": 1,
+          "first_ms": 39.972123,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 54.145151,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--iglob",
+            "--ignore",
+            "--ignore-case",
+            "--ignore-dot",
+            "--ignore-exclude",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--ignore-files",
+            "--ignore-global",
+            "--ignore-messages"
+          ],
+          "rank": 3,
+          "first_ms": 41.590356,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 57.524481,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 74.620115,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 92.365978,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy"
+          ],
+          "rank": 2,
+          "first_ms": 53.974169,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 68.313599,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 54.803509,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 68.833431,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 64.564568,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 79.838592,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push"
+          ],
+          "rank": 1,
+          "first_ms": 57.055785,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 72.296837,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 59.724389,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 74.387457,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session"
+          ],
+          "rank": 2,
+          "first_ms": 56.124634,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 72.72903,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-f",
+            "-F"
+          ],
+          "rank": 2,
+          "first_ms": 58.446581,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 73.395095,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--local-port",
+            "--location",
+            "--location-trusted"
+          ],
+          "rank": 2,
+          "first_ms": 56.984481,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 72.45535,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable"
+          ],
+          "rank": 1,
+          "first_ms": 55.699988,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.116579,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset",
+            "--presets-file"
+          ],
+          "rank": 1,
+          "first_ms": 39.82162,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 53.399732,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search"
+          ],
+          "rank": 1,
+          "first_ms": 53.247127,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.620306,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 41.158024,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 55.341338,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "language": "zh-CN",
+      "round": 2,
+      "tool": "PSCompletions",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch"
+          ],
+          "rank": 1,
+          "first_ms": 73.187674,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 89.257258,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stage",
+            "stash",
+            "status"
+          ],
+          "rank": 3,
+          "first_ms": 63.289641,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 79.841268,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 46.462745,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 59.449716,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 45.786569,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 58.9269,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "ins",
+            "install-clean",
+            "install-ci-test",
+            "install-scripts",
+            "install-test",
+            "install",
+            "instal",
+            "insta",
+            "inst"
+          ],
+          "rank": 6,
+          "first_ms": 47.980628,
+          "top3": false,
+          "keys": 7,
+          "complete_ms": 63.566571,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run-script",
+            "run",
+            "rum"
+          ],
+          "rank": 2,
+          "first_ms": 53.402261,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 67.90711,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 52.871134,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.815695,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "version"
+          ],
+          "rank": 1,
+          "first_ms": 53.44196,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.16531,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps"
+          ],
+          "rank": 1,
+          "first_ms": 53.642969,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 67.654635,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images",
+            "import"
+          ],
+          "rank": 2,
+          "first_ms": 52.730972,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 68.6,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "inspect",
+            "install"
+          ],
+          "rank": 2,
+          "first_ms": 55.101914,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 69.728675,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 50.026884,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 63.446954,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 50.12191,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 64.086207,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions"
+          ],
+          "rank": 1,
+          "first_ms": 51.98245,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.038927,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p",
+            "-P"
+          ],
+          "rank": 1,
+          "first_ms": 52.209985,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 67.270115,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i",
+            "-I"
+          ],
+          "rank": 1,
+          "first_ms": 51.708936,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.674129,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--out-null",
+            "--output",
+            "--output-dir"
+          ],
+          "rank": 2,
+          "first_ms": 59.250716,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 74.598136,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header"
+          ],
+          "rank": 2,
+          "first_ms": 55.382768,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 70.147147,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "start",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 50.77779,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 64.759146,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "rescue",
+            "reset-failed",
+            "restart"
+          ],
+          "rank": 3,
+          "first_ms": 52.171861,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 66.658389,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 39.090221,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 52.980073,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install",
+            "--install-prefix"
+          ],
+          "rank": 1,
+          "first_ms": 39.351014,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 53.644223,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install"
+          ],
+          "rank": 1,
+          "first_ms": 54.777883,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.384324,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update"
+          ],
+          "rank": 1,
+          "first_ms": 52.894917,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 67.194741,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden"
+          ],
+          "rank": 1,
+          "first_ms": 39.621506,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 53.635743,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--iglob",
+            "--ignore",
+            "--ignore-case",
+            "--ignore-dot",
+            "--ignore-exclude",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--ignore-files",
+            "--ignore-global",
+            "--ignore-messages"
+          ],
+          "rank": 3,
+          "first_ms": 42.106777,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 58.290668,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 76.762738,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 93.465511,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy"
+          ],
+          "rank": 2,
+          "first_ms": 54.532359,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 68.714641,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 50.894898,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 64.180313,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 52.971651,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 67.147091,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push"
+          ],
+          "rank": 1,
+          "first_ms": 56.664167,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 72.421483,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 59.872107,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 75.215374,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session"
+          ],
+          "rank": 2,
+          "first_ms": 59.10454,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 74.825485,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-f",
+            "-F"
+          ],
+          "rank": 2,
+          "first_ms": 55.533662,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 70.123024,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--local-port",
+            "--location",
+            "--location-trusted"
+          ],
+          "rank": 2,
+          "first_ms": 55.968651,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 70.33443,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable"
+          ],
+          "rank": 1,
+          "first_ms": 54.731487,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.168074,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset",
+            "--presets-file"
+          ],
+          "rank": 1,
+          "first_ms": 40.320074,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 54.298077,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search"
+          ],
+          "rank": 1,
+          "first_ms": 54.958847,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.487726,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 44.887326,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 60.862437,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "language": "zh-CN",
+      "round": 2,
+      "tool": "Blueberry",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch",
+            "show"
+          ],
+          "rank": 1,
+          "first_ms": 1.951258,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.693507,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stash",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 1.762986,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.508924,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 1.647113,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.28612,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 1.596964,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.221946,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "install",
+            "install-ci-test",
+            "install-test",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.721301,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.348897,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run",
+            "run-script",
+            "prune",
+            "rebuild"
+          ],
+          "rank": 1,
+          "first_ms": 1.859427,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.491973,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 1.583014,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.203511,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "remove"
+          ],
+          "rank": 1,
+          "first_ms": 1.547572,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.129935,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps",
+            "compose",
+            "pause",
+            "push",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.597569,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.174737,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images"
+          ],
+          "rank": 2,
+          "first_ms": 1.799097,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.582411,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "install",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.576502,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.187333,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.539752,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.111484,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 1.786756,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.36289,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions",
+            "list-buffers",
+            "list-clients",
+            "list-commands",
+            "list-keys",
+            "list-panes",
+            "list-windows"
+          ],
+          "rank": 1,
+          "first_ms": 1.87597,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.567855,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p"
+          ],
+          "rank": 1,
+          "first_ms": 1.684927,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.341806,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i"
+          ],
+          "rank": 1,
+          "first_ms": 1.599636,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.292419,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--output",
+            "--connect-timeout",
+            "--continue-at",
+            "--write-out",
+            "--expect100-timeout",
+            "--ftp-account",
+            "--happy-eyeballs-timeout-ms",
+            "--location-trusted"
+          ],
+          "rank": 1,
+          "first_ms": 1.956302,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.63438,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header",
+            "--dump-header",
+            "--remote-header-name",
+            "--happy-eyeballs-timeout-ms",
+            "--oauth2-bearer",
+            "--proxy-header",
+            "--suppress-connect-headers"
+          ],
+          "rank": 2,
+          "first_ms": 1.94262,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.90319,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "status",
+            "start",
+            "restart",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "reset-failed",
+            "set-default"
+          ],
+          "rank": 1,
+          "first_ms": 1.8218,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.491344,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "restart",
+            "reset-failed",
+            "rescue",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "preset",
+            "preset-all"
+          ],
+          "rank": 1,
+          "first_ms": 1.803628,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.520363,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 1.702174,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.313394,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install"
+          ],
+          "rank": 1,
+          "first_ms": 1.622698,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.188898,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install",
+            "reinstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.674273,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.267446,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update",
+            "upgrade",
+            "full-upgrade"
+          ],
+          "rank": 1,
+          "first_ms": 1.627481,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.183492,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden",
+            "--auto-hybrid-regex"
+          ],
+          "rank": 1,
+          "first_ms": 1.618634,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.214058,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--ignore-case",
+            "--iglob",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--fixed-strings",
+            "--auto-hybrid-regex",
+            "--encoding",
+            "--heading"
+          ],
+          "rank": 1,
+          "first_ms": 1.74387,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.353852,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 1.640806,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.283408,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy",
+            "generate-lockfile"
+          ],
+          "rank": 2,
+          "first_ms": 1.543278,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.335529,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall",
+            "run-script",
+            "unpublish"
+          ],
+          "rank": 1,
+          "first_ms": 1.61963,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.265199,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 1.497118,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.039415,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push",
+            "pause",
+            "plugin",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.719104,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.328222,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 1.64198,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.223644,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session",
+            "kill-ses"
+          ],
+          "rank": 2,
+          "first_ms": 1.773804,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.602961,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-F"
+          ],
+          "rank": 1,
+          "first_ms": 1.600118,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.225075,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--location",
+            "--local-port",
+            "--location-trusted",
+            "--ssl-auto-client-cert"
+          ],
+          "rank": 1,
+          "first_ms": 1.948812,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.673495,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable",
+            "is-enabled",
+            "reenable",
+            "daemon-reload",
+            "hibernate",
+            "suspend-then-hibernate"
+          ],
+          "rank": 1,
+          "first_ms": 1.836932,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.527818,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset"
+          ],
+          "rank": 1,
+          "first_ms": 1.729418,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.399881,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search",
+            "edit-sources",
+            "source"
+          ],
+          "rank": 1,
+          "first_ms": 1.792239,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.413704,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 1.790984,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.418842,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "language": "en-US",
+      "round": 1,
+      "tool": "Blueberry",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch",
+            "show"
+          ],
+          "rank": 1,
+          "first_ms": 2.334813,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 3.031098,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stash",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 1.566364,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.32529,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 1.662647,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.495798,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 1.654762,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.286477,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "install",
+            "install-ci-test",
+            "install-test",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.594496,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.215836,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run",
+            "run-script",
+            "prune",
+            "rebuild"
+          ],
+          "rank": 1,
+          "first_ms": 1.648028,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.237118,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 1.568603,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.346464,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "remove"
+          ],
+          "rank": 1,
+          "first_ms": 1.625912,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.22636,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps",
+            "compose",
+            "pause",
+            "push",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.614545,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.27088,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images"
+          ],
+          "rank": 2,
+          "first_ms": 1.866983,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.703999,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "install",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.701334,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.371232,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.618111,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.269498,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 2.078986,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.777687,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions",
+            "list-buffers",
+            "list-clients",
+            "list-commands",
+            "list-keys",
+            "list-panes",
+            "list-windows"
+          ],
+          "rank": 1,
+          "first_ms": 2.003569,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.725468,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p"
+          ],
+          "rank": 1,
+          "first_ms": 1.785113,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.514126,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i"
+          ],
+          "rank": 1,
+          "first_ms": 1.863344,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.587641,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--output",
+            "--connect-timeout",
+            "--continue-at",
+            "--write-out",
+            "--expect100-timeout",
+            "--ftp-account",
+            "--happy-eyeballs-timeout-ms",
+            "--location-trusted"
+          ],
+          "rank": 1,
+          "first_ms": 2.115637,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.932583,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header",
+            "--dump-header",
+            "--remote-header-name",
+            "--happy-eyeballs-timeout-ms",
+            "--oauth2-bearer",
+            "--proxy-header",
+            "--suppress-connect-headers"
+          ],
+          "rank": 2,
+          "first_ms": 2.147869,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 3.081778,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "status",
+            "start",
+            "restart",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "reset-failed",
+            "set-default"
+          ],
+          "rank": 1,
+          "first_ms": 2.130443,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.914551,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "restart",
+            "reset-failed",
+            "rescue",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "preset",
+            "preset-all"
+          ],
+          "rank": 1,
+          "first_ms": 1.983094,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.708441,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 1.894933,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.70339,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install"
+          ],
+          "rank": 1,
+          "first_ms": 1.913995,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.648897,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install",
+            "reinstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.871368,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.649727,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update",
+            "upgrade",
+            "full-upgrade"
+          ],
+          "rank": 1,
+          "first_ms": 1.854033,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.621239,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden",
+            "--auto-hybrid-regex"
+          ],
+          "rank": 1,
+          "first_ms": 1.921214,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.64761,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--ignore-case",
+            "--iglob",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--fixed-strings",
+            "--auto-hybrid-regex",
+            "--encoding",
+            "--heading"
+          ],
+          "rank": 1,
+          "first_ms": 2.20887,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 3.073814,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 1.939636,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.731529,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy",
+            "generate-lockfile"
+          ],
+          "rank": 2,
+          "first_ms": 2.013605,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 3.060886,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall",
+            "run-script",
+            "unpublish"
+          ],
+          "rank": 1,
+          "first_ms": 2.16777,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.94961,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 1.935741,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.718967,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push",
+            "pause",
+            "plugin",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.950656,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.688647,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 1.990813,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.872259,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session",
+            "kill-ses"
+          ],
+          "rank": 2,
+          "first_ms": 2.363456,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 3.510173,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-F"
+          ],
+          "rank": 1,
+          "first_ms": 1.964392,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.847279,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--location",
+            "--local-port",
+            "--location-trusted",
+            "--ssl-auto-client-cert"
+          ],
+          "rank": 1,
+          "first_ms": 2.309325,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 3.098409,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable",
+            "is-enabled",
+            "reenable",
+            "daemon-reload",
+            "hibernate",
+            "suspend-then-hibernate"
+          ],
+          "rank": 1,
+          "first_ms": 1.990058,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.787078,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset"
+          ],
+          "rank": 1,
+          "first_ms": 1.967658,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.68845,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search",
+            "edit-sources",
+            "source"
+          ],
+          "rank": 1,
+          "first_ms": 1.995781,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.751908,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 2.049834,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.777198,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "language": "en-US",
+      "round": 1,
+      "tool": "PSCompletions",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch"
+          ],
+          "rank": 1,
+          "first_ms": 72.855018,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 91.633841,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stage",
+            "stash",
+            "status"
+          ],
+          "rank": 3,
+          "first_ms": 74.020209,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 93.504625,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 57.085022,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 73.332024,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 55.27509,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 70.423681,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "ins",
+            "install-clean",
+            "install-ci-test",
+            "install-scripts",
+            "install-test",
+            "install",
+            "instal",
+            "insta",
+            "inst"
+          ],
+          "rank": 6,
+          "first_ms": 56.146812,
+          "top3": false,
+          "keys": 7,
+          "complete_ms": 73.156333,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run-script",
+            "run",
+            "rum"
+          ],
+          "rank": 2,
+          "first_ms": 53.260561,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 69.282106,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 58.51481,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 74.711886,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "version"
+          ],
+          "rank": 1,
+          "first_ms": 59.455309,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 75.767668,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps"
+          ],
+          "rank": 1,
+          "first_ms": 57.637014,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 74.137425,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images",
+            "import"
+          ],
+          "rank": 2,
+          "first_ms": 57.659724,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 73.351171,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "inspect",
+            "install"
+          ],
+          "rank": 2,
+          "first_ms": 54.901788,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 70.401995,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 56.036739,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 72.41475,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 57.217245,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 73.154084,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions"
+          ],
+          "rank": 1,
+          "first_ms": 57.913847,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 74.09663,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p",
+            "-P"
+          ],
+          "rank": 1,
+          "first_ms": 52.5636,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.707775,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i",
+            "-I"
+          ],
+          "rank": 1,
+          "first_ms": 51.955094,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 67.083586,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--out-null",
+            "--output",
+            "--output-dir"
+          ],
+          "rank": 2,
+          "first_ms": 56.886983,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 71.879055,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header"
+          ],
+          "rank": 2,
+          "first_ms": 53.823801,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 69.861187,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "start",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 63.320551,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 80.76745,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "rescue",
+            "reset-failed",
+            "restart"
+          ],
+          "rank": 3,
+          "first_ms": 57.823973,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 73.923791,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 44.143293,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 60.09196,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install",
+            "--install-prefix"
+          ],
+          "rank": 1,
+          "first_ms": 42.685484,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 56.867884,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install"
+          ],
+          "rank": 1,
+          "first_ms": 55.974461,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 71.663209,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update"
+          ],
+          "rank": 1,
+          "first_ms": 54.507397,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.789324,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden"
+          ],
+          "rank": 1,
+          "first_ms": 41.14905,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 55.242568,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--iglob",
+            "--ignore",
+            "--ignore-case",
+            "--ignore-dot",
+            "--ignore-exclude",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--ignore-files",
+            "--ignore-global",
+            "--ignore-messages"
+          ],
+          "rank": 3,
+          "first_ms": 42.387881,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 57.927281,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 70.64083,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 88.464338,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy"
+          ],
+          "rank": 2,
+          "first_ms": 61.163791,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 76.285138,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 53.534789,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 68.249218,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 54.901003,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.317153,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push"
+          ],
+          "rank": 1,
+          "first_ms": 52.762925,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.525684,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 53.72169,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 67.454672,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session"
+          ],
+          "rank": 2,
+          "first_ms": 54.091095,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 68.73918,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-f",
+            "-F"
+          ],
+          "rank": 2,
+          "first_ms": 52.551381,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 67.633728,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--local-port",
+            "--location",
+            "--location-trusted"
+          ],
+          "rank": 2,
+          "first_ms": 60.201221,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 77.110271,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable"
+          ],
+          "rank": 1,
+          "first_ms": 61.268602,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 78.285746,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset",
+            "--presets-file"
+          ],
+          "rank": 1,
+          "first_ms": 47.191863,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 63.870222,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search"
+          ],
+          "rank": 1,
+          "first_ms": 62.230883,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 78.661506,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 45.718914,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 61.287084,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "language": "en-US",
+      "round": 2,
+      "tool": "PSCompletions",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch"
+          ],
+          "rank": 1,
+          "first_ms": 82.626365,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 104.266926,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stage",
+            "stash",
+            "status"
+          ],
+          "rank": 3,
+          "first_ms": 83.104236,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 106.342955,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 59.476664,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 76.165616,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 60.706586,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 77.398556,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "ins",
+            "install-clean",
+            "install-ci-test",
+            "install-scripts",
+            "install-test",
+            "install",
+            "instal",
+            "insta",
+            "inst"
+          ],
+          "rank": 6,
+          "first_ms": 61.21869,
+          "top3": false,
+          "keys": 7,
+          "complete_ms": 78.677548,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run-script",
+            "run",
+            "rum"
+          ],
+          "rank": 2,
+          "first_ms": 54.551607,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 70.20997,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 58.137129,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 73.805718,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "version"
+          ],
+          "rank": 1,
+          "first_ms": 59.861183,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 76.100554,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps"
+          ],
+          "rank": 1,
+          "first_ms": 56.453726,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 72.386804,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images",
+            "import"
+          ],
+          "rank": 2,
+          "first_ms": 59.904363,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 77.335528,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "inspect",
+            "install"
+          ],
+          "rank": 2,
+          "first_ms": 64.584731,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 83.20263,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 60.805592,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 77.272011,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 61.086023,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 78.993385,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions"
+          ],
+          "rank": 1,
+          "first_ms": 58.854505,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 74.219793,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p",
+            "-P"
+          ],
+          "rank": 1,
+          "first_ms": 52.053065,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.280677,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i",
+            "-I"
+          ],
+          "rank": 1,
+          "first_ms": 53.355969,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 68.644672,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--out-null",
+            "--output",
+            "--output-dir"
+          ],
+          "rank": 2,
+          "first_ms": 58.550174,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 73.783438,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header"
+          ],
+          "rank": 2,
+          "first_ms": 54.50602,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 68.796098,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "start",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 50.54203,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 64.881792,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "rescue",
+            "reset-failed",
+            "restart"
+          ],
+          "rank": 3,
+          "first_ms": 51.725069,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 66.66892,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 38.118836,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 51.893813,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install",
+            "--install-prefix"
+          ],
+          "rank": 1,
+          "first_ms": 40.413969,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 55.094742,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install"
+          ],
+          "rank": 1,
+          "first_ms": 55.135709,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 69.47641,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update"
+          ],
+          "rank": 1,
+          "first_ms": 52.580919,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 66.663602,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden"
+          ],
+          "rank": 1,
+          "first_ms": 40.156631,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 54.010937,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--iglob",
+            "--ignore",
+            "--ignore-case",
+            "--ignore-dot",
+            "--ignore-exclude",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--ignore-files",
+            "--ignore-global",
+            "--ignore-messages"
+          ],
+          "rank": 3,
+          "first_ms": 40.373221,
+          "top3": true,
+          "keys": 4,
+          "complete_ms": 56.042491,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 78.431745,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 97.51952,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy"
+          ],
+          "rank": 2,
+          "first_ms": 60.247405,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 76.51373,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 58.521619,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 73.555643,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 57.430085,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 72.619335,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push"
+          ],
+          "rank": 1,
+          "first_ms": 57.455138,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 73.154757,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 57.243416,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 72.720576,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session"
+          ],
+          "rank": 2,
+          "first_ms": 66.982451,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 84.945628,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-f",
+            "-F"
+          ],
+          "rank": 2,
+          "first_ms": 62.677074,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 79.65816,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--local-port",
+            "--location",
+            "--location-trusted"
+          ],
+          "rank": 2,
+          "first_ms": 68.673776,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 86.886351,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable"
+          ],
+          "rank": 1,
+          "first_ms": 62.095336,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 76.506534,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset",
+            "--presets-file"
+          ],
+          "rank": 1,
+          "first_ms": 41.307885,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 55.4004,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search"
+          ],
+          "rank": 1,
+          "first_ms": 56.880078,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 72.051742,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 46.928574,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 61.124882,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "language": "en-US",
+      "round": 2,
+      "tool": "Blueberry",
+      "rows": [
+        {
+          "line": "git sw",
+          "target": "git switch",
+          "visible": [
+            "switch",
+            "show"
+          ],
+          "rank": 1,
+          "first_ms": 2.956619,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 3.764961,
+          "buffer": "git switch ",
+          "correct": true
+        },
+        {
+          "line": "git sta",
+          "target": "git status",
+          "visible": [
+            "stash",
+            "status"
+          ],
+          "rank": 2,
+          "first_ms": 1.845519,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.718331,
+          "buffer": "git status ",
+          "correct": true
+        },
+        {
+          "line": "cargo bu",
+          "target": "cargo build",
+          "visible": [
+            "build"
+          ],
+          "rank": 1,
+          "first_ms": 1.903614,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.522692,
+          "buffer": "cargo build ",
+          "correct": true
+        },
+        {
+          "line": "cargo tes",
+          "target": "cargo test",
+          "visible": [
+            "test"
+          ],
+          "rank": 1,
+          "first_ms": 1.685587,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.303012,
+          "buffer": "cargo test ",
+          "correct": true
+        },
+        {
+          "line": "npm ins",
+          "target": "npm install",
+          "visible": [
+            "install",
+            "install-ci-test",
+            "install-test",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.720878,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.405863,
+          "buffer": "npm install ",
+          "correct": true
+        },
+        {
+          "line": "npm ru",
+          "target": "npm run",
+          "visible": [
+            "run",
+            "run-script",
+            "prune",
+            "rebuild"
+          ],
+          "rank": 1,
+          "first_ms": 1.774358,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.525603,
+          "buffer": "npm run ",
+          "correct": true
+        },
+        {
+          "line": "uv sy",
+          "target": "uv sync",
+          "visible": [
+            "sync"
+          ],
+          "rank": 1,
+          "first_ms": 1.723734,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.405407,
+          "buffer": "uv sync ",
+          "correct": true
+        },
+        {
+          "line": "uv ve",
+          "target": "uv venv",
+          "visible": [
+            "venv",
+            "remove"
+          ],
+          "rank": 1,
+          "first_ms": 1.701471,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.328124,
+          "buffer": "uv venv ",
+          "correct": true
+        },
+        {
+          "line": "docker ps",
+          "target": "docker ps",
+          "visible": [
+            "ps",
+            "compose",
+            "pause",
+            "push",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.900567,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.624102,
+          "buffer": "docker ps ",
+          "correct": true
+        },
+        {
+          "line": "docker im",
+          "target": "docker images",
+          "visible": [
+            "image",
+            "images"
+          ],
+          "rank": 2,
+          "first_ms": 1.877846,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.756104,
+          "buffer": "docker images ",
+          "correct": true
+        },
+        {
+          "line": "pip ins",
+          "target": "pip install",
+          "visible": [
+            "install",
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.923439,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.588556,
+          "buffer": "pip install ",
+          "correct": true
+        },
+        {
+          "line": "pip un",
+          "target": "pip uninstall",
+          "visible": [
+            "uninstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.727277,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.378585,
+          "buffer": "pip uninstall ",
+          "correct": true
+        },
+        {
+          "line": "tmux new-s",
+          "target": "tmux new-session",
+          "visible": [
+            "new-session"
+          ],
+          "rank": 1,
+          "first_ms": 2.000408,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.657466,
+          "buffer": "tmux new-session ",
+          "correct": true
+        },
+        {
+          "line": "tmux list-s",
+          "target": "tmux list-sessions",
+          "visible": [
+            "list-sessions",
+            "list-buffers",
+            "list-clients",
+            "list-commands",
+            "list-keys",
+            "list-panes",
+            "list-windows"
+          ],
+          "rank": 1,
+          "first_ms": 2.23932,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 3.05739,
+          "buffer": "tmux list-sessions ",
+          "correct": true
+        },
+        {
+          "line": "ssh -p",
+          "target": "ssh -p",
+          "visible": [
+            "-p"
+          ],
+          "rank": 1,
+          "first_ms": 1.841235,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.501501,
+          "buffer": "ssh -p ",
+          "correct": true
+        },
+        {
+          "line": "ssh -i",
+          "target": "ssh -i",
+          "visible": [
+            "-i"
+          ],
+          "rank": 1,
+          "first_ms": 1.802541,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.56047,
+          "buffer": "ssh -i ",
+          "correct": true
+        },
+        {
+          "line": "curl --out",
+          "target": "curl --output",
+          "visible": [
+            "--output",
+            "--connect-timeout",
+            "--continue-at",
+            "--write-out",
+            "--expect100-timeout",
+            "--ftp-account",
+            "--happy-eyeballs-timeout-ms",
+            "--location-trusted"
+          ],
+          "rank": 1,
+          "first_ms": 2.278531,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 3.114278,
+          "buffer": "curl --output ",
+          "correct": true
+        },
+        {
+          "line": "curl --hea",
+          "target": "curl --header",
+          "visible": [
+            "--head",
+            "--header",
+            "--dump-header",
+            "--remote-header-name",
+            "--happy-eyeballs-timeout-ms",
+            "--oauth2-bearer",
+            "--proxy-header",
+            "--suppress-connect-headers"
+          ],
+          "rank": 2,
+          "first_ms": 2.46762,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 3.5853,
+          "buffer": "curl --header ",
+          "correct": true
+        },
+        {
+          "line": "systemctl sta",
+          "target": "systemctl status",
+          "visible": [
+            "status",
+            "start",
+            "restart",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "reset-failed",
+            "set-default"
+          ],
+          "rank": 1,
+          "first_ms": 2.164277,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.894398,
+          "buffer": "systemctl status ",
+          "correct": true
+        },
+        {
+          "line": "systemctl res",
+          "target": "systemctl restart",
+          "visible": [
+            "restart",
+            "reset-failed",
+            "rescue",
+            "try-restart",
+            "reload-or-restart",
+            "try-reload-or-restart",
+            "preset",
+            "preset-all"
+          ],
+          "rank": 1,
+          "first_ms": 2.102506,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.843157,
+          "buffer": "systemctl restart ",
+          "correct": true
+        },
+        {
+          "line": "cmake --bu",
+          "target": "cmake --build",
+          "visible": [
+            "--build"
+          ],
+          "rank": 1,
+          "first_ms": 1.890945,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.581628,
+          "buffer": "cmake --build ",
+          "correct": true
+        },
+        {
+          "line": "cmake --ins",
+          "target": "cmake --install",
+          "visible": [
+            "--install"
+          ],
+          "rank": 1,
+          "first_ms": 1.815701,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.440175,
+          "buffer": "cmake --install ",
+          "correct": true
+        },
+        {
+          "line": "apt ins",
+          "target": "apt install",
+          "visible": [
+            "install",
+            "reinstall"
+          ],
+          "rank": 1,
+          "first_ms": 1.926289,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.599989,
+          "buffer": "apt install ",
+          "correct": true
+        },
+        {
+          "line": "apt upd",
+          "target": "apt update",
+          "visible": [
+            "update",
+            "upgrade",
+            "full-upgrade"
+          ],
+          "rank": 1,
+          "first_ms": 1.691486,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.274965,
+          "buffer": "apt update ",
+          "correct": true
+        },
+        {
+          "line": "rg --hid",
+          "target": "rg --hidden",
+          "visible": [
+            "--hidden",
+            "--auto-hybrid-regex"
+          ],
+          "rank": 1,
+          "first_ms": 1.805049,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.406583,
+          "buffer": "rg --hidden ",
+          "correct": true
+        },
+        {
+          "line": "rg --ig",
+          "target": "rg --ignore-case",
+          "visible": [
+            "--ignore-case",
+            "--iglob",
+            "--ignore-file",
+            "--ignore-file-case-insensitive",
+            "--fixed-strings",
+            "--auto-hybrid-regex",
+            "--encoding",
+            "--heading"
+          ],
+          "rank": 1,
+          "first_ms": 1.929857,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.661124,
+          "buffer": "rg --ignore-case ",
+          "correct": true
+        },
+        {
+          "line": "git rev-p",
+          "target": "git rev-parse",
+          "visible": [
+            "rev-parse"
+          ],
+          "rank": 1,
+          "first_ms": 1.737925,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.361245,
+          "buffer": "git rev-parse ",
+          "correct": true
+        },
+        {
+          "line": "cargo cl",
+          "target": "cargo clippy",
+          "visible": [
+            "clean",
+            "clippy",
+            "generate-lockfile"
+          ],
+          "rank": 2,
+          "first_ms": 1.690815,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.618324,
+          "buffer": "cargo clippy ",
+          "correct": true
+        },
+        {
+          "line": "npm uni",
+          "target": "npm uninstall",
+          "visible": [
+            "uninstall",
+            "run-script",
+            "unpublish"
+          ],
+          "rank": 1,
+          "first_ms": 1.708537,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.306353,
+          "buffer": "npm uninstall ",
+          "correct": true
+        },
+        {
+          "line": "uv ru",
+          "target": "uv run",
+          "visible": [
+            "run"
+          ],
+          "rank": 1,
+          "first_ms": 1.614064,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.262699,
+          "buffer": "uv run ",
+          "correct": true
+        },
+        {
+          "line": "docker pu",
+          "target": "docker pull",
+          "visible": [
+            "pull",
+            "push",
+            "pause",
+            "plugin",
+            "unpause"
+          ],
+          "rank": 1,
+          "first_ms": 1.718626,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.355202,
+          "buffer": "docker pull ",
+          "correct": true
+        },
+        {
+          "line": "pip li",
+          "target": "pip list",
+          "visible": [
+            "list"
+          ],
+          "rank": 1,
+          "first_ms": 1.841497,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.428087,
+          "buffer": "pip list ",
+          "correct": true
+        },
+        {
+          "line": "tmux kill-s",
+          "target": "tmux kill-session",
+          "visible": [
+            "kill-server",
+            "kill-session",
+            "kill-ses"
+          ],
+          "rank": 2,
+          "first_ms": 1.83074,
+          "top3": true,
+          "keys": 3,
+          "complete_ms": 2.63936,
+          "buffer": "tmux kill-session ",
+          "correct": true
+        },
+        {
+          "line": "ssh -F",
+          "target": "ssh -F",
+          "visible": [
+            "-F"
+          ],
+          "rank": 1,
+          "first_ms": 1.571921,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.141046,
+          "buffer": "ssh -F ",
+          "correct": true
+        },
+        {
+          "line": "curl --loc",
+          "target": "curl --location",
+          "visible": [
+            "--location",
+            "--local-port",
+            "--location-trusted",
+            "--ssl-auto-client-cert"
+          ],
+          "rank": 1,
+          "first_ms": 1.879451,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.537136,
+          "buffer": "curl --location ",
+          "correct": true
+        },
+        {
+          "line": "systemctl ena",
+          "target": "systemctl enable",
+          "visible": [
+            "enable",
+            "is-enabled",
+            "reenable",
+            "daemon-reload",
+            "hibernate",
+            "suspend-then-hibernate"
+          ],
+          "rank": 1,
+          "first_ms": 1.821648,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.467308,
+          "buffer": "systemctl enable ",
+          "correct": true
+        },
+        {
+          "line": "cmake --pre",
+          "target": "cmake --preset",
+          "visible": [
+            "--preset"
+          ],
+          "rank": 1,
+          "first_ms": 1.602558,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.174933,
+          "buffer": "cmake --preset ",
+          "correct": true
+        },
+        {
+          "line": "apt se",
+          "target": "apt search",
+          "visible": [
+            "search",
+            "edit-sources",
+            "source"
+          ],
+          "rank": 1,
+          "first_ms": 1.504325,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.093555,
+          "buffer": "apt search ",
+          "correct": true
+        },
+        {
+          "line": "rg --fol",
+          "target": "rg --follow",
+          "visible": [
+            "--follow"
+          ],
+          "rank": 1,
+          "first_ms": 1.850035,
+          "top3": true,
+          "keys": 2,
+          "complete_ms": 2.47585,
+          "buffer": "rg --follow ",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

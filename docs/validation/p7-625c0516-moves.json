@@ -1,0 +1,634 @@
+{
+  "diagnostic_only": true,
+  "head": "625c0516d5f4b9ef007b43a754c344085dddd265",
+  "screen": "749196a0511e71b4a47c12369c785fe07b39f602ba26a5c23b3d461e00e3b625",
+  "first_in_session": 1,
+  "session_size": 10,
+  "metrics_ms": {
+    "ps7-2.4.5": {
+      "series": {
+        "off": {
+          "source": "096541c75194afc75c4ec44c670b38e6bd20cb79876b254f7e55bbaa677b6516",
+          "metrics": {
+            "first_move": {
+              "count": 36,
+              "p50": 1.5814,
+              "p95": 4.6655999999999995,
+              "maximum": 7.5388,
+              "over": 0
+            },
+            "later_moves": {
+              "count": 324,
+              "p50": 1.5768,
+              "p95": 4.9204,
+              "maximum": 32.5321,
+              "over": 9
+            },
+            "navigation": {
+              "count": 360,
+              "p50": 1.5768,
+              "p95": 4.6993,
+              "maximum": 32.5321,
+              "over": 9
+            },
+            "input_echo": {
+              "count": 360,
+              "p50": 1.18885,
+              "p95": 3.1966,
+              "maximum": 7.8137,
+              "over": 0
+            },
+            "first_candidate_menu": {
+              "count": 360,
+              "p50": 2.5604999999999998,
+              "p95": 6.1982,
+              "maximum": 14.1304,
+              "over": 6
+            },
+            "complete_candidate_menu": {
+              "count": 360,
+              "p50": 2.8461,
+              "p95": 6.6299,
+              "maximum": 14.559000000000001,
+              "over": 0
+            },
+            "native_all": {
+              "count": 60,
+              "p50": 9.533649999999998,
+              "p95": 75.5072,
+              "maximum": 125.28710000000001,
+              "over": 49
+            },
+            "native_after_first": {
+              "count": 54,
+              "p50": 9.347550000000002,
+              "p95": 23.6165,
+              "maximum": 24.3554,
+              "over": 43
+            }
+          }
+        },
+        "on": {
+          "source": "583ff279e38cb9ccccf8b93d7c04cf47c3111c529a44a42902d6420cb7bd9a7c",
+          "metrics": {
+            "first_move": {
+              "count": 36,
+              "p50": 1.4809999999999999,
+              "p95": 3.6969,
+              "maximum": 4.0349,
+              "over": 0
+            },
+            "later_moves": {
+              "count": 324,
+              "p50": 1.32855,
+              "p95": 3.3388,
+              "maximum": 19.8959,
+              "over": 5
+            },
+            "navigation": {
+              "count": 360,
+              "p50": 1.3378,
+              "p95": 3.3388,
+              "maximum": 19.8959,
+              "over": 5
+            },
+            "input_echo": {
+              "count": 360,
+              "p50": 1.0962,
+              "p95": 3.0393,
+              "maximum": 12.3491,
+              "over": 1
+            },
+            "first_candidate_menu": {
+              "count": 360,
+              "p50": 2.4132000000000002,
+              "p95": 5.7775,
+              "maximum": 14.3799,
+              "over": 4
+            },
+            "complete_candidate_menu": {
+              "count": 360,
+              "p50": 2.6884,
+              "p95": 6.2122,
+              "maximum": 14.6874,
+              "over": 0
+            },
+            "native_all": {
+              "count": 60,
+              "p50": 8.7174,
+              "p95": 72.68900000000001,
+              "maximum": 122.18560000000001,
+              "over": 39
+            },
+            "native_after_first": {
+              "count": 54,
+              "p50": 8.47165,
+              "p95": 19.472099999999998,
+              "maximum": 21.8218,
+              "over": 33
+            }
+          }
+        }
+      },
+      "all": {
+        "first_move": {
+          "count": 72,
+          "p50": 1.53785,
+          "p95": 4.0349,
+          "maximum": 7.5388,
+          "over": 0
+        },
+        "later_moves": {
+          "count": 648,
+          "p50": 1.43505,
+          "p95": 4.2559,
+          "maximum": 32.5321,
+          "over": 14
+        },
+        "navigation": {
+          "count": 720,
+          "p50": 1.4371,
+          "p95": 4.0915,
+          "maximum": 32.5321,
+          "over": 14
+        },
+        "input_echo": {
+          "count": 720,
+          "p50": 1.14845,
+          "p95": 3.0821,
+          "maximum": 12.3491,
+          "over": 1
+        },
+        "first_candidate_menu": {
+          "count": 720,
+          "p50": 2.4734000000000003,
+          "p95": 5.9141,
+          "maximum": 14.3799,
+          "over": 10
+        },
+        "complete_candidate_menu": {
+          "count": 720,
+          "p50": 2.7631,
+          "p95": 6.2897,
+          "maximum": 14.6874,
+          "over": 0
+        },
+        "native_all": {
+          "count": 120,
+          "p50": 9.252500000000001,
+          "p95": 75.5072,
+          "maximum": 125.28710000000001,
+          "over": 88
+        },
+        "native_after_first": {
+          "count": 108,
+          "p50": 8.83985,
+          "p95": 20.6386,
+          "maximum": 24.3554,
+          "over": 76
+        }
+      }
+    },
+    "ps51-2.0.0": {
+      "series": {
+        "off": {
+          "source": "e564b366feebfe762d82f80ae7aee0b42844a99795b2dd71d8d8748095444a31",
+          "metrics": {
+            "first_move": {
+              "count": 36,
+              "p50": 1.46535,
+              "p95": 6.6532,
+              "maximum": 12.671999999999999,
+              "over": 1
+            },
+            "later_moves": {
+              "count": 324,
+              "p50": 1.2744499999999999,
+              "p95": 4.6019,
+              "maximum": 12.4359,
+              "over": 6
+            },
+            "navigation": {
+              "count": 360,
+              "p50": 1.29015,
+              "p95": 4.6841,
+              "maximum": 12.671999999999999,
+              "over": 7
+            },
+            "input_echo": {
+              "count": 360,
+              "p50": 1.1800000000000002,
+              "p95": 2.9145,
+              "maximum": 5.8532,
+              "over": 0
+            },
+            "first_candidate_menu": {
+              "count": 360,
+              "p50": 2.4457000000000004,
+              "p95": 5.7953,
+              "maximum": 11.6892,
+              "over": 2
+            },
+            "complete_candidate_menu": {
+              "count": 360,
+              "p50": 2.74155,
+              "p95": 6.2189000000000005,
+              "maximum": 12.352699999999999,
+              "over": 0
+            },
+            "native_all": {
+              "count": 60,
+              "p50": 13.54065,
+              "p95": 92.9276,
+              "maximum": 117.4442,
+              "over": 59
+            },
+            "native_after_first": {
+              "count": 54,
+              "p50": 12.57545,
+              "p95": 34.0527,
+              "maximum": 44.1412,
+              "over": 53
+            }
+          }
+        },
+        "on": {
+          "source": "85bfbcbb8f1a5663e6e27ddbe957047bbe9bc243bf079864341ce0df5cbc1c76",
+          "metrics": {
+            "first_move": {
+              "count": 36,
+              "p50": 1.35095,
+              "p95": 4.6166,
+              "maximum": 6.4999,
+              "over": 0
+            },
+            "later_moves": {
+              "count": 324,
+              "p50": 1.2171500000000002,
+              "p95": 3.4080999999999997,
+              "maximum": 15.939200000000001,
+              "over": 4
+            },
+            "navigation": {
+              "count": 360,
+              "p50": 1.21795,
+              "p95": 3.8379,
+              "maximum": 15.939200000000001,
+              "over": 4
+            },
+            "input_echo": {
+              "count": 360,
+              "p50": 1.1445500000000002,
+              "p95": 2.7303,
+              "maximum": 6.8495,
+              "over": 0
+            },
+            "first_candidate_menu": {
+              "count": 360,
+              "p50": 2.3089,
+              "p95": 5.1876999999999995,
+              "maximum": 12.8164,
+              "over": 7
+            },
+            "complete_candidate_menu": {
+              "count": 360,
+              "p50": 2.6097,
+              "p95": 5.7883,
+              "maximum": 12.9902,
+              "over": 0
+            },
+            "native_all": {
+              "count": 60,
+              "p50": 13.0251,
+              "p95": 89.81450000000001,
+              "maximum": 147.03969999999998,
+              "over": 59
+            },
+            "native_after_first": {
+              "count": 54,
+              "p50": 12.673650000000002,
+              "p95": 29.411099999999998,
+              "maximum": 35.452600000000004,
+              "over": 53
+            }
+          }
+        }
+      },
+      "all": {
+        "first_move": {
+          "count": 72,
+          "p50": 1.4444,
+          "p95": 5.2972,
+          "maximum": 12.671999999999999,
+          "over": 1
+        },
+        "later_moves": {
+          "count": 648,
+          "p50": 1.2454999999999998,
+          "p95": 4.152,
+          "maximum": 15.939200000000001,
+          "over": 10
+        },
+        "navigation": {
+          "count": 720,
+          "p50": 1.25635,
+          "p95": 4.275,
+          "maximum": 15.939200000000001,
+          "over": 11
+        },
+        "input_echo": {
+          "count": 720,
+          "p50": 1.1603,
+          "p95": 2.8996,
+          "maximum": 6.8495,
+          "over": 0
+        },
+        "first_candidate_menu": {
+          "count": 720,
+          "p50": 2.3842499999999998,
+          "p95": 5.4006,
+          "maximum": 12.8164,
+          "over": 9
+        },
+        "complete_candidate_menu": {
+          "count": 720,
+          "p50": 2.6795999999999998,
+          "p95": 5.9781,
+          "maximum": 12.9902,
+          "over": 0
+        },
+        "native_all": {
+          "count": 120,
+          "p50": 13.21385,
+          "p95": 92.9276,
+          "maximum": 147.03969999999998,
+          "over": 118
+        },
+        "native_after_first": {
+          "count": 108,
+          "p50": 12.6173,
+          "p95": 33.5719,
+          "maximum": 44.1412,
+          "over": 106
+        }
+      }
+    },
+    "ps51-2.4.5": {
+      "series": {
+        "off": {
+          "source": "17857c727c2ff9f0dafef2af81e444a473d0f2cba3db929aa926af4e9b98d13a",
+          "metrics": {
+            "first_move": {
+              "count": 36,
+              "p50": 1.25055,
+              "p95": 4.521599999999999,
+              "maximum": 7.4907,
+              "over": 0
+            },
+            "later_moves": {
+              "count": 324,
+              "p50": 1.19235,
+              "p95": 2.8918,
+              "maximum": 12.1332,
+              "over": 2
+            },
+            "navigation": {
+              "count": 360,
+              "p50": 1.1944,
+              "p95": 3.3827000000000003,
+              "maximum": 12.1332,
+              "over": 2
+            },
+            "input_echo": {
+              "count": 360,
+              "p50": 0.99285,
+              "p95": 2.7755,
+              "maximum": 6.954,
+              "over": 0
+            },
+            "first_candidate_menu": {
+              "count": 360,
+              "p50": 2.1434499999999996,
+              "p95": 5.7941,
+              "maximum": 8.312800000000001,
+              "over": 2
+            },
+            "complete_candidate_menu": {
+              "count": 360,
+              "p50": 2.436,
+              "p95": 6.459099999999999,
+              "maximum": 12.6043,
+              "over": 0
+            },
+            "native_all": {
+              "count": 60,
+              "p50": 9.7391,
+              "p95": 130.8135,
+              "maximum": 212.4355,
+              "over": 48
+            },
+            "native_after_first": {
+              "count": 54,
+              "p50": 9.379800000000001,
+              "p95": 24.6641,
+              "maximum": 27.163,
+              "over": 42
+            }
+          }
+        },
+        "on": {
+          "source": "8550f514fe8dae0733d3e0da919d2491a90f7835cd6f7f9a8fa124c16e649317",
+          "metrics": {
+            "first_move": {
+              "count": 36,
+              "p50": 1.42985,
+              "p95": 5.2162,
+              "maximum": 8.5323,
+              "over": 1
+            },
+            "later_moves": {
+              "count": 324,
+              "p50": 1.28575,
+              "p95": 3.4646,
+              "maximum": 19.722900000000003,
+              "over": 2
+            },
+            "navigation": {
+              "count": 360,
+              "p50": 1.29905,
+              "p95": 3.5315,
+              "maximum": 19.722900000000003,
+              "over": 3
+            },
+            "input_echo": {
+              "count": 360,
+              "p50": 1.07015,
+              "p95": 2.918,
+              "maximum": 7.9141,
+              "over": 0
+            },
+            "first_candidate_menu": {
+              "count": 360,
+              "p50": 2.424,
+              "p95": 6.2505,
+              "maximum": 17.663899999999998,
+              "over": 5
+            },
+            "complete_candidate_menu": {
+              "count": 360,
+              "p50": 2.7237,
+              "p95": 7.249099999999999,
+              "maximum": 17.8095,
+              "over": 0
+            },
+            "native_all": {
+              "count": 60,
+              "p50": 13.7036,
+              "p95": 100.23129999999999,
+              "maximum": 148.88299999999998,
+              "over": 54
+            },
+            "native_after_first": {
+              "count": 54,
+              "p50": 12.2422,
+              "p95": 27.4711,
+              "maximum": 28.1102,
+              "over": 48
+            }
+          }
+        }
+      },
+      "all": {
+        "first_move": {
+          "count": 72,
+          "p50": 1.3128000000000002,
+          "p95": 4.521599999999999,
+          "maximum": 8.5323,
+          "over": 1
+        },
+        "later_moves": {
+          "count": 648,
+          "p50": 1.2322,
+          "p95": 3.2155,
+          "maximum": 19.722900000000003,
+          "over": 4
+        },
+        "navigation": {
+          "count": 720,
+          "p50": 1.24395,
+          "p95": 3.4646,
+          "maximum": 19.722900000000003,
+          "over": 5
+        },
+        "input_echo": {
+          "count": 720,
+          "p50": 1.0195,
+          "p95": 2.9088,
+          "maximum": 7.9141,
+          "over": 0
+        },
+        "first_candidate_menu": {
+          "count": 720,
+          "p50": 2.2748999999999997,
+          "p95": 6.146000000000001,
+          "maximum": 17.663899999999998,
+          "over": 7
+        },
+        "complete_candidate_menu": {
+          "count": 720,
+          "p50": 2.5435,
+          "p95": 6.6724000000000006,
+          "maximum": 17.8095,
+          "over": 0
+        },
+        "native_all": {
+          "count": 120,
+          "p50": 12.637049999999999,
+          "p95": 104.4326,
+          "maximum": 212.4355,
+          "over": 102
+        },
+        "native_after_first": {
+          "count": 108,
+          "p50": 10.04345,
+          "p95": 24.6641,
+          "maximum": 28.1102,
+          "over": 90
+        }
+      }
+    }
+  },
+  "qa": {
+    "changes": {
+      "src/unix/ros_graph.py": "c7c8a050fee055fdfd9644dbbab549f1c5af7b0edc6db250171a524cf8582b99",
+      "scripts/test-ros2-settle.py": "3e844e2cba051d2fe0d8fad2a7adbd502a6722d19d1db7f55533c579d851a526",
+      "src/unix/ros_graph.rs": "22a9ffd23cff809b8ed7b109d7fef1dce7215a43cd756ff2e5a3c3f3177f8c76",
+      "scripts/test-ros2-graph.py": "97eab5bb2d53f68f65f4f64af43dd6dfab8a9b492c265dcb83cf84c369289597"
+    },
+    "script": "fe898890437022e55278a53a502c0b47101ad25cbb7c38700dd5735250de2fbc",
+    "pinned": "d33c9512e1e3e218bd611780f05b0eab0c23313919ca269787252e047396041a",
+    "stages": {
+      "rustfmt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "python": "a1c5af7948878ac2cb08a624513b32652b7b6ffaee2587b6a7a041c0d10568d0",
+      "ros-settle": "b497633b21824901001c556aca6ef69f734a1c3bd115f1a56ae74123f413ae9e",
+      "docs": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9",
+      "archives": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "clippy": "e5865a21f2829887d0c0a00b66307402a3185c5f3bf4bf97503a0ed8a7db6006",
+      "core": "47c0787e7a7348218c3337a2e54afd4a98a787ab7d7dce9e1f5cee50d67866b2",
+      "metrics": "a85d664283db4a894c2d3659280f2e2c0113a8eefced703e5bc27419ee977bb6",
+      "wrap": "f4192f2627d71fedae56c8ef20e2132652ecd732bf797d179abd09ffb4926f0e",
+      "prompt": "ac64205959f090495baea2c760effa7d57af64853c10bebeed14bf171607d655",
+      "ps51-200-reader": "7ed80516aef8ae6be74a807550a6ec6556a6a8587b73373761ced5cbcbe98d4a",
+      "ps51-200-codec": "fdb71c9ae6746ac7b5935806a3f64c88cde4e1480b829f7581f7f297ebbd6d22",
+      "ps51-200-adapter": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+      "ps51-200-pipe_deadline": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+      "ps51-200-startup": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+      "ps51-245-reader": "ca7c11994a734354bb03460f6ecb5bbfdbf7f55c377d2853c0e3e4a6daa5bd90",
+      "ps51-245-codec": "5d79a77dd2c3411be4410a4ac9eaa2bafd616b33918c57df444927b12932ba74",
+      "ps51-245-adapter": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+      "ps51-245-pipe_deadline": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+      "ps51-245-startup": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+      "ps7-245-reader": "dae4a628ff7ab6f3d71405b1e54942b76a18082d6b6c232c76e0583edfcf8d4d",
+      "ps7-245-codec": "eea194af151e17cc3b7148ec87d7c8707a2da8b927f00bb17e620be54c35be19",
+      "ps7-245-adapter": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+      "ps7-245-pipe_deadline": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+      "ps7-245-startup": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594"
+    },
+    "return_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "python": {
+      "passed": 231,
+      "skipped": 30
+    },
+    "core": {
+      "passed": 414,
+      "ignored": 3
+    }
+  },
+  "verifier": "d8ad735716db740b7172b819fa501425b87f1037b1731886cfca86abe922a8d6"
+}

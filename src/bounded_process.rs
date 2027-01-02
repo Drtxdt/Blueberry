@@ -28,17 +28,49 @@ mod tests {
                 .unwrap();
         assert!(String::from_utf8_lossy(&result.stdout).contains("stdout"));
         assert!(String::from_utf8_lossy(&result.stderr).contains("stderr"));
-        assert!(
-            run("[Console]::Write('x'*150000); [Console]::Error.Write('y'*150000)")
-                .unwrap_err()
-                .contains("256")
-        );
-        assert!(
-            run("while ($true) { [Console]::Write('x'*4096) }")
-                .unwrap_err()
-                .contains("256")
-        );
+        // Keep the two-second deadline. PowerShell startup under parallel
+        // test load can consume that entire budget before the first write.
+        for mode in ["split", "continuous"] {
+            let directory = tempfile::tempdir().unwrap();
+            std::fs::write(directory.path().join("capture-mode"), mode).unwrap();
+            let error = capture(
+                &std::env::current_exe().unwrap(),
+                &[
+                    "--exact".into(),
+                    "bounded_process::tests::output_fixture".into(),
+                    "--ignored".into(),
+                    "--nocapture".into(),
+                ],
+                directory.path(),
+                &AtomicBool::new(false),
+            )
+            .unwrap_err();
+            assert!(error.contains("256 KiB"), "{mode}: {error}");
+        }
     }
+
+    #[test]
+    #[ignore = "subprocess for the output budget test"]
+    fn output_fixture() {
+        use std::io::Write;
+        let mut stdout = std::io::stdout().lock();
+        match std::fs::read_to_string("capture-mode").as_deref() {
+            Ok("split") => {
+                let bytes = vec![b'x'; OUTPUT_LIMIT / 2 + 1];
+                stdout.write_all(&bytes).unwrap();
+                stdout.flush().unwrap();
+                std::io::stderr().write_all(&bytes).unwrap();
+            }
+            Ok("continuous") => {
+                let deadline = Instant::now() + Duration::from_secs(4);
+                while Instant::now() < deadline {
+                    stdout.write_all(&[b'x'; 4096]).unwrap();
+                }
+            }
+            _ => (),
+        }
+    }
+
     #[test]
     fn cancellation_prevents_spawn_and_interrupts_running_capture() {
         let directory = tempfile::tempdir().unwrap();

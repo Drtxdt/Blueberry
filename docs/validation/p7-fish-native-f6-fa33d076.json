@@ -1,0 +1,99 @@
+{
+  "platform": "WSL Ubuntu 22.04.5",
+  "diagnostic_only": true,
+  "enhanced_commit": "fa33d076335403cba04bdc9044a33395eb30c5d9",
+  "enhanced_sha256": "58b46cf6bd0f686682a254b3cd12bf2ce275b6abe6146c6e30b4e510c1d0389d",
+  "fish_sha256": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+  "units": "ms_since_F6",
+  "scope": "Git. Markers only for native, navigation and menu for enhanced. Independent profile runs.",
+  "runs": [
+    {
+      "native": true,
+      "profile": false,
+      "warmup": {
+        "key": {"n": 30, "p50": 0.244894, "p95": 27.806789, "max": 28.275843, "over8": 5, "over30": 0}
+      },
+      "hot": {
+        "key": {"n": 300, "p50": 0.458413, "p95": 2.383948, "max": 41.753979, "over8": 14, "over30": 8}
+      }
+    },
+    {
+      "native": false,
+      "profile": false,
+      "warmup": {
+        "key": {"n": 30, "p50": 0.133586, "p95": 31.628035, "max": 31.945604, "over8": 7, "over30": 2},
+        "first": {"n": 30, "p50": 3.043785, "p95": 35.957993, "max": 36.546393, "over8": 7, "over30": 3},
+        "from_key": {"n": 30, "p50": 2.91168, "p95": 4.918358000000001, "max": 6.119373000000003, "over8": 0, "over30": 0}
+      },
+      "hot": {
+        "key": {"n": 300, "p50": 0.325468, "p95": 1.458409, "max": 32.273083, "over8": 15, "over30": 1},
+        "first": {"n": 300, "p50": 3.14972, "p95": 6.070032, "max": 35.506626, "over8": 15, "over30": 9},
+        "from_key": {"n": 300, "p50": 2.7428809999999997, "p95": 4.104892, "max": 5.248265, "over8": 0, "over30": 0}
+      }
+    },
+    {
+      "native": false,
+      "profile": false,
+      "warmup": {
+        "key": {"n": 30, "p50": 0.164697, "p95": 30.578714, "max": 30.670586, "over8": 6, "over30": 2},
+        "first": {"n": 30, "p50": 3.076004, "p95": 35.335107, "max": 36.317176, "over8": 6, "over30": 4},
+        "from_key": {"n": 30, "p50": 2.8864979999999996, "p95": 4.988121000000003, "max": 5.738462000000002, "over8": 0, "over30": 0}
+      },
+      "hot": {
+        "key": {"n": 300, "p50": 0.357176, "p95": 1.201575, "max": 32.195218, "over8": 9, "over30": 2},
+        "first": {"n": 300, "p50": 3.246051, "p95": 5.353185, "max": 35.425108, "over8": 9, "over30": 8},
+        "from_key": {"n": 300, "p50": 2.8707059999999998, "p95": 4.383471, "max": 6.004996000000002, "over8": 0, "over30": 0}
+      }
+    },
+    {
+      "native": true,
+      "profile": false,
+      "warmup": {
+        "key": {"n": 30, "p50": 0.246709, "p95": 28.377666, "max": 30.483671, "over8": 6, "over30": 1}
+      },
+      "hot": {
+        "key": {"n": 300, "p50": 0.504279, "p95": 2.273115, "max": 41.239639, "over8": 10, "over30": 4}
+      }
+    },
+    {
+      "native": true,
+      "profile": true,
+      "warmup": {
+        "key": {"n": 12, "p50": 0.242151, "p95": 36.191779, "max": 36.191779, "over8": 3, "over30": 1},
+        "complete_counts": {
+          "0": {"n": 9, "key_over8": 0},
+          "1689": {"n": 3, "key_over8": 3}
+        }
+      },
+      "hot": {
+        "key": {"n": 120, "p50": 0.429043, "p95": 2.480019, "max": 41.20958, "over8": 5, "over30": 4},
+        "complete_counts": {
+          "0": {"n": 115, "key_over8": 0},
+          "1689": {"n": 5, "key_over8": 5}
+        }
+      }
+    },
+    {
+      "native": false,
+      "profile": true,
+      "warmup": {
+        "key": {"n": 12, "p50": 0.174245, "p95": 36.780221, "max": 36.780221, "over8": 4, "over30": 2},
+        "first": {"n": 12, "p50": 3.499587, "p95": 41.448809, "max": 41.448809, "over8": 4, "over30": 4},
+        "from_key": {"n": 12, "p50": 3.342741, "p95": 5.518452, "max": 5.518452, "over8": 0, "over30": 0},
+        "complete_counts": {
+          "0": {"n": 8, "key_over8": 0},
+          "1689": {"n": 4, "key_over8": 4}
+        }
+      },
+      "hot": {
+        "key": {"n": 120, "p50": 0.378454, "p95": 29.915245, "max": 53.619653, "over8": 8, "over30": 6},
+        "first": {"n": 120, "p50": 3.702541, "p95": 33.380409, "max": 56.828623, "over8": 8, "over30": 8},
+        "from_key": {"n": 120, "p50": 3.109707, "p95": 4.968972000000001, "max": 5.520110000000001, "over8": 0, "over30": 0},
+        "complete_counts": {
+          "0": {"n": 112, "key_over8": 0},
+          "1689": {"n": 8, "key_over8": 8}
+        }
+      }
+    }
+  ]
+}

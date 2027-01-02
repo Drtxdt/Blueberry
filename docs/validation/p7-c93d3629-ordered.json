@@ -1,0 +1,80 @@
+{
+  "162894649145": {
+    "group": "zsh",
+    "checks": {
+      "counts": {
+        "PASS zsh native Tab / menu / inspect / edit / resize / interrupt": 60,
+        "PASS zsh automatic / accept without execution / cancel": 60,
+        "PASS tmux zsh manual git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux zsh automatic git switch resize / accept / interrupt / exit": 60
+      },
+      "native_pairs": true,
+      "tmux_pairs": true
+    }
+  },
+  "162894649226": {
+    "group": "bash",
+    "checks": {
+      "counts": {
+        "PASS bash native Tab / menu / inspect / edit / resize / interrupt": 60,
+        "PASS English workbench, field preview and Git Chinese override": 60,
+        "PASS bash automatic / accept without execution / cancel": 60,
+        "PASS tmux bash manual git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux bash automatic git switch resize / accept / interrupt / exit": 60
+      },
+      "native_pairs": true,
+      "tmux_pairs": true
+    }
+  },
+  "162894649230": {
+    "group": "terminal",
+    "checks": {
+      "repetitions": 60,
+      "ordered": true,
+      "passed": 60
+    }
+  },
+  "162894649242": {
+    "group": "terminal",
+    "checks": {
+      "repetitions": 60,
+      "ordered": true,
+      "passed": 60
+    }
+  },
+  "162894649246": {
+    "group": "terminal",
+    "checks": {
+      "repetitions": 60,
+      "ordered": true,
+      "passed": 60
+    }
+  },
+  "162894649253": {
+    "group": "fish",
+    "checks": {
+      "counts": {
+        "PASS fish Tab and navigation after abandoned replies and Ctrl+C": 1,
+        "PASS fish slow prompt / F6 cancellation / Ctrl+C False": 1,
+        "PASS fish menu handoff / custom interrupt / tty restore False": 1,
+        "PASS fish slow prompt / F6 cancellation / Ctrl+C True": 1,
+        "PASS fish menu handoff / custom interrupt / tty restore True": 1,
+        "PASS fish native Tab / menu / inspect / edit / resize / interrupt": 60,
+        "PASS fish automatic / accept without execution / cancel": 60,
+        "PASS tmux fish manual git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux fish automatic git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux fish automatic git show resize / accept / interrupt / exit": 1
+      },
+      "native_pairs": true,
+      "tmux_pairs": true
+    }
+  },
+  "162894649304": {
+    "group": "terminal",
+    "checks": {
+      "repetitions": 60,
+      "ordered": true,
+      "passed": 60
+    }
+  }
+}

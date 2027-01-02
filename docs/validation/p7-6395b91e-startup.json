@@ -1,0 +1,817 @@
+{
+  "diagnostic_only": true,
+  "version": "5.1/2.0.0",
+  "commit": "6395b91e722d559f93a068871e7491fd564296ab",
+  "executable": "0b9e6e49037aea56239798ee89d1f7439f0499c78e2191be568dcaea687df7e4",
+  "traced_driver": "daaebbabc9dfe1b1227f7a25690252aca5f1aa3c4f4e4d31ee18ce55e84f4717",
+  "reviewer": "6588876fdc986fc218bec820ace4dbea8a0639c240786192ccf76f706d61fa78",
+  "attribute": "0a8eadb521f3410cf04d0996e1b82dff56653c95920bf2d553fde77140e51654",
+  "pilot": {
+    "sha256": "3218a7341336a711aecde8fd108fcb80befe1a8c48cf0c1fdd0a78c524a7c729",
+    "ms": [
+      {
+        "plain_first_prompt": 370.9822,
+        "candidate_first_prompt": 1191.2624,
+        "plain_first_input": 395.6642,
+        "candidate_first_input": 1208.3311,
+        "prompt_delta": 820.2802000000001,
+        "post_prompt_delta": -7.613299999999981,
+        "first_input_delta": 812.6669000000002
+      },
+      {
+        "plain_first_prompt": 357.69010000000003,
+        "candidate_first_prompt": 377.74,
+        "plain_first_input": 382.6481,
+        "candidate_first_input": 391.30769999999995,
+        "prompt_delta": 20.04989999999998,
+        "post_prompt_delta": -11.390300000000025,
+        "first_input_delta": 8.659599999999955
+      },
+      {
+        "plain_first_prompt": 346.1444,
+        "candidate_first_prompt": 452.9282,
+        "plain_first_input": 363.2166,
+        "candidate_first_input": 469.7576,
+        "prompt_delta": 106.78379999999999,
+        "post_prompt_delta": -0.24279999999998836,
+        "first_input_delta": 106.541
+      },
+      {
+        "plain_first_prompt": 342.1518,
+        "candidate_first_prompt": 378.7067,
+        "plain_first_input": 367.29830000000004,
+        "candidate_first_input": 394.3666,
+        "prompt_delta": 36.55490000000003,
+        "post_prompt_delta": -9.486600000000067,
+        "first_input_delta": 27.068299999999965
+      },
+      {
+        "plain_first_prompt": 314.71,
+        "candidate_first_prompt": 447.7293,
+        "plain_first_input": 337.5531,
+        "candidate_first_input": 465.3769,
+        "prompt_delta": 133.01930000000004,
+        "post_prompt_delta": -5.195500000000038,
+        "first_input_delta": 127.8238
+      },
+      {
+        "plain_first_prompt": 344.4194,
+        "candidate_first_prompt": 407.4946,
+        "plain_first_input": 369.0406,
+        "candidate_first_input": 421.3383,
+        "prompt_delta": 63.075199999999995,
+        "post_prompt_delta": -10.777499999999975,
+        "first_input_delta": 52.29770000000002
+      },
+      {
+        "plain_first_prompt": 331.6114,
+        "candidate_first_prompt": 389.6413,
+        "plain_first_input": 353.76809999999995,
+        "candidate_first_input": 407.5402,
+        "prompt_delta": 58.0299,
+        "post_prompt_delta": -4.257799999999918,
+        "first_input_delta": 53.77210000000008
+      },
+      {
+        "plain_first_prompt": 367.1854,
+        "candidate_first_prompt": 390.31739999999996,
+        "plain_first_input": 391.9966,
+        "candidate_first_input": 402.88669999999996,
+        "prompt_delta": 23.131999999999948,
+        "post_prompt_delta": -12.241899999999987,
+        "first_input_delta": 10.890099999999961
+      },
+      {
+        "plain_first_prompt": 333.02389999999997,
+        "candidate_first_prompt": 443.8315,
+        "plain_first_input": 347.1555,
+        "candidate_first_input": 460.4101,
+        "prompt_delta": 110.80760000000004,
+        "post_prompt_delta": 2.446999999999946,
+        "first_input_delta": 113.25459999999998
+      },
+      {
+        "plain_first_prompt": 365.0688,
+        "candidate_first_prompt": 376.3034,
+        "plain_first_input": 389.5826,
+        "candidate_first_input": 389.4491,
+        "prompt_delta": 11.2346,
+        "post_prompt_delta": -11.368100000000027,
+        "first_input_delta": -0.13350000000002638
+      }
+    ],
+    "observed": {
+      "plain_first_prompt": {
+        "first": 370.9822,
+        "rest_min": 314.71,
+        "rest_max": 367.1854
+      },
+      "candidate_first_prompt": {
+        "first": 1191.2624,
+        "rest_min": 376.3034,
+        "rest_max": 452.9282
+      },
+      "plain_first_input": {
+        "first": 395.6642,
+        "rest_min": 337.5531,
+        "rest_max": 391.9966
+      },
+      "candidate_first_input": {
+        "first": 1208.3311,
+        "rest_min": 389.4491,
+        "rest_max": 469.7576
+      },
+      "prompt_delta": {
+        "first": 820.2802000000001,
+        "rest_min": 11.2346,
+        "rest_max": 133.01930000000004
+      },
+      "post_prompt_delta": {
+        "first": -7.613299999999981,
+        "rest_min": -12.241899999999987,
+        "rest_max": 2.446999999999946
+      },
+      "first_input_delta": {
+        "first": 812.6669000000002,
+        "rest_min": -0.13350000000002638,
+        "rest_max": 127.8238
+      }
+    },
+    "by_order": {
+      "overall": {
+        "pairs": 10,
+        "over50": 6,
+        "median_ms": {
+          "plain_first_prompt": 345.2819,
+          "candidate_first_prompt": 398.90599999999995,
+          "plain_first_input": 368.16945,
+          "candidate_first_input": 414.43925,
+          "prompt_delta": 60.55255,
+          "post_prompt_delta": -8.549950000000024,
+          "first_input_delta": 53.03490000000005
+        }
+      },
+      "plain_first": {
+        "pairs": 5,
+        "over50": 5,
+        "median_ms": {
+          "plain_first_prompt": 333.02389999999997,
+          "candidate_first_prompt": 447.7293,
+          "plain_first_input": 353.76809999999995,
+          "candidate_first_input": 465.3769,
+          "prompt_delta": 110.80760000000004,
+          "post_prompt_delta": -4.257799999999918,
+          "first_input_delta": 113.25459999999998
+        }
+      },
+      "candidate_first": {
+        "pairs": 5,
+        "over50": 1,
+        "median_ms": {
+          "plain_first_prompt": 357.69010000000003,
+          "candidate_first_prompt": 378.7067,
+          "plain_first_input": 382.6481,
+          "candidate_first_input": 394.3666,
+          "prompt_delta": 23.131999999999948,
+          "post_prompt_delta": -11.368100000000027,
+          "first_input_delta": 10.890099999999961
+        }
+      }
+    }
+  },
+  "trace": {
+    "sha256": "6874783a052a6bdbc2138555ccdd7e9283b3e5a7f723f4e652f03802256e6f26",
+    "ms": [
+      {
+        "plain_first_prompt": 374.9804,
+        "candidate_first_prompt": 1185.8627,
+        "plain_first_input": 399.71099999999996,
+        "candidate_first_input": 1201.6841,
+        "prompt_delta": 810.8823,
+        "post_prompt_delta": -8.909200000000055,
+        "first_input_delta": 801.9730999999999,
+        "launch__blueberry_process_entry": 41.0934,
+        "blueberry_process_entry__run_maintenance_begin": 0.907,
+        "run_maintenance_begin__run_maintenance_end": 0.0279,
+        "run_maintenance_end__run_options_ready": 0.0048,
+        "direct_start__direct_resources_ready": 11.6459,
+        "direct_spawn_begin__direct_spawn_return": 23.21,
+        "direct_spawn_return__direct_script_enter": 1073.2371,
+        "direct_script_enter__direct_module_loaded": 19.1765,
+        "direct_module_loaded__direct_bridge_enter": 1.6943,
+        "direct_bridge_enter__direct_hello": 1.2485,
+        "direct_hello__direct_bridge_ready": 2.7255,
+        "direct_bridge_ready__prompt": 10.8399,
+        "plain_command_ready__plain_spawn_return": 5.4269,
+        "plain_spawn_return__plain_prompt": 345.4637,
+        "command_ready__spawn_return": 16.1865,
+        "direct_spawn_return__direct_bridge_jit_started": 887.9524,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 22.6646,
+        "direct_bridge_jit_finished__direct_script_enter": 162.6201,
+        "direct_script_enter__direct_module_lookup": 3.1071,
+        "direct_module_lookup__direct_module_imported": 0.4524,
+        "direct_module_imported__direct_module_loaded": 15.617,
+        "launch_to_child_spawn_return": 76.9373,
+        "plain_launch_to_child_spawn_return": 29.5135,
+        "delta_to_child_spawn": 47.42379999999999,
+        "delta_after_child_spawn": 763.4585
+      },
+      {
+        "plain_first_prompt": 377.4701,
+        "candidate_first_prompt": 407.1186,
+        "plain_first_input": 401.86690000000004,
+        "candidate_first_input": 422.1757,
+        "prompt_delta": 29.648500000000013,
+        "post_prompt_delta": -9.33970000000005,
+        "first_input_delta": 20.308799999999962,
+        "launch__blueberry_process_entry": 73.3467,
+        "blueberry_process_entry__run_maintenance_begin": 0.4949,
+        "run_maintenance_begin__run_maintenance_end": 0.0147,
+        "run_maintenance_end__run_options_ready": 0.0036,
+        "direct_start__direct_resources_ready": 2.709,
+        "direct_spawn_begin__direct_spawn_return": 22.8736,
+        "direct_spawn_return__direct_script_enter": 281.5573,
+        "direct_script_enter__direct_module_loaded": 12.2391,
+        "direct_module_loaded__direct_bridge_enter": 1.7453,
+        "direct_bridge_enter__direct_hello": 0.8259,
+        "direct_hello__direct_bridge_ready": 0.6524,
+        "direct_bridge_ready__prompt": 10.6245,
+        "plain_command_ready__plain_spawn_return": 3.3222,
+        "plain_spawn_return__plain_prompt": 344.5482,
+        "command_ready__spawn_return": 16.9678,
+        "direct_spawn_return__direct_bridge_jit_started": 112.9303,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 15.8189,
+        "direct_bridge_jit_finished__direct_script_enter": 152.8081,
+        "direct_script_enter__direct_module_lookup": 3.0459,
+        "direct_module_lookup__direct_module_imported": 0.4412,
+        "direct_module_imported__direct_module_loaded": 8.752,
+        "launch_to_child_spawn_return": 99.4714,
+        "plain_launch_to_child_spawn_return": 32.9188,
+        "delta_to_child_spawn": 66.55260000000001,
+        "delta_after_child_spawn": -36.9041
+      },
+      {
+        "plain_first_prompt": 342.1584,
+        "candidate_first_prompt": 433.2897,
+        "plain_first_input": 356.9798,
+        "candidate_first_input": 449.8316,
+        "prompt_delta": 91.13130000000001,
+        "post_prompt_delta": 1.7204999999999586,
+        "first_input_delta": 92.85179999999997,
+        "launch__blueberry_process_entry": 47.4245,
+        "blueberry_process_entry__run_maintenance_begin": 0.8336,
+        "run_maintenance_begin__run_maintenance_end": 0.0266,
+        "run_maintenance_end__run_options_ready": 0.0043,
+        "direct_start__direct_resources_ready": 3.8469,
+        "direct_spawn_begin__direct_spawn_return": 22.0638,
+        "direct_spawn_return__direct_script_enter": 321.8747,
+        "direct_script_enter__direct_module_loaded": 19.6901,
+        "direct_module_loaded__direct_bridge_enter": 1.7564,
+        "direct_bridge_enter__direct_hello": 1.3463,
+        "direct_hello__direct_bridge_ready": 3.1753,
+        "direct_bridge_ready__prompt": 11.2142,
+        "plain_command_ready__plain_spawn_return": 3.413,
+        "plain_spawn_return__plain_prompt": 322.4878,
+        "command_ready__spawn_return": 18.0161,
+        "direct_spawn_return__direct_bridge_jit_started": 133.2149,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 22.0473,
+        "direct_bridge_jit_finished__direct_script_enter": 166.6125,
+        "direct_script_enter__direct_module_lookup": 3.078,
+        "direct_module_lookup__direct_module_imported": 0.4359,
+        "direct_module_imported__direct_module_loaded": 16.1762,
+        "launch_to_child_spawn_return": 74.2295,
+        "plain_launch_to_child_spawn_return": 19.6681,
+        "delta_to_child_spawn": 54.561400000000006,
+        "delta_after_child_spawn": 36.569900000000004
+      },
+      {
+        "plain_first_prompt": 361.07529999999997,
+        "candidate_first_prompt": 417.2821,
+        "plain_first_input": 384.6537,
+        "candidate_first_input": 431.5637,
+        "prompt_delta": 56.206800000000044,
+        "post_prompt_delta": -9.296800000000076,
+        "first_input_delta": 46.90999999999997,
+        "launch__blueberry_process_entry": 33.7521,
+        "blueberry_process_entry__run_maintenance_begin": 0.4431,
+        "run_maintenance_begin__run_maintenance_end": 0.0138,
+        "run_maintenance_end__run_options_ready": 0.0025,
+        "direct_start__direct_resources_ready": 2.5197,
+        "direct_spawn_begin__direct_spawn_return": 19.5295,
+        "direct_spawn_return__direct_script_enter": 334.6627,
+        "direct_script_enter__direct_module_loaded": 12.7945,
+        "direct_module_loaded__direct_bridge_enter": 1.7825,
+        "direct_bridge_enter__direct_hello": 0.9535,
+        "direct_hello__direct_bridge_ready": 0.3065,
+        "direct_bridge_ready__prompt": 10.4966,
+        "plain_command_ready__plain_spawn_return": 3.9125,
+        "plain_spawn_return__plain_prompt": 341.3931,
+        "command_ready__spawn_return": 8.1639,
+        "direct_spawn_return__direct_bridge_jit_started": 159.8504,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 18.1085,
+        "direct_bridge_jit_finished__direct_script_enter": 156.7038,
+        "direct_script_enter__direct_module_lookup": 3.276,
+        "direct_module_lookup__direct_module_imported": 0.4797,
+        "direct_module_imported__direct_module_loaded": 9.0388,
+        "launch_to_child_spawn_return": 56.2836,
+        "plain_launch_to_child_spawn_return": 19.6755,
+        "delta_to_child_spawn": 36.6081,
+        "delta_after_child_spawn": 19.598700000000044
+      },
+      {
+        "plain_first_prompt": 344.11809999999997,
+        "candidate_first_prompt": 407.599,
+        "plain_first_input": 369.84139999999996,
+        "candidate_first_input": 424.2543,
+        "prompt_delta": 63.48090000000002,
+        "post_prompt_delta": -9.067999999999984,
+        "first_input_delta": 54.412900000000036,
+        "launch__blueberry_process_entry": 43.1524,
+        "blueberry_process_entry__run_maintenance_begin": 0.5621,
+        "run_maintenance_begin__run_maintenance_end": 0.0169,
+        "run_maintenance_end__run_options_ready": 0.0027,
+        "direct_start__direct_resources_ready": 3.3566,
+        "direct_spawn_begin__direct_spawn_return": 17.2983,
+        "direct_spawn_return__direct_script_enter": 305.5804,
+        "direct_script_enter__direct_module_loaded": 20.5305,
+        "direct_module_loaded__direct_bridge_enter": 1.7505,
+        "direct_bridge_enter__direct_hello": 1.6818,
+        "direct_hello__direct_bridge_ready": 2.3217,
+        "direct_bridge_ready__prompt": 11.2957,
+        "plain_command_ready__plain_spawn_return": 2.9536,
+        "plain_spawn_return__plain_prompt": 326.2665,
+        "command_ready__spawn_return": 17.3109,
+        "direct_spawn_return__direct_bridge_jit_started": 116.8598,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 21.481,
+        "direct_bridge_jit_finished__direct_script_enter": 167.2396,
+        "direct_script_enter__direct_module_lookup": 3.693,
+        "direct_module_lookup__direct_module_imported": 0.5,
+        "direct_module_imported__direct_module_loaded": 16.3375,
+        "launch_to_child_spawn_return": 64.4363,
+        "plain_launch_to_child_spawn_return": 17.8487,
+        "delta_to_child_spawn": 46.5876,
+        "delta_after_child_spawn": 16.893300000000018
+      },
+      {
+        "plain_first_prompt": 355.831,
+        "candidate_first_prompt": 387.9417,
+        "plain_first_input": 381.0404,
+        "candidate_first_input": 402.0627,
+        "prompt_delta": 32.11070000000001,
+        "post_prompt_delta": -11.088399999999979,
+        "first_input_delta": 21.02230000000003,
+        "launch__blueberry_process_entry": 33.0157,
+        "blueberry_process_entry__run_maintenance_begin": 0.9254,
+        "run_maintenance_begin__run_maintenance_end": 0.0168,
+        "run_maintenance_end__run_options_ready": 0.0027,
+        "direct_start__direct_resources_ready": 2.8268,
+        "direct_spawn_begin__direct_spawn_return": 22.0586,
+        "direct_spawn_return__direct_script_enter": 302.9735,
+        "direct_script_enter__direct_module_loaded": 12.3806,
+        "direct_module_loaded__direct_bridge_enter": 1.8452,
+        "direct_bridge_enter__direct_hello": 0.8784,
+        "direct_hello__direct_bridge_ready": 0.5556,
+        "direct_bridge_ready__prompt": 10.4337,
+        "plain_command_ready__plain_spawn_return": 2.8439,
+        "plain_spawn_return__plain_prompt": 337.1956,
+        "command_ready__spawn_return": 15.3474,
+        "direct_spawn_return__direct_bridge_jit_started": 124.4241,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 20.7702,
+        "direct_bridge_jit_finished__direct_script_enter": 157.7792,
+        "direct_script_enter__direct_module_lookup": 3.2628,
+        "direct_module_lookup__direct_module_imported": 0.4841,
+        "direct_module_imported__direct_module_loaded": 8.6337,
+        "launch_to_child_spawn_return": 58.8736,
+        "plain_launch_to_child_spawn_return": 18.6318,
+        "delta_to_child_spawn": 40.241800000000005,
+        "delta_after_child_spawn": -8.131099999999996
+      },
+      {
+        "plain_first_prompt": 326.2006,
+        "candidate_first_prompt": 419.3262,
+        "plain_first_input": 342.9513,
+        "candidate_first_input": 434.91249999999997,
+        "prompt_delta": 93.12559999999996,
+        "post_prompt_delta": -1.1644000000000005,
+        "first_input_delta": 91.96119999999996,
+        "launch__blueberry_process_entry": 50.224,
+        "blueberry_process_entry__run_maintenance_begin": 1.0848,
+        "run_maintenance_begin__run_maintenance_end": 0.032,
+        "run_maintenance_end__run_options_ready": 0.0054,
+        "direct_start__direct_resources_ready": 5.3637,
+        "direct_spawn_begin__direct_spawn_return": 22.4351,
+        "direct_spawn_return__direct_script_enter": 303.9803,
+        "direct_script_enter__direct_module_loaded": 19.979,
+        "direct_module_loaded__direct_bridge_enter": 1.7521,
+        "direct_bridge_enter__direct_hello": 1.3003,
+        "direct_hello__direct_bridge_ready": 2.4491,
+        "direct_bridge_ready__prompt": 10.6794,
+        "plain_command_ready__plain_spawn_return": 1.6599,
+        "plain_spawn_return__plain_prompt": 313.2898,
+        "command_ready__spawn_return": 18.0541,
+        "direct_spawn_return__direct_bridge_jit_started": 134.644,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 21.2082,
+        "direct_bridge_jit_finished__direct_script_enter": 148.1281,
+        "direct_script_enter__direct_module_lookup": 3.2453,
+        "direct_module_lookup__direct_module_imported": 0.4425,
+        "direct_module_imported__direct_module_loaded": 16.2912,
+        "launch_to_child_spawn_return": 79.1833,
+        "plain_launch_to_child_spawn_return": 12.9089,
+        "delta_to_child_spawn": 66.2744,
+        "delta_after_child_spawn": 26.851199999999963
+      },
+      {
+        "plain_first_prompt": 343.92289999999997,
+        "candidate_first_prompt": 388.9827,
+        "plain_first_input": 368.75390000000004,
+        "candidate_first_input": 402.1626,
+        "prompt_delta": 45.05980000000005,
+        "post_prompt_delta": -11.651100000000099,
+        "first_input_delta": 33.40869999999995,
+        "launch__blueberry_process_entry": 52.0282,
+        "blueberry_process_entry__run_maintenance_begin": 0.8942,
+        "run_maintenance_begin__run_maintenance_end": 0.0279,
+        "run_maintenance_end__run_options_ready": 0.0044,
+        "direct_start__direct_resources_ready": 4.6047,
+        "direct_spawn_begin__direct_spawn_return": 20.1285,
+        "direct_spawn_return__direct_script_enter": 285.521,
+        "direct_script_enter__direct_module_loaded": 11.8194,
+        "direct_module_loaded__direct_bridge_enter": 1.8091,
+        "direct_bridge_enter__direct_hello": 0.96,
+        "direct_hello__direct_bridge_ready": 0.3316,
+        "direct_bridge_ready__prompt": 10.8172,
+        "plain_command_ready__plain_spawn_return": 2.5746,
+        "plain_spawn_return__plain_prompt": 324.9706,
+        "command_ready__spawn_return": 18.1561,
+        "direct_spawn_return__direct_bridge_jit_started": 110.9475,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 20.0833,
+        "direct_bridge_jit_finished__direct_script_enter": 154.4902,
+        "direct_script_enter__direct_module_lookup": 3.1053,
+        "direct_module_lookup__direct_module_imported": 0.4633,
+        "direct_module_imported__direct_module_loaded": 8.2508,
+        "launch_to_child_spawn_return": 77.7205,
+        "plain_launch_to_child_spawn_return": 18.9499,
+        "delta_to_child_spawn": 58.7706,
+        "delta_after_child_spawn": -13.71079999999995
+      },
+      {
+        "plain_first_prompt": 405.9528,
+        "candidate_first_prompt": 388.88030000000003,
+        "plain_first_input": 421.9658,
+        "candidate_first_input": 404.2457,
+        "prompt_delta": -17.07249999999999,
+        "post_prompt_delta": -0.6476000000000113,
+        "first_input_delta": -17.720100000000002,
+        "launch__blueberry_process_entry": 39.0707,
+        "blueberry_process_entry__run_maintenance_begin": 0.4501,
+        "run_maintenance_begin__run_maintenance_end": 0.0135,
+        "run_maintenance_end__run_options_ready": 0.0034,
+        "direct_start__direct_resources_ready": 2.9766,
+        "direct_spawn_begin__direct_spawn_return": 19.0644,
+        "direct_spawn_return__direct_script_enter": 291.7194,
+        "direct_script_enter__direct_module_loaded": 19.5875,
+        "direct_module_loaded__direct_bridge_enter": 1.6309,
+        "direct_bridge_enter__direct_hello": 1.3496,
+        "direct_hello__direct_bridge_ready": 2.6193,
+        "direct_bridge_ready__prompt": 10.3665,
+        "plain_command_ready__plain_spawn_return": 3.0023,
+        "plain_spawn_return__plain_prompt": 390.2261,
+        "command_ready__spawn_return": 15.4984,
+        "direct_spawn_return__direct_bridge_jit_started": 114.8177,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 21.3382,
+        "direct_bridge_jit_finished__direct_script_enter": 155.5635,
+        "direct_script_enter__direct_module_lookup": 3.594,
+        "direct_module_lookup__direct_module_imported": 0.4658,
+        "direct_module_imported__direct_module_loaded": 15.5277,
+        "launch_to_child_spawn_return": 61.604,
+        "plain_launch_to_child_spawn_return": 15.7241,
+        "delta_to_child_spawn": 45.8799,
+        "delta_after_child_spawn": -62.95239999999999
+      },
+      {
+        "plain_first_prompt": 389.3279,
+        "candidate_first_prompt": 380.9722,
+        "plain_first_input": 413.5967,
+        "candidate_first_input": 395.867,
+        "prompt_delta": -8.355700000000013,
+        "post_prompt_delta": -9.373999999999967,
+        "first_input_delta": -17.72969999999998,
+        "launch__blueberry_process_entry": 33.4884,
+        "blueberry_process_entry__run_maintenance_begin": 0.7768,
+        "run_maintenance_begin__run_maintenance_end": 0.0256,
+        "run_maintenance_end__run_options_ready": 0.0037,
+        "direct_start__direct_resources_ready": 3.687,
+        "direct_spawn_begin__direct_spawn_return": 22.0516,
+        "direct_spawn_return__direct_script_enter": 295.2984,
+        "direct_script_enter__direct_module_loaded": 11.9162,
+        "direct_module_loaded__direct_bridge_enter": 1.7606,
+        "direct_bridge_enter__direct_hello": 0.8249,
+        "direct_hello__direct_bridge_ready": 0.4235,
+        "direct_bridge_ready__prompt": 10.6844,
+        "plain_command_ready__plain_spawn_return": 4.0298,
+        "plain_spawn_return__plain_prompt": 369.8865,
+        "command_ready__spawn_return": 15.312,
+        "direct_spawn_return__direct_bridge_jit_started": 129.8398,
+        "direct_bridge_jit_started__direct_bridge_jit_finished": 17.8151,
+        "direct_bridge_jit_finished__direct_script_enter": 147.6435,
+        "direct_script_enter__direct_module_lookup": 3.1639,
+        "direct_module_lookup__direct_module_imported": 0.4415,
+        "direct_module_imported__direct_module_loaded": 8.3108,
+        "launch_to_child_spawn_return": 60.0633,
+        "plain_launch_to_child_spawn_return": 19.439,
+        "delta_to_child_spawn": 40.6243,
+        "delta_after_child_spawn": -48.98000000000001
+      }
+    ],
+    "observed": {
+      "plain_first_prompt": {
+        "first": 374.9804,
+        "rest_min": 326.2006,
+        "rest_max": 405.9528
+      },
+      "candidate_first_prompt": {
+        "first": 1185.8627,
+        "rest_min": 380.9722,
+        "rest_max": 433.2897
+      },
+      "plain_first_input": {
+        "first": 399.71099999999996,
+        "rest_min": 342.9513,
+        "rest_max": 421.9658
+      },
+      "candidate_first_input": {
+        "first": 1201.6841,
+        "rest_min": 395.867,
+        "rest_max": 449.8316
+      },
+      "prompt_delta": {
+        "first": 810.8823,
+        "rest_min": -17.07249999999999,
+        "rest_max": 93.12559999999996
+      },
+      "post_prompt_delta": {
+        "first": -8.909200000000055,
+        "rest_min": -11.651100000000099,
+        "rest_max": 1.7204999999999586
+      },
+      "first_input_delta": {
+        "first": 801.9730999999999,
+        "rest_min": -17.72969999999998,
+        "rest_max": 92.85179999999997
+      },
+      "launch__blueberry_process_entry": {
+        "first": 41.0934,
+        "rest_min": 33.0157,
+        "rest_max": 73.3467
+      },
+      "blueberry_process_entry__run_maintenance_begin": {
+        "first": 0.907,
+        "rest_min": 0.4431,
+        "rest_max": 1.0848
+      },
+      "run_maintenance_begin__run_maintenance_end": {
+        "first": 0.0279,
+        "rest_min": 0.0135,
+        "rest_max": 0.032
+      },
+      "run_maintenance_end__run_options_ready": {
+        "first": 0.0048,
+        "rest_min": 0.0025,
+        "rest_max": 0.0054
+      },
+      "direct_start__direct_resources_ready": {
+        "first": 11.6459,
+        "rest_min": 2.5197,
+        "rest_max": 5.3637
+      },
+      "direct_spawn_begin__direct_spawn_return": {
+        "first": 23.21,
+        "rest_min": 17.2983,
+        "rest_max": 22.8736
+      },
+      "direct_spawn_return__direct_script_enter": {
+        "first": 1073.2371,
+        "rest_min": 281.5573,
+        "rest_max": 334.6627
+      },
+      "direct_script_enter__direct_module_loaded": {
+        "first": 19.1765,
+        "rest_min": 11.8194,
+        "rest_max": 20.5305
+      },
+      "direct_module_loaded__direct_bridge_enter": {
+        "first": 1.6943,
+        "rest_min": 1.6309,
+        "rest_max": 1.8452
+      },
+      "direct_bridge_enter__direct_hello": {
+        "first": 1.2485,
+        "rest_min": 0.8249,
+        "rest_max": 1.6818
+      },
+      "direct_hello__direct_bridge_ready": {
+        "first": 2.7255,
+        "rest_min": 0.3065,
+        "rest_max": 3.1753
+      },
+      "direct_bridge_ready__prompt": {
+        "first": 10.8399,
+        "rest_min": 10.3665,
+        "rest_max": 11.2957
+      },
+      "plain_command_ready__plain_spawn_return": {
+        "first": 5.4269,
+        "rest_min": 1.6599,
+        "rest_max": 4.0298
+      },
+      "plain_spawn_return__plain_prompt": {
+        "first": 345.4637,
+        "rest_min": 313.2898,
+        "rest_max": 390.2261
+      },
+      "command_ready__spawn_return": {
+        "first": 16.1865,
+        "rest_min": 8.1639,
+        "rest_max": 18.1561
+      },
+      "direct_spawn_return__direct_bridge_jit_started": {
+        "first": 887.9524,
+        "rest_min": 110.9475,
+        "rest_max": 159.8504
+      },
+      "direct_bridge_jit_started__direct_bridge_jit_finished": {
+        "first": 22.6646,
+        "rest_min": 15.8189,
+        "rest_max": 22.0473
+      },
+      "direct_bridge_jit_finished__direct_script_enter": {
+        "first": 162.6201,
+        "rest_min": 147.6435,
+        "rest_max": 167.2396
+      },
+      "direct_script_enter__direct_module_lookup": {
+        "first": 3.1071,
+        "rest_min": 3.0459,
+        "rest_max": 3.693
+      },
+      "direct_module_lookup__direct_module_imported": {
+        "first": 0.4524,
+        "rest_min": 0.4359,
+        "rest_max": 0.5
+      },
+      "direct_module_imported__direct_module_loaded": {
+        "first": 15.617,
+        "rest_min": 8.2508,
+        "rest_max": 16.3375
+      },
+      "launch_to_child_spawn_return": {
+        "first": 76.9373,
+        "rest_min": 56.2836,
+        "rest_max": 99.4714
+      },
+      "plain_launch_to_child_spawn_return": {
+        "first": 29.5135,
+        "rest_min": 12.9089,
+        "rest_max": 32.9188
+      },
+      "delta_to_child_spawn": {
+        "first": 47.42379999999999,
+        "rest_min": 36.6081,
+        "rest_max": 66.55260000000001
+      },
+      "delta_after_child_spawn": {
+        "first": 763.4585,
+        "rest_min": -62.95239999999999,
+        "rest_max": 36.569900000000004
+      }
+    },
+    "by_order": {
+      "overall": {
+        "pairs": 10,
+        "over50": 4,
+        "median_ms": {
+          "plain_first_prompt": 358.45315,
+          "candidate_first_prompt": 407.3588,
+          "plain_first_input": 382.84704999999997,
+          "candidate_first_input": 423.21500000000003,
+          "prompt_delta": 50.63330000000005,
+          "post_prompt_delta": -9.18240000000003,
+          "first_input_delta": 40.15934999999996,
+          "launch__blueberry_process_entry": 42.1229,
+          "blueberry_process_entry__run_maintenance_begin": 0.8052,
+          "run_maintenance_begin__run_maintenance_end": 0.021249999999999998,
+          "run_maintenance_end__run_options_ready": 0.00365,
+          "direct_start__direct_resources_ready": 3.5218,
+          "direct_spawn_begin__direct_spawn_return": 22.0551,
+          "direct_spawn_return__direct_script_enter": 303.4769,
+          "direct_script_enter__direct_module_loaded": 15.9855,
+          "direct_module_loaded__direct_bridge_enter": 1.7542499999999999,
+          "direct_bridge_enter__direct_hello": 1.10425,
+          "direct_hello__direct_bridge_ready": 1.48705,
+          "direct_bridge_ready__prompt": 10.681899999999999,
+          "plain_command_ready__plain_spawn_return": 3.1622500000000002,
+          "plain_spawn_return__plain_prompt": 339.29435,
+          "command_ready__spawn_return": 16.57715,
+          "direct_spawn_return__direct_bridge_jit_started": 127.13194999999999,
+          "direct_bridge_jit_started__direct_bridge_jit_finished": 20.9892,
+          "direct_bridge_jit_finished__direct_script_enter": 156.13365,
+          "direct_script_enter__direct_module_lookup": 3.2046,
+          "direct_module_lookup__direct_module_imported": 0.45785,
+          "direct_module_imported__direct_module_loaded": 12.283249999999999,
+          "launch_to_child_spawn_return": 69.3329,
+          "plain_launch_to_child_spawn_return": 19.19445,
+          "delta_to_child_spawn": 47.0057,
+          "delta_after_child_spawn": 4.381100000000011
+        }
+      },
+      "plain_first": {
+        "pairs": 5,
+        "over50": 4,
+        "median_ms": {
+          "plain_first_prompt": 344.11809999999997,
+          "candidate_first_prompt": 419.3262,
+          "plain_first_input": 369.84139999999996,
+          "candidate_first_input": 434.91249999999997,
+          "prompt_delta": 91.13130000000001,
+          "post_prompt_delta": -1.1644000000000005,
+          "first_input_delta": 91.96119999999996,
+          "launch__blueberry_process_entry": 43.1524,
+          "blueberry_process_entry__run_maintenance_begin": 0.8336,
+          "run_maintenance_begin__run_maintenance_end": 0.0266,
+          "run_maintenance_end__run_options_ready": 0.0043,
+          "direct_start__direct_resources_ready": 3.8469,
+          "direct_spawn_begin__direct_spawn_return": 22.0638,
+          "direct_spawn_return__direct_script_enter": 305.5804,
+          "direct_script_enter__direct_module_loaded": 19.6901,
+          "direct_module_loaded__direct_bridge_enter": 1.7505,
+          "direct_bridge_enter__direct_hello": 1.3463,
+          "direct_hello__direct_bridge_ready": 2.6193,
+          "direct_bridge_ready__prompt": 10.8399,
+          "plain_command_ready__plain_spawn_return": 3.0023,
+          "plain_spawn_return__plain_prompt": 326.2665,
+          "command_ready__spawn_return": 17.3109,
+          "direct_spawn_return__direct_bridge_jit_started": 133.2149,
+          "direct_bridge_jit_started__direct_bridge_jit_finished": 21.481,
+          "direct_bridge_jit_finished__direct_script_enter": 162.6201,
+          "direct_script_enter__direct_module_lookup": 3.2453,
+          "direct_module_lookup__direct_module_imported": 0.4524,
+          "direct_module_imported__direct_module_loaded": 16.1762,
+          "launch_to_child_spawn_return": 74.2295,
+          "plain_launch_to_child_spawn_return": 17.8487,
+          "delta_to_child_spawn": 47.42379999999999,
+          "delta_after_child_spawn": 26.851199999999963
+        }
+      },
+      "candidate_first": {
+        "pairs": 5,
+        "over50": 0,
+        "median_ms": {
+          "plain_first_prompt": 361.07529999999997,
+          "candidate_first_prompt": 388.9827,
+          "plain_first_input": 384.6537,
+          "candidate_first_input": 402.1626,
+          "prompt_delta": 32.11070000000001,
+          "post_prompt_delta": -9.373999999999967,
+          "first_input_delta": 21.02230000000003,
+          "launch__blueberry_process_entry": 33.7521,
+          "blueberry_process_entry__run_maintenance_begin": 0.7768,
+          "run_maintenance_begin__run_maintenance_end": 0.0168,
+          "run_maintenance_end__run_options_ready": 0.0036,
+          "direct_start__direct_resources_ready": 2.8268,
+          "direct_spawn_begin__direct_spawn_return": 22.0516,
+          "direct_spawn_return__direct_script_enter": 295.2984,
+          "direct_script_enter__direct_module_loaded": 12.2391,
+          "direct_module_loaded__direct_bridge_enter": 1.7825,
+          "direct_bridge_enter__direct_hello": 0.8784,
+          "direct_hello__direct_bridge_ready": 0.4235,
+          "direct_bridge_ready__prompt": 10.6245,
+          "plain_command_ready__plain_spawn_return": 3.3222,
+          "plain_spawn_return__plain_prompt": 341.3931,
+          "command_ready__spawn_return": 15.3474,
+          "direct_spawn_return__direct_bridge_jit_started": 124.4241,
+          "direct_bridge_jit_started__direct_bridge_jit_finished": 18.1085,
+          "direct_bridge_jit_finished__direct_script_enter": 154.4902,
+          "direct_script_enter__direct_module_lookup": 3.1639,
+          "direct_module_lookup__direct_module_imported": 0.4633,
+          "direct_module_imported__direct_module_loaded": 8.6337,
+          "launch_to_child_spawn_return": 60.0633,
+          "plain_launch_to_child_spawn_return": 19.439,
+          "delta_to_child_spawn": 40.6243,
+          "delta_after_child_spawn": -13.71079999999995
+        }
+      }
+    },
+    "trace_sha256": [
+      "a589744bd126a1dfcadf037bddbe5ec448b19f2f27f581ae3b3ab0e595f0f274",
+      "6573a97547cdb33058d34eaf39e16c42a82b254ba7c951709b2c790614cfbca1",
+      "57eb95181ebe9535b737a8142f30675cc3689a6f5e54c0a4459536f8c74d413a",
+      "b7897dd15ff640193de3c5a05bc5d01fb91decc90c728d25f5c8d56440ba7de8",
+      "fc18a8938cb88884833dafeb8b83e51e27c7922411dfacf21b42ca2f6d546863",
+      "dce6a3e1c1b0defca9edda5b4b69cf9bb78cef1353eac25640206e790a82860f",
+      "45116a789ecc7378bc312eec632b64f88e2d68dd3434a9aea905c62b7b2c4fd0",
+      "20fa9924842b7baa042eec24ac293b48741e705d7bb88346043d10995c4b7ba1",
+      "ac5a1ad83f132ac7677f8b0e84a14828d4509adc810ce0a2af674e500e70f526",
+      "8f36be1efc301f1b99d8a73ff7678c3f22c547e563929609848ac88f3f39a816"
+    ]
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "diagnostic_only": true,
+  "programs": {
+    "A": {
+      "exe": "009ADCDDDEEBD59F572DB75BEC804E2677327B13DE9D16AC02A02EA0E0AA8EB3",
+      "commit": "02d6007562cedd31c2baf3675824295d3e6c8d22",
+      "trace_enabled": true,
+      "raw": "E4881E0F86F942F6EFDE707C62FD9217C7D7950B9497B4642545C6EEE4E8622A",
+      "jobs": [
+        {
+          "group": "cargo-hit-0",
+          "sha256": "BCC1B6FF9D074AE043B06FF8D76C177EB307056F29271737BF38111640028708",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 21.293,
+          "failed_methods": 0
+        },
+        {
+          "group": "cargo-miss-0",
+          "sha256": "B2AE9B7262B62F5C860097CDF1FD5345ACDD9269F6B9625FA93480BE88FEA14F",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 23.026999999999997,
+          "failed_methods": 0
+        },
+        {
+          "group": "fuzzy-hit-0",
+          "sha256": "00D9FD304BA60364E4B6AFDF74CE89DBE7DDA1A16450AB1144AA04058DA54AC9",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 23.272000000000002,
+          "failed_methods": 0
+        },
+        {
+          "group": "fuzzy-miss-0",
+          "sha256": "17CC2E09F9A8EC861301F072E8367646036F40DD858CF0B4CE12688B2145A26F",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 25.079,
+          "failed_methods": 0
+        },
+        {
+          "group": "git-hit-0",
+          "sha256": "F27FC25CA3D09FED7D81AF8882E29DD6633746843FF2A844AB1FEE724DCFA10E",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 30.571,
+          "failed_methods": 0
+        },
+        {
+          "group": "git-miss-0",
+          "sha256": "2848C62443F1FF771EE330CD5B3A403D1FB46881A993E9D4AC24DDB3B719CC3F",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 22.075,
+          "failed_methods": 0
+        },
+        {
+          "group": "js-hit-0",
+          "sha256": "789010D73B0C6ECCAC66F9DEA433FA91B0708AC382EF0743491257CC6E4B414F",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 25.445,
+          "failed_methods": 0
+        },
+        {
+          "group": "js-miss-0",
+          "sha256": "8341A1E12AEC1C5B688EAE0EDAE0833DB70A91B4DA1A81AEF5DF44848FC0F50E",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 23.240000000000002,
+          "failed_methods": 0
+        },
+        {
+          "group": "path-hit-0",
+          "sha256": "FEE6CF7B066F4C7551FA089638E1C108025F9F29A626EEDD068624F2BA2990EA",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 23.754,
+          "failed_methods": 0
+        },
+        {
+          "group": "path-miss-0",
+          "sha256": "D71C7928CD6408B3F1E43025CA7E6D0666F20C0DDD32BBF4B95F66F47EA4D51E",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 37.419000000000004,
+          "failed_methods": 0
+        },
+        {
+          "group": "root-hit-0",
+          "sha256": "D355254A1FC2E9F3352201CE5BC69797F42E69E825A935FC9E945E2152ACC6FA",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 24.53,
+          "failed_methods": 0
+        },
+        {
+          "group": "root-miss-0",
+          "sha256": "D96B7FADD708FE3CD2DFA54B8E02393C1E4403E2DC828D35FC48F8F926F2DFD7",
+          "foreground": 32,
+          "background": 46,
+          "background_ms": 24.079,
+          "failed_methods": 0
+        }
+      ]
+    },
+    "B": {
+      "exe": "0F02AF2C0C52290141666CD503D4B6FF8F74E3B3FFE06A5276AED4E191D7C268",
+      "commit": "cc7e546d015890d800ad6610827b116539169e73",
+      "trace_enabled": true,
+      "raw": "34E80B1071E1094A9160425EB80ADA33D9CF1D08C4BA3BA0320962E565C86563",
+      "jobs": [
+        {
+          "group": "cargo-hit-0",
+          "sha256": "1A32093F39E57463B6DE86E90EE2403193924536D5092522AE11F0CF92F3CD70",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 30.441,
+          "failed_methods": 0
+        },
+        {
+          "group": "cargo-miss-0",
+          "sha256": "2A1E4179A39954EB0A6A40F9706F8F05F1D4F246A209E1C168EFE24077D4F185",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 37.551,
+          "failed_methods": 0
+        },
+        {
+          "group": "fuzzy-hit-0",
+          "sha256": "11CB867DCEF9253655682DD9E2F163891132BE57AC37DD172B554AB4C2343693",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 50.934,
+          "failed_methods": 0
+        },
+        {
+          "group": "fuzzy-miss-0",
+          "sha256": "2C1A47202EA60D73DD11E8D9B17C12B74DF9E622727966E2B5D81BB366AE12A6",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 54.735,
+          "failed_methods": 0
+        },
+        {
+          "group": "git-hit-0",
+          "sha256": "A5EEA6414FA41039F119281406562EB9C32E91924D15414C9017AE6CB5F73B97",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 25.416,
+          "failed_methods": 0
+        },
+        {
+          "group": "git-miss-0",
+          "sha256": "63A211D1633B1602878B2AC640B12B434A7F0143775744F140ABA5AA3AD13F7F",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 23.650000000000002,
+          "failed_methods": 0
+        },
+        {
+          "group": "js-hit-0",
+          "sha256": "BC7BC2DC5EDAA96C5ECB393A1AC8B84E928CB9AC0CCFB92196CD4914BB804362",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 25.201999999999998,
+          "failed_methods": 0
+        },
+        {
+          "group": "js-miss-0",
+          "sha256": "9AB44996973FB7308A7FDD7F7C3ACC3D5C9F801176F365DCDC4CE84407D295C5",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 27.825,
+          "failed_methods": 0
+        },
+        {
+          "group": "path-hit-0",
+          "sha256": "AE838A9948E1EC27415F62663E794586C4AED4C2F9FDDD37491915D20602C50A",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 25.270999999999997,
+          "failed_methods": 0
+        },
+        {
+          "group": "path-miss-0",
+          "sha256": "4565B74EB418571E8D71B537B51B7F4BBBD1C136D1F0532BD723BBEACC25BD89",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 29.083000000000002,
+          "failed_methods": 0
+        },
+        {
+          "group": "root-hit-0",
+          "sha256": "ADE9AE48D1DCCD209C1EAB4861889D59B6A3A3408BF1CE5BD9ADC058DD983042",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 25.146,
+          "failed_methods": 0
+        },
+        {
+          "group": "root-miss-0",
+          "sha256": "1C1F625AB9AB09B913FE76C91D0FE1C3B78AD73110DF02BAE0264056188CADAE",
+          "foreground": 32,
+          "background": 48,
+          "background_ms": 21.693,
+          "failed_methods": 0
+        }
+      ]
+    }
+  },
+  "runner": "E045FA9EBD269EDC45FA57C3B32E56CD4ACFDD53EE5877D1C29189AA081F3B36",
+  "pinned": "88FA4D64EF1F4AE927D0F6819CD991D3B7233FD87742DDAB7B2F5462C23AC6EA",
+  "recheck": "c9fa4b84598512b212bac0a384acecb93983df977aa5812daeecc9d1c92722ac",
+  "original": "94e8ed66bf5ad3f4e60fb7d4a29636dcaadf61ea5f28cee4097c4ca9eb804a56",
+  "failure_event": "direct_background_jit_failed"
+}

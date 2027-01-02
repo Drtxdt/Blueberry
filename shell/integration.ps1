@@ -38,6 +38,8 @@ $blueberryStateDefaults = [ordered]@{
     BlueberryMenuWidth            = 0
     BlueberryMenuHeight           = 0
     BlueberryResizeSnapshot       = $null
+    BlueberryWrappedEdit          = $null
+    BlueberryPromptAtMargin       = $null
     BlueberryPromptText           = $null
     BLUEBERRY_TOKEN               = $null
     BLUEBERRY_PIPE_NAME           = $null
@@ -45,6 +47,7 @@ $blueberryStateDefaults = [ordered]@{
     BLUEBERRY_PIPE_BUFFER         = $null
     BLUEBERRY_PIPE_SEQUENCE       = [int64]0
     BLUEBERRY_PIPE_ENABLED        = $false
+    BLUEBERRY_PIPE_SEND_DISABLED  = $false
     BLUEBERRY_EDIT_PATH           = $null
     BLUEBERRY_REQUEST_PATH        = $null
     BLUEBERRY_KEY_PREFIX          = 'F12'
@@ -294,6 +297,7 @@ function Initialize-BlueberryPipe {
         # setters are unsupported on this implementation.
         $script:BLUEBERRY_PIPE_BUFFER = [byte[]]::new(1048576)
         $script:BLUEBERRY_PIPE_ENABLED = $true
+        $script:BLUEBERRY_PIPE_SEND_DISABLED = $false
         if ($env:BLUEBERRY_DIRECT_PIPE -eq '1') {
             [IO.File]::WriteAllText($env:BLUEBERRY_DIRECT_STATUS_PATH, 'connected')
         }
@@ -347,7 +351,8 @@ function Send-BlueberryPipeEvent {
         [System.Collections.IDictionary]$Payload
     )
 
-    if (-not $script:BLUEBERRY_PIPE_ENABLED -or $null -eq $script:BLUEBERRY_PIPE_STREAM) {
+    if (-not $script:BLUEBERRY_PIPE_ENABLED -or $script:BLUEBERRY_PIPE_SEND_DISABLED -or
+        $null -eq $script:BLUEBERRY_PIPE_STREAM) {
         return $false
     }
     # Serializing either the envelope or its OSC barrier must not emit a
@@ -383,16 +388,26 @@ function Send-BlueberryPipeEvent {
         try {
             $writeTask = $stream.WriteAsync($bytes, 0, $bytes.Length, $cts.Token)
             if (-not $writeTask.Wait(50)) {
-                Write-BlueberryPipeDiagnostic 'write_timeout'
                 $cts.Cancel()
-                try {
-                    $writeTask.Wait(50) | Out-Null
-                } catch {
+                try { [void]$writeTask.Wait(50) } catch { }
+                # A write can reach the server before cancellation wins the
+                # race with its completion callback. Publish the usual barrier
+                # exactly once in that case. Never write the event a second time.
+                if ($writeTask.Status -ne [Threading.Tasks.TaskStatus]::RanToCompletion) {
+                    Write-BlueberryPipeDiagnostic 'write_timeout'
+                    if ($writeTask.IsCanceled -and $stream.IsConnected -and $env:BLUEBERRY_DIRECT_PIPE -ne '1') {
+                        # The host may have already queued an edit before its
+                        # apply chord. Keep the duplex receive side alive.
+                        # Subsequent events use OSC for this nested session.
+                        $script:BLUEBERRY_PIPE_SEND_DISABLED = $true
+                    } else {
+                        Disable-BlueberryPipe
+                    }
+                    return $false
                 }
-                Disable-BlueberryPipe
-                return $false
+                Write-BlueberryPipeDiagnostic 'write_completed_during_cancel'
             }
-            $writeTask.GetAwaiter().GetResult()
+            [void]$writeTask.GetAwaiter().GetResult()
         } finally {
             $cts.Dispose()
         }
@@ -454,14 +469,14 @@ function Read-BlueberryPipeJson {
             try {
                 $readTask = $stream.ReadAsync($bytes, $offset, $remaining, $cts.Token)
                 if (-not $readTask.Wait(50)) {
-                    Write-BlueberryPipeDiagnostic 'read_timeout'
                     $cts.Cancel()
-                    try {
-                        $readTask.Wait(50) | Out-Null
-                    } catch {
+                    try { [void]$readTask.Wait(50) } catch { }
+                    if ($readTask.Status -ne [Threading.Tasks.TaskStatus]::RanToCompletion) {
+                        Write-BlueberryPipeDiagnostic 'read_timeout'
+                        Disable-BlueberryPipe
+                        return $null
                     }
-                    Disable-BlueberryPipe
-                    return $null
+                    Write-BlueberryPipeDiagnostic 'read_completed_during_cancel'
                 }
                 $read = $readTask.GetAwaiter().GetResult()
             } finally {
@@ -572,6 +587,11 @@ function Send-BlueberryEvent {
         # The experimental direct service fails closed. A disconnected pipe
         # must not send its private protocol frames to the visible terminal.
         return
+    }
+    if ($script:BLUEBERRY_PIPE_SEND_DISABLED -or
+        (-not $script:BLUEBERRY_PIPE_ENABLED -and $script:BLUEBERRY_PIPE_NAME)) {
+        $payload['transport'] = 'osc'
+        $payload['request_transport'] = if ($script:BLUEBERRY_PIPE_ENABLED) { 'pipe' } else { 'file' }
     }
     [void](Send-BlueberryOscPayload -Payload $payload)
 }
@@ -1072,6 +1092,104 @@ function Get-BlueberryAstBufferContext {
     return $context
 }
 
+function Test-BlueberryOverwrittenPrompt {
+    param(
+        [string]$PromptText, [string]$Line, [int]$Cursor, [string]$Text,
+        [int]$PreviousWidth, [int]$Width, [int]$Column
+    )
+
+    # On widening, PSReadLine 2.0 can echo the edit at its old wrapped
+    # column, overwriting part of the newly unwrapped prompt. Only recover
+    # that exact single-row layout. For non-ASCII cells, indices need not
+    # equal console columns and we cannot prove which cells were replaced.
+    if ($PreviousWidth -lt 1 -or $PromptText.Length -lt $PreviousWidth -or
+        $PromptText.Length + $Line.Length -ge $Width -or
+        $Cursor -ne $Line.Length -or $Line -cnotmatch '^[!-~]+\z' -or
+        $PromptText -cnotmatch '^[ -~]+\z') { return $false }
+    $offset = $PromptText.Length % $PreviousWidth
+    if ($Column -ne $offset + $Line.Length -or $Column -ge $PreviousWidth) { return $false }
+    $overwritten = $PromptText.Remove($offset,$Line.Length).Insert($offset,$Line)
+    $observed = $Text.TrimEnd([char]' ')
+    return $observed.Equals($overwritten.TrimEnd([char]' '), [StringComparison]::Ordinal) -or
+        $observed.Equals(($overwritten + $Line), [StringComparison]::Ordinal)
+}
+
+# A wider child console can contain two copies of the live edit. A
+# matching history line is not evidence of a duplicate. Remember only
+# a verified top-of-buffer wrap, and only within the current ReadLine.
+function Test-BlueberryWrappedEdit {
+    param(
+        [string]$PromptText, [string]$Line, [int]$Cursor, [int]$Width,
+        [int]$Top, [int]$Row, [int]$Column, [string]$Cells
+    )
+    $length = $PromptText.Length + $Line.Length
+    return $Width -gt 0 -and $Top -eq 0 -and $Row -eq 1 -and
+        $PromptText.Length -gt $Width -and $length -lt 2*$Width -and
+        $Cursor -eq $Line.Length -and $Column -eq $length-$Width -and
+        $Line -cmatch '^[!-~]+\z' -and $PromptText -cmatch '^[ -~]+\z' -and
+        $Cells.Length -eq 2*$Width -and
+        $Cells.TrimEnd([char]' ').Equals(($PromptText+$Line), [StringComparison]::Ordinal)
+}
+
+function Test-BlueberryRepeatedEdit {
+    param(
+        $Wrap, [string]$PromptText, [string]$Line, [int]$Cursor, [int]$PreviousWidth,
+        [int]$Width, [int]$Top, [int]$Row, [int]$Column, [string]$Cells
+    )
+    $edit = $PromptText + $Line
+    return $null -ne $Wrap -and $Wrap.width -eq $PreviousWidth -and
+        $Wrap.prompt.Equals($PromptText, [StringComparison]::Ordinal) -and
+        $Wrap.line.Equals($Line, [StringComparison]::Ordinal) -and
+        $Top -eq 0 -and $Row -eq 1 -and $Column -eq $edit.Length -and
+        $Cursor -eq $Line.Length -and $Width -gt $edit.Length -and
+        $Cells.Length -eq 2*$Width -and
+        $Cells.Equals(($edit.PadRight($Width) * 2), [StringComparison]::Ordinal)
+}
+
+function Get-BlueberryLegacyWrap {
+    param([string]$PromptText, [string]$Line, [int]$Cursor, [int]$Width)
+    if ($Width -le 0 -or $Cursor -ne $Line.Length -or $Cursor -eq 0 -or
+        $PromptText.Length+$Cursor -lt $Width -or $PromptText -cnotmatch '^[ -~]+\z' -or
+        $Line -cnotmatch '^[ -~]+\z') { return 0 }
+    return [int][Math]::Floor(($PromptText.Length+$Cursor) / [double]$Width)
+}
+
+function Invoke-BlueberryResizedPrompt {
+    param([int]$Row, [int]$Width, [string]$Line, [int]$Cursor)
+    $api = [Microsoft.PowerShell.PSConsoleReadLine]
+    $promptText = $script:BlueberryPromptText
+    # 2.0.0 recomputes the origin from CursorTop in InvokePrompt before
+    # rendering the input. At the right edge it subtracts a wrap that
+    # has not happened yet. Repaint from offset zero and restore the
+    # original insertion point without editing the buffer.
+    if (-not (Get-BlueberryLegacyWrap $promptText $Line $Cursor $Width)) {
+        $api::InvokePrompt($null, $Row)
+        return
+    }
+    $module = Microsoft.PowerShell.Core\Get-Module PSReadLine
+    $restore = $module -and $module.Version -eq [version]'2.0.0'
+    try {
+        if ($restore) { $api::SetCursorPosition(0) }
+        if ($promptText.Length % $Width -eq 0) {
+            $script:BlueberryPromptAtMargin = @{ text=$promptText; width=$Width; row=$Row }
+        }
+        $api::InvokePrompt($null, $Row)
+    } finally {
+        $script:BlueberryPromptAtMargin = $null
+        if ($restore) { $api::SetCursorPosition($Cursor) }
+    }
+}
+
+function Get-BlueberryLegacyScroll {
+    param([int]$Missing, [int]$Top, [int]$First, [int]$Row, [int]$Wraps)
+    # A pending reflow can leave the old cursor on an unrelated row.
+    # Keep the extra room for wraps until the prompt is verified.
+    if ($First -eq $Row) { $Missing += $Wraps }
+    # The original menu budget assumed a single-row edit. Scrolling
+    # past a verified first row would erase the prompt on every query.
+    return [Math]::Min($First-$Top, $Missing)
+}
+
 function Get-BlueberryReservedMenuRow {
     param([string]$Line, [int]$Cursor)
     if ($env:BLUEBERRY_RESERVED_MENU -ne '1') { return $null }
@@ -1090,10 +1208,16 @@ function Get-BlueberryReservedMenuRow {
     $last=$row+$tailRows
     $bounds=$null
     $api=[Microsoft.PowerShell.PSConsoleReadLine]
+    $previousWidth = $script:BlueberryMenuWidth
     $sizeChanged = $script:BlueberryMenuWidth -and (
         $script:BlueberryMenuWidth -ne $width -or $script:BlueberryMenuHeight -ne $height)
     $script:BlueberryMenuWidth = $width
     $script:BlueberryMenuHeight = $height
+    $wrap = $script:BlueberryWrappedEdit
+    if ($sizeChanged -or ($null -ne $wrap -and (-not $wrap.line.Equals($Line, [StringComparison]::Ordinal) -or
+        $Cursor -ne $Line.Length -or $top -ne 0 -or $row -ne 1))) {
+        $script:BlueberryWrappedEdit = $null
+    }
     if ($sizeChanged -and $null -eq $api.GetMethod('GetEditorBufferBounds') -and $script:BlueberryPromptText) {
         # ConPTY can reflow the characters before it updates CursorTop. Locate
         # the displayed prompt, including physical wraps, in the child console.
@@ -1102,12 +1226,28 @@ function Get-BlueberryReservedMenuRow {
             $raw = $Host.UI.RawUI
             $activePrefix = $promptText + ($Line -split '[\r\n]',2)[0]
             $needed = [Math]::Max(1,[int][Math]::Ceiling($raw.LengthInBufferCells($activePrefix) / [double]$width))
+            if ($null -ne $wrap -and $row -eq 1 -and $top -eq 0 -and $needed -eq 1) {
+                $pair = $raw.GetBufferContents([Management.Automation.Host.Rectangle]::new(0,0,$width-1,1))
+                $both = -join $(foreach ($cell in $pair) { $cell.Character })
+                if ((Test-BlueberryRepeatedEdit $wrap $promptText $Line $Cursor $previousWidth $width $top $row $column $both) -and
+                    [Console]::WindowWidth -eq $width -and [Console]::WindowHeight -eq $height -and
+                    [Console]::WindowTop -eq $top -and [Console]::CursorTop -eq $row -and [Console]::CursorLeft -eq $column) {
+                    [Console]::SetCursorPosition(0,1)
+                    [Console]::Write(' ' * $column)
+                    # InvokePrompt below will reset the editor's anchor on row zero.
+                    $row = 0
+                }
+            }
             $end = [Math]::Min($top + $height - 1, $row + $needed)
             for ($y = [Math]::Min($row,$end); $y -ge [Math]::Max($top,$row-$needed); $y--) {
                 $rect = [Management.Automation.Host.Rectangle]::new(0,$y,$width-1,[Math]::Min($end,$y+$needed-1))
                 $chars = $raw.GetBufferContents($rect)
                 $text = -join $(foreach ($cell in $chars) { $cell.Character })
                 $intact = $text.StartsWith($activePrefix,[StringComparison]::Ordinal)
+                if (-not $intact -and $y -eq $row) {
+                    $intact = Test-BlueberryOverwrittenPrompt -PromptText $promptText -Line $Line -Cursor $Cursor `
+                        -Text $text -PreviousWidth $previousWidth -Width $width -Column $column
+                }
                 # PSReadLine 2.0 can leave the entire input at its old cursor
                 # on a separate row, even when the prompt itself has reflowed.
                 $detached = $false
@@ -1123,7 +1263,7 @@ function Get-BlueberryReservedMenuRow {
                         [Console]::SetCursorPosition($column-$inputWidth,$row)
                         [Console]::Write(' ' * $inputWidth)
                     }
-                    $api::InvokePrompt($null,[int]$y)
+                    Invoke-BlueberryResizedPrompt $y $width $Line $Cursor
                     $row = [Console]::CursorTop
                     $column = [Console]::CursorLeft
                     $first = $y
@@ -1159,6 +1299,28 @@ function Get-BlueberryReservedMenuRow {
     $missing=[Math]::Max(0,$desired-($top+$height-1-$last))
     if ($missing -gt 0) {
         $script:BlueberryResizeSnapshot = $null
+        if ($null -eq $bounds -and $first -eq $row) {
+            $wraps = Get-BlueberryLegacyWrap $script:BlueberryPromptText $Line $Cursor $width
+            if ($wraps -gt 0 -and $wraps -lt $height) {
+                # When the edit already spans two rows, start at the
+                # verified prompt, never the row containing the caret.
+                $start = $row-$wraps
+                if ($start -ge $top -and $column -eq ($script:BlueberryPromptText.Length+$Cursor) % $width) {
+                    try {
+                        $block = $Host.UI.RawUI.GetBufferContents([Management.Automation.Host.Rectangle]::new(0,$start,$width-1,$row))
+                        $shown = -join $(foreach ($cell in $block) { $cell.Character })
+                        if ($shown.StartsWith(($script:BlueberryPromptText+$Line), [StringComparison]::Ordinal)) {
+                            $first = $start
+                        }
+                    } catch [System.Management.Automation.Host.HostException] {
+                        # An intervening resize invalidated the screen read.
+                    } catch [System.ArgumentOutOfRangeException] {}
+                }
+                $missing = Get-BlueberryLegacyScroll $missing $top $first $row $wraps
+            }
+        }
+    }
+    if ($missing -gt 0) {
         [Console]::SetCursorPosition(0,$top+$height-1)
         [Console]::Write(("`n"*$missing))
         $shift=$missing-([Console]::CursorTop-($top+$height-1))
@@ -1166,9 +1328,22 @@ function Get-BlueberryReservedMenuRow {
         if ($null -ne $bounds -and $null -ne $api.GetMethod('RestoreEditorLayout')) {
             $api::RestoreEditorLayout([Math]::Max(0,$bounds[2]-$shift),$bounds[3])
         } else {
-            $api::InvokePrompt($null,[Math]::Max(0,$first-$shift))
+            Invoke-BlueberryResizedPrompt ([Math]::Max(0,$first-$shift)) $width $Line $Cursor
         }
-        $last-=$shift
+        if ($null -eq $bounds) { $last=[Console]::CursorTop+$tailRows } else { $last-=$shift }
+    }
+    if ($sizeChanged -and $script:BLUEBERRY_READLINE_ACTIVE -and $top -eq 0 -and
+        $script:BlueberryPromptText -and $script:BlueberryPromptText.Length -gt $width -and
+        $null -eq $bounds -and [Console]::CursorTop -eq 1 -and [Console]::WindowWidth -eq $width) {
+        try {
+            $pair = $Host.UI.RawUI.GetBufferContents([Management.Automation.Host.Rectangle]::new(0,0,$width-1,1))
+            $cells = -join $(foreach ($cell in $pair) { $cell.Character })
+            if (Test-BlueberryWrappedEdit $script:BlueberryPromptText $Line $Cursor $width $top 1 ([Console]::CursorLeft) $cells) {
+                $script:BlueberryWrappedEdit = @{ width=$width; prompt=$script:BlueberryPromptText; line=$Line }
+            }
+        } catch [System.Management.Automation.Host.HostException] {
+            # Skip this optional check if another resize interrupted the read.
+        } catch [System.ArgumentOutOfRangeException] {}
     }
     return [Math]::Max(0,$last-[Console]::WindowTop+1)
 }
@@ -1366,6 +1541,12 @@ function Test-BlueberryEditPayload {
         return $false
     }
 
+    $back = $Payload.PSObject.Properties['cursorBack']
+    if ($null -ne $back) {
+        $offset = [int64]0
+        if (-not (Test-BlueberryNonNegativeInteger -Value $back.Value -Result ([ref]$offset))) { return $false }
+        if ($offset -ne 1 -or $textProperty.Value -notmatch '[\\/][''"]\z') { return $false }
+    }
     $idProperty = $Payload.PSObject.Properties['id']
     if ($null -ne $idProperty) {
         if ($idProperty.Value -isnot [string] -or [string]::IsNullOrEmpty([string]$idProperty.Value)) {
@@ -1379,6 +1560,9 @@ function Test-BlueberryEditPayload {
     }
     if ($null -ne $idProperty) {
         $Edit.Value.id = [string]$idProperty.Value
+    }
+    if ($null -ne $back) {
+        $Edit.Value.cursorBack = 1
     }
     return $true
 }
@@ -1469,11 +1653,11 @@ function ConvertFrom-BlueberryEditJson {
     if ($null -eq $rootValue -or $rootValue.ValueKind -ne $script:BLUEBERRY_JsonValueKind::Object) {
         return $null
     }
-    if (-not (Test-BlueberryJsonFields $rootValue @('id','expectedLine','expectedCursor','start','length','text'))) { return $null }
+    if (-not (Test-BlueberryJsonFields $rootValue @('id','expectedLine','expectedCursor','start','length','text','cursorBack'))) { return $null }
 
 
     $payload = [ordered]@{}
-    foreach ($propertyName in @('id', 'expectedLine', 'expectedCursor', 'start', 'length', 'text')) {
+    foreach ($propertyName in @('id', 'expectedLine', 'expectedCursor', 'start', 'length', 'text', 'cursorBack')) {
         $property = $script:BLUEBERRY_JsonElement::new()
         if ($rootValue.TryGetProperty($propertyName, [ref]$property)) {
             $payload[$propertyName] = Convert-BlueberryJsonElementValue -Element $property
@@ -1785,6 +1969,10 @@ function Invoke-BlueberryApplyEdit {
                 [string]$edit.text + `
                 ([string]$line).Substring([int]$edit.start + [int]$edit.length)
             $resultCursor = [int]$edit.start + ([string]$edit.text).Length
+            if ($edit.Contains('cursorBack')) {
+                [Microsoft.PowerShell.PSConsoleReadLine]::SetCursorPosition($resultCursor - 1)
+                $resultCursor--
+            }
         }
         Send-BlueberryEditResult -RequestId $editRequestId -Applied $replaceApplied
         Send-BlueberryEvent -Event 'buffer' -Data ([ordered]@{
@@ -3387,7 +3575,7 @@ function Send-BlueberryCapabilities {
         # Report the transport that actually accepted this event. A failed
         # named-pipe connection is reflected as OSC here, so host A/B probes
         # cannot mistake a silent fallback for a pipe run.
-        transport    = if ($script:BLUEBERRY_PIPE_ENABLED) { 'pipe' } else { 'osc' }
+        transport    = if ($script:BLUEBERRY_PIPE_ENABLED -and -not $script:BLUEBERRY_PIPE_SEND_DISABLED) { 'pipe' } else { 'osc' }
         shell_version = [string]$PSVersionTable.PSVersion
         psreadline_version = if ($null -ne (Get-Module PSReadLine)) { [string](Get-Command Get-PSReadLineOption -CommandType Cmdlet -ErrorAction Stop).Module.Version } else { $null }
         capabilities = $capabilityMap
@@ -3503,6 +3691,7 @@ function Initialize-BlueberryReadLine {
                     Send-BlueberryEvent -Event 'execute'
                     return $acceptedLine
                 } finally {
+                    $script:BlueberryWrappedEdit = $null
                     $script:BLUEBERRY_READLINE_ACTIVE = $savedReadLineActive
                     # PSReadLine's original function may intentionally update the
                     # native exit code; only adapter operations are restored.
@@ -3782,6 +3971,15 @@ function Initialize-BlueberryPrompt {
             throw $promptState.error
         }
         $script:BlueberryPromptText = if ($promptState.output.Count -eq 1 -and $promptState.output[0] -is [string] -and $promptState.output[0] -notmatch '[\x00-\x1f]') { $promptState.output[0] }
+        # ConPTY can keep the caret on the last column until another
+        # printable character arrives. Give PSReadLine the correct column zero
+        # before it records the input origin for this explicit repaint.
+        if ($script:BlueberryPromptAtMargin -and
+            [Console]::WindowWidth -eq $script:BlueberryPromptAtMargin.width -and
+            [Console]::CursorTop -eq $script:BlueberryPromptAtMargin.row -and [Console]::CursorLeft -eq 0 -and
+            $script:BlueberryPromptAtMargin.text.Equals($script:BlueberryPromptText, [StringComparison]::Ordinal)) {
+            return $script:BlueberryPromptText + "`r`n"
+        }
         return $promptState.output
     }
     $script:BLUEBERRY_PROMPT_WRAPPED = $true

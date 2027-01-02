@@ -1,0 +1,353 @@
+{
+  "head": "80a60736c7063572bd568c499f11d16a1fb0c629",
+  "merge": "d8d631cb0daf77f69eb403f33dc62ba112d72195",
+  "workflow": 53280767882,
+  "diagnostic_only": true,
+  "jobs": [
+    {
+      "name": "Core / macos-15",
+      "id": 165003181767,
+      "status": "success",
+      "library": {
+        "passed": 186,
+        "failed": 0,
+        "ignored": 0
+      },
+      "cases": [
+        {
+          "name": "cancelled_cache_hit_keeps_already_watched_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "cancelled_result_before_watch_install_cannot_seed_the_next_query",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watch_follows_created_and_recreated_bin_directory",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watch_survives_static_edits_and_delivers_new_targets",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watches_do_not_reuse_snapshots_from_before_a_gap",
+          "status": "ok"
+        },
+        {
+          "name": "changes_while_menu_is_cancelled_reach_next_git_query",
+          "status": "ok"
+        },
+        {
+          "name": "edit_revisions_keep_the_same_watch_registrations",
+          "status": "ok"
+        },
+        {
+          "name": "failed_project_watch_registration_does_not_leave_a_reusable_cache",
+          "status": "ok"
+        },
+        {
+          "name": "filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent",
+          "status": "ok"
+        },
+        {
+          "name": "generated_paths_are_relative_to_each_watched_root",
+          "status": "ok"
+        },
+        {
+          "name": "git_metadata_stays_live_during_static_edits_in_the_same_checkout",
+          "status": "ok"
+        },
+        {
+          "name": "git_ref_names_are_not_ignored_as_build_output",
+          "status": "ok"
+        },
+        {
+          "name": "latest_request_gets_complete_directory_snapshot_and_cancel_stops_followups",
+          "status": "ok"
+        },
+        {
+          "name": "planned_switch_reuses_the_first_snapshot_after_cancel",
+          "status": "ok"
+        },
+        {
+          "name": "recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots",
+          "status": "ok"
+        },
+        {
+          "name": "redirected_switch_does_not_prewatch_the_local_checkout",
+          "status": "ok"
+        },
+        {
+          "name": "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+          "status": "ok"
+        },
+        {
+          "name": "replacing_a_project_fill_keeps_unrelated_watched_results",
+          "status": "ok"
+        },
+        {
+          "name": "static_edits_keep_only_a_bounded_local_workspace",
+          "status": "ok"
+        },
+        {
+          "name": "static_queries_complete_inline_and_reactivate_only_requested_sources",
+          "status": "ok"
+        },
+        {
+          "name": "static_result_cannot_approve_unwatched_project_entries",
+          "status": "ok"
+        },
+        {
+          "name": "superseded_cache_hit_keeps_already_watched_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "superseded_result_before_watch_install_cannot_seed_the_next_query",
+          "status": "ok"
+        },
+        {
+          "name": "target_created_before_first_registration_reaches_next_query",
+          "status": "ok"
+        }
+      ],
+      "duplicate_handle": true,
+      "socket_length": true,
+      "topic_rediscovery": true
+    },
+    {
+      "name": "Core / windows-2022",
+      "id": 165003181736,
+      "status": "success",
+      "library": {
+        "passed": 229,
+        "failed": 0,
+        "ignored": 3
+      },
+      "cases": [
+        {
+          "name": "cancelled_cache_hit_keeps_already_watched_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "cancelled_result_before_watch_install_cannot_seed_the_next_query",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watch_follows_created_and_recreated_bin_directory",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watch_survives_static_edits_and_delivers_new_targets",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watches_do_not_reuse_snapshots_from_before_a_gap",
+          "status": "ok"
+        },
+        {
+          "name": "changes_while_menu_is_cancelled_reach_next_git_query",
+          "status": "ok"
+        },
+        {
+          "name": "edit_revisions_keep_the_same_watch_registrations",
+          "status": "ok"
+        },
+        {
+          "name": "failed_project_watch_registration_does_not_leave_a_reusable_cache",
+          "status": "ok"
+        },
+        {
+          "name": "filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent",
+          "status": "ok"
+        },
+        {
+          "name": "generated_paths_are_relative_to_each_watched_root",
+          "status": "ok"
+        },
+        {
+          "name": "git_metadata_stays_live_during_static_edits_in_the_same_checkout",
+          "status": "ok"
+        },
+        {
+          "name": "git_ref_names_are_not_ignored_as_build_output",
+          "status": "ok"
+        },
+        {
+          "name": "latest_request_gets_complete_directory_snapshot_and_cancel_stops_followups",
+          "status": "ok"
+        },
+        {
+          "name": "planned_switch_reuses_the_first_snapshot_after_cancel",
+          "status": "ok"
+        },
+        {
+          "name": "recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots",
+          "status": "ok"
+        },
+        {
+          "name": "redirected_switch_does_not_prewatch_the_local_checkout",
+          "status": "ok"
+        },
+        {
+          "name": "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+          "status": "ok"
+        },
+        {
+          "name": "replacing_a_project_fill_keeps_unrelated_watched_results",
+          "status": "ok"
+        },
+        {
+          "name": "static_edits_keep_only_a_bounded_local_workspace",
+          "status": "ok"
+        },
+        {
+          "name": "static_queries_complete_inline_and_reactivate_only_requested_sources",
+          "status": "ok"
+        },
+        {
+          "name": "static_result_cannot_approve_unwatched_project_entries",
+          "status": "ok"
+        },
+        {
+          "name": "superseded_cache_hit_keeps_already_watched_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "superseded_result_before_watch_install_cannot_seed_the_next_query",
+          "status": "ok"
+        },
+        {
+          "name": "target_created_before_first_registration_reaches_next_query",
+          "status": "ok"
+        }
+      ],
+      "duplicate_handle": true,
+      "socket_length": null,
+      "topic_rediscovery": null
+    },
+    {
+      "name": "Core / ubuntu-24.04",
+      "id": 165003181854,
+      "status": "success",
+      "library": {
+        "passed": 190,
+        "failed": 0,
+        "ignored": 0
+      },
+      "cases": [
+        {
+          "name": "cancelled_cache_hit_keeps_already_watched_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "cancelled_result_before_watch_install_cannot_seed_the_next_query",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watch_follows_created_and_recreated_bin_directory",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watch_survives_static_edits_and_delivers_new_targets",
+          "status": "ok"
+        },
+        {
+          "name": "cargo_watches_do_not_reuse_snapshots_from_before_a_gap",
+          "status": "ok"
+        },
+        {
+          "name": "changes_while_menu_is_cancelled_reach_next_git_query",
+          "status": "ok"
+        },
+        {
+          "name": "edit_revisions_keep_the_same_watch_registrations",
+          "status": "ok"
+        },
+        {
+          "name": "failed_project_watch_registration_does_not_leave_a_reusable_cache",
+          "status": "ok"
+        },
+        {
+          "name": "filtered_module_snapshots_keep_other_prefixes_and_fuzzy_edits_independent",
+          "status": "ok"
+        },
+        {
+          "name": "generated_paths_are_relative_to_each_watched_root",
+          "status": "ok"
+        },
+        {
+          "name": "git_metadata_stays_live_during_static_edits_in_the_same_checkout",
+          "status": "ok"
+        },
+        {
+          "name": "git_ref_names_are_not_ignored_as_build_output",
+          "status": "ok"
+        },
+        {
+          "name": "latest_request_gets_complete_directory_snapshot_and_cancel_stops_followups",
+          "status": "ok"
+        },
+        {
+          "name": "planned_switch_reuses_the_first_snapshot_after_cancel",
+          "status": "ok"
+        },
+        {
+          "name": "recursive_provider_watch_invalidates_nested_files_and_prunes_old_roots",
+          "status": "ok"
+        },
+        {
+          "name": "redirected_switch_does_not_prewatch_the_local_checkout",
+          "status": "ok"
+        },
+        {
+          "name": "replacing_a_prefix_fill_keeps_unrelated_watched_results",
+          "status": "ok"
+        },
+        {
+          "name": "replacing_a_project_fill_keeps_unrelated_watched_results",
+          "status": "ok"
+        },
+        {
+          "name": "static_edits_keep_only_a_bounded_local_workspace",
+          "status": "ok"
+        },
+        {
+          "name": "static_queries_complete_inline_and_reactivate_only_requested_sources",
+          "status": "ok"
+        },
+        {
+          "name": "static_result_cannot_approve_unwatched_project_entries",
+          "status": "ok"
+        },
+        {
+          "name": "superseded_cache_hit_keeps_already_watched_snapshot",
+          "status": "ok"
+        },
+        {
+          "name": "superseded_result_before_watch_install_cannot_seed_the_next_query",
+          "status": "ok"
+        },
+        {
+          "name": "target_created_before_first_registration_reaches_next_query",
+          "status": "ok"
+        }
+      ],
+      "duplicate_handle": true,
+      "socket_length": true,
+      "topic_rediscovery": true
+    }
+  ],
+  "mouse": {
+    "name": "Native ConPTY mouse / windows-2025",
+    "id": 165003181802,
+    "status": "success",
+    "tests": [
+      "conpty_native_mouse_passthrough_for_external_program",
+      "conpty_native_mouse_passthrough_for_external_program",
+      "signing_command_remains_exact_across_input_protocols",
+      "signing_command_remains_exact_across_input_protocols",
+      "signing_command_remains_exact_across_input_protocols"
+    ]
+  }
+}

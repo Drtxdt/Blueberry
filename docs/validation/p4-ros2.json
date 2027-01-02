@@ -1,0 +1,954 @@
+{
+  "commit": "27cecc24f496e44750178d58a4bd4a5acb07c9d5",
+  "sha256": "e1447da4423bc82537bc6cd380ef701d0cea22af0a4961bc7913e2ed5f70563e",
+  "platform": "Linux x86_64 GNU",
+  "graph": [
+    {
+      "run": "humble",
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 2529,
+          "attempts": [
+            false,
+            true
+          ]
+        },
+        {
+          "elapsed_ms": 778,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1376,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1145,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 798,
+          "resource": "action",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1516,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 777,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 776,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1506,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": "matrix-1",
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1301,
+          "attempts": [
+            true
+          ]
+        },
+        {
+          "elapsed_ms": 1160,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1766,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1184,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1553,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 819,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 839,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1548,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": "matrix-1",
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1318,
+          "attempts": [
+            true
+          ]
+        },
+        {
+          "elapsed_ms": 1019,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1438,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1189,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1590,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1037,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 834,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1556,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": "matrix-1",
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1337,
+          "attempts": [
+            true
+          ]
+        },
+        {
+          "elapsed_ms": 1218,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1820,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1253,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1627,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1074,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 124,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 870,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1602,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": "matrix-2",
+      "distro": "humble",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1203,
+          "attempts": [
+            true
+          ]
+        },
+        {
+          "elapsed_ms": 823,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1767,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1187,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1546,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 831,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 1171,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1558,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": "matrix-2",
+      "distro": "jazzy",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1225,
+          "attempts": [
+            true
+          ]
+        },
+        {
+          "elapsed_ms": 879,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1438,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1187,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1572,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1027,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 1056,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1557,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    },
+    {
+      "run": "matrix-2",
+      "distro": "lyrical",
+      "events": [
+        {
+          "resource": "native_precondition",
+          "elapsed_ms": 1242,
+          "attempts": [
+            true
+          ]
+        },
+        {
+          "elapsed_ms": 1063,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1466,
+          "resource": "node",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1263,
+          "resource": "service",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1624,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1204,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 123,
+          "resource": "node",
+          "status": "discarded"
+        },
+        {
+          "elapsed_ms": 870,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 1602,
+          "resource": "topic",
+          "status": "ready"
+        },
+        {
+          "elapsed_ms": 0,
+          "resource": "topic",
+          "status": "not-sourced"
+        }
+      ]
+    }
+  ],
+  "offline": [
+    {
+      "run": "clean",
+      "daily": false,
+      "visible_ms": {
+        "py": 6.202,
+        "cond": 1.188,
+        "ros": 1.237,
+        "cd ./项": 1.073,
+        "gre": 1.31,
+        "grep --ig": 1.351,
+        "grep -n 错误 ./no": 1.163,
+        "python -m pi": 1.279,
+        "conda activate b": 1.248,
+        "ros2 ru": 0.915,
+        "ros2 run demo_nodes_cp": 1.449,
+        "ros2 run demo_nodes_cpp talk": 1.529,
+        "ros2 launch composit": 1.245,
+        "ros2 launch composition comp": 1.409,
+        "cd ~/项": 0.874,
+        "python -m ide_orchi": 1.217,
+        "ros2 topic ec": 1.057,
+        "ros2 topic echo --on": 1.262,
+        "ros2 pkg prefix demo_nodes_c": 1.974,
+        "ros2 interface show orchid_msgs/msg/Fl": 2.072,
+        "ros2 action send_goal /grow orchid_m": 1.748,
+        "ros2 service call /bloom orchid_m": 1.781,
+        "switched": 1.277,
+        "restored": 4.804
+      }
+    },
+    {
+      "run": "daily",
+      "daily": true,
+      "visible_ms": {
+        "py": 6.305,
+        "cond": 5.509,
+        "ros": 4.688,
+        "cd ./项": 4.813,
+        "gre": 4.659,
+        "grep --ig": 6.151,
+        "grep -n 错误 ./no": 7.319,
+        "python -m pi": 52.212,
+        "conda activate b": 11.938,
+        "ros2 ru": 4.153,
+        "ros2 run demo_nodes_cp": 18.072,
+        "ros2 run demo_nodes_cpp talk": 12.245,
+        "ros2 launch composit": 11.684,
+        "ros2 launch composition comp": 11.083,
+        "switched": 4.068,
+        "restored": 3.727
+      }
+    },
+    {
+      "run": "overlay-1",
+      "shell": "bash",
+      "visible_ms": {
+        "py": 4.271,
+        "cond": 1.843,
+        "ros": 1.781,
+        "cd ./项": 4.541,
+        "gre": 1.886,
+        "grep --ig": 1.802,
+        "grep -n 错误 ./no": 1.985,
+        "python -m pi": 2.65,
+        "conda activate b": 1.748,
+        "ros2 ru": 1.617,
+        "ros2 run demo_nodes_cp": 1.825,
+        "ros2 run demo_nodes_cpp talk": 1.605,
+        "ros2 launch composit": 1.738,
+        "ros2 launch composition comp": 1.751,
+        "cd ~/项": 1.657,
+        "python -m ide_orchi": 1.72,
+        "ros2 topic ec": 1.606,
+        "ros2 topic echo --on": 1.61,
+        "ros2 pkg prefix demo_nodes_c": 1.662,
+        "ros2 interface show orchid_msgs/msg/Fl": 1.766,
+        "ros2 action send_goal /grow orchid_m": 1.781,
+        "ros2 service call /bloom orchid_m": 1.754
+      }
+    },
+    {
+      "run": "overlay-2",
+      "shell": "fish",
+      "visible_ms": {
+        "py": 2.896,
+        "cond": 3.555,
+        "ros": 2.858,
+        "cd ./项": 4.314,
+        "gre": 4.29,
+        "grep --ig": 7.958,
+        "grep -n 错误 ./no": 7.112,
+        "python -m pi": 6.2,
+        "conda activate b": 7.476,
+        "ros2 ru": 4.345,
+        "ros2 run demo_nodes_cp": 9.373,
+        "ros2 run demo_nodes_cpp talk": 13.465,
+        "ros2 launch composit": 11.231,
+        "ros2 launch composition comp": 12.137,
+        "cd ~/项": 4.242,
+        "python -m ide_orchi": 8.86,
+        "ros2 topic ec": 15.152,
+        "ros2 topic echo --on": 11.986,
+        "ros2 pkg prefix demo_nodes_c": 11.31,
+        "ros2 interface show orchid_msgs/msg/Fl": 14.003,
+        "ros2 action send_goal /grow orchid_m": 15.874,
+        "ros2 service call /bloom orchid_m": 12.868
+      }
+    },
+    {
+      "run": "fish4-1",
+      "shell": "fish",
+      "visible_ms": {
+        "py": 3.869,
+        "cond": 3.287,
+        "ros": 2.809,
+        "cd ./项": 6.898,
+        "gre": 3.084,
+        "grep --ig": 7.792,
+        "grep -n 错误 ./no": 6.525,
+        "python -m pi": 7.574,
+        "conda activate b": 11.747,
+        "ros2 ru": 4.992,
+        "ros2 run demo_nodes_cp": 8.579,
+        "ros2 run demo_nodes_cpp talk": 12.529,
+        "ros2 launch composit": 7.598,
+        "ros2 launch composition comp": 11.097,
+        "cd ~/项": 3.387,
+        "python -m ide_orchi": 7.434,
+        "ros2 topic ec": 5.823,
+        "ros2 topic echo --on": 7.942,
+        "ros2 pkg prefix demo_nodes_c": 11.001,
+        "ros2 interface show orchid_msgs/msg/Fl": 14.337,
+        "ros2 action send_goal /grow orchid_m": 12.353,
+        "ros2 service call /bloom orchid_m": 12.551
+      }
+    },
+    {
+      "run": "pwsh-local",
+      "shell": "pwsh",
+      "status": "passed"
+    },
+    {
+      "run": "pwsh-noble",
+      "shell": "pwsh",
+      "status": "passed"
+    },
+    {
+      "run": "pwsh-trixie",
+      "shell": "pwsh",
+      "status": "passed"
+    },
+    {
+      "run": "installed-daily",
+      "daily": true,
+      "visible_ms": {
+        "py": 6.029,
+        "cond": 4.754,
+        "ros": 4.409,
+        "cd ./项": 4.649,
+        "gre": 5.01,
+        "grep --ig": 7.345,
+        "grep -n 错误 ./no": 15.996,
+        "python -m pi": 63.048,
+        "conda activate b": 13.683,
+        "ros2 ru": 4.758,
+        "ros2 run demo_nodes_cp": 23.627,
+        "ros2 run demo_nodes_cpp talk": 12.02,
+        "ros2 launch composit": 11.808,
+        "ros2 launch composition comp": 13.643,
+        "switched": 4.562,
+        "restored": 3.902
+      }
+    }
+  ],
+  "regressions": [
+    {
+      "commit": "fef862a",
+      "distro": "jazzy",
+      "check": "manual topic absent",
+      "reported": "ready",
+      "elapsed_ms": 1211
+    },
+    {
+      "commit": "bfe132d",
+      "distro": "lyrical",
+      "check": "automatic service absent, second pass",
+      "reported": "ready",
+      "elapsed_ms": 841
+    }
+  ],
+  "automation": {
+    "linux_clippy": true,
+    "linux_tests_passed": 273,
+    "live_actions": "Humble WSL only",
+    "additional_system_distributions": "isolated images pinned in scripts/test-ros2-matrix.sh"
+  },
+  "screen": [
+    {
+      "sha256": "e1447da4423bc82537bc6cd380ef701d0cea22af0a4961bc7913e2ed5f70563e",
+      "mode": "zle",
+      "limits_ok": true,
+      "status": "pilot",
+      "machine": "5.15.167.4-microsoft-standard-WSL2",
+      "units": [
+        "first_ms",
+        "complete_ms",
+        "navigation_ms"
+      ],
+      "cold": {
+        "startup_ms": [
+          8.370645499999998
+        ],
+        "scene_p95": {
+          "root": [
+            1.8,
+            1.8,
+            1.441
+          ],
+          "git": [
+            3.835,
+            3.835,
+            1.245
+          ],
+          "cargo": [
+            2.593,
+            2.593,
+            1.304
+          ],
+          "js": [
+            1.855,
+            1.855,
+            1.198
+          ],
+          "path": [
+            1.787,
+            1.787,
+            1.216
+          ],
+          "fuzzy": [
+            1.512,
+            1.512,
+            1.246
+          ]
+        },
+        "max": [
+          3.835,
+          3.835,
+          1.441
+        ],
+        "idle": [
+          {
+            "seconds": 30.027122992,
+            "cpu_one_core": 0,
+            "rss_bytes": 27471872,
+            "processes": 2
+          }
+        ]
+      },
+      "warm": {
+        "startup_ms": [
+          6.830703999999999
+        ],
+        "scene_p95": {
+          "root": [
+            1.754,
+            1.754,
+            1.265
+          ],
+          "git": [
+            3.805,
+            3.805,
+            1.273
+          ],
+          "cargo": [
+            2.504,
+            2.504,
+            1.286
+          ],
+          "js": [
+            1.923,
+            1.923,
+            1.209
+          ],
+          "path": [
+            1.748,
+            1.748,
+            1.233
+          ],
+          "fuzzy": [
+            1.473,
+            1.473,
+            1.457
+          ]
+        },
+        "max": [
+          3.805,
+          3.805,
+          1.457
+        ],
+        "idle": [
+          {
+            "seconds": 30.029307071,
+            "cpu_one_core": 0,
+            "rss_bytes": 25305088,
+            "processes": 2
+          }
+        ]
+      }
+    },
+    {
+      "sha256": "e1447da4423bc82537bc6cd380ef701d0cea22af0a4961bc7913e2ed5f70563e",
+      "mode": "bash-auto",
+      "limits_ok": true,
+      "status": "pilot",
+      "machine": "5.15.167.4-microsoft-standard-WSL2",
+      "units": [
+        "first_ms",
+        "complete_ms",
+        "navigation_ms"
+      ],
+      "cold": {
+        "startup_ms": [
+          7.9159395
+        ],
+        "scene_p95": {
+          "root": [
+            1.889,
+            1.889,
+            0.529
+          ],
+          "git": [
+            3.606,
+            3.606,
+            0.528
+          ],
+          "cargo": [
+            1.778,
+            1.778,
+            0.526
+          ],
+          "js": [
+            1.923,
+            1.923,
+            0.53
+          ],
+          "path": [
+            1.636,
+            1.636,
+            0.372
+          ],
+          "fuzzy": [
+            1.913,
+            1.913,
+            0.481
+          ]
+        },
+        "max": [
+          3.606,
+          3.606,
+          0.53
+        ],
+        "idle": [
+          {
+            "seconds": 30.003781649,
+            "cpu_one_core": 0,
+            "rss_bytes": 27250688,
+            "processes": 2
+          }
+        ]
+      },
+      "warm": {
+        "startup_ms": [
+          7.611663500000001
+        ],
+        "scene_p95": {
+          "root": [
+            1.723,
+            1.723,
+            0.448
+          ],
+          "git": [
+            3.277,
+            3.277,
+            0.6
+          ],
+          "cargo": [
+            1.708,
+            1.708,
+            0.396
+          ],
+          "js": [
+            1.749,
+            1.749,
+            0.439
+          ],
+          "path": [
+            1.618,
+            1.618,
+            0.385
+          ],
+          "fuzzy": [
+            1.894,
+            1.894,
+            0.424
+          ]
+        },
+        "max": [
+          3.277,
+          3.277,
+          0.6
+        ],
+        "idle": [
+          {
+            "seconds": 30.02770465,
+            "cpu_one_core": 0,
+            "rss_bytes": 25661440,
+            "processes": 2
+          }
+        ]
+      }
+    },
+    {
+      "sha256": "e1447da4423bc82537bc6cd380ef701d0cea22af0a4961bc7913e2ed5f70563e",
+      "mode": "fish-auto",
+      "limits_ok": false,
+      "status": "pilot",
+      "machine": "5.15.167.4-microsoft-standard-WSL2",
+      "units": [
+        "first_ms",
+        "complete_ms",
+        "navigation_ms"
+      ],
+      "cold": {
+        "startup_ms": [
+          9.744342
+        ],
+        "scene_p95": {
+          "root": [
+            8.603,
+            8.603,
+            0.742
+          ],
+          "git": [
+            12.758,
+            12.758,
+            0.802
+          ],
+          "cargo": [
+            18.071,
+            18.071,
+            0.992
+          ],
+          "js": [
+            10.979,
+            10.979,
+            0.854
+          ],
+          "path": [
+            8.515,
+            8.515,
+            0.735
+          ],
+          "fuzzy": [
+            4.553,
+            4.553,
+            0.783
+          ]
+        },
+        "max": [
+          18.071,
+          18.071,
+          0.992
+        ],
+        "idle": [
+          {
+            "seconds": 30.014773067,
+            "cpu_one_core": 0,
+            "rss_bytes": 27545600,
+            "processes": 2
+          }
+        ]
+      },
+      "warm": {
+        "startup_ms": [
+          11.212734
+        ],
+        "scene_p95": {
+          "root": [
+            8.648,
+            8.648,
+            0.855
+          ],
+          "git": [
+            14.596,
+            14.596,
+            0.87
+          ],
+          "cargo": [
+            19.73,
+            19.73,
+            0.942
+          ],
+          "js": [
+            10.255,
+            10.255,
+            0.779
+          ],
+          "path": [
+            10.001,
+            10.001,
+            0.75
+          ],
+          "fuzzy": [
+            4.482,
+            4.482,
+            0.978
+          ]
+        },
+        "max": [
+          19.73,
+          19.73,
+          0.978
+        ],
+        "idle": [
+          {
+            "seconds": 30.028327054,
+            "cpu_one_core": 0,
+            "rss_bytes": 29929472,
+            "processes": 2
+          }
+        ]
+      }
+    }
+  ]
+}

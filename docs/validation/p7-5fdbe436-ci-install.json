@@ -1,0 +1,153 @@
+{
+  "head": "5fdbe4362b857ea634c7d6c4872b64467de1ba05",
+  "merge": "9f2bcd0172726719484aa88804ac792fe5a5ac63",
+  "run": 52734371102,
+  "artifact": "c9364095048db6d1533aa366b1b49d53265f895b4aafa2f253902a9eeb69e2c7",
+  "installations": {
+    "debian-12": {
+      "job": 163213918539,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "1da58a688fd581a578720baab1b0068d038a43365e5d72d8569b27de9c1943e3",
+      "fish_log_versions": [
+        "3.6.0",
+        "3.6.0-3.1+deb12u1"
+      ],
+      "image": "debian@sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b",
+      "artifact": 18235200003
+    },
+    "arch-20261214": {
+      "job": 163213918564,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "8119cc2053934ad41e086f2819ee0181f87e6d7ebf0b477d4ab3c01b938b38e7",
+      "fish_log_versions": [
+        "4.9.3",
+        "4.9.3-1"
+      ],
+      "image": "archlinux@sha256:02487d5634a88ef78f93874fa4008dfd60c20cd785cb7dccb0757b130cf49662",
+      "artifact": 18234271653
+    },
+    "ubuntu-26.04": {
+      "job": 163213918578,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "aa2b642ead72dbd0ba6708a91833e3626049691fc44badad8c5c7f958bd0a33f",
+      "fish_log_versions": [
+        "4.2.1",
+        "4.2.1-3.2"
+      ],
+      "image": "ubuntu@sha256:59ece4bf6b7ecc5850550e13c2703fd252715fa4b0108bddb402651f68274c4c",
+      "artifact": 18234462193
+    },
+    "debian-13": {
+      "job": 163213918580,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "4f3f3ce0cb0e37deeb0b2b01e23ff57dc098e83758db2dd6d17a2f794524a634",
+      "fish_log_versions": [
+        "4.0.2",
+        "4.0.2-1"
+      ],
+      "image": "debian@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea",
+      "artifact": 18234875323
+    },
+    "ubuntu-24.04": {
+      "job": 163213918647,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "f7290581553d35e8a3872796dbe214eb1d2932f3b29e4c318b3fcb2b93f3f838",
+      "fish_log_versions": [
+        "3.7.0",
+        "3.7.0-1"
+      ],
+      "image": "ubuntu@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a",
+      "artifact": 18233149437
+    },
+    "ubuntu-22.04": {
+      "job": 163213918698,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "4e841f2c1b56e44289dd718e913c0c4206dfae40034194b11f44ab5f3998a867",
+      "fish_log_versions": [
+        "3.3.1",
+        "3.3.1+ds-3"
+      ],
+      "image": "ubuntu@sha256:9040fa528ca1bf83869d9572c53fa2047335e980ac5606774b369d3363d97591",
+      "artifact": 18234856472
+    }
+  },
+  "archive_in_logs": "513566cfd32d767cba8b59f9e8d39f4c9ec2055bc632e4444d209970393c47a9"
+}

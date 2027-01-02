@@ -1,0 +1,152 @@
+{
+  "current": {
+    "product": "69CADF73276652153A994D5D09D739700856C39343841DF3A25A2392699BD0D1",
+    "pwsh": "7.7.0",
+    "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+    "cases": [
+      {
+        "success": true,
+        "sha256": "19BC5BF69E1CD2CCAF137B1008B380D38296EB7D579A2B0BBF62155493AC7088",
+        "target": "direct_terminal",
+        "count": 60,
+        "name": "interrupt",
+        "attempted": 60,
+        "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "test_exe_sha256": "ec0afbc09d3bdb3829ff90e905f7917a278673e4750fcb2802e398543a528b56",
+        "same_helper_preserved": true
+      },
+      {
+        "success": true,
+        "sha256": "E18EC0460E1DE8D2BBD31754845574EC677522BB35B8567AA695EA1CCF1FB3E0",
+        "target": "direct_terminal",
+        "count": 60,
+        "name": "resize",
+        "attempted": 60,
+        "test": "direct_selected_frame_navigation_survives_resize_and_disconnect",
+        "test_exe_sha256": "2ab4dc5f63b542ad28116a8f1c30b5f972372ecee0f15c1404d2163499777071"
+      },
+      {
+        "success": true,
+        "sha256": "011092F69A2576491DAB348613D42265EDDEA9984E5B22E359E65227199096AF",
+        "target": "direct_terminal",
+        "count": 60,
+        "name": "history",
+        "attempted": 60,
+        "test": "direct_empty_up_keeps_native_history_until_a_real_edit",
+        "test_exe_sha256": "6089c6fdba8d6c310ba5039fde542e6307c4bffdeaadcd41f31b9f46830c5e33"
+      },
+      {
+        "success": true,
+        "sha256": "2EABE53A748903EE7B91F91DB45924BEC0D2210129770BF94132D5E98B0A14D4",
+        "target": "tools_terminal",
+        "count": 60,
+        "name": "timeout",
+        "attempted": 60,
+        "test": "hanging_version_and_help_leave_search_resize_and_exit_responsive",
+        "test_exe_sha256": "c6ee6d9f174575ade92fa85bd73f60ec754f384639192a2f97f4259e73fd47de"
+      }
+    ],
+    "commit": "740c8fa4060fa705f3210eab31f98e4c97745195",
+    "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+    "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+    "interrupt_sessions": {
+      "sessions": 120,
+      "success_readline_begins": 9,
+      "success_exit_code": 0,
+      "transport": "pipe",
+      "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+      "failures": [],
+      "sorted_trace_adapter_pairs_sha256": "81419950e886bb86efb19452c0f1319fcc335077639c8117bbd91d197cd4dccc"
+    }
+  },
+  "lts": {
+    "commit": "740c8fa4060fa705f3210eab31f98e4c97745195",
+    "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+    "product": "69CADF73276652153A994D5D09D739700856C39343841DF3A25A2392699BD0D1",
+    "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+    "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+    "cases": [
+      {
+        "target": "direct_terminal",
+        "success": true,
+        "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "count": 60,
+        "name": "interrupt",
+        "attempted": 60,
+        "sha256": "ADB6B7E81E75189DFDB88EC27A7117082090876CE822EBEA51954EBF2793D55C",
+        "test_exe_sha256": "c9ceed227a379583687541d61240c281f49d4db0603720abc94b7589d301f17f",
+        "same_helper_preserved": true
+      }
+    ],
+    "pwsh": "7.6.11",
+    "interrupt_sessions": {
+      "sessions": 120,
+      "success_readline_begins": 9,
+      "success_exit_code": 0,
+      "transport": "pipe",
+      "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+      "failures": [],
+      "sorted_trace_adapter_pairs_sha256": "75c38e1fd140e7e929bd2bf907e2f95ee0f73cab3d2b1daf3351df01bc28b0db"
+    }
+  },
+  "ps51-200": {
+    "product": "69CADF73276652153A994D5D09D739700856C39343841DF3A25A2392699BD0D1",
+    "cases": [
+      {
+        "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "count": 60,
+        "name": "interrupt",
+        "success": true,
+        "target": "direct_terminal",
+        "attempted": 60,
+        "sha256": "6A0AFA3E5E3929D2675B6AFD9C411E30490E5D29DB8568A28AE99D60016F7C60",
+        "test_exe_sha256": "f953cf332052c11fdd2248c7a2ad2b75c0c0424ca2f3ae8c78f95e39c9ef55a0",
+        "same_helper_preserved": true
+      }
+    ],
+    "psrl": "56B02111F8C59A67AA10A06C6DED3C014FBC4C0BEE485C51AB71D2D6D81C6D26",
+    "psrl_dll": "567E79982AC7C2BFF8924E6DCB9EA2742B5CB0C0F667DD0DB283910195CD3973",
+    "pwsh": "5.1.26100.10248",
+    "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+    "commit": "740c8fa4060fa705f3210eab31f98e4c97745195",
+    "interrupt_sessions": {
+      "sessions": 120,
+      "success_readline_begins": 9,
+      "success_exit_code": 0,
+      "transport": "pipe",
+      "editor_dll_sha256": "f682b26411783a7e77cf82f0b119ca3747781b3a6f9cd95bdc496022451f0957",
+      "failures": [],
+      "sorted_trace_adapter_pairs_sha256": "c175e82e4b7ef135f041924f6960fbf5599dd97d25a0fa50bd71a1aabb5cb568"
+    }
+  },
+  "ps51-245": {
+    "psrl_dll": "F8E3A5B7E3E8CAD2130CE10647564A2A0EA15D98DB8A0CC8D589F80154C108E2",
+    "commit": "740c8fa4060fa705f3210eab31f98e4c97745195",
+    "product": "69CADF73276652153A994D5D09D739700856C39343841DF3A25A2392699BD0D1",
+    "pwsh": "5.1.26100.10248",
+    "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+    "psrl": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+    "cases": [
+      {
+        "target": "direct_terminal",
+        "success": true,
+        "sha256": "F3C5AA43E2FF9827A899D04BF2AAC221457410F71C35A608A693F60FB72AFBBF",
+        "attempted": 60,
+        "name": "interrupt",
+        "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "count": 60,
+        "test_exe_sha256": "ea18b39a885e051e7f3b59f7e25962266ffc81161f2166b28455ea435d9bc29a",
+        "same_helper_preserved": true
+      }
+    ],
+    "interrupt_sessions": {
+      "sessions": 120,
+      "success_readline_begins": 9,
+      "success_exit_code": 0,
+      "transport": "pipe",
+      "editor_dll_sha256": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+      "failures": [],
+      "sorted_trace_adapter_pairs_sha256": "dd4d7dd5c6c91678eabc7e30766c7e398e8aea5e98c03bf89955958b26772f88"
+    }
+  }
+}

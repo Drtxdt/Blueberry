@@ -1,0 +1,4402 @@
+{
+  "source_commit": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+  "diagnostic_only": true,
+  "windows": {
+    "results": {
+      "diagnostic_only": true,
+      "package": {
+        "commit": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+        "zip": "FAE1EBA3EF415FF318564D889841470E9542558C87B9C5B06B3E0BCBEDAFB3ED",
+        "win": "A164136421386861D9BCEAD0EED89E06097F178C0D39E1D0AFBDCFF0B02066A8",
+        "tar": "460b27dbf946b58a9405c42d03e2cc94cb5bb5a1a4e3e005c3974753b9a500ba",
+        "linux": "4a6a855be55aea4f4a9d4797f5eb54c999b65f2a339d4c19ad13ba50c59900ff"
+      },
+      "os_cache_cleared": false,
+      "screen_sha256": "9923829F21D62530E6F67C3FCC336A5BC8D5BBE728704E57AE33E669AF81B847",
+      "editors": {
+        "ps7-2.4.5": {
+          "hot": {
+            "off": {
+              "sha256": "0647FD0C8BE80AEC16A44FA0CB152462B65DCE05D166C847EE67D4C7BDB3A4AF",
+              "p95": {
+                "root/cache_hit": [
+                  1.0790000000000002,
+                  1.1816000000000002,
+                  0.5197999999999999
+                ],
+                "root/cache_miss": [
+                  1.1385,
+                  1.2496,
+                  0.5634
+                ],
+                "git/cache_hit": [
+                  1.0824,
+                  1.1888,
+                  0.5339
+                ],
+                "git/cache_miss": [
+                  1.0727,
+                  1.1574,
+                  0.5876
+                ],
+                "cargo/cache_hit": [
+                  1.526,
+                  1.6108,
+                  0.5678000000000001
+                ],
+                "cargo/cache_miss": [
+                  1.5942,
+                  1.7156,
+                  0.5346
+                ],
+                "js/cache_hit": [
+                  1.1798,
+                  1.2451999999999999,
+                  0.5132
+                ],
+                "js/cache_miss": [
+                  1.0785,
+                  1.1403999999999999,
+                  0.5092
+                ],
+                "path/cache_hit": [
+                  0.9644,
+                  0.9816,
+                  0.5434
+                ],
+                "path/cache_miss": [
+                  0.9736,
+                  0.9935,
+                  0.58
+                ],
+                "fuzzy/cache_hit": [
+                  0.9536,
+                  0.9771999999999998,
+                  0.5733
+                ],
+                "fuzzy/cache_miss": [
+                  0.9446,
+                  0.9652999999999999,
+                  0.6527
+                ]
+              },
+              "failed": [],
+              "raw_sha256": "f17a96b011a69f53cff65ca4fa250877249c6048a6e1617ac4a80d0f7a4bd2df",
+              "over": [
+                0,
+                0,
+                0
+              ],
+              "samples_per_cell": 30,
+              "peak": [
+                1.5942,
+                1.7156,
+                0.6527
+              ]
+            },
+            "on": {
+              "sha256": "8805916E38889A0F5E615AEB6AED098912EF0C380ADEA9E0A7845BF0D7B00D4E",
+              "p95": {
+                "root/cache_hit": [
+                  1.1168,
+                  1.1908999999999998,
+                  0.5257999999999999
+                ],
+                "root/cache_miss": [
+                  1.089,
+                  1.1862000000000001,
+                  0.5274
+                ],
+                "git/cache_hit": [
+                  1.0515999999999999,
+                  1.1476,
+                  0.5756
+                ],
+                "git/cache_miss": [
+                  1.1782,
+                  1.2486000000000002,
+                  0.5434
+                ],
+                "cargo/cache_hit": [
+                  1.4666,
+                  1.5333,
+                  0.5504
+                ],
+                "cargo/cache_miss": [
+                  1.5347,
+                  1.6049,
+                  0.5836
+                ],
+                "js/cache_hit": [
+                  1.1676,
+                  1.2309,
+                  0.5317
+                ],
+                "js/cache_miss": [
+                  1.288,
+                  1.3687,
+                  0.5633
+                ],
+                "path/cache_hit": [
+                  0.9970999999999999,
+                  1.042,
+                  0.6040000000000001
+                ],
+                "path/cache_miss": [
+                  0.939,
+                  0.9797,
+                  0.5762
+                ],
+                "fuzzy/cache_hit": [
+                  0.9931,
+                  1.0275,
+                  0.5375
+                ],
+                "fuzzy/cache_miss": [
+                  0.9519,
+                  0.9953,
+                  0.5172
+                ]
+              },
+              "failed": [],
+              "raw_sha256": "34b2597a6bf081960d2d67119b5073450c523a4740addcdff84b87badde8c882",
+              "over": [
+                0,
+                0,
+                0
+              ],
+              "samples_per_cell": 30,
+              "peak": [
+                1.5347,
+                1.6049,
+                0.6040000000000001
+              ]
+            }
+          },
+          "startup": {
+            "cold-direct": {
+              "sha256": "8C0B497FFFE05315AA94F35E10CFF3260DB8F6005B5FD39795DDAE48D4FB9BDD",
+              "median": 30.88949999999997,
+              "over50": 2,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 492.0002,
+              "candidate_p50_ms": 522.2216,
+              "paired_peak_ms": 683.066,
+              "paired_prompt_p50_ms": 32.2705,
+              "after_prompt_p50_ms": -3.74965,
+              "plain_first_p50_ms": 30.0784,
+              "candidate_first_p50_ms": 31.7006
+            },
+            "cold-profile": {
+              "sha256": "0CEC9C45FDE497195207ED4FA836C4CF2225024B9D598688F0CFF71FA2657502",
+              "median": 4.725249999999988,
+              "over50": 2,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 499.88535,
+              "candidate_p50_ms": 506.508,
+              "paired_peak_ms": 90.03270000000003,
+              "paired_prompt_p50_ms": 10.26595,
+              "after_prompt_p50_ms": -5.10775,
+              "plain_first_p50_ms": -1.6545,
+              "candidate_first_p50_ms": 11.105
+            },
+            "warm-direct": {
+              "sha256": "F6E79606EAEB42E0E29D7B92B44C9B844A7D87DC23F1016B96680633A4E32A7E",
+              "median": 15.663449999999955,
+              "over50": 2,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 501.22055,
+              "candidate_p50_ms": 524.4181,
+              "paired_peak_ms": 86.43919999999997,
+              "paired_prompt_p50_ms": 19.663,
+              "after_prompt_p50_ms": -4.1443,
+              "plain_first_p50_ms": 25.3041,
+              "candidate_first_p50_ms": 14.9414
+            },
+            "warm-profile": {
+              "sha256": "0C45DE58407D03553A1C245D4697963CF5DFD0A16CB5D32A1C8F6D9B463BA793",
+              "median": -0.41730000000001155,
+              "over50": 1,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 499.7755,
+              "candidate_p50_ms": 500.0994,
+              "paired_peak_ms": 55.537800000000004,
+              "paired_prompt_p50_ms": 3.83475,
+              "after_prompt_p50_ms": -4.62375,
+              "plain_first_p50_ms": 4.7289,
+              "candidate_first_p50_ms": -5.5038
+            }
+          },
+          "shell": "7.7.0",
+          "editor": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+          "conpty": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+          "idle": {
+            "sha256": "C15E7AB11897E25D7458F645534EA9470EB1DEF22DA8A3CEBE43CEB70A105DBB",
+            "cpu": 0.05164934847759885,
+            "passed": true,
+            "elapsed_seconds": 30.2520757
+          }
+        },
+        "ps51-2.0.0": {
+          "hot": {
+            "off": {
+              "sha256": "DD9DDB1871D3D1E3A528B579BF8CAF927C2A3687B7F2083BB58423F99DD73D66",
+              "p95": {
+                "root/cache_hit": [
+                  1.4788,
+                  1.564,
+                  0.49450000000000005
+                ],
+                "root/cache_miss": [
+                  1.217,
+                  1.2808,
+                  0.4706
+                ],
+                "git/cache_hit": [
+                  1.1569,
+                  1.2364,
+                  0.43560000000000004
+                ],
+                "git/cache_miss": [
+                  1.0778999999999999,
+                  1.1654,
+                  0.48319999999999996
+                ],
+                "cargo/cache_hit": [
+                  1.456,
+                  1.5201,
+                  0.48879999999999996
+                ],
+                "cargo/cache_miss": [
+                  1.3657000000000001,
+                  1.4716,
+                  0.4512
+                ],
+                "js/cache_hit": [
+                  1.1794,
+                  1.2723,
+                  0.45649999999999996
+                ],
+                "js/cache_miss": [
+                  1.1492,
+                  1.25,
+                  0.45649999999999996
+                ],
+                "path/cache_hit": [
+                  0.9827,
+                  1.0029,
+                  0.5178999999999999
+                ],
+                "path/cache_miss": [
+                  1.0256,
+                  1.0478,
+                  0.5002
+                ],
+                "fuzzy/cache_hit": [
+                  1.0166000000000002,
+                  1.0357999999999998,
+                  0.4946
+                ],
+                "fuzzy/cache_miss": [
+                  1.0455,
+                  1.0631,
+                  0.5957
+                ]
+              },
+              "failed": [],
+              "raw_sha256": "30802e603316b3dd03813bbb4cdeb65f334c5f640206b6764a5f870b5760b89b",
+              "over": [
+                0,
+                0,
+                0
+              ],
+              "samples_per_cell": 30,
+              "peak": [
+                1.4788,
+                1.564,
+                0.5957
+              ]
+            },
+            "on": {
+              "sha256": "B289E2AFAAA3E4100688975AE66463939DE9D68A935D7D5A5E9155A50308021B",
+              "p95": {
+                "root/cache_hit": [
+                  1.1386,
+                  1.2194,
+                  0.4643
+                ],
+                "root/cache_miss": [
+                  1.1518,
+                  1.2371999999999999,
+                  0.5063
+                ],
+                "git/cache_hit": [
+                  1.1405,
+                  1.2672,
+                  0.4101
+                ],
+                "git/cache_miss": [
+                  1.1835,
+                  1.2662,
+                  0.4237
+                ],
+                "cargo/cache_hit": [
+                  1.7248999999999999,
+                  1.8001,
+                  0.4268
+                ],
+                "cargo/cache_miss": [
+                  1.6074,
+                  1.6929,
+                  0.4861
+                ],
+                "js/cache_hit": [
+                  1.2051,
+                  1.2738,
+                  0.4133
+                ],
+                "js/cache_miss": [
+                  1.1003,
+                  1.1642,
+                  0.4145
+                ],
+                "path/cache_hit": [
+                  0.9259999999999999,
+                  0.9609,
+                  0.5206
+                ],
+                "path/cache_miss": [
+                  1.0024000000000002,
+                  1.0423,
+                  0.5009
+                ],
+                "fuzzy/cache_hit": [
+                  0.9543,
+                  0.992,
+                  0.472
+                ],
+                "fuzzy/cache_miss": [
+                  1.0188000000000001,
+                  1.0525,
+                  0.4688
+                ]
+              },
+              "failed": [],
+              "raw_sha256": "815b5ac820188a555206fe13b8b05a12f52f89826694b4fc80d08370d9953f04",
+              "over": [
+                0,
+                0,
+                0
+              ],
+              "samples_per_cell": 30,
+              "peak": [
+                1.7248999999999999,
+                1.8001,
+                0.5206
+              ]
+            }
+          },
+          "startup": {
+            "cold-direct": {
+              "sha256": "00F4CAEA4F148795BCD6CA989440D8401A8FA13EE8C61BA2F0083EA3F2D63EDD",
+              "median": 22.210649999999987,
+              "over50": 1,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 363.45735,
+              "candidate_p50_ms": 382.7217,
+              "paired_peak_ms": 669.1941000000002,
+              "paired_prompt_p50_ms": 29.76945,
+              "after_prompt_p50_ms": -8.84135,
+              "plain_first_p50_ms": 33.9418,
+              "candidate_first_p50_ms": -0.5287
+            },
+            "cold-profile": {
+              "sha256": "87497D4BAAD79A3CB71CBD9AA3BD704755929F21B722D6DCE8022DAA40C47234",
+              "median": 18.898950000000013,
+              "over50": 2,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 343.75065,
+              "candidate_p50_ms": 362.07105,
+              "paired_peak_ms": 87.80579999999998,
+              "paired_prompt_p50_ms": 28.4458,
+              "after_prompt_p50_ms": -7.61405,
+              "plain_first_p50_ms": 34.8823,
+              "candidate_first_p50_ms": 10.7061
+            },
+            "warm-direct": {
+              "sha256": "9632F2430D05B1D556C851CDED0955BCC8471ECE0B139595A91E0F9E49FDB841",
+              "median": 11.937299999999993,
+              "over50": 1,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 358.7721,
+              "candidate_p50_ms": 374.8304,
+              "paired_peak_ms": 50.03219999999999,
+              "paired_prompt_p50_ms": 22.36355,
+              "after_prompt_p50_ms": -9.2916,
+              "plain_first_p50_ms": 34.3009,
+              "candidate_first_p50_ms": 9.0512
+            },
+            "warm-profile": {
+              "sha256": "23E4C9F951E52FBE4E316C60BDEC2E921730C4F40B1E61B6C0E914C15290891C",
+              "median": 13.65625,
+              "over50": 1,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 345.65905,
+              "candidate_p50_ms": 358.9221,
+              "paired_peak_ms": 70.59780000000006,
+              "paired_prompt_p50_ms": 23.73235,
+              "after_prompt_p50_ms": -9.96035,
+              "plain_first_p50_ms": 40.2708,
+              "candidate_first_p50_ms": -6.3857
+            }
+          },
+          "shell": "5.1.26100.10248",
+          "editor": "1ccf696da4c46b15566d68163e524714f47bb229afcb41dec3c95681db67cc4a",
+          "conpty": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+          "idle": {
+            "sha256": "1B2ACEBDDBA6262C3C371A802204D82FDA2A4F4E926AE770770F115C2C722912",
+            "cpu": 0.10326022227626927,
+            "passed": true,
+            "elapsed_seconds": 30.2633476
+          }
+        },
+        "ps51-2.4.5": {
+          "hot": {
+            "off": {
+              "sha256": "D566D0ACCFE3D4AB39C9B094EC18C3A7F2D5FD65B91E2FBDE30ADCCFC4AA577E",
+              "p95": {
+                "root/cache_hit": [
+                  1.2653,
+                  1.3925999999999998,
+                  0.499
+                ],
+                "root/cache_miss": [
+                  1.1203,
+                  1.2177,
+                  0.49299999999999994
+                ],
+                "git/cache_hit": [
+                  1.3370000000000002,
+                  1.4173,
+                  0.5176000000000001
+                ],
+                "git/cache_miss": [
+                  1.0478,
+                  1.1258,
+                  0.431
+                ],
+                "cargo/cache_hit": [
+                  1.4282,
+                  1.4890999999999999,
+                  0.49549999999999994
+                ],
+                "cargo/cache_miss": [
+                  1.4511999999999998,
+                  1.5154999999999998,
+                  0.5545
+                ],
+                "js/cache_hit": [
+                  1.026,
+                  1.1289,
+                  0.4125
+                ],
+                "js/cache_miss": [
+                  1.0411000000000001,
+                  1.1034,
+                  0.4334
+                ],
+                "path/cache_hit": [
+                  0.9269999999999999,
+                  0.9534,
+                  0.5057
+                ],
+                "path/cache_miss": [
+                  0.8709,
+                  0.8881,
+                  0.508
+                ],
+                "fuzzy/cache_hit": [
+                  0.9436,
+                  0.9726,
+                  0.43110000000000004
+                ],
+                "fuzzy/cache_miss": [
+                  0.9058,
+                  0.9216,
+                  0.4271
+                ]
+              },
+              "failed": [],
+              "raw_sha256": "0a19cb5d8bcade6815aca0c009328fdce2cf2bf5fa8f361b4b87ef76b39f478c",
+              "over": [
+                0,
+                0,
+                0
+              ],
+              "samples_per_cell": 30,
+              "peak": [
+                1.4511999999999998,
+                1.5154999999999998,
+                0.5545
+              ]
+            },
+            "on": {
+              "sha256": "D30474320BCA7A888F4CFFE60155DED753C87EC2D76387D4819C949D28C4B46B",
+              "p95": {
+                "root/cache_hit": [
+                  1.1492,
+                  1.2348000000000001,
+                  0.4326
+                ],
+                "root/cache_miss": [
+                  1.0481,
+                  1.1396,
+                  0.42410000000000003
+                ],
+                "git/cache_hit": [
+                  1.121,
+                  1.2586,
+                  0.4611
+                ],
+                "git/cache_miss": [
+                  1.121,
+                  1.2288,
+                  0.4149
+                ],
+                "cargo/cache_hit": [
+                  1.4218,
+                  1.4927,
+                  0.44680000000000003
+                ],
+                "cargo/cache_miss": [
+                  1.5506,
+                  1.6268,
+                  0.4506
+                ],
+                "js/cache_hit": [
+                  1.0887,
+                  1.1904000000000001,
+                  0.448
+                ],
+                "js/cache_miss": [
+                  1.0289,
+                  1.1058000000000001,
+                  0.429
+                ],
+                "path/cache_hit": [
+                  0.944,
+                  0.9962000000000001,
+                  0.49660000000000004
+                ],
+                "path/cache_miss": [
+                  0.9655,
+                  1.004,
+                  0.5594
+                ],
+                "fuzzy/cache_hit": [
+                  0.9032,
+                  0.9506,
+                  0.47409999999999997
+                ],
+                "fuzzy/cache_miss": [
+                  0.9634,
+                  1.0084,
+                  0.4414
+                ]
+              },
+              "failed": [],
+              "raw_sha256": "f639d0415fa4112eb5a91cdb42b683f8cfeb07133abcbdb2705f80865ebe7749",
+              "over": [
+                0,
+                0,
+                0
+              ],
+              "samples_per_cell": 30,
+              "peak": [
+                1.5506,
+                1.6268,
+                0.5594
+              ]
+            }
+          },
+          "startup": {
+            "cold-direct": {
+              "sha256": "2129135E85C7FA3BBC892A7A689A1B3BA930244D1A6DB834D92BD0240FA1AD81",
+              "median": 23.44790000000006,
+              "over50": 4,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 396.13345,
+              "candidate_p50_ms": 415.4349,
+              "paired_peak_ms": 600.6762000000001,
+              "paired_prompt_p50_ms": 39.50165,
+              "after_prompt_p50_ms": -12.27925,
+              "plain_first_p50_ms": 58.572,
+              "candidate_first_p50_ms": -10.7491
+            },
+            "cold-profile": {
+              "sha256": "7E70CB8DD9B7302B7E874015AD83CDA642BB1063E82343DCBCFF6F6474D7EB4A",
+              "median": 2.119550000000004,
+              "over50": 1,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 378.2713,
+              "candidate_p50_ms": 383.7239,
+              "paired_peak_ms": 113.22260000000006,
+              "paired_prompt_p50_ms": 12.5156,
+              "after_prompt_p50_ms": -6.87575,
+              "plain_first_p50_ms": 21.461,
+              "candidate_first_p50_ms": -4.9701
+            },
+            "warm-direct": {
+              "sha256": "D71940A292F8E11E8C08CF20DCB672D54D2AD1B86D54D0F37E64844F27EDF756",
+              "median": 10.91360000000003,
+              "over50": 0,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 389.2381,
+              "candidate_p50_ms": 396.4549,
+              "paired_peak_ms": 34.19050000000004,
+              "paired_prompt_p50_ms": 25.8699,
+              "after_prompt_p50_ms": -12.9226,
+              "plain_first_p50_ms": 30.5938,
+              "candidate_first_p50_ms": -11.181
+            },
+            "warm-profile": {
+              "sha256": "0AE0F5654D741893C49561A72DC6FAFB375D93A5FA4249D2BB29EEA112F08F6A",
+              "median": -12.475349999999992,
+              "over50": 1,
+              "passed": true,
+              "pairs": 10,
+              "plain_p50_ms": 384.8923,
+              "candidate_p50_ms": 382.14475,
+              "paired_peak_ms": 93.00309999999996,
+              "paired_prompt_p50_ms": 0.75215,
+              "after_prompt_p50_ms": -11.0685,
+              "plain_first_p50_ms": 14.4936,
+              "candidate_first_p50_ms": -14.7304
+            }
+          },
+          "shell": "5.1.26100.10248",
+          "editor": "cc78cb6fad2a7090ba0c7c1e480f543c6e5881021d04ce73a49a4343df5e0796",
+          "conpty": "02b07b349af66d801159bdf9e440d4a1ce78bb951f37fc8609731665afdae7ee",
+          "idle": {
+            "sha256": "5516DFD9C8F5B2B0AA7D9BB15A93DB48A2CB131042792694053D2931674AFACF",
+            "cpu": 0.05158521480651296,
+            "passed": true,
+            "elapsed_seconds": 30.2896868
+          }
+        }
+      }
+    },
+    "host": {
+      "diagnostic_only": true,
+      "commit": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+      "source_sha256": "bbad1ce1b71cc36199b2952a69cc96b1055b68e31713dd2c5e32e019b7c55c18",
+      "collector_sha256": "ef0d5f196cb73a36ec04938ab51d7147e0d3a480b89b1979fd42bf999589debb",
+      "series": {
+        "ps7-2.4.5": {
+          "off": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 10.737,
+            "sha256": "8814ea7abb44bce9002149d6acceb15506d296c840f47cbe32b0dae69d2dddf1",
+            "probe_sha256": "0647fd0c8be80aec16a44fa0cb152462b65dce05d166c847ee67d4c7bdb3a4af"
+          },
+          "on": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 10.622,
+            "sha256": "61bbf568fba4ab7d6642622fd4be92d26ec73efd25def01488e6fcc81bd3be8a",
+            "probe_sha256": "8805916e38889a0f5e615aeb6aed098912ef0c380adea9e0a7845bf0d7b00d4e"
+          },
+          "cold-direct": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.38,
+            "sha256": "b9fff3ba2a274b5893a9bfa922b027dff388917d861fc0018ed1e9bc85aa7ed7",
+            "probe_sha256": "8c0b497fffe05315aa94f35e10cff3260db8f6005b5fd39795ddae48d4fb9bdd"
+          },
+          "cold-profile": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.219,
+            "sha256": "fbe67565442581f5e11f5e73735605dd47e65b3dc43fc607c9ce45d18ceaccbb",
+            "probe_sha256": "0cec9c45fde497195207ed4fa836c4cf2225024b9d598688f0cff71fa2657502"
+          },
+          "warm-direct": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.723,
+            "sha256": "8ab97af62a3a78c459605985f0b61b0029b871c312203e2b3d9d0c0786c6ccf9",
+            "probe_sha256": "f6e79606eaeb42e0e29d7b92b44c9b844a7d87dc23f1016b96680633a4e32a7e"
+          },
+          "warm-profile": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.763,
+            "sha256": "eae3aa60f138fd9ba43ffa500904534f07c5cdf89b5ea823aac16346a53bd615",
+            "probe_sha256": "0c45de58407d03553a1c245d4697963cf5dfd0a16cb5d32a1c8f6d9b463ba793"
+          },
+          "idle": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 9.763,
+            "sha256": "8cd195b7048353466fd33f7ad581f4b91663898e9d3f832079540cfb515d241a",
+            "probe_sha256": "c15e7ab11897e25d7458f645534ea9470eb1def22da8a3cebe43ceb70a105dbb"
+          }
+        },
+        "ps51-2.0.0": {
+          "off": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.47,
+            "sha256": "7015d680584e6f360799da4b23fe62060db37a9c61cb555aff5f57018cc57894",
+            "probe_sha256": "dd9ddb1871d3d1e3a528b579bf8caf927c2a3687b7f2083bb58423f99dd73d66"
+          },
+          "on": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 10.907,
+            "sha256": "016337dffa6e7cbaca75808de8b1dc6b7b758c8e9d7ea06f7fe831ef79331044",
+            "probe_sha256": "b289e2afaaa3e4100688975ae66463939de9d68a935d7d5a5e9155a50308021b"
+          },
+          "cold-direct": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 14.671,
+            "sha256": "d3533c4414bd9dfae5e5b09277db5980681526d2f937c69723d3b1fa91a197f1",
+            "probe_sha256": "00f4caea4f148795bcd6ca989440d8401a8fa13ee8c61ba2f0083ea3f2d63edd"
+          },
+          "cold-profile": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 16.103,
+            "sha256": "bcd28c1b9037aeb27821fb17f9395df6c101b9c9fe1d5b65ad961ee1457e8bd2",
+            "probe_sha256": "87497d4baad79a3cb71cbd9aa3bd704755929f21b722d6dce8022daa40c47234"
+          },
+          "warm-direct": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 15.553,
+            "sha256": "bb7d1399116561ea7c6b6e1ecea29f3010c41ddc1dc87b6ca1f810e4bdb75bcc",
+            "probe_sha256": "9632f2430d05b1d556c851cded0955bcc8471ece0b139595a91e0f9e49fdb841"
+          },
+          "warm-profile": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 18.005,
+            "sha256": "9ded423cbae2b9e3bf1e6f36b47a7a81278d378555f5045937d422dbab7000d7",
+            "probe_sha256": "23e4c9f951e52fbe4e316c60bdec2e921730c4f40b1e61b6c0e914c15290891c"
+          },
+          "idle": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 7.391,
+            "sha256": "89972ed6a6ad2b888c660d17bb88f369eff326cf3ffd5d102b36edadaac839a8",
+            "probe_sha256": "1b2acebddba6262c3c371a802204d82fda2a4f4e926ae770770f115c2c722912"
+          }
+        },
+        "ps51-2.4.5": {
+          "off": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.628,
+            "sha256": "0e669fb9ca60858e6804fe19f21438a6cc3e2d52096a7986a98b62e43e479290",
+            "probe_sha256": "d566d0accfe3d4ab39c9b094ec18c3a7f2d5fd65b91e2fbde30adccfc4aa577e"
+          },
+          "on": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.321,
+            "sha256": "c1f11d0d2ca2ba0e35fe84aee5851eda34c78f358b051282d7749af025e2f968",
+            "probe_sha256": "d30474320bca7a888f4cffe60155ded753c87ec2d76387d4819c949d28c4b46b"
+          },
+          "cold-direct": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 12.41,
+            "sha256": "7d9be4d53d8aaf10920356e34678df6fc915f5e74dfdce4901bae577cd0ed7d7",
+            "probe_sha256": "2129135e85c7fa3bbc892a7a689a1b3ba930244d1a6db834d92bd0240fa1ad81"
+          },
+          "cold-profile": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.189,
+            "sha256": "e59f4498dd9927d30dac63fe77c6d5d0f35f540ca2d567c698ac70dd3c908259",
+            "probe_sha256": "7e70cb8dd9b7302b7e874015ad83cda642bb1063e82343dcbcff6f6474d7eb4a"
+          },
+          "warm-direct": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 11.867,
+            "sha256": "b7a1fda0963481e6562ad2a3244c93946f17a96f51d0e08d4817ea4867c03f81",
+            "probe_sha256": "d71940a292f8e11e8c08cf20dcb672d54d2ad1b86d54d0f37e64844f27edf756"
+          },
+          "warm-profile": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 13.788,
+            "sha256": "08cf94f6430063ffb7194b169f3aee423ffff781e2e4ed73dadffd1dc6b281c9",
+            "probe_sha256": "0ae0f5654d741893c49561a72dc6fafb375d93a5fa4249d2bb29eea112f08f6a"
+          },
+          "idle": {
+            "diagnostic_only": true,
+            "completed": true,
+            "start": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "end": {
+              "supply": "ac",
+              "energy_saver": false,
+              "configured": "performance",
+              "overlay": "efficiency"
+            },
+            "system_cpu_percent": 7.501,
+            "sha256": "762fc46c3a4fdc5108f720d5aa3393d0fc418fa804b32e7974a54357aa57b7b7",
+            "probe_sha256": "5516dfd9c8f5b2b0aa7d9bb15a93db48a2cb131042792694053d2931674afacf"
+          }
+        }
+      }
+    },
+    "over_limits": {
+      "first_cells": 0,
+      "first_samples": 0,
+      "complete_cells": 0,
+      "complete_samples": 0,
+      "navigation_cells": 0,
+      "navigation_samples": 0,
+      "echo": 0,
+      "post": 0,
+      "startup_pairs_over_50": 18,
+      "startup_failed": 0
+    },
+    "slow_first_by_stage": {
+      "native_repeat_count": 324,
+      "native_repeat_over8": 0,
+      "echo_only": 0,
+      "neither": 0,
+      "both": 0,
+      "after_echo_only": 0
+    },
+    "native_echo": {
+      "ps7-2.4.5/off": {
+        "all_count": 60,
+        "all_median_ms": 3.3701499999999998,
+        "all_over8": 6,
+        "repeat_median_ms": 3.315
+      },
+      "ps7-2.4.5/on": {
+        "all_count": 60,
+        "all_median_ms": 3.47605,
+        "all_over8": 6,
+        "repeat_median_ms": 3.38565
+      },
+      "ps51-2.0.0/off": {
+        "all_count": 60,
+        "all_median_ms": 3.6423500000000004,
+        "all_over8": 6,
+        "repeat_median_ms": 3.56735
+      },
+      "ps51-2.0.0/on": {
+        "all_count": 60,
+        "all_median_ms": 4.316750000000001,
+        "all_over8": 6,
+        "repeat_median_ms": 4.222300000000001
+      },
+      "ps51-2.4.5/off": {
+        "all_count": 60,
+        "all_median_ms": 3.3044,
+        "all_over8": 6,
+        "repeat_median_ms": 3.19575
+      },
+      "ps51-2.4.5/on": {
+        "all_count": 60,
+        "all_median_ms": 3.182,
+        "all_over8": 6,
+        "repeat_median_ms": 3.15795
+      }
+    }
+  },
+  "wsl": {
+    "summary": {
+      "diagnostic_only": true,
+      "commit": "ff06b0c51c47570b7518acae72922ef01be9bbf7",
+      "package": "74281e6c2705b884764e7daceed0e31beef425583bf6e4f267db5f72afb19076",
+      "editors": {
+        "fish-auto": {
+          "raw_sha256": "c4176d3de3ff14af9ce9c9b0f0fc891bf348ebf84d77aae94fbeda2004c0d947",
+          "startup_ms": {
+            "cold": 12.075923000000001,
+            "warm": 4.087142500000002
+          },
+          "idle_percent": {
+            "cold": 0.0,
+            "warm": 0.0
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                5.744078,
+                5.744078,
+                2.647631
+              ],
+              "git": [
+                7.528309,
+                7.528309,
+                2.189026
+              ],
+              "cargo": [
+                11.803534,
+                11.803534,
+                1.888267
+              ],
+              "js": [
+                6.068156,
+                6.068156,
+                1.801391
+              ],
+              "path": [
+                6.154302,
+                6.154302,
+                1.865291
+              ],
+              "fuzzy": [
+                3.673552,
+                3.673552,
+                2.051255
+              ]
+            },
+            "warm": {
+              "root": [
+                5.514744,
+                5.514744,
+                2.036052
+              ],
+              "git": [
+                8.386765,
+                8.386765,
+                2.084222
+              ],
+              "cargo": [
+                10.669182,
+                10.669182,
+                1.777956
+              ],
+              "js": [
+                5.611747,
+                5.611747,
+                1.764835
+              ],
+              "path": [
+                5.602717,
+                5.602717,
+                1.788046
+              ],
+              "fuzzy": [
+                3.521611,
+                3.521611,
+                2.009121
+              ]
+            }
+          },
+          "passed": false
+        },
+        "fish": {
+          "raw_sha256": "b41c52f18fc2d4eb004b219f87cb7d20b8f9db06ddf51996b9954c5ea03fb3fe",
+          "startup_ms": {
+            "cold": 6.396951499999998,
+            "warm": 2.311186000000001
+          },
+          "idle_percent": {
+            "cold": 0.0,
+            "warm": 0.0
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                4.688112,
+                4.688112,
+                0.90682
+              ],
+              "git": [
+                6.71435,
+                6.71435,
+                0.782039
+              ],
+              "cargo": [
+                4.851018,
+                4.851018,
+                0.760264
+              ],
+              "js": [
+                4.644296,
+                4.644296,
+                0.686509
+              ],
+              "path": [
+                5.121896,
+                5.121896,
+                0.834446
+              ],
+              "fuzzy": [
+                4.886564,
+                4.886564,
+                0.738847
+              ]
+            },
+            "warm": {
+              "root": [
+                4.990063,
+                4.990063,
+                0.694055
+              ],
+              "git": [
+                7.335578,
+                7.335578,
+                0.71465
+              ],
+              "cargo": [
+                4.197317,
+                4.197317,
+                0.646938
+              ],
+              "js": [
+                4.462124,
+                4.462124,
+                0.657588
+              ],
+              "path": [
+                4.847054,
+                4.847054,
+                0.720179
+              ],
+              "fuzzy": [
+                5.146249,
+                5.146249,
+                0.749986
+              ]
+            }
+          },
+          "passed": true
+        },
+        "bash-auto": {
+          "raw_sha256": "75a9e9c35d080aff2549c09400ad090b65d002102b7b552620fa816227a52d8b",
+          "startup_ms": {
+            "cold": 7.489563,
+            "warm": 11.387207499999999
+          },
+          "idle_percent": {
+            "cold": 0.0,
+            "warm": 0.0
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                2.55833,
+                2.55833,
+                0.947663
+              ],
+              "git": [
+                2.472704,
+                2.472704,
+                1.006015
+              ],
+              "cargo": [
+                2.876856,
+                2.876856,
+                0.938219
+              ],
+              "js": [
+                2.519687,
+                2.519687,
+                0.905489
+              ],
+              "path": [
+                2.466075,
+                2.466075,
+                0.816112
+              ],
+              "fuzzy": [
+                2.501437,
+                2.501437,
+                0.79514
+              ]
+            },
+            "warm": {
+              "root": [
+                2.74885,
+                2.74885,
+                0.985358
+              ],
+              "git": [
+                2.842488,
+                2.842488,
+                1.17054
+              ],
+              "cargo": [
+                2.643875,
+                2.643875,
+                1.067192
+              ],
+              "js": [
+                2.623772,
+                2.623772,
+                1.099707
+              ],
+              "path": [
+                2.781611,
+                2.781611,
+                1.342206
+              ],
+              "fuzzy": [
+                2.74194,
+                2.74194,
+                1.077107
+              ]
+            }
+          },
+          "passed": true
+        },
+        "zle": {
+          "raw_sha256": "1072f1980992a1d042b13d93a6a857b28b34f02f95b742ccb04e11bf48f68380",
+          "startup_ms": {
+            "cold": 10.366721,
+            "warm": 7.137024499999999
+          },
+          "idle_percent": {
+            "cold": 0.0,
+            "warm": 0.0
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                3.069166,
+                3.069166,
+                1.635987
+              ],
+              "git": [
+                3.955711,
+                3.955711,
+                1.623852
+              ],
+              "cargo": [
+                4.004012,
+                4.004012,
+                1.660171
+              ],
+              "js": [
+                2.725002,
+                2.725002,
+                1.479814
+              ],
+              "path": [
+                3.278593,
+                3.278593,
+                1.720692
+              ],
+              "fuzzy": [
+                2.419654,
+                2.419654,
+                1.957477
+              ]
+            },
+            "warm": {
+              "root": [
+                2.717735,
+                2.717735,
+                1.527954
+              ],
+              "git": [
+                2.880234,
+                2.880234,
+                1.400515
+              ],
+              "cargo": [
+                3.838134,
+                3.838134,
+                1.371992
+              ],
+              "js": [
+                2.694338,
+                2.694338,
+                1.383158
+              ],
+              "path": [
+                2.337953,
+                2.337953,
+                1.289681
+              ],
+              "fuzzy": [
+                1.756411,
+                1.756411,
+                1.25764
+              ]
+            }
+          },
+          "passed": true
+        },
+        "bash": {
+          "raw_sha256": "4f81d95621772b3fe6ed2151aa79b3fb2c1d2e9460549c56d1481f6b3f4f06c0",
+          "startup_ms": {
+            "cold": 5.6379395,
+            "warm": 5.58191
+          },
+          "idle_percent": {
+            "cold": 0.0,
+            "warm": 0.0
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                4.308821,
+                4.308821,
+                0.446524
+              ],
+              "git": [
+                3.730869,
+                3.730869,
+                0.488103
+              ],
+              "cargo": [
+                4.677643,
+                4.677643,
+                0.541216
+              ],
+              "js": [
+                4.503373,
+                4.503373,
+                0.568477
+              ],
+              "path": [
+                4.592218,
+                4.592218,
+                0.536552
+              ],
+              "fuzzy": [
+                4.633917,
+                4.633917,
+                0.469304
+              ]
+            },
+            "warm": {
+              "root": [
+                5.923879,
+                5.923879,
+                0.693694
+              ],
+              "git": [
+                5.050595,
+                5.050595,
+                0.74197
+              ],
+              "cargo": [
+                5.673863,
+                5.673863,
+                0.690964
+              ],
+              "js": [
+                5.425219,
+                5.425219,
+                0.796162
+              ],
+              "path": [
+                5.736475,
+                5.736475,
+                0.666319
+              ],
+              "fuzzy": [
+                6.040297,
+                6.040297,
+                0.766845
+              ]
+            }
+          },
+          "passed": true
+        },
+        "zsh": {
+          "raw_sha256": "7e6832e184a89b1650961800e9dbe4e74b668f17fed71c9945502340193ede41",
+          "startup_ms": {
+            "cold": 2.690496,
+            "warm": 5.727501499999999
+          },
+          "idle_percent": {
+            "cold": 0.0,
+            "warm": 0.0
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                5.966048,
+                5.966048,
+                0.848288
+              ],
+              "git": [
+                5.796299,
+                5.796299,
+                0.694254
+              ],
+              "cargo": [
+                5.537974,
+                5.537974,
+                0.835484
+              ],
+              "js": [
+                5.446646,
+                5.446646,
+                0.624316
+              ],
+              "path": [
+                5.506874,
+                5.506874,
+                0.654044
+              ],
+              "fuzzy": [
+                5.986114,
+                5.986114,
+                0.691574
+              ]
+            },
+            "warm": {
+              "root": [
+                5.844731,
+                5.844731,
+                0.678494
+              ],
+              "git": [
+                5.457792,
+                5.457792,
+                0.770956
+              ],
+              "cargo": [
+                5.460708,
+                5.460708,
+                0.566237
+              ],
+              "js": [
+                5.935883,
+                5.935883,
+                0.901462
+              ],
+              "path": [
+                5.535527,
+                5.535527,
+                0.706361
+              ],
+              "fuzzy": [
+                5.840643,
+                5.840643,
+                0.652061
+              ]
+            }
+          },
+          "passed": true
+        },
+        "pwsh-auto": {
+          "raw_sha256": "7663823b133c7a8d6b6390a2f44b18cf6655316b205420192bebb3cb218bfcd0",
+          "startup_ms": {
+            "cold": 4.5915364999999895,
+            "warm": -9.852712499999967
+          },
+          "idle_percent": {
+            "cold": 0.06659805343383365,
+            "warm": 0.033209578284863144
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                1.976147,
+                1.976147,
+                1.23834
+              ],
+              "git": [
+                1.803602,
+                1.803602,
+                1.36565
+              ],
+              "cargo": [
+                1.92433,
+                1.92433,
+                0.630017
+              ],
+              "js": [
+                1.788615,
+                1.788615,
+                1.089546
+              ],
+              "path": [
+                1.764941,
+                1.764941,
+                0.810192
+              ],
+              "fuzzy": [
+                1.720427,
+                1.720427,
+                0.730989
+              ]
+            },
+            "warm": {
+              "root": [
+                2.374064,
+                2.374064,
+                1.241477
+              ],
+              "git": [
+                2.369338,
+                2.369338,
+                0.919002
+              ],
+              "cargo": [
+                2.804702,
+                2.804702,
+                0.911002
+              ],
+              "js": [
+                2.272091,
+                2.272091,
+                1.28059
+              ],
+              "path": [
+                2.805671,
+                2.805671,
+                1.403845
+              ],
+              "fuzzy": [
+                2.350806,
+                2.350806,
+                1.265829
+              ]
+            }
+          },
+          "passed": true
+        },
+        "pwsh": {
+          "raw_sha256": "dfdc5beb921529c13f5156dac93dd86f1a4da03f74d0da7fa64f1ddf690eb5bd",
+          "startup_ms": {
+            "cold": -22.193603500000023,
+            "warm": -10.970107000000013
+          },
+          "idle_percent": {
+            "cold": 0.06661481622729884,
+            "warm": 0.06663740584635126
+          },
+          "p95_ms": {
+            "cold": {
+              "root": [
+                3.642425,
+                3.642425,
+                0.577371
+              ],
+              "git": [
+                3.114819,
+                3.114819,
+                0.461809
+              ],
+              "cargo": [
+                3.294584,
+                3.294584,
+                0.490553
+              ],
+              "js": [
+                3.338627,
+                3.338627,
+                0.525493
+              ],
+              "path": [
+                3.076206,
+                3.076206,
+                0.549713
+              ],
+              "fuzzy": [
+                3.208665,
+                3.208665,
+                0.445436
+              ]
+            },
+            "warm": {
+              "root": [
+                3.269184,
+                3.269184,
+                0.416184
+              ],
+              "git": [
+                2.33999,
+                2.33999,
+                0.413947
+              ],
+              "cargo": [
+                3.369792,
+                3.369792,
+                0.430616
+              ],
+              "js": [
+                3.185399,
+                3.185399,
+                0.392359
+              ],
+              "path": [
+                3.699073,
+                3.699073,
+                0.56762
+              ],
+              "fuzzy": [
+                3.724624,
+                3.724624,
+                0.527129
+              ]
+            }
+          },
+          "passed": true
+        }
+      },
+      "passed": false
+    },
+    "separate_inputs": {
+      "fish-auto": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              4.471657,
+              4.471657,
+              0.733317
+            ],
+            [
+              4.108822,
+              4.108822,
+              0.646176
+            ],
+            [
+              3.978114,
+              3.978114,
+              0.547185
+            ],
+            [
+              4.576425,
+              4.576425,
+              0.544512
+            ],
+            [
+              4.134551,
+              4.134551,
+              0.775649
+            ],
+            [
+              4.354543,
+              4.354543,
+              0.631083
+            ],
+            [
+              4.27073,
+              4.27073,
+              0.723347
+            ],
+            [
+              4.185929,
+              4.185929,
+              0.614068
+            ],
+            [
+              3.969219,
+              3.969219,
+              0.590902
+            ],
+            [
+              3.893809,
+              3.893809,
+              0.572877
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                2.608169,
+                2.608169,
+                0.65795
+              ],
+              "git": [
+                3.646394,
+                3.646394,
+                0.556897
+              ],
+              "cargo": [
+                3.764313,
+                3.764313,
+                0.533702
+              ],
+              "js": [
+                2.096668,
+                2.096668,
+                0.514231
+              ],
+              "path": [
+                2.207971,
+                2.207971,
+                0.658446
+              ],
+              "fuzzy": [
+                0.926113,
+                0.926113,
+                0.942469
+              ]
+            },
+            {
+              "root": [
+                3.521075,
+                3.521075,
+                0.855701
+              ],
+              "git": [
+                6.790622,
+                6.790622,
+                1.353651
+              ],
+              "cargo": [
+                8.587853,
+                8.587853,
+                1.145729
+              ],
+              "js": [
+                5.441533,
+                5.441533,
+                1.414042
+              ],
+              "path": [
+                6.580365,
+                6.580365,
+                1.698684
+              ],
+              "fuzzy": [
+                2.298484,
+                2.298484,
+                2.289278
+              ]
+            },
+            {
+              "root": [
+                1.833221,
+                1.833221,
+                0.59901
+              ],
+              "git": [
+                5.884313,
+                5.884313,
+                0.686361
+              ],
+              "cargo": [
+                6.935557,
+                6.935557,
+                0.989813
+              ],
+              "js": [
+                3.828383,
+                3.828383,
+                1.006612
+              ],
+              "path": [
+                3.848273,
+                3.848273,
+                1.142994
+              ],
+              "fuzzy": [
+                1.983935,
+                1.983935,
+                1.341686
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 13,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              4.161433,
+              4.161433,
+              0.878392
+            ],
+            [
+              3.534554,
+              3.534554,
+              0.570759
+            ],
+            [
+              3.980379,
+              3.980379,
+              0.682044
+            ],
+            [
+              4.009913,
+              4.009913,
+              0.625578
+            ],
+            [
+              5.5168,
+              5.5168,
+              1.034838
+            ],
+            [
+              5.339068,
+              5.339068,
+              0.775605
+            ],
+            [
+              3.956558,
+              3.956558,
+              0.513242
+            ],
+            [
+              6.680798,
+              6.680798,
+              0.935612
+            ],
+            [
+              3.878726,
+              3.878726,
+              0.603986
+            ],
+            [
+              4.333654,
+              4.333654,
+              0.574254
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.831324,
+                1.831324,
+                0.588489
+              ],
+              "git": [
+                4.079692,
+                4.079692,
+                0.622352
+              ],
+              "cargo": [
+                3.871568,
+                3.871568,
+                0.608847
+              ],
+              "js": [
+                2.266499,
+                2.266499,
+                0.716729
+              ],
+              "path": [
+                1.731331,
+                1.731331,
+                0.655862
+              ],
+              "fuzzy": [
+                0.951958,
+                0.951958,
+                0.591194
+              ]
+            },
+            {
+              "root": [
+                3.190607,
+                3.190607,
+                0.640947
+              ],
+              "git": [
+                3.946031,
+                3.946031,
+                0.592456
+              ],
+              "cargo": [
+                3.947976,
+                3.947976,
+                0.546738
+              ],
+              "js": [
+                3.510274,
+                3.510274,
+                0.520982
+              ],
+              "path": [
+                2.107535,
+                2.107535,
+                0.603906
+              ],
+              "fuzzy": [
+                0.885722,
+                0.885722,
+                0.523266
+              ]
+            },
+            {
+              "root": [
+                2.175365,
+                2.175365,
+                0.665713
+              ],
+              "git": [
+                5.202985,
+                5.202985,
+                0.768313
+              ],
+              "cargo": [
+                6.900998,
+                6.900998,
+                1.123245
+              ],
+              "js": [
+                4.652536,
+                4.652536,
+                1.38384
+              ],
+              "path": [
+                6.374704,
+                6.374704,
+                1.86989
+              ],
+              "fuzzy": [
+                2.468244,
+                2.468244,
+                1.747755
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 3,
+            "cargo": 10,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      },
+      "fish": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              2.436532,
+              2.436532,
+              0.140809
+            ],
+            [
+              2.612298,
+              2.612298,
+              0.225333
+            ],
+            [
+              2.641562,
+              2.641562,
+              0.153817
+            ],
+            [
+              2.412493,
+              2.412493,
+              0.173316
+            ],
+            [
+              2.741275,
+              2.741275,
+              0.153446
+            ],
+            [
+              31.32912,
+              31.32912,
+              0.133562
+            ],
+            [
+              2.500848,
+              2.500848,
+              0.136365
+            ],
+            [
+              2.939202,
+              2.939202,
+              0.207924
+            ],
+            [
+              2.376311,
+              2.376311,
+              0.121236
+            ],
+            [
+              2.743043,
+              2.743043,
+              0.188494
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.737988,
+                1.737988,
+                0.172713
+              ],
+              "git": [
+                28.070179,
+                28.070179,
+                0.139535
+              ],
+              "cargo": [
+                1.416389,
+                1.416389,
+                0.118498
+              ],
+              "js": [
+                2.499218,
+                2.499218,
+                0.251724
+              ],
+              "path": [
+                4.209647,
+                4.209647,
+                0.482526
+              ],
+              "fuzzy": [
+                5.081074,
+                5.081074,
+                0.812243
+              ]
+            },
+            {
+              "root": [
+                2.344225,
+                2.344225,
+                0.232645
+              ],
+              "git": [
+                38.733152,
+                38.733152,
+                0.14269
+              ],
+              "cargo": [
+                1.645279,
+                1.645279,
+                0.155269
+              ],
+              "js": [
+                1.774713,
+                1.774713,
+                0.151592
+              ],
+              "path": [
+                2.197226,
+                2.197226,
+                0.329016
+              ],
+              "fuzzy": [
+                3.57637,
+                3.57637,
+                0.410776
+              ]
+            },
+            {
+              "root": [
+                2.197187,
+                2.197187,
+                0.263453
+              ],
+              "git": [
+                4.557974,
+                4.557974,
+                0.290145
+              ],
+              "cargo": [
+                3.894447,
+                3.894447,
+                0.149329
+              ],
+              "js": [
+                2.020965,
+                2.020965,
+                0.217831
+              ],
+              "path": [
+                2.873071,
+                2.873071,
+                0.281773
+              ],
+              "fuzzy": [
+                4.544685,
+                4.544685,
+                0.611563
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              2.620878,
+              2.620878,
+              0.143597
+            ],
+            [
+              2.387425,
+              2.387425,
+              0.168183
+            ],
+            [
+              2.538193,
+              2.538193,
+              0.11869
+            ],
+            [
+              3.647721,
+              3.647721,
+              0.208625
+            ],
+            [
+              2.658876,
+              2.658876,
+              0.135909
+            ],
+            [
+              2.771718,
+              2.771718,
+              0.137885
+            ],
+            [
+              2.398176,
+              2.398176,
+              0.132043
+            ],
+            [
+              3.224141,
+              3.224141,
+              0.216535
+            ],
+            [
+              2.565001,
+              2.565001,
+              0.127039
+            ],
+            [
+              3.371737,
+              3.371737,
+              0.203821
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.733924,
+                1.733924,
+                0.13747
+              ],
+              "git": [
+                29.533236,
+                29.533236,
+                0.137534
+              ],
+              "cargo": [
+                1.630572,
+                1.630572,
+                0.2491
+              ],
+              "js": [
+                2.62062,
+                2.62062,
+                0.302795
+              ],
+              "path": [
+                3.064207,
+                3.064207,
+                0.41128
+              ],
+              "fuzzy": [
+                1.525285,
+                1.525285,
+                0.160026
+              ]
+            },
+            {
+              "root": [
+                1.465311,
+                1.465311,
+                0.121793
+              ],
+              "git": [
+                32.472747,
+                32.472747,
+                0.132897
+              ],
+              "cargo": [
+                1.667195,
+                1.667195,
+                0.159004
+              ],
+              "js": [
+                2.128902,
+                2.128902,
+                0.214179
+              ],
+              "path": [
+                2.864719,
+                2.864719,
+                0.301467
+              ],
+              "fuzzy": [
+                4.062079,
+                4.062079,
+                0.611376
+              ]
+            },
+            {
+              "root": [
+                2.125546,
+                2.125546,
+                0.181992
+              ],
+              "git": [
+                2.676264,
+                2.676264,
+                0.197476
+              ],
+              "cargo": [
+                3.252779,
+                3.252779,
+                0.140957
+              ],
+              "js": [
+                1.434725,
+                1.434725,
+                0.145547
+              ],
+              "path": [
+                1.421784,
+                1.421784,
+                0.171863
+              ],
+              "fuzzy": [
+                1.823908,
+                1.823908,
+                0.214676
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      },
+      "bash-auto": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              2.425087,
+              2.425087,
+              0.196334
+            ],
+            [
+              2.723548,
+              2.723548,
+              0.242657
+            ],
+            [
+              2.882072,
+              2.882072,
+              0.282687
+            ],
+            [
+              2.965801,
+              2.965801,
+              0.450318
+            ],
+            [
+              2.601269,
+              2.601269,
+              0.213671
+            ],
+            [
+              2.778646,
+              2.778646,
+              0.188992
+            ],
+            [
+              3.491028,
+              3.491028,
+              0.420373
+            ],
+            [
+              2.612698,
+              2.612698,
+              0.227542
+            ],
+            [
+              2.454028,
+              2.454028,
+              0.19508
+            ],
+            [
+              3.065094,
+              3.065094,
+              0.289231
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.616013,
+                1.616013,
+                0.192606
+              ],
+              "git": [
+                2.631615,
+                2.631615,
+                0.20506
+              ],
+              "cargo": [
+                1.616789,
+                1.616789,
+                0.232982
+              ],
+              "js": [
+                1.492966,
+                1.492966,
+                0.381482
+              ],
+              "path": [
+                1.443135,
+                1.443135,
+                0.161131
+              ],
+              "fuzzy": [
+                1.58497,
+                1.58497,
+                0.253464
+              ]
+            },
+            {
+              "root": [
+                1.447414,
+                1.447414,
+                0.179251
+              ],
+              "git": [
+                2.847178,
+                2.847178,
+                0.192902
+              ],
+              "cargo": [
+                1.528098,
+                1.528098,
+                0.179292
+              ],
+              "js": [
+                1.557857,
+                1.557857,
+                0.18518
+              ],
+              "path": [
+                1.596436,
+                1.596436,
+                0.176632
+              ],
+              "fuzzy": [
+                1.529921,
+                1.529921,
+                0.181757
+              ]
+            },
+            {
+              "root": [
+                1.529745,
+                1.529745,
+                0.230054
+              ],
+              "git": [
+                2.928577,
+                2.928577,
+                0.391414
+              ],
+              "cargo": [
+                1.698437,
+                1.698437,
+                0.256943
+              ],
+              "js": [
+                1.500533,
+                1.500533,
+                0.186294
+              ],
+              "path": [
+                1.515377,
+                1.515377,
+                0.185958
+              ],
+              "fuzzy": [
+                1.635763,
+                1.635763,
+                0.20411
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              2.847121,
+              2.847121,
+              0.18039
+            ],
+            [
+              2.899141,
+              2.899141,
+              0.166519
+            ],
+            [
+              2.510307,
+              2.510307,
+              0.216304
+            ],
+            [
+              3.190837,
+              3.190837,
+              0.254713
+            ],
+            [
+              5.178632,
+              5.178632,
+              0.805609
+            ],
+            [
+              3.621192,
+              3.621192,
+              0.392027
+            ],
+            [
+              3.102415,
+              3.102415,
+              0.319427
+            ],
+            [
+              3.037484,
+              3.037484,
+              0.24488
+            ],
+            [
+              4.061648,
+              4.061648,
+              0.1865
+            ],
+            [
+              3.505393,
+              3.505393,
+              0.500951
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.598489,
+                1.598489,
+                0.222152
+              ],
+              "git": [
+                3.499378,
+                3.499378,
+                0.2224
+              ],
+              "cargo": [
+                1.800197,
+                1.800197,
+                0.22585
+              ],
+              "js": [
+                1.671538,
+                1.671538,
+                0.162195
+              ],
+              "path": [
+                1.75194,
+                1.75194,
+                0.17727
+              ],
+              "fuzzy": [
+                1.977223,
+                1.977223,
+                0.246668
+              ]
+            },
+            {
+              "root": [
+                1.667037,
+                1.667037,
+                0.232472
+              ],
+              "git": [
+                2.746288,
+                2.746288,
+                0.308954
+              ],
+              "cargo": [
+                1.660019,
+                1.660019,
+                0.242865
+              ],
+              "js": [
+                1.490696,
+                1.490696,
+                0.162619
+              ],
+              "path": [
+                1.615351,
+                1.615351,
+                0.27756
+              ],
+              "fuzzy": [
+                1.73479,
+                1.73479,
+                0.336209
+              ]
+            },
+            {
+              "root": [
+                1.885637,
+                1.885637,
+                0.446316
+              ],
+              "git": [
+                4.876389,
+                4.876389,
+                0.583188
+              ],
+              "cargo": [
+                2.771918,
+                2.771918,
+                0.808058
+              ],
+              "js": [
+                2.323744,
+                2.323744,
+                0.683897
+              ],
+              "path": [
+                2.903008,
+                2.903008,
+                0.791979
+              ],
+              "fuzzy": [
+                2.523683,
+                2.523683,
+                0.877569
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      },
+      "zle": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              2.406413,
+              2.406413,
+              0.609427
+            ],
+            [
+              3.083437,
+              3.083437,
+              0.648579
+            ],
+            [
+              2.381546,
+              2.381546,
+              0.82231
+            ],
+            [
+              2.734902,
+              2.734902,
+              0.595598
+            ],
+            [
+              3.46296,
+              3.46296,
+              0.887606
+            ],
+            [
+              2.299807,
+              2.299807,
+              0.591646
+            ],
+            [
+              2.226932,
+              2.226932,
+              0.764662
+            ],
+            [
+              4.476817,
+              4.476817,
+              1.219017
+            ],
+            [
+              2.402226,
+              2.402226,
+              0.628035
+            ],
+            [
+              4.458848,
+              4.458848,
+              1.090955
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.41624,
+                1.41624,
+                0.86595
+              ],
+              "git": [
+                4.560093,
+                4.560093,
+                1.309353
+              ],
+              "cargo": [
+                3.1552,
+                3.1552,
+                0.997195
+              ],
+              "js": [
+                3.002018,
+                3.002018,
+                1.275643
+              ],
+              "path": [
+                1.217987,
+                1.217987,
+                0.748755
+              ],
+              "fuzzy": [
+                0.802343,
+                0.802343,
+                0.659009
+              ]
+            },
+            {
+              "root": [
+                1.95133,
+                1.95133,
+                1.202154
+              ],
+              "git": [
+                2.657987,
+                2.657987,
+                0.585549
+              ],
+              "cargo": [
+                1.771626,
+                1.771626,
+                0.577885
+              ],
+              "js": [
+                1.369605,
+                1.369605,
+                0.61328
+              ],
+              "path": [
+                1.09391,
+                1.09391,
+                0.708964
+              ],
+              "fuzzy": [
+                1.704507,
+                1.704507,
+                0.799104
+              ]
+            },
+            {
+              "root": [
+                1.408889,
+                1.408889,
+                0.765869
+              ],
+              "git": [
+                3.086339,
+                3.086339,
+                0.754915
+              ],
+              "cargo": [
+                1.939763,
+                1.939763,
+                0.665177
+              ],
+              "js": [
+                1.28673,
+                1.28673,
+                0.621291
+              ],
+              "path": [
+                1.241581,
+                1.241581,
+                0.657712
+              ],
+              "fuzzy": [
+                0.831006,
+                0.831006,
+                0.676645
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              4.400598,
+              4.400598,
+              0.938335
+            ],
+            [
+              2.314166,
+              2.314166,
+              0.487244
+            ],
+            [
+              2.829749,
+              2.829749,
+              0.758003
+            ],
+            [
+              2.397905,
+              2.397905,
+              0.529438
+            ],
+            [
+              2.462452,
+              2.462452,
+              0.537329
+            ],
+            [
+              4.083642,
+              4.083642,
+              0.511458
+            ],
+            [
+              2.661113,
+              2.661113,
+              0.502823
+            ],
+            [
+              3.12606,
+              3.12606,
+              0.687865
+            ],
+            [
+              2.232218,
+              2.232218,
+              0.530661
+            ],
+            [
+              2.541483,
+              2.541483,
+              0.585367
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.676588,
+                1.676588,
+                1.312433
+              ],
+              "git": [
+                3.029052,
+                3.029052,
+                0.687462
+              ],
+              "cargo": [
+                1.98645,
+                1.98645,
+                0.624387
+              ],
+              "js": [
+                1.368103,
+                1.368103,
+                0.658718
+              ],
+              "path": [
+                1.268065,
+                1.268065,
+                0.556623
+              ],
+              "fuzzy": [
+                0.951808,
+                0.951808,
+                0.636561
+              ]
+            },
+            {
+              "root": [
+                1.834043,
+                1.834043,
+                0.780366
+              ],
+              "git": [
+                7.002852,
+                7.002852,
+                1.968732
+              ],
+              "cargo": [
+                2.189473,
+                2.189473,
+                0.641754
+              ],
+              "js": [
+                2.099916,
+                2.099916,
+                0.924017
+              ],
+              "path": [
+                1.172813,
+                1.172813,
+                0.606314
+              ],
+              "fuzzy": [
+                0.945855,
+                0.945855,
+                0.787383
+              ]
+            },
+            {
+              "root": [
+                1.63472,
+                1.63472,
+                0.842511
+              ],
+              "git": [
+                2.836721,
+                2.836721,
+                1.012252
+              ],
+              "cargo": [
+                1.933934,
+                1.933934,
+                0.577903
+              ],
+              "js": [
+                1.251097,
+                1.251097,
+                0.51962
+              ],
+              "path": [
+                1.322594,
+                1.322594,
+                0.702445
+              ],
+              "fuzzy": [
+                0.723848,
+                0.723848,
+                0.481667
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      },
+      "bash": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              2.844643,
+              2.844643,
+              0.160426
+            ],
+            [
+              2.718152,
+              2.718152,
+              0.125007
+            ],
+            [
+              2.984024,
+              2.984024,
+              0.18036
+            ],
+            [
+              2.702116,
+              2.702116,
+              0.145501
+            ],
+            [
+              2.949267,
+              2.949267,
+              0.150499
+            ],
+            [
+              2.798374,
+              2.798374,
+              0.151057
+            ],
+            [
+              3.849006,
+              3.849006,
+              0.256186
+            ],
+            [
+              3.32022,
+              3.32022,
+              0.152783
+            ],
+            [
+              3.354599,
+              3.354599,
+              0.135138
+            ],
+            [
+              4.139369,
+              4.139369,
+              0.263904
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.972785,
+                1.972785,
+                0.135185
+              ],
+              "git": [
+                3.114799,
+                3.114799,
+                0.138403
+              ],
+              "cargo": [
+                2.106024,
+                2.106024,
+                0.134587
+              ],
+              "js": [
+                1.963611,
+                1.963611,
+                0.213486
+              ],
+              "path": [
+                2.612602,
+                2.612602,
+                0.268128
+              ],
+              "fuzzy": [
+                1.839917,
+                1.839917,
+                0.187614
+              ]
+            },
+            {
+              "root": [
+                2.012975,
+                2.012975,
+                0.186782
+              ],
+              "git": [
+                2.919023,
+                2.919023,
+                0.151643
+              ],
+              "cargo": [
+                1.960728,
+                1.960728,
+                0.15922
+              ],
+              "js": [
+                1.798973,
+                1.798973,
+                0.202745
+              ],
+              "path": [
+                1.919768,
+                1.919768,
+                0.144429
+              ],
+              "fuzzy": [
+                1.76316,
+                1.76316,
+                0.161083
+              ]
+            },
+            {
+              "root": [
+                2.211249,
+                2.211249,
+                0.129548
+              ],
+              "git": [
+                5.660658,
+                5.660658,
+                0.145898
+              ],
+              "cargo": [
+                2.984454,
+                2.984454,
+                0.133742
+              ],
+              "js": [
+                1.875855,
+                1.875855,
+                0.137745
+              ],
+              "path": [
+                2.315458,
+                2.315458,
+                0.13726
+              ],
+              "fuzzy": [
+                2.341602,
+                2.341602,
+                0.160883
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              2.94878,
+              2.94878,
+              0.161207
+            ],
+            [
+              3.645815,
+              3.645815,
+              0.345542
+            ],
+            [
+              3.477286,
+              3.477286,
+              0.144675
+            ],
+            [
+              2.716326,
+              2.716326,
+              0.160273
+            ],
+            [
+              3.148946,
+              3.148946,
+              0.139665
+            ],
+            [
+              3.214626,
+              3.214626,
+              0.123569
+            ],
+            [
+              2.884154,
+              2.884154,
+              0.163536
+            ],
+            [
+              2.590548,
+              2.590548,
+              0.122271
+            ],
+            [
+              2.800389,
+              2.800389,
+              0.152672
+            ],
+            [
+              2.689051,
+              2.689051,
+              0.139972
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.714843,
+                1.714843,
+                0.122115
+              ],
+              "git": [
+                3.22635,
+                3.22635,
+                0.138132
+              ],
+              "cargo": [
+                2.436044,
+                2.436044,
+                0.245646
+              ],
+              "js": [
+                2.038084,
+                2.038084,
+                0.311135
+              ],
+              "path": [
+                1.864131,
+                1.864131,
+                0.256972
+              ],
+              "fuzzy": [
+                2.369614,
+                2.369614,
+                0.161255
+              ]
+            },
+            {
+              "root": [
+                2.011808,
+                2.011808,
+                0.206127
+              ],
+              "git": [
+                2.998773,
+                2.998773,
+                0.198683
+              ],
+              "cargo": [
+                2.10973,
+                2.10973,
+                0.150405
+              ],
+              "js": [
+                1.984624,
+                1.984624,
+                0.166102
+              ],
+              "path": [
+                3.468202,
+                3.468202,
+                0.313129
+              ],
+              "fuzzy": [
+                4.596362,
+                4.596362,
+                0.413146
+              ]
+            },
+            {
+              "root": [
+                2.642768,
+                2.642768,
+                0.232429
+              ],
+              "git": [
+                6.41068,
+                6.41068,
+                0.486185
+              ],
+              "cargo": [
+                3.741169,
+                3.741169,
+                0.40388
+              ],
+              "js": [
+                3.775234,
+                3.775234,
+                0.536005
+              ],
+              "path": [
+                4.611699,
+                4.611699,
+                0.564996
+              ],
+              "fuzzy": [
+                5.79017,
+                5.79017,
+                0.453359
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      },
+      "zsh": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              2.97957,
+              2.97957,
+              0.184479
+            ],
+            [
+              3.064251,
+              3.064251,
+              0.180879
+            ],
+            [
+              3.138164,
+              3.138164,
+              0.165056
+            ],
+            [
+              3.038984,
+              3.038984,
+              0.155882
+            ],
+            [
+              5.10541,
+              5.10541,
+              0.31548
+            ],
+            [
+              3.561084,
+              3.561084,
+              0.257698
+            ],
+            [
+              2.586943,
+              2.586943,
+              0.154094
+            ],
+            [
+              3.345412,
+              3.345412,
+              0.178203
+            ],
+            [
+              3.009064,
+              3.009064,
+              0.131711
+            ],
+            [
+              2.612712,
+              2.612712,
+              0.16166
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.642513,
+                1.642513,
+                0.139246
+              ],
+              "git": [
+                2.892104,
+                2.892104,
+                0.174718
+              ],
+              "cargo": [
+                2.65358,
+                2.65358,
+                0.235989
+              ],
+              "js": [
+                3.36998,
+                3.36998,
+                0.429888
+              ],
+              "path": [
+                2.35507,
+                2.35507,
+                0.245952
+              ],
+              "fuzzy": [
+                1.591915,
+                1.591915,
+                0.147915
+              ]
+            },
+            {
+              "root": [
+                3.470686,
+                3.470686,
+                0.474818
+              ],
+              "git": [
+                6.228536,
+                6.228536,
+                0.52023
+              ],
+              "cargo": [
+                5.195607,
+                5.195607,
+                0.733747
+              ],
+              "js": [
+                2.642912,
+                2.642912,
+                0.393995
+              ],
+              "path": [
+                1.935675,
+                1.935675,
+                0.216098
+              ],
+              "fuzzy": [
+                1.84946,
+                1.84946,
+                0.251917
+              ]
+            },
+            {
+              "root": [
+                2.936866,
+                2.936866,
+                0.290443
+              ],
+              "git": [
+                2.857949,
+                2.857949,
+                0.227727
+              ],
+              "cargo": [
+                1.687091,
+                1.687091,
+                0.203946
+              ],
+              "js": [
+                1.904536,
+                1.904536,
+                0.141031
+              ],
+              "path": [
+                2.283406,
+                2.283406,
+                0.200352
+              ],
+              "fuzzy": [
+                3.583217,
+                3.583217,
+                0.483213
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              4.588251,
+              4.588251,
+              0.264754
+            ],
+            [
+              3.705618,
+              3.705618,
+              0.157842
+            ],
+            [
+              3.603325,
+              3.603325,
+              0.208847
+            ],
+            [
+              3.17582,
+              3.17582,
+              0.163975
+            ],
+            [
+              4.094596,
+              4.094596,
+              0.248305
+            ],
+            [
+              4.274113,
+              4.274113,
+              0.367691
+            ],
+            [
+              3.309688,
+              3.309688,
+              0.376201
+            ],
+            [
+              3.32056,
+              3.32056,
+              0.173982
+            ],
+            [
+              3.362742,
+              3.362742,
+              0.18932
+            ],
+            [
+              4.174733,
+              4.174733,
+              0.39521
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                3.875885,
+                3.875885,
+                0.480298
+              ],
+              "git": [
+                7.631597,
+                7.631597,
+                0.385646
+              ],
+              "cargo": [
+                4.82598,
+                4.82598,
+                0.47981
+              ],
+              "js": [
+                4.177432,
+                4.177432,
+                0.5264
+              ],
+              "path": [
+                5.097943,
+                5.097943,
+                0.522656
+              ],
+              "fuzzy": [
+                2.46584,
+                2.46584,
+                0.221821
+              ]
+            },
+            {
+              "root": [
+                4.210731,
+                4.210731,
+                0.465053
+              ],
+              "git": [
+                7.749857,
+                7.749857,
+                0.471262
+              ],
+              "cargo": [
+                5.577042,
+                5.577042,
+                0.672842
+              ],
+              "js": [
+                2.442213,
+                2.442213,
+                0.314986
+              ],
+              "path": [
+                2.099246,
+                2.099246,
+                0.293771
+              ],
+              "fuzzy": [
+                2.174108,
+                2.174108,
+                0.366538
+              ]
+            },
+            {
+              "root": [
+                2.324819,
+                2.324819,
+                0.142001
+              ],
+              "git": [
+                3.481325,
+                3.481325,
+                0.224123
+              ],
+              "cargo": [
+                4.4991,
+                4.4991,
+                0.318248
+              ],
+              "js": [
+                4.681547,
+                4.681547,
+                0.620758
+              ],
+              "path": [
+                1.763074,
+                1.763074,
+                0.23188
+              ],
+              "fuzzy": [
+                2.148177,
+                2.148177,
+                0.233368
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      },
+      "pwsh-auto": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              3.727766,
+              3.727766,
+              0.895911
+            ],
+            [
+              3.864277,
+              3.864277,
+              1.166661
+            ],
+            [
+              3.853189,
+              3.853189,
+              1.012154
+            ],
+            [
+              3.810004,
+              3.810004,
+              0.96823
+            ],
+            [
+              3.797115,
+              3.797115,
+              0.901169
+            ],
+            [
+              3.571751,
+              3.571751,
+              0.90297
+            ],
+            [
+              4.401946,
+              4.401946,
+              1.02101
+            ],
+            [
+              4.343281,
+              4.343281,
+              0.980447
+            ],
+            [
+              4.421872,
+              4.421872,
+              0.878627
+            ],
+            [
+              3.923989,
+              3.923989,
+              0.922084
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                2.075759,
+                2.075759,
+                2.281922
+              ],
+              "git": [
+                3.480545,
+                3.480545,
+                0.395828
+              ],
+              "cargo": [
+                1.139001,
+                1.139001,
+                0.401058
+              ],
+              "js": [
+                1.203158,
+                1.203158,
+                0.416441
+              ],
+              "path": [
+                1.802184,
+                1.802184,
+                0.336217
+              ],
+              "fuzzy": [
+                1.017925,
+                1.017925,
+                0.401712
+              ]
+            },
+            {
+              "root": [
+                1.509352,
+                1.509352,
+                1.836111
+              ],
+              "git": [
+                2.93671,
+                2.93671,
+                0.488182
+              ],
+              "cargo": [
+                1.323543,
+                1.323543,
+                0.521545
+              ],
+              "js": [
+                1.118447,
+                1.118447,
+                0.989335
+              ],
+              "path": [
+                0.806116,
+                0.806116,
+                0.360726
+              ],
+              "fuzzy": [
+                0.759234,
+                0.759234,
+                0.317786
+              ]
+            },
+            {
+              "root": [
+                1.727542,
+                1.727542,
+                1.90105
+              ],
+              "git": [
+                2.063834,
+                2.063834,
+                0.306146
+              ],
+              "cargo": [
+                1.178536,
+                1.178536,
+                0.403223
+              ],
+              "js": [
+                1.942712,
+                1.942712,
+                0.547203
+              ],
+              "path": [
+                0.84686,
+                0.84686,
+                0.340301
+              ],
+              "fuzzy": [
+                0.94201,
+                0.94201,
+                0.349092
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              4.331748,
+              4.331748,
+              0.928446
+            ],
+            [
+              4.306682,
+              4.306682,
+              2.042238
+            ],
+            [
+              3.730086,
+              3.730086,
+              1.091459
+            ],
+            [
+              4.01983,
+              4.01983,
+              0.968469
+            ],
+            [
+              3.928988,
+              3.928988,
+              1.188453
+            ],
+            [
+              4.212968,
+              4.212968,
+              1.056403
+            ],
+            [
+              4.075013,
+              4.075013,
+              0.953062
+            ],
+            [
+              4.025898,
+              4.025898,
+              0.94942
+            ],
+            [
+              3.901647,
+              3.901647,
+              1.055111
+            ],
+            [
+              3.76059,
+              3.76059,
+              0.9506
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                1.711479,
+                1.711479,
+                2.069029
+              ],
+              "git": [
+                2.316509,
+                2.316509,
+                0.34145
+              ],
+              "cargo": [
+                0.914378,
+                0.914378,
+                0.51031
+              ],
+              "js": [
+                0.852545,
+                0.852545,
+                0.418838
+              ],
+              "path": [
+                0.788849,
+                0.788849,
+                0.330375
+              ],
+              "fuzzy": [
+                0.80246,
+                0.80246,
+                0.425175
+              ]
+            },
+            {
+              "root": [
+                1.634933,
+                1.634933,
+                1.983586
+              ],
+              "git": [
+                2.356104,
+                2.356104,
+                0.3557
+              ],
+              "cargo": [
+                1.189882,
+                1.189882,
+                1.003537
+              ],
+              "js": [
+                2.642123,
+                2.642123,
+                0.487773
+              ],
+              "path": [
+                0.750424,
+                0.750424,
+                0.367075
+              ],
+              "fuzzy": [
+                0.818768,
+                0.818768,
+                0.288935
+              ]
+            },
+            {
+              "root": [
+                1.381678,
+                1.381678,
+                1.808445
+              ],
+              "git": [
+                2.193774,
+                2.193774,
+                0.31896
+              ],
+              "cargo": [
+                4.137136,
+                4.137136,
+                0.377425
+              ],
+              "js": [
+                1.070293,
+                1.070293,
+                0.323202
+              ],
+              "path": [
+                0.658451,
+                0.658451,
+                0.304641
+              ],
+              "fuzzy": [
+                0.91082,
+                0.91082,
+                0.350785
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      },
+      "pwsh": {
+        "cold": {
+          "git_after_startup_ms": [
+            [
+              5.048017,
+              5.048017,
+              0.163967
+            ],
+            [
+              4.416446,
+              4.416446,
+              0.444601
+            ],
+            [
+              4.856785,
+              4.856785,
+              0.217913
+            ],
+            [
+              4.84288,
+              4.84288,
+              0.210509
+            ],
+            [
+              5.411768,
+              5.411768,
+              0.266169
+            ],
+            [
+              4.837435,
+              4.837435,
+              0.176078
+            ],
+            [
+              5.555399,
+              5.555399,
+              0.221718
+            ],
+            [
+              4.912664,
+              4.912664,
+              0.212287
+            ],
+            [
+              5.132874,
+              5.132874,
+              0.178124
+            ],
+            [
+              4.879008,
+              4.879008,
+              0.201235
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                4.596628,
+                4.596628,
+                0.205589
+              ],
+              "git": [
+                2.669435,
+                2.669435,
+                0.183324
+              ],
+              "cargo": [
+                1.471851,
+                1.471851,
+                0.159094
+              ],
+              "js": [
+                1.433409,
+                1.433409,
+                0.211857
+              ],
+              "path": [
+                1.531208,
+                1.531208,
+                0.194404
+              ],
+              "fuzzy": [
+                1.595672,
+                1.595672,
+                0.260771
+              ]
+            },
+            {
+              "root": [
+                5.971351,
+                5.971351,
+                0.268562
+              ],
+              "git": [
+                4.494139,
+                4.494139,
+                0.396462
+              ],
+              "cargo": [
+                2.771663,
+                2.771663,
+                0.519777
+              ],
+              "js": [
+                1.729693,
+                1.729693,
+                0.220588
+              ],
+              "path": [
+                1.755435,
+                1.755435,
+                0.188361
+              ],
+              "fuzzy": [
+                1.662023,
+                1.662023,
+                0.214853
+              ]
+            },
+            {
+              "root": [
+                5.016761,
+                5.016761,
+                0.325881
+              ],
+              "git": [
+                2.760549,
+                2.760549,
+                0.17681
+              ],
+              "cargo": [
+                1.490727,
+                1.490727,
+                0.244655
+              ],
+              "js": [
+                2.128149,
+                2.128149,
+                0.256829
+              ],
+              "path": [
+                1.347784,
+                1.347784,
+                0.190609
+              ],
+              "fuzzy": [
+                1.532369,
+                1.532369,
+                0.22999
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        },
+        "warm": {
+          "git_after_startup_ms": [
+            [
+              4.812562,
+              4.812562,
+              0.169276
+            ],
+            [
+              4.773131,
+              4.773131,
+              0.222927
+            ],
+            [
+              5.12762,
+              5.12762,
+              0.19076
+            ],
+            [
+              5.215908,
+              5.215908,
+              0.254005
+            ],
+            [
+              5.04353,
+              5.04353,
+              0.164166
+            ],
+            [
+              5.299631,
+              5.299631,
+              0.23393
+            ],
+            [
+              5.089103,
+              5.089103,
+              0.145901
+            ],
+            [
+              5.500895,
+              5.500895,
+              0.154927
+            ],
+            [
+              5.945086,
+              5.945086,
+              0.178433
+            ],
+            [
+              4.910286,
+              4.910286,
+              0.229874
+            ]
+          ],
+          "preconditions_ms": [
+            {
+              "root": [
+                4.70649,
+                4.70649,
+                0.200601
+              ],
+              "git": [
+                2.493231,
+                2.493231,
+                0.161273
+              ],
+              "cargo": [
+                1.272061,
+                1.272061,
+                0.142011
+              ],
+              "js": [
+                1.325006,
+                1.325006,
+                0.222696
+              ],
+              "path": [
+                1.252819,
+                1.252819,
+                0.172731
+              ],
+              "fuzzy": [
+                1.320998,
+                1.320998,
+                0.155189
+              ]
+            },
+            {
+              "root": [
+                4.990529,
+                4.990529,
+                0.187809
+              ],
+              "git": [
+                14.851791,
+                14.851791,
+                0.234038
+              ],
+              "cargo": [
+                3.222402,
+                3.222402,
+                0.239716
+              ],
+              "js": [
+                3.181106,
+                3.181106,
+                0.188212
+              ],
+              "path": [
+                1.474888,
+                1.474888,
+                0.214987
+              ],
+              "fuzzy": [
+                1.51304,
+                1.51304,
+                0.200312
+              ]
+            },
+            {
+              "root": [
+                4.896725,
+                4.896725,
+                0.197546
+              ],
+              "git": [
+                2.779855,
+                2.779855,
+                0.189925
+              ],
+              "cargo": [
+                1.413789,
+                1.413789,
+                0.173272
+              ],
+              "js": [
+                2.059556,
+                2.059556,
+                0.196575
+              ],
+              "path": [
+                1.244685,
+                1.244685,
+                0.227346
+              ],
+              "fuzzy": [
+                1.327408,
+                1.327408,
+                0.17843
+              ]
+            }
+          ],
+          "hot_over8": {
+            "root": 0,
+            "git": 0,
+            "cargo": 0,
+            "js": 0,
+            "path": 0,
+            "fuzzy": 0
+          }
+        }
+      }
+    },
+    "limits": {
+      "first_cells": 3,
+      "first_samples": 26,
+      "complete_cells": 0,
+      "complete_samples": 0,
+      "navigation_cells": 0,
+      "navigation_samples": 0
+    },
+    "sha256": "5e12aaf40846cabe0efa080300cb8bdafc2f69b07feaa31e305f9cccf020b625",
+    "completed": 8,
+    "edits": 2880,
+    "startup_pairs": 160,
+    "idle_sessions": 16
+  },
+  "measurement_notes": [
+    "No concurrent builds, test suites or artifact downloads by the operator during either local pilot.",
+    "Light source and recorded data reviews, preparation of separate scripts, and remote workflow status requests overlapped.",
+    "All candidate inputs count. Native controls list all ten inputs and the repeat median for the last nine in each scenario."
+  ]
+}

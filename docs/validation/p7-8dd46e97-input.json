@@ -1,0 +1,584 @@
+{
+  "diagnostic_only": true,
+  "head": "8dd46e9709c58ae25fada88106e2a5fc316119b8",
+  "package": "3365047b8646d51861e563adc0a8c6602fcdd6f712c5b1c7f27f79456580b4a5",
+  "executable": "b1109aed75144b12ea1aa1e19768efa8729ac6a384cbe710501b9b85940c4841",
+  "adapter": "ecf2b2d43bf96d6251f67d8617bb2735627e656bace66972fd86d27fe8a91f7a",
+  "verifier": "177ddb9b778c2502c52e60f2929a644ba3df0a46789e52c2de0d55c4b623d90d",
+  "variants": {
+    "A": "packaged hook with observation",
+    "B": "declining expansion on ordinary insert with observation"
+  },
+  "order": "ABBA",
+  "entries": [
+    "word",
+    "hyphen",
+    "space",
+    "double_space",
+    "pipe",
+    "pipe_space",
+    "semicolon",
+    "ampersand",
+    "and",
+    "redirect",
+    "open_quote",
+    "close_quote",
+    "double_quote",
+    "comment",
+    "slash",
+    "unicode",
+    "dot",
+    "tilde",
+    "equals",
+    "leading_space"
+  ],
+  "sessions": [
+    {
+      "index": 0,
+      "side": "A",
+      "log": "d3d49b305cfa1eca5e563f96f10b3006442bd34acaf0d8688183cb8d25730a37",
+      "results": [
+        {
+          "case": "word",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": true
+        },
+        {
+          "case": "hyphen",
+          "buffer_preserved": true,
+          "notifications": 17,
+          "latest": true
+        },
+        {
+          "case": "space",
+          "buffer_preserved": true,
+          "notifications": 17,
+          "latest": true
+        },
+        {
+          "case": "double_space",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "pipe",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "pipe_space",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "semicolon",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "ampersand",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "and",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "redirect",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "open_quote",
+          "buffer_preserved": true,
+          "notifications": 17,
+          "latest": true
+        },
+        {
+          "case": "close_quote",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "double_quote",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "comment",
+          "buffer_preserved": true,
+          "notifications": 22,
+          "latest": true
+        },
+        {
+          "case": "slash",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "unicode",
+          "buffer_preserved": true,
+          "notifications": 13,
+          "latest": true
+        },
+        {
+          "case": "dot",
+          "buffer_preserved": true,
+          "notifications": 28,
+          "latest": true
+        },
+        {
+          "case": "tilde",
+          "buffer_preserved": true,
+          "notifications": 4,
+          "latest": true
+        },
+        {
+          "case": "equals",
+          "buffer_preserved": true,
+          "notifications": 23,
+          "latest": true
+        },
+        {
+          "case": "leading_space",
+          "buffer_preserved": true,
+          "notifications": 1,
+          "latest": true
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "side": "B",
+      "log": "c2278b8fbeac91fd63f78817b65d020aeeef2876586ababa5026a8c029df8433",
+      "results": [
+        {
+          "case": "word",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "hyphen",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "space",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "double_space",
+          "buffer_preserved": true,
+          "notifications": 21,
+          "latest": true
+        },
+        {
+          "case": "pipe",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "pipe_space",
+          "buffer_preserved": true,
+          "notifications": 23,
+          "latest": true
+        },
+        {
+          "case": "semicolon",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "ampersand",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "and",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "redirect",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "open_quote",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "close_quote",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "double_quote",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "comment",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": false
+        },
+        {
+          "case": "slash",
+          "buffer_preserved": true,
+          "notifications": 21,
+          "latest": true
+        },
+        {
+          "case": "unicode",
+          "buffer_preserved": true,
+          "notifications": 15,
+          "latest": true
+        },
+        {
+          "case": "dot",
+          "buffer_preserved": true,
+          "notifications": 31,
+          "latest": true
+        },
+        {
+          "case": "tilde",
+          "buffer_preserved": true,
+          "notifications": 5,
+          "latest": true
+        },
+        {
+          "case": "equals",
+          "buffer_preserved": true,
+          "notifications": 25,
+          "latest": true
+        },
+        {
+          "case": "leading_space",
+          "buffer_preserved": true,
+          "notifications": 1,
+          "latest": true
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "side": "B",
+      "log": "b4c13c4bf743246ace8b76d5cf9578e30664c022ce2dd9a620702877e2b7c68c",
+      "results": [
+        {
+          "case": "word",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "hyphen",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "space",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "double_space",
+          "buffer_preserved": true,
+          "notifications": 21,
+          "latest": true
+        },
+        {
+          "case": "pipe",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "pipe_space",
+          "buffer_preserved": true,
+          "notifications": 23,
+          "latest": true
+        },
+        {
+          "case": "semicolon",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "ampersand",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "and",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "redirect",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "open_quote",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "close_quote",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "double_quote",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": true
+        },
+        {
+          "case": "comment",
+          "buffer_preserved": true,
+          "notifications": 20,
+          "latest": false
+        },
+        {
+          "case": "slash",
+          "buffer_preserved": true,
+          "notifications": 21,
+          "latest": true
+        },
+        {
+          "case": "unicode",
+          "buffer_preserved": true,
+          "notifications": 15,
+          "latest": true
+        },
+        {
+          "case": "dot",
+          "buffer_preserved": true,
+          "notifications": 31,
+          "latest": true
+        },
+        {
+          "case": "tilde",
+          "buffer_preserved": true,
+          "notifications": 5,
+          "latest": true
+        },
+        {
+          "case": "equals",
+          "buffer_preserved": true,
+          "notifications": 25,
+          "latest": true
+        },
+        {
+          "case": "leading_space",
+          "buffer_preserved": true,
+          "notifications": 1,
+          "latest": true
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "side": "A",
+      "log": "3856f92d7affece995f28211a105569d378d4ef1c9fd2f3537a015bf88f6b2e4",
+      "results": [
+        {
+          "case": "word",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": true
+        },
+        {
+          "case": "hyphen",
+          "buffer_preserved": true,
+          "notifications": 17,
+          "latest": true
+        },
+        {
+          "case": "space",
+          "buffer_preserved": true,
+          "notifications": 17,
+          "latest": true
+        },
+        {
+          "case": "double_space",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "pipe",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "pipe_space",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "semicolon",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "ampersand",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "and",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "redirect",
+          "buffer_preserved": true,
+          "notifications": 16,
+          "latest": false
+        },
+        {
+          "case": "open_quote",
+          "buffer_preserved": true,
+          "notifications": 17,
+          "latest": true
+        },
+        {
+          "case": "close_quote",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "double_quote",
+          "buffer_preserved": true,
+          "notifications": 18,
+          "latest": true
+        },
+        {
+          "case": "comment",
+          "buffer_preserved": true,
+          "notifications": 22,
+          "latest": true
+        },
+        {
+          "case": "slash",
+          "buffer_preserved": true,
+          "notifications": 19,
+          "latest": true
+        },
+        {
+          "case": "unicode",
+          "buffer_preserved": true,
+          "notifications": 13,
+          "latest": true
+        },
+        {
+          "case": "dot",
+          "buffer_preserved": true,
+          "notifications": 28,
+          "latest": true
+        },
+        {
+          "case": "tilde",
+          "buffer_preserved": true,
+          "notifications": 4,
+          "latest": true
+        },
+        {
+          "case": "equals",
+          "buffer_preserved": true,
+          "notifications": 23,
+          "latest": true
+        },
+        {
+          "case": "leading_space",
+          "buffer_preserved": true,
+          "notifications": 1,
+          "latest": true
+        }
+      ]
+    }
+  ],
+  "manifest": "58a4c0866fc0260c574e925a9f01aa242c41eb9a7b745a471f7589d476f5671f",
+  "receipt": {
+    "index": 1,
+    "log": "d76f0ee1f64739c1a2d8f0ee359c0ceaa7d71f9202752a6026aa6fed010bf815",
+    "rc": 0,
+    "status": "complete",
+    "raw": "a6524feeab57e678f490455ded219667754f7ad1931663f9b2b5fe1665b7cdb3",
+    "sha256": "0c3849afca203d4fe8b2295cdae0d70b34937523873c1e9394275b1cb6bfde1a",
+    "version": "3.7.0",
+    "steps": [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    "failures": []
+  },
+  "collector": "85114a20af7a868265fdda1488c2bf4d38db54864a39d48d075ef1bad4ea7786",
+  "sources": {
+    "observe.py": "adba271bae2e70735288326e8857a94cf5bbb5bfc374da231da6759a3c052de2",
+    "blueberry": "b1109aed75144b12ea1aa1e19768efa8729ac6a384cbe710501b9b85940c4841",
+    "diagnose-fish-input.py": "04583670c1487d048745ccf62eea14207db2b294b4ef2b46da32101b2a0b727c",
+    "benchmark-unix.py": "0d214dd988cea9e369103688c772f43d8904c200129c71457ed66d01589e9d3c",
+    "test-overlay-ide.py": "63c552152df69d3c4c0db080096516aa526c1c43f0a081cb5aa9cadeaf3ec54d",
+    "diagnose-fish-cancel.py": "ef604f43977ef7878fcccea3b1a182149aea2bf5b7d60f71eeba3091abc56295",
+    "unix_pwsh_screen.py": "cb3c65fcbef57fbcea714a205b70899a1e36e79d7d3297b23c1cf99c591ed6c7",
+    "unix_ide_fixture.py": "e2232b5d9b706185eeffee8910b71c56c4fc08ecb2db4468dfaa1ab0ec6cd97b"
+  },
+  "image": "624ee89d994ca6ad201fe6baf28e19695f4931263810a9d10abd0bdfcca767a1",
+  "by_arm": {
+    "A": {
+      "preserved": 40,
+      "updated": 30
+    },
+    "B": {
+      "preserved": 40,
+      "updated": 38
+    }
+  }
+}

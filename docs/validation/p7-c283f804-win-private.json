@@ -1,0 +1,352 @@
+{
+  "diagnostic_only": true,
+  "runtime": [
+    {
+      "version": "7.6.11",
+      "shell_sha256": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+      "runtime_config": "681e3d197b32300cb4d2eb9e6bbfa44ade4cea1097856bfa6a09c4a9c986eec3"
+    },
+    {
+      "version": "7.7.0",
+      "shell_sha256": "f2833e07a5a7d59153ffc63db83bd6b62f6c63ffd8b5b5099a2feadf6b605336",
+      "runtime_config": "37bf6e52fcbc52a29a4888fb985d30f2c11145af6901c3ad87d49b96c629f142"
+    }
+  ],
+  "setup": {
+    "base": "c283f8044f9fbcaf49ab149f5808e3bd115841d3",
+    "commit": "c2b7edfe5dbbe81c543e425ddc584fd141903891",
+    "source_before": {
+      "shell/direct-bridge.cs": "843cfa40ff2c301351d0a21c6e0856cd934b45b9bf4d145ce55f48749d5dd62c",
+      "src/direct.rs": "bdc17721050cf019ce89c2cfdec9ff36152c5a0fd5d81367f733e194e98b3fa1",
+      "src/editor.rs": "372029c66a8eef36654b25ddcfc0c90bed1bd111eebceaeed73aa0df3b313f9a"
+    },
+    "source_after": {
+      "shell/direct-bridge.cs": "f95cb8cb9e3a52b9f67ff4b6066a1d16d414ab763aefd0e2bbceecea02e4a2d5",
+      "src/direct.rs": "b2ee09818dc00ef6246ce1fc48b032812740263ad26f6f624efb70e7b1da5720",
+      "src/editor.rs": "57d38be1462010ab129a15f9b12c785801d16be4ddaf4a7d1fca7464e7ec83e8"
+    },
+    "script": "5dfa4ef2b716142597f0a22f1628e852bb0eee004f0d163d858b091a39775b2a",
+    "editor": "20b7594d2983882215a1d4add6ef4d9914bd7a492ca3ecc328b8a2f3b2d79683",
+    "conpty": "bd5a5cb0771340f066e5748cbb2933c4847cc5a3aa598b251b593c6d7146b1a7"
+  },
+  "build": {
+    "commit": "c2b7edfe5dbbe81c543e425ddc584fd141903891",
+    "binary": "C9F678E5D3DE2833A250A81D3125620CEEE9E24DB2EF4AACE65D63EE7BED27BB",
+    "parent": "c283f8044f9fbcaf49ab149f5808e3bd115841d3",
+    "bridge": "f95cb8cb9e3a52b9f67ff4b6066a1d16d414ab763aefd0e2bbceecea02e4a2d5",
+    "format": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "build": "B7DABFD74C1702A61E7EE2F7B12C0A8FD9B176713BAC5E43404DB394BE4D18B2"
+  },
+  "programs": {
+    "driver": "EEE3BA400ED171C8F820A161BCF639615A82B36C08C4F88E4028F3D056A99484",
+    "base": "c283f8044f9fbcaf49ab149f5808e3bd115841d3",
+    "lab": "c2b7edfe5dbbe81c543e425ddc584fd141903891",
+    "programs": {
+      "A": {
+        "files": {
+          "blueberry.exe": "6DC14F2FE9B1C696BA6F4B8D089366157ECF7CDB319A17CE8B2189552EF00ED7",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/direct-bridge.dll": "10AA1199FE14BE50CD10C7E7BEBF590EEC98171544C8B54F7330B47257BE33D4",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/License.txt": "577273B040BDDDB01B02768D9AD07FCB40415479FC2E65C8287294C6ABF56DE6",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.Pager.dll": "451994C3D3E38D939B4FA5F8594D0207840F45E7A210AA75F81AEF85AA17C592",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.PSReadLine.dll": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/Pager-LICENSE.txt": "AC40D0FFE53B81204451B78B6772B5BB53C5C9EA7D32F694596FAE5B9150C9B9",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.format.ps1xml": "9676711E5883B8AEEA5AFFAE7868C6B651E5250A132691EC26A6E94C79702E22",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psd1": "A61350F62FDC0CFFFBC7AF13754596545E8C28FB3204F04675D7CC63DF1B7738",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psm1": "173603BCBFD95D9182B095F8E4AF22A22077F178EBE8CD16B023B5054B67AA1C",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/net6plus/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "BAB3BDE97570168C0B21BBD0FB75F4A75D93EEC06B71EDC8E9C08B0A22067953",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "888CA22CC4098064F44F1AF8E07FECDBD5F4BCB9EAB192A834AFE8EDEB82D297",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/direct-bridge.dll": "10AA1199FE14BE50CD10C7E7BEBF590EEC98171544C8B54F7330B47257BE33D4",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/License.txt": "2C679724A13CEC8A7589034B5725C749A304CEF4A8CE4DC474F508095E627F4B",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/Microsoft.PowerShell.PSReadLine2.dll": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.format.ps1xml": "DA79D15C91EDD0559D70DBCDA76F9B41EF1B17A141D137A485027971A08DF1BB",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psd1": "EEFD05F3629F3650130D23A9553486AED46E75126C8C8333CD036D8ADF5EADE3",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psm1": "84127AD42D4175968A24A9084C9DDFA87DF4BBD93E5D094D577D1490417F62A4",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-LICENSE.txt": "B7D43D08F59637129C482C63DCD4811077101AC41CC763B3B58490137F741977",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-NOTICES.txt": "FD880D29A522F238C178452B38CBF196BB5C0DAB7EBFDC590B02B8E5019EBC71",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/System.Runtime.InteropServices.RuntimeInformation.dll": "76432F414458E93B54CEB02FC348E652A84744108102F3A83792D8A804040EB8"
+        },
+        "commit": "a878a1bb60f7563f53dbafa9523b5cee65ff27d4",
+        "exe": "6DC14F2FE9B1C696BA6F4B8D089366157ECF7CDB319A17CE8B2189552EF00ED7",
+        "bridge": "10aa1199fe14be50cd10c7e7bebf590eec98171544c8b54f7330b47257be33d4"
+      },
+      "B": {
+        "files": {
+          "blueberry.exe": "C9F678E5D3DE2833A250A81D3125620CEEE9E24DB2EF4AACE65D63EE7BED27BB",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/direct-bridge.dll": "F47A0A9FC47C8944CCD46E75CD6FA7E937154C453569D9B74257B6232E0223D9",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/License.txt": "577273B040BDDDB01B02768D9AD07FCB40415479FC2E65C8287294C6ABF56DE6",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.Pager.dll": "451994C3D3E38D939B4FA5F8594D0207840F45E7A210AA75F81AEF85AA17C592",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/Microsoft.PowerShell.PSReadLine.dll": "CC78CB6FAD2A7090BA0C7C1E480F543C6E5881021D04CE73A49A4343DF5E0796",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/Pager-LICENSE.txt": "AC40D0FFE53B81204451B78B6772B5BB53C5C9EA7D32F694596FAE5B9150C9B9",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.format.ps1xml": "9676711E5883B8AEEA5AFFAE7868C6B651E5250A132691EC26A6E94C79702E22",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psd1": "A61350F62FDC0CFFFBC7AF13754596545E8C28FB3204F04675D7CC63DF1B7738",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/PSReadLine.psm1": "173603BCBFD95D9182B095F8E4AF22A22077F178EBE8CD16B023B5054B67AA1C",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/net6plus/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "BAB3BDE97570168C0B21BBD0FB75F4A75D93EEC06B71EDC8E9C08B0A22067953",
+          "direct-editors/2.4.5/PSReadLine/2.4.5/netstd/Microsoft.PowerShell.PSReadLine.Polyfiller.dll": "888CA22CC4098064F44F1AF8E07FECDBD5F4BCB9EAB192A834AFE8EDEB82D297",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/direct-bridge.dll": "F47A0A9FC47C8944CCD46E75CD6FA7E937154C453569D9B74257B6232E0223D9",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/License.txt": "2C679724A13CEC8A7589034B5725C749A304CEF4A8CE4DC474F508095E627F4B",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/Microsoft.PowerShell.PSReadLine2.dll": "1CCF696DA4C46B15566D68163E524714F47BB229AFCB41DEC3C95681DB67CC4A",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.format.ps1xml": "DA79D15C91EDD0559D70DBCDA76F9B41EF1B17A141D137A485027971A08DF1BB",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psd1": "EEFD05F3629F3650130D23A9553486AED46E75126C8C8333CD036D8ADF5EADE3",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/PSReadLine.psm1": "84127AD42D4175968A24A9084C9DDFA87DF4BBD93E5D094D577D1490417F62A4",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-LICENSE.txt": "B7D43D08F59637129C482C63DCD4811077101AC41CC763B3B58490137F741977",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/RUNTIME-NOTICES.txt": "FD880D29A522F238C178452B38CBF196BB5C0DAB7EBFDC590B02B8E5019EBC71",
+          "direct-editors/2.0.0/PSReadLine/2.0.0/System.Runtime.InteropServices.RuntimeInformation.dll": "76432F414458E93B54CEB02FC348E652A84744108102F3A83792D8A804040EB8"
+        },
+        "commit": "c2b7edfe5dbbe81c543e425ddc584fd141903891",
+        "exe": "C9F678E5D3DE2833A250A81D3125620CEEE9E24DB2EF4AACE65D63EE7BED27BB",
+        "bridge": "f47a0a9fc47c8944ccd46e75cd6fa7e937154c453569d9b74257b6232e0223d9"
+      }
+    }
+  },
+  "smoke": {
+    "driver": "0ECFAB81263F7A508547A8D5DD505A5574F37BE5B91654B7762EEB5B41259EFE",
+    "pair": "A1B85DA59A7785A1238622126D2C2C6C0296B9ECAD1F3E0F58BE6D9EA16A51B0",
+    "cases": [
+      {
+        "v": "7.6.11",
+        "arm": "A",
+        "case": "base",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "FD03F83CE150897F48773A26C6B702E1CCD9DBADBAA2F7AEC391F3F74A410AB7",
+        "exit": 0,
+        "observed": {
+          "active": false,
+          "profile": true,
+          "version": "7.6.11",
+          "commands": true,
+          "assemblies": 1
+        }
+      },
+      {
+        "v": "7.6.11",
+        "arm": "B",
+        "case": "default",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "1DE6A9D5077989743DF2FF9E8C3CFF0E1D8643CDE7A9C1E22D8EC0835DADCB76",
+        "exit": 0,
+        "observed": {
+          "profile": true,
+          "active": true,
+          "commands": true,
+          "assemblies": 1,
+          "version": "7.6.11"
+        }
+      },
+      {
+        "v": "7.6.11",
+        "arm": "B",
+        "case": "dotnet",
+        "profile": "DF3BF7A48725B0E8CC95B99165722ECA9176DA67597BDBF5693F3535C91ED8CB",
+        "raw": "016C4C1B9A1BED34608193EE56DFB201F3C3C0812402DF6CE5F30530DB8CEAEC",
+        "exit": 0,
+        "observed": {
+          "profile": true,
+          "assemblies": 1,
+          "commands": true,
+          "active": false,
+          "version": "7.6.11"
+        }
+      },
+      {
+        "v": "7.6.11",
+        "arm": "B",
+        "case": "legacy",
+        "profile": "C1D0BC3ADB6750914D9F22C7065F55B618A547037A8E35444AE14730B5DC1649",
+        "raw": "1DD57DF28479493C91F593B3D8248AAFE7BDDAA26424CDC50A44B99114603DB6",
+        "exit": 0,
+        "observed": {
+          "active": false,
+          "version": "7.6.11",
+          "assemblies": 1,
+          "commands": true,
+          "profile": true
+        }
+      },
+      {
+        "v": "7.6.11",
+        "arm": "B",
+        "case": "tiered",
+        "profile": "03A8580A5F51C6D214F17E0E961E59158F401F28C6B4C53E73168624601610F0",
+        "raw": "C58558965716788F4E42FC608EC6ED0508347A59356F85FE4F714B6021D05D34",
+        "exit": 0,
+        "observed": {
+          "profile": true,
+          "version": "7.6.11",
+          "commands": true,
+          "assemblies": 1,
+          "active": false
+        }
+      },
+      {
+        "v": "7.6.11",
+        "arm": "B",
+        "case": "empty",
+        "profile": "CA72FC056770C168AEDF0DC8DBBDCB63DF439FBD8A3DC9B993B6709FEBB11051",
+        "raw": "AD11FFE724070253922407431A7B4D9E5E95FE0C503D7C3F6611360689B6B83C",
+        "exit": 0,
+        "observed": {
+          "assemblies": 1,
+          "commands": true,
+          "active": false,
+          "version": "7.6.11",
+          "profile": true
+        }
+      },
+      {
+        "v": "7.6.11",
+        "arm": "B",
+        "case": "temporary",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "4561AAFDA841337655A04FE81EECC3296DDF4A15FCE3F7AD96A97A1F184A4D91",
+        "exit": 0,
+        "observed": {
+          "commands": true,
+          "profile": true,
+          "assemblies": 1,
+          "version": "7.6.11",
+          "active": false
+        }
+      },
+      {
+        "v": "7.6.11",
+        "arm": "B",
+        "case": "older",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "1713E502A6A97ED1F889B0753F3FC1F0A7BCA71E48116C21756EF198ACCAC608",
+        "exit": 0,
+        "observed": {
+          "profile": true,
+          "assemblies": 1,
+          "version": "7.6.11",
+          "active": false,
+          "commands": true
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "A",
+        "case": "base",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "FADD90EC3E573A39B4641902476F7EC4660A296E6580F0B645A723994FA0750E",
+        "exit": 0,
+        "observed": {
+          "commands": true,
+          "profile": true,
+          "version": "7.7.0",
+          "active": false,
+          "assemblies": 1
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "B",
+        "case": "default",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "81B2A3271DD4AA3E8350A7B3565DDE42E235F8234E71AAFEAC849B1E4971904D",
+        "exit": 0,
+        "observed": {
+          "assemblies": 1,
+          "active": true,
+          "commands": true,
+          "profile": true,
+          "version": "7.7.0"
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "B",
+        "case": "dotnet",
+        "profile": "DF3BF7A48725B0E8CC95B99165722ECA9176DA67597BDBF5693F3535C91ED8CB",
+        "raw": "D91F622970F906654B33C412D9EE29053EAA61FAE48CA4308BDAE6FB88C976B3",
+        "exit": 0,
+        "observed": {
+          "assemblies": 1,
+          "version": "7.7.0",
+          "active": false,
+          "profile": true,
+          "commands": true
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "B",
+        "case": "legacy",
+        "profile": "C1D0BC3ADB6750914D9F22C7065F55B618A547037A8E35444AE14730B5DC1649",
+        "raw": "9B2964FB064A33077AC11D8973C4BBC2614142B58C9E8466C92CA7F126E5CD23",
+        "exit": 0,
+        "observed": {
+          "active": false,
+          "profile": true,
+          "commands": true,
+          "version": "7.7.0",
+          "assemblies": 1
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "B",
+        "case": "tiered",
+        "profile": "03A8580A5F51C6D214F17E0E961E59158F401F28C6B4C53E73168624601610F0",
+        "raw": "AE91A6CFAF005ADAA4133A9DE21247C5EC900E4056074E8A5656E57756F9E7A3",
+        "exit": 0,
+        "observed": {
+          "active": false,
+          "version": "7.7.0",
+          "assemblies": 1,
+          "profile": true,
+          "commands": true
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "B",
+        "case": "empty",
+        "profile": "CA72FC056770C168AEDF0DC8DBBDCB63DF439FBD8A3DC9B993B6709FEBB11051",
+        "raw": "5E5400660DEBA4B9138154B8D5E91AE1BD8894ED7F6FF4A06C8AE019DAF062B8",
+        "exit": 0,
+        "observed": {
+          "assemblies": 1,
+          "profile": true,
+          "version": "7.7.0",
+          "commands": true,
+          "active": false
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "B",
+        "case": "temporary",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "5E5400660DEBA4B9138154B8D5E91AE1BD8894ED7F6FF4A06C8AE019DAF062B8",
+        "exit": 0,
+        "observed": {
+          "assemblies": 1,
+          "profile": true,
+          "version": "7.7.0",
+          "commands": true,
+          "active": false
+        }
+      },
+      {
+        "v": "7.7.0",
+        "arm": "B",
+        "case": "older",
+        "profile": "7FAF93F0777F07B98E16A00150B1896D63DA2D2C96F337CAC0933B761DB67F83",
+        "raw": "F23A0B81C65B0EBE4AB1FA19DC65193117F68D7647A66758CF8281FE92B552AF",
+        "exit": 0,
+        "observed": {
+          "profile": true,
+          "version": "7.7.0",
+          "assemblies": 1,
+          "active": false,
+          "commands": true
+        }
+      }
+    ]
+  },
+  "identities": "a1b85da59a7785a1238622126d2c2c6c0296b9ecad1f3e0f58be6d9ea16a51b0",
+  "source": "ec1775518549c045b1f1d31ae24d4a05ce2bbacea51c9f8fba71f85aa1e052f4",
+  "auditor": "5ebc1f6e818049cd754c7472bc1361e67988b8f296ff94cdfb9f5a9ed8cb7a4d",
+  "first_attempt": "bc693c42bc0ae4220e7e09d99ff38799c6cbf2cfed8b1fe0835c9be1a82d34a4",
+  "build_script": "ed4163bde35276c2068f4a2c6ec2e989de4796e4a93ce83c0a40f40aea3aba79"
+}

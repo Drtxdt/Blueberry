@@ -1,0 +1,1148 @@
+{
+  "commit": "01ec9abab9727b8fa338957159528da7d0341d4d",
+  "diagnostic_only": true,
+  "flavor": "jazzy",
+  "fresh_node_names_filtered": true,
+  "image_sha256": "4fe69270d4363c634d1a327663c2e331c23caf13adcb90025cf8ab95e4cbeed4",
+  "lab": "103436eacc660210dd8b37090849a4a3b5f7ceb56eaf438be0f3b350677f6e60",
+  "fixture": "d4851dbdacb048629eb4c28417b9af7c914d008e47c788fd729e4b532f87cd7f",
+  "verifier": "8a81070ba766ee6548cdd05b4f6781aa261d975550258c15eacfde97260881d9",
+  "pause_ms": 432,
+  "ttl_ms": 2000,
+  "batches": [
+    {
+      "variant": "early_cutoff",
+      "driver_sha256": "58ef17f1de2dcda4d08de8a05a7eef1b4dc00f8d9e1c4cd8ea03ce48142eb032",
+      "trials": [
+        {
+          "arm": "A",
+          "pre_ms": 1324,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": false,
+          "peers": 0,
+          "initial": false,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 876,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 49,
+              "observation": 274,
+              "snapshot": 681,
+              "teardown": 681,
+              "exit": 734
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1661,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 49,
+              "observation": 295,
+              "second": 376,
+              "resumed_first": 688,
+              "resumed": 905,
+              "rejoin": 810,
+              "joined": 905,
+              "snapshot": 1506,
+              "teardown": 1516,
+              "exit": 1522
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2093,
+          "eligible": false,
+          "raw_sha256": "22131e24133783cfe04a0a9083285d6e90fcd3dca886271992454f84c20f300a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1212,
+          "sha": "646ebe8569ea39e69664d52e05f699eb6ffbeaeff1125ca6699efb2a8f72f701",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 837,
+            "marks": {
+              "imports": 0,
+              "init": 45,
+              "participant": 48,
+              "observation": 281,
+              "snapshot": 686,
+              "teardown": 686,
+              "exit": 691
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1447,
+            "marks": {
+              "imports": 0,
+              "init": 51,
+              "participant": 54,
+              "observation": 288,
+              "second": 369,
+              "resumed_first": 691,
+              "resumed": 791,
+              "rejoin": 691,
+              "joined": 791,
+              "snapshot": 1288,
+              "teardown": 1296,
+              "exit": 1298
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 433,
+          "age_after": 1880,
+          "eligible": true,
+          "raw_sha256": "a7003a832b1845229fb76340f6b76720bd502bef6d3b2bc2b39428405e6a2e0e",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1197,
+          "sha": "646ebe8569ea39e69664d52e05f699eb6ffbeaeff1125ca6699efb2a8f72f701",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 826,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 51,
+              "observation": 289,
+              "snapshot": 694,
+              "teardown": 694,
+              "exit": 696
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1431,
+            "marks": {
+              "imports": 0,
+              "init": 45,
+              "participant": 48,
+              "observation": 274,
+              "second": 355,
+              "resumed_first": 442,
+              "resumed": 923,
+              "rejoin": 483,
+              "joined": 923,
+              "snapshot": 1275,
+              "teardown": 1289,
+              "exit": 1294
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 1863,
+          "eligible": true,
+          "raw_sha256": "8c3fcbe668058b1350300d9e4aee2c745b1949c4d3005adef592c3abb641e158",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1201,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 822,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 49,
+              "observation": 277,
+              "snapshot": 682,
+              "teardown": 682,
+              "exit": 686
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1624,
+            "marks": {
+              "imports": 0,
+              "init": 49,
+              "participant": 52,
+              "observation": 277,
+              "second": 359,
+              "resumed_first": 693,
+              "resumed": 872,
+              "rejoin": 774,
+              "joined": 872,
+              "snapshot": 1472,
+              "teardown": 1476,
+              "exit": 1477
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2057,
+          "eligible": false,
+          "raw_sha256": "6c0db880401e79e7c4fd76402fb01c2afc8810cdb56f59e9562981b786feabf9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1209,
+          "sha": "646ebe8569ea39e69664d52e05f699eb6ffbeaeff1125ca6699efb2a8f72f701",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 842,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 49,
+              "observation": 281,
+              "snapshot": 687,
+              "teardown": 687,
+              "exit": 692
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1459,
+            "marks": {
+              "imports": 0,
+              "init": 48,
+              "participant": 51,
+              "observation": 286,
+              "second": 367,
+              "resumed_first": 441,
+              "resumed": 619,
+              "rejoin": 523,
+              "joined": 619,
+              "snapshot": 1287,
+              "teardown": 1296,
+              "exit": 1301
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 1891,
+          "eligible": true,
+          "raw_sha256": "aef9ef003f672bca5602f692976992b05304aeed11f84a0f0e0a01cb313b173d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1199,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 814,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 50,
+              "observation": 265,
+              "snapshot": 672,
+              "teardown": 672,
+              "exit": 675
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1611,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 50,
+              "observation": 288,
+              "second": 369,
+              "resumed_first": 695,
+              "resumed": 874,
+              "rejoin": 776,
+              "joined": 874,
+              "snapshot": 1474,
+              "teardown": 1478,
+              "exit": 1479
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2044,
+          "eligible": false,
+          "raw_sha256": "c407ce9c7a4e5ce0f5ccffe13b91912eb556858a286e61bdd3818916fd2d5782",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1198,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 822,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 49,
+              "observation": 283,
+              "snapshot": 689,
+              "teardown": 689,
+              "exit": 691
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1634,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 49,
+              "observation": 295,
+              "second": 376,
+              "resumed_first": 462,
+              "resumed": 878,
+              "rejoin": 787,
+              "joined": 878,
+              "snapshot": 1479,
+              "teardown": 1490,
+              "exit": 1495
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2067,
+          "eligible": false,
+          "raw_sha256": "ec8883f0258aaa03b3f7db4b0a55b9aef0d6e04ced256c2d15828da139143dfc",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1207,
+          "sha": "646ebe8569ea39e69664d52e05f699eb6ffbeaeff1125ca6699efb2a8f72f701",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 812,
+            "marks": {
+              "imports": 0,
+              "init": 49,
+              "participant": 52,
+              "observation": 272,
+              "snapshot": 676,
+              "teardown": 676,
+              "exit": 678
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1427,
+            "marks": {
+              "imports": 0,
+              "init": 50,
+              "participant": 53,
+              "observation": 289,
+              "second": 370,
+              "resumed_first": 697,
+              "resumed": 801,
+              "rejoin": 697,
+              "joined": 801,
+              "snapshot": 1289,
+              "teardown": 1294,
+              "exit": 1295
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 1859,
+          "eligible": true,
+          "raw_sha256": "411549f569a2544729e7e6181a160c444eed5d44c161358e520027ff694112ea",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "qualifying": {
+        "A": 0,
+        "B": 4
+      }
+    },
+    {
+      "variant": "preserve_window_1",
+      "driver_sha256": "7c9059394be63d947ca9d2fbbb53d68e4a1dd084d5bfef0bfa08c090c51c3d77",
+      "trials": [
+        {
+          "arm": "A",
+          "pre_ms": 1284,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": false,
+          "peers": 0,
+          "initial": false,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 858,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 48,
+              "observation": 268,
+              "snapshot": 672,
+              "teardown": 672,
+              "exit": 728
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1608,
+            "marks": {
+              "imports": 0,
+              "init": 49,
+              "participant": 53,
+              "observation": 278,
+              "second": 359,
+              "resumed_first": 688,
+              "resumed": 864,
+              "rejoin": 769,
+              "joined": 864,
+              "snapshot": 1464,
+              "teardown": 1471,
+              "exit": 1473
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2040,
+          "eligible": false,
+          "raw_sha256": "41bdc78be7d90cc800d526be780069ac8dbdc558fe1cde053e092baf0a77c7a2",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1218,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 812,
+            "marks": {
+              "imports": 0,
+              "init": 44,
+              "participant": 47,
+              "observation": 267,
+              "snapshot": 672,
+              "teardown": 672,
+              "exit": 674
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1532,
+            "marks": {
+              "imports": 0,
+              "init": 48,
+              "participant": 51,
+              "observation": 270,
+              "second": 351,
+              "resumed_first": 682,
+              "resumed": 783,
+              "rejoin": 682,
+              "joined": 783,
+              "snapshot": 1383,
+              "teardown": 1387,
+              "exit": 1389
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 1964,
+          "eligible": true,
+          "raw_sha256": "bf33828ce41c293aaa1d02210feeeda56ecf08b50d8f391082fab6cad040201c",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1186,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 818,
+            "marks": {
+              "imports": 0,
+              "init": 49,
+              "participant": 52,
+              "observation": 280,
+              "snapshot": 685,
+              "teardown": 685,
+              "exit": 687
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1539,
+            "marks": {
+              "imports": 0,
+              "init": 45,
+              "participant": 48,
+              "observation": 270,
+              "second": 351,
+              "resumed_first": 681,
+              "resumed": 783,
+              "rejoin": 681,
+              "joined": 783,
+              "snapshot": 1384,
+              "teardown": 1394,
+              "exit": 1398
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 1971,
+          "eligible": true,
+          "raw_sha256": "ec25520bc5638d6e540fb3de7bc2a365f3e9e696ca6d0b651023798d1254d5d3",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1189,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 815,
+            "marks": {
+              "imports": 0,
+              "init": 43,
+              "participant": 46,
+              "observation": 264,
+              "snapshot": 670,
+              "teardown": 670,
+              "exit": 672
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1668,
+            "marks": {
+              "imports": 0,
+              "init": 45,
+              "participant": 47,
+              "observation": 282,
+              "second": 362,
+              "resumed_first": 875,
+              "resumed": 1009,
+              "rejoin": 915,
+              "joined": 1009,
+              "snapshot": 1532,
+              "teardown": 1536,
+              "exit": 1537
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2100,
+          "eligible": false,
+          "raw_sha256": "d47e2d5e84352a1dcfcd085ba0c48abcef24667d38a918032c970b374873c6e5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1185,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 822,
+            "marks": {
+              "imports": 0,
+              "init": 51,
+              "participant": 54,
+              "observation": 278,
+              "snapshot": 684,
+              "teardown": 684,
+              "exit": 687
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1672,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 50,
+              "observation": 275,
+              "second": 356,
+              "resumed_first": 868,
+              "resumed": 973,
+              "rejoin": 868,
+              "joined": 973,
+              "snapshot": 1525,
+              "teardown": 1529,
+              "exit": 1531
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2105,
+          "eligible": false,
+          "raw_sha256": "7b78da6031de9435a954c18eda432730b69fdb0da40035022fd6f1b337a6176b",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1229,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 875,
+            "marks": {
+              "imports": 0,
+              "init": 54,
+              "participant": 58,
+              "observation": 299,
+              "snapshot": 734,
+              "teardown": 734,
+              "exit": 736
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1675,
+            "marks": {
+              "imports": 0,
+              "init": 50,
+              "participant": 54,
+              "observation": 301,
+              "second": 385,
+              "resumed_first": 475,
+              "resumed": 925,
+              "rejoin": 820,
+              "joined": 925,
+              "snapshot": 1526,
+              "teardown": 1533,
+              "exit": 1535
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 465,
+          "age_after": 2141,
+          "eligible": false,
+          "raw_sha256": "299baaf011f79e4f3f09d1bfac50c8d17d3ed710e69ee25c91628a0758ea10e7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1206,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 815,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 49,
+              "observation": 276,
+              "snapshot": 680,
+              "teardown": 680,
+              "exit": 682
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1600,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 49,
+              "observation": 283,
+              "second": 364,
+              "resumed_first": 682,
+              "resumed": 858,
+              "rejoin": 763,
+              "joined": 858,
+              "snapshot": 1464,
+              "teardown": 1468,
+              "exit": 1470
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2033,
+          "eligible": false,
+          "raw_sha256": "719705509cdb81055b588678f507c740452620e135dc6238783143feddc13729",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1187,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 820,
+            "marks": {
+              "imports": 0,
+              "init": 49,
+              "participant": 52,
+              "observation": 273,
+              "snapshot": 678,
+              "teardown": 678,
+              "exit": 681
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1553,
+            "marks": {
+              "imports": 0,
+              "init": 50,
+              "participant": 53,
+              "observation": 277,
+              "second": 358,
+              "resumed_first": 688,
+              "resumed": 789,
+              "rejoin": 688,
+              "joined": 789,
+              "snapshot": 1390,
+              "teardown": 1400,
+              "exit": 1404
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 1985,
+          "eligible": true,
+          "raw_sha256": "eca500aa87af9fde6f75212ea439d1f80e2035c26c486934663d0e2e212ea0f0",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "qualifying": {
+        "A": 0,
+        "B": 3
+      }
+    },
+    {
+      "variant": "preserve_window_2",
+      "driver_sha256": "7c9059394be63d947ca9d2fbbb53d68e4a1dd084d5bfef0bfa08c090c51c3d77",
+      "trials": [
+        {
+          "arm": "A",
+          "pre_ms": 1177,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 822,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 49,
+              "observation": 270,
+              "snapshot": 674,
+              "teardown": 674,
+              "exit": 679
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1623,
+            "marks": {
+              "imports": 0,
+              "init": 45,
+              "participant": 48,
+              "observation": 282,
+              "second": 364,
+              "resumed_first": 685,
+              "resumed": 863,
+              "rejoin": 766,
+              "joined": 863,
+              "snapshot": 1464,
+              "teardown": 1474,
+              "exit": 1477
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2055,
+          "eligible": false,
+          "raw_sha256": "c26e538b3522ffb95a7c36684683d66bd36a2c40fe2f396ecf169eb1e2537e60",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1176,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 827,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 50,
+              "observation": 276,
+              "snapshot": 680,
+              "teardown": 680,
+              "exit": 685
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1637,
+            "marks": {
+              "imports": 0,
+              "init": 48,
+              "participant": 51,
+              "observation": 282,
+              "second": 363,
+              "resumed_first": 448,
+              "resumed": 895,
+              "rejoin": 488,
+              "joined": 895,
+              "snapshot": 1496,
+              "teardown": 1500,
+              "exit": 1501
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2069,
+          "eligible": false,
+          "raw_sha256": "e9bfa96319fc71b6afb1656f34acf77cefc86f3a6db1131bcbcedfcf79a319d2",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1179,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 811,
+            "marks": {
+              "imports": 0,
+              "init": 46,
+              "participant": 48,
+              "observation": 274,
+              "snapshot": 678,
+              "teardown": 678,
+              "exit": 681
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1519,
+            "marks": {
+              "imports": 0,
+              "init": 45,
+              "participant": 48,
+              "observation": 270,
+              "second": 351,
+              "resumed_first": 679,
+              "resumed": 779,
+              "rejoin": 679,
+              "joined": 779,
+              "snapshot": 1380,
+              "teardown": 1384,
+              "exit": 1385
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 1951,
+          "eligible": true,
+          "raw_sha256": "e56a064dc2e21070fa99d5033e55d941c1ef962db6d5e44026c0b3496a54286d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1212,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 824,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 50,
+              "observation": 261,
+              "snapshot": 667,
+              "teardown": 667,
+              "exit": 672
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1624,
+            "marks": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 291,
+              "second": 372,
+              "resumed_first": 459,
+              "resumed": 868,
+              "rejoin": 782,
+              "joined": 868,
+              "snapshot": 1475,
+              "teardown": 1484,
+              "exit": 1488
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 433,
+          "age_after": 2057,
+          "eligible": false,
+          "raw_sha256": "ac77121d034c7f88538c80dc21edc154d50d9e47ad3d0f388e2c128fb8fb7fce",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1180,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 811,
+            "marks": {
+              "imports": 0,
+              "init": 48,
+              "participant": 51,
+              "observation": 274,
+              "snapshot": 677,
+              "teardown": 677,
+              "exit": 679
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1629,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 50,
+              "observation": 272,
+              "second": 353,
+              "resumed_first": 437,
+              "resumed": 883,
+              "rejoin": 478,
+              "joined": 883,
+              "snapshot": 1483,
+              "teardown": 1488,
+              "exit": 1489
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2061,
+          "eligible": false,
+          "raw_sha256": "c79d99d276e49f0708816c6275d91f1fb306553393e7af698b010b689b2e0cfe",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1179,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 830,
+            "marks": {
+              "imports": 0,
+              "init": 52,
+              "participant": 55,
+              "observation": 289,
+              "snapshot": 694,
+              "teardown": 694,
+              "exit": 696
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1666,
+            "marks": {
+              "imports": 0,
+              "init": 49,
+              "participant": 53,
+              "observation": 275,
+              "second": 356,
+              "resumed_first": 868,
+              "resumed": 1002,
+              "rejoin": 908,
+              "joined": 1002,
+              "snapshot": 1526,
+              "teardown": 1529,
+              "exit": 1531
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2098,
+          "eligible": false,
+          "raw_sha256": "cb8ccde8c2ad5f9bf29544ef7036e0b6bc99f85066651bb6d85182296a2decd5",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "A",
+          "pre_ms": 1193,
+          "sha": "b13c05b79934217e8e756d3583912edbb8025a005b73e355359f562baa0ac03d",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": false,
+          "topic": {
+            "elapsed_ms": 808,
+            "marks": {
+              "imports": 0,
+              "init": 47,
+              "participant": 50,
+              "observation": 270,
+              "snapshot": 675,
+              "teardown": 675,
+              "exit": 677
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1666,
+            "marks": {
+              "imports": 0,
+              "init": 45,
+              "participant": 48,
+              "observation": 279,
+              "second": 361,
+              "resumed_first": 871,
+              "resumed": 1008,
+              "rejoin": 912,
+              "joined": 1008,
+              "snapshot": 1530,
+              "teardown": 1534,
+              "exit": 1535
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 432,
+          "age_after": 2098,
+          "eligible": false,
+          "raw_sha256": "48b4ec30832bb811a8012fa0477ba835ac117df0f64b27950e5c4512858a4932",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "B",
+          "pre_ms": 1190,
+          "sha": "2f1ed6da92738e9ac88e1b87db0bf8f6fe2fcd164ec6b8cd1556e37994ce609b",
+          "known": true,
+          "peers": 2,
+          "initial": true,
+          "accelerated": true,
+          "topic": {
+            "elapsed_ms": 827,
+            "marks": {
+              "imports": 0,
+              "init": 49,
+              "participant": 52,
+              "observation": 282,
+              "snapshot": 686,
+              "teardown": 686,
+              "exit": 690
+            },
+            "status": 0
+          },
+          "node": {
+            "elapsed_ms": 1542,
+            "marks": {
+              "imports": 0,
+              "init": 48,
+              "participant": 51,
+              "observation": 286,
+              "second": 367,
+              "resumed_first": 694,
+              "resumed": 798,
+              "rejoin": 694,
+              "joined": 798,
+              "snapshot": 1399,
+              "teardown": 1403,
+              "exit": 1404
+            },
+            "status": 0
+          },
+          "count": 0,
+          "age_before": 436,
+          "age_after": 1978,
+          "eligible": true,
+          "raw_sha256": "020059a5f34ba76b633d8466bcf8f3a6f2ea4481e6bf7c56261894e0f230b038",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "qualifying": {
+        "A": 0,
+        "B": 2
+      }
+    }
+  ]
+}

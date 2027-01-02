@@ -1,0 +1,272 @@
+{
+  "commit": "02913f2c56d3412e744c8434c87b421a8ee76491",
+  "gnu": "84177d917a029f26df6e664906f03fb781907b102b246bc4f69700f802a8dba7",
+  "shells": {
+    "4.9.3": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+    "3.3.1": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c"
+  },
+  "source": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+  "candidate": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+  "diagnostic_only": true,
+  "reviewer": "982935cdcf3cd770d167f4275b44ab9a0c17b8aaff508033fc2dd94af3060e95",
+  "trials": {
+    "original": {
+      "sha256": "de867d3cbe49bd00ae04dfec88d3ecc79158477dd0cc5d96f498e56e539eb547",
+      "driver": "7ee749cade9014d064a1a2ce79c4edfa75e0935005baa25934d87c0da141773f",
+      "log": "1a3b22c3effd24b8c387a3b28b67879181908597e3c2019f693547e7cd6ab203",
+      "adapter": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+      "records": 8,
+      "incomplete_1based": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "unavailable": "3.3.1 vi functions",
+      "valid": 4
+    },
+    "package": {
+      "sha256": "e6adf13c0ca03b203d8ea668e44c4e77adb8b50a309977a287ee1f815202884b",
+      "driver": "51104afc2432deab3cddea8d9e4719f6164d0c22fde650e2c763f376a22268b0",
+      "log": "2d24bae0b87d06bf171fbd6c8335f23ff77e584f8e3a9b3eb9738153896245cc",
+      "adapter": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+      "records": 8,
+      "incomplete_1based": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "unavailable": "3.3.1 vi functions",
+      "valid": 4
+    },
+    "functions": {
+      "sha256": "a9cc56be3168673497823e96d5445327c06ebd923b070d1a02209d7cf9560248",
+      "driver": "4cc2d708b8532174f37cded8e00bd5eba18cb80604653be4353ca2dda97a4fb9",
+      "log": "89987a35548a5f13fba3d0a1f20e7fd7898799d2aabae1e0cc65c7920b89b035",
+      "adapter": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+      "records": 8,
+      "f6": {
+        "none": 4,
+        "custom": 4
+      },
+      "f7": {
+        "none": 6,
+        "visible": 2
+      },
+      "changed_after_key": 4
+    },
+    "mapped": {
+      "sha256": "896c613a0e063e65c355cb72ce0fc037754d92de5dd2a0203d809ed6f0fb9fe2",
+      "driver": "53990150315ee7c334bfb5d9bf4fdec07ad6b3e65bfa3d14abd4caed73e8c388",
+      "log": "3c0f1da02b3ce8f7b91e0c41db4704a2221b11a5854d11d93253da15829be9cb",
+      "adapter": "a3d93839a55d4c466bd38ea9c5213155dd296dc7dbc7cd98d6a39a25762b5b5b",
+      "records": 8,
+      "f6": {
+        "visible": 4,
+        "custom": 4
+      },
+      "f7": {
+        "visible": 8
+      },
+      "changed_after_key": 0
+    },
+    "states": {
+      "sha256": "ca6391919c4ef47f72238b769bdaf6de11b78f26b7a02f7dfa59cb9ca07d8954",
+      "driver": "fe4900edae3d3bed6ae3e8d12d81675e785fa22a107870e5ab41e47caccc4c3c",
+      "log": "98ff30cb121ae5796f615a9023fa4e39e6d2c9e8ea0c648081652c0174f6b44d",
+      "adapter": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+      "records": 8,
+      "f6": {
+        "none": 4,
+        "custom": 4
+      },
+      "f7": {
+        "none": 6,
+        "visible": 2
+      },
+      "changed_after_key": 4
+    },
+    "accept": {
+      "sha256": "488fec4864e0a04788a9b584a6ae2789c5391a43f3699731012ad880a339e427",
+      "driver": "1108bbe932a979dce26256896bc4df071e425fe82d79a785aec5608fe8c0a5ef",
+      "log": "3d5ad7e5312f3b31667448d5bb4dfd6074349b86b571747d43bab2d727adc251",
+      "adapter": "a3d93839a55d4c466bd38ea9c5213155dd296dc7dbc7cd98d6a39a25762b5b5b",
+      "records": 8,
+      "incomplete_1based": [
+        3,
+        4
+      ],
+      "f6": {
+        "visible": 4,
+        "custom": 4
+      },
+      "f7": {
+        "visible": 8
+      },
+      "changed_after_key": 0
+    },
+    "esc": {
+      "sha256": "9080f4e285a33d495eab55529ea1274583a8d832d9faa11b8389d3c0616634ca",
+      "driver": "cc29051eb48aa8116d9339aa04ff5ed2e8d943b29a1956fdc45b1464c2ca3eaf",
+      "log": "1ecf2e7b17d661ef83b1552352c8b4cb7d5258dd9e613f9adaabdf8d1e290e1c",
+      "adapter": "a3d93839a55d4c466bd38ea9c5213155dd296dc7dbc7cd98d6a39a25762b5b5b",
+      "records": 10,
+      "first_escape": {
+        "default": 5,
+        "insert": 5
+      }
+    },
+    "presets": {
+      "sha256": "c1e1bae884f12a93aaa2cb073369643161db58c37817e3743deab2e0c6fdc29b",
+      "driver": "84465515b27b377817527774e92f75f2d8fc4d5792d4e107e12e9a4ea22e52db",
+      "log": "4a065dfa1648b85041b8218df3af743f2e996eecc2f94ff973a38ad27552da53",
+      "adapter": "e96592995b9227d8762a76571645a21b81baa59fd8987247808e38a7a7f41eb2",
+      "records": 10,
+      "first_escape": {
+        "default": 10
+      }
+    },
+    "screen": {
+      "sha256": "2f384bf3832fc2434eaf8518e97c6162e561e05b900b6902140066c201f1bd97",
+      "driver": "7327dc8abf09a9784d807fab5a9265fa0228af40db9034a989114867852d1d03",
+      "log": "ee54f5f8f2034541f3888b8489d6b80747d499b80cebe48e45cb0c8f495ce39f",
+      "adapter": "c68eecb9a60b8760ef9102b3108767dc997ebfa170728aa4b3e4d854afaa14ed",
+      "records": 6,
+      "first_escape": {
+        "default": 6
+      },
+      "automatic_switch": 3,
+      "menu_after_escape": 3
+    },
+    "map-check": {
+      "sha256": "f9c2f7d15bb816adf3b5e3c2bd46367a8780b080fc22ed23fca6a408c379feac",
+      "driver": "6b0ef0830b588ca0677fdcdc93e09c01a3123db1936921eec41bf32c2a2a0a5a",
+      "log": "1de447c36151fc264fe06c81c9246a1a83440b3b150f313a625f7ebd6202afbd",
+      "adapter": "c69e7bbc1373be059270bf67146cfe488c8643fc4d4a4e69fb0fb5297cf276b5",
+      "records": 2,
+      "first_escape": {
+        "default": 2
+      },
+      "automatic_switch": 1,
+      "menu_after_escape": 1
+    },
+    "active": {
+      "sha256": "809d6962f1d5bcafe56568bb5211869478c84692db12e4cef94cc91c712b4361",
+      "driver": "7dc67600f2dacebafa020c565f8451c5e4ec5c7eb909bc2b50c5ec169c2f6fb0",
+      "log": "46bb0a0f4b1e305ecd104bdc4e6e15ac4e0a6ed68b675cad57ca20106a25d701",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "records": 6,
+      "first_escape": {
+        "default": 6
+      },
+      "automatic_switch": 6,
+      "menu_after_escape": 0
+    },
+    "roundtrip": {
+      "sha256": "6535cae7e8526c3ea1b2c03924fd4954d5a21d9db265894cf26edfcb550dddb7",
+      "driver": "06a56e76169dde49772ba4df3ae84776fb4dcaf8f209cf4dd072d86bc3005cb7",
+      "log": "f1cd4606f9bb05918342ebbf04985383fd5a19f066aff4c78cef5b24c155ee43",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "records": 8,
+      "f6": {
+        "visible": 4,
+        "custom": 4
+      },
+      "f7": {
+        "visible": 8
+      },
+      "changed_after_key": 0,
+      "normal_f7": {
+        "visible": 4,
+        "custom": 4
+      },
+      "accepted": 4,
+      "cleared": 8
+    },
+    "fixture": {
+      "sha256": "68e36c236663e861214246bb6afeb776aea0e030d0964b1f8ff65209ce77fb42",
+      "driver": "6ade68cac89f5369d32e02a575089b0e74a17f618bf135ff5f339925dcce4047",
+      "log": "e5aca4e123e4ebf08b9f5be23e39c3fd9c2075d1d96e677a7a319f2ceb992ee8",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "records": 2,
+      "sessions": 8,
+      "results": [
+        {
+          "group": 0,
+          "shell": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+          "count": 4,
+          "markers": 4,
+          "trace_digests": [
+            "38427d95907d60240f4f353dd105778f3b18c8a49cfe3639831e4f374787dbfe",
+            "812af99a55e5be8ea7f3c79a73d6ee33f55823bd9430374951ad985b8e81447d",
+            "cedabe889887acfe6e6a0f079fc01a362730f8f794581b4a2bd14bd6bcf5bc28",
+            "3c81f27fbed7e8340bbec5544cab73d6e435168a74fb349976b1419157161a1a"
+          ],
+          "status": "success"
+        },
+        {
+          "group": 1,
+          "shell": "6134ab5874f47e32f56ed31760f6423feee634319bba285e4a52f5ad5ae8706c",
+          "count": 4,
+          "markers": 4,
+          "trace_digests": [
+            "3015921049678ba5ee0594cdb8fa26e72009770e479994a29fbe20f8aad11965",
+            "2738d5409bbf9ba9491c359ce74a353c34fcaa0a4ad96074a2e883700df95e8f",
+            "2fba8b008610143133b06a6e1a8819dd8a664181fdae10ba1603445b839df65e",
+            "edad2b4ae7a6b555193c4bde8eb5d0322dbcca59027725d7a1797f2cb2eef26b"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    "user": {
+      "sha256": "a582ef5ac0d54ca6ff2e12261c5fe52a896079179075ad18440d037416136ae7",
+      "driver": "90cad44b249aea84db13eea08d2f9fc22467b887fca8e2219167fecf9b1a160a",
+      "log": "b0d16b575fa41118696f8548ca9f7dd5b3259ceac474c1fc0934c99df0b7200d",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "records": 8,
+      "incomplete_1based": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "fixture_incomplete": 4
+    },
+    "user2": {
+      "sha256": "b27df2543eb3c75bcdf29097f86110fca5cfb9d0b7ed040f8964efc7067c8e5e",
+      "driver": "db7aad8ede579b00aed9ab2d6f099a20fe4a8d3ee1a4f7dabe6783e874758d53",
+      "log": "8957ff3020be653702330bd6fe8793834698666d046b34815b597594cfefff55",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "records": 8,
+      "incomplete_1based": [
+        6,
+        8
+      ],
+      "fixture_incomplete": 2
+    },
+    "builtin-source": {
+      "sha256": "27f134fe2f486e7c89e4e0674bf9ea14366ee27df5ca1d0a3fae5e1d93935c13",
+      "driver": "88dc446a0f4441aafc7bd1a296df6b2aaea1e8606ab2c4e1df6589ab6b56b446",
+      "log": "9f9c19a10bc613dec5f874bb854279385ced1bb87e361961bd17b729c61fb46b",
+      "adapter": "dbd599a97b85c958c85c2070b53e7feaaa9adfb6f0c4fcafee21ee6f8e8c0936",
+      "records": 8,
+      "escape": 4,
+      "insert_then_backward": 4,
+      "cleared": 8,
+      "explicit_inline": 8
+    },
+    "builtin": {
+      "sha256": "e701b93271031174332aea639327ee6484b1a8c9c12f70ad7a64aaaa281c7f45",
+      "driver": "4df1b1c8c8837dec21231fba772843381b0d70223823aefee26482f95ec2c45a",
+      "log": "9f9c19a10bc613dec5f874bb854279385ced1bb87e361961bd17b729c61fb46b",
+      "adapter": "feffd15e61c0e4ac730f9d535bf530f1306dd4336b5b60607274caa1a3ee3bcc",
+      "records": 8,
+      "escape": 4,
+      "insert_then_backward": 4,
+      "cleared": 8,
+      "explicit_inline": 8
+    }
+  }
+}

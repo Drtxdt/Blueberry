@@ -7,6 +7,33 @@
 3. Windows Terminal、VS Code 和安装实测保留完整人工要求。1.0 经维护者明确豁免外部试用，`user_trials` 为空，`user_trial_waiver` 记录实际版本、授权原因、`waived_by_user`、`executed=false`、`passed=false`。另附 `owner_acceptance`，含最终 EXE 的 `executable_sha256` 及逐项实测的 `tasks`，键为 `install`、`explain`、`project_parameters`、`template`、`exit_restore`。
 4. 使用 `scripts/verify-release-evidence.py` 校验冻结证据与包，逐项核对工作流中的来源提交和摘要。旧版的性能和人工豁免均不适用。
 
+### Windows 嵌套兼容性
+
+在三组编辑器上分别运行同一原包的 `beta-probe --host-mode nested --samples 30`，显式指定 `--shell`、`--host-executable` 和 `--transport osc` 或 `--transport pipe`。同一编辑器沿用启动与热编辑测量时冻结的 `HOME`、`USERPROFILE` 和配置文件路径。即使配置文件不存在，改变路径也会改变 `profile_sha256`。
+
+每组保留 OSC 开说明、OSC 关说明（`--no-descriptions`）和管道开说明的原始 JSON。用 `--output` 写到不同文件。在 `nested_compatibility_reports` 中按 `osc_with_descriptions`、`osc_without_descriptions`、`pipe_with_descriptions` 填入对应的相对路径。
+
+校验器按六场景、缓存未命中与命中逐组复算，每组至少 30 次。逐次记录必须包含输入回显、首帧、目标候选、完整候选和导航。校验还覆盖动态菜单、传输、缓存配对、编辑器和 ConPTY 身份。原始报告中的 `target.status` 反映直接入口的参考门槛，30 次短测会保留 `failed`。嵌套兼容性要求完整观测和如实记录实际延迟。直接入口仍须每组至少 300 次，达到上述全部性能要求。原生缓冲和人工桌面验收单独核对。
+
+## Linux 原包与双平台记录
+
+构建作业输出 Linux GNU 压缩包的 SHA-256。Ubuntu 24.04 的整包作业从同一次 CI 下载原包，在同一台运行器上依次测量 Bash、Zsh、Fish 和 pwsh 的自动与手动入口。任一入口失败都会使作业失败，已生成的逐次记录仍保留。WSL 独立运行[同一采集器](../scripts/measure-linux-package.py)，使用 main 原包、构建作业公布的摘要及完整源码提交。采集机要能找到四个 Shell 及 Python 的 pyte 模块。输出目录必须是新目录。
+
+```bash
+python3 -B scripts/measure-linux-package.py "$bundle" "$reports" \
+  --commit "$commit" --sha256 "$sha256" --rig wsl-01
+```
+
+在冻结的发布证据内增加 `linux` 对象。整理本地证据时只提交脱敏内容，勿提交个人配置或原始控制台录像。
+
+| 字段 | 需要核对的内容 |
+| --- | --- |
+| `package_sha256` | 原始 GNU 压缩包的 SHA-256 |
+| `wsl_reports` | 以 `fish-auto`、`fish`、`bash-auto`、`bash`、`zle`、`zsh`、`pwsh-auto`、`pwsh` 为键。每项含相对证据目录的 `report` 和文件 `sha256` |
+| `desktop` | 经过维护者实测并脱敏的[桌面记录](validation/p7-desktop.md)，绑定同次构建的 Windows 和 Linux 包。内部 `manual_acceptance` 与发布证据顶层一致 |
+
+创建未公开的草稿前，[Linux 检查](../scripts/stage-linux-release.py)按冻结的 main CI 编号和提交核验 Linux 采集结果，独立复算原生与 WSL 的全部原始样本，并核对人工记录。核验完成才向暂存目录复制原始归档、同名 JSON 清单、`manage-linux.py` 和 `SHA256SUMS`。脚本不运行下载的安装器。正式公开仍需作者另行确认。
+
 ## 1.0.0-beta.3 预发布
 
 本次由维护者单独批准。仅限 [v1.0.0-beta.3](v1.0.0-beta.3-validation.md)，使用已合并提交的成功 main CI 原包，核验核心包和独立 Terminal 组件后发布。保留条目级失败和未执行项目。GitHub 标记为预发布，稳定版渠道不变。这次决定不适用于其他版本，不改变上述正式版要求。
@@ -55,13 +82,15 @@ GitHub 仓库存放源码；Release 存放用户下载的程序。CI 为已冻�
 
 ## 冻结候选与验收
 
+私有编辑器和 Linux pwsh 桥接程序使用 [`global.json`](../global.json) 指定的 .NET SDK 8.0.425。用 `dotnet --version` 在仓库根目录核对。更换 SDK 时同步更新 Windows 引导脚本、CI 和依赖摘要，重新准备两个平台的私有模块。
+
 每次修改 `Cargo.toml` 中的版本号后，先同步锁文件并编译：
 
 ```powershell
 cargo update --offline --package blueberry
 python scripts/prepare-editor.py
 python scripts/prepare-conpty.py
-cargo build --release --locked
+python -B scripts/build-release.py
 ```
 
 将 `Cargo.toml`、`Cargo.lock` 和包含精确标题 `## 0.5.0` 的 `CHANGELOG.md` 一起提交。仅修改 `Cargo.toml` 会让 CI 的 `--locked` 构建失败。候选合并到 main 后，记下源码提交 SHA 和成功的 main CI run ID，下载该 run 的 `blueberry-windows-x64` 工件；只对其中的 EXE 和 ZIP 正式测量。任何代码改动均须重新冻结、构建与测量。
@@ -105,10 +134,14 @@ git push origin v0.5.0
 
 ## 本地打包
 
+Windows 和 Linux GNU 的核心包共用 [发布构建脚本](../scripts/build-release.py)。它为 Rust 设置[源码路径替换](https://doc.rust-lang.org/rustc/remap-source-paths.html)，通过 [Cargo 的目标配置](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerustflags)保留 Windows 静态运行库选项。编译后检查实际程序是否仍含本机构建目录、用户主目录、Cargo 或 rustup 目录。若检查失败，核对自定义编译选项和嵌入模块后重新构建。
+
+私有编辑器、兼容层和 Linux 桥的发布构建关闭调试符号，避免 DLL 记录本机 PDB 位置。Linux GNU 在准备好私有编辑器后运行 `BLUEBERRY_LINUX_EDITOR=1 python3 -B scripts/build-release.py`。Windows 同步构建两个基准工具时加 `--probes`，工具与安装包分开保存。
+
 ```powershell
 python scripts/prepare-editor.py
 python scripts/prepare-conpty.py
-cargo build --release --locked
+python -B scripts/build-release.py
 .\scripts\licenses.ps1 -OutputPath .\THIRD-PARTY-NOTICES.txt
 .\scripts\release.ps1 -ExePath .\target\release\blueberry.exe -Version 0.5.0 -OutputDirectory .\dist\release
 .\scripts\test-release.ps1 -BlueberryExecutable .\target\release\blueberry.exe

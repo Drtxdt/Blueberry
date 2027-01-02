@@ -1,0 +1,52 @@
+{
+  "commit": "d1c8d1afb531129be7e48f735dc598d2299fb6aa",
+  "runner": "3a912bf4bac4dcc008d57204dff2954cff25a5dd40c682411a06c6665edcfa8c",
+  "files": {
+    "scripts/analyze-editor-trace.py": "88aac97de665ee197735eeed40f87551d8ed1086fb96658f422e842d47174192",
+    "scripts/diagnose-windows-hot.py": "9b87cc2003c1733df8362c21563d10603f34a9e30cb5cee3b5334df78bd5ef44",
+    "tests/test_editor_bursts.py": "633d35ab0026818322bcf4b176e693d92d454e73e6db6f08c8dcf75230cc0612",
+    "tests/test_windows_hot_diagnostic.py": "3d6285884c9b9137eb36ccef2ef26da4db8007daea58415aa302e2d68482f4b5",
+    "Cargo.toml": "dfbf1021c0158d7781c6dfc9da33e7d758bb16738143aaa4a54de2742ea56726",
+    "scripts/verify-release-evidence.py": "8a860bb97478a04ae66a821d1eb4916012155cef6f54f71da529fa32013e758a",
+    "scripts/review-windows-pilot.py": "459d26001b1092dd162b087fc9d33e4ca17181778507b647c74f582d765f04e8",
+    "scripts/resource-statistics.py": "66244e4fd2ed8f530388e4df904a628b9553d180620f2568d726758226cff18d",
+    "scripts/compare-windows-builds.py": "422145a4c938c45670cccf78d35e9ca009e861d0c5e4c41f7eb9674a5fbbd248",
+    "scripts/windows-host-context.py": "ef0d5f196cb73a36ec04938ab51d7147e0d3a480b89b1979fd42bf999589debb"
+  },
+  "tests": {
+    "test_editor_bursts": {
+      "status": 0,
+      "source": "633d35ab0026818322bcf4b176e693d92d454e73e6db6f08c8dcf75230cc0612",
+      "log": "8521c27605e06aff887257959faf7f5069b13f14cfd9138d8dca37f0a291b3d6",
+      "passed": 15,
+      "skipped": 0,
+      "total": 15
+    },
+    "test_windows_hot_diagnostic": {
+      "status": 0,
+      "source": "3d6285884c9b9137eb36ccef2ef26da4db8007daea58415aa302e2d68482f4b5",
+      "log": "595c4c5491cd4a7b4ea3af44dd6024fe9ab026a48b5ba84c1915479f3b3e2619",
+      "passed": 15,
+      "skipped": 0,
+      "total": 15
+    },
+    "test_windows_comparison": {
+      "status": 0,
+      "source": "c9f7278cc26dff49956f1c351dde90b0f716e463a9a5c0dfdcba45500972a3c6",
+      "log": "415e043334786b9d8334dd7af435ec63e292a9ee579a9bbc7d66765c73d7c9ff",
+      "passed": 10,
+      "skipped": 0,
+      "total": 10
+    },
+    "test_release_evidence": {
+      "status": 0,
+      "source": "d01e46ea83738fc40f0fc60577fab4ced2b327c9d012a71f03636b29511ea6b8",
+      "log": "0fcfabce59eff4b5f27c4d4009ec573b63102935cf68cb662b600190e1985da6",
+      "passed": 47,
+      "skipped": 2,
+      "total": 49
+    }
+  },
+  "recount_of": "09fc87e8bb6d09314ff5b95be3b32c9b7cd391cb75d7b04aedd1a4951b833109",
+  "reviewer": "76d7c500e4389ddcfab08386add23b29d1ff8c24c246b8794fc4db6496832b0d"
+}

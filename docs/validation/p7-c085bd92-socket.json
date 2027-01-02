@@ -1,0 +1,114 @@
+{
+  "diagnostic_only": true,
+  "package": {
+    "commit": "c085bd9244a18f91021015d53245bf6ac8726de7",
+    "tar": "f5a450849d766bfb811cf0da73a7b9d45331d43b49102967b794af49a79f6b82",
+    "linux": "6ebf72d5d28f45cd82d728649faa4de475828e33d93572c245db84facecde798"
+  },
+  "driver": "3d31f5fc997705f90768984ebc29b31231253d635e6f09cc46f9cff8d3938b66",
+  "original": "60c2425d0973509fc0f4eb91287e46cd263d14d2e57ba9d0dfed379f4c1f944f",
+  "trials": [
+    {
+      "socket_bytes": 88,
+      "editor_opened": true,
+      "editor_closed": true,
+      "system_bind": "ok",
+      "wire": "a432ec64ef318703086b297df8697eed53d6b9fa7268ef1bc64a45070bd7d59e",
+      "length": 371,
+      "tags": [],
+      "clean": true
+    },
+    {
+      "socket_bytes": 110,
+      "editor_opened": false,
+      "editor_closed": false,
+      "system_bind": "long",
+      "errno": null,
+      "terminal_errno": 5,
+      "wire": "082920c9b03f33578645987ac078ae7368f5f3b2c2251ff31a04c9af5ce305e7",
+      "length": 46,
+      "tags": [
+        "path must be shorter",
+        "SUN_LEN"
+      ],
+      "clean": true
+    },
+    {
+      "socket_bytes": 110,
+      "editor_opened": false,
+      "editor_closed": false,
+      "system_bind": "long",
+      "errno": null,
+      "terminal_errno": 5,
+      "wire": "082920c9b03f33578645987ac078ae7368f5f3b2c2251ff31a04c9af5ce305e7",
+      "length": 46,
+      "tags": [
+        "path must be shorter",
+        "SUN_LEN"
+      ],
+      "clean": true
+    },
+    {
+      "socket_bytes": 88,
+      "editor_opened": true,
+      "editor_closed": true,
+      "system_bind": "ok",
+      "wire": "6b7a8509becae0e9cbd4fe4edb8b74cb6fd33fc5fcfd131ab6e619fe56a8fb03",
+      "length": 363,
+      "tags": [],
+      "clean": true
+    },
+    {
+      "socket_bytes": 107,
+      "editor_opened": true,
+      "editor_closed": true,
+      "system_bind": "ok",
+      "wire": "a432ec64ef318703086b297df8697eed53d6b9fa7268ef1bc64a45070bd7d59e",
+      "length": 371,
+      "tags": [],
+      "clean": true
+    },
+    {
+      "socket_bytes": 108,
+      "editor_opened": false,
+      "editor_closed": false,
+      "system_bind": "long",
+      "errno": null,
+      "terminal_errno": 5,
+      "wire": "082920c9b03f33578645987ac078ae7368f5f3b2c2251ff31a04c9af5ce305e7",
+      "length": 46,
+      "tags": [
+        "path must be shorter",
+        "SUN_LEN"
+      ],
+      "clean": true
+    },
+    {
+      "socket_bytes": 108,
+      "editor_opened": false,
+      "editor_closed": false,
+      "system_bind": "long",
+      "errno": null,
+      "terminal_errno": 5,
+      "wire": "082920c9b03f33578645987ac078ae7368f5f3b2c2251ff31a04c9af5ce305e7",
+      "length": 46,
+      "tags": [
+        "path must be shorter",
+        "SUN_LEN"
+      ],
+      "clean": true
+    },
+    {
+      "socket_bytes": 107,
+      "editor_opened": true,
+      "editor_closed": true,
+      "system_bind": "ok",
+      "wire": "a432ec64ef318703086b297df8697eed53d6b9fa7268ef1bc64a45070bd7d59e",
+      "length": 371,
+      "tags": [],
+      "clean": true
+    }
+  ],
+  "audit": "423de0b6439ce8d775b0366af34cebef5acf7f8f50cde7e3e58aa3bfde6284a2",
+  "summary": "71585592efcd75bd6bbd3fc8575d32a440136cee502d544928b2fe1c746aebe4"
+}

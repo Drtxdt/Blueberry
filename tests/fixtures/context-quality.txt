@@ -1,0 +1,48 @@
+[git]
+git log --one|--oneline
+git diff --sta|--stat
+git branch --show|--show-current
+[cargo]
+cargo che|check
+cargo test --rel|--release
+cargo build --feat|--features
+[npm]
+npm vie|view
+npm ci --ignore|--ignore-scripts
+npm install --save-d|--save-dev
+[uv]
+uv ad|add
+uv pip ins|install
+uv tool ins|install
+[docker]
+docker bu|build
+docker compose bu|build
+docker run --na|--name
+[pip]
+pip fr|freeze
+pip sh|show
+pip install --no-c|--no-cache-dir
+[tmux]
+tmux attach-s|attach-session
+tmux split-w|split-window
+tmux list-w|list-windows
+[curl]
+curl --sil|--silent
+curl --max-t|--max-time
+curl --comp|--compressed
+[systemctl]
+systemctl list-un|list-units
+systemctl is-ac|is-active
+systemctl sho|show
+[cmake]
+cmake --ver|--version
+cmake --help-com|--help-command
+cmake --list-pres|--list-presets
+[apt]
+apt sho|show
+apt li|list
+apt dep|depends
+[rg]
+rg --line-n|--line-number
+rg --smart|--smart-case
+rg --glob|--glob

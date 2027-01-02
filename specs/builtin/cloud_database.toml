@@ -31,125 +31,125 @@ provider = "cloud.aws_profiles"
 [[nodes]]
 path = "aws configure"
 name = "configure"
-description = "管理 AWS 服务与资源：configure"
-detail = "管理 AWS 服务与资源：configure。"
+description = "管理 AWS CLI 配置"
+detail = "管理 AWS CLI 配置。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws configure --help"]
-keywords = ["管理 AWS 服务与资源", "configure"]
+keywords = ["管理 AWS 服务与资源", "configure", "管理 AWS CLI 配置"]
 
 [[nodes]]
 path = "aws s3"
 name = "s3"
-description = "管理 AWS 服务与资源：s3"
-detail = "管理 AWS 服务与资源：s3。"
+description = "使用文件式命令管理 S3 对象"
+detail = "使用文件式命令管理 S3 对象。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws s3 --help"]
-keywords = ["管理 AWS 服务与资源", "s3"]
+keywords = ["管理 AWS 服务与资源", "s3", "使用文件式命令管理 S3 对象"]
 provider = "cloud.aws_resources"
 
 [[nodes]]
 path = "aws s3api"
 name = "s3api"
-description = "管理 AWS 服务与资源：s3api"
-detail = "管理 AWS 服务与资源：s3api。"
+description = "调用 S3 存储桶与对象接口"
+detail = "调用 S3 存储桶与对象接口。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws s3api --help"]
-keywords = ["管理 AWS 服务与资源", "s3api"]
+keywords = ["管理 AWS 服务与资源", "s3api", "调用 S3 存储桶与对象接口"]
 
 [[nodes]]
 path = "aws ec2"
 name = "ec2"
-description = "管理 AWS 服务与资源：ec2"
-detail = "管理 AWS 服务与资源：ec2。"
+description = "管理 EC2 实例和关联资源"
+detail = "管理 EC2 实例和关联资源。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws ec2 --help"]
-keywords = ["管理 AWS 服务与资源", "ec2"]
+keywords = ["管理 AWS 服务与资源", "ec2", "管理 EC2 实例和关联资源"]
 provider = "cloud.aws_resources"
 
 [[nodes]]
 path = "aws iam"
 name = "iam"
-description = "管理 AWS 服务与资源：iam"
-detail = "管理 AWS 服务与资源：iam。"
+description = "管理身份、角色和权限策略"
+detail = "管理身份、角色和权限策略。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws iam --help"]
-keywords = ["管理 AWS 服务与资源", "iam"]
+keywords = ["管理 AWS 服务与资源", "iam", "管理身份、角色和权限策略"]
 
 [[nodes]]
 path = "aws sts"
 name = "sts"
-description = "管理 AWS 服务与资源：sts"
-detail = "管理 AWS 服务与资源：sts。"
+description = "访问临时身份服务"
+detail = "访问临时身份服务。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws sts --help"]
-keywords = ["管理 AWS 服务与资源", "sts"]
+keywords = ["管理 AWS 服务与资源", "sts", "访问临时身份服务"]
 
 [[nodes]]
 path = "aws lambda"
 name = "lambda"
-description = "管理 AWS 服务与资源：lambda"
-detail = "管理 AWS 服务与资源：lambda。"
+description = "管理 Lambda 函数"
+detail = "管理 Lambda 函数。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws lambda --help"]
-keywords = ["管理 AWS 服务与资源", "lambda"]
+keywords = ["管理 AWS 服务与资源", "lambda", "管理 Lambda 函数"]
 
 [[nodes]]
 path = "aws cloudformation"
 name = "cloudformation"
-description = "管理 AWS 服务与资源：cloudformation"
-detail = "管理 AWS 服务与资源：cloudformation。"
+description = "管理 CloudFormation 堆栈"
+detail = "管理 CloudFormation 堆栈。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws cloudformation --help"]
-keywords = ["管理 AWS 服务与资源", "cloudformation"]
+keywords = ["管理 AWS 服务与资源", "cloudformation", "管理 CloudFormation 堆栈"]
 
 [[nodes]]
 path = "aws eks"
 name = "eks"
-description = "管理 AWS 服务与资源：eks"
-detail = "管理 AWS 服务与资源：eks。"
+description = "管理 EKS 集群"
+detail = "管理 EKS 集群。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws eks --help"]
-keywords = ["管理 AWS 服务与资源", "eks"]
+keywords = ["管理 AWS 服务与资源", "eks", "管理 EKS 集群"]
 
 [[nodes]]
 path = "aws ecs"
 name = "ecs"
-description = "管理 AWS 服务与资源：ecs"
-detail = "管理 AWS 服务与资源：ecs。"
+description = "管理 ECS 集群与任务"
+detail = "管理 ECS 集群与任务。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws ecs --help"]
-keywords = ["管理 AWS 服务与资源", "ecs"]
+keywords = ["管理 AWS 服务与资源", "ecs", "管理 ECS 集群与任务"]
 
 [[nodes]]
 path = "aws logs"
 name = "logs"
-description = "管理 AWS 服务与资源：logs"
-detail = "管理 AWS 服务与资源：logs。"
+description = "查看与管理 CloudWatch 日志"
+detail = "查看与管理 CloudWatch 日志。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["aws logs --help"]
-keywords = ["管理 AWS 服务与资源", "logs"]
+keywords = ["管理 AWS 服务与资源", "logs", "查看与管理 CloudWatch 日志"]
 
 [[nodes]]
 path = "az"
@@ -166,169 +166,169 @@ provider = "cloud.azure_profiles"
 [[nodes]]
 path = "az login"
 name = "login"
-description = "管理 Microsoft Azure 资源：login"
-detail = "管理 Microsoft Azure 资源：login。"
+description = "登录 Azure"
+detail = "登录 Azure。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az login --help"]
-keywords = ["管理 Microsoft Azure 资源", "login"]
+keywords = ["管理 Microsoft Azure 资源", "login", "登录 Azure"]
 
 [[nodes]]
 path = "az account"
 name = "account"
-description = "管理 Microsoft Azure 资源：account"
-detail = "管理 Microsoft Azure 资源：account。"
+description = "查看或切换订阅"
+detail = "查看或切换订阅。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az account --help"]
-keywords = ["管理 Microsoft Azure 资源", "account"]
+keywords = ["管理 Microsoft Azure 资源", "account", "查看或切换订阅"]
 provider = "cloud.azure_resources"
 
 [[nodes]]
 path = "az group"
 name = "group"
-description = "管理 Microsoft Azure 资源：group"
-detail = "管理 Microsoft Azure 资源：group。"
+description = "管理资源组"
+detail = "管理资源组。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az group --help"]
-keywords = ["管理 Microsoft Azure 资源", "group"]
+keywords = ["管理 Microsoft Azure 资源", "group", "管理资源组"]
 provider = "cloud.azure_resources"
 
 [[nodes]]
 path = "az resource"
 name = "resource"
-description = "管理 Microsoft Azure 资源：resource"
-detail = "管理 Microsoft Azure 资源：resource。"
+description = "查询和管理 Azure 资源"
+detail = "查询和管理 Azure 资源。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az resource --help"]
-keywords = ["管理 Microsoft Azure 资源", "resource"]
+keywords = ["管理 Microsoft Azure 资源", "resource", "查询和管理 Azure 资源"]
 
 [[nodes]]
 path = "az vm"
 name = "vm"
-description = "管理 Microsoft Azure 资源：vm"
-detail = "管理 Microsoft Azure 资源：vm。"
+description = "管理虚拟机"
+detail = "管理虚拟机。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az vm --help"]
-keywords = ["管理 Microsoft Azure 资源", "vm"]
+keywords = ["管理 Microsoft Azure 资源", "vm", "管理虚拟机"]
 
 [[nodes]]
 path = "az storage"
 name = "storage"
-description = "管理 Microsoft Azure 资源：storage"
-detail = "管理 Microsoft Azure 资源：storage。"
+description = "管理存储账户和数据"
+detail = "管理存储账户和数据。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az storage --help"]
-keywords = ["管理 Microsoft Azure 资源", "storage"]
+keywords = ["管理 Microsoft Azure 资源", "storage", "管理存储账户和数据"]
 
 [[nodes]]
 path = "az network"
 name = "network"
-description = "管理 Microsoft Azure 资源：network"
-detail = "管理 Microsoft Azure 资源：network。"
+description = "管理虚拟网络及相关资源"
+detail = "管理虚拟网络及相关资源。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az network --help"]
-keywords = ["管理 Microsoft Azure 资源", "network"]
+keywords = ["管理 Microsoft Azure 资源", "network", "管理虚拟网络及相关资源"]
 
 [[nodes]]
 path = "az acr"
 name = "acr"
-description = "管理 Microsoft Azure 资源：acr"
-detail = "管理 Microsoft Azure 资源：acr。"
+description = "管理容器镜像仓库"
+detail = "管理容器镜像仓库。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az acr --help"]
-keywords = ["管理 Microsoft Azure 资源", "acr"]
+keywords = ["管理 Microsoft Azure 资源", "acr", "管理容器镜像仓库"]
 
 [[nodes]]
 path = "az aks"
 name = "aks"
-description = "管理 Microsoft Azure 资源：aks"
-detail = "管理 Microsoft Azure 资源：aks。"
+description = "管理 Kubernetes 集群"
+detail = "管理 Kubernetes 集群。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az aks --help"]
-keywords = ["管理 Microsoft Azure 资源", "aks"]
+keywords = ["管理 Microsoft Azure 资源", "aks", "管理 Kubernetes 集群"]
 
 [[nodes]]
 path = "az webapp"
 name = "webapp"
-description = "管理 Microsoft Azure 资源：webapp"
-detail = "管理 Microsoft Azure 资源：webapp。"
+description = "管理 Web 应用"
+detail = "管理 Web 应用。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az webapp --help"]
-keywords = ["管理 Microsoft Azure 资源", "webapp"]
+keywords = ["管理 Microsoft Azure 资源", "webapp", "管理 Web 应用"]
 
 [[nodes]]
 path = "az functionapp"
 name = "functionapp"
-description = "管理 Microsoft Azure 资源：functionapp"
-detail = "管理 Microsoft Azure 资源：functionapp。"
+description = "管理函数应用"
+detail = "管理函数应用。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az functionapp --help"]
-keywords = ["管理 Microsoft Azure 资源", "functionapp"]
+keywords = ["管理 Microsoft Azure 资源", "functionapp", "管理函数应用"]
 
 [[nodes]]
 path = "az extension"
 name = "extension"
-description = "管理 Microsoft Azure 资源：extension"
-detail = "管理 Microsoft Azure 资源：extension。"
+description = "管理 Azure CLI 扩展"
+detail = "管理 Azure CLI 扩展。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az extension --help"]
-keywords = ["管理 Microsoft Azure 资源", "extension"]
+keywords = ["管理 Microsoft Azure 资源", "extension", "管理 Azure CLI 扩展"]
 
 [[nodes]]
 path = "az config"
 name = "config"
-description = "管理 Microsoft Azure 资源：config"
-detail = "管理 Microsoft Azure 资源：config。"
+description = "查看或修改命令行设置"
+detail = "查看或修改命令行设置。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az config --help"]
-keywords = ["管理 Microsoft Azure 资源", "config"]
+keywords = ["管理 Microsoft Azure 资源", "config", "查看或修改命令行设置"]
 
 [[nodes]]
 path = "az cloud"
 name = "cloud"
-description = "管理 Microsoft Azure 资源：cloud"
-detail = "管理 Microsoft Azure 资源：cloud。"
+description = "查看或选择云环境"
+detail = "查看或选择云环境。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az cloud --help"]
-keywords = ["管理 Microsoft Azure 资源", "cloud"]
+keywords = ["管理 Microsoft Azure 资源", "cloud", "查看或选择云环境"]
 
 [[nodes]]
 path = "az deployment"
 name = "deployment"
-description = "管理 Microsoft Azure 资源：deployment"
-detail = "管理 Microsoft Azure 资源：deployment。"
+description = "管理模板部署"
+detail = "管理模板部署。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["az deployment --help"]
-keywords = ["管理 Microsoft Azure 资源", "deployment"]
+keywords = ["管理 Microsoft Azure 资源", "deployment", "管理模板部署"]
 
 [[nodes]]
 path = "gcloud"
@@ -345,146 +345,146 @@ provider = "cloud.gcloud_profiles"
 [[nodes]]
 path = "gcloud auth"
 name = "auth"
-description = "管理 Google Cloud 资源：auth"
-detail = "管理 Google Cloud 资源：auth。"
+description = "管理账号登录状态"
+detail = "管理账号登录状态。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud auth --help"]
-keywords = ["管理 Google Cloud 资源", "auth"]
+keywords = ["管理 Google Cloud 资源", "auth", "管理账号登录状态"]
 
 [[nodes]]
 path = "gcloud config"
 name = "config"
-description = "管理 Google Cloud 资源：config"
-detail = "管理 Google Cloud 资源：config。"
+description = "查看或修改命令行配置"
+detail = "查看或修改命令行配置。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud config --help"]
-keywords = ["管理 Google Cloud 资源", "config"]
+keywords = ["管理 Google Cloud 资源", "config", "查看或修改命令行配置"]
 
 [[nodes]]
 path = "gcloud projects"
 name = "projects"
-description = "管理 Google Cloud 资源：projects"
-detail = "管理 Google Cloud 资源：projects。"
+description = "管理 Google Cloud 项目"
+detail = "管理 Google Cloud 项目。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud projects --help"]
-keywords = ["管理 Google Cloud 资源", "projects"]
+keywords = ["管理 Google Cloud 资源", "projects", "管理 Google Cloud 项目"]
 provider = "cloud.gcloud_resources"
 
 [[nodes]]
 path = "gcloud compute"
 name = "compute"
-description = "管理 Google Cloud 资源：compute"
-detail = "管理 Google Cloud 资源：compute。"
+description = "管理虚拟机和计算资源"
+detail = "管理虚拟机和计算资源。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud compute --help"]
-keywords = ["管理 Google Cloud 资源", "compute"]
+keywords = ["管理 Google Cloud 资源", "compute", "管理虚拟机和计算资源"]
 
 [[nodes]]
 path = "gcloud container"
 name = "container"
-description = "管理 Google Cloud 资源：container"
-detail = "管理 Google Cloud 资源：container。"
+description = "管理 Kubernetes 集群"
+detail = "管理 Kubernetes 集群。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud container --help"]
-keywords = ["管理 Google Cloud 资源", "container"]
+keywords = ["管理 Google Cloud 资源", "container", "管理 Kubernetes 集群"]
 
 [[nodes]]
 path = "gcloud run"
 name = "run"
-description = "管理 Google Cloud 资源：run"
-detail = "管理 Google Cloud 资源：run。"
+description = "管理 Cloud Run 服务和作业"
+detail = "管理 Cloud Run 服务和作业。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud run --help"]
-keywords = ["管理 Google Cloud 资源", "run"]
+keywords = ["管理 Google Cloud 资源", "run", "管理 Cloud Run 服务和作业"]
 
 [[nodes]]
 path = "gcloud functions"
 name = "functions"
-description = "管理 Google Cloud 资源：functions"
-detail = "管理 Google Cloud 资源：functions。"
+description = "管理云函数"
+detail = "管理云函数。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud functions --help"]
-keywords = ["管理 Google Cloud 资源", "functions"]
+keywords = ["管理 Google Cloud 资源", "functions", "管理云函数"]
 
 [[nodes]]
 path = "gcloud storage"
 name = "storage"
-description = "管理 Google Cloud 资源：storage"
-detail = "管理 Google Cloud 资源：storage。"
+description = "管理存储桶与对象"
+detail = "管理存储桶与对象。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud storage --help"]
-keywords = ["管理 Google Cloud 资源", "storage"]
+keywords = ["管理 Google Cloud 资源", "storage", "管理存储桶与对象"]
 
 [[nodes]]
 path = "gcloud sql"
 name = "sql"
-description = "管理 Google Cloud 资源：sql"
-detail = "管理 Google Cloud 资源：sql。"
+description = "管理 Cloud SQL 实例"
+detail = "管理 Cloud SQL 实例。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud sql --help"]
-keywords = ["管理 Google Cloud 资源", "sql"]
+keywords = ["管理 Google Cloud 资源", "sql", "管理 Cloud SQL 实例"]
 
 [[nodes]]
 path = "gcloud iam"
 name = "iam"
-description = "管理 Google Cloud 资源：iam"
-detail = "管理 Google Cloud 资源：iam。"
+description = "管理身份与访问权限"
+detail = "管理身份与访问权限。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud iam --help"]
-keywords = ["管理 Google Cloud 资源", "iam"]
+keywords = ["管理 Google Cloud 资源", "iam", "管理身份与访问权限"]
 
 [[nodes]]
 path = "gcloud services"
 name = "services"
-description = "管理 Google Cloud 资源：services"
-detail = "管理 Google Cloud 资源：services。"
+description = "查看或管理 API 服务"
+detail = "查看或管理 API 服务。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud services --help"]
-keywords = ["管理 Google Cloud 资源", "services"]
+keywords = ["管理 Google Cloud 资源", "services", "查看或管理 API 服务"]
 
 [[nodes]]
 path = "gcloud components"
 name = "components"
-description = "管理 Google Cloud 资源：components"
-detail = "管理 Google Cloud 资源：components。"
+description = "管理命令行组件"
+detail = "管理命令行组件。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud components --help"]
-keywords = ["管理 Google Cloud 资源", "components"]
+keywords = ["管理 Google Cloud 资源", "components", "管理命令行组件"]
 
 [[nodes]]
 path = "gcloud info"
 name = "info"
-description = "管理 Google Cloud 资源：info"
-detail = "管理 Google Cloud 资源：info。"
+description = "查看工具版本与环境信息"
+detail = "查看工具版本与环境信息。"
 positional = "value"
 children = []
 option_sets = ["CLOUD_DATABASE_HELP_OPTIONS"]
 examples = ["gcloud info --help"]
-keywords = ["管理 Google Cloud 资源", "info"]
+keywords = ["管理 Google Cloud 资源", "info", "查看工具版本与环境信息"]
 
 [[nodes]]
 path = "psql"

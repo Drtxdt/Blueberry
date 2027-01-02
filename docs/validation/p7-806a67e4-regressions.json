@@ -1,0 +1,303 @@
+{
+  "base": "806a67e4666f97ae396622b6edcaf73b62f42d61",
+  "diagnostic_only": true,
+  "release_qualified": false,
+  "native": {
+    "diagnostic_only": true,
+    "actual_devices": false,
+    "batches": [
+      {
+        "debug_exe_sha256": "5d9b4dd66bdf5c88adc5aca507df71b512b7efdad14cb3138b2ddb135166a1f6",
+        "harness_sha256": "6c835e18de24f882e0e714f55c80d66dc8a68ba1b1c43dbf3701d9b90367f62c",
+        "native_model_sha256": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+        "adapter_sha256": "44e8a6c9c48c10936e9837ffa598463590d6651ad331fceaee387800fd457cd4",
+        "test_source_sha256": "d3403894904f44b7218c3221a2d8263d9f1b58ddab2e9fc2247ba0d64a32f224",
+        "cases": {
+          "ps51-2.0.0-osc": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 1,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps51-2.0.0-pipe": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 0,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps51-2.4.5-osc": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 0,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps51-2.4.5-pipe": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 0,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps7-2.4.5-osc": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 0,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps7-2.4.5-pipe": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 1,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          }
+        }
+      },
+      {
+        "debug_exe_sha256": "b8fd6499156363fb39ede45530b0a2c3f4dca3c20d204aca733bee971f367b73",
+        "harness_sha256": "2709fc4434be5f3d3c86c99d8e4c1cf3a692d973fa8e2cc728a2d486bdbe75a9",
+        "native_model_sha256": "bc171de5f1f37ac07df5f5606aa69bdc23f1e2adaad762943c5e304f69a28061",
+        "adapter_sha256": "44e8a6c9c48c10936e9837ffa598463590d6651ad331fceaee387800fd457cd4",
+        "test_source_sha256": "d3403894904f44b7218c3221a2d8263d9f1b58ddab2e9fc2247ba0d64a32f224",
+        "cases": {
+          "ps51-2.0.0-osc": {
+            "attempts": 11,
+            "passed": 11,
+            "immediate_child_incomplete": {
+              "40": 3,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 33,
+            "history": 11,
+            "restored_editor": 11
+          },
+          "ps51-2.0.0-pipe": {
+            "attempts": 11,
+            "passed": 11,
+            "immediate_child_incomplete": {
+              "40": 5,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 33,
+            "history": 11,
+            "restored_editor": 11
+          },
+          "ps51-2.4.5-osc": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 0,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps51-2.4.5-pipe": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 0,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps7-2.4.5-osc": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 1,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          },
+          "ps7-2.4.5-pipe": {
+            "attempts": 1,
+            "passed": 1,
+            "immediate_child_incomplete": {
+              "40": 0,
+              "95": 0,
+              "60": 0
+            },
+            "verified_inner_outer_pairs": 3,
+            "history": 1,
+            "restored_editor": 1
+          }
+        }
+      }
+    ]
+  },
+  "before_store_fix": {
+    "rustfmt": {
+      "returncode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "python": {
+      "returncode": 0,
+      "sha256": "1b3219bcaf62cafbed802f02cb5170ad81a3a799e7d610e4f6c07428e472b219"
+    },
+    "docs": {
+      "returncode": 0,
+      "sha256": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9"
+    },
+    "archives": {
+      "returncode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "clippy": {
+      "returncode": 0,
+      "sha256": "d36ee7ed88d07cdf38295a83534d749b0828d1016023a5ce2179a9f939da1f9f"
+    },
+    "core": {
+      "returncode": 101,
+      "sha256": "b8f6dd220fa7a36b0d9b93ae878f77f29b6a50e5201dc579682ff7fd793a5f6a",
+      "passed": 233,
+      "failed": 1,
+      "ignored": 3
+    },
+    "prompt": {
+      "returncode": 0,
+      "sha256": "e70520e86ea652ce05e108e79144b6e9ee5e13e7bb6f453385a6ca97be21cfc0",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "ps51-200-adapter": {
+      "returncode": 0,
+      "sha256": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb"
+    },
+    "ps51-200-pipe_deadline": {
+      "returncode": 0,
+      "sha256": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c"
+    },
+    "ps51-200-startup": {
+      "returncode": 0,
+      "sha256": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594"
+    },
+    "ps51-245-adapter": {
+      "returncode": 0,
+      "sha256": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb"
+    },
+    "ps51-245-pipe_deadline": {
+      "returncode": 0,
+      "sha256": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c"
+    },
+    "ps51-245-startup": {
+      "returncode": 0,
+      "sha256": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594"
+    },
+    "ps7-245-adapter": {
+      "returncode": 0,
+      "sha256": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364"
+    },
+    "ps7-245-pipe_deadline": {
+      "returncode": 0,
+      "sha256": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c"
+    },
+    "ps7-245-startup": {
+      "returncode": 0,
+      "sha256": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594"
+    }
+  },
+  "after_store_fix": {
+    "rustfmt": {
+      "returncode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs": {
+      "returncode": 0,
+      "sha256": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9"
+    },
+    "archives": {
+      "returncode": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "clippy": {
+      "returncode": 0,
+      "sha256": "a5fe37d32dcf900d78c2582d85bf6e7cefab0b39b7571c6b5c0e55c1dd79c0b4"
+    },
+    "core": {
+      "returncode": 0,
+      "sha256": "7e3ee771b7a39c9b58a36fddc0acc9f364b13f735c68c177bde6e93a3953142a",
+      "passed": 413,
+      "failed": 0,
+      "ignored": 3
+    }
+  },
+  "original_store_failure": {
+    "trace_sha256": "ec4968926f623831c7c685d01e20a6d4bb82cddc22501ed8d995c66d496d3627",
+    "error": "external edit was overwritten",
+    "last_validate_to_replace_ms": 2.3307
+  },
+  "store": {
+    "unit": 9,
+    "cli": 6,
+    "additional_overwrite_checks": 60,
+    "contents": {
+      "external": 61,
+      "denied": 1,
+      "released": 1
+    },
+    "guarded_publishes": 1,
+    "external_rejected_at_read": 58,
+    "raw_summary_sha256": "22b8bca7550bbc0bdf1c16c5853550e5692d899e650bef5759f129f991bfbf7a",
+    "sources": {
+      "commands_store-e0055478f46b8e5d.exe": "19c8372ade5f72e29d42278771251c504ec4efd573107400784d652d2b792c0c",
+      "hub.rs": "176d28fd360ca8d492174659b69f56856cbbad6fae0e433caf9808c0c78abd7c",
+      "lib.rs": "49d0e44a04c5647f41c06a1f3452d3da09b8a50805d235b4be689c6259180d95",
+      "commands_store.rs": "200bfb9786d3b350d6ddbc7de11b9a9be3a4836b023e7818737dcaa413ea7b78",
+      "blueberry.exe": "c49bca7463d3dde22bd303f7840832219705489332f2d19d417a34cf3eaad1cd"
+    }
+  },
+  "python": {
+    "tests": 250,
+    "skipped": 30
+  },
+  "nested_validator": {
+    "sha256": "c17b8c77012a74b6c56ab47b69c016b5d30c5354630f905d69a2b6ebd0845745",
+    "rechecked_raw_reports": 9
+  }
+}

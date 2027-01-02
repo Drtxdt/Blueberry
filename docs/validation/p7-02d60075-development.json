@@ -1,0 +1,468 @@
+{
+  "diagnostic_only": true,
+  "base": "02d6007562cedd31c2baf3675824295d3e6c8d22",
+  "source": {
+    "tests/direct_terminal.rs": "d2a341095e65353b2d21d3c360f55d1dbe62916937b4926ff987a20dd116b8e0",
+    "shell/direct-bridge.cs": "5dcbb85b7fdc3d8fd92ded70ec21ea7334743462ee9a55a04a9c9e5f7c183b14",
+    "src/direct.rs": "bdc17721050cf019ce89c2cfdec9ff36152c5a0fd5d81367f733e194e98b3fa1",
+    "tests/test_windows_comparison.py": "c9f7278cc26dff49956f1c351dde90b0f716e463a9a5c0dfdcba45500972a3c6",
+    "scripts/diagnose-windows-hot.py": "b73f6d279b868a3a43fee82212217595465d6e71eda9298f1daec3ed6b239c84",
+    "scripts/compare-windows-builds.py": "422145a4c938c45670cccf78d35e9ca009e861d0c5e4c41f7eb9674a5fbbd248"
+  },
+  "verification": "de4d1220fb8346c084d0c73c890a432b56bc9449ce223bb5a658bb98723f5546",
+  "windows_checks": {
+    "entry": "78b191b069f0576ee15d68107c34a34a300a4ef6b068ca65974904990b9bc5dc",
+    "inputs": "77f51ccc5c316f082417a5b6c8a6bc1e0a7961c65db424d5cd8a61e5dc542fc5",
+    "outcomes": "7981393230a972e1de88227d9e81ebb713f35b2b2ff3ab47165857ba6be18e5f",
+    "cases": {
+      "rustfmt": {
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exit_code": 0
+      },
+      "python": {
+        "log": "c2816256d0ca1f4609ccc263d3ca95518e3d2b9c66e5f39ee484449a9816ea86",
+        "exit_code": 0,
+        "ran": 260,
+        "skipped": 30
+      },
+      "ros-settle": {
+        "log": "b497633b21824901001c556aca6ef69f734a1c3bd115f1a56ae74123f413ae9e",
+        "exit_code": 0
+      },
+      "docs": {
+        "log": "727f8cb12e328881ddab14309f7088ca82d4503e95bf04c0ccc654de9af61ae9",
+        "exit_code": 0
+      },
+      "archives": {
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "exit_code": 0
+      },
+      "clippy": {
+        "log": "a31dae40e8f43293559712b0bb170aff100b4cc59294bc95aaafa003d53493fb",
+        "exit_code": 0
+      },
+      "core": {
+        "log": "a219912b6708ad155c3efbb06fae91527b98bc1eb49508c65daeef40079bbbb4",
+        "exit_code": 0,
+        "passed": 414,
+        "failed": 0,
+        "ignored": 3
+      },
+      "metrics": {
+        "log": "6e9dbac6151b8a8418d95e1d8935f744595c8cf999600b9cbc6d37c201c5455f",
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "ignored": 0
+      },
+      "wrap": {
+        "log": "3a1b493a06c576a2995e524a32b4138f99c381ede207608d96e19f9aa618bb1d",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "prompt": {
+        "log": "0d039c96b5a8c5764dda7240ee37258d49cf08e5210f8d468957ca9513b598e8",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-reader": {
+        "log": "6fd75404aa9dd7acd106f9afb4327115225a813a5592d136942400961e156f27",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-codec": {
+        "log": "52f8bb248a7192d852c760a7fef43d58fdd0a299d79cd5c10f202c4ae704e49e",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-200-adapter": {
+        "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+        "exit_code": 0
+      },
+      "ps51-200-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps51-200-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      },
+      "ps51-245-reader": {
+        "log": "8e51d83f7fa9e0d668cc48a962ca99a4eec82f34d18493a9101ca52f9b71a24f",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-245-codec": {
+        "log": "44891d13127a7da17f0ae3007ae04da5260ebf93afd6c07adf884315c234790e",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps51-245-adapter": {
+        "log": "6a8702539137eb3b47b1d4f7c47dce766fcc3b157f567be9857db1031da826fb",
+        "exit_code": 0
+      },
+      "ps51-245-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps51-245-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      },
+      "ps7-245-reader": {
+        "log": "53a2ecaa49a13cb4496d05a85d71b228c7b0475cf0e6db247532d8b8c2542022",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps7-245-codec": {
+        "log": "3bcd081e2c49b1a9773e269202a43b05bc83b4246f44a9d7f486a3407c009204",
+        "exit_code": 0,
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "ps7-245-adapter": {
+        "log": "3bd30b50408229e179a6dd3e59ccd56d5a43879a3e1910c0f8d389c9af1bd364",
+        "exit_code": 0
+      },
+      "ps7-245-pipe_deadline": {
+        "log": "30974c1bf1d6169e9cb8066751729ddc0c227bfb49a86f14b9302b8e2b91e19c",
+        "exit_code": 0
+      },
+      "ps7-245-startup": {
+        "log": "9fe0ae725759eb5f7c177fff49dd87ac59ba6db926f45ae37a1a3141d4bf7594",
+        "exit_code": 0
+      }
+    }
+  },
+  "windows_sessions": {
+    "entry": "4aaf2c2bc478ed26096085adb1cec3aa41027f278aa43e2f98cf2bd7a49a31f3",
+    "inputs": "95541fb719b975b7a62b9dd842596151fad1f12320d41cd9d74704472dd5f71f",
+    "outcomes": "ad9c080555a5993533e9fb5642b03ffeb9ce788e3f9a6f1a6386812db2a3fbe8",
+    "cases": {
+      "ps51-200-host-osc": {
+        "log": "bef77fafb1a53e9665166af7795a06c6e99f86baeb1a2285063515375a500998",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-200-host-pipe": {
+        "log": "660872246fe083be7cfac8bcfd113ba191c331f2dc57b321bf1325c75677f7c0",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-200-direct": {
+        "log": "30e650559966a8368709bffb6a89d99537c902dd4be3786db6b688c163e0ce2a",
+        "exit_code": 0,
+        "passed": 68,
+        "failed": 0,
+        "ignored": 8
+      },
+      "ps51-245-host-osc": {
+        "log": "237c5dc1cb53a9a6bb255bb48e2aa339d1b578dfcb6c1a1949010c1772e76176",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-245-host-pipe": {
+        "log": "a1eca2cad7cbbd1ad2206d01095dc3d728c7451df449cbc7234b54afc363b771",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps51-245-direct": {
+        "log": "d6b3ed4f04c19fa1ea908dc6eb0744929e9e4014a6de30de25f5aad0a37ab010",
+        "exit_code": 0,
+        "passed": 68,
+        "failed": 0,
+        "ignored": 8
+      },
+      "ps7-245-host-osc": {
+        "log": "3a5fe159ad01ff9fed25d5895f7db2abc923349a729b56b1da150dac83d5e463",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps7-245-host-pipe": {
+        "log": "e073d20b950bc7ffef6f040cf82b59920912633804abcb55dafaf996876a9ec5",
+        "exit_code": 0,
+        "passed": 37,
+        "failed": 0,
+        "ignored": 7
+      },
+      "ps7-245-direct": {
+        "log": "89b00e819955e5c0bfc7c38f98b565d3f06d9005c6711cd771cd5831193e299c",
+        "exit_code": 0,
+        "passed": 68,
+        "failed": 0,
+        "ignored": 8
+      }
+    }
+  },
+  "isolated": {
+    "binaries": {
+      "prepare": "0F02AF2C0C52290141666CD503D4B6FF8F74E3B3FFE06A5276AED4E191D7C268",
+      "original": "009ADCDDDEEBD59F572DB75BEC804E2677327B13DE9D16AC02A02EA0E0AA8EB3",
+      "clear": "6818AACA843187FB4A2880A8BA70FFB89B6D07799F8CAB1A2EB567BABFC67262"
+    },
+    "cases": {
+      "ps51-200-prepare-reader": {
+        "log": "3cfc3aca3d031789dd8ef9216e126c8100666217a8bd53ae20466c5cc21a5a8f",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-prepare-cancel": {
+        "log": "40440bbe7fd4ccc48fbd0cdc9af57417ca35f1872c12209c277b3cd073249c04",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": null
+      },
+      "ps51-200-prepare-rows": {
+        "log": "127bc49bf6ee0d2c5f429348658917f21b422b0b5f6a2b9816c0b0f7f0983eab",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": [
+          0,
+          12
+        ]
+      },
+      "ps51-200-prepare-fresh": {
+        "log": "34f350359b388952c3a4f9125e74ec8dba1d3fb9e546ac22e4a57d420451d7bd",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-clear-reader": {
+        "log": "5e4c5468b899d3d8a3d442236b8be4a4deb2497923fd180a988213362c780f30",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-clear-cancel": {
+        "log": "ece7155b05810e9d3f10fa1fdf0a62cb17b09077fec9e47b828f0dcd85ce1fa1",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-clear-rows": {
+        "log": "3ed0c17f85df4478dee976eed2bf688515d48500106e4884c68e42c8eb4db279",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-clear-fresh": {
+        "log": "c5b0908ed447793a55ea4508a01ea21fb3a5d78b1f13bb091034531915f80d50",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-clear-bottom": {
+        "log": "3933f01d4c8e61149935025e7392c48d33da5a4ce8d2af849935e3bee6f7c565",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-clear-resize": {
+        "log": "a2a80307e98096a0004538026aed5bb2690d94a214c71e70b6af6bba9ce3121c",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-200-clear-late": {
+        "log": "c37ea31e269e155188a04dffd813ccde1ac16904ccfc88a011a6010a2e53e2bf",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-prepare-reader": {
+        "log": "d530c34d0eaf6eab2a187cdead91ed69ef9b98bd7190fe06ae3c7b026c2a082f",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-prepare-cancel": {
+        "log": "be0dba3fdbb2d0e5348a026164e7c7659e8edf441c6b4b8b653f798f3f3c0200",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": null
+      },
+      "ps51-245-prepare-rows": {
+        "log": "9822f11b639b19158ea1c44d69619a669f9ef34f79308603b5b87c0848b22c16",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": [
+          0,
+          12
+        ]
+      },
+      "ps51-245-prepare-fresh": {
+        "log": "6ff28787896c576ffbd32ed4fcbbe59396d9eee82cbc1069467c4db8e4338bbe",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-clear-reader": {
+        "log": "4f16719c7a542444d8d07edb530ccdab5baeee425139cee671577ff4d3e67a0a",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-clear-cancel": {
+        "log": "381e9da3d15d3c29afb11205d4188fa4d88b8ea761b578ff5ef86f7eac86d577",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-clear-rows": {
+        "log": "bc6f2a6dda5248b22ca512b7369585e46fe69248d5edcc8ea44dc67f96dc316c",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-clear-fresh": {
+        "log": "56e97ecc8fc9e980ddfd91b46871882d6b869d704d9228045f043b66bfe238ca",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-clear-bottom": {
+        "log": "970bd3e6c0ca17fc8f1fd7610ff72cc60ddbd5dc961a159544ada6bf85b2fa76",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-clear-resize": {
+        "log": "817dcf3a0ab4a5aaca189e934ea701adf6fa1de2cfb3d3c556ac1897c4a48dce",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps51-245-clear-late": {
+        "log": "38514b8f7c93577e9a76c11f51f29086bce1e8159388fc9d1bf0df8ccd6d9d43",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-original-reader": {
+        "log": "20059518c16c0766d3deb19763f2fbb0ca535ce6039f9cbc52c3549ed5ef9804",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": null
+      },
+      "ps7-245-original-cancel": {
+        "log": "f62aa66897800b94c8ea29d758eeaf4f0e5b7b602272ba267b2540d3e7d480e6",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": null
+      },
+      "ps7-245-original-rows": {
+        "log": "1d5ffda3e505f98e57f0e1564a3792f5aec3ebafec99860477b440261fe9fbaf",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": [
+          0,
+          12
+        ]
+      },
+      "ps7-245-original-fresh": {
+        "log": "ed344c937ef4b73301638db502a121680f89be4bc799744fed98ee589e860dfb",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-prepare-reader": {
+        "log": "52ca6ae414e1e44796bd7ba228dc72c155794eadbad02aa207cff49fc8705ca7",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-prepare-cancel": {
+        "log": "0b9372aab19dab4797cac1182104d86a9638d310016c333c667222ba5c7214d0",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": null
+      },
+      "ps7-245-prepare-rows": {
+        "log": "ea3d4d455931dc14a1ac16699c5f640452fdb757624493af5a584b5f573cbf44",
+        "exit_code": 101,
+        "expected_negative": true,
+        "observed_rows": [
+          0,
+          12
+        ]
+      },
+      "ps7-245-prepare-fresh": {
+        "log": "b2357376229c7cba7c0c42b5fd14d9f0c951edde3f73f5b3188a2dd27f29cd1b",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-clear-reader": {
+        "log": "b975e59eb815a2007e5a166f8305c3912e74458676923b4f8a9e5ee6c87f4110",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-clear-cancel": {
+        "log": "f37f977d523eba0bcea73cacce90675e7c74de4ea53a2c2374fe17b6bcbcc04d",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-clear-rows": {
+        "log": "e275dfd41f7c374907147491f28ecc7dcdc53422b5234f9d0e9e0291443887ba",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-clear-fresh": {
+        "log": "512397b040ef841bf4d61134bc051a266f2961d27157d44af422392a88e1c501",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-clear-bottom": {
+        "log": "418cf7260b83fab53e7f692ace78c95dcfb4b411bada3b9bac90d9b109823edf",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-clear-resize": {
+        "log": "3f72943e8418266a6878f9b410ce3260a58d2937d0d13a90d3e0effc62bde508",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      },
+      "ps7-245-clear-late": {
+        "log": "f64132b27aa281cfb728e605ca7d31417281661469ab8523e071df130eaa13c7",
+        "exit_code": 0,
+        "expected_negative": false,
+        "observed_rows": null
+      }
+    },
+    "entry": "9ef69f51f7b00042168efd495b4ff264dfbcf7ef3acdd23335271fed183cdaa1",
+    "inputs": "908f9a0db116fde3f5caa790e334f718990b6a370f212c81ac5627f5a8d801d6",
+    "outcomes": "01a65e158e234ba39edd223813e383e409758f9a1febd37bad7fa2161fac522c"
+  }
+}

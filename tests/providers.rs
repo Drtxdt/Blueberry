@@ -56,6 +56,126 @@ fn set_provider(query: &mut ProjectQuery, provider: &str) {
 }
 
 #[test]
+fn python_module_search_respects_the_interpreters_path_flags() {
+    let root = tempdir().unwrap();
+    let cwd = root.path().join("cwd");
+    let python = root.path().join("python");
+    let extra = root.path().join("extra");
+    for (dir, module) in [
+        (cwd.clone(), "local_tool"),
+        (extra.clone(), "extra_tool"),
+        (python.join("lib/python3.11"), "standard_tool"),
+        (python.join("lib/python3.11/site-packages"), "site_tool"),
+        (python.join("lib/python3/dist-packages"), "distro_tool"),
+    ] {
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(format!("{module}.py")), "raise Exception()").unwrap();
+    }
+    let names = |flags: &[&str], safe: bool| {
+        let mut q = query("python3", flags, "", &cwd);
+        q.args.push("-m".into());
+        set_provider(&mut q, "python.modules");
+        q.environment
+            .insert("VIRTUAL_ENV".into(), python.display().to_string());
+        q.environment
+            .insert("PYTHONPATH".into(), extra.display().to_string());
+        if safe {
+            q.environment.insert("PYTHONSAFEPATH".into(), "1".into());
+        }
+        let mut names = collect_snapshot(&q, &AtomicBool::new(false))
+            .candidates
+            .into_iter()
+            .map(|v| v.value)
+            .collect::<Vec<_>>();
+        names.sort();
+        names
+    };
+    let normal = names(&[], false);
+    assert_eq!(
+        normal,
+        [
+            "distro_tool",
+            "extra_tool",
+            "local_tool",
+            "site_tool",
+            "standard_tool"
+        ]
+    );
+    assert_eq!(
+        names(&["-I"], false),
+        ["distro_tool", "site_tool", "standard_tool"]
+    );
+    assert_eq!(
+        names(&["-S"], false),
+        ["extra_tool", "local_tool", "standard_tool"]
+    );
+    assert_eq!(
+        names(&["-P"], false),
+        ["distro_tool", "extra_tool", "site_tool", "standard_tool"]
+    );
+    assert_eq!(names(&[], true), names(&["-P"], false));
+    assert_eq!(names(&["-E", "-S"], true), ["local_tool", "standard_tool"]);
+    assert_eq!(names(&["-I", "-S"], false), ["standard_tool"]);
+}
+
+#[test]
+fn conda_package_queries_follow_the_explicit_target_or_return_nothing() {
+    let root = tempdir().unwrap();
+    let base = root.path().join("base");
+    let active = base.join("envs/active");
+    let target = base.join("envs/robot");
+    let preferred = root.path().join("preferred");
+    let other = preferred.join("robot");
+    for (dir, pkg) in [
+        (&base, "only-base"),
+        (&active, "only-active"),
+        (&target, "only-robot"),
+        (&other, "preferred-robot"),
+    ] {
+        let dir = dir.join("conda-meta");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join(format!("{pkg}-1.2-py311_0.json")), "{}").unwrap();
+        fs::write(dir.join("state.json"), "{}").unwrap();
+    }
+    let names = |args: &[&str], prefer: bool| {
+        let mut q = query("conda", args, "", root.path());
+        set_provider(&mut q, "conda.packages");
+        q.environment
+            .insert("CONDA_PREFIX".into(), active.display().to_string());
+        q.environment
+            .insert("CONDA_DEFAULT_ENV".into(), "active".into());
+        if prefer {
+            q.environment
+                .insert("CONDA_ENVS_PATH".into(), preferred.display().to_string());
+        }
+        collect_snapshot(&q, &AtomicBool::new(false))
+            .candidates
+            .into_iter()
+            .map(|v| v.value)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(&["list"], false), ["only-active"]);
+    assert_eq!(names(&["list", "-n", "robot"], false), ["only-robot"]);
+    assert_eq!(
+        names(&["remove", "--name=robot"], true),
+        ["preferred-robot"]
+    );
+    assert_eq!(names(&["update", "--name", "base"], false), ["only-base"]);
+    assert_eq!(
+        names(&["list", "--prefix=base/envs/robot"], true),
+        ["only-robot"]
+    );
+    for args in [
+        &["list", "--name", "missing"][..],
+        &["list", "--name", "../active"],
+        &["list", "-p", "unknown"],
+        &["list", "-n", "robot", "-p", "base"],
+    ] {
+        assert!(names(args, false).is_empty(), "{args:?}");
+    }
+}
+
+#[test]
 fn git_provider_reads_branches_tags_remotes_and_status_paths() {
     let root = tempdir().unwrap();
     git(root.path(), &["init"]);
@@ -412,6 +532,84 @@ fn git_dynamic_context_does_not_mix_refs_with_paths_or_creation_names() {
         &cancelled,
     );
     assert!(worktree_path_after_branch_option.candidates.is_empty());
+}
+
+#[test]
+fn cargo_manifest_errors_identify_the_file_before_a_long_path_in_both_languages() {
+    use blueberry::config::Config;
+    use blueberry::menu::{FormView, MenuState, render_with_state};
+
+    let base = tempdir().unwrap();
+    let root = base.path().join("long-project-".repeat(8));
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("Cargo.toml"), "[workspace\nbroken").unwrap();
+    for (name, zh, en) in [
+        ("Cargo.toml", "解析 Cargo 清单失败", "Cargo parse error"),
+        ("other.toml", "读取 Cargo 清单失败", "Cargo read error"),
+    ] {
+        let request = query("cargo", &["test", "--manifest-path", name, "-p"], "", &root);
+        let result = collect(&request, &AtomicBool::new(false));
+        assert!(result.incomplete && result.candidates.is_empty());
+        let issue = result.diagnostics.first().expect("missing diagnostic");
+        assert!(issue.contains(root.join(name).to_string_lossy().as_ref()));
+        for (lang, action) in [("zh-CN", zh), ("en-US", en)] {
+            let config: Config = toml::from_str(&format!("[ui]\nlanguage='{lang}'")).unwrap();
+            let form = FormView {
+                preview: "cargo test -p".into(),
+                label: "工作区包".into(),
+                position: 1,
+                count: 1,
+            };
+            for width in [24, 40, 100] {
+                let frame = render_with_state(
+                    &[Default::default()],
+                    0,
+                    "",
+                    width,
+                    &config,
+                    MenuState {
+                        command: "cargo test",
+                        form: Some(&form),
+                        diagnostic: Some(issue),
+                        ..Default::default()
+                    },
+                    12,
+                );
+                assert!(frame.width <= width);
+                assert!(
+                    frame
+                        .lines
+                        .iter()
+                        .any(|line| line.contains(name) && (width < 40 || line.contains(action))),
+                    "missing {name} or {action} at {width} columns: {:?}",
+                    frame.lines
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn cargo_watches_only_existing_target_directories_and_their_parents() {
+    let root = tempdir().unwrap();
+    fs::write(
+        root.path().join("Cargo.toml"),
+        "[package]\nname = \"demo\"\n",
+    )
+    .unwrap();
+    let cancel = AtomicBool::new(false);
+    let request = query("cargo", &["run", "--bin"], "", root.path());
+    let initial = collect(&request, &cancel);
+    assert_eq!(initial.watch_paths, [root.path().to_path_buf()]);
+
+    for name in ["src", "src/bin", "tests", "examples", "benches"] {
+        fs::create_dir(root.path().join(name)).unwrap();
+        let result = collect(&request, &cancel);
+        assert!(result.watch_paths.contains(&root.path().join(name)));
+        assert!(result.watch_paths.contains(&root.path().join("src")));
+        assert!(result.watch_paths.iter().all(|path| path.is_dir()));
+        assert!(result.recursive_watch_paths.is_empty());
+    }
 }
 
 #[test]
@@ -1195,7 +1393,7 @@ fn cargo_nested_workspace_updates_and_invalid_manifests_are_reported() {
         invalid
             .diagnostics
             .iter()
-            .any(|diagnostic| diagnostic.contains("解析 Cargo 清单"))
+            .any(|diagnostic| diagnostic.starts_with("Cargo.toml · 解析 Cargo 清单失败"))
     );
 
     fs::write(
@@ -1298,6 +1496,63 @@ fn npm_nested_workspace_updates_and_invalid_manifests_are_reported() {
             .diagnostics
             .iter()
             .any(|diagnostic| diagnostic.contains("解析 package.json"))
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn git_does_not_wait_for_an_inherited_writer_after_the_command_exits() {
+    let root = tempdir().unwrap();
+    let script = "#!/bin/sh\nsleep 3 &\nprintf 'refs/heads/topic\\n'\n";
+    let request = unix_git_fixture(root.path(), script);
+    let started = std::time::Instant::now();
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(started.elapsed() < std::time::Duration::from_millis(1_800));
+    assert!(!result.incomplete, "{:?}", result.diagnostics);
+    assert!(result.candidates.iter().any(|c| c.value == "topic"));
+}
+
+#[cfg(unix)]
+fn unix_git_fixture(root: &Path, script: &str) -> ProjectQuery {
+    use std::os::unix::fs::PermissionsExt;
+    let git = root.join("git");
+    fs::write(&git, script).unwrap();
+    fs::set_permissions(&git, fs::Permissions::from_mode(0o700)).unwrap();
+    let mut request = query("git", &["merge"], "", root);
+    set_provider(&mut request, "git.refs");
+    request
+        .environment
+        .insert("PATH".into(), format!("{}:/usr/bin:/bin", root.display()));
+    request
+}
+
+#[cfg(unix)]
+#[test]
+fn git_checks_the_deadline_after_eof_and_bounds_large_snapshots() {
+    let root = tempdir().unwrap();
+    let request = unix_git_fixture(root.path(), "#!/bin/sh\nexec 1>&-\nexec sleep 3\n");
+    let started = std::time::Instant::now();
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(started.elapsed() < std::time::Duration::from_millis(1_800));
+    assert!(result.incomplete);
+    assert!(
+        result
+            .diagnostics
+            .iter()
+            .any(|s| s.contains("超过 1 秒截止时间"))
+    );
+
+    let request = unix_git_fixture(
+        root.path(),
+        "#!/bin/sh\nexec dd if=/dev/zero bs=65536 count=34\n",
+    );
+    let result = collect(&request, &AtomicBool::new(false));
+    assert!(result.incomplete);
+    assert!(
+        result
+            .diagnostics
+            .iter()
+            .any(|s| s.contains("输出超过预算"))
     );
 }
 

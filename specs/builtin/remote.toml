@@ -8,7 +8,14 @@ description = "连接 SSH 主机"
 detail = "连接 ~/.ssh/config 中配置的主机或指定地址。"
 positional = "value"
 provider = "ssh.hosts"
-options = [{ name = "-i", description = "选择身份文件", detail = "使用指定私钥进行身份验证。", value_kind = "path", value_name = "FILE" }, { name = "-p", description = "指定端口", detail = "连接远程 SSH 端口。", value_kind = "text", value_name = "PORT" }]
+options = [{ name = "-i", description = "选择身份文件", detail = "使用指定私钥进行身份验证。", value_kind = "path", value_name = "FILE" }, { name = "-p", description = "指定端口", detail = "连接远程 SSH 端口。", value_kind = "text", value_name = "PORT" },
+  { name = "-F", description = "指定 SSH 客户端配置文件", detail = "用指定的配置文件替代默认用户配置。", value_kind = "path", value_name = "CONFIG" },
+  { name = "-l", description = "指定登录用户名", detail = "指定远端账户名。", value_kind = "text", value_name = "USER" },
+  { name = "-C", description = "请求压缩数据", detail = "压缩传输数据，可能增加 CPU 消耗。", value_kind = "none" },
+  { name = "-V", description = "显示客户端版本", detail = "报告 OpenSSH 版本并退出。", value_kind = "none" },
+  { name = "-4", description = "只使用 IPv4", detail = "使用 IPv4 地址连接。", value_kind = "none" },
+  { name = "-6", description = "只使用 IPv6", detail = "使用 IPv6 地址连接。", value_kind = "none" },
+]
 keywords = ["远程连接", "服务器"]
 examples = ["ssh dev-server"]
 

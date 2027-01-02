@@ -1,0 +1,19 @@
+schema_version = 1
+name = "my-cli"
+version = "0.1.0"
+
+[[providers]]
+name = "local.my-cli-scripts"
+kind = "json"
+path = "package.json"
+key = "scripts"
+
+[[nodes]]
+path = "my-cli"
+description = "选择项目脚本"
+provider = "local.my-cli-scripts"
+
+[[tests]]
+line = "my-cli bu"
+expect = ["build"]
+files = { "package.json" = '{"scripts":{"build":"unused","dev":"unused"}}' }

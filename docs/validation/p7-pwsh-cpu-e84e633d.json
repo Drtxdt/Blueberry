@@ -1,0 +1,377 @@
+{
+  "diagnostic_only": true,
+  "pwsh": "3c6e4d629571429cf6cc86db94278e2ce17349edbbfe0a0de007bb6bccdbc208",
+  "exe": "c4f6625315ae688721955a67a004814719e5b34b59fa5b9e9627a05507533100",
+  "blocks": [
+    {
+      "variant": "middle",
+      "shell": "pwsh-auto",
+      "n": 300,
+      "p95": [3.555435,3.555435,1.10211],
+      "idle": {
+        "seconds": 30.038363260999972,
+        "cpu_percent": 0.0332907619270435,
+        "windows": [
+          {
+            "seconds": 1.0015752749999365,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 4.002904263999994,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 25.03388372200004,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 9
+          }
+        ]
+      }
+    },
+    {
+      "variant": "middle",
+      "shell": "pwsh",
+      "n": 300,
+      "p95": [4.058311,4.058311,0.60035],
+      "idle": {
+        "seconds": 30.02374949199998,
+        "cpu_percent": 0.0666139317653484,
+        "windows": [
+          {
+            "seconds": 1.0053132159999905,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.999094384999921,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 25.019341891000067,
+            "tree_ticks": 2,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 10
+          }
+        ]
+      }
+    },
+    {
+      "variant": "default",
+      "shell": "pwsh-auto",
+      "n": 300,
+      "p95": [3.246669,3.246669,1.044946],
+      "idle": {
+        "seconds": 30.023609963000013,
+        "cpu_percent": 0.03330712067044446,
+        "windows": [
+          {
+            "seconds": 1.0034835059999523,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 4.000361583999961,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 25.0197648730001,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 7
+          }
+        ]
+      }
+    },
+    {
+      "variant": "default",
+      "shell": "pwsh",
+      "n": 300,
+      "p95": [4.038747,4.038747,0.610719],
+      "idle": {
+        "seconds": 30.019326918999923,
+        "cpu_percent": 0.06662374560883821,
+        "windows": [
+          {
+            "seconds": 1.0049089069999582,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 4.00162684999998,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 25.012791161999985,
+            "tree_ticks": 2,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 8
+          }
+        ]
+      }
+    },
+    {
+      "variant": "default",
+      "shell": "pwsh-auto",
+      "n": 300,
+      "p95": [2.704784,2.704784,1.031071],
+      "idle": {
+        "seconds": 30.022386961000052,
+        "cpu_percent": 0.033308477480455796,
+        "windows": [
+          {
+            "seconds": 1.003940258000057,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 3.9996430520000104,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 25.018803650999985,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 9
+          }
+        ]
+      }
+    },
+    {
+      "variant": "default",
+      "shell": "pwsh",
+      "n": 300,
+      "p95": [3.953092,3.953092,0.602175],
+      "idle": {
+        "seconds": 30.01316516700001,
+        "cpu_percent": 0.06663742357300703,
+        "windows": [
+          {
+            "seconds": 1.004697452000073,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 4.000032293999993,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 25.008435420999945,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 6
+          }
+        ]
+      }
+    },
+    {
+      "variant": "middle",
+      "shell": "pwsh-auto",
+      "n": 300,
+      "p95": [3.56109,3.56109,1.020845],
+      "idle": {
+        "seconds": 30.014544746999945,
+        "cpu_percent": 0.06663436066941868,
+        "windows": [
+          {
+            "seconds": 1.0036503509999193,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 1
+          },
+          {
+            "seconds": 4.00186252900005,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 1,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 25.009031866999976,
+            "tree_ticks": 2,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 8
+          }
+        ]
+      }
+    },
+    {
+      "variant": "middle",
+      "shell": "pwsh",
+      "n": 300,
+      "p95": [4.169379,4.169379,0.637974],
+      "idle": {
+        "seconds": 30.006200126999943,
+        "cpu_percent": 0.06665289145360248,
+        "windows": [
+          {
+            "seconds": 1.0042220699999689,
+            "tree_ticks": 0,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 4.000927875000002,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 0,
+              "garbage_collection": 0,
+              "thread_pool": 1,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 0
+          },
+          {
+            "seconds": 25.00105018199997,
+            "tree_ticks": 1,
+            "thread_ticks": {
+              "blueberry": 0,
+              "other_editor": 1,
+              "garbage_collection": 0,
+              "thread_pool": 0,
+              "tiered_compilation": 0
+            },
+            "exited_threads": 7
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1541 @@
+{
+  "commit": "e906a25482bd6997bebc8dbcd18cc9301f10f106",
+  "diagnostic_only": true,
+  "control_binary": "e79ef05f280b6e7f11a6c875cb914956f5fdc86c7155f00b82c1a5dd0cf123bf",
+  "fish_binary": "95f99899a210debeb483a6d63cc4d713b394037581833ec19c32f3cfd07f78ee",
+  "arms": {
+    "A": "current",
+    "B": "avoid_queries_with_buffered_data",
+    "C": "B_plus_skip_hidden_predecessors",
+    "D": "C_plus_probe_for_ready_pipe_before_waiting"
+  },
+  "comparison": "echo_target_navigation",
+  "delay_microseconds": 350,
+  "units": "ms",
+  "order": [
+    "echo",
+    "first",
+    "complete",
+    "navigation"
+  ],
+  "activity_includes_warmup_and_controls": [
+    "seen",
+    "processed",
+    "polls",
+    "more_input",
+    "waits",
+    "skipped_parse",
+    "queued"
+  ],
+  "excluded_first_pair_per_stage": true,
+  "other_host_checks_in_progress": true,
+  "builds": {
+    "backlog": {
+      "binary": "ad328ed54b19012cc13bc4e233a9103c785367d8fc12c64156acbdbf296c8222",
+      "overlay": "9cc7093441e710f9bb83f8ab6df42f9afa81d7cf0352c9b59c9a6f48b8f88897",
+      "patch": "66ffd3e0c83aee0a72ec6454aad63654db215d929bb3b3c278f232ab9547cc86",
+      "pins": "fdbe1564dbdcba7155ce7aa010ac7054ce6ea6a24936afab0d92cda81f77ed8f"
+    },
+    "swap": {
+      "binary": "c78d089e34a7541ebedb6f7c916027ab1c4845528942ff732901b2a45ef9af3b",
+      "overlay": "5eec1a1fa955bd0b82a97add8fb3f623ecdd215fb49bcacb74ef4208a5af22c8",
+      "patch": "c15d07bb6314c0d519ae53dc6a68bbfc47d11e2008fb3ffff0d297641aaeff62",
+      "pins": "f55bade14a832713dc67353568e9c375677fdd574557b82fd3bd9d3fabc38f06"
+    }
+  },
+  "series": [
+    {
+      "method": "backlog",
+      "number": 1,
+      "pilot": true,
+      "order": "ABCD",
+      "sessions": 4,
+      "pairs_per_stage": 2,
+      "driver": "61dddc3da4d49588bd9e6a20041f0563a7c6a7f89c374d662082e02395dc69b1",
+      "raw": "c98579da3a46e08475e8c3ac878148b8b79561df96361bffec798810ec9779d4",
+      "plan": "4064843b38f45d25cce0499adc2591e0a7530a8fdf941a01b64a9e72975e3bb8",
+      "stats": "40a4c537dfc43872d4fbbf4a74f00d0c6cdf561828d680aaa9543341872853fb",
+      "variants": {
+        "A": {
+          "activity": [
+            187,
+            187,
+            187,
+            162,
+            42,
+            0,
+            0
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              2.4521115,
+              2.811414,
+              2.811414,
+              0.638582
+            ],
+            "p95": [
+              2.623017,
+              2.995473,
+              2.995473,
+              0.667307
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              3.4292045,
+              3.98143,
+              3.98143,
+              0.724323
+            ],
+            "p95": [
+              3.468035,
+              3.999725,
+              3.999725,
+              0.749947
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "B": {
+          "activity": [
+            187,
+            187,
+            54,
+            46,
+            46,
+            0,
+            0
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              2.7628055,
+              3.846303,
+              3.846303,
+              0.836562
+            ],
+            "p95": [
+              3.320031,
+              3.940153,
+              3.940153,
+              0.99706
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              4.275232,
+              4.577341,
+              4.577341,
+              0.6740125
+            ],
+            "p95": [
+              4.865751,
+              5.198543,
+              5.198543,
+              0.705261
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "C": {
+          "activity": [
+            187,
+            54,
+            51,
+            44,
+            44,
+            133,
+            0
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              2.6068925,
+              3.7434935,
+              3.7434935,
+              0.6475074999999999
+            ],
+            "p95": [
+              2.763687,
+              4.46875,
+              4.46875,
+              0.718084
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              3.6369695,
+              4.017104,
+              4.017104,
+              0.6714405
+            ],
+            "p95": [
+              3.676635,
+              4.049583,
+              4.049583,
+              0.720837
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "D": {
+          "activity": [
+            187,
+            65,
+            59,
+            51,
+            49,
+            122,
+            2
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              2.887013,
+              4.099691,
+              4.099691,
+              0.617388
+            ],
+            "p95": [
+              3.702944,
+              4.275325,
+              4.275325,
+              0.653438
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              4.569643,
+              5.088054,
+              5.088054,
+              0.779964
+            ],
+            "p95": [
+              4.832578,
+              5.569706,
+              5.569706,
+              0.804679
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "backlog",
+      "number": 2,
+      "pilot": false,
+      "order": "ABDCBCADCDBADACB",
+      "sessions": 16,
+      "pairs_per_stage": 30,
+      "driver": "61dddc3da4d49588bd9e6a20041f0563a7c6a7f89c374d662082e02395dc69b1",
+      "raw": "97d3fdb7046f45a5dbdd9f8e545b194446d8a64ffe5c3dcef5bad9f51f543ccd",
+      "plan": "20abf03e29e77bc6e4dee201538b6556f2a78a477f321e460c1466fb4141f11d",
+      "stats": "3a6457b215c4fdd694333c0a884c81be96819263e48a49d12ef36b413333ab17",
+      "variants": {
+        "A": {
+          "activity": [
+            7468,
+            7468,
+            7468,
+            6687,
+            1963,
+            0,
+            0
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              2.4471404999999997,
+              2.968298,
+              2.968298,
+              0.698399
+            ],
+            "p95": [
+              4.55992,
+              5.170165,
+              5.170165,
+              1.275413
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              3.976551,
+              4.4355285,
+              4.4355285,
+              0.6771940000000001
+            ],
+            "p95": [
+              7.354767,
+              7.893957,
+              7.893957,
+              1.23277
+            ],
+            "over8": 6,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "B": {
+          "activity": [
+            7468,
+            7468,
+            2435,
+            2134,
+            2134,
+            0,
+            0
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              3.19693,
+              3.736346,
+              3.736346,
+              0.6956665
+            ],
+            "p95": [
+              5.086176,
+              5.662655,
+              5.662655,
+              1.423973
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              4.659053999999999,
+              5.141328,
+              5.141328,
+              0.698357
+            ],
+            "p95": [
+              7.494946,
+              7.997693,
+              7.997693,
+              1.22065
+            ],
+            "over8": 6,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "C": {
+          "activity": [
+            7468,
+            2372,
+            2146,
+            1848,
+            1848,
+            5096,
+            0
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              2.3150775,
+              2.7740085,
+              2.7740085,
+              0.6970845000000001
+            ],
+            "p95": [
+              4.402399,
+              4.896145,
+              4.896145,
+              1.124323
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              3.5531284999999997,
+              3.989414,
+              3.989414,
+              0.6722175
+            ],
+            "p95": [
+              6.320607,
+              6.882014,
+              6.882014,
+              1.116163
+            ],
+            "over8": 2,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "D": {
+          "activity": [
+            7468,
+            2484,
+            2224,
+            1931,
+            1835,
+            4984,
+            96
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              2.2657,
+              2.745903,
+              2.745903,
+              0.6922325
+            ],
+            "p95": [
+              4.587136,
+              5.128937,
+              5.128937,
+              1.247941
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              3.453842,
+              3.988391,
+              3.988391,
+              0.678709
+            ],
+            "p95": [
+              6.903884,
+              7.531087,
+              7.531087,
+              1.081646
+            ],
+            "over8": 3,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "backlog",
+      "number": 3,
+      "pilot": false,
+      "order": "BCADABDCDACBCDBA",
+      "sessions": 16,
+      "pairs_per_stage": 30,
+      "driver": "61dddc3da4d49588bd9e6a20041f0563a7c6a7f89c374d662082e02395dc69b1",
+      "raw": "bdb111bce4d567c4bd7bed99fd840997755dca04de273fde0ae09204357cbb77",
+      "plan": "b1bcae7c9cee33787bdb4e76caff87845b236453a3154f8fe3522ddafaa44398",
+      "stats": "de7b0960c0bc3c68f0f845a459b88428c4b8f2131988a4826ff57cb08f74552e",
+      "variants": {
+        "A": {
+          "activity": [
+            7468,
+            7468,
+            7468,
+            6699,
+            1877,
+            0,
+            0
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              2.2255200000000004,
+              2.7347425000000003,
+              2.7347425000000003,
+              0.692481
+            ],
+            "p95": [
+              4.441767,
+              4.790184,
+              4.790184,
+              1.182382
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              3.6505845,
+              4.0321085,
+              4.0321085,
+              0.6707585
+            ],
+            "p95": [
+              6.515559,
+              7.268214,
+              7.268214,
+              1.117483
+            ],
+            "over8": 3,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "B": {
+          "activity": [
+            7468,
+            7468,
+            2214,
+            1914,
+            1914,
+            0,
+            0
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              2.2593245,
+              2.72721,
+              2.72721,
+              0.6873184999999999
+            ],
+            "p95": [
+              4.279085,
+              4.884216,
+              4.884216,
+              1.22815
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              3.6329445,
+              4.047859000000001,
+              4.047859000000001,
+              0.6683574999999999
+            ],
+            "p95": [
+              6.981421,
+              7.469929,
+              7.469929,
+              1.101972
+            ],
+            "over8": 1,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "C": {
+          "activity": [
+            7468,
+            2812,
+            2534,
+            2229,
+            2229,
+            4656,
+            0
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              3.4021495,
+              3.8417915000000002,
+              3.8417915000000002,
+              0.7567345000000001
+            ],
+            "p95": [
+              4.987078,
+              5.630361,
+              5.630361,
+              1.403941
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              5.0497975,
+              5.4738485,
+              5.4738485,
+              0.735421
+            ],
+            "p95": [
+              7.6087,
+              8.4808,
+              8.4808,
+              1.313618
+            ],
+            "over8": 9,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "D": {
+          "activity": [
+            7468,
+            2582,
+            2356,
+            2052,
+            1968,
+            4886,
+            84
+          ],
+          "git": {
+            "n": 120,
+            "p50": [
+              2.7767454999999996,
+              3.3848495,
+              3.3848495,
+              0.7234065
+            ],
+            "p95": [
+              4.62137,
+              5.234366,
+              5.234366,
+              1.258125
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 120,
+            "p50": [
+              4.1617049999999995,
+              4.5854625,
+              4.5854625,
+              0.7033235
+            ],
+            "p95": [
+              6.604569,
+              7.185925,
+              7.185925,
+              1.206181
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        }
+      }
+    },
+    {
+      "method": "swap",
+      "number": 1,
+      "pilot": true,
+      "order": [
+        "ABDC"
+      ],
+      "sessions": 1,
+      "pairs_per_stage": 2,
+      "driver": "8e9edbf9163827226505f721369fe6e7d723ad7e62a659102981fa406607ac8a",
+      "raw": "b0971fb0a07020f9c9fcada7b21644a4d04033cd5ee77341e5d9e71da22a4d0b",
+      "plan": "c78d5d04dce4ee6dd0ca5a20647c132ff9226e725ae7b6e27a97bf70aa523aa2",
+      "stats": "5fe30e67c3d1ad38f1096f3902075e992d6aa65c02541971041f212d00f9abf4",
+      "variants": {
+        "A": {
+          "activity": [
+            180,
+            180,
+            180,
+            162,
+            52,
+            0,
+            0
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              3.5828985,
+              4.642979,
+              4.642979,
+              0.8220180000000001
+            ],
+            "p95": [
+              4.325096,
+              4.97988,
+              4.97988,
+              1.102213
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              4.564317,
+              5.032061000000001,
+              5.032061000000001,
+              0.794153
+            ],
+            "p95": [
+              5.431165,
+              6.061224,
+              6.061224,
+              0.987389
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "B": {
+          "activity": [
+            180,
+            180,
+            104,
+            95,
+            95,
+            0,
+            0
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              6.064769,
+              6.6750685,
+              6.6750685,
+              1.122255
+            ],
+            "p95": [
+              7.689907,
+              8.637182,
+              8.637182,
+              1.521721
+            ],
+            "over8": 1,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 1,
+              "lower": 0,
+              "equal": 0,
+              "median_delta": 2.0320895
+            }
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              9.466343,
+              10.074374500000001,
+              10.074374500000001,
+              1.0136895
+            ],
+            "p95": [
+              10.535931,
+              11.235445,
+              11.235445,
+              1.175723
+            ],
+            "over8": 2,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 1,
+              "lower": 0,
+              "equal": 0,
+              "median_delta": 5.0423135
+            }
+          }
+        },
+        "C": {
+          "activity": [
+            186,
+            77,
+            67,
+            59,
+            59,
+            109,
+            0
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              4.7529924999999995,
+              5.1833535,
+              5.1833535,
+              1.019423
+            ],
+            "p95": [
+              4.985197,
+              5.465825,
+              5.465825,
+              1.379299
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 1,
+              "lower": 0,
+              "equal": 0,
+              "median_delta": 0.5403745
+            }
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              6.078918,
+              6.4548345000000005,
+              6.4548345000000005,
+              0.7859389999999999
+            ],
+            "p95": [
+              6.240875,
+              6.470544,
+              6.470544,
+              0.843621
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 1,
+              "lower": 0,
+              "equal": 0,
+              "median_delta": 1.4227735
+            }
+          }
+        },
+        "D": {
+          "activity": [
+            180,
+            45,
+            40,
+            33,
+            32,
+            135,
+            1
+          ],
+          "git": {
+            "n": 2,
+            "p50": [
+              1.9970694999999998,
+              2.3147815,
+              2.3147815,
+              0.6394985
+            ],
+            "p95": [
+              2.056529,
+              2.364808,
+              2.364808,
+              0.647765
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 1,
+              "lower": 1,
+              "equal": 0,
+              "median_delta": -2.3281975
+            }
+          },
+          "cargo": {
+            "n": 2,
+            "p50": [
+              3.222772,
+              3.5681965,
+              3.5681965,
+              0.6191315
+            ],
+            "p95": [
+              3.362454,
+              3.718923,
+              3.718923,
+              0.662442
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 1,
+              "lower": 1,
+              "equal": 0,
+              "median_delta": -1.4638645
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "swap",
+      "number": 2,
+      "pilot": false,
+      "order": [
+        "ABDC",
+        "BCAD",
+        "CDBA",
+        "DACB",
+        "BCAD",
+        "CDBA",
+        "DACB",
+        "ABDC",
+        "CDBA",
+        "DACB",
+        "ABDC",
+        "BCAD",
+        "DACB",
+        "ABDC",
+        "BCAD",
+        "CDBA"
+      ],
+      "sessions": 16,
+      "pairs_per_stage": 10,
+      "driver": "8e9edbf9163827226505f721369fe6e7d723ad7e62a659102981fa406607ac8a",
+      "raw": "bb7b0151ec03576dbfaab2a4e72394398c40e6f68dbf8fb0d9b68d96107fbde6",
+      "plan": "4e813494e437570a22447be11d2ab6366738d27e8089f47612861e92593846b2",
+      "stats": "b40b3f30ce15d30b8d75b9fe34da4281d7fbe853210ac337934023789aaec597",
+      "variants": {
+        "A": {
+          "activity": [
+            10584,
+            10584,
+            10584,
+            9494,
+            2832,
+            0,
+            0
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.3388525,
+              2.714849,
+              2.714849,
+              0.7216940000000001
+            ],
+            "p95": [
+              5.711117,
+              6.389374,
+              6.389374,
+              1.634662
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.625264,
+              4.042173,
+              4.042173,
+              0.722879
+            ],
+            "p95": [
+              8.565942,
+              9.158036,
+              9.158036,
+              1.591631
+            ],
+            "over8": 21,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "B": {
+          "activity": [
+            10584,
+            10584,
+            3289,
+            2866,
+            2866,
+            0,
+            0
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.23351,
+              2.7074160000000003,
+              2.7074160000000003,
+              0.68886
+            ],
+            "p95": [
+              5.510719,
+              6.30507,
+              6.30507,
+              1.732865
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 8,
+              "equal": 0,
+              "median_delta": -0.0403223
+            }
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.7310220000000003,
+              4.118835499999999,
+              4.118835499999999,
+              0.7480555
+            ],
+            "p95": [
+              8.384723,
+              9.230899,
+              9.230899,
+              1.637623
+            ],
+            "over8": 17,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 9,
+              "equal": 0,
+              "median_delta": -0.003055
+            }
+          }
+        },
+        "C": {
+          "activity": [
+            10584,
+            3594,
+            3245,
+            2830,
+            2830,
+            6990,
+            0
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.3434155,
+              2.7580895,
+              2.7580895,
+              0.729241
+            ],
+            "p95": [
+              5.686488,
+              6.397401,
+              6.397401,
+              1.779886
+            ],
+            "over8": 1,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 8,
+              "equal": 0,
+              "median_delta": -0.0246472
+            }
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.626169,
+              4.055578,
+              4.055578,
+              0.7280800000000001
+            ],
+            "p95": [
+              7.917706,
+              8.554874,
+              8.554874,
+              1.609987
+            ],
+            "over8": 18,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 6,
+              "equal": 0,
+              "median_delta": 0.133236
+            }
+          }
+        },
+        "D": {
+          "activity": [
+            10584,
+            3744,
+            3373,
+            2959,
+            2825,
+            6840,
+            134
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.2967775,
+              2.695632,
+              2.695632,
+              0.703549
+            ],
+            "p95": [
+              5.885755,
+              6.378775,
+              6.378775,
+              1.636541
+            ],
+            "over8": 1,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 8,
+              "equal": 0,
+              "median_delta": 0.0016582
+            }
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.5612709999999996,
+              3.9677335,
+              3.9677335,
+              0.7225165
+            ],
+            "p95": [
+              8.470573,
+              8.968382,
+              8.968382,
+              1.483192
+            ],
+            "over8": 16,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 8,
+              "equal": 0,
+              "median_delta": -0.0207638
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "swap",
+      "number": 3,
+      "pilot": false,
+      "order": [
+        "ABDC",
+        "DACB",
+        "CDBA",
+        "BCAD",
+        "DACB",
+        "CDBA",
+        "BCAD",
+        "ABDC",
+        "CDBA",
+        "BCAD",
+        "ABDC",
+        "DACB",
+        "BCAD",
+        "ABDC",
+        "DACB",
+        "CDBA"
+      ],
+      "sessions": 16,
+      "pairs_per_stage": 10,
+      "driver": "8e9edbf9163827226505f721369fe6e7d723ad7e62a659102981fa406607ac8a",
+      "raw": "be5edb9693103eebb44c32acb2bac92a9a49a671188dc91a5234d7f0e6f57e70",
+      "plan": "f9af41bb41d5a03970adbd86f1eb1bec6b5df855ffa5140f5bba2a0afd722af5",
+      "stats": "01567051ca53ed93ecf4baf2ebe0c51291a0e534740999f8e80f39e89dfa3b38",
+      "variants": {
+        "A": {
+          "activity": [
+            10584,
+            10584,
+            10584,
+            9486,
+            2780,
+            0,
+            0
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.3058034999999997,
+              2.7585295,
+              2.7585295,
+              0.710898
+            ],
+            "p95": [
+              5.332234,
+              5.973006,
+              5.973006,
+              1.582417
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.5132825,
+              3.9629060000000003,
+              3.9629060000000003,
+              0.7032875000000001
+            ],
+            "p95": [
+              8.529341,
+              9.169543,
+              9.169543,
+              1.542258
+            ],
+            "over8": 17,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "B": {
+          "activity": [
+            10584,
+            10584,
+            3096,
+            2684,
+            2684,
+            0,
+            0
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.2794714999999997,
+              2.7540685,
+              2.7540685,
+              0.7153095
+            ],
+            "p95": [
+              4.65639,
+              5.354033,
+              5.354033,
+              1.300072
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 9,
+              "equal": 0,
+              "median_delta": -0.0167367
+            }
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.579536,
+              4.0772265,
+              4.0772265,
+              0.7262165
+            ],
+            "p95": [
+              8.307707,
+              8.841806,
+              8.841806,
+              1.461997
+            ],
+            "over8": 12,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 6,
+              "equal": 0,
+              "median_delta": 0.2479595
+            }
+          }
+        },
+        "C": {
+          "activity": [
+            10584,
+            3420,
+            3074,
+            2658,
+            2658,
+            7164,
+            0
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.2327525,
+              2.7065185,
+              2.7065185,
+              0.7032735
+            ],
+            "p95": [
+              5.036152,
+              5.515086,
+              5.515086,
+              1.449654
+            ],
+            "over8": 1,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 11,
+              "equal": 0,
+              "median_delta": -0.1266762
+            }
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.53446,
+              4.0080185,
+              4.0080185,
+              0.7098355000000001
+            ],
+            "p95": [
+              8.171359,
+              8.641414,
+              8.641414,
+              1.584339
+            ],
+            "over8": 13,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 7,
+              "equal": 0,
+              "median_delta": 0.1268475
+            }
+          }
+        },
+        "D": {
+          "activity": [
+            10584,
+            3481,
+            3133,
+            2730,
+            2616,
+            7103,
+            114
+          ],
+          "git": {
+            "n": 160,
+            "p50": [
+              2.2402615,
+              2.6945,
+              2.6945,
+              0.716655
+            ],
+            "p95": [
+              5.422305,
+              6.072577,
+              6.072577,
+              1.260634
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 8,
+              "equal": 0,
+              "median_delta": -0.0020768
+            }
+          },
+          "cargo": {
+            "n": 160,
+            "p50": [
+              3.4765610000000002,
+              3.9283455,
+              3.9283455,
+              0.7040854999999999
+            ],
+            "p95": [
+              7.327698,
+              7.865679,
+              7.865679,
+              1.113686
+            ],
+            "over8": 7,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 9,
+              "equal": 0,
+              "median_delta": -0.0760727
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "crossover",
+      "number": 2,
+      "pilot": false,
+      "order": [
+        "ADDA",
+        "DAAD",
+        "DAAD",
+        "ADDA",
+        "DAAD",
+        "ADDA",
+        "ADDA",
+        "DAAD",
+        "ADDA",
+        "DAAD",
+        "DAAD",
+        "ADDA",
+        "DAAD",
+        "ADDA",
+        "ADDA",
+        "DAAD"
+      ],
+      "sessions": 16,
+      "pairs_per_stage": 15,
+      "driver": "b7803c9fea2f8adeb4bd6b32a08da473fa627c743d24768e7bf8062214aa3e58",
+      "raw": "f6333d58d02ec1ea5c7d58a895ee22741549f931291a80c409bc3be53c343774",
+      "plan": "28511c2f8f3f6187213e516739d1a0d8ec267b786cc70d52d9fcfb18c8e71301",
+      "stats": "0568c98becf75c22c40026a6964ec7c678a8a95cba295823b1d94d5256956f38",
+      "variants": {
+        "A": {
+          "activity": [
+            30768,
+            30768,
+            30768,
+            27543,
+            8199,
+            0,
+            0
+          ],
+          "git": {
+            "n": 480,
+            "p50": [
+              2.565049,
+              3.0989755,
+              3.0989755,
+              0.7192894999999999
+            ],
+            "p95": [
+              4.856804,
+              5.528616,
+              5.528616,
+              1.424521
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          },
+          "cargo": {
+            "n": 480,
+            "p50": [
+              3.9283514999999998,
+              4.405829000000001,
+              4.405829000000001,
+              0.7084379999999999
+            ],
+            "p95": [
+              7.19813,
+              7.759117,
+              7.759117,
+              1.196295
+            ],
+            "over8": 20,
+            "complete_over20": 0,
+            "navigation_over8": 0
+          }
+        },
+        "D": {
+          "activity": [
+            30768,
+            10921,
+            9844,
+            8636,
+            8299,
+            19847,
+            337
+          ],
+          "git": {
+            "n": 480,
+            "p50": [
+              2.6802035,
+              3.1967185000000002,
+              3.1967185000000002,
+              0.70758
+            ],
+            "p95": [
+              5.06332,
+              5.650865,
+              5.650865,
+              1.42388
+            ],
+            "over8": 0,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 9,
+              "equal": 0,
+              "median_delta": -0.011915
+            }
+          },
+          "cargo": {
+            "n": 480,
+            "p50": [
+              4.093562,
+              4.5321940000000005,
+              4.5321940000000005,
+              0.7001255
+            ],
+            "p95": [
+              7.245984,
+              7.775449,
+              7.775449,
+              1.246997
+            ],
+            "over8": 18,
+            "complete_over20": 0,
+            "navigation_over8": 0,
+            "paired_first_session_medians_vs_A": {
+              "sessions": 16,
+              "lower": 7,
+              "equal": 0,
+              "median_delta": 0.048568
+            }
+          }
+        }
+      }
+    }
+  ]
+}

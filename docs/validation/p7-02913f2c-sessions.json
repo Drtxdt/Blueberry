@@ -1,0 +1,188 @@
+{
+  "verifier": "c353f0836cbe35d2ffda875afc08497f15198a56c41637677f3caf94080dabe1",
+  "package": {
+    "commit": "02913f2c56d3412e744c8434c87b421a8ee76491",
+    "zip": "56108A68F6A57848C0B8B85309BD5FB01DBB4654A7D724056241988C60BB0756",
+    "win": "C826C888B5E07724CA2871BFFC872813234EA770E13DC59A75A4EDA520C92DBE",
+    "tar": "4847c815057c888c584c2e949314f739437f1be6e2c230d4736c2681e2885458",
+    "linux": "84177d917a029f26df6e664906f03fb781907b102b246bc4f69700f802a8dba7"
+  },
+  "windows": {
+    "initial": {
+      "edits": {
+        "powershell/2.0.0": 48,
+        "powershell/2.4.5": 48,
+        "pwsh/2.4.5": 48
+      },
+      "edits_log_sha256": "a74516c9288472c95f40ec4473d913846524ea9ebc4d290d1dc58ed44f0ba459"
+    },
+    "isolated": {
+      "powershell.exe-2.0.0-input": {
+        "cases": [
+          "signing_command_remains_exact_across_input_protocols"
+        ],
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "9358edf69749a5733ba25f1afc9364d585cc3cd506f0c92a2061683d72c1611e"
+      },
+      "powershell.exe-2.0.0-startup": {
+        "cases": [
+          "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+          "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "direct_file_entry_runs_profile_once_and_preserves_profile_state",
+          "direct_prepares_first_key_helpers_only_on_desktop_clr",
+          "direct_preserves_clr_exit_even_when_the_pipe_closes_first",
+          "direct_without_inherited_module_path_keeps_editor_and_menu_above_input",
+          "unmatched_editor_manual_completion_preserves_native_editing"
+        ],
+        "passed": 8,
+        "ignored": 0,
+        "log_sha256": "b36107102178c6bf9bdc2b435288e0660c82e5a30ed8308bd78bf952da8fba5c"
+      },
+      "powershell.exe-2.0.0-workflows": {
+        "cases": [
+          "builtin_workflows_fill_native_editor_without_executing"
+        ],
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "da613bb07cdcf22aae606f436579a160b622140bff5fe35b94b1eb42365f1b17"
+      },
+      "powershell.exe-2.4.5-input": {
+        "cases": [
+          "signing_command_remains_exact_across_input_protocols"
+        ],
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "6416007cc5c7258492d0b1cb69252abe479729ed4585577fc0a09c76d7cdd3bf"
+      },
+      "powershell.exe-2.4.5-startup": {
+        "cases": [
+          "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+          "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "direct_file_entry_runs_profile_once_and_preserves_profile_state",
+          "direct_prepares_first_key_helpers_only_on_desktop_clr",
+          "direct_preserves_clr_exit_even_when_the_pipe_closes_first",
+          "direct_without_inherited_module_path_keeps_editor_and_menu_above_input",
+          "unmatched_editor_manual_completion_preserves_native_editing"
+        ],
+        "passed": 8,
+        "ignored": 0,
+        "log_sha256": "e2683f475386b5a3fe3578396c73018ca6b72b5817db995e4aaf7acec9665fce"
+      },
+      "powershell.exe-2.4.5-workflows": {
+        "cases": [
+          "builtin_workflows_fill_native_editor_without_executing"
+        ],
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "a27e917fc3ed22fd262fad19f8eb958ac791a459befc0dd635db4c2f4a5ce6a8"
+      },
+      "pwsh.exe-2.4.5-input": {
+        "cases": [
+          "signing_command_remains_exact_across_input_protocols"
+        ],
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "d7cda9578ce90c331355e1a341ee371e3e11313e85e0a8387d22b9b711a8eaf2"
+      },
+      "pwsh.exe-2.4.5-startup": {
+        "cases": [
+          "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+          "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "direct_file_entry_runs_profile_once_and_preserves_profile_state",
+          "direct_prepares_first_key_helpers_only_on_desktop_clr",
+          "direct_preserves_clr_exit_even_when_the_pipe_closes_first",
+          "direct_without_inherited_module_path_keeps_editor_and_menu_above_input",
+          "unmatched_editor_manual_completion_preserves_native_editing"
+        ],
+        "passed": 8,
+        "ignored": 0,
+        "log_sha256": "fe8c04ac00834a128daa46dd8bd1f6a1ad9f1b41abf506be78079a5789a64d36"
+      },
+      "pwsh.exe-2.4.5-workflows": {
+        "cases": [
+          "builtin_workflows_fill_native_editor_without_executing"
+        ],
+        "passed": 1,
+        "ignored": 0,
+        "log_sha256": "6f6053b53eb2ed9defd5d5d86467279147fc4b966b6681eb8a6f2dca613ecaaa"
+      },
+      "ui": {
+        "cases": [
+          "hanging_version_and_help_leave_search_resize_and_exit_responsive",
+          "ordinary_search_is_read_only_and_toggle_state_is_current",
+          "standalone_template_form_cancel_and_query_shrink_leave_no_stale_rows"
+        ],
+        "passed": 3,
+        "ignored": 0,
+        "log_sha256": "aff8e28659fc3832052849cf43615385d0431e98194063658a73423738650384"
+      }
+    },
+    "driver": "d695b091c2b3b420c27f3e0081592dfca93f3fd37b168c931eb5b07c9b53f4ec",
+    "run_sha256": "022ecb3b3b843fe7c92a010426974c1c3ee1a9c0a059bd870297ac76c5f7c0e4"
+  },
+  "linux": {
+    "visible": {
+      "clean": 32,
+      "daily": 20,
+      "bash": 30,
+      "fish3": 30,
+      "fish4": 30
+    },
+    "locale_checks": 16,
+    "pty_sessions": 4,
+    "tmux_manual": 4,
+    "tmux_automatic": 4,
+    "tmux_second_fish": 2,
+    "pwsh": {
+      "stage": "abrupt_exit_before_first_prompt",
+      "expected_prompt_missing": true,
+      "wait_limit_s": 12,
+      "observed_banner": "PowerShell 7.6.6",
+      "policy_index": null,
+      "exit_command_sent": false,
+      "test": "55d1e413ef186478e4b447cee5a29091beeabe0d6510dd085427eae4bbe1b3de"
+    },
+    "logs": {
+      "bash.log": "32ba78b0e8cf4e816153645d6c03dcbc0ec015f6c881005f7b2003455d486d39",
+      "clean.log": "1e87b47bee2d7e4512288fdfa20fe2fd06e5a4c060732889057b6f955168f067",
+      "collector.log": "04f17cfbf77232234d91c63a72b51e69b0c6aa60b7340e450dfd96db0ef74db4",
+      "cpwsh.log": "38bfa5538bec7ea379f66efcce093db1e2c524e1e0d6d9a07467ded64371da2d",
+      "daily.log": "b21efaa6b5533efe21c68157d512e910b4a68de2f7e2e4e66ec83b1e8ad9cdda",
+      "fish3.log": "49cc36f34cd6bb99635799467ea07c9d9082e900517663296f8e3c852bbbd234",
+      "fish4.log": "6c54fb5e806fda082f5f21a2a69f8b9fa0a8e781c423e79b6bb42d3880834e77",
+      "locales.log": "12c112a500a7f9d1f78d3992d4ee30f9496662abb89ef5e322197ecd1a7968bb",
+      "mux.log": "bb3f9becb39ae74551ae4e87d223e5c2e83031bb53c6b55a7c6131a00f6eec75",
+      "mux3.log": "0b042c9e25221453e0694833607909092ff1d1f66303eee60908de0d00928f45",
+      "pwsh.log": "9cb1b751f5c6d7231956052daf5e78ea3b9715caf22a3fa08df2a1b633bc4099",
+      "unix.log": "54e1825eb8f03cd3d8524659f71922c173755141a7439ee3d62c2cc81a90e683",
+      "unix3.log": "4985d156a471c0977972a038e337d76544b3dbef893bf043663508ed8322a184",
+      "checks.txt": "0898cf749ce7140b17e9e2cd14b3799b39951c578e1f321bad8add561c809b2a"
+    },
+    "exit": {
+      "collector": 0,
+      "cpwsh": 0,
+      "clean": 0,
+      "daily": 0,
+      "bash": 0,
+      "fish3": 0,
+      "fish4": 0,
+      "pwsh": 1,
+      "locales": 0,
+      "unix": 0,
+      "unix3": 0,
+      "mux": 0,
+      "mux3": 0
+    },
+    "edits": {
+      "bash": 52,
+      "zsh": 52,
+      "fish": 52,
+      "pwsh": 68
+    },
+    "driver": "08eda91bec4be4bbfd1a1ad2b7f985713ca208c9c3d0018aef1416909dc8733e"
+  }
+}

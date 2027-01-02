@@ -198,14 +198,28 @@ struct Measurements {
 }
 
 #[derive(serde::Serialize)]
+struct NavigationClocks {
+    setup_arrival: i64,
+    input: i64,
+    sent: i64,
+    arrival: i64,
+}
+
+#[derive(serde::Serialize)]
 struct Observation {
     input_echo: f64,
     first_menu: f64,
     navigation: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    navigation_qpc: Option<NavigationClocks>,
     first_candidate_menu: f64,
     complete_candidate_menu: f64,
     dynamic_complete_menu: Option<f64>,
     input_qpc: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    input_sent_qpc: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    first_candidate_arrival_qpc: Option<i64>,
     menu_arrival_qpc: Option<i64>,
 }
 
@@ -979,9 +993,19 @@ fn measure_session(
         measurements.idle_cpu.push(cpu);
     }
     if let Some(pid) = harness.process_id() {
+        // Keep the default short probe. For qualification also cover five
+        // independently launched hosts per cache state after a real menu.
+        let seconds = if matches!(kind, ScenarioKind::Root)
+            && session_index < 5
+            && std::env::var("BLUEBERRY_LONG_IDLE").as_deref() == Ok("1")
+        {
+            30
+        } else {
+            1
+        };
         measurements
             .idle_process_tree
-            .push(crate::process_metrics::idle_tree(pid));
+            .push(crate::process_metrics::idle_tree(pid, seconds));
     }
     let throughput = measure_throughput(&mut harness, &fixtures.throughput, session_index, mode)?;
     measurements.throughput.push(throughput);
@@ -1003,7 +1027,9 @@ fn observe_logged(
     let start = Instant::now();
     let result = observe_query(harness, line, expected, dynamic).and_then(|mut observation| {
         if sample >= 0 {
-            observation.navigation = Some(observe_navigation(harness, line, expected)?);
+            let (elapsed, clocks) = observe_navigation(harness, line, expected)?;
+            observation.navigation = Some(elapsed);
+            observation.navigation_qpc = clocks;
         }
         Ok(observation)
     });
@@ -1035,7 +1061,11 @@ fn visible_fixture_rows(screen: &str, prefix: &str) -> Vec<(char, bool)> {
         .collect()
 }
 
-fn observe_navigation(harness: &mut Harness, line: &str, expected: &str) -> Result<f64> {
+fn observe_navigation(
+    harness: &mut Harness,
+    line: &str,
+    expected: &str,
+) -> Result<(f64, Option<NavigationClocks>)> {
     let prefix = &expected[..expected.len() - 1];
     let shorter = &line[..line.len() - 1];
     harness.send(b"\x7f")?;
@@ -1067,8 +1097,13 @@ fn observe_navigation(harness: &mut Harness, line: &str, expected: &str) -> Resu
         );
         pump_brief(harness, deadline);
     };
+    // Capture the setup packet before starting the arrow timer. Navigation
+    // keeps its own VT arrival, independent of the completed query above.
+    let setup = harness.last_output_qpc();
     let started = Instant::now();
+    let input = setup.and_then(|_| crate::trace::qpc_now());
     harness.send(arrow)?;
+    let sent = input.and_then(|_| crate::trace::qpc_now());
     let deadline = started + WAIT_TIMEOUT;
     loop {
         let screen = harness.observed_viewport()?;
@@ -1079,7 +1114,18 @@ fn observe_navigation(harness: &mut Harness, line: &str, expected: &str) -> Resu
             && has_complete_status(&screen)
             && let Some(arrival) = harness.last_output_arrival().filter(|t| *t >= started)
         {
-            return Ok(milliseconds(arrival.duration_since(started)));
+            let clocks = match (setup, input, sent, harness.last_output_qpc()) {
+                (Some(setup_arrival), Some(input), Some(sent), Some(arrival)) => {
+                    Some(NavigationClocks {
+                        setup_arrival,
+                        input,
+                        sent,
+                        arrival,
+                    })
+                }
+                _ => None,
+            };
+            return Ok((milliseconds(arrival.duration_since(started)), clocks));
         }
         ensure!(
             Instant::now() < deadline,
@@ -1109,10 +1155,14 @@ fn observe_query(
     #[cfg(not(windows))]
     let input_qpc = None;
     harness.send_text(line)?;
+    // Diagnostic only. Keep the timer before encoding and writing the keys.
+    // The reader can dispatch a key before the writer returns from flush.
+    let input_sent_qpc = input_qpc.and_then(|_| crate::trace::qpc_now());
     let deadline = started + WAIT_TIMEOUT;
     let mut input_echo = None;
     let mut first_menu = None;
     let mut first_candidate_menu = None;
+    let mut first_candidate_arrival_qpc = None;
     let mut dynamic_complete_menu = None;
     loop {
         let screen = harness.observed_viewport()?;
@@ -1129,6 +1179,11 @@ fn observe_query(
             }
             if first_candidate_menu.is_none() && has_expected_menu_row(&screen, expected) {
                 first_candidate_menu = observed;
+                // Reuse the reader's packet timestamp. A later packet can
+                // finish the status row even when both belong to one frame.
+                if input_qpc.is_some() && observed.is_some() {
+                    first_candidate_arrival_qpc = harness.last_output_qpc();
+                }
             }
             if dynamic {
                 if dynamic_complete_menu.is_none()
@@ -1150,11 +1205,14 @@ fn observe_query(
                 input_echo,
                 first_menu,
                 navigation: None,
+                navigation_qpc: None,
                 first_candidate_menu,
                 complete_candidate_menu: dynamic_complete_menu
                     .context("complete candidate menu missing")?,
                 dynamic_complete_menu: if dynamic { dynamic_complete_menu } else { None },
                 input_qpc,
+                input_sent_qpc,
+                first_candidate_arrival_qpc,
                 menu_arrival_qpc: harness.last_output_qpc(),
             });
         }
@@ -1248,7 +1306,17 @@ pub(crate) fn has_complete_status(screen: &str) -> bool {
     // the complete footer rejects diagnostic replacement or clipped status;
     // absence of a loading marker alone cannot prove provider completion.
     screen.lines().any(|line| {
-        line.contains(" · ") && line.contains(" · F1 详情") && !line.contains("正在加载")
+        // The menu puts the loading state between the counter and F1.
+        // Read those fields in order so a word in a path, error or preview
+        // cannot impersonate a completed menu. Locale is chosen by the host.
+        let mut fields = line.trim().split(" · ");
+        let Some((position, total)) = fields.next().and_then(|s| s.split_once('/')) else {
+            return false;
+        };
+        matches!(
+            (position.parse::<usize>(), total.parse::<usize>()),
+            (Ok(position), Ok(total)) if position > 0 && position <= total
+        ) && matches!(fields.next(), Some("F1 详情" | "F1 Details"))
     })
 }
 
@@ -1947,6 +2015,30 @@ fn verify_complete_cache(data_dir: &Path) -> Result<bool> {
 mod stage_tests {
     use super::*;
     #[test]
+    fn completion_footer_accepts_both_locales_only_after_loading() {
+        for (details, loading) in [("F1 Details", "Loading"), ("F1 详情", "正在加载")] {
+            assert!(has_complete_status(&format!(
+                "menu\n1/100 · {details} · C:\\tools\\go.exe"
+            )));
+            assert!(has_complete_status(&format!("  2/2 · {details}  ")));
+            assert!(!has_complete_status(&format!(
+                "1/2 · {loading} · {details} · git"
+            )));
+            assert!(!has_complete_status(&format!("failed · {details}")));
+            assert!(!has_complete_status(&format!("0/0 · {details}")));
+            assert!(!has_complete_status(&format!("3/2 · {details}")));
+        }
+        for partial in [
+            "1/3",
+            "1/3 · F1 Detai",
+            "1/3 · F1 详",
+            "1/3 · error · F1 Details",
+        ] {
+            assert!(!has_complete_status(partial), "{partial}");
+        }
+    }
+
+    #[test]
     fn unpublished_setup_requires_legacy_schema_and_same_editor_identity() {
         let mut canonical = json!({"transport":"pipe","host_mode":"direct","shell_version":"5.1.0","psreadline_version":"2.4.5",
             "editor_mode":"editor_hooks_v1","editor_dll_sha256":"fixture-hash","session_commands":{"complete":true,"session":1},
@@ -2005,10 +2097,13 @@ mod stage_tests {
                 input_echo: 1.0,
                 first_menu: 2.0,
                 navigation: Some(2.0),
+                navigation_qpc: None,
                 first_candidate_menu: 3.0,
                 complete_candidate_menu: 25.0,
                 dynamic_complete_menu: None,
                 input_qpc: None,
+                input_sent_qpc: None,
+                first_candidate_arrival_qpc: None,
                 menu_arrival_qpc: None,
             },
             false,
@@ -2022,6 +2117,14 @@ mod stage_tests {
         let mut merged = Measurements::default();
         append_measurements(&mut merged, values);
         let report = merged.report(1, 1);
+        assert!(report["observations"][0].is_object());
+        assert!(
+            report["observations"][0]
+                .get("first_candidate_arrival_qpc")
+                .is_none()
+        );
+        assert!(report["observations"][0].get("navigation_qpc").is_none());
+        assert_eq!(report["navigation"]["samples"], json!([2.0]));
         assert_eq!(report["first_candidate_menu"]["samples"], json!([3.0]));
         assert_eq!(report["complete_candidate_menu"]["samples"], json!([25.0]));
         assert_eq!(

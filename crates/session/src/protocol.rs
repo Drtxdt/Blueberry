@@ -9,17 +9,34 @@ pub enum Part {
 }
 
 pub struct Decoder {
-    token: String,
+    has_token: bool,
     private_prefix: Vec<u8>,
     pending: Vec<u8>,
     state: u8,
+}
+
+// ConPTY can insert a cursor-home repaint inside a long prompt snapshot.
+// A literal ESC cannot occur in JSON. Only separate the observed control
+// after matching the complete private prefix. Any other damage, including
+// another ESC or a different event, must still fail closed.
+const CURSOR_HOME: &[u8] = b"\x1b[1;1H";
+
+fn recover_prompt_end(payload: &mut [u8]) -> Option<Value> {
+    let pos = payload.iter().position(|&b| b == 0x1b)?;
+    if !payload[pos..].starts_with(CURSOR_HOME) {
+        return None;
+    }
+    payload.copy_within(pos + CURSOR_HOME.len().., pos);
+    let message: Value =
+        serde_json::from_slice(&payload[..payload.len() - CURSOR_HOME.len()]).ok()?;
+    (message["event"] == "prompt_end").then_some(message)
 }
 
 impl Decoder {
     pub fn new(token: String) -> Self {
         Self {
             private_prefix: format!("\x1b]7776;{token};").into_bytes(),
-            token,
+            has_token: !token.is_empty(),
             pending: Vec::new(),
             state: 0,
         }
@@ -73,13 +90,17 @@ impl Decoder {
                     let st = self.pending.ends_with(b"\x1b\\");
                     if bel || st {
                         let end = self.pending.len() - if bel { 1 } else { 2 };
-                        let prefix = format!("7776;{};", self.token);
-                        let content = &self.pending[2..end];
-                        if let Some(json) = content.strip_prefix(prefix.as_bytes()) {
+                        if self.pending[..end].starts_with(&self.private_prefix) {
+                            let json = &mut self.pending[self.private_prefix.len()..end];
                             if !plain.is_empty() {
                                 parts.push(Part::Data(std::mem::take(&mut plain)));
                             }
                             if let Ok(message) = serde_json::from_slice(json) {
+                                parts.push(Part::Message(message));
+                            } else if self.has_token
+                                && let Some(message) = recover_prompt_end(json)
+                            {
+                                parts.push(Part::Data(CURSOR_HOME.to_vec()));
                                 parts.push(Part::Message(message));
                             }
                         } else {
@@ -174,6 +195,62 @@ mod tests {
         }
         assert_eq!(messages.len(), 1);
         assert_eq!(messages[0]["line"].as_str().unwrap(), "你".repeat(200_000));
+    }
+    #[test]
+    fn conpty_home_survives_a_split_private_prompt_end() {
+        // A prompt containing a long PATH crossed a console write boundary.
+        // Reproduce the capture with synthetic data, including a JSON escape.
+        let mut frame = b"before\x1b]7776;secret;{\"event\":\"prompt_end\",\"path\":\"".to_vec();
+        let path = "p;".repeat(4500);
+        frame.extend_from_slice(path.as_bytes());
+        frame.extend_from_slice(b"\\\x1b[1;1H\\bin\"}");
+        for terminator in [b"\x07".as_slice(), b"\x1b\\"] {
+            let input = [frame.as_slice(), terminator, b"after"].concat();
+            for size in [1, 5, 4096, 8192, input.len()] {
+                let mut decoder = Decoder::new("secret".into());
+                let mut data = Vec::new();
+                let mut events = Vec::new();
+                for chunk in input.chunks(size) {
+                    for part in decoder.feed(chunk) {
+                        match part {
+                            Part::Data(d) => data.extend(d),
+                            Part::Message(value) => {
+                                assert_eq!(data, b"before\x1b[1;1H");
+                                events.push(value);
+                            }
+                            Part::CursorQuery(_) => panic!("unexpected cursor query"),
+                        }
+                    }
+                }
+                assert!(decoder.finish().is_empty());
+                assert_eq!(data, b"before\x1b[1;1Hafter");
+                assert_eq!(events.len(), 1);
+                assert_eq!(events[0]["event"], "prompt_end");
+                assert_eq!(events[0]["path"], format!("{path}\\bin"));
+            }
+        }
+    }
+
+    #[test]
+    fn damaged_osc_does_not_authorize_controls_or_edits() {
+        for body in [
+            "{\"event\":\"buffer\",\"line\":\"a\x1b[1;1Hb\"}",
+            "{\"event\":\"prompt_end\",\"path\":\"a\x1b[6nb\"}",
+            "{\"event\":\"prompt_end\",\"path\":\"a\x1b[2Jb\"}",
+            "{\"event\":\"prompt_end\",\"path\":\"a\x1b[1;1Hb\x1b[1;1H\"}",
+            "{\"event\":\"prompt_end\",\"path\":\"a\x1b[1;1Hb\"",
+        ] {
+            let mut decoder = Decoder::new("secret".into());
+            let input = format!("\x1b]7776;secret;{body}\x07");
+            assert!(decoder.feed(input.as_bytes()).is_empty());
+            let good = b"\x1b]7776;secret;{\"event\":\"buffer\",\"line\":\"ok\"}\x07";
+            assert!(
+                matches!(decoder.feed(good).as_slice(), [Part::Message(v)] if v["line"] == "ok")
+            );
+        }
+        let mut decoder = Decoder::new("secret".into());
+        let other = b"\x1b]7776;wrong;{\"event\":\"prompt_end\",\"path\":\"a\x1b[1;1Hb\"}\x07";
+        assert!(matches!(decoder.feed(other).as_slice(), [Part::Data(data)] if data == other));
     }
     #[test]
     fn unrelated_osc_is_unchanged() {

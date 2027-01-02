@@ -1,0 +1,96 @@
+{
+  "base": "e74eee6f267fddf69bb8b83eddcd19af6cfe6bce",
+  "fixture": "644e9edc32a8e2b6b577d3017a263034d136fa2d",
+  "unlock": "85546e0c5eaeccddd82bb1a21a70a9c3db2a6216",
+  "source_sha256": "fecee57723a072d1a8fdfdec73600b3ce5b3f527d24b20b5872e6d4326325a87",
+  "before_drop_sha256": "e7831e53a260ba8eecc4071ba58e2030a492593f069d30f356e9e43cf6a019c6",
+  "after_drop_sha256": "e6e01e3adbb8f6f511ebf38ee48dcbe6394ec30d174486fb644759b04845ecb8",
+  "serial": {
+    "windows": {
+      "summary_sha256": "151785e0568c18fadc7261f41332c5a02d2c3f12af967229a778a66d292c5170",
+      "driver_sha256": "752fd2837558b8acdf8d80f0518152b67a1be95ed53216eba9eaa25778469df1",
+      "binary_sha256": "fc6ad3dad892d473e4588d121fa4b1fa7eea4acbb0af1044d0734505396f9d37",
+      "passed": 60,
+      "planned": 60
+    },
+    "linux": {
+      "summary_sha256": "0b694ef8ce261e811bb953decb0ab4740bc1f42c80f9528866c8c356fb2759d9",
+      "driver_sha256": "e39a3ef33bcbf9a65836bad8b8fa0a075bbce281514dc7fd1a8a2c85e4ae64bf",
+      "binary_sha256": "8c00cf32ccac61937d1c63ea1a99ad6b9d9c1d83194429eeef8707f30a2ff161",
+      "passed": 60,
+      "planned": 60
+    }
+  },
+  "tests": {
+    "windows-sources": {
+      "passed": 24,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "d3e4a9f831f20c0c833574c4d01739a02c535558e1ed79547c83d9292b03d445"
+    },
+    "windows-all": {
+      "passed": 228,
+      "failed": 0,
+      "ignored": 3,
+      "log_sha256": "05c61372bd1bd8968d423de8568461b89a454c7e1396bed062c16bda3fa7dca1"
+    },
+    "linux-sources": {
+      "passed": 15,
+      "failed": 9,
+      "ignored": 0,
+      "log_sha256": "4a48c79268c0b5e4a9dca72b88cf1d05a8d8677bb0c5e5118fbce46052c2af5f"
+    },
+    "linux-sources2": {
+      "passed": 24,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "35bb51419f2cda909cbc24012092657841e2e820dd9f12474f3996fa5f514888"
+    },
+    "linux-all": {
+      "passed": 187,
+      "failed": 1,
+      "ignored": 0,
+      "log_sha256": "fd819fa7348c54bab083e54552b560d03045a8b793ff298d653c6aca03b50b75"
+    },
+    "windows-before": {
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "log_sha256": "2b9e56ccf336ddf06f4baf0f8afcb9af28c7f345c9ca9ad1b8bd3c6e06890e47"
+    },
+    "duplicate-before": {
+      "passed": 0,
+      "failed": 1,
+      "ignored": 0,
+      "log_sha256": "3ed7cc1ca8037f722f8d633959a20d34284a34dcc824685d890fa1a9fa0c9245"
+    },
+    "windows-after": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "40274a4269e2b954160116096334b37c287101bf09535a41b46d934f8d2cf37d"
+    },
+    "duplicate-after": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "8561cbb4747f1a597624eee6fdcc89a8f9f14bdb7b827abbfd2303ac9c3155d5"
+    },
+    "windows-all2": {
+      "passed": 229,
+      "failed": 0,
+      "ignored": 3,
+      "log_sha256": "2254414bfad01bdef6f77d2365f4e7c2fa20c0a45e57b62fa20eabb770679599"
+    },
+    "linux-all2": {
+      "passed": 189,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "524d1517b41ab4454e0f84bda7bc1eb86cb67da876238b26914d301d4eaa8085"
+    }
+  },
+  "clippy_log_sha256": {
+    "win": "27451028c2f3414d2508237d54f610c7a8f4e5a9966dbad5fc9b8625985ad137",
+    "linux": "b9bf8a4377607cc951ed3f5c369a591f6e2336f770fc34375b16b22772784740"
+  }
+}

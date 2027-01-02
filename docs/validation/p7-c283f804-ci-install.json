@@ -1,0 +1,187 @@
+{
+  "head": "c283f8044f9fbcaf49ab149f5808e3bd115841d3",
+  "merge": "95adc69ebcb5b7ba3071385ff39d974d1d7d5b71",
+  "run": 52717729703,
+  "artifact": "b11a219b23bf87b38971e0a266df39faf08f74e34f3a020b28d074cf0a2ac411",
+  "installations": {
+    "ubuntu-22.04": {
+      "job": 163157324396,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "0e99a1b8640746fe25220a152393c28416093295b9e94d3a02759f494094a1fd",
+      "fish_log_versions": [
+        "3.3.1",
+        "3.3.1+ds-3"
+      ],
+      "image": "ubuntu@sha256:9040fa528ca1bf83869d9572c53fa2047335e980ac5606774b369d3363d97591",
+      "artifact": 18226647871,
+      "report_sha256": "f5addd4f9d322264deac7ea66833cbc88c56a02bac5af6a8368ede6fa62f249f",
+      "bash": "5.1.16",
+      "zsh": "5.8.1",
+      "pwsh": "7.6.6",
+      "glibc": "2.35"
+    },
+    "ubuntu-26.04": {
+      "job": 163157324433,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "bedd874d6a0b0b4505ecd52e19d98e5d8814511703395c039da2e1b26864dfd9",
+      "fish_log_versions": [
+        "4.2.1",
+        "4.2.1-3.2"
+      ],
+      "image": "ubuntu@sha256:59ece4bf6b7ecc5850550e13c2703fd252715fa4b0108bddb402651f68274c4c",
+      "artifact": 18227427205,
+      "report_sha256": "e87072a10b343ffaabd6b17500e10a40db0e560b4e43329588bbb02958fec5f6",
+      "bash": "5.3.9",
+      "zsh": "5.9",
+      "pwsh": "7.6.6",
+      "glibc": "2.43"
+    },
+    "ubuntu-24.04": {
+      "job": 163157324443,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "62ed7286a3692864d9c4cea81cdcc73399c97468a8d574fded3ee68ec0e2c897",
+      "fish_log_versions": [
+        "3.7.0",
+        "3.7.0-1"
+      ],
+      "image": "ubuntu@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a",
+      "artifact": 18227043315,
+      "report_sha256": "41d533bfcc864958f7e446dedfdbb6b645e86bb492b4713fbc6f68fc172bde34",
+      "bash": "5.2.21",
+      "zsh": "5.9",
+      "pwsh": "7.6.6",
+      "glibc": "2.39"
+    },
+    "arch-20261214": {
+      "job": 163157324447,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "23b794d1d3f1e3962221673c21c466f9dd7070c7a03d4a052a91d0625562a51a",
+      "fish_log_versions": [
+        "4.9.3",
+        "4.9.3-1"
+      ],
+      "image": "archlinux@sha256:02487d5634a88ef78f93874fa4008dfd60c20cd785cb7dccb0757b130cf49662",
+      "artifact": 18227071669,
+      "report_sha256": "50123732bd5398fedb20e3ec437aaf3c35663f533e06494d941ac6354695dd89",
+      "bash": "5.3.20",
+      "zsh": "5.9.2",
+      "pwsh": "7.6.6",
+      "glibc": "2.44"
+    },
+    "debian-12": {
+      "job": 163157324455,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "12814b9053b862e5112c47a5eb529dc88e7c7bc50a0e132ec4ade542f9c8e997",
+      "fish_log_versions": [
+        "3.6.0",
+        "3.6.0-3.1+deb12u1"
+      ],
+      "image": "debian@sha256:89752e4ca018819124905ecbc6990f385c0e2aab3b7cf7ccb104d7ad3fc5ab5b",
+      "artifact": 18226921882,
+      "report_sha256": "04cc5c245f1772ae7796de6c61d5911d00bc8c09a263cda7546b3cd688781266",
+      "bash": "5.2.15",
+      "zsh": "5.9",
+      "pwsh": "7.6.6",
+      "glibc": "2.36"
+    },
+    "debian-13": {
+      "job": 163157324479,
+      "shells": [
+        "bash",
+        "fish",
+        "zsh",
+        "pwsh"
+      ],
+      "interactive": true,
+      "non_interactive": true,
+      "upgrade": true,
+      "crash": true,
+      "rollback": true,
+      "uninstall": true,
+      "reinstall": true,
+      "unchanged_data": true,
+      "report_zip": "3468af9b29e0c950ff73d96a48401e7cde75c42aa85af1181fd947427df5de5c",
+      "fish_log_versions": [
+        "4.0.2",
+        "4.0.2-1"
+      ],
+      "image": "debian@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea",
+      "artifact": 18226587686,
+      "report_sha256": "fe86d1b3ad9861b9bbfe058409e59f0d0ced62c0fc950240aca3b5a8c41b49c3",
+      "bash": "5.2.37",
+      "zsh": "5.9",
+      "pwsh": "7.6.6",
+      "glibc": "2.41"
+    }
+  },
+  "archive_in_logs": "6d25c14ccdf45a3a4aa80b5b07b466ae57131a4d8c0aa4f6aa767e88e5660b41",
+  "artifact_id": 18227021903,
+  "tar_sha256": "6d25c14ccdf45a3a4aa80b5b07b466ae57131a4d8c0aa4f6aa767e88e5660b41",
+  "executable": "03899f436a16c63c5b4a8fb92f4cf610b67160e79b15e123cef8af30b5695c73",
+  "reviewer": "f57ebde46dffcd77d813bbdac1f01b34e87355154304ca7ebe31ca77b3fd59c8"
+}

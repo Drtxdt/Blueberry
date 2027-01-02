@@ -1,0 +1,31 @@
+schema_version = 1
+name = "git"
+version = "1.0.0"
+
+[[nodes]]
+path = "git maintenance"
+description = "Git 仓库维护"
+
+[[nodes]]
+path = "git maintenance run"
+description = "执行选定的维护任务"
+
+[[nodes]]
+path = "git maintenance start"
+description = "安排定期维护"
+
+[[nodes]]
+path = "git maintenance stop"
+description = "停止定期维护"
+
+[[nodes]]
+path = "git maintenance register"
+description = "登记当前仓库"
+
+[[nodes]]
+path = "git maintenance unregister"
+description = "取消仓库登记"
+
+[[tests]]
+line = "git maintenance ru"
+expect = ["run"]
