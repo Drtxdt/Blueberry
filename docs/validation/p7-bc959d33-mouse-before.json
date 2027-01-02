@@ -1,0 +1,221 @@
+{
+  "plan": {
+    "head": "767f025468fa5e03cb82a40d058d9af1cdc2c97e",
+    "source": {
+      "tests/terminal_modes.rs": "b6104195b9ee9ade73335d100b8e3885531b5a3cc1686c1af38b748244e2d15b",
+      "src/probe.rs": "ee4c212ae18a64a54ef5e33693550219b12a88c9bfe3c0d96d3da2cc13d553d3",
+      "src/conpty.rs": "a35e600d472c5c9b470d81bff38d197d5eff5becf55cd663a632d96171de0caa",
+      "Cargo.lock": "8fc68bcca01ec5049a18779ae5e135d4cfc548a2f933c651056efc0c2d334c42",
+      "target/private-editor/manifest.json": "41b30b4d30e29ae94aa966be56a174d4b8b38b730c2ca18613ea5cfcf932d195",
+      "vendor/conpty/upstream.json": "bd5a5cb0771340f066e5748cbb2933c4847cc5a3aa598b251b593c6d7146b1a7",
+      "target/conpty/1.25.260930003/conpty.dll": "feeef341d891643c62d30b6b07800bc70f0bc148f44cb8c3bee84aa557ae805a",
+      "target/conpty/1.25.260930003/OpenConsole.exe": "3d66b23d0a71bb8eed2b77edc8b9df9bf54ce6c8fb74c863a30e760997f80586"
+    },
+    "windows": [
+      10,
+      0,
+      26300
+    ],
+    "pwsh": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+    "order": "ABBABAAB",
+    "transports": {
+      "A": "osc",
+      "B": "pipe"
+    },
+    "test": "conpty_native_mouse_passthrough_for_external_program",
+    "runner": "e5dfd862876c4cc2030b0cb0b9071c9c346b3216329a976e2866555cd254aab5"
+  },
+  "summary_sha256": "d8ccd25bffd4d450bcb646b22a0af238fb10ab00fec57735b3f427412f916ef0",
+  "cases": [
+    {
+      "arm": "A",
+      "index": 1,
+      "rc": 0,
+      "ok": true,
+      "log": "f6a16c0da56e4cf9d630c28905f2dd1f8fde7bc6dec04828aea3ed96ea17b1a6",
+      "prompt_timeout": false,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2732.7225,
+        4842.539900000001,
+        5130.3127
+      ],
+      "artifacts": {
+        "trace.jsonl": "4b37c63071a6251fed0a2facefc5a300b70ced1f264ab258baf6b4d7d3830489",
+        "probe-capabilities.json": "995e57d709200868edf0e40c2d7dea263428b365dbdde6e82411aea64b13f9cd",
+        "input-trace.txt": "ba9a7842749224d9097a1200c950b3b5eb06066dff9eef3a42b5719f45ea8297",
+        "probe-screen.txt": "ff001d33362f922e9a5d55a4e1c6eba54fccb22ae9c4dba7515ec1c9b6088115",
+        "probe-interaction-events.json": "b429ed72761dff1d542ebec96c40b1324dc75489fd19a53f18da9a588376caba"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 2,
+      "rc": 0,
+      "ok": true,
+      "log": "324138aa0e3383ad23f40a077a75def48b18a92832a3f8d9af10c6011b92c936",
+      "prompt_timeout": false,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2378.5629,
+        4400.5695,
+        4534.4427
+      ],
+      "artifacts": {
+        "trace.jsonl": "6ee7c90318be60b3e683b8beb06590be96f06f181dc7d5e115c580f1aee2e895",
+        "probe-capabilities.json": "c0a81111f6769b80892f496ab2b314b6296e09322ab97f8e191bf67f069eb5d8",
+        "input-trace.txt": "08bd7cf088bacb4a27df3600c8206c34e87ec8f47222484b203e1c0f3f345972",
+        "probe-screen.txt": "a8ba34e045375e3d07c102d0f09c7b5d38a0fed7c833ee14ddfd88d37268843f",
+        "probe-interaction-events.json": "4366134ab6bde55cf3f7e1b786206968a9f5596efe5c38cbb0f549a780a22874"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 3,
+      "rc": 0,
+      "ok": true,
+      "log": "9c86a44691526af8dfdbd31182b3660a25ef65ca09af6dd91311fb8ddc9a8e0c",
+      "prompt_timeout": false,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2477.5605,
+        4399.0538,
+        4528.6212
+      ],
+      "artifacts": {
+        "trace.jsonl": "519424d833363fd16385e55c13bce741453a201ba87b2fc5c6f1cd0a9c5635cd",
+        "probe-capabilities.json": "e48c4016c1f80858eaaf7777a2811514d7e535f75967139511a749fa49b1ab3c",
+        "input-trace.txt": "99694df730c0d51591fcf482212ce997b7d885c72d5482d0354bbb6ae697534c",
+        "probe-screen.txt": "08bf05d5007a61c591db65a9bed90797e97e0dd4b1a1180835cde37d94379af6",
+        "probe-interaction-events.json": "ce3d39984cfa9d206dda870de1e631fe7c4f8e596de7e41fa9711075cd62465f"
+      }
+    },
+    {
+      "arm": "A",
+      "index": 4,
+      "rc": 0,
+      "ok": true,
+      "log": "ad9500355bc1d6ed745ba88fb2601cba50377d903a94830e91738e83a59fd9a9",
+      "prompt_timeout": false,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2385.995,
+        4533.7507,
+        4767.9532
+      ],
+      "artifacts": {
+        "trace.jsonl": "24fa2e62185ed6f590aa741094e3a7c0ac7cd4f83de4fa6ef1f30d49208c0a9e",
+        "probe-capabilities.json": "601701c81be4a4a0c8c5eaa827a470a2fb6c4bc0ee48ee6e959ee5a0ad8baf0b",
+        "input-trace.txt": "6e1406a4b47567948359f62569bd9127f099971c79ee7ffc8192e118b36c6b35",
+        "probe-screen.txt": "0208d6abd5b83f257e513a6ea4c1246cd16aef8337697e0753aa49e8a8fc51fb",
+        "probe-interaction-events.json": "4dc21e3c6ead017297923fb0fadd18b74ecbc3a07c1a91f51a75c929d29c145f"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 5,
+      "rc": 0,
+      "ok": true,
+      "log": "773331083b95e6df935aa66b4acd9cb76eb4a89ec71e6a64998e278d9d534b85",
+      "prompt_timeout": false,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2389.9686,
+        4416.395399999999,
+        4564.1651
+      ],
+      "artifacts": {
+        "trace.jsonl": "57be7e9e507bc6f0a5ec127b1388eb4c4fd60196e4ec217508c3ee795f0c23f3",
+        "probe-capabilities.json": "c29c7d1c47f50d0eb47d0b9b3bbf89593342172da8555834ecb38de9e007d380",
+        "input-trace.txt": "f6e869e00e906e6d79f3b4212b3bb94112d8758be9aecea7575485d235fdbd84",
+        "probe-screen.txt": "37f4936498cecfb4b296b3302f0c3030606ac6de42bf1ae1c503ddc9aabed289",
+        "probe-interaction-events.json": "993db7f05ebd2d47f7a5e3cd3a7f17e965fde3ef403c78934dfc4c6ac3f93549"
+      }
+    },
+    {
+      "arm": "A",
+      "index": 6,
+      "rc": 0,
+      "ok": true,
+      "log": "2162f7ed1b5a4923578ba47e5c6e555d58b314d3269473bd6289b6da950e231f",
+      "prompt_timeout": false,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2353.5506,
+        4209.2597,
+        4443.1064
+      ],
+      "artifacts": {
+        "trace.jsonl": "859b492c95352f6e21ad1e821451c3235333fbb04510fc2d1d734365875a0093",
+        "probe-capabilities.json": "cfb12d42f2bec0cc3b59b270287e6e572ff2fe84ca29c3c77a35766c59715188",
+        "input-trace.txt": "dbe01a2bd879ab3629768ecdd29feaeae6e651eec1d1b122f728ba40fa2bda6d",
+        "probe-screen.txt": "121f4367e4620d4a5c8e5f5bbee9b3163e203c6641ac76db0239ec76bdb14785",
+        "probe-interaction-events.json": "debf60ba8cefa1afede4234f92086a8accd9d42516eb0c65716d404db7d744c2"
+      }
+    },
+    {
+      "arm": "A",
+      "index": 7,
+      "rc": 0,
+      "ok": true,
+      "log": "4783ccfa16205d865cf667756ebdfa856fe4588b81d95755374953ba0997762b",
+      "prompt_timeout": false,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2347.3757,
+        4203.5547,
+        4426.4232999999995
+      ],
+      "artifacts": {
+        "trace.jsonl": "e858d5f75f976a9d54e2aa9a8aa48b5005b5ecd1fa79a2606ddddbaa72b91172",
+        "probe-capabilities.json": "551f93fbc678c15fd58df4fa619283a3365d12ab3708ea4d133d110d45915ac8",
+        "input-trace.txt": "3b16519b3385374832ee8cdff8227c36b30f7c5256c231e47b9c61b307ed5627",
+        "probe-screen.txt": "4e8e2a2200764fc4b34def84cfe996d479ed4738ed590c81bf461d7cf4f0e862",
+        "probe-interaction-events.json": "c33da11f7170fda1a9c090605f1908b05bb470235cbb2872f2ab6fb9ab1a27c5"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 8,
+      "rc": 0,
+      "ok": true,
+      "log": "58daf4cc91ecce70b8025a85ea9233999bba8e738c730548d2712b50ca545ca2",
+      "prompt_timeout": false,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2372.3561,
+        4309.708299999999,
+        4435.829
+      ],
+      "artifacts": {
+        "trace.jsonl": "ed1f73a9d66c9a20b7093996f03f77b86fe29749a77935c7994b219ba5a1c1dd",
+        "probe-capabilities.json": "a384e9be6a3b06599f2589dfc454dc397026600ebdd85dc49352ba92be5e1059",
+        "input-trace.txt": "886bf90d7a4006a8bebf36bff6e17faa71af6a3b409210b9272e3523585d01b8",
+        "probe-screen.txt": "638b934620f4d504e9ef4da210c523f1d747849b9337ad6b07a8ef6c464aa43f",
+        "probe-interaction-events.json": "016dcf989db51890fe1a41fb6810d5403a94648f02e4a83c51d7a0a3eba915c0"
+      }
+    }
+  ],
+  "build": {
+    "terminal_modes-89a637e960768e64.exe": "d2814b857cc7d5e260e898e3fb32610ba5f0e28974cc749b7f889fd95ebb52d8",
+    "blueberry.exe": "96fd944fac3d7486da9624580910f530b659103156c578d5b2d7b91634bc20de"
+  },
+  "verifier": "77e97a19c2d7c5927bbcd61d6869c1e172cd87d2c65c5d161f995bf446d7930e",
+  "diagnostic_only": true
+}

@@ -1,0 +1,7225 @@
+{
+  "base": "767f025468fa5e03cb82a40d058d9af1cdc2c97e",
+  "trial": "d2aa5c6fc201da89bcfbd8bf2f2e3542b29d97940a99b407da666bf4c9c32312",
+  "verifier": "31c91725e50db63f31eaecd1128e05b874e9f8d6c52e10dab140b67bcfa46720",
+  "diagnostic_only": true,
+  "image": "4fe69270d4363c634d1a327663c2e331c23caf13adcb90025cf8ab95e4cbeed4",
+  "groups": {
+    "do-partial-smoke": {
+      "pins": [
+        "667753eef9360a5727a611cb6007f2d59fe667bd9fd8d63f6550fd5c6afe4e3b",
+        "eb4b6b36af8d023bf1d2ff0d68d64c79f3547c5d4a9073ea781d014b282c1d4a"
+      ],
+      "order": "AB",
+      "lab": {
+        "baseline.py": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+        "candidate.py": "66a222b68e00c1f04d91fe7b0ddfb9fcb342eb0fbf0be2bdf8e65b2a16e0e630",
+        "driver.py": "420a639ab5ae8802b3aafd97202f9680f65e5b0dcff4d2c5fc22705238458c6d",
+        "test-ros2-graph.py": "7eb65ef98f5b3c92a9c2c14d823ec0b5deaf1e04a5483f18dcce281f0ea412bc",
+        "A.py": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+        "B.py": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7"
+      },
+      "runner": "805f9e8d1776e6fb08ff1e20ddb3f7b2cbc2e80041bbff309fca44398ec95254",
+      "runs": [
+        {
+          "log": "68c091069109a688576e30239d0f9bae4bdfa7f288a9902bc22b2e3d55fb1d2b",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1309,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1309
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 823262,
+            "stages": {
+              "imports": 0,
+              "init": 52,
+              "participant": 55,
+              "observation": 287,
+              "snapshot": 690,
+              "teardown": 690,
+              "exit": 692
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1625670,
+            "stages": {
+              "imports": 0,
+              "init": 51,
+              "participant": 54,
+              "observation": 301,
+              "second": 382,
+              "resumed": 878,
+              "rejoin": 784,
+              "joined": 878,
+              "snapshot": 1484,
+              "teardown": 1488,
+              "exit": 1490
+            },
+            "listener": true,
+            "samples": [
+              [
+                301,
+                1,
+                false,
+                false
+              ],
+              [
+                341,
+                1,
+                false,
+                false
+              ],
+              [
+                382,
+                1,
+                false,
+                false
+              ],
+              [
+                704,
+                2,
+                true,
+                true
+              ],
+              [
+                744,
+                2,
+                true,
+                true
+              ],
+              [
+                784,
+                2,
+                true,
+                true
+              ],
+              [
+                919,
+                3,
+                true,
+                true
+              ],
+              [
+                959,
+                3,
+                true,
+                true
+              ],
+              [
+                1000,
+                3,
+                true,
+                true
+              ],
+              [
+                1040,
+                3,
+                true,
+                true
+              ],
+              [
+                1081,
+                3,
+                true,
+                true
+              ],
+              [
+                1121,
+                3,
+                true,
+                true
+              ],
+              [
+                1161,
+                3,
+                true,
+                true
+              ],
+              [
+                1202,
+                3,
+                true,
+                true
+              ],
+              [
+                1242,
+                3,
+                true,
+                true
+              ],
+              [
+                1282,
+                3,
+                true,
+                true
+              ],
+              [
+                1323,
+                3,
+                true,
+                true
+              ],
+              [
+                1364,
+                3,
+                true,
+                true
+              ],
+              [
+                1404,
+                3,
+                true,
+                true
+              ],
+              [
+                1444,
+                3,
+                true,
+                true
+              ],
+              [
+                1484,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431154,
+            "age_us": 2056825,
+            "fresh": true,
+            "window_ms": 606,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "8d3dc7463ac6dc4dcc82d226329ccb7ab1cb143c6e3652adaf2e15f2b63527fc",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1241,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1241
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 835076,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 57,
+              "observation": 293,
+              "snapshot": 697,
+              "teardown": 697,
+              "exit": 701
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1577517,
+            "stages": {
+              "imports": 0,
+              "init": 62,
+              "participant": 71,
+              "observation": 329,
+              "second": 410,
+              "resumed": 833,
+              "rejoin": 732,
+              "joined": 833,
+              "snapshot": 1434,
+              "teardown": 1439,
+              "exit": 1441
+            },
+            "listener": true,
+            "samples": [
+              [
+                329,
+                1,
+                false,
+                false
+              ],
+              [
+                369,
+                1,
+                false,
+                false
+              ],
+              [
+                410,
+                1,
+                false,
+                false
+              ],
+              [
+                732,
+                2,
+                false,
+                true
+              ],
+              [
+                874,
+                3,
+                true,
+                true
+              ],
+              [
+                914,
+                3,
+                true,
+                true
+              ],
+              [
+                954,
+                3,
+                true,
+                true
+              ],
+              [
+                995,
+                3,
+                true,
+                true
+              ],
+              [
+                1035,
+                3,
+                true,
+                true
+              ],
+              [
+                1075,
+                3,
+                true,
+                true
+              ],
+              [
+                1116,
+                3,
+                true,
+                true
+              ],
+              [
+                1156,
+                3,
+                true,
+                true
+              ],
+              [
+                1196,
+                3,
+                true,
+                true
+              ],
+              [
+                1237,
+                3,
+                true,
+                true
+              ],
+              [
+                1277,
+                3,
+                true,
+                true
+              ],
+              [
+                1318,
+                3,
+                true,
+                true
+              ],
+              [
+                1358,
+                3,
+                true,
+                true
+              ],
+              [
+                1398,
+                3,
+                true,
+                true
+              ],
+              [
+                1434,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431120,
+            "age_us": 2008638,
+            "fresh": true,
+            "window_ms": 601,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        }
+      ],
+      "results": {
+        "A": {
+          "queries": 1,
+          "fresh": 1,
+          "within": 0,
+          "eligible": 0,
+          "listener": 1,
+          "post_min_ms": 606,
+          "age_us": [
+            2056825,
+            2056825,
+            2056825
+          ]
+        },
+        "B": {
+          "queries": 1,
+          "fresh": 1,
+          "within": 0,
+          "eligible": 0,
+          "listener": 1,
+          "post_min_ms": 601,
+          "age_us": [
+            2008638,
+            2008638,
+            2008638
+          ]
+        }
+      }
+    },
+    "do-partial-profile": {
+      "pins": [
+        "150ad74067e6985c49c4b24483897a130f4b5a4d01af0ca4e39844c9455f6c5a",
+        "229c00210a89716639845ed1c112d3d1a1808cc254402845ec1084b661e38eaa"
+      ],
+      "order": "ABBABAABBAABABBA",
+      "lab": {
+        "baseline.py": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+        "candidate.py": "66a222b68e00c1f04d91fe7b0ddfb9fcb342eb0fbf0be2bdf8e65b2a16e0e630",
+        "driver.py": "420a639ab5ae8802b3aafd97202f9680f65e5b0dcff4d2c5fc22705238458c6d",
+        "test-ros2-graph.py": "7eb65ef98f5b3c92a9c2c14d823ec0b5deaf1e04a5483f18dcce281f0ea412bc",
+        "A.py": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+        "B.py": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7"
+      },
+      "runner": "805f9e8d1776e6fb08ff1e20ddb3f7b2cbc2e80041bbff309fca44398ec95254",
+      "runs": [
+        {
+          "log": "7ea4df3f295ca34278a21e893adee9c031cab03dc20ac8adc1f9739633b4b75d",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1425,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1425
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 923735,
+            "stages": {
+              "imports": 0,
+              "init": 61,
+              "participant": 64,
+              "observation": 350,
+              "snapshot": 779,
+              "teardown": 779,
+              "exit": 781
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1663229,
+            "stages": {
+              "imports": 0,
+              "init": 76,
+              "participant": 80,
+              "observation": 341,
+              "second": 422,
+              "resumed": 914,
+              "rejoin": 829,
+              "joined": 914,
+              "snapshot": 1519,
+              "teardown": 1523,
+              "exit": 1525
+            },
+            "listener": true,
+            "samples": [
+              [
+                341,
+                1,
+                false,
+                false
+              ],
+              [
+                381,
+                1,
+                false,
+                false
+              ],
+              [
+                422,
+                1,
+                false,
+                false
+              ],
+              [
+                506,
+                2,
+                true,
+                true
+              ],
+              [
+                547,
+                2,
+                true,
+                true
+              ],
+              [
+                587,
+                2,
+                true,
+                true
+              ],
+              [
+                627,
+                2,
+                true,
+                true
+              ],
+              [
+                668,
+                2,
+                true,
+                true
+              ],
+              [
+                708,
+                2,
+                true,
+                true
+              ],
+              [
+                749,
+                2,
+                true,
+                true
+              ],
+              [
+                789,
+                2,
+                true,
+                true
+              ],
+              [
+                829,
+                2,
+                true,
+                true
+              ],
+              [
+                954,
+                3,
+                true,
+                true
+              ],
+              [
+                995,
+                3,
+                true,
+                true
+              ],
+              [
+                1035,
+                3,
+                true,
+                true
+              ],
+              [
+                1075,
+                3,
+                true,
+                true
+              ],
+              [
+                1116,
+                3,
+                true,
+                true
+              ],
+              [
+                1156,
+                3,
+                true,
+                true
+              ],
+              [
+                1196,
+                3,
+                true,
+                true
+              ],
+              [
+                1237,
+                3,
+                true,
+                true
+              ],
+              [
+                1277,
+                3,
+                true,
+                true
+              ],
+              [
+                1317,
+                3,
+                true,
+                true
+              ],
+              [
+                1358,
+                3,
+                true,
+                true
+              ],
+              [
+                1398,
+                3,
+                true,
+                true
+              ],
+              [
+                1438,
+                3,
+                true,
+                true
+              ],
+              [
+                1479,
+                3,
+                true,
+                true
+              ],
+              [
+                1519,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 434013,
+            "age_us": 2097242,
+            "fresh": true,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "5b68f6d20a306bb2d38fdb8cd432b4a497686772e2434cdf88accfc101356f2d",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1262,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1262
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 864814,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 62,
+              "observation": 321,
+              "snapshot": 724,
+              "teardown": 724,
+              "exit": 727
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1573001,
+            "stages": {
+              "imports": 0,
+              "init": 61,
+              "participant": 66,
+              "observation": 330,
+              "second": 411,
+              "resumed": 830,
+              "rejoin": 729,
+              "joined": 830,
+              "snapshot": 1431,
+              "teardown": 1435,
+              "exit": 1436
+            },
+            "listener": true,
+            "samples": [
+              [
+                330,
+                1,
+                false,
+                false
+              ],
+              [
+                371,
+                1,
+                false,
+                false
+              ],
+              [
+                411,
+                1,
+                false,
+                false
+              ],
+              [
+                729,
+                2,
+                false,
+                false
+              ],
+              [
+                871,
+                3,
+                true,
+                true
+              ],
+              [
+                911,
+                3,
+                true,
+                true
+              ],
+              [
+                951,
+                3,
+                true,
+                true
+              ],
+              [
+                992,
+                3,
+                true,
+                true
+              ],
+              [
+                1032,
+                3,
+                true,
+                true
+              ],
+              [
+                1072,
+                3,
+                true,
+                true
+              ],
+              [
+                1113,
+                3,
+                true,
+                true
+              ],
+              [
+                1153,
+                3,
+                true,
+                true
+              ],
+              [
+                1193,
+                3,
+                true,
+                true
+              ],
+              [
+                1234,
+                3,
+                true,
+                true
+              ],
+              [
+                1274,
+                3,
+                true,
+                true
+              ],
+              [
+                1314,
+                3,
+                true,
+                true
+              ],
+              [
+                1355,
+                3,
+                true,
+                true
+              ],
+              [
+                1395,
+                3,
+                true,
+                true
+              ],
+              [
+                1431,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431157,
+            "age_us": 2004159,
+            "fresh": true,
+            "window_ms": 601,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "73bd8d42f852c3507e8f6d4c6aa7a2df48a58defe8fd3c95f4d9d77fe285bd2c",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1276,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1276
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 846344,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 58,
+              "observation": 305,
+              "snapshot": 709,
+              "teardown": 709,
+              "exit": 711
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1570281,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 61,
+              "observation": 321,
+              "second": 402,
+              "resumed": 827,
+              "rejoin": 725,
+              "joined": 827,
+              "snapshot": 1427,
+              "teardown": 1431,
+              "exit": 1433
+            },
+            "listener": true,
+            "samples": [
+              [
+                322,
+                1,
+                false,
+                false
+              ],
+              [
+                362,
+                1,
+                false,
+                false
+              ],
+              [
+                402,
+                1,
+                false,
+                false
+              ],
+              [
+                725,
+                2,
+                false,
+                true
+              ],
+              [
+                867,
+                3,
+                true,
+                true
+              ],
+              [
+                908,
+                3,
+                true,
+                true
+              ],
+              [
+                948,
+                3,
+                true,
+                true
+              ],
+              [
+                988,
+                3,
+                true,
+                true
+              ],
+              [
+                1029,
+                3,
+                true,
+                true
+              ],
+              [
+                1069,
+                3,
+                true,
+                true
+              ],
+              [
+                1109,
+                3,
+                true,
+                true
+              ],
+              [
+                1150,
+                3,
+                true,
+                true
+              ],
+              [
+                1190,
+                3,
+                true,
+                true
+              ],
+              [
+                1230,
+                3,
+                true,
+                true
+              ],
+              [
+                1271,
+                3,
+                true,
+                true
+              ],
+              [
+                1311,
+                3,
+                true,
+                true
+              ],
+              [
+                1351,
+                3,
+                true,
+                true
+              ],
+              [
+                1392,
+                3,
+                true,
+                true
+              ],
+              [
+                1427,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431132,
+            "age_us": 2001413,
+            "fresh": true,
+            "window_ms": 600,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "1dd014f9b062cc627821898883d740be104ab0581147537ccbaa931838708426",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1257,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1257
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 895602,
+            "stages": {
+              "imports": 0,
+              "init": 56,
+              "participant": 58,
+              "observation": 303,
+              "snapshot": 709,
+              "teardown": 709,
+              "exit": 759
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1644207,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 314,
+              "second": 395,
+              "resumed": 894,
+              "rejoin": 799,
+              "joined": 894,
+              "snapshot": 1502,
+              "teardown": 1506,
+              "exit": 1508
+            },
+            "listener": true,
+            "samples": [
+              [
+                314,
+                1,
+                false,
+                false
+              ],
+              [
+                354,
+                1,
+                false,
+                false
+              ],
+              [
+                395,
+                1,
+                false,
+                false
+              ],
+              [
+                758,
+                2,
+                true,
+                true
+              ],
+              [
+                799,
+                2,
+                true,
+                true
+              ],
+              [
+                934,
+                3,
+                true,
+                true
+              ],
+              [
+                975,
+                3,
+                true,
+                true
+              ],
+              [
+                1015,
+                3,
+                true,
+                true
+              ],
+              [
+                1056,
+                3,
+                true,
+                true
+              ],
+              [
+                1096,
+                3,
+                true,
+                true
+              ],
+              [
+                1137,
+                3,
+                true,
+                true
+              ],
+              [
+                1177,
+                3,
+                true,
+                true
+              ],
+              [
+                1218,
+                3,
+                true,
+                true
+              ],
+              [
+                1259,
+                3,
+                true,
+                true
+              ],
+              [
+                1299,
+                3,
+                true,
+                true
+              ],
+              [
+                1340,
+                3,
+                true,
+                true
+              ],
+              [
+                1380,
+                3,
+                true,
+                true
+              ],
+              [
+                1421,
+                3,
+                true,
+                true
+              ],
+              [
+                1461,
+                3,
+                true,
+                true
+              ],
+              [
+                1502,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 432446,
+            "age_us": 2076653,
+            "fresh": false,
+            "window_ms": 608,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "740adc44b0bf17816a0f83e7f0b3b93e38055a3c8e6c837e5222229de81acef2",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1239,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1239
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 892617,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 57,
+              "observation": 300,
+              "snapshot": 703,
+              "teardown": 703,
+              "exit": 753
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1629331,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 58,
+              "observation": 305,
+              "second": 386,
+              "resumed": 882,
+              "rejoin": 789,
+              "joined": 882,
+              "snapshot": 1487,
+              "teardown": 1491,
+              "exit": 1493
+            },
+            "listener": true,
+            "samples": [
+              [
+                305,
+                1,
+                false,
+                false
+              ],
+              [
+                345,
+                1,
+                false,
+                false
+              ],
+              [
+                386,
+                1,
+                false,
+                false
+              ],
+              [
+                748,
+                2,
+                true,
+                true
+              ],
+              [
+                789,
+                2,
+                true,
+                true
+              ],
+              [
+                923,
+                3,
+                true,
+                true
+              ],
+              [
+                963,
+                3,
+                true,
+                true
+              ],
+              [
+                1003,
+                3,
+                true,
+                true
+              ],
+              [
+                1044,
+                3,
+                true,
+                true
+              ],
+              [
+                1084,
+                3,
+                true,
+                true
+              ],
+              [
+                1124,
+                3,
+                true,
+                true
+              ],
+              [
+                1165,
+                3,
+                true,
+                true
+              ],
+              [
+                1205,
+                3,
+                true,
+                true
+              ],
+              [
+                1245,
+                3,
+                true,
+                true
+              ],
+              [
+                1285,
+                3,
+                true,
+                true
+              ],
+              [
+                1326,
+                3,
+                true,
+                true
+              ],
+              [
+                1366,
+                3,
+                true,
+                true
+              ],
+              [
+                1406,
+                3,
+                true,
+                true
+              ],
+              [
+                1447,
+                3,
+                true,
+                true
+              ],
+              [
+                1487,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431214,
+            "age_us": 2060545,
+            "fresh": false,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "a56f175b7b6ebaeee77c3f994dec1ce2fb0fbeda38dff326a8f93d9c1ac52405",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1259,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1259
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 850064,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 310,
+              "snapshot": 713,
+              "teardown": 713,
+              "exit": 715
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1651241,
+            "stages": {
+              "imports": 0,
+              "init": 53,
+              "participant": 56,
+              "observation": 302,
+              "second": 385,
+              "resumed": 900,
+              "rejoin": 810,
+              "joined": 900,
+              "snapshot": 1500,
+              "teardown": 1506,
+              "exit": 1508
+            },
+            "listener": true,
+            "samples": [
+              [
+                302,
+                1,
+                false,
+                false
+              ],
+              [
+                343,
+                1,
+                false,
+                false
+              ],
+              [
+                385,
+                1,
+                false,
+                false
+              ],
+              [
+                476,
+                2,
+                true,
+                true
+              ],
+              [
+                516,
+                2,
+                true,
+                true
+              ],
+              [
+                558,
+                2,
+                true,
+                true
+              ],
+              [
+                599,
+                2,
+                true,
+                true
+              ],
+              [
+                640,
+                2,
+                true,
+                true
+              ],
+              [
+                683,
+                2,
+                true,
+                true
+              ],
+              [
+                725,
+                2,
+                true,
+                true
+              ],
+              [
+                766,
+                2,
+                true,
+                true
+              ],
+              [
+                810,
+                2,
+                true,
+                true
+              ],
+              [
+                941,
+                3,
+                true,
+                true
+              ],
+              [
+                983,
+                3,
+                true,
+                true
+              ],
+              [
+                1027,
+                3,
+                true,
+                true
+              ],
+              [
+                1069,
+                3,
+                true,
+                true
+              ],
+              [
+                1112,
+                3,
+                true,
+                true
+              ],
+              [
+                1156,
+                3,
+                true,
+                true
+              ],
+              [
+                1197,
+                3,
+                true,
+                true
+              ],
+              [
+                1241,
+                3,
+                true,
+                true
+              ],
+              [
+                1284,
+                3,
+                true,
+                true
+              ],
+              [
+                1327,
+                3,
+                true,
+                true
+              ],
+              [
+                1371,
+                3,
+                true,
+                true
+              ],
+              [
+                1415,
+                3,
+                true,
+                true
+              ],
+              [
+                1456,
+                3,
+                true,
+                true
+              ],
+              [
+                1500,
+                3,
+                true,
+                true
+              ],
+              [
+                1500,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431111,
+            "age_us": 2082351,
+            "fresh": true,
+            "window_ms": 600,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "dba0f2ac425524d2008326422d998c593f562643c0cd13d7aadfa24b47281ea1",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1324,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1324
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 894684,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 326,
+              "snapshot": 755,
+              "teardown": 755,
+              "exit": 757
+            },
+            "listener": false,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1678133,
+            "stages": {
+              "imports": 0,
+              "init": 61,
+              "participant": 64,
+              "observation": 340,
+              "second": 425,
+              "resumed": 928,
+              "rejoin": 826,
+              "joined": 928,
+              "snapshot": 1528,
+              "teardown": 1533,
+              "exit": 1535
+            },
+            "listener": true,
+            "samples": [
+              [
+                340,
+                1,
+                false,
+                false
+              ],
+              [
+                381,
+                1,
+                false,
+                false
+              ],
+              [
+                425,
+                1,
+                false,
+                false
+              ],
+              [
+                783,
+                2,
+                true,
+                true
+              ],
+              [
+                826,
+                2,
+                true,
+                true
+              ],
+              [
+                968,
+                3,
+                true,
+                true
+              ],
+              [
+                1012,
+                3,
+                true,
+                true
+              ],
+              [
+                1056,
+                3,
+                true,
+                true
+              ],
+              [
+                1099,
+                3,
+                true,
+                true
+              ],
+              [
+                1143,
+                3,
+                true,
+                true
+              ],
+              [
+                1187,
+                3,
+                true,
+                true
+              ],
+              [
+                1227,
+                3,
+                true,
+                true
+              ],
+              [
+                1271,
+                3,
+                true,
+                true
+              ],
+              [
+                1315,
+                3,
+                true,
+                true
+              ],
+              [
+                1355,
+                3,
+                true,
+                true
+              ],
+              [
+                1399,
+                3,
+                true,
+                true
+              ],
+              [
+                1441,
+                3,
+                true,
+                true
+              ],
+              [
+                1485,
+                3,
+                true,
+                true
+              ],
+              [
+                1528,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 446205,
+            "age_us": 2124338,
+            "fresh": false,
+            "window_ms": 600,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "f9aaae8b973a4f8564882bdb245b54551ef5cb299b17f2c818702269c705657f",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1279,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1279
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1421944,
+            "stages": {
+              "imports": 0,
+              "init": 61,
+              "participant": 64,
+              "observation": 313,
+              "second": 522,
+              "resumed": 1026,
+              "snapshot": 1281,
+              "teardown": 1283,
+              "exit": 1285
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1671563,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 58,
+              "observation": 320,
+              "second": 403,
+              "resumed": 927,
+              "rejoin": 559,
+              "joined": 927,
+              "snapshot": 1528,
+              "teardown": 1532,
+              "exit": 1534
+            },
+            "listener": true,
+            "samples": [
+              [
+                320,
+                1,
+                false,
+                false
+              ],
+              [
+                360,
+                1,
+                false,
+                false
+              ],
+              [
+                403,
+                1,
+                false,
+                false
+              ],
+              [
+                478,
+                2,
+                true,
+                true
+              ],
+              [
+                519,
+                2,
+                true,
+                true
+              ],
+              [
+                559,
+                2,
+                true,
+                true
+              ],
+              [
+                968,
+                3,
+                true,
+                true
+              ],
+              [
+                1008,
+                3,
+                true,
+                true
+              ],
+              [
+                1048,
+                3,
+                true,
+                true
+              ],
+              [
+                1089,
+                3,
+                true,
+                true
+              ],
+              [
+                1129,
+                3,
+                true,
+                true
+              ],
+              [
+                1169,
+                3,
+                true,
+                true
+              ],
+              [
+                1210,
+                3,
+                true,
+                true
+              ],
+              [
+                1250,
+                3,
+                true,
+                true
+              ],
+              [
+                1290,
+                3,
+                true,
+                true
+              ],
+              [
+                1330,
+                3,
+                true,
+                true
+              ],
+              [
+                1371,
+                3,
+                true,
+                true
+              ],
+              [
+                1411,
+                3,
+                true,
+                true
+              ],
+              [
+                1451,
+                3,
+                true,
+                true
+              ],
+              [
+                1492,
+                3,
+                true,
+                true
+              ],
+              [
+                1528,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 442568,
+            "age_us": 2114131,
+            "fresh": true,
+            "window_ms": 601,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "5e9d53d9c9bdc65573f3479c219acbfd1db2785600406b7f9db997e218b333fb",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1229,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1229
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 905315,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 57,
+              "observation": 302,
+              "snapshot": 705,
+              "teardown": 705,
+              "exit": 757
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1623540,
+            "stages": {
+              "imports": 0,
+              "init": 53,
+              "participant": 56,
+              "observation": 300,
+              "second": 380,
+              "resumed": 879,
+              "rejoin": 785,
+              "joined": 879,
+              "snapshot": 1484,
+              "teardown": 1488,
+              "exit": 1489
+            },
+            "listener": true,
+            "samples": [
+              [
+                300,
+                1,
+                false,
+                false
+              ],
+              [
+                340,
+                1,
+                false,
+                false
+              ],
+              [
+                380,
+                1,
+                false,
+                false
+              ],
+              [
+                745,
+                2,
+                true,
+                true
+              ],
+              [
+                785,
+                2,
+                true,
+                true
+              ],
+              [
+                919,
+                3,
+                true,
+                true
+              ],
+              [
+                960,
+                3,
+                true,
+                true
+              ],
+              [
+                1000,
+                3,
+                true,
+                true
+              ],
+              [
+                1040,
+                3,
+                true,
+                true
+              ],
+              [
+                1081,
+                3,
+                true,
+                true
+              ],
+              [
+                1121,
+                3,
+                true,
+                true
+              ],
+              [
+                1161,
+                3,
+                true,
+                true
+              ],
+              [
+                1202,
+                3,
+                true,
+                true
+              ],
+              [
+                1242,
+                3,
+                true,
+                true
+              ],
+              [
+                1282,
+                3,
+                true,
+                true
+              ],
+              [
+                1322,
+                3,
+                true,
+                true
+              ],
+              [
+                1363,
+                3,
+                true,
+                true
+              ],
+              [
+                1403,
+                3,
+                true,
+                true
+              ],
+              [
+                1443,
+                3,
+                true,
+                true
+              ],
+              [
+                1484,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431129,
+            "age_us": 2054669,
+            "fresh": false,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "c1fba813c88758800cf031f2c4422a2d7a58288985b1fd69b9cf76e8df50aec1",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1250,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1250
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 891782,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 58,
+              "observation": 302,
+              "snapshot": 706,
+              "teardown": 706,
+              "exit": 755
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1670820,
+            "stages": {
+              "imports": 0,
+              "init": 56,
+              "participant": 60,
+              "observation": 312,
+              "second": 393,
+              "resumed": 926,
+              "rejoin": 831,
+              "joined": 926,
+              "snapshot": 1526,
+              "teardown": 1530,
+              "exit": 1532
+            },
+            "listener": true,
+            "samples": [
+              [
+                312,
+                1,
+                false,
+                false
+              ],
+              [
+                352,
+                1,
+                false,
+                false
+              ],
+              [
+                393,
+                1,
+                false,
+                false
+              ],
+              [
+                509,
+                2,
+                true,
+                true
+              ],
+              [
+                549,
+                2,
+                true,
+                true
+              ],
+              [
+                589,
+                2,
+                true,
+                true
+              ],
+              [
+                630,
+                2,
+                true,
+                true
+              ],
+              [
+                670,
+                2,
+                true,
+                true
+              ],
+              [
+                710,
+                2,
+                true,
+                true
+              ],
+              [
+                751,
+                2,
+                true,
+                true
+              ],
+              [
+                791,
+                2,
+                true,
+                true
+              ],
+              [
+                831,
+                2,
+                true,
+                true
+              ],
+              [
+                966,
+                3,
+                true,
+                true
+              ],
+              [
+                1006,
+                3,
+                true,
+                true
+              ],
+              [
+                1047,
+                3,
+                true,
+                true
+              ],
+              [
+                1087,
+                3,
+                true,
+                true
+              ],
+              [
+                1127,
+                3,
+                true,
+                true
+              ],
+              [
+                1168,
+                3,
+                true,
+                true
+              ],
+              [
+                1208,
+                3,
+                true,
+                true
+              ],
+              [
+                1248,
+                3,
+                true,
+                true
+              ],
+              [
+                1289,
+                3,
+                true,
+                true
+              ],
+              [
+                1329,
+                3,
+                true,
+                true
+              ],
+              [
+                1369,
+                3,
+                true,
+                true
+              ],
+              [
+                1409,
+                3,
+                true,
+                true
+              ],
+              [
+                1450,
+                3,
+                true,
+                true
+              ],
+              [
+                1490,
+                3,
+                true,
+                true
+              ],
+              [
+                1526,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431133,
+            "age_us": 2101953,
+            "fresh": false,
+            "window_ms": 600,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "8aacb62757d527a5dc3737f759053eddd23dd72518481b5d5412d67da3e39cf1",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1233,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1233
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 894516,
+            "stages": {
+              "imports": 0,
+              "init": 56,
+              "participant": 60,
+              "observation": 305,
+              "snapshot": 710,
+              "teardown": 710,
+              "exit": 759
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1628184,
+            "stages": {
+              "imports": 0,
+              "init": 52,
+              "participant": 55,
+              "observation": 304,
+              "second": 385,
+              "resumed": 883,
+              "rejoin": 789,
+              "joined": 883,
+              "snapshot": 1490,
+              "teardown": 1493,
+              "exit": 1495
+            },
+            "listener": true,
+            "samples": [
+              [
+                305,
+                1,
+                false,
+                false
+              ],
+              [
+                345,
+                1,
+                false,
+                false
+              ],
+              [
+                385,
+                1,
+                false,
+                false
+              ],
+              [
+                748,
+                2,
+                true,
+                true
+              ],
+              [
+                789,
+                2,
+                true,
+                true
+              ],
+              [
+                923,
+                3,
+                true,
+                true
+              ],
+              [
+                964,
+                3,
+                true,
+                true
+              ],
+              [
+                1004,
+                3,
+                true,
+                true
+              ],
+              [
+                1045,
+                3,
+                true,
+                true
+              ],
+              [
+                1085,
+                3,
+                true,
+                true
+              ],
+              [
+                1126,
+                3,
+                true,
+                true
+              ],
+              [
+                1166,
+                3,
+                true,
+                true
+              ],
+              [
+                1207,
+                3,
+                true,
+                true
+              ],
+              [
+                1247,
+                3,
+                true,
+                true
+              ],
+              [
+                1287,
+                3,
+                true,
+                true
+              ],
+              [
+                1328,
+                3,
+                true,
+                true
+              ],
+              [
+                1368,
+                3,
+                true,
+                true
+              ],
+              [
+                1409,
+                3,
+                true,
+                true
+              ],
+              [
+                1449,
+                3,
+                true,
+                true
+              ],
+              [
+                1490,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431796,
+            "age_us": 2059980,
+            "fresh": false,
+            "window_ms": 607,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "51f1e5449fbbab4f2fdba74a3f91a4a42a9e9238e5689d2ab8a0509b8d33f411",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1280,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1280
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 919979,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 312,
+              "snapshot": 746,
+              "teardown": 746,
+              "exit": 777
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1668391,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 308,
+              "second": 391,
+              "resumed": 914,
+              "rejoin": 824,
+              "joined": 914,
+              "snapshot": 1518,
+              "teardown": 1523,
+              "exit": 1525
+            },
+            "listener": true,
+            "samples": [
+              [
+                308,
+                1,
+                false,
+                false
+              ],
+              [
+                348,
+                1,
+                false,
+                false
+              ],
+              [
+                391,
+                1,
+                false,
+                false
+              ],
+              [
+                522,
+                2,
+                false,
+                false
+              ],
+              [
+                564,
+                2,
+                false,
+                false
+              ],
+              [
+                608,
+                2,
+                false,
+                false
+              ],
+              [
+                651,
+                2,
+                true,
+                true
+              ],
+              [
+                695,
+                2,
+                true,
+                true
+              ],
+              [
+                739,
+                2,
+                true,
+                true
+              ],
+              [
+                781,
+                2,
+                true,
+                true
+              ],
+              [
+                824,
+                2,
+                true,
+                true
+              ],
+              [
+                955,
+                3,
+                true,
+                true
+              ],
+              [
+                996,
+                3,
+                true,
+                true
+              ],
+              [
+                1040,
+                3,
+                true,
+                true
+              ],
+              [
+                1084,
+                3,
+                true,
+                true
+              ],
+              [
+                1127,
+                3,
+                true,
+                true
+              ],
+              [
+                1171,
+                3,
+                true,
+                true
+              ],
+              [
+                1215,
+                3,
+                true,
+                true
+              ],
+              [
+                1258,
+                3,
+                true,
+                true
+              ],
+              [
+                1302,
+                3,
+                true,
+                true
+              ],
+              [
+                1346,
+                3,
+                true,
+                true
+              ],
+              [
+                1389,
+                3,
+                true,
+                true
+              ],
+              [
+                1432,
+                3,
+                true,
+                true
+              ],
+              [
+                1476,
+                3,
+                true,
+                true
+              ],
+              [
+                1518,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 449410,
+            "age_us": 2117801,
+            "fresh": false,
+            "window_ms": 604,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "09dc2ae067449955faed0db89ae6adc3bf8934cb227ad437744c7ef601ebcbaa",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1286,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1286
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1134544,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 322,
+              "second": 535,
+              "resumed": 741,
+              "snapshot": 993,
+              "teardown": 997,
+              "exit": 999
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1646265,
+            "stages": {
+              "imports": 0,
+              "init": 58,
+              "participant": 61,
+              "observation": 314,
+              "second": 396,
+              "resumed": 900,
+              "rejoin": 813,
+              "joined": 900,
+              "snapshot": 1501,
+              "teardown": 1507,
+              "exit": 1509
+            },
+            "listener": true,
+            "samples": [
+              [
+                314,
+                1,
+                false,
+                false
+              ],
+              [
+                355,
+                1,
+                false,
+                false
+              ],
+              [
+                396,
+                1,
+                false,
+                false
+              ],
+              [
+                483,
+                2,
+                true,
+                true
+              ],
+              [
+                524,
+                2,
+                true,
+                true
+              ],
+              [
+                565,
+                2,
+                true,
+                true
+              ],
+              [
+                606,
+                2,
+                true,
+                true
+              ],
+              [
+                647,
+                2,
+                true,
+                true
+              ],
+              [
+                688,
+                2,
+                true,
+                true
+              ],
+              [
+                729,
+                2,
+                true,
+                true
+              ],
+              [
+                772,
+                2,
+                true,
+                true
+              ],
+              [
+                813,
+                2,
+                true,
+                true
+              ],
+              [
+                941,
+                3,
+                true,
+                true
+              ],
+              [
+                983,
+                3,
+                true,
+                true
+              ],
+              [
+                1025,
+                3,
+                true,
+                true
+              ],
+              [
+                1067,
+                3,
+                true,
+                true
+              ],
+              [
+                1109,
+                3,
+                true,
+                true
+              ],
+              [
+                1152,
+                3,
+                true,
+                true
+              ],
+              [
+                1194,
+                3,
+                true,
+                true
+              ],
+              [
+                1236,
+                3,
+                true,
+                true
+              ],
+              [
+                1278,
+                3,
+                true,
+                true
+              ],
+              [
+                1319,
+                3,
+                true,
+                true
+              ],
+              [
+                1361,
+                3,
+                true,
+                true
+              ],
+              [
+                1402,
+                3,
+                true,
+                true
+              ],
+              [
+                1445,
+                3,
+                true,
+                true
+              ],
+              [
+                1487,
+                3,
+                true,
+                true
+              ],
+              [
+                1501,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 458667,
+            "age_us": 2104932,
+            "fresh": true,
+            "window_ms": 601,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "2156d44d5e90437104f253f2f37c7a281abf84de5cdfd7c0f2cf8e62e4287a2c",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1270,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1270
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1203398,
+            "stages": {
+              "imports": 0,
+              "init": 70,
+              "participant": 73,
+              "observation": 323,
+              "snapshot": 740,
+              "teardown": 740,
+              "exit": 1058
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1740328,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 62,
+              "observation": 302,
+              "second": 383,
+              "resumed": 874,
+              "rejoin": 789,
+              "joined": 874,
+              "snapshot": 1479,
+              "teardown": 1604,
+              "exit": 1606
+            },
+            "listener": true,
+            "samples": [
+              [
+                302,
+                1,
+                false,
+                false
+              ],
+              [
+                343,
+                1,
+                false,
+                false
+              ],
+              [
+                383,
+                1,
+                false,
+                false
+              ],
+              [
+                507,
+                2,
+                true,
+                true
+              ],
+              [
+                548,
+                2,
+                true,
+                true
+              ],
+              [
+                588,
+                2,
+                true,
+                true
+              ],
+              [
+                628,
+                2,
+                true,
+                true
+              ],
+              [
+                668,
+                2,
+                true,
+                true
+              ],
+              [
+                709,
+                2,
+                true,
+                true
+              ],
+              [
+                749,
+                2,
+                true,
+                true
+              ],
+              [
+                789,
+                2,
+                true,
+                true
+              ],
+              [
+                914,
+                3,
+                true,
+                true
+              ],
+              [
+                955,
+                3,
+                true,
+                true
+              ],
+              [
+                995,
+                3,
+                true,
+                true
+              ],
+              [
+                1035,
+                3,
+                true,
+                true
+              ],
+              [
+                1076,
+                3,
+                true,
+                true
+              ],
+              [
+                1116,
+                3,
+                true,
+                true
+              ],
+              [
+                1156,
+                3,
+                true,
+                true
+              ],
+              [
+                1197,
+                3,
+                true,
+                true
+              ],
+              [
+                1237,
+                3,
+                true,
+                true
+              ],
+              [
+                1278,
+                3,
+                true,
+                true
+              ],
+              [
+                1318,
+                3,
+                true,
+                true
+              ],
+              [
+                1358,
+                3,
+                true,
+                true
+              ],
+              [
+                1399,
+                3,
+                true,
+                true
+              ],
+              [
+                1439,
+                3,
+                true,
+                true
+              ],
+              [
+                1479,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431120,
+            "age_us": 2171448,
+            "fresh": false,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "4523f78b6678342e2fe78bc7a836296bbcb4d1e3b74ad093b64d4018e0b81d11",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1237,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1237
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 888009,
+            "stages": {
+              "imports": 0,
+              "init": 52,
+              "participant": 55,
+              "observation": 287,
+              "snapshot": 691,
+              "teardown": 691,
+              "exit": 749
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "22b4258146227ae3c9d06804da401d80bf4bb34af5ba7e8921ad4f863cb8a3e7",
+            "elapsed_us": 1625570,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 57,
+              "observation": 300,
+              "second": 381,
+              "resumed": 880,
+              "rejoin": 786,
+              "joined": 880,
+              "snapshot": 1485,
+              "teardown": 1489,
+              "exit": 1491
+            },
+            "listener": true,
+            "samples": [
+              [
+                300,
+                1,
+                false,
+                false
+              ],
+              [
+                341,
+                1,
+                false,
+                false
+              ],
+              [
+                381,
+                1,
+                false,
+                false
+              ],
+              [
+                746,
+                2,
+                true,
+                true
+              ],
+              [
+                786,
+                2,
+                true,
+                true
+              ],
+              [
+                921,
+                3,
+                true,
+                true
+              ],
+              [
+                961,
+                3,
+                true,
+                true
+              ],
+              [
+                1001,
+                3,
+                true,
+                true
+              ],
+              [
+                1042,
+                3,
+                true,
+                true
+              ],
+              [
+                1082,
+                3,
+                true,
+                true
+              ],
+              [
+                1122,
+                3,
+                true,
+                true
+              ],
+              [
+                1162,
+                3,
+                true,
+                true
+              ],
+              [
+                1203,
+                3,
+                true,
+                true
+              ],
+              [
+                1243,
+                3,
+                true,
+                true
+              ],
+              [
+                1283,
+                3,
+                true,
+                true
+              ],
+              [
+                1324,
+                3,
+                true,
+                true
+              ],
+              [
+                1364,
+                3,
+                true,
+                true
+              ],
+              [
+                1404,
+                3,
+                true,
+                true
+              ],
+              [
+                1445,
+                3,
+                true,
+                true
+              ],
+              [
+                1485,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431108,
+            "age_us": 2056678,
+            "fresh": false,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "14b90c1010c4b4712ab07484537fd71f037b455601bcdd5dcc7518e3a5843f8c",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1262,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1262
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 859737,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 318,
+              "snapshot": 722,
+              "teardown": 722,
+              "exit": 724
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1611562,
+            "stages": {
+              "imports": 0,
+              "init": 53,
+              "participant": 57,
+              "observation": 309,
+              "second": 390,
+              "resumed": 816,
+              "rejoin": 715,
+              "joined": 816,
+              "snapshot": 1463,
+              "teardown": 1468,
+              "exit": 1470
+            },
+            "listener": true,
+            "samples": [
+              [
+                310,
+                1,
+                false,
+                false
+              ],
+              [
+                350,
+                1,
+                false,
+                false
+              ],
+              [
+                390,
+                1,
+                false,
+                false
+              ],
+              [
+                715,
+                2,
+                false,
+                false
+              ],
+              [
+                857,
+                3,
+                true,
+                true
+              ],
+              [
+                897,
+                3,
+                true,
+                true
+              ],
+              [
+                938,
+                3,
+                true,
+                true
+              ],
+              [
+                978,
+                3,
+                true,
+                true
+              ],
+              [
+                1018,
+                3,
+                true,
+                true
+              ],
+              [
+                1059,
+                3,
+                true,
+                true
+              ],
+              [
+                1099,
+                3,
+                true,
+                true
+              ],
+              [
+                1140,
+                3,
+                true,
+                true
+              ],
+              [
+                1180,
+                3,
+                true,
+                true
+              ],
+              [
+                1221,
+                3,
+                true,
+                true
+              ],
+              [
+                1261,
+                3,
+                true,
+                true
+              ],
+              [
+                1302,
+                3,
+                true,
+                true
+              ],
+              [
+                1342,
+                3,
+                true,
+                true
+              ],
+              [
+                1383,
+                3,
+                true,
+                true
+              ],
+              [
+                1423,
+                3,
+                true,
+                true
+              ],
+              [
+                1463,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431721,
+            "age_us": 2043283,
+            "fresh": true,
+            "window_ms": 647,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        }
+      ],
+      "results": {
+        "A": {
+          "queries": 8,
+          "fresh": 4,
+          "within": 0,
+          "eligible": 0,
+          "listener": 8,
+          "post_min_ms": 600,
+          "age_us": [
+            2043283,
+            2089796.5,
+            2124338
+          ]
+        },
+        "B": {
+          "queries": 8,
+          "fresh": 3,
+          "within": 0,
+          "eligible": 0,
+          "listener": 8,
+          "post_min_ms": 600,
+          "age_us": [
+            2001413,
+            2058611.5,
+            2171448
+          ]
+        }
+      }
+    },
+    "do-earlier-smoke": {
+      "pins": [
+        "38acf5342068617187279e95af6c5010f1095c783a45fb277dbf1b4ee53e2e8a",
+        "51c410448654faad2e5846e711886ecc04bafd18ffd5cf057ef9821e4afba355"
+      ],
+      "order": "AB",
+      "lab": {
+        "baseline.py": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+        "candidate.py": "69c7ca967f36db4bfcf4a1602657168a49ae63644814444bb6edd0bd1691e896",
+        "driver.py": "420a639ab5ae8802b3aafd97202f9680f65e5b0dcff4d2c5fc22705238458c6d",
+        "test-ros2-graph.py": "7eb65ef98f5b3c92a9c2c14d823ec0b5deaf1e04a5483f18dcce281f0ea412bc",
+        "A.py": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+        "B.py": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813"
+      },
+      "runner": "4bd1c83f259d3e29d6e42dbd2e8b883ba2a504aa389ef2c33207748e951940b7",
+      "runs": [
+        {
+          "log": "b96d1a54d70baf40ed92287c4c1cfb2d98272172b0e186ea33e4e1fc7b3f22a1",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1408,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1408
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 853510,
+            "stages": {
+              "imports": 0,
+              "init": 58,
+              "participant": 61,
+              "observation": 309,
+              "snapshot": 713,
+              "teardown": 713,
+              "exit": 715
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1618258,
+            "stages": {
+              "imports": 0,
+              "init": 53,
+              "participant": 55,
+              "observation": 302,
+              "second": 383,
+              "resumed": 873,
+              "rejoin": 789,
+              "joined": 873,
+              "snapshot": 1478,
+              "teardown": 1482,
+              "exit": 1484
+            },
+            "listener": true,
+            "samples": [
+              [
+                302,
+                1,
+                false,
+                false
+              ],
+              [
+                342,
+                1,
+                false,
+                false
+              ],
+              [
+                383,
+                1,
+                true,
+                false
+              ],
+              [
+                506,
+                2,
+                true,
+                true
+              ],
+              [
+                547,
+                2,
+                true,
+                true
+              ],
+              [
+                587,
+                2,
+                true,
+                true
+              ],
+              [
+                627,
+                2,
+                true,
+                true
+              ],
+              [
+                668,
+                2,
+                true,
+                true
+              ],
+              [
+                708,
+                2,
+                true,
+                true
+              ],
+              [
+                748,
+                2,
+                true,
+                true
+              ],
+              [
+                789,
+                2,
+                true,
+                true
+              ],
+              [
+                913,
+                3,
+                true,
+                true
+              ],
+              [
+                953,
+                3,
+                true,
+                true
+              ],
+              [
+                994,
+                3,
+                true,
+                true
+              ],
+              [
+                1034,
+                3,
+                true,
+                true
+              ],
+              [
+                1075,
+                3,
+                true,
+                true
+              ],
+              [
+                1115,
+                3,
+                true,
+                true
+              ],
+              [
+                1155,
+                3,
+                true,
+                true
+              ],
+              [
+                1196,
+                3,
+                true,
+                true
+              ],
+              [
+                1236,
+                3,
+                true,
+                true
+              ],
+              [
+                1276,
+                3,
+                true,
+                true
+              ],
+              [
+                1317,
+                3,
+                true,
+                true
+              ],
+              [
+                1357,
+                3,
+                true,
+                true
+              ],
+              [
+                1397,
+                3,
+                true,
+                true
+              ],
+              [
+                1438,
+                3,
+                true,
+                true
+              ],
+              [
+                1478,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431169,
+            "age_us": 2049426,
+            "fresh": true,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "ac5a1e2cb43d3399f85db5867e482609f84d0c354041495ef123cf5ea376f598",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1279,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1279
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1109055,
+            "stages": {
+              "imports": 0,
+              "init": 60,
+              "participant": 64,
+              "observation": 319,
+              "second": 521,
+              "resumed": 725,
+              "snapshot": 967,
+              "teardown": 969,
+              "exit": 971
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1479419,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 308,
+              "second": 349,
+              "resumed": 608,
+              "rejoin": 513,
+              "joined": 608,
+              "snapshot": 1335,
+              "teardown": 1340,
+              "exit": 1342
+            },
+            "listener": true,
+            "samples": [
+              [
+                308,
+                1,
+                false,
+                false
+              ],
+              [
+                349,
+                1,
+                false,
+                false
+              ],
+              [
+                433,
+                2,
+                false,
+                false
+              ],
+              [
+                473,
+                2,
+                true,
+                true
+              ],
+              [
+                513,
+                2,
+                true,
+                true
+              ],
+              [
+                648,
+                3,
+                true,
+                true
+              ],
+              [
+                688,
+                3,
+                true,
+                true
+              ],
+              [
+                729,
+                3,
+                true,
+                true
+              ],
+              [
+                769,
+                3,
+                true,
+                true
+              ],
+              [
+                809,
+                3,
+                true,
+                true
+              ],
+              [
+                850,
+                3,
+                true,
+                true
+              ],
+              [
+                890,
+                3,
+                true,
+                true
+              ],
+              [
+                931,
+                3,
+                true,
+                true
+              ],
+              [
+                971,
+                3,
+                true,
+                true
+              ],
+              [
+                1011,
+                3,
+                true,
+                true
+              ],
+              [
+                1052,
+                3,
+                true,
+                true
+              ],
+              [
+                1092,
+                3,
+                true,
+                true
+              ],
+              [
+                1133,
+                3,
+                true,
+                true
+              ],
+              [
+                1173,
+                3,
+                true,
+                true
+              ],
+              [
+                1213,
+                3,
+                true,
+                true
+              ],
+              [
+                1254,
+                3,
+                true,
+                true
+              ],
+              [
+                1294,
+                3,
+                true,
+                true
+              ],
+              [
+                1335,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431143,
+            "age_us": 1910562,
+            "fresh": true,
+            "window_ms": 727,
+            "within_ttl": true,
+            "eligible_at_return": true
+          }
+        }
+      ],
+      "results": {
+        "A": {
+          "queries": 1,
+          "fresh": 1,
+          "within": 0,
+          "eligible": 0,
+          "listener": 1,
+          "post_min_ms": 605,
+          "age_us": [
+            2049426,
+            2049426,
+            2049426
+          ]
+        },
+        "B": {
+          "queries": 1,
+          "fresh": 1,
+          "within": 1,
+          "eligible": 1,
+          "listener": 1,
+          "post_min_ms": 727,
+          "age_us": [
+            1910562,
+            1910562,
+            1910562
+          ]
+        }
+      }
+    },
+    "do-earlier-profile": {
+      "pins": [
+        "e7f34a20e5a46c10cca6ecf316051826b1bc1781aa9681fc1511539e3fd6bd0e",
+        "fc56a99f8b8fe9a3ea73a18734531dd0064f1d410fbaedb5c9feb98bbe59d81e"
+      ],
+      "order": "ABBABAABBAABABBA",
+      "lab": {
+        "baseline.py": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+        "candidate.py": "69c7ca967f36db4bfcf4a1602657168a49ae63644814444bb6edd0bd1691e896",
+        "driver.py": "420a639ab5ae8802b3aafd97202f9680f65e5b0dcff4d2c5fc22705238458c6d",
+        "test-ros2-graph.py": "7eb65ef98f5b3c92a9c2c14d823ec0b5deaf1e04a5483f18dcce281f0ea412bc",
+        "A.py": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+        "B.py": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813"
+      },
+      "runner": "4bd1c83f259d3e29d6e42dbd2e8b883ba2a504aa389ef2c33207748e951940b7",
+      "runs": [
+        {
+          "log": "3a4a4e0cd2deb09f939344123cbd0837314fe52fb4b15268485b2b98da72cf50",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1247,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1247
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 843895,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 58,
+              "observation": 304,
+              "snapshot": 708,
+              "teardown": 708,
+              "exit": 710
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1635164,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 56,
+              "observation": 312,
+              "second": 393,
+              "resumed": 888,
+              "rejoin": 794,
+              "joined": 888,
+              "snapshot": 1493,
+              "teardown": 1497,
+              "exit": 1498
+            },
+            "listener": true,
+            "samples": [
+              [
+                312,
+                1,
+                false,
+                false
+              ],
+              [
+                352,
+                1,
+                false,
+                false
+              ],
+              [
+                393,
+                1,
+                false,
+                false
+              ],
+              [
+                713,
+                2,
+                true,
+                true
+              ],
+              [
+                753,
+                2,
+                true,
+                true
+              ],
+              [
+                794,
+                2,
+                true,
+                true
+              ],
+              [
+                928,
+                3,
+                true,
+                true
+              ],
+              [
+                968,
+                3,
+                true,
+                true
+              ],
+              [
+                1009,
+                3,
+                true,
+                true
+              ],
+              [
+                1049,
+                3,
+                true,
+                true
+              ],
+              [
+                1090,
+                3,
+                true,
+                true
+              ],
+              [
+                1130,
+                3,
+                true,
+                true
+              ],
+              [
+                1170,
+                3,
+                true,
+                true
+              ],
+              [
+                1211,
+                3,
+                true,
+                true
+              ],
+              [
+                1251,
+                3,
+                true,
+                true
+              ],
+              [
+                1291,
+                3,
+                true,
+                true
+              ],
+              [
+                1332,
+                3,
+                true,
+                true
+              ],
+              [
+                1372,
+                3,
+                true,
+                true
+              ],
+              [
+                1412,
+                3,
+                true,
+                true
+              ],
+              [
+                1453,
+                3,
+                true,
+                true
+              ],
+              [
+                1493,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431176,
+            "age_us": 2066340,
+            "fresh": true,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "78f990575a5fdb0a610ccb6773fbf4222fdd4cc160a67c54ceab3b61c6b956e0",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1228,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1228
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 897262,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 311,
+              "snapshot": 715,
+              "teardown": 715,
+              "exit": 761
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1630087,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 57,
+              "observation": 308,
+              "second": 389,
+              "resumed": 883,
+              "rejoin": 788,
+              "joined": 883,
+              "snapshot": 1488,
+              "teardown": 1492,
+              "exit": 1494
+            },
+            "listener": true,
+            "samples": [
+              [
+                308,
+                1,
+                false,
+                false
+              ],
+              [
+                348,
+                1,
+                false,
+                false
+              ],
+              [
+                389,
+                1,
+                false,
+                false
+              ],
+              [
+                506,
+                2,
+                true,
+                true
+              ],
+              [
+                546,
+                2,
+                true,
+                true
+              ],
+              [
+                586,
+                2,
+                true,
+                true
+              ],
+              [
+                627,
+                2,
+                true,
+                true
+              ],
+              [
+                667,
+                2,
+                true,
+                true
+              ],
+              [
+                707,
+                2,
+                true,
+                true
+              ],
+              [
+                748,
+                2,
+                true,
+                true
+              ],
+              [
+                788,
+                2,
+                true,
+                true
+              ],
+              [
+                923,
+                3,
+                true,
+                true
+              ],
+              [
+                964,
+                3,
+                true,
+                true
+              ],
+              [
+                1004,
+                3,
+                true,
+                true
+              ],
+              [
+                1044,
+                3,
+                true,
+                true
+              ],
+              [
+                1085,
+                3,
+                true,
+                true
+              ],
+              [
+                1125,
+                3,
+                true,
+                true
+              ],
+              [
+                1165,
+                3,
+                true,
+                true
+              ],
+              [
+                1206,
+                3,
+                true,
+                true
+              ],
+              [
+                1246,
+                3,
+                true,
+                true
+              ],
+              [
+                1286,
+                3,
+                true,
+                true
+              ],
+              [
+                1327,
+                3,
+                true,
+                true
+              ],
+              [
+                1367,
+                3,
+                true,
+                true
+              ],
+              [
+                1408,
+                3,
+                true,
+                true
+              ],
+              [
+                1448,
+                3,
+                true,
+                true
+              ],
+              [
+                1488,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431175,
+            "age_us": 2061262,
+            "fresh": false,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "f712afdfc37540c7bef444b4a0676f2a21435bebd7840a350e96da63dee8b198",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1260,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1260
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 839836,
+            "stages": {
+              "imports": 0,
+              "init": 53,
+              "participant": 56,
+              "observation": 296,
+              "snapshot": 700,
+              "teardown": 700,
+              "exit": 703
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1562943,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 58,
+              "observation": 311,
+              "second": 352,
+              "resumed": 816,
+              "rejoin": 715,
+              "joined": 816,
+              "snapshot": 1417,
+              "teardown": 1420,
+              "exit": 1422
+            },
+            "listener": true,
+            "samples": [
+              [
+                312,
+                1,
+                false,
+                false
+              ],
+              [
+                352,
+                1,
+                false,
+                false
+              ],
+              [
+                715,
+                2,
+                true,
+                true
+              ],
+              [
+                857,
+                3,
+                true,
+                true
+              ],
+              [
+                897,
+                3,
+                true,
+                true
+              ],
+              [
+                937,
+                3,
+                true,
+                true
+              ],
+              [
+                978,
+                3,
+                true,
+                true
+              ],
+              [
+                1018,
+                3,
+                true,
+                true
+              ],
+              [
+                1058,
+                3,
+                true,
+                true
+              ],
+              [
+                1099,
+                3,
+                true,
+                true
+              ],
+              [
+                1139,
+                3,
+                true,
+                true
+              ],
+              [
+                1180,
+                3,
+                true,
+                true
+              ],
+              [
+                1220,
+                3,
+                true,
+                true
+              ],
+              [
+                1260,
+                3,
+                true,
+                true
+              ],
+              [
+                1301,
+                3,
+                true,
+                true
+              ],
+              [
+                1341,
+                3,
+                true,
+                true
+              ],
+              [
+                1381,
+                3,
+                true,
+                true
+              ],
+              [
+                1417,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431225,
+            "age_us": 1994167,
+            "fresh": true,
+            "window_ms": 601,
+            "within_ttl": true,
+            "eligible_at_return": true
+          }
+        },
+        {
+          "log": "3ab83b077d0702bc02747cf03cd7f55c715fa64963e5cceb98af01968e5db0a8",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1240,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1240
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 845967,
+            "stages": {
+              "imports": 0,
+              "init": 53,
+              "participant": 56,
+              "observation": 299,
+              "snapshot": 703,
+              "teardown": 704,
+              "exit": 706
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1629278,
+            "stages": {
+              "imports": 0,
+              "init": 51,
+              "participant": 55,
+              "observation": 305,
+              "second": 386,
+              "resumed": 598,
+              "rejoin": 512,
+              "joined": 598,
+              "snapshot": 1486,
+              "teardown": 1491,
+              "exit": 1492
+            },
+            "listener": true,
+            "samples": [
+              [
+                305,
+                1,
+                false,
+                false
+              ],
+              [
+                346,
+                1,
+                false,
+                false
+              ],
+              [
+                386,
+                1,
+                false,
+                false
+              ],
+              [
+                472,
+                2,
+                false,
+                false
+              ],
+              [
+                512,
+                2,
+                false,
+                false
+              ],
+              [
+                638,
+                3,
+                false,
+                false
+              ],
+              [
+                679,
+                3,
+                false,
+                false
+              ],
+              [
+                719,
+                3,
+                false,
+                false
+              ],
+              [
+                759,
+                3,
+                false,
+                false
+              ],
+              [
+                800,
+                3,
+                true,
+                true
+              ],
+              [
+                840,
+                3,
+                true,
+                true
+              ],
+              [
+                880,
+                3,
+                true,
+                true
+              ],
+              [
+                921,
+                3,
+                true,
+                true
+              ],
+              [
+                961,
+                3,
+                true,
+                true
+              ],
+              [
+                1001,
+                3,
+                true,
+                true
+              ],
+              [
+                1042,
+                3,
+                true,
+                true
+              ],
+              [
+                1082,
+                3,
+                true,
+                true
+              ],
+              [
+                1123,
+                3,
+                true,
+                true
+              ],
+              [
+                1163,
+                3,
+                true,
+                true
+              ],
+              [
+                1203,
+                3,
+                true,
+                true
+              ],
+              [
+                1244,
+                3,
+                true,
+                true
+              ],
+              [
+                1284,
+                3,
+                true,
+                true
+              ],
+              [
+                1324,
+                3,
+                true,
+                true
+              ],
+              [
+                1365,
+                3,
+                true,
+                true
+              ],
+              [
+                1405,
+                3,
+                true,
+                true
+              ],
+              [
+                1446,
+                3,
+                true,
+                true
+              ],
+              [
+                1486,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431236,
+            "age_us": 2060514,
+            "fresh": true,
+            "window_ms": 888,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "8fd7a9d58d6c65c84331feefbe326e30794a2d2af383ec94d2fd5179e4330e53",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1252,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1252
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 864349,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 321,
+              "snapshot": 727,
+              "teardown": 727,
+              "exit": 729
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1490036,
+            "stages": {
+              "imports": 0,
+              "init": 60,
+              "participant": 63,
+              "observation": 327,
+              "second": 368,
+              "resumed": 619,
+              "rejoin": 532,
+              "joined": 619,
+              "snapshot": 1348,
+              "teardown": 1354,
+              "exit": 1356
+            },
+            "listener": true,
+            "samples": [
+              [
+                327,
+                1,
+                false,
+                false
+              ],
+              [
+                368,
+                1,
+                false,
+                false
+              ],
+              [
+                451,
+                2,
+                true,
+                true
+              ],
+              [
+                492,
+                2,
+                true,
+                true
+              ],
+              [
+                532,
+                2,
+                true,
+                true
+              ],
+              [
+                659,
+                3,
+                true,
+                true
+              ],
+              [
+                700,
+                3,
+                true,
+                true
+              ],
+              [
+                740,
+                3,
+                true,
+                true
+              ],
+              [
+                781,
+                3,
+                true,
+                true
+              ],
+              [
+                821,
+                3,
+                true,
+                true
+              ],
+              [
+                862,
+                3,
+                true,
+                true
+              ],
+              [
+                902,
+                3,
+                true,
+                true
+              ],
+              [
+                943,
+                3,
+                true,
+                true
+              ],
+              [
+                983,
+                3,
+                true,
+                true
+              ],
+              [
+                1024,
+                3,
+                true,
+                true
+              ],
+              [
+                1064,
+                3,
+                true,
+                true
+              ],
+              [
+                1104,
+                3,
+                true,
+                true
+              ],
+              [
+                1145,
+                3,
+                true,
+                true
+              ],
+              [
+                1186,
+                3,
+                true,
+                true
+              ],
+              [
+                1226,
+                3,
+                true,
+                true
+              ],
+              [
+                1267,
+                3,
+                true,
+                true
+              ],
+              [
+                1307,
+                3,
+                true,
+                true
+              ],
+              [
+                1348,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 432301,
+            "age_us": 1922337,
+            "fresh": true,
+            "window_ms": 729,
+            "within_ttl": true,
+            "eligible_at_return": true
+          }
+        },
+        {
+          "log": "56dd86e706f2baadb1f42c54dc57011a84d30080e8ca9918089efbe2a1cab521",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1273,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1273
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1450054,
+            "stages": {
+              "imports": 0,
+              "init": 60,
+              "participant": 63,
+              "observation": 317,
+              "second": 527,
+              "resumed": 1055,
+              "snapshot": 1306,
+              "teardown": 1309,
+              "exit": 1310
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1667384,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 58,
+              "observation": 301,
+              "second": 383,
+              "resumed": 919,
+              "rejoin": 806,
+              "joined": 919,
+              "snapshot": 1519,
+              "teardown": 1524,
+              "exit": 1526
+            },
+            "listener": true,
+            "samples": [
+              [
+                301,
+                1,
+                false,
+                false
+              ],
+              [
+                341,
+                1,
+                false,
+                false
+              ],
+              [
+                383,
+                1,
+                false,
+                false
+              ],
+              [
+                470,
+                2,
+                true,
+                true
+              ],
+              [
+                511,
+                2,
+                true,
+                true
+              ],
+              [
+                553,
+                2,
+                true,
+                true
+              ],
+              [
+                595,
+                2,
+                true,
+                true
+              ],
+              [
+                637,
+                2,
+                true,
+                true
+              ],
+              [
+                680,
+                2,
+                true,
+                true
+              ],
+              [
+                722,
+                2,
+                true,
+                true
+              ],
+              [
+                764,
+                2,
+                true,
+                true
+              ],
+              [
+                806,
+                2,
+                true,
+                true
+              ],
+              [
+                959,
+                3,
+                true,
+                true
+              ],
+              [
+                1002,
+                3,
+                true,
+                true
+              ],
+              [
+                1044,
+                3,
+                true,
+                true
+              ],
+              [
+                1086,
+                3,
+                true,
+                true
+              ],
+              [
+                1127,
+                3,
+                true,
+                true
+              ],
+              [
+                1169,
+                3,
+                true,
+                true
+              ],
+              [
+                1212,
+                3,
+                true,
+                true
+              ],
+              [
+                1252,
+                3,
+                true,
+                true
+              ],
+              [
+                1293,
+                3,
+                true,
+                true
+              ],
+              [
+                1335,
+                3,
+                true,
+                true
+              ],
+              [
+                1377,
+                3,
+                true,
+                true
+              ],
+              [
+                1420,
+                3,
+                true,
+                true
+              ],
+              [
+                1460,
+                3,
+                true,
+                true
+              ],
+              [
+                1503,
+                3,
+                true,
+                true
+              ],
+              [
+                1519,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 439559,
+            "age_us": 2106944,
+            "fresh": true,
+            "window_ms": 600,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "7d8e467eef2c25005e93f44e78004d95f2e35e11e7ffe858b33d0a8e8d53ce41",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1278,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1278
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1114781,
+            "stages": {
+              "imports": 0,
+              "init": 56,
+              "participant": 59,
+              "observation": 317,
+              "second": 519,
+              "resumed": 730,
+              "snapshot": 972,
+              "teardown": 975,
+              "exit": 976
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1661452,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 331,
+              "second": 412,
+              "resumed": 915,
+              "rejoin": 827,
+              "joined": 915,
+              "snapshot": 1516,
+              "teardown": 1520,
+              "exit": 1522
+            },
+            "listener": true,
+            "samples": [
+              [
+                331,
+                1,
+                false,
+                false
+              ],
+              [
+                372,
+                1,
+                false,
+                false
+              ],
+              [
+                412,
+                1,
+                false,
+                false
+              ],
+              [
+                498,
+                2,
+                true,
+                true
+              ],
+              [
+                539,
+                2,
+                true,
+                true
+              ],
+              [
+                579,
+                2,
+                true,
+                true
+              ],
+              [
+                621,
+                2,
+                true,
+                true
+              ],
+              [
+                661,
+                2,
+                true,
+                true
+              ],
+              [
+                702,
+                2,
+                true,
+                true
+              ],
+              [
+                744,
+                2,
+                true,
+                true
+              ],
+              [
+                786,
+                2,
+                true,
+                true
+              ],
+              [
+                827,
+                2,
+                true,
+                true
+              ],
+              [
+                955,
+                3,
+                true,
+                true
+              ],
+              [
+                996,
+                3,
+                true,
+                true
+              ],
+              [
+                1038,
+                3,
+                true,
+                true
+              ],
+              [
+                1079,
+                3,
+                true,
+                true
+              ],
+              [
+                1121,
+                3,
+                true,
+                true
+              ],
+              [
+                1162,
+                3,
+                true,
+                true
+              ],
+              [
+                1204,
+                3,
+                true,
+                true
+              ],
+              [
+                1246,
+                3,
+                true,
+                true
+              ],
+              [
+                1287,
+                3,
+                true,
+                true
+              ],
+              [
+                1328,
+                3,
+                true,
+                true
+              ],
+              [
+                1370,
+                3,
+                true,
+                true
+              ],
+              [
+                1411,
+                3,
+                true,
+                true
+              ],
+              [
+                1453,
+                3,
+                true,
+                true
+              ],
+              [
+                1494,
+                3,
+                true,
+                true
+              ],
+              [
+                1516,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 441131,
+            "age_us": 2102583,
+            "fresh": true,
+            "window_ms": 601,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "e35c57b14c68a75a5a0c99b5faeec7e98538cca05efc9ef90ca021c05d6069b1",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1294,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1294
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1435062,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 57,
+              "observation": 307,
+              "second": 515,
+              "resumed": 1037,
+              "snapshot": 1287,
+              "teardown": 1289,
+              "exit": 1291
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1480591,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 327,
+              "second": 367,
+              "resumed": 631,
+              "rejoin": 533,
+              "joined": 631,
+              "snapshot": 1337,
+              "teardown": 1341,
+              "exit": 1343
+            },
+            "listener": true,
+            "samples": [
+              [
+                327,
+                1,
+                false,
+                false
+              ],
+              [
+                367,
+                1,
+                false,
+                false
+              ],
+              [
+                452,
+                2,
+                false,
+                false
+              ],
+              [
+                492,
+                2,
+                true,
+                true
+              ],
+              [
+                533,
+                2,
+                true,
+                true
+              ],
+              [
+                671,
+                3,
+                true,
+                true
+              ],
+              [
+                713,
+                3,
+                true,
+                true
+              ],
+              [
+                754,
+                3,
+                true,
+                true
+              ],
+              [
+                795,
+                3,
+                true,
+                true
+              ],
+              [
+                837,
+                3,
+                true,
+                true
+              ],
+              [
+                879,
+                3,
+                true,
+                true
+              ],
+              [
+                921,
+                3,
+                true,
+                true
+              ],
+              [
+                963,
+                3,
+                true,
+                true
+              ],
+              [
+                1004,
+                3,
+                true,
+                true
+              ],
+              [
+                1046,
+                3,
+                true,
+                true
+              ],
+              [
+                1087,
+                3,
+                true,
+                true
+              ],
+              [
+                1128,
+                3,
+                true,
+                true
+              ],
+              [
+                1170,
+                3,
+                true,
+                true
+              ],
+              [
+                1212,
+                3,
+                true,
+                true
+              ],
+              [
+                1253,
+                3,
+                true,
+                true
+              ],
+              [
+                1295,
+                3,
+                true,
+                true
+              ],
+              [
+                1337,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 433307,
+            "age_us": 1913898,
+            "fresh": true,
+            "window_ms": 706,
+            "within_ttl": true,
+            "eligible_at_return": true
+          }
+        },
+        {
+          "log": "2ed17a954e28d9196509fc09a515479b34f2c03edcc75b1fd73c15480ed6edc3",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1325,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1325
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1233331,
+            "stages": {
+              "imports": 0,
+              "init": 64,
+              "participant": 68,
+              "observation": 341,
+              "snapshot": 773,
+              "teardown": 773,
+              "exit": 1087
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1673818,
+            "stages": {
+              "imports": 0,
+              "init": 60,
+              "participant": 63,
+              "observation": 323,
+              "second": 408,
+              "resumed": 926,
+              "rejoin": 835,
+              "joined": 926,
+              "snapshot": 1527,
+              "teardown": 1531,
+              "exit": 1533
+            },
+            "listener": true,
+            "samples": [
+              [
+                323,
+                1,
+                false,
+                false
+              ],
+              [
+                364,
+                1,
+                false,
+                false
+              ],
+              [
+                408,
+                1,
+                false,
+                false
+              ],
+              [
+                538,
+                2,
+                true,
+                true
+              ],
+              [
+                579,
+                2,
+                true,
+                true
+              ],
+              [
+                623,
+                2,
+                true,
+                true
+              ],
+              [
+                663,
+                2,
+                true,
+                true
+              ],
+              [
+                706,
+                2,
+                true,
+                true
+              ],
+              [
+                750,
+                2,
+                true,
+                true
+              ],
+              [
+                791,
+                2,
+                true,
+                true
+              ],
+              [
+                835,
+                2,
+                true,
+                true
+              ],
+              [
+                966,
+                3,
+                true,
+                true
+              ],
+              [
+                1007,
+                3,
+                true,
+                true
+              ],
+              [
+                1047,
+                3,
+                true,
+                true
+              ],
+              [
+                1088,
+                3,
+                true,
+                true
+              ],
+              [
+                1128,
+                3,
+                true,
+                true
+              ],
+              [
+                1172,
+                3,
+                true,
+                true
+              ],
+              [
+                1215,
+                3,
+                true,
+                true
+              ],
+              [
+                1259,
+                3,
+                true,
+                true
+              ],
+              [
+                1303,
+                3,
+                true,
+                true
+              ],
+              [
+                1344,
+                3,
+                true,
+                true
+              ],
+              [
+                1388,
+                3,
+                true,
+                true
+              ],
+              [
+                1430,
+                3,
+                true,
+                true
+              ],
+              [
+                1474,
+                3,
+                true,
+                true
+              ],
+              [
+                1518,
+                3,
+                true,
+                true
+              ],
+              [
+                1527,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 449470,
+            "age_us": 2123289,
+            "fresh": false,
+            "window_ms": 601,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "f65f58d9f556d210864dd842f6917d54373870f31de92426cc7bd39597019324",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1340,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1340
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 910955,
+            "stages": {
+              "imports": 0,
+              "init": 60,
+              "participant": 65,
+              "observation": 365,
+              "snapshot": 768,
+              "teardown": 768,
+              "exit": 770
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1635844,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 309,
+              "second": 390,
+              "resumed": 890,
+              "rejoin": 794,
+              "joined": 890,
+              "snapshot": 1496,
+              "teardown": 1500,
+              "exit": 1502
+            },
+            "listener": true,
+            "samples": [
+              [
+                309,
+                1,
+                false,
+                false
+              ],
+              [
+                350,
+                1,
+                false,
+                false
+              ],
+              [
+                390,
+                1,
+                false,
+                false
+              ],
+              [
+                713,
+                2,
+                true,
+                true
+              ],
+              [
+                753,
+                2,
+                true,
+                true
+              ],
+              [
+                794,
+                2,
+                true,
+                true
+              ],
+              [
+                930,
+                3,
+                true,
+                true
+              ],
+              [
+                971,
+                3,
+                true,
+                true
+              ],
+              [
+                1011,
+                3,
+                true,
+                true
+              ],
+              [
+                1052,
+                3,
+                true,
+                true
+              ],
+              [
+                1092,
+                3,
+                true,
+                true
+              ],
+              [
+                1133,
+                3,
+                true,
+                true
+              ],
+              [
+                1173,
+                3,
+                true,
+                true
+              ],
+              [
+                1213,
+                3,
+                true,
+                true
+              ],
+              [
+                1254,
+                3,
+                true,
+                true
+              ],
+              [
+                1294,
+                3,
+                true,
+                true
+              ],
+              [
+                1335,
+                3,
+                true,
+                true
+              ],
+              [
+                1375,
+                3,
+                true,
+                true
+              ],
+              [
+                1415,
+                3,
+                true,
+                true
+              ],
+              [
+                1456,
+                3,
+                true,
+                true
+              ],
+              [
+                1496,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431087,
+            "age_us": 2066932,
+            "fresh": true,
+            "window_ms": 606,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "6099d59bc676fc5d9cf86f47b3d9f33498d4ce4cc283d3fd658324fe2fb8d51f",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1233,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1233
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 890018,
+            "stages": {
+              "imports": 0,
+              "init": 58,
+              "participant": 61,
+              "observation": 301,
+              "snapshot": 704,
+              "teardown": 704,
+              "exit": 754
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1650525,
+            "stages": {
+              "imports": 0,
+              "init": 60,
+              "participant": 63,
+              "observation": 319,
+              "second": 400,
+              "resumed": 897,
+              "rejoin": 801,
+              "joined": 897,
+              "snapshot": 1507,
+              "teardown": 1512,
+              "exit": 1514
+            },
+            "listener": true,
+            "samples": [
+              [
+                319,
+                1,
+                false,
+                false
+              ],
+              [
+                360,
+                1,
+                false,
+                false
+              ],
+              [
+                400,
+                1,
+                false,
+                false
+              ],
+              [
+                761,
+                2,
+                true,
+                true
+              ],
+              [
+                801,
+                2,
+                true,
+                true
+              ],
+              [
+                938,
+                3,
+                true,
+                true
+              ],
+              [
+                978,
+                3,
+                true,
+                true
+              ],
+              [
+                1019,
+                3,
+                true,
+                true
+              ],
+              [
+                1060,
+                3,
+                true,
+                true
+              ],
+              [
+                1100,
+                3,
+                true,
+                true
+              ],
+              [
+                1141,
+                3,
+                true,
+                true
+              ],
+              [
+                1182,
+                3,
+                true,
+                true
+              ],
+              [
+                1222,
+                3,
+                true,
+                true
+              ],
+              [
+                1263,
+                3,
+                true,
+                true
+              ],
+              [
+                1304,
+                3,
+                true,
+                true
+              ],
+              [
+                1345,
+                3,
+                true,
+                true
+              ],
+              [
+                1385,
+                3,
+                true,
+                true
+              ],
+              [
+                1426,
+                3,
+                true,
+                true
+              ],
+              [
+                1467,
+                3,
+                true,
+                true
+              ],
+              [
+                1507,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431511,
+            "age_us": 2082036,
+            "fresh": false,
+            "window_ms": 610,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "721cea2f2a01d6f67be8c863a3f799bf1b9a787401dbd1b57f3ad788ad21033d",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1248,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1248
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 894745,
+            "stages": {
+              "imports": 0,
+              "init": 54,
+              "participant": 56,
+              "observation": 301,
+              "snapshot": 707,
+              "teardown": 707,
+              "exit": 760
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1638847,
+            "stages": {
+              "imports": 0,
+              "init": 53,
+              "participant": 57,
+              "observation": 300,
+              "second": 381,
+              "resumed": 881,
+              "rejoin": 786,
+              "joined": 881,
+              "snapshot": 1489,
+              "teardown": 1494,
+              "exit": 1495
+            },
+            "listener": true,
+            "samples": [
+              [
+                300,
+                1,
+                false,
+                false
+              ],
+              [
+                341,
+                1,
+                false,
+                false
+              ],
+              [
+                381,
+                1,
+                false,
+                false
+              ],
+              [
+                745,
+                2,
+                true,
+                true
+              ],
+              [
+                786,
+                2,
+                true,
+                true
+              ],
+              [
+                921,
+                3,
+                true,
+                true
+              ],
+              [
+                962,
+                3,
+                true,
+                true
+              ],
+              [
+                1002,
+                3,
+                true,
+                true
+              ],
+              [
+                1043,
+                3,
+                true,
+                true
+              ],
+              [
+                1083,
+                3,
+                true,
+                true
+              ],
+              [
+                1124,
+                3,
+                true,
+                true
+              ],
+              [
+                1164,
+                3,
+                true,
+                true
+              ],
+              [
+                1205,
+                3,
+                true,
+                true
+              ],
+              [
+                1245,
+                3,
+                true,
+                true
+              ],
+              [
+                1286,
+                3,
+                true,
+                true
+              ],
+              [
+                1327,
+                3,
+                true,
+                true
+              ],
+              [
+                1367,
+                3,
+                true,
+                true
+              ],
+              [
+                1408,
+                3,
+                true,
+                true
+              ],
+              [
+                1449,
+                3,
+                true,
+                true
+              ],
+              [
+                1489,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431347,
+            "age_us": 2070194,
+            "fresh": false,
+            "window_ms": 608,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "4d62523916397fc587593dc8a7a151259b4a2cbc97cd0f2bcf50f9d6c69722d7",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1236,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1236
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 836037,
+            "stages": {
+              "imports": 0,
+              "init": 52,
+              "participant": 55,
+              "observation": 295,
+              "snapshot": 698,
+              "teardown": 698,
+              "exit": 700
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1590023,
+            "stages": {
+              "imports": 0,
+              "init": 52,
+              "participant": 55,
+              "observation": 296,
+              "second": 377,
+              "resumed": 802,
+              "rejoin": 701,
+              "joined": 802,
+              "snapshot": 1447,
+              "teardown": 1452,
+              "exit": 1454
+            },
+            "listener": true,
+            "samples": [
+              [
+                296,
+                1,
+                false,
+                false
+              ],
+              [
+                336,
+                1,
+                false,
+                false
+              ],
+              [
+                377,
+                1,
+                false,
+                false
+              ],
+              [
+                701,
+                2,
+                false,
+                false
+              ],
+              [
+                842,
+                3,
+                true,
+                true
+              ],
+              [
+                883,
+                3,
+                true,
+                true
+              ],
+              [
+                923,
+                3,
+                true,
+                true
+              ],
+              [
+                963,
+                3,
+                true,
+                true
+              ],
+              [
+                1004,
+                3,
+                true,
+                true
+              ],
+              [
+                1044,
+                3,
+                true,
+                true
+              ],
+              [
+                1084,
+                3,
+                true,
+                true
+              ],
+              [
+                1125,
+                3,
+                true,
+                true
+              ],
+              [
+                1165,
+                3,
+                true,
+                true
+              ],
+              [
+                1205,
+                3,
+                true,
+                true
+              ],
+              [
+                1246,
+                3,
+                true,
+                true
+              ],
+              [
+                1286,
+                3,
+                true,
+                true
+              ],
+              [
+                1326,
+                3,
+                true,
+                true
+              ],
+              [
+                1367,
+                3,
+                true,
+                true
+              ],
+              [
+                1407,
+                3,
+                true,
+                true
+              ],
+              [
+                1447,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431120,
+            "age_us": 2021143,
+            "fresh": true,
+            "window_ms": 645,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "07375c28e6f0065630a315b360160eabdb8b7032d53f35b32f0e43f91386c25f",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1235,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1235
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 832174,
+            "stages": {
+              "imports": 0,
+              "init": 52,
+              "participant": 54,
+              "observation": 285,
+              "snapshot": 690,
+              "teardown": 690,
+              "exit": 693
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1726946,
+            "stages": {
+              "imports": 0,
+              "init": 57,
+              "participant": 60,
+              "observation": 328,
+              "second": 369,
+              "resumed": 1004,
+              "rejoin": 895,
+              "joined": 1004,
+              "snapshot": 1579,
+              "teardown": 1583,
+              "exit": 1585
+            },
+            "listener": true,
+            "samples": [
+              [
+                328,
+                1,
+                false,
+                false
+              ],
+              [
+                369,
+                1,
+                false,
+                false
+              ],
+              [
+                895,
+                2,
+                true,
+                true
+              ],
+              [
+                1045,
+                3,
+                true,
+                true
+              ],
+              [
+                1087,
+                3,
+                true,
+                true
+              ],
+              [
+                1130,
+                3,
+                true,
+                true
+              ],
+              [
+                1172,
+                3,
+                true,
+                true
+              ],
+              [
+                1216,
+                3,
+                true,
+                true
+              ],
+              [
+                1258,
+                3,
+                true,
+                true
+              ],
+              [
+                1302,
+                3,
+                true,
+                true
+              ],
+              [
+                1346,
+                3,
+                true,
+                true
+              ],
+              [
+                1390,
+                3,
+                true,
+                true
+              ],
+              [
+                1433,
+                3,
+                true,
+                true
+              ],
+              [
+                1477,
+                3,
+                true,
+                true
+              ],
+              [
+                1520,
+                3,
+                true,
+                true
+              ],
+              [
+                1564,
+                3,
+                true,
+                true
+              ],
+              [
+                1579,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 458002,
+            "age_us": 2184949,
+            "fresh": true,
+            "window_ms": 575,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "20d7838192dcac05b340b9575ed92682dc9b7eb2756d51c13d123c34dda644d3",
+          "arm": "B",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 1284,
+            "attempts": [
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1284
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 1201447,
+            "stages": {
+              "imports": 0,
+              "init": 59,
+              "participant": 63,
+              "observation": 330,
+              "snapshot": 761,
+              "teardown": 761,
+              "exit": 1061
+            },
+            "listener": false,
+            "orchid": false,
+            "app": true
+          },
+          "probe": {
+            "sha": "1ba98400764488b99838f9f41930f0ab0689fa7a923d84ab9a75053bf81de813",
+            "elapsed_us": 1656794,
+            "stages": {
+              "imports": 0,
+              "init": 58,
+              "participant": 62,
+              "observation": 333,
+              "second": 413,
+              "resumed": 907,
+              "rejoin": 822,
+              "joined": 907,
+              "snapshot": 1512,
+              "teardown": 1516,
+              "exit": 1518
+            },
+            "listener": true,
+            "samples": [
+              [
+                333,
+                1,
+                false,
+                false
+              ],
+              [
+                373,
+                1,
+                false,
+                false
+              ],
+              [
+                413,
+                1,
+                false,
+                false
+              ],
+              [
+                539,
+                2,
+                true,
+                true
+              ],
+              [
+                580,
+                2,
+                true,
+                true
+              ],
+              [
+                620,
+                2,
+                true,
+                true
+              ],
+              [
+                660,
+                2,
+                true,
+                true
+              ],
+              [
+                701,
+                2,
+                true,
+                true
+              ],
+              [
+                741,
+                2,
+                true,
+                true
+              ],
+              [
+                781,
+                2,
+                true,
+                true
+              ],
+              [
+                822,
+                2,
+                true,
+                true
+              ],
+              [
+                947,
+                3,
+                true,
+                true
+              ],
+              [
+                987,
+                3,
+                true,
+                true
+              ],
+              [
+                1028,
+                3,
+                true,
+                true
+              ],
+              [
+                1068,
+                3,
+                true,
+                true
+              ],
+              [
+                1108,
+                3,
+                true,
+                true
+              ],
+              [
+                1149,
+                3,
+                true,
+                true
+              ],
+              [
+                1189,
+                3,
+                true,
+                true
+              ],
+              [
+                1229,
+                3,
+                true,
+                true
+              ],
+              [
+                1270,
+                3,
+                true,
+                true
+              ],
+              [
+                1310,
+                3,
+                true,
+                true
+              ],
+              [
+                1350,
+                3,
+                true,
+                true
+              ],
+              [
+                1391,
+                3,
+                true,
+                true
+              ],
+              [
+                1431,
+                3,
+                true,
+                true
+              ],
+              [
+                1472,
+                3,
+                true,
+                true
+              ],
+              [
+                1512,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431327,
+            "age_us": 2088121,
+            "fresh": false,
+            "window_ms": 605,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        },
+        {
+          "log": "f14e4dffc77a0890ab88cd1a447e6e408bd43c95e131ce2435cfa30817bd6997",
+          "arm": "A",
+          "ready": {
+            "resource": "native_precondition",
+            "elapsed_ms": 2608,
+            "attempts": [
+              {
+                "cli": false,
+                "listener": 1,
+                "concurrent": 1,
+                "elapsed_ms": 1234
+              },
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 2,
+                "elapsed_ms": 2608
+              },
+              {
+                "cli": true,
+                "listener": 1,
+                "concurrent": 2,
+                "elapsed_ms": 2608
+              }
+            ],
+            "loopback_peer": true
+          },
+          "topic": {
+            "sha": "168fc6da52163197c90f2fcd750901ad76894ff76d6809c47522a46626ca6aee",
+            "elapsed_us": 841906,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 58,
+              "observation": 298,
+              "snapshot": 703,
+              "teardown": 703,
+              "exit": 705
+            },
+            "listener": true,
+            "orchid": true,
+            "app": true
+          },
+          "probe": {
+            "sha": "e42820f4ac05a96f88f58895078016a2002d8d7c9e0e4a7d3e1f66b7fc6502b0",
+            "elapsed_us": 1631524,
+            "stages": {
+              "imports": 0,
+              "init": 55,
+              "participant": 59,
+              "observation": 306,
+              "second": 387,
+              "resumed": 881,
+              "rejoin": 795,
+              "joined": 881,
+              "snapshot": 1488,
+              "teardown": 1491,
+              "exit": 1493
+            },
+            "listener": true,
+            "samples": [
+              [
+                306,
+                1,
+                false,
+                false
+              ],
+              [
+                346,
+                1,
+                false,
+                false
+              ],
+              [
+                387,
+                1,
+                false,
+                false
+              ],
+              [
+                471,
+                2,
+                true,
+                true
+              ],
+              [
+                512,
+                2,
+                true,
+                true
+              ],
+              [
+                552,
+                2,
+                true,
+                true
+              ],
+              [
+                593,
+                2,
+                true,
+                true
+              ],
+              [
+                633,
+                2,
+                true,
+                true
+              ],
+              [
+                674,
+                2,
+                true,
+                true
+              ],
+              [
+                714,
+                2,
+                true,
+                true
+              ],
+              [
+                755,
+                2,
+                true,
+                true
+              ],
+              [
+                795,
+                2,
+                true,
+                true
+              ],
+              [
+                921,
+                3,
+                true,
+                true
+              ],
+              [
+                961,
+                3,
+                true,
+                true
+              ],
+              [
+                1002,
+                3,
+                true,
+                true
+              ],
+              [
+                1042,
+                3,
+                true,
+                true
+              ],
+              [
+                1083,
+                3,
+                true,
+                true
+              ],
+              [
+                1123,
+                3,
+                true,
+                true
+              ],
+              [
+                1164,
+                3,
+                true,
+                true
+              ],
+              [
+                1205,
+                3,
+                true,
+                true
+              ],
+              [
+                1245,
+                3,
+                true,
+                true
+              ],
+              [
+                1285,
+                3,
+                true,
+                true
+              ],
+              [
+                1326,
+                3,
+                true,
+                true
+              ],
+              [
+                1366,
+                3,
+                true,
+                true
+              ],
+              [
+                1407,
+                3,
+                true,
+                true
+              ],
+              [
+                1447,
+                3,
+                true,
+                true
+              ],
+              [
+                1488,
+                3,
+                true,
+                true
+              ]
+            ],
+            "gap_us": 431869,
+            "age_us": 2063393,
+            "fresh": true,
+            "window_ms": 607,
+            "within_ttl": false,
+            "eligible_at_return": false
+          }
+        }
+      ],
+      "results": {
+        "A": {
+          "queries": 8,
+          "fresh": 7,
+          "within": 0,
+          "eligible": 0,
+          "listener": 8,
+          "post_min_ms": 600,
+          "age_us": [
+            2021143,
+            2066636.0,
+            2106944
+          ]
+        },
+        "B": {
+          "queries": 8,
+          "fresh": 4,
+          "within": 3,
+          "eligible": 3,
+          "listener": 8,
+          "post_min_ms": 575,
+          "age_us": [
+            1913898,
+            2065728.0,
+            2184949
+          ]
+        }
+      }
+    }
+  }
+}

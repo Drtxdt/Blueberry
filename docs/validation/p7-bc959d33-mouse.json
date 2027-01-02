@@ -1,0 +1,273 @@
+{
+  "plan": {
+    "head": "767f025468fa5e03cb82a40d058d9af1cdc2c97e",
+    "source": {
+      "tests/terminal_modes.rs": "fab32e4c21ab3bd969354c42dde1b031a4eb0e97e84fa682b430e101a4ecfe5f",
+      "src/probe.rs": "ee4c212ae18a64a54ef5e33693550219b12a88c9bfe3c0d96d3da2cc13d553d3",
+      "src/conpty.rs": "a35e600d472c5c9b470d81bff38d197d5eff5becf55cd663a632d96171de0caa",
+      "Cargo.lock": "8fc68bcca01ec5049a18779ae5e135d4cfc548a2f933c651056efc0c2d334c42",
+      "target/private-editor/manifest.json": "41b30b4d30e29ae94aa966be56a174d4b8b38b730c2ca18613ea5cfcf932d195",
+      "vendor/conpty/upstream.json": "bd5a5cb0771340f066e5748cbb2933c4847cc5a3aa598b251b593c6d7146b1a7",
+      "target/conpty/1.25.260930003/conpty.dll": "feeef341d891643c62d30b6b07800bc70f0bc148f44cb8c3bee84aa557ae805a",
+      "target/conpty/1.25.260930003/OpenConsole.exe": "3d66b23d0a71bb8eed2b77edc8b9df9bf54ce6c8fb74c863a30e760997f80586"
+    },
+    "windows": [
+      10,
+      0,
+      26300
+    ],
+    "pwsh": "95ce2acbc6cd9d7f4a22759d39a8d40fc2a53ceeecf068ef856849f0d2076961",
+    "order": "ABBABAAB",
+    "transports": {
+      "A": "osc",
+      "B": "pipe"
+    },
+    "test": "conpty_native_mouse_passthrough_for_external_program",
+    "runner": "f73b5802840f6d7d3f31bbce3f1417598d79193f55f6e0c01b47482cf3ad3eb2"
+  },
+  "summary_sha256": "ee3a7dbdd81884e409b1d106a65854c9edc68d28671aad46f3f28ac09f68d21b",
+  "cases": [
+    {
+      "arm": "A",
+      "index": 1,
+      "rc": 0,
+      "ok": true,
+      "log": "e4d930149fb7aeda5e0a3ff87d7bb0df6f028d44b7cec85248436d2c919baee8",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2453.1655,
+        4313.7489000000005,
+        4529.5764
+      ],
+      "artifacts": {
+        "trace.jsonl": "11d50b24d858d045490ad3a815deb7edd36b06d0cd4a20cb1931da7aa3d9d667",
+        "probe-capabilities.json": "58101b2eca4d6ab5ba656d600de3a56b97f55e8aa60aef81114b29ccecf90749",
+        "input-trace.txt": "d03d0c1c202c8e552978a2725f22d91aa452a790fcdbf8cfda5f8d6c64c0992a",
+        "probe-screen.txt": "7c3a1ec0c31c9a0ac3d68cbfbb0072e70a21d5f370e558b1263cf727b1bd2b60",
+        "probe-interaction-events.json": "63be278cf388b5f714814a4a3658f855291577fff0d58605c2c7d522c5bb4e90",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 2,
+      "rc": 0,
+      "ok": true,
+      "log": "20c6e57bbba064190efe5ae07c9d2f0adb6a06fb28dce4dabde50bba17c789db",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2239.2717000000002,
+        4038.221,
+        4191.0887
+      ],
+      "artifacts": {
+        "trace.jsonl": "170ff5b13895aa9f334e8ad7683021614c950580c314d37c04f34b5bd93909dd",
+        "probe-capabilities.json": "9a30013e1dae58773af90593f8f53a6c41de93d9d7094be3171bd881e3a9f38e",
+        "input-trace.txt": "55d72298cb2d6b2201817796c1586116f02cdd516aeba9a0bb6fa0ad786071a3",
+        "probe-screen.txt": "fce8ba8b14b83e46bbf9a8fd3120ffc03030b0a6fe372b42aadabc4e269e5685",
+        "probe-interaction-events.json": "e2dbaedda55c8ee8568250d1ae28bc6300034b90090fdaba4c12483767679f9b",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 3,
+      "rc": 0,
+      "ok": true,
+      "log": "6b1be3c85a077e2c6ecc5fd6dcc584b87cd36d8155a829bc14de380d02324b17",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2401.4921,
+        4228.2767,
+        4356.3974
+      ],
+      "artifacts": {
+        "trace.jsonl": "6854018c0b948d5ce06bb998a0a0d72052eca05a9beb95eb46599c8ca02d2494",
+        "probe-capabilities.json": "7f3532de588bcd4f4d670d1edfcfad884d4df74102ddd1e089bdf7294a66a8b9",
+        "input-trace.txt": "32757c07ec008e49b2c32111e32248062835ea5429fab77703d2304d5b47ae59",
+        "probe-screen.txt": "fed6a089f79336af1cf2bfce9e5161a9f8c49bacdb1c2e6066628201bbf61695",
+        "probe-interaction-events.json": "6534c14c68b333132b63a64d369ceba9ad85fc542c08b3a65eb256f220c10a37",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    },
+    {
+      "arm": "A",
+      "index": 4,
+      "rc": 0,
+      "ok": true,
+      "log": "d923d36e4a6bbac44c3ac8d807cc0aad1242a10abcc32428b385e048a3f9d7f8",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2181.1235,
+        4070.6013,
+        4303.6666
+      ],
+      "artifacts": {
+        "trace.jsonl": "29819333a4913e44c8086676ad956e726959dd451e59c3a8e5c8bb493522a005",
+        "probe-capabilities.json": "524b771699fe9d26c3a82f11a1cac0e7dc8763ce5e446b5d5719634187492437",
+        "input-trace.txt": "5c7ecd651f2d2fe8a4e13ea1c94ee867c044c08732ec5724b8e64c6c45811e7a",
+        "probe-screen.txt": "11d69300f19233aa3b18565c57b93e07f5532d9f3198648d0470077e7ea35522",
+        "probe-interaction-events.json": "d6aa4dfe783d5353092488a3a48c3966170d65a334c2191001111442a64dd08d",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 5,
+      "rc": 0,
+      "ok": true,
+      "log": "c3c13ce9bc7707d6ff3b5d7dfcf8ce50db408e1f8e4725f034d209f38b407f48",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2220.2014,
+        4096.9954,
+        4263.5071
+      ],
+      "artifacts": {
+        "trace.jsonl": "705eb867b75be1eab729228e90874c5f7994ff42a3915322323d91cf42dc797c",
+        "probe-capabilities.json": "a34624e7d9eb92bf56efc74bc2a4a0b81a503acbd442b664dc94318c82b2de42",
+        "input-trace.txt": "edded652cd4d4a0b9ae1432e6dcd89e7e6ae82a9c993f8e1fed00d0e1924a824",
+        "probe-screen.txt": "7a340004d3e06033925b6d2f3e0171f1fbd7e36cd9fc6d71d260032122bf4c17",
+        "probe-interaction-events.json": "0c5b7aee9966d4fcd8c986d01d1d57960eae67baf50b8e9c93247a1be96ad4b0",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    },
+    {
+      "arm": "A",
+      "index": 6,
+      "rc": 0,
+      "ok": true,
+      "log": "96abf07a1784939ec96ccd66c1b767844e1874057669403d0659d84b1953fdc7",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2256.9300000000003,
+        3920.7463000000002,
+        4130.073399999999
+      ],
+      "artifacts": {
+        "trace.jsonl": "a5266c9c7bd46a2554ff799b750524108f2017e9b67fde2dffdb1319cd9a00f7",
+        "probe-capabilities.json": "edf8000b2559fcc1cd30a8a21cae43dedad9a070d98106855f398de15001bb08",
+        "input-trace.txt": "f564220f67f3452cda1bce663c00dd3bc5352b227374c7f69f6ac68b411270b6",
+        "probe-screen.txt": "6bf557949063f6de34b9cf3ba2e54ecde285710d184ca20fe13271f594ee5c42",
+        "probe-interaction-events.json": "df4cce015f4d9740abd1aa2383b4826ebf614d19723099c0620dd608ea5abdc3",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    },
+    {
+      "arm": "A",
+      "index": 7,
+      "rc": 0,
+      "ok": true,
+      "log": "d1c89098096d1d861c3574b933e0d055bb9502f7ac2f8bf4f602b6a8bab4b66b",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "osc",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2226.1509,
+        3929.6715999999997,
+        4129.2048
+      ],
+      "artifacts": {
+        "trace.jsonl": "6bb8f77c4486a0fe3e725cfe35c92e23ac4f3f01adbc2a80877c2054b976c1dd",
+        "probe-capabilities.json": "df3ef5efc902298a12544d1de6652e815e520f38e0be2ac28cf9fb66ca0654d2",
+        "input-trace.txt": "12db7ee6906f3359c668674415fc2b3a66a3d3408b914affe20ebbfbff03d848",
+        "probe-screen.txt": "f4d3260f4ac3c5756082e99f44966b85b45e73d6d765cdbb5000ba7e318350de",
+        "probe-interaction-events.json": "b2ebf3512e6225b656a073c69670a96133874c4b7d633f26cc75cafd50c7f197",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    },
+    {
+      "arm": "B",
+      "index": 8,
+      "rc": 0,
+      "ok": true,
+      "log": "375779cdb935e742ef5c5888af9387513e6603a6bac9ee7bb4aeadd2afe52363",
+      "prompt_timeout": false,
+      "left_button": [
+        1,
+        0
+      ],
+      "verified_exit": true,
+      "transport": "pipe",
+      "shell": "5.1.26100.10248",
+      "psreadline": "2.4.5",
+      "prompts_ms": [
+        2241.2836,
+        3990.0739,
+        4112.238600000001
+      ],
+      "artifacts": {
+        "trace.jsonl": "a4c4c01b178a8881ffebe80ce84990212f02e582f59000d394881d22abbdbe81",
+        "probe-capabilities.json": "a19dd879a8b39fada8e879e806effe5774b55894733ff272e6b18138f54f363a",
+        "input-trace.txt": "e58dfd7ecf26f6015a28b7aee2d72286e0c49f6e2ce3803c059eb4303ba993c6",
+        "probe-screen.txt": "9f374e7ab1c68df4f477b9f27da4986903e2cb828cbb9ce01c29ecd36ca1537d",
+        "probe-interaction-events.json": "99133dc0623b32c2253536faad4e7edf1e5c59b7390436dd387939e6ca7cd33f",
+        "mouse-input-records.log": "e292e0e94c3d55e3decf499e3223b203a0eee5e479cafae2664c5c1f396068f6"
+      }
+    }
+  ],
+  "build": {
+    "terminal_modes-89a637e960768e64.exe": "13467d26aa429aac0ea8525785f7d122bed7a7ee95fb8c08d61a4e282bfed3d3",
+    "blueberry.exe": "a5fa8665e8a20293a50b88613e2b7a5e53d408453d78acabe30c35c79311ed00"
+  },
+  "verifier": "8dec3c99183d543aa13d65f140bf2eb653b531b5f9d65df7826c29edcfb739b9",
+  "diagnostic_only": true,
+  "checks": {
+    "redaction": "746a3553428cfd14d2f78c26a7b9e3802c8ac36d648b8d30afab675c084fc63e",
+    "lint": "0fd6dca3c8c79f3cb5b86e39c2170a6ba46f262fb2720c77e86807730d100fa0"
+  }
+}
