@@ -114,10 +114,7 @@ impl PathCache {
                 return result;
             }
             for name in environment.keys().filter(|name| {
-                crate::environment::safe_name(name)
-                    && name
-                        .to_ascii_lowercase()
-                        .starts_with(&fragment.to_ascii_lowercase())
+                starts_with_ascii_case(name, fragment) && crate::environment::safe_name(name)
             }) {
                 let value = environment_name(name, braced);
                 // Keep a non-braced display label prefix-compatible with the
@@ -319,21 +316,26 @@ impl PathCache {
         } else {
             std::path::MAIN_SEPARATOR
         };
-        let preserve_env_prefix = if display_value == prefix {
-            display_value.len()
+        // Only the copied parent can contain a user-supplied environment
+        // expression. The matched name can have a different UTF-8 length
+        // from the typed fragment (for example, "k" matching "K").
+        let preserved_parent = if display_value == prefix {
+            display_parent
         } else {
-            0
+            ""
         };
         let preserves_expression = !single_quoted
-            && prefix.char_indices().any(|(index, ch)| {
-                ch == '$' && environment_expression_end(prefix, index, prefix.len()).is_some()
+            && preserved_parent.char_indices().any(|(index, ch)| {
+                ch == '$'
+                    && environment_expression_end(preserved_parent, index, preserved_parent.len())
+                        .is_some()
             });
         for (name, is_dir) in entries {
             if cancel.load(Ordering::Relaxed) {
                 result.incomplete = true;
                 break;
             }
-            if (directories_only && !is_dir) || !name.to_lowercase().starts_with(&needle) {
+            if (directories_only && !is_dir) || !path_name_matches(name, &needle) {
                 continue;
             }
             let insert = format!(
@@ -375,13 +377,7 @@ impl PathCache {
             {
                 crate::invocation::literal(&format!("{head}{insert}"), mode)
             } else {
-                format_path_value(
-                    head,
-                    &insert,
-                    preserve_env_prefix.min(display_value.len()),
-                    raw_value,
-                    *is_dir,
-                )
+                format_path_value(head, &insert, preserved_parent.len(), raw_value, *is_dir)
             };
             result.candidates.push(Candidate {
                 label: name.clone(),
@@ -506,6 +502,17 @@ fn quote_state(raw: &str) -> (Option<char>, bool) {
         index += raw[index..].chars().next().map(char::len_utf8).unwrap_or(1);
     }
     (Some(quote), false)
+}
+
+fn path_name_matches(name: &str, lowercase_prefix: &str) -> bool {
+    // Only inspect the bytes needed for an ASCII match. Unicode lowercase
+    // can change length or depend on the suffix, so keep the whole name there.
+    let head = &name.as_bytes()[..name.len().min(lowercase_prefix.len())];
+    if head.is_ascii() {
+        head.eq_ignore_ascii_case(lowercase_prefix.as_bytes())
+    } else {
+        name.to_lowercase().starts_with(lowercase_prefix)
+    }
 }
 
 fn starts_with_ascii_case(value: &str, prefix: &str) -> bool {
@@ -863,6 +870,84 @@ mod tests {
     }
 
     #[test]
+    fn path_and_environment_prefixes_keep_their_distinct_case_rules() {
+        // Include a shrinking fold, an expanding fold and contextual final sigma.
+        let names = ["", "Dir", "a资料", "Kit", "İzmir", "ΟΣ", "ΟΣΑ", "a🫐.txt"];
+        let prefixes = [
+            "", "dir", "DIR/", "A", "a资", "ki", "K", "i", "İ", "οσ", "ος", "a🫐",
+        ];
+        for name in names {
+            for prefix in prefixes {
+                let lower = prefix.to_lowercase();
+                assert_eq!(
+                    path_name_matches(name, &lower),
+                    name.to_lowercase().starts_with(&lower),
+                    "path {name:?} prefix {prefix:?}"
+                );
+                assert_eq!(
+                    starts_with_ascii_case(name, prefix),
+                    name.to_ascii_lowercase()
+                        .starts_with(&prefix.to_ascii_lowercase()),
+                    "environment {name:?} prefix {prefix:?}"
+                );
+            }
+        }
+    }
+
+    #[cfg(feature = "allocation-diagnostics")]
+    #[test]
+    fn ascii_prefix_checks_do_not_allocate_per_entry() {
+        let before = crate::allocation_diagnostics::snapshot();
+        for name in ["README.md", "src", "Report 资料", "x", ""] {
+            let name = std::hint::black_box(name);
+            std::hint::black_box(path_name_matches(name, "re"));
+            std::hint::black_box(starts_with_ascii_case(name, "RE"));
+        }
+        let delta = crate::allocation_diagnostics::snapshot().since(before);
+        assert_eq!(delta.allocations, 0);
+        assert_eq!(delta.reallocations, 0);
+    }
+
+    #[test]
+    fn unicode_filename_matches_do_not_split_the_inserted_path() {
+        // Inject a single snapshot so even file systems normalizing K to K
+        // exercise the byte-length mismatch between the edit and the entry.
+        let root = tempfile::tempdir().unwrap();
+        let mut cache = PathCache::default();
+        let name = "Kit $file.txt";
+        cache.directories.insert(
+            root.path().to_owned(),
+            Directory {
+                modified: fs::metadata(root.path()).unwrap().modified().ok(),
+                entries: vec![(name.into(), false)],
+                reader: None,
+                used: 0,
+                had_error: false,
+            },
+        );
+        let env = BTreeMap::from([("ROOT".into(), root.path().to_string_lossy().into_owned())]);
+        for parent in ["", "$env:ROOT/", "${env:ROOT}/"] {
+            for typed in ["k", "ki", "Ki"] {
+                let prefix = format!("{parent}{typed}");
+                let line = format!("Get-ChildItem {prefix}");
+                let result = cache.complete(
+                    &line,
+                    line.len(),
+                    &context_for(&line, &prefix, "Get-ChildItem"),
+                    root.path(),
+                    &env,
+                    false,
+                    &AtomicBool::new(false),
+                );
+                assert_eq!(
+                    candidate(&result, name).insert_text,
+                    format!("\"{parent}Kit `$file.txt\"")
+                );
+            }
+        }
+    }
+
+    #[test]
     fn directories_environment_and_invalidation() {
         let tmp = tempfile::tempdir().unwrap();
         fs::create_dir(tmp.path().join("中文目录")).unwrap();
@@ -1031,10 +1116,13 @@ mod tests {
     #[test]
     fn tilde_is_kept_for_power_shell_paths_but_expanded_for_native_commands() {
         let root = tempfile::tempdir().unwrap();
-        fs::create_dir(root.path().join("tilde-dir")).unwrap();
+        // Always require quoting after expansion, regardless of the system temp path.
+        let home = root.path().join("sample home");
+        let directory = home.join("tilde-dir");
+        fs::create_dir_all(&directory).unwrap();
         let environment = BTreeMap::from([(
             "USERPROFILE".to_owned(),
-            root.path().to_string_lossy().into_owned(),
+            home.to_string_lossy().into_owned(),
         )]);
         let separator = std::path::MAIN_SEPARATOR;
         let prefix = format!("~{separator}tilde");
@@ -1085,12 +1173,8 @@ mod tests {
             &AtomicBool::new(false),
         );
         let native = candidate(&result, "tilde-dir");
-        assert!(
-            native
-                .insert_text
-                .starts_with(root.path().to_string_lossy().as_ref())
-        );
-        assert!(!native.insert_text.starts_with('~'));
+        let escaped = escape_double_preserving_env(&directory.to_string_lossy(), 0);
+        assert_eq!(native.insert_text, format!("\"{escaped}{separator}"));
     }
 
     #[test]
