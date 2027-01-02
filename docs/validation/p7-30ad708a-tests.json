@@ -1,0 +1,75 @@
+{
+  "commit": "30ad708ac13e0c716d62cab449e405df04d901cc",
+  "parent": "85546e0c5eaeccddd82bb1a21a70a9c3db2a6216",
+  "files": {
+    "scripts/benchmark-unix.py": "0b99593ab56371e39ae7aea080fd7c5cc82e3c9e9ecf905486d21c335feb5ad2",
+    "scripts/test-pwsh-ide.py": "5592424eb1d46e2076965bf9d20560c4d86f0669020f749ea909e08c5055a4b7",
+    "src/adapters.rs": "7b6ebf1c73edeb97e89c876fc5c0a7997f5a6e384f4225b38779cf75a15f0e4a",
+    "src/unix.rs": "0ebec315dd6d4dee1ceff395b7261430573bf61c1f10a059f684afff1b0a7750",
+    "tests/test_unix_benchmark.py": "88e0503118c4718d10214b7ab8b04542d19c57a220c1f5ce73319b9ab9536c85"
+  },
+  "tests": {
+    "windows-all3": {
+      "log_sha256": "e7d1c75b95d10a1d56a0a56450d0951c7bae9b0e90e99ccfa5d609b7b3e11117",
+      "passed": 229,
+      "failed": 0,
+      "skipped": 3
+    },
+    "sock-test": {
+      "log_sha256": "b41cc1624735edd01528e1aff40bc3f991913728241db5cf41535148f29d1378",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sock-all": {
+      "log_sha256": "0c65eb387dcbfe5270ce917e67be480dcd708ef1aee01b7f328cb5e61a972871",
+      "passed": 190,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sock-bench": {
+      "log_sha256": "212d7f3f8085850412f7dd751ef30309fa2a5c6cfc44fe45b2db05bc1c185736",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sock-unit": {
+      "log_sha256": "0bfe3574e351a37003cf4c0a10d99a4b38b3bf55336aea4a34658040c5096c31",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 11
+    },
+    "sock-pyte": {
+      "log_sha256": "6cfaab569467d4b9baacc35bd18722329b9e1d6f0f3d32641ea42bd0e976b8c4",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sock-clippy": {
+      "log_sha256": "952289d02792810fa99335a9e505e4ad7a0e6e85b75b24d8e1d23c127ecbba18"
+    },
+    "win-clippy2": {
+      "log_sha256": "322aada6f5ce08e1eeaf12da0cf5a49fa57e12aaf85b6e65503b78ac5bd728ac"
+    },
+    "sock-build": {
+      "log_sha256": "68fd56d5e7b40b920c26bc37343bf894886fb0a324adb13e7b2e86c2d56864a2"
+    }
+  },
+  "drivers": {
+    "dn-socket1.sh": "f0a293d53600d365a76d6df52b7ceda760ee3bd767dcbad5369ad6b8ef44bd39",
+    "dn-sock-pyte-check.sh": "dfa9492138a44354fd9a018fcfb9805c8ed91f3a4068da2ee877e66ad2d355e2",
+    "dn-build-gnu.sh": "cc31599c03a66fb529343bcbaf2a65467a89aba53245108b43653851140a6c6f",
+    "dn-gnu-verify.py": "66aa9a12b28fed0988acc18d562ef5d1a6fa646d0bebe26462c41f94fd96909c",
+    "dn-addr-review.py": "ef183b179526ec8fcfd33588d28bc952cf5bd5fc1a4eae7e46a136ff4a6f1fd1",
+    "dn-wsl-copy2.py": "25234cde9f38f1be8e90e11ec4ea4a66548e9adde92182ee2f5cd971f2a80e64",
+    "dn-recount-screen2.py": "b5d24b78ade6dd511e009ffadbca86bf8543ae86c8ccdf48561dbe59d9cfccaa"
+  },
+  "records": {
+    "dn-repairs-verified.json": "522b5452e0267297d3f668147c9e90cf55bae8b7855a60ade882be77c826e173",
+    "dn-addr-verified.json": "856ef48f52efc72811666645b0606441a28b50c007f85d2e757f8b910036f2a3",
+    "dn-verified-screen.json": "5c1dc7a5cd9fd4ee4140222eb7d4cac831121b42a03befb111cc4089064ef63d",
+    "dn-packages.json": "52987fbd2635c00c30df357ffe2a5e4acc9fb9d19f11f9fff2890fad04e05197",
+    "dn-wsl-copy2.log": "0da6cfccac3ff0508bc1a64300e0adea544897c94538824ca308aa18c5a691bc"
+  },
+  "verifier": "a8e06e41983dd82179f09f1d074d49677de8fc5aa451d281e78fa661c25c359b"
+}

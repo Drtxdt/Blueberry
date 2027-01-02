@@ -1,0 +1,721 @@
+{
+  "commit": "c085bd9244a18f91021015d53245bf6ac8726de7",
+  "merge": "4f67d928eb340023d0e07700d7dababaf21f662f",
+  "diagnostic_only": true,
+  "workflows": {
+    "53145437492": [
+      {
+        "name": "format",
+        "id": 164572444246,
+        "status": "success"
+      },
+      {
+        "name": "quick",
+        "id": 164572444644,
+        "status": "success"
+      },
+      {
+        "name": "startup-cache",
+        "id": 164572445566,
+        "status": "skipped"
+      },
+      {
+        "name": "evidence-upload",
+        "id": 164572445849,
+        "status": "skipped"
+      },
+      {
+        "name": "review-stability",
+        "id": 164572445934,
+        "status": "skipped"
+      },
+      {
+        "name": "stability",
+        "id": 164572446258,
+        "status": "skipped"
+      },
+      {
+        "name": "preview-shells (ubuntu-24.04)",
+        "id": 164572879935,
+        "status": "success"
+      },
+      {
+        "name": "ros-graph",
+        "id": 164572879937,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / osc",
+        "id": 164572879948,
+        "status": "success"
+      },
+      {
+        "name": "Core / ubuntu-24.04",
+        "id": 164572879951,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_empty_up_keeps_native_history_until_a_real_edit",
+        "id": 164572879958,
+        "status": "success"
+      },
+      {
+        "name": "PowerShell 7 / PSReadLine 2.4.5 / pipe",
+        "id": 164572879962,
+        "status": "success"
+      },
+      {
+        "name": "Core / macos-15",
+        "id": 164572879965,
+        "status": "failure"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / zsh",
+        "id": 164572879969,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.0.0",
+        "id": 164572879989,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+        "id": 164572879996,
+        "status": "success"
+      },
+      {
+        "name": "preview-shells (macos-15)",
+        "id": 164572879998,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / bash",
+        "id": 164572880001,
+        "status": "success"
+      },
+      {
+        "name": "Core / windows-2022",
+        "id": 164572880006,
+        "status": "success"
+      },
+      {
+        "name": "Windows PowerShell 5.1 / PSReadLine 2.4.5",
+        "id": 164572880013,
+        "status": "success"
+      },
+      {
+        "name": "Terminal regression x60 / hanging_version_and_help_leave_search_resize_and_exit_responsive",
+        "id": 164572880014,
+        "status": "success"
+      },
+      {
+        "name": "GNU x86_64 package",
+        "id": 164572880016,
+        "status": "success"
+      },
+      {
+        "name": "Linux PTY and tmux x60 / fish",
+        "id": 164572880021,
+        "status": "failure"
+      },
+      {
+        "name": "Terminal regression x60 / direct_selected_frame_navigation_survives_resize_and_disconnect",
+        "id": 164572880040,
+        "status": "success"
+      },
+      {
+        "name": "Native ConPTY mouse / windows-2025",
+        "id": 164572880058,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / eight editor modes",
+        "id": 164573994885,
+        "status": "failure"
+      },
+      {
+        "name": "GNU install / debian-12",
+        "id": 164573994902,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-24.04",
+        "id": 164573994930,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-22.04",
+        "id": 164573994946,
+        "status": "success"
+      },
+      {
+        "name": "GNU package / Fish 4.9.3",
+        "id": 164573994949,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / ubuntu-26.04",
+        "id": 164573994955,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / arch-20261214",
+        "id": 164573994986,
+        "status": "success"
+      },
+      {
+        "name": "GNU install / debian-13",
+        "id": 164573994998,
+        "status": "success"
+      },
+      {
+        "name": "package",
+        "id": 164575147358,
+        "status": "skipped"
+      },
+      {
+        "name": "review-profile-ab",
+        "id": 164585609197,
+        "status": "skipped"
+      },
+      {
+        "name": "PR acceptance",
+        "id": 164595115362,
+        "status": "failure"
+      }
+    ],
+    "53145437407": [
+      {
+        "name": "native-buffer-proof",
+        "id": 164572443966,
+        "status": "success"
+      },
+      {
+        "name": "native-host-regressions",
+        "id": 164578117770,
+        "status": "success"
+      }
+    ]
+  },
+  "acceptance": {
+    "quick": "success",
+    "format": "success",
+    "core": "failure",
+    "powershell-51": "success",
+    "powershell-7": "success",
+    "native-mouse": "success",
+    "package": "skipped",
+    "review-profile-ab": "skipped",
+    "preview-shells": "success",
+    "terminal-endurance": "success",
+    "unix-endurance": "failure",
+    "ros-graph": "success",
+    "linux-package": "success",
+    "linux-install": "success",
+    "linux-measure": "failure",
+    "linux-fish4": "success"
+  },
+  "artifacts": {
+    "18403992398": {
+      "name": "linux-install-debian-12",
+      "size": 902,
+      "sha256": "0777ccc08afffda38ccd26a95896b561f30295fa76c9185003236958bb98218c"
+    },
+    "18403982063": {
+      "name": "linux-install-debian-13",
+      "size": 917,
+      "sha256": "48054b7d9b25365c0f3f8c96d07f1d8c634f9cc33088e8ce1f2810cd5879183b"
+    },
+    "18404845249": {
+      "name": "linux-install-arch-20261214",
+      "size": 990,
+      "sha256": "12fa601ffc32e158b12ce8a901b91a969c400dffc8fd8402296b8abf8f4d0515"
+    },
+    "18404076938": {
+      "name": "linux-install-ubuntu-22.04",
+      "size": 992,
+      "sha256": "77ec0242521adb1568ac66bd3c001bbbfa703a1017cd2b928f12aaaeb4766755"
+    },
+    "18404021909": {
+      "name": "linux-install-ubuntu-24.04",
+      "size": 1004,
+      "sha256": "9c0f45e99b70f9fd2d390b924031de13c154efa1983abfaba560f9f5eb12cf5c"
+    },
+    "18404610596": {
+      "name": "linux-install-ubuntu-26.04",
+      "size": 1003,
+      "sha256": "705708eb5084a439d6ae129dfbee7be4b20a187e2390925ed2c3bb92d6feac05"
+    },
+    "18405656140": {
+      "name": "linux-fish4-4f67d928eb340023d0e07700d7dababaf21f662f",
+      "size": 187856,
+      "sha256": "a9a702228c9f970d8621f1e539316559e52fd26c295c03c8f8ddf391cfb31b59"
+    },
+    "18407060598": {
+      "name": "linux-package-metrics-4f67d928eb340023d0e07700d7dababaf21f662f",
+      "size": 406456,
+      "sha256": "725334a0497a3e463b970bfe36044bfd8e338ed336840217593170fdfce018af"
+    },
+    "18403938655": {
+      "name": "blueberry-linux-x86_64-gnu",
+      "size": 9777428,
+      "sha256": "e3655b33056b7f1234605b029bc2f37f102e5f10e285fc08b8a42cb7b30f150b"
+    },
+    "18404104650": {
+      "name": "native-host-regressions-4f67d928eb340023d0e07700d7dababaf21f662f",
+      "size": 1826946,
+      "sha256": "3dd0b743764a3090cb326a4e276f9ec8f482a400e938aea108bc9240fa0c7be7"
+    },
+    "18404288754": {
+      "name": "wt-runtime-diagnostics-4f67d928eb340023d0e07700d7dababaf21f662f",
+      "size": 2716,
+      "sha256": "9b3384c0bd1659415515474258ccac51df602a839ae37ce66bab696dd1cc901d"
+    },
+    "18407436071": {
+      "name": "linux-pwsh-idle-diagnostic-4f67d928eb340023d0e07700d7dababaf21f662f",
+      "size": 1543,
+      "sha256": "b21871fb8a788ef41ed33fccc10c99cf8ff8c61cad3a13fb4142b6e06877b421"
+    },
+    "18406722510": {
+      "name": "linux-change-checks-4f67d928eb340023d0e07700d7dababaf21f662f",
+      "size": 3364,
+      "sha256": "3a1622939675ab86b14f7637951aaba2d1cd3c36589dda8185db33694e2597a2"
+    },
+    "18404712774": {
+      "name": "linux-editor-fish-4f67d928eb340023d0e07700d7dababaf21f662f",
+      "size": 103585,
+      "sha256": "49c3384391408b5818248aa359dfe9a000ffde20670131fb0d10b415ad6e21e0"
+    }
+  },
+  "total_bytes": 12315702,
+  "checks": {
+    "164572879958": {
+      "group": "terminal",
+      "test": "direct_empty_up_keeps_native_history_until_a_real_edit",
+      "seconds": [
+        5.6,
+        5.34,
+        5.32,
+        5.35,
+        5.48,
+        5.42,
+        5.39,
+        5.37,
+        5.36,
+        5.48,
+        5.36,
+        5.36,
+        5.35,
+        5.35,
+        5.34,
+        5.35,
+        5.38,
+        5.37,
+        5.36,
+        5.38,
+        5.34,
+        5.36,
+        5.39,
+        5.39,
+        5.4,
+        5.38,
+        5.37,
+        5.37,
+        5.36,
+        5.42,
+        5.38,
+        5.37,
+        5.34,
+        5.4,
+        5.41,
+        5.4,
+        5.37,
+        5.39,
+        5.37,
+        5.36,
+        5.37,
+        5.39,
+        5.44,
+        5.37,
+        5.39,
+        5.37,
+        5.39,
+        5.36,
+        5.33,
+        5.32,
+        5.76,
+        5.37,
+        5.41,
+        5.39,
+        5.36,
+        5.35,
+        5.42,
+        5.36,
+        5.38,
+        5.37
+      ],
+      "ordered": true
+    },
+    "164572879969": {
+      "group": "zsh",
+      "counts": {
+        "PASS zsh native Tab / menu / inspect / edit / resize / interrupt": 60,
+        "PASS zsh automatic / accept without execution / cancel": 60,
+        "PASS tmux zsh manual git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux zsh automatic git switch resize / accept / interrupt / exit": 60
+      },
+      "ordered": true
+    },
+    "164572879996": {
+      "group": "terminal",
+      "test": "direct_ctrl_c_during_native_process_preserves_session_and_prompt",
+      "seconds": [
+        2.65,
+        2.56,
+        2.54,
+        2.7,
+        2.45,
+        2.39,
+        2.57,
+        2.56,
+        2.51,
+        2.45,
+        2.45,
+        2.4,
+        2.43,
+        2.64,
+        2.43,
+        2.43,
+        2.43,
+        2.5,
+        2.46,
+        2.57,
+        2.32,
+        2.51,
+        2.43,
+        2.39,
+        2.5,
+        2.57,
+        2.43,
+        2.67,
+        2.68,
+        2.51,
+        2.54,
+        2.49,
+        2.5,
+        2.54,
+        2.42,
+        2.39,
+        2.43,
+        2.63,
+        2.52,
+        2.47,
+        2.51,
+        2.51,
+        2.59,
+        2.41,
+        2.6,
+        2.49,
+        2.43,
+        2.49,
+        2.64,
+        2.45,
+        2.4,
+        2.35,
+        2.32,
+        2.4,
+        2.29,
+        2.4,
+        2.39,
+        2.38,
+        2.57,
+        2.47
+      ],
+      "ordered": true
+    },
+    "164572880001": {
+      "group": "bash",
+      "counts": {
+        "PASS bash native Tab / menu / inspect / edit / resize / interrupt": 60,
+        "PASS English workbench, field preview and Git Chinese override": 60,
+        "PASS bash automatic / accept without execution / cancel": 60,
+        "PASS tmux bash manual git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux bash automatic git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux bash automatic git show resize / accept / interrupt / exit": 1
+      },
+      "ordered": true
+    },
+    "164572880014": {
+      "group": "terminal",
+      "test": "hanging_version_and_help_leave_search_resize_and_exit_responsive",
+      "seconds": [
+        0.93,
+        0.73,
+        0.69,
+        0.68,
+        0.68,
+        0.68,
+        0.66,
+        0.68,
+        0.69,
+        0.69,
+        0.68,
+        0.68,
+        0.69,
+        0.68,
+        0.68,
+        0.68,
+        0.69,
+        0.68,
+        0.69,
+        0.68,
+        0.82,
+        0.68,
+        0.66,
+        0.66,
+        0.68,
+        0.69,
+        0.66,
+        0.68,
+        0.66,
+        0.69,
+        0.69,
+        0.66,
+        0.68,
+        0.68,
+        0.68,
+        0.66,
+        0.66,
+        0.69,
+        0.66,
+        0.68,
+        0.68,
+        0.68,
+        0.66,
+        0.66,
+        0.68,
+        0.68,
+        0.65,
+        0.66,
+        0.65,
+        0.68,
+        0.68,
+        0.68,
+        0.68,
+        0.66,
+        0.69,
+        0.66,
+        0.68,
+        0.68,
+        0.66,
+        0.66
+      ],
+      "ordered": true
+    },
+    "164572880021": {
+      "group": "fish",
+      "counts": {
+        "PASS fish Tab and navigation after abandoned replies and Ctrl+C": 1,
+        "PASS fish next edit after partial cursor and line packets": 1,
+        "PASS fish slow prompt / F6 cancellation / Ctrl+C False": 1,
+        "PASS fish menu handoff / custom interrupt / tty restore False": 1,
+        "PASS fish slow prompt / F6 cancellation / Ctrl+C True": 1,
+        "PASS fish menu handoff / custom interrupt / tty restore True": 1,
+        "PASS fish native Tab / menu / inspect / edit / resize / interrupt": 60,
+        "PASS fish automatic / accept without execution / cancel": 60,
+        "PASS tmux fish manual git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux fish automatic git switch resize / accept / interrupt / exit": 60,
+        "PASS tmux fish automatic git show resize / accept / interrupt / exit": 1
+      },
+      "ordered": true
+    },
+    "164572880040": {
+      "group": "terminal",
+      "test": "direct_selected_frame_navigation_survives_resize_and_disconnect",
+      "seconds": [
+        1.03,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.87,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.83,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.84,
+        0.85,
+        0.84,
+        0.83,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.93,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.83,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.83,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.83,
+        0.85,
+        0.88,
+        0.85,
+        0.85,
+        0.83,
+        0.85,
+        0.85,
+        0.87,
+        0.86,
+        0.86
+      ],
+      "ordered": true
+    }
+  },
+  "frames": 156,
+  "transient": [
+    {
+      "session": "7.6.11-2.4.5-osc",
+      "phase": "resize",
+      "child": true,
+      "height": 12,
+      "width": 40,
+      "cursor": [
+        0,
+        11
+      ],
+      "copies": 0,
+      "correct": false,
+      "menu": false,
+      "sha": "05a3b883af740d92c7b129990ea148e9bf3dbdf6eb42f785097fb9e8fd22c3e6"
+    },
+    {
+      "session": "5.1.20348.6016-2.0.0-osc",
+      "phase": "resize",
+      "child": true,
+      "height": 12,
+      "width": 40,
+      "cursor": [
+        17,
+        0
+      ],
+      "copies": 0,
+      "correct": false,
+      "menu": false,
+      "sha": "b05d863bf70e1247536dc63345e1ce67d4d0ec84b1bd3e6174767a758e3d7183"
+    },
+    {
+      "session": "5.1.20348.6016-2.4.5-pipe",
+      "phase": "resize",
+      "child": true,
+      "height": 12,
+      "width": 40,
+      "cursor": [
+        15,
+        1
+      ],
+      "copies": 0,
+      "correct": false,
+      "menu": false,
+      "sha": "edc7802f81e002ca572a2af825b676c087f414e9004ede522b07090aeafe9abb"
+    }
+  ],
+  "exceeded": {
+    "system": {
+      "cold-cargo": [
+        10.75248,
+        10.75248,
+        0.433075
+      ],
+      "warm-cargo": [
+        11.302565,
+        11.302565,
+        0.432179
+      ]
+    },
+    "independent": {},
+    "pty": {
+      "cold-git": [
+        12.507686,
+        12.507686,
+        0.640006
+      ],
+      "cold-cargo": [
+        20.356413,
+        20.356413,
+        0.597696
+      ],
+      "cold-js": [
+        11.05228,
+        11.05228,
+        0.730305
+      ],
+      "cold-path": [
+        9.263352,
+        9.263352,
+        0.728031
+      ],
+      "warm-git": [
+        12.5125,
+        12.5125,
+        0.627934
+      ],
+      "warm-cargo": [
+        20.686762,
+        20.686762,
+        0.603428
+      ],
+      "warm-js": [
+        10.98404,
+        10.98404,
+        0.747226
+      ],
+      "warm-path": [
+        9.289019,
+        9.289019,
+        0.72245
+      ]
+    }
+  },
+  "reports": {
+    "jobs": "9c999f972a965812983834e862bd702bda73c719f895af4f46b899275943d2cd",
+    "pr-results": "4d77f2a1016e83d40dc879cf3c7474816ad4fa5187cc17af20ea83455bdb1057",
+    "all-artifacts": "4e792bd4b8d8070ce6a6c3325965d1511793798be73e64c07208993579fa4e7f",
+    "ordered": "2e7178405e43191961cd824250ce2dbe7656935076a3c164daf39891c30c3499",
+    "core-ci": "524898ac4b4e1a1cf82eb4824fb2cb78b03d212f73c4c7044071d135fb5f2792",
+    "ros-ci": "df16243e5b0b1cb3806644b9ba9e71cd93d2dd0fccc04f3551d6f7cce7842f1e",
+    "ci-gnu-echo": "7f38f02e15b238a597d63fbd9c44a602c2f7b82a1c4926b5d47b08b083c4a91d",
+    "verified-host": "0a51649d44c8c908e9c66c9ab25ea0e2f8210f402b5b9fbada397f19cd7cc85f",
+    "ci-fish-order": "a3504f4c4bb7d681a8f259bdf9f8b2999a6e09e623bcb49dc51701e855ac2672",
+    "ci-fish-pty": "65012218a2e88d77fb3ffad212836895768984434c0c108f8516f04a02a44964",
+    "gnu-extra-reviewed": "a4bb5b60ae48068d384886dd8528a3d62dd7e8a6110a647080ecffb3ba7208e5",
+    "install-verified": "4e015a77f66f59677c7e7be427241dae6b9ef56748b706d058ca49a680686765"
+  },
+  "verifier": "c1ff350b53487e1b9866f4d22582cd5a636fdab024d5d1052b2e73bc39869cc2"
+}
