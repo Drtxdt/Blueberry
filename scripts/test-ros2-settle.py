@@ -197,7 +197,7 @@ with patch.dict(probe["snapshot"].__globals__, names=lambda n, k: {"/first", "/s
 
 def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
                  cancelled_at=5., failed_peer=0, recovery_visible=True, recovery_delay=0.,
-                 after_empty=False, known_at=.46):
+                 after_empty=False, known_at=.46, fresh=False):
     clock.now = 0.0
     joins, closes = [], []
     active = [first]
@@ -243,7 +243,7 @@ def rejoin_graph(kind="topic", *, hint=True, startup=.32, known=None,
     with patch.dict(observe.__globals__, time=clock, names=sample,
                     rclpy=SimpleNamespace(spin_once=spin),
                     cancelled=lambda: clock.now >= cancelled_at,
-                    rejoining=hint, after_empty_topic=after_empty,
+                    rejoining=hint, after_empty_topic=after_empty, fresh_nodes=fresh,
                     add_observer=join), redirect_stdout(output):
         observe(first, kind, started=-startup, include_related=kind == "topic")
     assert closes == [s for i, (s, _) in reversed(list(enumerate(joins, 1))) if i != failed_peer]
@@ -309,7 +309,8 @@ assert rejoin_graph("node", cancelled_at=.96) == (two, set())
 
 
 def late_join(kind, *, delay=.60, cost=.12, startup=.30, cancel=5., listener=False,
-              recent=False, peer_cost=0., transient=False, hint=True, after_empty=False):
+              recent=False, peer_cost=0., transient=False, hint=True, after_empty=False,
+              listener_at=0., listener_until=5., joins=None):
     # A real DDS participant can spend part of the observation window
     # joining. The 600 ms announcement interval starts after that call.
     now = SimpleNamespace(seconds=0.)
@@ -321,6 +322,8 @@ def late_join(kind, *, delay=.60, cost=.12, startup=.30, cancel=5., listener=Fal
 
     def join(stack, suffix):
         stack.callback(closed.append, suffix)
+        if joins is not None:
+            joins.append((suffix, now.seconds))
         if suffix == "_peer":
             now.seconds += peer_cost
             return peer
@@ -341,7 +344,8 @@ def late_join(kind, *, delay=.60, cost=.12, startup=.30, cancel=5., listener=Fal
             if listener:
                 current.add("/rosout")
         else:
-            current = {"/listener"} if listener or (transient and now.seconds <= .05) else set()
+            present = listener and listener_at <= now.seconds < listener_until
+            current = {"/listener"} if present or (transient and now.seconds <= .05) else set()
         if node is third and now.seconds >= joined[0] + delay:
             current.add("/camera" if kind == "topic" else "/orchard")
         return current
@@ -421,13 +425,45 @@ assert late_node_join(cancel=1.17)[0] == set()
 # lookup. A slow second join must still leave the third its usual window.
 names, elapsed = late_node_join(recent=True, delay=2.)
 assert not names and 1. <= elapsed < 1.05
+# Keep a full 600 ms after the third join. The peer gets a one-spin
+# head start only with a fresh multi-node observation and fast startup.
+for recent, startup, first_spin in ((True, .30, .04), (False, .30, .08), (True, .42, .08)):
+    joins = []
+    late_node_join(recent=recent, startup=startup, joins=joins)
+    assert joins[0] == ("_peer", first_spin)
 names, elapsed = late_node_join(recent=True, peer_cost=.32, delay=2.)
+assert not names and 1.079 <= elapsed < 1.09
+names, elapsed = late_node_join(recent=True, peer_cost=.36, delay=2.)
 assert not names and 1.119 <= elapsed < 1.13
 assert late_node_join(recent=True, peer_cost=.32, delay=.465)[0] == {"/orchard"}
 assert late_node_join(recent=True, peer_cost=.32, delay=.60)[0] == {"/orchard"}
 assert late_node_join(recent=True, peer_cost=.32, delay=.60, cancel=1.10)[0] == set()
+assert late_node_join(recent=True, peer_cost=.36, delay=.60)[0] == {"/orchard"}
+assert late_node_join(recent=True, peer_cost=.36, delay=.60, cancel=1.10)[0] == set()
 assert late_node_join(recent=True, listener=True)[0] == {"/listener", "/orchard"}
 assert late_node_join(recent=True, transient=True)[0] == {"/orchard"}
+
+# A topic view with multiple peers is already 430 ms old. With 300 ms
+# startup and 160 ms shutdown, a full wait for a missing publisher outlives
+# the independent view. Only one stable listener has appeared in this query.
+for arrival in (0., .42):
+    partial = dict(listener=True, listener_at=arrival, recent=True)
+    names, elapsed = late_node_join(**partial, delay=2.)
+    assert names == {"/listener"} and 1. <= elapsed < 1.05
+    assert .43 + .30 + elapsed + .16 < 2.
+    assert late_node_join(**partial, peer_cost=.32, delay=.60)[0] == pair
+    assert not late_node_join(**partial, peer_cost=.32, delay=.60, cancel=1.10)[0]
+    assert late_node_join(**partial, peer_cost=.32, cost=.38, delay=2.)[1] == 1.25
+# Keep sampling a changing graph, including a newly arrived listener.
+assert late_node_join(recent=True, listener=True, listener_until=.74, delay=2.)[1] >= 1.15
+assert late_node_join(recent=True, listener=True, listener_at=.93, delay=.79)[0] == pair
+assert late_node_join(listener=True, delay=2.)[1] >= 1.15
+assert late_node_join(recent=True, listener=True, startup=.42, delay=2.) == (
+    late_node_join(listener=True, startup=.42, delay=2.))
+for failed, attempts in ((1, one), (2, two)):
+    assert rejoin_graph("node", known="/listener", fresh=True, failed_peer=failed) == (
+        attempts, {"/listener"})
+    assert clock.now >= 1.15
 # Slow startup already limits remaining observation time. Leave the cutoff
 # unchanged on both sides of that boundary, including the final sample.
 for delay, expected in ((.52, {"/orchard"}), (.60, set())):

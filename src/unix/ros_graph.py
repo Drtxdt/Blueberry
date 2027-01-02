@@ -190,9 +190,9 @@ def observe(node, kind, *, started=None, include_related=False):
     # Stagger the last join earlier for cancelled topic lookups, too.
     # A fresh participant can spend several spins joining the domain.
     rejoin_after = .48 if rejoining else .60
-    # The topic observer may already have seen multiple nodes. If every
-    # new view is empty, a full wait can outlive that independent snapshot.
-    # Keep normal timing for slow initialization and any visible node.
+    # A topic observer saw multiple nodes within the last half second.
+    # Waiting for a missing publisher can outlive that independent view
+    # even when the new participants already see a lone listener.
     recent = (kind == "node" and rejoining and fresh_nodes and started is not None
               and start - started <= .40)
     # After an empty view only the final participant may receive a late
@@ -212,20 +212,21 @@ def observe(node, kind, *, started=None, include_related=False):
             now = time.monotonic()
             if empty and ("/rosout" in current or has_application(kind, current)):
                 empty = False
-            if current and recent:
+            if recent and (len(current) > 1 or (previous and current != previous)):
+                # Never shorten after a node disappeared or was replaced.
                 recent = False
             if current != previous:
                 previous = current
                 changed = now
             # If import/initialization was slow, return an already stable
             # application result before teardown hits the parent deadline.
-            # Only a recent, independently observed graph and three
-            # successful joins can shorten an entirely silent node lookup.
-            # Allow the last join its usual post-join interval in either case.
+            # Require three successful joins, one second of observation
+            # and a stable, incomplete view. The last join still gets its
+            # usual post-join interval. Only the parent may supply peers.
             stable = now - changed
-            silent = recent and rejoin_until is not None and now - start >= 1.
+            partial = recent and rejoin_until is not None and now - start >= 1. and stable >= .20
             if (rejoin_until is not None and now < rejoin_until
-                    and (silent or now - start >= 1.15)
+                    and (partial or now - start >= 1.15)
                     and needs_rejoin(kind, current, rejoining)):
                 # A listener or system topic alone is not the publisher.
                 # Check cancellation between spins and keep the teardown reserve.
@@ -233,7 +234,7 @@ def observe(node, kind, *, started=None, include_related=False):
                 continue
             closing = (started is not None and now - started >= 1.60
                        and now - start >= .40 and stable >= .20 and has_application(kind, current))
-            if closing or silent or settled(kind, current, now - start, stable):
+            if closing or partial or settled(kind, current, now - start, stable):
                 mark("snapshot")
                 emit(nodes, kind, current, include_related)
                 return
@@ -241,16 +242,15 @@ def observe(node, kind, *, started=None, include_related=False):
             # nothing about whether this participant saw the publisher.
             # Consult a second view within the existing node settle time,
             # without passing the user's filter to the discovery process.
-            # Offset the two discovery handshakes by two spin intervals.
-            # Both still overlap for most of the initial observation.
-            # For a fresh empty-domain retry start the peer after three
-            # spins. Two handshakes can otherwise consume most of the
-            # interval in which the last participant can see a publisher.
+            # Normally offset node handshakes by two spin intervals.
+            # With recent peers use one, leaving the final participant
+            # its announcement window even if the second join is slow.
             peer_after = .12 if empty else backup_after
+            if kind == "node":
+                peer_after = .04 if recent else .08
             join_after = early_after if empty else rejoin_after
-            if (not attempted and now - start < .85
-                    and (now - start >= .08 if kind == "node" else
-                         now - start >= peer_after and not has_application(kind, current))):
+            if (not attempted and peer_after <= now - start < .85
+                    and (kind == "node" or not has_application(kind, current))):
                 if cancelled():
                     return
                 attempted = True

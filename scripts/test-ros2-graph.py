@@ -286,12 +286,16 @@ class Shell:
                         keys.add("additional_services")
                         assert 0 <= obj["additional_services"] <= 4096 - obj["observed"]
                     if expected == "ready" and obj["resource"] == "node":
-                        keys |= {"additional_nodes", "related_nodes_age_ms", "node_after_topic"}
+                        keys |= {"additional_nodes", "related_nodes_age_ms", "node_after_topic",
+                                 "fresh_nodes_hint"}
                         assert 0 <= obj["additional_nodes"] <= 4096 - obj["observed"]
                         age = obj["related_nodes_age_ms"]
                         assert age is None or (type(age) is int and age >= 0)
                         assert not obj["additional_nodes"] or (age is not None and age < 2000)
                         assert type(obj["node_after_topic"]) is bool
+                        assert type(obj["fresh_nodes_hint"]) is bool
+                        if obj["fresh_nodes_hint"]:
+                            assert obj["node_after_topic"] and age is not None
                     if obj["resource"] == "topic" or (expected == "ready" and obj["resource"] == "node"):
                         keys |= {"rejoin_started_ms", "rejoin_joined_ms"}
                         start, joined = obj["rejoin_started_ms"], obj["rejoin_joined_ms"]
@@ -405,6 +409,7 @@ def exercise(exe, root, *, require_action=False):
             # to its publisher. Neither query may rely on a daemon.
             shell.query("ros2 node info /bb_or", "ros2 node info /bb_orchid_node", True)
             assert not shell.events[-1]["node_after_topic"]
+            assert not shell.events[-1]["fresh_nodes_hint"]
             shell.query("ros2 topic echo /", "ros2 topic echo /bb_orchid_topic", True)
             assert not shell.events[-1]["topic_after_cancel"]
             assert not shell.events[-1]["topic_after_empty"]

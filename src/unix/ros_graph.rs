@@ -770,6 +770,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             event["additional_nodes"] = additional.into();
             event["related_nodes_age_ms"] = serde_json::json!(age);
             event["node_after_topic"] = node_after_topic.into();
+            event["fresh_nodes_hint"] = (node_hint == Some(JoinHint::FreshNodes)).into();
         }
         if kind == Resource::Topic {
             event["topic_after_cancel"] = after_cancel.into();
