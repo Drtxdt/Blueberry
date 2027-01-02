@@ -1,0 +1,530 @@
+{
+  "reference": "80a60736c7063572bd568c499f11d16a1fb0c629",
+  "diagnostic_only": true,
+  "trial": "2f8453059a4fce004cf48674bc045a387921c292",
+  "programs": "3c2dc8f786fbef613ac5457047f022a519b116d819f161ad0f322675eb33095b",
+  "files": {
+    "vendor/psreadline/EditorIntegration.cs": "ade5d3841687b878aebac05752703461bcc6dd54e2ade7691757708850aae2b9",
+    "vendor/psreadline/patches/2.0.0.patch": "ca1ea01ba192710568887713bd60602b4c81a8c6c646e477f03c64edd0c99639",
+    "vendor/psreadline/patches/2.4.5.patch": "d1c4666611f6224ab43b8ce31b33b740913cfbeae27101e7ddf14ac6bb20e59f"
+  },
+  "script": "f8b14f5986ecf967ba26b5f001f1d5bcd759f5f205f3e51beb8e8f6aca8c61cb",
+  "attempts": [
+    {
+      "index": 1,
+      "driver": "aa965d93f8517f29b534953f3cf97b076d21933c433fc3c49955ed1016683ab9",
+      "log": "cc38002aa092333702ae8f7c17b62d3780c34944df5f06b588ccca52b1445c55",
+      "plan": "22d4c95d4ac7c645aaf93adba217e5b5501fbae1de6f11892876b469500ce072",
+      "test_build": {
+        "trial": "2f8453059a4fce004cf48674bc045a387921c292",
+        "diagnostic_only": true,
+        "rust_driver": "485021d54fd77f98ff76159f0ccc49468cb42c41583b6b5470f77ce02db1c1e6",
+        "powershell_driver": "366d652a8d6a8deafdac141abd3b7f2a4b0e37c17cae4593bdf0654cd58a3b12",
+        "build_log": "224431f68b62c04d3ab29bab1b4cabaa52af37e3837e66db70cd4fad917f2185",
+        "binary": "direct_terminal-7c364a44d35261b9.exe",
+        "exe": "a85579cfb4b072805241eea861a5d405feecdf58466f6c43ebd2a3bc114fb531",
+        "tests": [
+          "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+          "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+          "direct_resize_after_menu_clear_reflows_input",
+          "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "direct_and_original_editor_agree_on_vi_command_and_insert_transitions"
+        ],
+        "driver": "9a4b2fab83db3ca2c28501d7af98cc2407982fb707a64da77412a5854e304fe6"
+      },
+      "source_check_interrupted": true,
+      "checks": {
+        "ps51-2.0.0": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 101,
+            "passed": false,
+            "log": "7A26D85BB0BD6366B842120703ED8DD56EEC9517B8C2A56F96CBFF6F9429075C",
+            "seconds": 21.308326000000307,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 101,
+            "passed": false,
+            "log": "E608EFD6FA7614BF8178FCD3B5C5EFB64339F461F34E80C7F9DF198969F318D6",
+            "seconds": 20.825461700000233,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 101,
+            "passed": false,
+            "log": "1C72CA7A8574578860E55066CF6D06926745812FB7792D3121EF43865691A376",
+            "seconds": 20.86989039999935,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 101,
+            "passed": false,
+            "log": "D8B21B8376F3396B3C59FC850A517AB52BA3ABA744938C76DCFAA49A79AAC4E7",
+            "seconds": 20.915131600000677,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "32C45DBA4B21D312415510E03B23F54B0587E65A91F881D30CE90087E6E75B56",
+            "seconds": 6.161017399999764
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "46900FD056188F09EC66E73EC1E567EF817F6E57A681E7B63D96D87862645DBA",
+            "seconds": 2.3782816999992065
+          }
+        ],
+        "ps51-2.4.5": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 101,
+            "passed": false,
+            "log": "6223407E8F5569D63EE7ADE340F1E1F8EDF32B302ECFAF4F2698146C4EBB2095",
+            "seconds": 20.75906229999964,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 101,
+            "passed": false,
+            "log": "F3279F3078E052707EA243E9B2BF5FE8C9D23FA8D1F1C76A95B1DC9D12514FEA",
+            "seconds": 20.778324700000667,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 101,
+            "passed": false,
+            "log": "ADF9A2D9C207C6EE6F459E1FF53859A3F8FD0FB1158C7E619EE23162EC4F7EED",
+            "seconds": 20.822486600000047,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 101,
+            "passed": false,
+            "log": "5CBCFC96AE3F8DB02A9C4CE9BF0D56627B8E5702A0B4C558B3513A82ECA98395",
+            "seconds": 20.755461200000354,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "6A15830B0736933629DDC7DEAC695D05E15C615ED6CAC3C0CED79A67D7DCF111",
+            "seconds": 6.373854699999356
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "BC35F0276846AFDFADCBEC30609EB658D17624067D15173B2B988799553551CA",
+            "seconds": 2.5460763000010047
+          }
+        ],
+        "ps7-2.4.5": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 101,
+            "passed": false,
+            "log": "321A872E5CE8D82AD5AA5C1F94EB0252310C81CE2326995E2D37B4DB49BA11CC",
+            "seconds": 20.94308649999948,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 101,
+            "passed": false,
+            "log": "C0B2E0FEA43E9B711C71DD6BCC5463E4CAE223DE72E524B12A669A6C14C54281",
+            "seconds": 22.980591300000015,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 101,
+            "passed": false,
+            "log": "571E96379ABA2EFF3771815D5F115B998C7F4484A75CB561E21F7CF89BFFEAB1",
+            "seconds": 20.813808099999733,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 101,
+            "passed": false,
+            "log": "4F9674AABE2530A8E8C2482201C9933B7D8BB9B5CA473EAE56F6897E7A03526C",
+            "seconds": 20.848705599999448,
+            "reason": "reflection_overload"
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "8503E92080487C3E5493BAFE367F8180CC9B8B73E2DBC7BDF5BE89E800CD4D6F",
+            "seconds": 6.43442800000048
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "712E9F2C1E4E08D58CB867B4207C3385A7494681AD3962FD9398AAD5B5116F19",
+            "seconds": 2.6229055000003427
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "driver": "d5d1e190780f69c4db46ab6877b6414da362ecc6a2715caf4a62e7244c94368f",
+      "log": "8e4aa8b0b34206026b48080d73cdadf721059d93f44999d6e544f15f4b61172e",
+      "plan": "22d4c95d4ac7c645aaf93adba217e5b5501fbae1de6f11892876b469500ce072",
+      "test_build": {
+        "trial": "2f8453059a4fce004cf48674bc045a387921c292",
+        "diagnostic_only": true,
+        "rust_driver": "467c4fbab71d3e521d7f6a6ad4776c7d1079629faf28ebe78be6375814efad27",
+        "powershell_driver": "f7ce241898ebb208b1d2b97b98f292bfdedea8ded7ca7f64a375b1becd639a5a",
+        "build_log": "6c2065e848737ef8c28a889c988340801e59e981922228cae61ba7648d5b6c94",
+        "binary": "direct_terminal-7c364a44d35261b9.exe",
+        "exe": "1c307911fe57ebc3014d2a87d0c7b99faec3e67fdf368fe90bd890bc40441126",
+        "tests": [
+          "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+          "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+          "direct_resize_after_menu_clear_reflows_input",
+          "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "direct_and_original_editor_agree_on_vi_command_and_insert_transitions"
+        ],
+        "driver": "fd672bd89447d8a41a1c5b365a0e1fa6e84e5b3cd386e684dbfb3c3de1689d7c"
+      },
+      "source_check_interrupted": true,
+      "checks": {
+        "ps51-2.0.0": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 0,
+            "passed": true,
+            "log": "8EAD110AAE79A3CEBC744B16327E06E4EE1B3FBDFEB1C6BA2B1CF9DE44B3815D",
+            "seconds": 2.7806817999990017
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 0,
+            "passed": true,
+            "log": "A353BBCF0EFF6BCFB99F7C456D76425A42EDB14B7CE95D2533D0024383FD4836",
+            "seconds": 3.4426284000001033
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 0,
+            "passed": true,
+            "log": "3F8D8255C628BEB687BD44E2D73DD57050EE2C45883DDA8A17C55F6BAD8829A9",
+            "seconds": 1.3414183000004414
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 0,
+            "passed": true,
+            "log": "5694FA59810C257687313B0ED01F927847F7A26B14E04F69BE2F149C47CD5B15",
+            "seconds": 1.3798450000012963
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "A571FCF306F3F15C4BC153A12E3958207D4FDB1C6A0A43EC8ED6346D39A9ACAB",
+            "seconds": 6.667880799999693
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "88876C2BB0348992F12D1FC203DD4589E3A2F9835009D3DF535113D7ED69E4BA",
+            "seconds": 2.4708871000002546
+          }
+        ],
+        "ps51-2.4.5": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 0,
+            "passed": true,
+            "log": "EEFD5F26DEB349C2DAA3A2A2BD929C44D0414C6DC5B2B22C3472860249B7CB47",
+            "seconds": 1.5643156999994972
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 0,
+            "passed": true,
+            "log": "60DC2A229A7682F5E9DEB4AC2D062819606A7BC396BB81BD2903E139ABC8BFE9",
+            "seconds": 1.4281350999990536
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 0,
+            "passed": true,
+            "log": "FCB37A030043D99D6C33DB7CAD902C549D1321AFAFC0FD095703824D60C22469",
+            "seconds": 1.4474348000003374
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 0,
+            "passed": true,
+            "log": "1A8D59CF77D2436378AB9989984002F8939268E46244A148C634D55679AD629C",
+            "seconds": 1.5087977000002866
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "34D4D0CE3D75DB13E284B61CD42B7A99F7B81270A264F3DE11EB0471FC494026",
+            "seconds": 6.97680599999876
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "88876C2BB0348992F12D1FC203DD4589E3A2F9835009D3DF535113D7ED69E4BA",
+            "seconds": 2.467910599998504
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "driver": "bc83860d47ce1dbd72aebc6bf321bbc46e11698da33f2eb72a4def2dd798881a",
+      "log": "9f0ee6634b4c7e498e32f8add38603b220ae0e34cdc8d59afb81ee5420dbad5e",
+      "plan": "22d4c95d4ac7c645aaf93adba217e5b5501fbae1de6f11892876b469500ce072",
+      "test_build": {
+        "trial": "2f8453059a4fce004cf48674bc045a387921c292",
+        "diagnostic_only": true,
+        "rust_driver": "467c4fbab71d3e521d7f6a6ad4776c7d1079629faf28ebe78be6375814efad27",
+        "powershell_driver": "f7ce241898ebb208b1d2b97b98f292bfdedea8ded7ca7f64a375b1becd639a5a",
+        "build_log": "6c2065e848737ef8c28a889c988340801e59e981922228cae61ba7648d5b6c94",
+        "binary": "direct_terminal-7c364a44d35261b9.exe",
+        "exe": "1c307911fe57ebc3014d2a87d0c7b99faec3e67fdf368fe90bd890bc40441126",
+        "tests": [
+          "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+          "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+          "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+          "direct_resize_after_menu_clear_reflows_input",
+          "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+          "direct_and_original_editor_agree_on_vi_command_and_insert_transitions"
+        ],
+        "driver": "fd672bd89447d8a41a1c5b365a0e1fa6e84e5b3cd386e684dbfb3c3de1689d7c"
+      },
+      "source_check_interrupted": false,
+      "checks": {
+        "ps51-2.0.0": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 0,
+            "passed": true,
+            "log": "004D261702992B08401D9D3C70ACC6F2A162F49833CA2BFD497610D021AD6F30",
+            "seconds": 1.5021115999988979
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 0,
+            "passed": true,
+            "log": "49BA619C91F1BD9D17D4ADCD0EDFD600D6E15A9E2D2532E8B0F54CBA490A1A4A",
+            "seconds": 1.3777921000000788
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 0,
+            "passed": true,
+            "log": "7BE2F454988D4CC85217FC8F950D74F97BD2242AFB6A279CB9E88F0B62C37EA8",
+            "seconds": 1.341560999999274
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 0,
+            "passed": true,
+            "log": "39378AEF250E65259B3E84D98A3A31CDB01EA6D8BE1C5977753CC2B9048F1AC5",
+            "seconds": 1.3396912000007433
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "A65C956C731069C93FF5B31AD23E997A03CCD5A8117B15BA931E779B7C4C7506",
+            "seconds": 5.748806800000239
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "DFEBE52BFD7AD27FA7C24D459B21150E9064447FE331859ECD0126BBFEC46D74",
+            "seconds": 2.462662399999317
+          }
+        ],
+        "ps51-2.4.5": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 0,
+            "passed": true,
+            "log": "9FCF6AC2329711B2E8DB5783826A276BC141A8AAAB6886E87559DE722D053D22",
+            "seconds": 1.5475384000001213
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 0,
+            "passed": true,
+            "log": "31ED30FD5118DEF7B1D20E7069FEDAAE9EBDF2728DAB89791D2262994D00F198",
+            "seconds": 1.36882709999918
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 0,
+            "passed": true,
+            "log": "276E408DD902BF30E3D0B1E9493A2BDFBF3727EF7273CC5A4B1DF39D9774580B",
+            "seconds": 1.4910385000002861
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 0,
+            "passed": true,
+            "log": "92C7D84EBDDEB9C6B02E431C71C0315CB15181B572CABA4617E4685DEBE86961",
+            "seconds": 1.576806499999293
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "D608079BD7ECDE25FC00D30465B598BB734439E4FBB958EF58C6DB3201209944",
+            "seconds": 5.984213300000192
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "8448910CFE08E39DA6546B2EE929C57B1966E7A2BC70FEB097B06AF334DDDC30",
+            "seconds": 2.568635900001027
+          }
+        ],
+        "ps7-2.4.5": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 0,
+            "passed": true,
+            "log": "1C4C3892EC6999367372B40852B8FE283F11F6F75EE527BC63F5B1B49C8A1BBE",
+            "seconds": 1.9816765999985364
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 0,
+            "passed": true,
+            "log": "D36B17C1DE44F1A8751ACBE0B9EAB988C55E4AF17B5FED006C96E24E77144A4A",
+            "seconds": 1.7532081000008475
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 0,
+            "passed": true,
+            "log": "C8087689F4D8154AE1C464360AA017B7A77DA0C716A375C0AE94653B2908A34F",
+            "seconds": 1.6553518000000622
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 0,
+            "passed": true,
+            "log": "724540F505850BBFE5872FEAE49C9803BB2A8A8EB8C96D98AA9A3E5CF5836573",
+            "seconds": 1.7335798000003706
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "FE0F43E0D9A0F98F8CBD9343A72021659E2460D9B0BABC7284763CFABE31A785",
+            "seconds": 5.62967590000153
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "6D441DE227FB0DD9D92742DBE96B0190F2CB5356CA9184AFBDB81ABBDF1ABB0C",
+            "seconds": 2.905732100000023
+          }
+        ],
+        "ps77-2.4.5": [
+          {
+            "test": "direct_burst_reader_respects_original_modifiers_and_text_boundaries",
+            "exit": 0,
+            "passed": true,
+            "log": "D24086D911BABB92501EAF1EB6A89D5D1893D19F7D904EFC17B961366AF67A5B",
+            "seconds": 1.760099099999934
+          },
+          {
+            "test": "direct_above_menu_preserves_wrapped_unicode_input_and_right_text",
+            "exit": 0,
+            "passed": true,
+            "log": "72B080D3D101AF0F26A4708C26AA98818C1872ECED478B0DE86B9CED9BD4852C",
+            "seconds": 1.464536200001021
+          },
+          {
+            "test": "direct_resize_reflows_input_when_menu_ownership_readback_failed",
+            "exit": 0,
+            "passed": true,
+            "log": "4AF980D4712F16B22484F323A2D9015E5BE94FE46BEA94C7E4C78F71AA9D7735",
+            "seconds": 1.4945233999987977
+          },
+          {
+            "test": "direct_resize_after_menu_clear_reflows_input",
+            "exit": 0,
+            "passed": true,
+            "log": "08EB94C4E581783136D4DA4F2A162FFD42CF52E1EF9953936ABAA4E8658A794D",
+            "seconds": 1.5652246000008745
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_bursts_cursor_selection_undo_and_modal_keys",
+            "exit": 0,
+            "passed": true,
+            "log": "D622F88C434F4C3D80FAB8D2D24BCAE9F28B2C9F98A9C22476E9A8339DF1FB6D",
+            "seconds": 6.476922899999408
+          },
+          {
+            "test": "direct_and_original_editor_agree_on_vi_command_and_insert_transitions",
+            "exit": 0,
+            "passed": true,
+            "log": "9573B847B323CD2C41EEDB39D9093E5B2499FE49476822D55BDFB0B1C3FD9F20",
+            "seconds": 2.8618280999999115
+          }
+        ]
+      },
+      "completed_report": "a34acf43b4e49733be28db0ab3da2891cd123e042fb3a624d695514ad01a7007",
+      "combinations": {
+        "ps51-2.0.0": {
+          "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+          "native_module": "56B02111F8C59A67AA10A06C6DED3C014FBC4C0BEE485C51AB71D2D6D81C6D26",
+          "program": "7DDBB5235D73B546A128F33A0E325BBE0DACF67BB4A55B900DB62A3D967AF7E3",
+          "version": "2.0.0"
+        },
+        "ps51-2.4.5": {
+          "shell": "95CE2ACBC6CD9D7F4A22759D39A8D40FC2A53CEEECF068EF856849F0D2076961",
+          "native_module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+          "program": "7DDBB5235D73B546A128F33A0E325BBE0DACF67BB4A55B900DB62A3D967AF7E3",
+          "version": "2.4.5"
+        },
+        "ps7-2.4.5": {
+          "shell": "D654A4B483453F5DDE56C8529100387E3996023DCE1C4B414156FDC0CC44B734",
+          "native_module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+          "program": "7DDBB5235D73B546A128F33A0E325BBE0DACF67BB4A55B900DB62A3D967AF7E3",
+          "version": "2.4.5"
+        },
+        "ps77-2.4.5": {
+          "shell": "F2833E07A5A7D59153FFC63DB83BD6B62F6C63FFD8B5B5099A2FEADF6B605336",
+          "native_module": "DD8766BD4DB0C1D17111B81D145D32448F61F48451D51C780A79BE9CA98D837E",
+          "program": "7DDBB5235D73B546A128F33A0E325BBE0DACF67BB4A55B900DB62A3D967AF7E3",
+          "version": "2.4.5"
+        }
+      }
+    }
+  ]
+}
