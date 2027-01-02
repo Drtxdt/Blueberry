@@ -113,6 +113,15 @@ foreach ($case in @(
     Assert-BlueberryTrue ((Get-BlueberryLegacyWrap @case) -eq 0) 'do not infer legacy geometry for ambiguous input'
 }
 
+# A 40x12 viewport with a wrapped prompt on rows 0 and 1 has room for
+# ten menu rows. The initial single-row estimate asks to scroll by one.
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 1 0 0 1 1) 0 'keep a verified two-row edit at the top'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 2 8 8 10 2) 0 'account for a nonzero viewport origin'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 4 8 10 12 2) 2 'scroll only rows above a verified prompt'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 1 0 5 6 1) 1 'scroll only as much as the menu needs'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 1 0 5 5 2) 3 'preserve space for unverified wraps'
+Assert-BlueberryEqual (Get-BlueberryLegacyScroll 2 8 9 9 2) 1 'bound unverified wraps by the viewport'
+
 # History can legitimately contain the same prompt and command. Require
 # the original two rows of this edit, followed by two exact single rows.
 $editText = $resizePrompt + 'gi'

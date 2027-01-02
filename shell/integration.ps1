@@ -1180,6 +1180,16 @@ function Invoke-BlueberryResizedPrompt {
     }
 }
 
+function Get-BlueberryLegacyScroll {
+    param([int]$Missing, [int]$Top, [int]$First, [int]$Row, [int]$Wraps)
+    # A pending reflow can leave the old cursor on an unrelated row.
+    # Keep the extra room for wraps until the prompt is verified.
+    if ($First -eq $Row) { $Missing += $Wraps }
+    # The original menu budget assumed a single-row edit. Scrolling
+    # past a verified first row would erase the prompt on every query.
+    return [Math]::Min($First-$Top, $Missing)
+}
+
 function Get-BlueberryReservedMenuRow {
     param([string]$Line, [int]$Cursor)
     if ($env:BLUEBERRY_RESERVED_MENU -ne '1') { return $null }
@@ -1306,11 +1316,11 @@ function Get-BlueberryReservedMenuRow {
                         # An intervening resize invalidated the screen read.
                     } catch [System.ArgumentOutOfRangeException] {}
                 }
-                # A pending reflow can leave the old cursor on an
-                # unrelated row. Do not overwrite an unverified row above it.
-                if ($first -eq $row) { $missing = [Math]::Min($row-$top, $missing+$wraps) }
+                $missing = Get-BlueberryLegacyScroll $missing $top $first $row $wraps
             }
         }
+    }
+    if ($missing -gt 0) {
         [Console]::SetCursorPosition(0,$top+$height-1)
         [Console]::Write(("`n"*$missing))
         $shift=$missing-([Console]::CursorTop-($top+$height-1))
