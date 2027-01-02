@@ -274,7 +274,8 @@ class Shell:
                 if obj["status"] == expected:
                     keys = {"resource", "elapsed_ms", "status", "observed", "refresh_sent"}
                     if obj["resource"] == "topic":
-                        keys |= {"topic_after_cancel", "topic_after_empty"}
+                        keys |= {"topic_after_cancel", "topic_after_empty", "topic_after_node"}
+                        assert type(obj["topic_after_node"]) is bool
                         assert type(obj["topic_after_cancel"]) is bool
                         assert type(obj["topic_after_empty"]) is bool
                         assert not (obj["topic_after_cancel"] and obj["topic_after_empty"])
@@ -282,6 +283,8 @@ class Shell:
                         keys |= {"application_topics", "additional_topics"}
                         assert 0 <= obj["application_topics"] <= obj["observed"]
                         assert 0 <= obj["additional_topics"] <= 4096 - obj["observed"]
+                        if obj["additional_topics"]:
+                            assert obj["topic_after_node"]
                     if expected == "ready" and obj["resource"] == "service":
                         keys.add("additional_services")
                         assert 0 <= obj["additional_services"] <= 4096 - obj["observed"]
@@ -426,6 +429,7 @@ def exercise(exe, root, *, require_action=False):
             shell.domain(71)
             shell.query("ros2 topic echo /bb_or", "ros2 topic echo /bb_orchid_topic", True)
             assert shell.events[-1]["topic_after_empty"]
+            assert not shell.events[-1]["topic_after_node"]
             assert not shell.events[-1]["topic_after_cancel"]
             os.write(shell.fd, b"ros2 node info /bb_or")
             time.sleep(.12)

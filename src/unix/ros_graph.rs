@@ -349,10 +349,22 @@ impl State {
             })
     }
 
-    // Only the latest successful topic result can supply the extra hint.
+    // Only the latest successful observation can supply a join hint.
     // Pass no names or editor text to the child. Visibility still checks
-    // the original clock after the node lookup completes successfully.
-    fn node_hint(&self, kind: Resource, now: Instant) -> Option<JoinHint> {
+    // the original clock after the new lookup completes successfully.
+    fn join_hint(&self, kind: Resource, now: Instant) -> Option<JoinHint> {
+        if kind == Resource::Topic {
+            // A node lookup can see an application topic before both new
+            // participants miss it. Allow the existing final discovery
+            // attempt even when the new view has no remote rosout.
+            let last = self.last.as_ref()?;
+            let (at, topics) = self.related.get(&kind)?;
+            return (last.resource == Resource::Node
+                && last.at == *at
+                && now.duration_since(*at) < TTL
+                && topics.iter().any(|name| application_topic(name)))
+            .then_some(JoinHint::Retry);
+        }
         if !self.node_after_topic(kind, now) {
             return None;
         }
@@ -687,7 +699,7 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
     let mut empty_topic = EmptyTopic::default();
     while changes.recv().is_ok() {
         let Some(state) = weak.upgrade() else { return };
-        let (kind, stop, vars, node_hint) = {
+        let (kind, stop, vars, prior_hint) = {
             let mut s = state.lock().unwrap();
             let Some((kind, stop)) = s.running.clone() else {
                 continue;
@@ -696,14 +708,14 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
                 s.invalidate();
                 continue;
             };
-            (kind, stop, vars, s.node_hint(kind, Instant::now()))
+            (kind, stop, vars, s.join_hint(kind, Instant::now()))
         };
         let start = Instant::now();
         let mut stages = Progress::default();
         let after_cancel = should_rejoin(kind, discarded_at.take(), start);
         let after_empty = empty_topic.take_for(kind, start);
-        let node_after_topic = node_hint.is_some();
-        let hint = node_hint
+        let node_after_topic = kind == Resource::Node && prior_hint.is_some();
+        let hint = prior_hint
             .or(after_empty.then_some(JoinHint::AfterEmptyTopic))
             .or(after_cancel.then_some(JoinHint::Retry));
         let result = collect(kind, &vars, &stop, hint, &mut stages);
@@ -770,11 +782,12 @@ fn run(weak: Weak<Mutex<State>>, report: PathBuf, changes: mpsc::Receiver<()>) {
             event["additional_nodes"] = additional.into();
             event["related_nodes_age_ms"] = serde_json::json!(age);
             event["node_after_topic"] = node_after_topic.into();
-            event["fresh_nodes_hint"] = (node_hint == Some(JoinHint::FreshNodes)).into();
+            event["fresh_nodes_hint"] = (prior_hint == Some(JoinHint::FreshNodes)).into();
         }
         if kind == Resource::Topic {
             event["topic_after_cancel"] = after_cancel.into();
             event["topic_after_empty"] = after_empty.into();
+            event["topic_after_node"] = prior_hint.is_some().into();
         }
         if node_counts.is_some() || kind == Resource::Topic {
             event["rejoin_started_ms"] = serde_json::json!(stages.rejoin_started_ms);
@@ -859,6 +872,47 @@ mod tests {
     }
 
     #[test]
+    fn only_a_current_node_view_with_an_application_topic_can_request_topic_rediscovery() {
+        let mut state = State::default();
+        let at = Instant::now();
+        let node = Resource::Node;
+        let topic = Resource::Topic;
+        let record = |s| Ok(Observation::decode(node, s));
+        let seen = || record("/orchard\ntopic\t/fruit");
+        for result in [
+            Err("timeout"),
+            record("/orchard"),
+            record("topic\t/fruit"),
+            record("/orchard\ntopic\t/rosout\ntopic\t/parameter_events"),
+            record("/orchard\nservice\t/fruit"),
+        ] {
+            state.record(node, result, at);
+            assert_eq!(state.join_hint(topic, at), None);
+        }
+        state.record(node, seen(), at);
+        assert_eq!(state.join_hint(topic, at), Some(JoinHint::Retry));
+        for other in [node, Resource::Service, Resource::Action] {
+            assert_eq!(state.join_hint(other, at), None);
+        }
+        let before = at + TTL - Duration::from_millis(1);
+        assert_eq!(state.join_hint(topic, before), Some(JoinHint::Retry));
+        assert_eq!(state.join_hint(topic, at + TTL), None);
+        state.record(
+            topic,
+            Ok(Observation::decode(topic, "/parameter_events")),
+            before,
+        );
+        assert_eq!(state.join_hint(topic, before), None);
+        assert_eq!(state.visible(topic, &[], at + TTL).count(), 0);
+        state.record(node, seen(), at + TTL);
+        state.record(node, Err("timeout"), at + TTL);
+        assert_eq!(state.join_hint(topic, at + TTL), None);
+        state.record(node, seen(), at + TTL);
+        state.invalidate();
+        assert_eq!(state.join_hint(topic, at + TTL), None);
+    }
+
+    #[test]
     fn a_supplemented_topic_allows_rediscovery_without_extending_any_name() {
         let mut state = State::default();
         let start = Instant::now();
@@ -874,20 +928,20 @@ mod tests {
         let now = start + TTL + Duration::from_millis(40);
         let names = state.last.as_ref().unwrap().result.as_ref().unwrap();
         assert_eq!(state.visible(topic, names, now).count(), 1);
-        assert_eq!(state.node_hint(node, now), Some(JoinHint::Retry));
-        assert_eq!(state.node_hint(node, at + TTL), None);
+        assert_eq!(state.join_hint(node, now), Some(JoinHint::Retry));
+        assert_eq!(state.join_hint(node, at + TTL), None);
         state.record(node, Ok(Observation::default()), now);
         assert_eq!(state.visible(node, &[], now).count(), 0);
-        assert_eq!(state.node_hint(node, now), None);
+        assert_eq!(state.join_hint(node, now), None);
 
         // A topic that was already stale at completion cannot authorize a join.
         state.record(node, initial(), start);
         state.record(topic, partial(), start + TTL);
-        assert_eq!(state.node_hint(node, start + TTL), None);
+        assert_eq!(state.join_hint(node, start + TTL), None);
         state.record(node, initial(), start);
         state.record(topic, partial(), at);
         state.invalidate();
-        assert_eq!(state.node_hint(node, now), None);
+        assert_eq!(state.join_hint(node, now), None);
     }
 
     #[test]
@@ -898,24 +952,24 @@ mod tests {
         let node = Resource::Node;
         let seen = |s| Ok(Observation::decode(topic, s));
         state.record(topic, seen("/map\nnode\t/a\nnode\t/a"), at);
-        assert_eq!(state.node_hint(node, at), Some(JoinHint::Retry));
+        assert_eq!(state.join_hint(node, at), Some(JoinHint::Retry));
         state.record(topic, seen("/rosout\nnode\t/a\nnode\t/b"), at);
-        assert_eq!(state.node_hint(node, at), None);
+        assert_eq!(state.join_hint(node, at), None);
         state.record(topic, seen("/map\nnode\t/a\nnode\t/b"), at);
         let until = at + Duration::from_millis(500);
-        assert_eq!(state.node_hint(node, until), Some(JoinHint::FreshNodes));
-        assert_eq!(state.node_hint(Resource::Service, until), None);
+        assert_eq!(state.join_hint(node, until), Some(JoinHint::FreshNodes));
+        assert_eq!(state.join_hint(Resource::Service, until), None);
         assert_eq!(
-            state.node_hint(node, until + Duration::from_millis(1)),
+            state.join_hint(node, until + Duration::from_millis(1)),
             Some(JoinHint::Retry)
         );
-        assert_eq!(state.node_hint(node, at + TTL), None);
+        assert_eq!(state.join_hint(node, at + TTL), None);
         state.record(node, Ok(Observation::default()), until);
         assert_eq!(state.visible(node, &[], until).count(), 2);
         assert_eq!(state.visible(node, &[], at + TTL).count(), 0);
         state.record(topic, seen("/map\nnode\t/a\nnode\t/b"), until);
         state.invalidate();
-        assert_eq!(state.node_hint(node, until), None);
+        assert_eq!(state.join_hint(node, until), None);
     }
 
     #[test]
