@@ -251,7 +251,11 @@ class Diagnostic(unittest.TestCase):
                             events.append(dict(event="editor_" + stage, revision=4, qpc=40100 + index * 100,
                                                frame_id=None, private="PRIVATE_PAYLOAD"))
                         # Only the second hot query has a matching frame.
+                        for event, clock in (("direct_layout_start", 41100), ("direct_layout_end", 41200),
+                                             ("direct_query_dispatch", 41500)):
+                            events.append(dict(event=event, revision=4, qpc=clock, frame_id=None))
                         for event, clock in (("editor_confirmed", 41000), ("direct_frame_ready", 41900),
+                                             ("direct_frame_sent", 42050),
                                              ("editor_frame_received", 42000), ("editor_refresh_enter", 42100),
                                              ("editor_menu_written", 42900)):
                             events.append(dict(event=event, revision=4, qpc=clock,
@@ -287,6 +291,7 @@ class Diagnostic(unittest.TestCase):
                     self.assertEqual(s["control"]["complete_candidate_menu"], 4)
                     self.assertEqual(len(s["hot"]), 10)
                     self.assertIsNone(s["hot"][0]["first_candidate_spans_ms"])
+                    self.assertIsNone(s["hot"][0]["delivery_spans_ms"])
                     self.assertIsNone(s["hot"][0]["navigation_spans_ms"])
                     self.assertEqual(s["hot"][0]["navigation"], 5)
                     self.assertIsNone(s["hot"][0]["confirmation_spans_ms"])
@@ -298,6 +303,11 @@ class Diagnostic(unittest.TestCase):
                     parts = s["hot"][1]["first_candidate_spans_ms"]
                     self.assertEqual(parts["input__editor_confirmed"], 1)
                     self.assertAlmostEqual(sum(parts.values()), 3)
+                    delivery = s["hot"][1]["delivery_spans_ms"]
+                    self.assertEqual(len(delivery), 6)
+                    self.assertEqual(delivery["direct_frame_sent__editor_frame_received"], -.05)
+                    self.assertAlmostEqual(sum(delivery.values()), parts["editor_confirmed__direct_frame_ready"]
+                                           + parts["direct_frame_ready__editor_frame_received"])
             records[2], records[3] = records[3], records[2]
             raw.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "reordered"):

@@ -142,6 +142,37 @@ class EditorTraceTests(unittest.TestCase):
         del stages["direct_layout_start"]
         self.assertIsNone(split(stages, 1_000_000))
 
+    def test_candidate_delivery_uses_one_request_and_one_frame(self):
+        points = [
+            dict(event=name, revision=8, frame_id=frame, qpc=clock)
+            for name, frame, clock in (
+                ("editor_confirmed", None, 1100), ("direct_layout_start", None, 1200),
+                ("direct_layout_end", None, 1300), ("direct_query_dispatch", None, 1400),
+                ("direct_frame_ready", 12, 1800), ("direct_frame_sent", 12, 2000),
+                ("editor_frame_received", 12, 1950),
+            )
+        ]
+
+        def split(rows):
+            return TRACE["delivery_spans"](rows, 8, 12, 1_000_000)
+
+        # The pipe reader can finish before the writer records its return.
+        other = [dict(points[1], revision=7), dict(points[5], frame_id=11)]
+        parts = split(points + other)
+        self.assertEqual(parts["direct_query_dispatch__direct_frame_ready"], .4)
+        self.assertEqual(parts["direct_frame_ready__direct_frame_sent"], .2)
+        self.assertEqual(parts["direct_frame_sent__editor_frame_received"], -.05)
+        self.assertAlmostEqual(sum(parts.values()), .85)
+        for i, point in enumerate(points):
+            rest = points[:i] + points[i+1:]
+            self.assertIsNone(split(rest + other))
+            self.assertIsNone(split(points + [point]))
+            self.assertIsNone(split(rest + [dict(point, qpc=True)]))
+        for i in (3, 5, 6):
+            bad = points.copy()
+            bad[i] = dict(points[i], qpc=1210)
+            self.assertIsNone(split(bad))
+
     def test_excludes_prior_edit_and_empty_reset_and_deduplicates(self):
         rows = edit(1, 7, 10) + edit(2, 0, 14) + edit(3, 4, 18) + edit(4, 9, 22) + edit(5, 2, 24)
         rows += edit(4, 9, 22)

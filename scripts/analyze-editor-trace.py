@@ -146,6 +146,35 @@ def dispatch_spans(stages, frequency):
     return {a + "__" + b: (stages[b] - stages[a]) * 1000 / frequency for a, b in pairs}
 
 
+def delivery_spans(points, revision, frame, frequency):
+    """Split a correlated first candidate's confirmation-to-receipt interval."""
+    request = ("editor_confirmed", "direct_layout_start", "direct_layout_end", "direct_query_dispatch")
+    response = ("direct_frame_ready", "direct_frame_sent", "editor_frame_received")
+    ticks = {}
+    for point in points:
+        if point["revision"] != revision:
+            continue
+        name = point["event"]
+        if name not in request and name not in response:
+            continue
+        if point["frame_id"] != (frame if name in response else None):
+            continue
+        if name in ticks or type(point["qpc"]) is not int:
+            return None
+        ticks[name] = point["qpc"]
+    if len(ticks) != len(request) + len(response):
+        return None
+    detail = dispatch_spans(ticks, frequency)
+    ready, sent, received = (ticks[name] for name in response)
+    if detail is None or ready > min(sent, received):
+        return None
+    # The writer samples after returning from write_json. A concurrent reader
+    # may already have decoded the frame. Keep that signed difference.
+    detail["direct_frame_ready__direct_frame_sent"] = (sent - ready) * 1000 / frequency
+    detail["direct_frame_sent__editor_frame_received"] = (received - sent) * 1000 / frequency
+    return detail
+
+
 def reader_spans(points, revision, start, sent, first, frequency):
     # Never reuse clocks from a previous keystroke or a previous revision.
     # Input writes and the console reader can overlap, so the gap is signed.
@@ -364,6 +393,9 @@ def analyze(report, traces, frequency, *, session_data=None):
                         points, paint, start, sample.get("first_candidate_arrival_qpc"), end, frequency, events)
                     if candidate is not None:
                         row["first_candidate_spans_ms"] = candidate
+                        delivery = delivery_spans(points, rev, frame, frequency)
+                        if delivery is not None:
+                            row["delivery_spans_ms"] = delivery
                         confirmation = confirmation_spans(
                             points, rev, start, sample.get("input_sent_qpc"), frequency)
                         if confirmation is not None:
